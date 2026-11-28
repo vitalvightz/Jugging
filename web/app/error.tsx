@@ -1,7 +1,7 @@
 "use client";
 
 import * as Sentry from "@sentry/nextjs";
-import Image from "next/image";
+import { UnlxckMark } from "@/components/brand/unlxck-mark";
 import { useEffect } from "react";
 import styles from "@/components/connection-recovery-card.module.css";
 import { useConnectionRecovery } from "@/lib/use-connection-recovery";
@@ -38,7 +38,7 @@ export default function RouteError({
   return (
     <section className={styles.card} role="alert">
       <div className={styles.header}>
-        <Image src="/brand/unlxck-logo.png" alt="" unoptimized width={28} height={28} />
+        <UnlxckMark size={28} />
         <p className={styles.label}>{connectionProblem ? "CONNECTION" : "UNLXCK"}</p>
       </div>
       <h1><span className={styles.brand}>UNLXCK</span><span className={styles.headline}>{connectionProblem ? "your connection." : "hit a snag."}</span></h1>

@@ -15,7 +15,7 @@ UNLXCK remains one Next.js web application. The PWA layer adds installation, sta
 
 ## Updating icons
 
-Every in-app use of the flat one-angle mark (navigation, prompts, banners, error and offline screens) loads the one master file, `public/brand/unlxck-logo.png` (1338 × 1338, white on transparent), and sets its display size in the component or CSS. Do not add pre-scaled copies. The animated Daily Watch mark is the vector `UnlxckMark` component (`components/brand/unlxck-mark.tsx`), traced from that master. The installed app uses the black-background icon files in `public/icons/`; keep the supplied silver/white monogram and red diagonal light intact. Do not reintroduce the retired stacked monogram.
+The flat one-angle mark has one raster master, `public/brand/unlxck-logo.png` (1338 × 1338, white on transparent). Load it only through `next/image`, which serves a copy resized to the display size; never as a plain `<img>`, and do not add pre-scaled copies. Where the image optimiser may be unavailable (connection banner, error screen, offline page) and for the animated Daily Watch lock, use the vector `UnlxckMark` component (`components/brand/unlxck-mark.tsx`), traced from that master; `offline.html` inlines the same two paths. The installed app uses the black-background icon files in `public/icons/`; keep the supplied silver/white monogram and red diagonal light intact. Do not reintroduce the retired stacked monogram.
 
 Keep `app/icon.png` identical to `public/icons/icon-512x512.png` and
 `app/apple-icon.png` identical to `public/icons/apple-touch-icon.png`; Next.js

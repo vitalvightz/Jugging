@@ -59,7 +59,9 @@ export function UnlxckMark({
       setPose(UNLOCKED_POSE);
       return;
     }
-    const releaseAt = duration * (UNLOCK_TIMELINE.releaseMs / UNLOCK_TIMELINE.durationMs);
+    const scale = duration / UNLOCK_TIMELINE.durationMs;
+    const releaseAt = UNLOCK_TIMELINE.releaseMs * scale;
+    const seatAt = UNLOCK_TIMELINE.seatMs * scale; // the shackle is at rest from here on
     let released = false;
     let start: number | null = null;
     let frame = 0;
@@ -72,7 +74,7 @@ export function UnlxckMark({
         if (callbacks.current.haptics) navigator.vibrate?.(UNLOCK_HAPTIC_MS);
         callbacks.current.onRelease?.();
       }
-      if (elapsed < duration) frame = requestAnimationFrame(tick);
+      if (elapsed < seatAt) frame = requestAnimationFrame(tick);
     };
     setPose(LOCKED_POSE);
     frame = requestAnimationFrame(tick);

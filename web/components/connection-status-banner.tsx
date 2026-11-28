@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { UnlxckMark } from "@/components/brand/unlxck-mark";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { useAppSession } from "@/components/auth-provider";
@@ -105,7 +105,7 @@ export function ConnectionStatusBanner() {
   return (
     <div className={`connection-lost-banner${restored ? " connection-restored" : ""}`} role="status" aria-live="polite" aria-atomic="true">
       <div className="connection-card-header">
-        <Image src="/brand/unlxck-logo.png" alt="" unoptimized width={24} height={24} />
+        <UnlxckMark size={24} />
         <span className="connection-card-label"><span className="connection-lost-dot" aria-hidden="true" />CONNECTION</span>
       </div>
       <p className="connection-card-title">{title}</p>
