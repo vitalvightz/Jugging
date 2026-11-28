@@ -18,6 +18,7 @@ import { ContextualFeedback } from "@/components/feedback/contextual-feedback";
 import { Skeleton } from "@/components/skeleton";
 import { formatTrainingDay } from "@/components/today/format";
 import { AutoHeight } from "@/components/today/auto-height";
+import { TodayCompletionCard } from "@/components/today/today-completion-card";
 import { TodayDecisionPanel } from "@/components/today/today-decision-panel";
 import { TodayInjuryManager } from "@/components/today/today-injury-manager";
 import { DailyWatchPreview } from "@/components/today/daily-watch-preview";
@@ -398,9 +399,16 @@ export function TodayScreen() {
       onRefresh={refresh}
     />
   );
+  // The page follows the athlete's day: today's session leads a training day
+  // (the Watch follows it), the Watch leads a rest day, and once the session
+  // is logged its accomplishment leads, ahead of the next session.
+  const completion = state.today.completion_status;
+  const sessionLogged = hasPlan && !fightDay && (completion === "done" || completion === "modified");
+  const watchAfterSession = resolvedDecision.useSafeReplacement
+    || (resolvedDecision.sessionIsToday && !sessionLogged && completion !== "skipped");
   // Settle the form before centering an earned Watch so the lock stays in view.
   const readinessForm = state.today.daily_watch && (showCheckin || watchJustSaved || state.today.daily_watch_unlocked) ? (
-    <DailyWatchPreview key={state.today.training_day} watch={state.today.daily_watch}
+    <DailyWatchPreview key={state.today.training_day} day={state.today.training_day} watch={state.today.daily_watch}
       onPreviewSession={state.today.daily_watch_unlocked && hasPlan && !fightDay && !state.today.daily_watch.is_recovery_day && resolvedDecision.hasSession && resolvedDecision.sessionIsToday
         ? () => setWatchSessionDay(state.today.training_day) : undefined}
       locked={!watchJustSaved && !state.today.daily_watch_unlocked}
@@ -500,9 +508,13 @@ export function TodayScreen() {
 
       {/* The session keeps one slot, so a change of order never remounts it
           (and loses a running timer); only the check-in moves around it. */}
-      {resolvedDecision.useSafeReplacement ? null : readinessForm}
+      {sessionLogged ? (
+        <TodayCompletionCard trainingDay={state.today.training_day}
+          sessionTitle={resolvedDecision.sessionIsToday ? getSessionTitle(state.today.next_session) : undefined} />
+      ) : null}
+      {watchAfterSession ? null : readinessForm}
       {sessionPanel}
-      {resolvedDecision.useSafeReplacement ? readinessForm : null}
+      {watchAfterSession ? readinessForm : null}
       {token && me?.profile.role === "athlete"
         ? <EnableRemindersRow key={`${me.profile.athlete_id}:${token}`} token={token} athleteId={me.profile.athlete_id} /> : null}
 
