@@ -7,7 +7,8 @@ import { getSafeAuthReturnHref } from "@/lib/auth-routing";
 
 import { useAppSession } from "@/components/auth-provider";
 
-function LoadingCard({ label }: { label: string }) {
+/** The one loading surface for gated routes, so chained guards never swap looks. */
+export function LoadingCard({ label }: { label: string }) {
   return (
     <section className="panel loading-card" data-page-loading>
       <p className="kicker">Unlxcking…</p>

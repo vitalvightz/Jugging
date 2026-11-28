@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import "./test-dom";
-import { act } from "react";
+import { act, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { CustomSelect } from "./custom-select";
 import { lockOverlayScroll } from "@/lib/overlay-scroll-lock";
@@ -40,5 +40,31 @@ test("select locks only the mobile sheet and preserves an enclosing overlay lock
     releaseParent?.();
     container.remove();
     Object.defineProperty(window, "matchMedia", { configurable: true, value: originalMatchMedia });
+  }
+});
+
+test("picking an option reports it and shows it on the trigger", () => {
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  const options = [{ label: "Boxing", value: "boxing" }, { label: "Muay Thai", value: "muay_thai" }];
+  const picked: string[] = [];
+  function Harness() {
+    const [value, setValue] = useState("");
+    return <CustomSelect id="sport" value={value} placeholder="Select combat sport" options={options} includeEmptyOption
+      onChange={(next) => { picked.push(next); setValue(next); }} />;
+  }
+  try {
+    act(() => root.render(<Harness />));
+    const trigger = container.querySelector<HTMLButtonElement>("#sport")!;
+    act(() => trigger.click());
+    const option = [...document.querySelectorAll<HTMLButtonElement>('[role="option"]')].find((node) => node.textContent === "Muay Thai")!;
+    act(() => option.click());
+    assert.deepEqual(picked, ["muay_thai"]);
+    assert.equal(trigger.textContent, "Muay Thai");
+    assert.equal(trigger.getAttribute("aria-expanded"), "false");
+  } finally {
+    act(() => root.unmount());
+    container.remove();
   }
 });

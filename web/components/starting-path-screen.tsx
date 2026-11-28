@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAppSession } from "./auth-provider";
+import { LoadingCard } from "./auth-guard";
 import { updateMe } from "@/lib/api";
 import { getAuthenticatedLandingHref, needsStartingPath } from "@/lib/auth-routing";
 import { requiresComplianceAcceptance } from "@/lib/compliance";
@@ -27,11 +28,15 @@ export function StartingPathScreen() {
   const hintId = useId();
   const mustAccept = requiresComplianceAcceptance(me);
 
+  // Once a choice is saved, choose() navigates behind the fade. The saved
+  // profile no longer needs this screen, so without the `saving` check this
+  // redirect would fire first: the picker would blank to a status line and
+  // jump to the landing route before the fade covered it.
   useEffect(() => {
-    if (ready && (mustAccept || !needsStartingPath(me))) {
+    if (ready && !saving && (mustAccept || !needsStartingPath(me))) {
       router.replace(getAuthenticatedLandingHref(me));
     }
-  }, [ready, mustAccept, me, router]);
+  }, [ready, saving, mustAccept, me, router]);
 
   async function choose(path: "tracking_first" | "plan_first") {
     if (locked.current || isSigningOut || !session || !ready || mustAccept) return;
@@ -55,11 +60,11 @@ export function StartingPathScreen() {
     }
   }
 
-  if (!ready) return <section className="panel" aria-busy={!hasTransientMeError}>
-    <h1>{hasTransientMeError ? "Couldn’t load your account" : "Unlxcking your account…"}</h1>
-    {hasTransientMeError ? <button className="secondary-button" onClick={() => void refreshMe()}>Retry</button> : null}
-  </section>;
-  if (mustAccept || !needsStartingPath(me)) return <p role="status">Opening your workspace…</p>;
+  if (!ready) return hasTransientMeError ? <section className="panel">
+    <h1>Couldn’t load your account</h1>
+    <button className="secondary-button" onClick={() => void refreshMe()}>Retry</button>
+  </section> : <LoadingCard label="Checking your access" />;
+  if (!saving && (mustAccept || !needsStartingPath(me))) return <LoadingCard label="Opening your workspace" />;
 
   return <section className={styles.root} aria-labelledby="starting-heading">
     <header className={styles.brand}><span>UNLXCK</span><button className={styles.accountAction} type="button" disabled={Boolean(saving) || isSigningOut} onClick={async () => {
