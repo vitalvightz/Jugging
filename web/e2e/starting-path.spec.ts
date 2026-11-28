@@ -626,7 +626,8 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [390, "dark"],
     await expect(watch).toHaveCSS("background-color", appearance === "light" ? "rgb(255, 255, 255)" : "rgb(17, 19, 23)");
     const lock = watch.getByRole("link", { name: "Check in to unlxck" }).locator("[data-watch-mark]");
     await expect(lock).toBeVisible();
-    expect(await lock.evaluate(el => getComputedStyle(el, "::after").opacity)).toBe("0");
+    await expect(lock).toHaveAttribute("data-state", "locked");
+    await expect(lock.locator("path")).toHaveCount(2);
     await expect(watch.getByText(longWatch.title)).toHaveCSS("visibility", "visible");
     await expect(watch.getByRole("heading", { name: longWatch.title })).toHaveCount(0);
     await expect(watch.getByRole("button", { name: "Open today's Watch" })).toHaveCount(0);

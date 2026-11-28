@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { DailyWatch } from "@/lib/api-schema.generated";
+import { UnlxckMark } from "@/components/brand/unlxck-mark";
 import { useFadeThrough } from "@/components/fade-through";
+import { UNLOCK_TIMELINE } from "@/lib/brand/unlxck-mark";
 import { InjuryDetailSheet } from "./injury-detail-sheet";
 import styles from "./daily-watch-preview.module.css";
 
@@ -15,12 +17,6 @@ export function DailyWatchPreview({ watch, locked, saving, reveal, onPreviewSess
   useLayoutEffect(() => {
     if (saving || reveal) cover.current?.scrollIntoView({ block: "center", behavior: "instant" });
   }, [saving, reveal]);
-  const vibrated = useRef(false);
-  useEffect(() => {
-    if (!reveal || vibrated.current) return;
-    vibrated.current = true;
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) navigator.vibrate?.(18);
-  }, [reveal]);
 
   return (
     <section className={styles.watch} aria-labelledby="daily-watch-heading">
@@ -31,14 +27,15 @@ export function DailyWatchPreview({ watch, locked, saving, reveal, onPreviewSess
           <span aria-hidden="true">→</span>
         </button>
       )}
-      <div className={styles.study} data-locked={locked || undefined} data-reveal={reveal || undefined}>
+      <div className={styles.study} data-locked={locked || undefined} data-reveal={reveal || undefined}
+        style={{ "--reveal-duration": `${UNLOCK_TIMELINE.durationMs}ms` } as CSSProperties}>
         <div className={styles.content} aria-hidden={locked || undefined}>
           <h3>{watch.title}</h3>
           <p>{watch.insight}</p>
         </div>
         <div ref={cover} className={styles.cover} aria-hidden={!locked || undefined}>
           <a href={locked ? "#today-checkin" : undefined} className={styles.unlock}>
-            <span className={styles.mark} data-watch-mark aria-hidden="true" />
+            <UnlxckMark className={styles.mark} data-watch-mark unlocked={!locked} animate={reveal} haptics />
             {saving ? "Saving check-in…" : reveal ? "Unlxcked" : "Check in to unlxck"}
           </a>
         </div>
