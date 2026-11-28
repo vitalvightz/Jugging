@@ -16,7 +16,7 @@ const load: StructuredBlock = fixtures.achilles.view.live_prescription.session.b
 const restore: StructuredBlock = fixtures.chest.view.live_prescription.session.blocks[0];
 const demo: ExerciseMedia = { provider: "youtube", video_id: "AAAAAAAAAAA", start_s: 0, source: "curated" };
 const bankFixtures = JSON.parse(readFileSync("e2e/fixtures/rehab-bank-publication.json", "utf8"));
-const shoulderBruise = pathways.profiles.flatMap(profile => profile.prescriptions)
+const shoulderBruise = pathways.profiles.find(profile => profile.policy_id === "shoulder_contusion")!.prescriptions
   .find(prescription => prescription.drill_id === "shoulder_contusion_recovery_support")!;
 
 async function open(block: StructuredBlock, media: ExerciseMedia | null, running = false) {

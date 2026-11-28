@@ -1,5 +1,17 @@
 import type { StructuredBlock } from "./types";
-import shortCopy from "./rehab-short-copy.json";
+import shortCopyData from "./rehab-short-copy.json";
+
+const shortCopy: readonly {
+  id: string;
+  instructions: string;
+  stopRules: readonly string[];
+  restrictions: readonly string[];
+  range: string | null;
+  setup: readonly string[];
+  stop: string;
+  warnings: readonly string[];
+  replacedWarnings: readonly string[];
+}[] = shortCopyData;
 
 /** A link to the existing prescribed exercise row, never a second player. */
 export function rehabExerciseTarget(block: StructuredBlock): string | undefined {

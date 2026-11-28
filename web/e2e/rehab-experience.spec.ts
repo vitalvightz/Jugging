@@ -9,7 +9,7 @@ import { isolateFromNetwork } from "./support";
 import pathways from "../../data/rehab_pathways.json";
 
 // Synthetic payloads exported from GET /api/today, not hand-authored eligibility.
-const bruise = pathways.profiles.flatMap(profile => profile.prescriptions)
+const bruise = pathways.profiles.find(profile => profile.policy_id === "shoulder_contusion")!.prescriptions
   .find(prescription => prescription.drill_id === "shoulder_contusion_recovery_support")!;
 const cases = { chest: fixtures.chest, achilles: fixtures.achilles, ...bankFixtures, ...progressionFixtures, ...expansionFixtures };
 async function setup(page: Page, baseURL: string, name: keyof typeof cases, videoId?: string, readinessHold = false, showBruise = false) {
