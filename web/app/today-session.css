@@ -1108,3 +1108,52 @@ html .today-page .today-decision-banner[data-headless="true"][data-tone] {
 .today-injury-add-copy .muted {
   font-size: 13px;
 }
+
+/* -- Check-in inside the "Check in first" card ------------------------------
+   Each question is one row: a short label, then its three answers. */
+.today-checkin-embedded {
+  margin-top: 2px;
+  scroll-margin-block: 80px;
+}
+
+.today-checkin-embedded:focus { outline: none; }
+
+.today-checkin-embedded .today-checkin-form { gap: 8px; }
+
+.today-checkin-embedded .today-field-group {
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.today-checkin-embedded .today-field-label { font-size: 10px; }
+
+.today-checkin-embedded .today-segment-row { gap: 6px; }
+
+.today-page .today-checkin-embedded .today-checkin-form .today-segment {
+  min-height: 40px;
+  padding: 4px 6px;
+  font-size: 13px;
+  box-shadow: none;
+}
+
+.today-checkin-embedded .today-red-flags {
+  padding: 0 12px;
+  background: none;
+}
+
+.today-checkin-embedded .today-red-flags summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.today-checkin-embedded .today-red-flags[open] { padding-bottom: 12px; }
+
+.today-checkin-embedded .today-primary-action { min-height: 48px; margin-top: 2px; }
+
+@media (max-width: 360px) {
+  .today-checkin-embedded .today-field-group { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+}

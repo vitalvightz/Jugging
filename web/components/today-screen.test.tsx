@@ -139,10 +139,11 @@ test("without a plan, the same Today shares logging, injuries and the daily chec
   const {container, cleanup} = await renderToday(NO_PLAN_STATE, CONSENTED);
   try {
     assert.equal(container.querySelectorAll("h1").length, 1);
-    const status = container.querySelector('[aria-label="Today command status"]')?.textContent ?? "";
-    assert.match(status, /Check-in.*Due/);
-    assert.doesNotMatch(status, /Not assessed/);
-    assert.ok(container.querySelector("#today-checkin form"));
+    // The check-in leads: its questions sit inside the verdict card, and the
+    // status tiles that would only repeat "check-in due" are not shown.
+    assert.equal(container.querySelector("[data-verdict]")?.textContent, "Check in first");
+    assert.equal(container.querySelector('[aria-label="Today command status"]'), null);
+    assert.ok(container.querySelector("section[data-tone] #today-checkin.today-checkin-embedded form"));
     assert.equal(container.querySelector("#today-session"), null);
     assert.equal(container.querySelector("#today-decision"), null);
     assert.ok(container.querySelector("#today-training-log [aria-label='Log session']"));

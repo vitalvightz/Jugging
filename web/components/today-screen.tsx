@@ -505,24 +505,32 @@ export function TodayScreen() {
   // one row of ticks, and come back the moment something needs the athlete.
   const allClear = Boolean(verdictBanner) && verdictTone === "green" && canCheckIn && !showCheckin
     && openInjuryCount === 0 && completion !== "started";
+  // Before a check-in with nothing else leading, the verdict card *is* the
+  // check-in: the questions sit inside it, and the tiles add nothing.
+  const checkinLeads = showCheckin && !verdictBanner && !showProgrammeArrival;
+  const showStrip = !allClear && !(checkinLeads && openInjuryCount === 0 && completion !== "started");
   const clearChecks = allClear
     ? ["Check-in", "Injuries", "Recovery", ...(["done", "modified", "skipped"].includes(completion) ? ["Session logged"] : [])]
     : undefined;
   // Settle the form before centering an earned Watch so the lock stays in view.
+  const checkinForm = (embedded: boolean) => (
+    <TodayReadinessForm
+      embedded={embedded}
+      plan={hasPlan ? activePlan : undefined}
+      token={token ?? ""}
+      sessionTitle={hasPlan && resolvedDecision.hasSession ? getSessionTitle(state.today.next_session) : undefined}
+      warnings={state.today.warnings}
+      onSavingChange={state.today.daily_watch && !state.today.daily_watch_unlocked ? setSavingWatch : undefined}
+      onSaved={state.today.daily_watch && !state.today.daily_watch_unlocked ? setWatchRevealDay : undefined}
+      onRefresh={refresh}
+    />
+  );
   const readinessForm = (
     <>
-      {!watchJustSaved && <Collapse show={showCheckin}>
-        {showCheckin ? (
-          <TodayReadinessForm
-            plan={hasPlan ? activePlan : undefined}
-            token={token ?? ""}
-            sessionTitle={hasPlan && resolvedDecision.hasSession ? getSessionTitle(state.today.next_session) : undefined}
-            warnings={state.today.warnings}
-            onSavingChange={state.today.daily_watch && !state.today.daily_watch_unlocked ? setSavingWatch : undefined}
-            onSaved={state.today.daily_watch && !state.today.daily_watch_unlocked ? setWatchRevealDay : undefined}
-            onRefresh={refresh}
-          />
-        ) : null}
+      {/* When something else leads (an injury hold, a safety notice), the
+          check-in keeps its own card below. */}
+      {!watchJustSaved && <Collapse show={showCheckin && !checkinLeads}>
+        {showCheckin && !checkinLeads ? checkinForm(false) : null}
       </Collapse>}
       {state.today.daily_watch && (showCheckin || watchJustSaved || state.today.daily_watch_unlocked) ? (
         <DailyWatchPreview key={state.today.training_day} watch={state.today.daily_watch}
@@ -587,7 +595,7 @@ export function TodayScreen() {
             <TodayVerdict tone={verdictTone} kicker={verdictKicker} title={verdictTitle} line={verdictLine} />
           </div>
         )}
-        {allClear ? null : (
+        {showStrip ? (
           <TodayReadinessStrip
             hasPlan={hasPlan}
             canCheckIn={canCheckIn}
@@ -601,7 +609,9 @@ export function TodayScreen() {
             fightDay={fightDay}
             restDay={restDay}
           />
-        )}
+        ) : null}
+        {/* The check-in itself, inside the card that asks for it. */}
+        {!watchJustSaved && checkinLeads ? checkinForm(true) : null}
         {/* A refresh marks the guidance stale in place; swapping it for a
             one-line notice collapsed the page and pulled everything below up. */}
         {error ? null : <AutoHeight className={styles.decision}>

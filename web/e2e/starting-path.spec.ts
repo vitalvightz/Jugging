@@ -121,7 +121,9 @@ test("Home opens the scheduled session check-in in one tap on mobile", async ({ 
   await page.screenshot({ animations: "disabled", path: test.info().outputPath("athlete-home.png") });
   await action.click();
   const form = page.locator("#today-checkin");
-  await expect(form.getByText("Hard sparring", { exact: true })).toBeInViewport();
+  // One tap lands on the "Check in first" card with its questions in view.
+  await expect(page.locator("[data-verdict]")).toHaveText("Check in first");
+  await expect(page.locator("[data-verdict]")).toBeInViewport();
   await expect(form.getByRole("group", { name: "Sleep" })).toBeInViewport({ ratio: 1 });
   await page.screenshot({ animations: "disabled", path: test.info().outputPath("today-checkin.png") });
   await form.getByRole("button", { name: "Submit check-in" }).click();
@@ -141,7 +143,7 @@ test("Home keeps a daily check-in when an active plan has no scheduled session",
   await page.goto("/");
   await page.getByRole("link", { name: "Check in now" }).click();
   const form = page.locator("#today-checkin");
-  await expect(form.getByText("Fast check-in", { exact: true })).toBeInViewport();
+  await expect(page.locator("[data-verdict]")).toBeInViewport();
   await expect(form.getByRole("group", { name: "Sleep" })).toBeInViewport();
 });
 
@@ -271,9 +273,10 @@ for (const width of [320, 390, 1280]) {
       await expect(quickActions.getByRole("link", { name: "Add my plan" })).toHaveAttribute("href", "/plans/custom");
     }
     // The daily check-in is the same as a planned athlete's, sent plan-free.
-    await expect(page.getByRole("list", { name: "Today command status" })).toContainText("Check-in");
-    await expect(page.getByRole("list", { name: "Today command status" })).toContainText("Due");
-    await expect(page.locator("#today-checkin")).toBeVisible();
+    // The check-in leads: its questions sit inside the verdict card, no tiles.
+    await expect(page.locator("[data-verdict]")).toHaveText("Check in first");
+    await expect(page.getByRole("list", { name: "Today command status" })).toHaveCount(0);
+    await expect(page.locator("#today-checkin.today-checkin-embedded")).toBeVisible();
     await page.getByRole("button", { name: "Log session", exact: true }).click();
     const form = page.getByRole("form", { name: "Log session", exact: true });
     // A boxer's Activity choices are boxing session types.
@@ -287,7 +290,7 @@ for (const width of [320, 390, 1280]) {
     await expect(page.getByRole("button", { name: "Repeat last session", exact: true })).toContainText("Boxing · Pads");
     // Boxing gets no sparring follow-up; the tile now reports today's log.
     await expect(page.getByRole("dialog", { name: "Log your sparring" })).toHaveCount(0);
-    await expect(page.getByRole("list", { name: "Today command status" })).toContainText("Logged");
+    await expect(page.locator("[data-verdict]")).toHaveText("Check in first");
     await page.reload();
     // Still not checked in, so after reload the verdict leads with the check-in.
     await expect(page.locator("[data-verdict]")).toHaveText("Check in first");
@@ -401,7 +404,8 @@ for (const width of [320, 390, 1280]) {
     await manager.getByRole("button", { name: "Yes, resolve", exact: true }).click();
     await expect(manager).toContainText("Nothing flagged right now.");
     expect(writes[2]).toEqual({ injuries: [{ flag_id: "flag-1", status: "resolved" }] });
-    await expect(page.getByRole("list", { name: "Today command status" })).toContainText("None");
+    // Injury resolved and check-in still due: the tiles fold away again.
+    await expect(page.getByRole("list", { name: "Today command status" })).toHaveCount(0);
   });
 }
 
@@ -422,10 +426,8 @@ for (const width of [320, 390, 1280]) {
     await expect(page.getByRole("heading", { name: "Today", level: 1 })).toHaveCount(1);
     // Before the check-in the verdict asks for it; the camp name returns once checked in.
     await expect(page.locator("[data-verdict]")).toHaveText("Check in first");
-    const status = page.getByRole("list", { name: "Today command status" });
-    await expect(status).toContainText("Check-in");
-    await expect(status).not.toContainText("Not assessed");
-    await expect(page.locator("#today-checkin")).toBeVisible();
+    await expect(page.getByRole("list", { name: "Today command status" })).toHaveCount(0);
+    await expect(page.locator("#today-checkin.today-checkin-embedded")).toBeVisible();
     if (width > 720) await expect(page.getByRole("navigation", { name: "Quick actions" }).getByRole("link", { name: "View plan" })).toHaveAttribute("href", "/plans/plan-9");
     await expect(page.getByRole("navigation", { name: "Quick actions" }).getByRole("link", { name: "Add my plan" })).toHaveCount(0);
     // Shared sections are the same components as the no-plan state.
