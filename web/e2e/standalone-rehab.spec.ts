@@ -64,7 +64,7 @@ for (const width of [375, 1280]) {
     const exercise = page.locator(`[id="${decodeURIComponent(target!.slice(1))}"]`);
     await expect(exercise).toBeVisible();
     await exercise.getByRole("button").first().click();
-    await expect(page.getByRole("dialog")).toContainText("How to perform");
+    await expect(page.getByRole("dialog").getByRole("region", { name: "How to perform" })).toBeVisible();
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Complete rehab as shown", exact: true }).click();
     await expect(page.locator("#today-rehab")).toHaveCount(0);
