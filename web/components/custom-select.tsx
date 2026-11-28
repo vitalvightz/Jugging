@@ -1,9 +1,11 @@
 "use client";
 
 import {
+  startTransition,
   useCallback,
   useEffect,
   useId,
+  useOptimistic,
   useRef,
   useState,
   type CSSProperties,
@@ -29,7 +31,10 @@ type CustomSelectProps = {
 type MenuPhase = "closed" | "opening" | "open" | "closing";
 
 const MENU_OFFSET = 8;
+// Match custom-select-menu-out / custom-select-sheet-out in globals.css, so the
+// menu unmounts as its exit ends instead of popping out mid-fade.
 const MENU_ANIMATION_MS = 140;
+const SHEET_ANIMATION_MS = 160;
 const SHEET_MEDIA_QUERY = "(max-width: 720px)";
 
 export function CustomSelect({
@@ -55,6 +60,10 @@ export function CustomSelect({
   const [activeIndex, setActiveIndex] = useState(-1);
   const [menuStyle, setMenuStyle] = useState<CSSProperties>({});
   const [isSheetMode, setIsSheetMode] = useState(false);
+  // The picked value shows on the trigger at once; the parent's update (in a
+  // large form, an expensive re-render) runs as a transition behind it, so the
+  // menu closes smoothly instead of freezing on the tap.
+  const [shownValue, setShownValue] = useOptimistic(value);
 
   useEffect(() => {
     if (typeof window === "undefined") {
@@ -74,10 +83,10 @@ export function CustomSelect({
   const optionList = includeEmptyOption
     ? [{ label: placeholder, value: "" }, ...options]
     : options;
-  const selectedIndex = optionList.findIndex((option) => option.value === value);
-  const selectedLabel = options.find((option) => option.value === value)?.label ?? value;
+  const selectedIndex = optionList.findIndex((option) => option.value === shownValue);
+  const selectedLabel = options.find((option) => option.value === shownValue)?.label ?? shownValue;
   const triggerLabel = selectedLabel || placeholder;
-  const hasValue = Boolean(value);
+  const hasValue = Boolean(shownValue);
 
   function findEnabledIndex(startIndex: number, direction: 1 | -1): number {
     if (!optionList.length) {
@@ -135,8 +144,8 @@ export function CustomSelect({
       if (restoreFocus) {
         triggerRef.current?.focus({ preventScroll: true });
       }
-    }, MENU_ANIMATION_MS);
-  }, [clearCloseTimer, isMounted]);
+    }, isSheetMode ? SHEET_ANIMATION_MS : MENU_ANIMATION_MS);
+  }, [clearCloseTimer, isMounted, isSheetMode]);
 
   function openMenu(preferredIndex?: number) {
     if (disabled) {
@@ -165,8 +174,11 @@ export function CustomSelect({
     if (option?.disabled) {
       return;
     }
-    onChange(nextValue);
     closeMenu({ restoreFocus: true });
+    startTransition(() => {
+      setShownValue(nextValue);
+      onChange(nextValue);
+    });
   }
 
   function handleTriggerKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
@@ -255,8 +267,14 @@ export function CustomSelect({
       closeMenu();
     }
 
-    function handleViewportChange() {
-      if (!isOpen) {
+    function handleViewportChange(event: Event) {
+      // The sheet is pinned to the viewport, and scrolling the option list
+      // itself never moves the trigger: re-measuring there re-rendered every
+      // option on every scroll frame.
+      if (!isOpen || isSheetMode) {
+        return;
+      }
+      if (event.type === "scroll" && event.target instanceof Node && menuRef.current?.contains(event.target)) {
         return;
       }
       updateMenuPosition();
@@ -271,7 +289,7 @@ export function CustomSelect({
       window.removeEventListener("resize", handleViewportChange);
       window.removeEventListener("scroll", handleViewportChange, true);
     };
-  }, [closeMenu, isMounted, isOpen, updateMenuPosition]);
+  }, [closeMenu, isMounted, isOpen, isSheetMode, updateMenuPosition]);
 
   useEffect(() => {
     if (!isOpen || activeIndex < 0) {
@@ -331,7 +349,7 @@ export function CustomSelect({
                 ) : null}
                 <div className="custom-select-menu-scroll" role="listbox" id={menuId} aria-labelledby={id}>
                   {optionList.map((option, index) => {
-                    const isSelected = option.value === value;
+                    const isSelected = option.value === shownValue;
                     const isActive = index === activeIndex;
                     return (
                       <button

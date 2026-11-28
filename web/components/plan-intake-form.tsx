@@ -910,6 +910,41 @@ type TrainingGateDecision =
   | { kind: "hard_error"; message: string; source: "availability" | "sparring" }
   | { kind: "warning_ack_required"; message: string; shouldRedirectToTraining: boolean };
 
+type HydratedIntakeState = {
+  form: PlanRequest;
+  guidedInjuries: GuidedInjuryState[];
+  activeGuidedInjuryIndex: number | null;
+  isInjuryMapOpen: boolean;
+  noRestrictions: boolean;
+  noScheduledFight: boolean;
+  currentStep: number;
+};
+
+/** The intake as the saved profile and draft describe it. */
+function hydrateIntakeState(me: NonNullable<ReturnType<typeof useAppSession>["me"]>): HydratedIntakeState {
+  const nextForm = syncDeviceFields(hydratePlanRequest(me), me.profile.athlete_timezone);
+  const draft = (me.profile.onboarding_draft as DraftMetadata | null | undefined) ?? null;
+  const nextGuidedInjuries = hydrateGuidedInjuryStates({
+    injuries: nextForm.injuries,
+    guided_injury: draft?.guided_injury ?? nextForm.guided_injury,
+    guided_injuries: draft?.guided_injuries ?? nextForm.guided_injuries,
+  });
+  const nextGuidedInjuryFields = buildGuidedInjuryFields(nextGuidedInjuries);
+  const hasStoredRestrictions = Boolean(
+    nextGuidedInjuryFields.injuries || nextForm.injuries?.trim() || nextGuidedInjuries.some((injury) => hasGuidedInjuryContent(injury)),
+  );
+  const savedStep = Number(draft?.current_step ?? 0);
+  return {
+    form: { ...nextForm, ...nextGuidedInjuryFields },
+    guidedInjuries: nextGuidedInjuries,
+    activeGuidedInjuryIndex: nextGuidedInjuries.length ? 0 : null,
+    isInjuryMapOpen: !nextGuidedInjuries[0]?.area.trim(),
+    noRestrictions: !hasStoredRestrictions,
+    noScheduledFight: Boolean(draft?.no_scheduled_fight ?? nextForm.no_scheduled_fight),
+    currentStep: Number.isFinite(savedStep) ? Math.min(Math.max(savedStep, 0), steps.length - 1) : 0,
+  };
+}
+
 export function PlanIntakeForm() {
   const t = useTranslations("Onboarding");
   const router = useRouter();
@@ -924,18 +959,23 @@ export function PlanIntakeForm() {
   // Settings and rolls over on a birthday with nothing for the athlete to edit.
   const derivedAge = deriveAgeFromDateOfBirth(me?.profile.date_of_birth);
   const healthConsentGranted = hasHealthDataConsent(me);
-  const [currentStep, setCurrentStep] = useState(0);
+  // The compliance gate only mounts this once the profile is loaded, so the
+  // saved draft is normally here on the first render. Starting from it (not an
+  // empty form filled in by an effect after paint) removes the blank-form flash
+  // and the jump from step 1 to the saved step.
+  const [initialState] = useState<HydratedIntakeState | null>(() => (me ? hydrateIntakeState(me) : null));
+  const [currentStep, setCurrentStep] = useState(initialState?.currentStep ?? 0);
   const [isMobileProgressOpen, setIsMobileProgressOpen] = useState(false);
-  const [form, setForm] = useState<PlanRequest>(emptyPlanRequest());
-  const [guidedInjuries, setGuidedInjuries] = useState<GuidedInjuryState[]>([]);
-  const [activeGuidedInjuryIndex, setActiveGuidedInjuryIndex] = useState<number | null>(null);
-  const [isInjuryMapOpen, setIsInjuryMapOpen] = useState(true);
-  const [noRestrictions, setNoRestrictions] = useState(true);
+  const [form, setForm] = useState<PlanRequest>(() => initialState?.form ?? emptyPlanRequest());
+  const [guidedInjuries, setGuidedInjuries] = useState<GuidedInjuryState[]>(initialState?.guidedInjuries ?? []);
+  const [activeGuidedInjuryIndex, setActiveGuidedInjuryIndex] = useState<number | null>(initialState?.activeGuidedInjuryIndex ?? null);
+  const [isInjuryMapOpen, setIsInjuryMapOpen] = useState(initialState?.isInjuryMapOpen ?? true);
+  const [noRestrictions, setNoRestrictions] = useState(initialState?.noRestrictions ?? true);
   const [showClearInjuriesConfirm, setShowClearInjuriesConfirm] = useState(false);
   const [bodyMapSide, setBodyMapSide] = useState<BodyMapSide>("front");
-  const [noScheduledFight, setNoScheduledFight] = useState(false);
+  const [noScheduledFight, setNoScheduledFight] = useState(initialState?.noScheduledFight ?? false);
   const [pendingInjuryRemovalIndex, setPendingInjuryRemovalIndex] = useState<number | null>(null);
-  const [hydrated, setHydrated] = useState(false);
+  const [hydrated, setHydrated] = useState(initialState !== null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -945,9 +985,16 @@ export function PlanIntakeForm() {
   const [invalidFieldId, setInvalidFieldId] = useState<string | null>(null);
   const [validationFocusRequest, setValidationFocusRequest] = useState<{ fieldId: string; nonce: number } | null>(null);
   const lastSavedSnapshotRef = useRef<string>("");
+  const latestMeRef = useRef(me);
+  const saveChainRef = useRef<Promise<void>>(Promise.resolve());
+  const pendingSaveCountRef = useRef(0);
   const issueRedirectConsumedRef = useRef(false);
   const pendingRemovalRef = useRef<HTMLDivElement | null>(null);
   const recordHasError = !isValidRecordFormat(form.athlete.record ?? "");
+
+  useEffect(() => {
+    latestMeRef.current = me;
+  }, [me]);
 
     // ── Days-out policy: compute field visibility/disablement ───────────
   const daysUntilFight = computeDaysUntilFight(form.fight_date);
@@ -989,33 +1036,19 @@ export function PlanIntakeForm() {
     });
   }, [lockedFightWeekday]);
 
+  // Fallback for a profile that arrives after mount.
   useEffect(() => {
     if (!me || hydrated) {
       return;
     }
-    const nextForm = syncDeviceFields(hydratePlanRequest(me), me.profile.athlete_timezone);
-    const draft = (me.profile.onboarding_draft as DraftMetadata | null | undefined) ?? null;
-    const nextGuidedInjuries = hydrateGuidedInjuryStates({
-      injuries: nextForm.injuries,
-      guided_injury: draft?.guided_injury ?? nextForm.guided_injury,
-      guided_injuries: draft?.guided_injuries ?? nextForm.guided_injuries,
-    });
-    const nextGuidedInjuryFields = buildGuidedInjuryFields(nextGuidedInjuries);
-    const hasStoredRestrictions = Boolean(
-      nextGuidedInjuryFields.injuries || nextForm.injuries?.trim() || nextGuidedInjuries.some((injury) => hasGuidedInjuryContent(injury)),
-    );
-
-    setForm({
-      ...nextForm,
-      ...nextGuidedInjuryFields,
-    });
-    setGuidedInjuries(nextGuidedInjuries);
-    setActiveGuidedInjuryIndex(nextGuidedInjuries.length ? 0 : null);
-    setIsInjuryMapOpen(!nextGuidedInjuries[0]?.area.trim());
-    setNoRestrictions(!hasStoredRestrictions);
-    setNoScheduledFight(Boolean(draft?.no_scheduled_fight ?? nextForm.no_scheduled_fight));
-    const savedStep = Number(draft?.current_step ?? 0);
-    setCurrentStep(Number.isFinite(savedStep) ? Math.min(Math.max(savedStep, 0), steps.length - 1) : 0);
+    const next = hydrateIntakeState(me);
+    setForm(next.form);
+    setGuidedInjuries(next.guidedInjuries);
+    setActiveGuidedInjuryIndex(next.activeGuidedInjuryIndex);
+    setIsInjuryMapOpen(next.isInjuryMapOpen);
+    setNoRestrictions(next.noRestrictions);
+    setNoScheduledFight(next.noScheduledFight);
+    setCurrentStep(next.currentStep);
     setHydrated(true);
   }, [hydrated, me]);
 
@@ -1028,7 +1061,14 @@ export function PlanIntakeForm() {
     }
   }, [healthConsentGranted]);
 
+  const scrolledStepRef = useRef(currentStep);
   useEffect(() => {
+    // Only on a real step change: on mount the route already opened at the
+    // top, and a smooth scroll there read as the page lurching on load.
+    if (scrolledStepRef.current === currentStep) {
+      return;
+    }
+    scrolledStepRef.current = currentStep;
     // Skip top-scroll when a validation focus is pending — the focus effect
     // will scroll the user directly to the invalid field instead.
     if (validationFocusRequest) {
@@ -1907,21 +1947,30 @@ export function PlanIntakeForm() {
     return true;
   }
 
-  async function persistDraft(step = currentStep, snapshot?: PlanRequest) {
-    if (!session?.access_token) {
-      return;
+  /**
+   * Saves the draft. Saves run one at a time in the order they were asked
+   * for: step changes no longer wait on them, so two can overlap, and a slower
+   * earlier save must not land after a later one and roll the draft back.
+   */
+  function persistDraft(step = currentStep, snapshot?: PlanRequest): Promise<void> {
+    const accessToken = session?.access_token;
+    if (!accessToken) {
+      return Promise.resolve();
     }
     const nextForm = snapshot ?? buildFormSnapshot();
+    const draftNoScheduledFight = noScheduledFight;
     setForm(nextForm);
     setSaveStatus("saving");
-    try {
+    pendingSaveCountRef.current += 1;
+
+    const save = async () => {
       const nextDraft = {
-        ...mergePlanRequestDraft(me?.profile.onboarding_draft as Record<string, unknown> | null | undefined, nextForm, step),
+        ...mergePlanRequestDraft(latestMeRef.current?.profile.onboarding_draft as Record<string, unknown> | null | undefined, nextForm, step),
         ...nextForm,
         current_step: step,
-        no_scheduled_fight: noScheduledFight,
+        no_scheduled_fight: draftNoScheduledFight,
       };
-      await saveOnboardingDraft(session.access_token, {
+      await saveOnboardingDraft(accessToken, {
         full_name: nextForm.athlete.full_name,
         technical_style: nextForm.athlete.technical_style,
         tactical_style: nextForm.athlete.tactical_style,
@@ -1932,17 +1981,31 @@ export function PlanIntakeForm() {
         onboarding_draft: nextDraft,
       });
 
-      const nextMe = mergeSavedOnboardingDraft(me, nextDraft, nextForm.athlete);
+      const nextMe = mergeSavedOnboardingDraft(latestMeRef.current, nextDraft, nextForm.athlete);
       if (nextMe) {
+        // The next queued save merges onto this before React re-renders.
+        latestMeRef.current = nextMe;
         replaceMe(nextMe);
       }
       lastSavedSnapshotRef.current = JSON.stringify(nextForm);
-      setSaveStatus("saved");
-      setLastSavedAt(Date.now());
-    } catch (persistError) {
-      setSaveStatus("error");
-      throw persistError;
-    }
+    };
+
+    const result = saveChainRef.current.then(save);
+    saveChainRef.current = result.catch(() => undefined);
+    return result.then(
+      () => {
+        pendingSaveCountRef.current -= 1;
+        if (pendingSaveCountRef.current === 0) {
+          setSaveStatus("saved");
+          setLastSavedAt(Date.now());
+        }
+      },
+      (persistError: unknown) => {
+        pendingSaveCountRef.current -= 1;
+        setSaveStatus("error");
+        throw persistError;
+      },
+    );
   }
 
   function handleSaveDraft() {
@@ -1972,19 +2035,17 @@ export function PlanIntakeForm() {
     setMessage(null);
     setError(null);
     setInvalidFieldId(null);
-    startTransition(async () => {
-      const nextForm = buildFormSnapshot();
-      if (!validateCurrentStep(nextForm, "next", nextStep)) {
-        return;
-      }
-      setCurrentStep(nextStep);
-      setIsMobileProgressOpen(false);
-      try {
-        await persistDraft(nextStep);
-      } catch {
-        // Draft persistence is best-effort; navigation has already advanced.
-      }
-    });
+    const nextForm = buildFormSnapshot();
+    if (!validateCurrentStep(nextForm, "next", nextStep)) {
+      return;
+    }
+    // Move now. This used to sit inside the save's transition, and React holds
+    // a transition's updates until its async work ends — so every Continue
+    // waited on the network before the next step appeared.
+    setCurrentStep(nextStep);
+    setIsMobileProgressOpen(false);
+    // Best-effort; the save indicator reports a failure and offers a retry.
+    persistDraft(nextStep, nextForm).catch(() => undefined);
   }
 
   function handleBack() {
@@ -2032,13 +2093,8 @@ export function PlanIntakeForm() {
       return;
     }
 
-    startTransition(async () => {
-      try {
-        await persistDraft(targetStep);
-      } catch {
-        // Keep jump navigation responsive even if background draft persistence fails.
-      }
-    });
+    // Background save: jump navigation never waits on it.
+    persistDraft(targetStep, getNextForm()).catch(() => undefined);
   }
 
   function handleGenerate() {

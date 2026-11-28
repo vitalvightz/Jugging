@@ -42,14 +42,19 @@ function ComplianceAcceptance() {
   const [healthDataConsent, setHealthDataConsent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The profile as it was when CONTINUE was pressed. Once the save lands the
+  // live profile no longer needs these fields; reading it would collapse the
+  // form under the athlete in the moment before the fade covers the page.
+  const [submittedMe, setSubmittedMe] = useState<typeof me>(null);
+  const shownMe = submittedMe ?? me;
   const token = session?.access_token ?? "";
   const role = me?.profile.role;
-  const needsDateOfBirth = !me?.profile.date_of_birth || !me?.profile.meets_minimum_age;
-  const needsTerms = !me?.profile.terms_accepted;
-  const needsHealthConsent = !hasHealthDataConsent(me);
+  const needsDateOfBirth = !shownMe?.profile.date_of_birth || !shownMe?.profile.meets_minimum_age;
+  const needsTerms = !shownMe?.profile.terms_accepted;
+  const needsHealthConsent = !hasHealthDataConsent(shownMe);
   const isPending = requiresComplianceAcceptance(me);
   const dateOfBirthError = needsDateOfBirth ? validateDateOfBirth(dateOfBirth) : null;
-  const consentCopy = consentCopyForBand(provisionalAgeBand(dateOfBirth || me?.profile.date_of_birth || ""));
+  const consentCopy = consentCopyForBand(provisionalAgeBand(dateOfBirth || shownMe?.profile.date_of_birth || ""));
   const canContinue =
     !isSubmitting &&
     !dateOfBirthError &&
@@ -65,11 +70,13 @@ function ComplianceAcceptance() {
 
   // Once the durable profile markers exist this route must never gate again —
   // protecting against stale links, bookmarks and a double submit.
+  // Not while submitting: submit() navigates behind the fade itself, and this
+  // redirect firing on the replaced profile would jump there before the cover.
   useEffect(() => {
-    if (role === "athlete" && !isPending) {
+    if (role === "athlete" && !isPending && !isSubmitting) {
       router.replace(getAuthenticatedLandingHref(me, returnHref));
     }
-  }, [isPending, me, returnHref, role, router]);
+  }, [isPending, isSubmitting, me, returnHref, role, router]);
 
   async function submit() {
     if (isSubmitting) {
@@ -84,6 +91,7 @@ function ComplianceAcceptance() {
       return;
     }
     setIsSubmitting(true);
+    setSubmittedMe(me);
     setError(null);
     try {
       const nextMe = await recordCompliance(token, {
@@ -103,6 +111,7 @@ function ComplianceAcceptance() {
           ? submitError.message
           : "Your details could not be saved. Try again.",
       );
+      setSubmittedMe(null);
       setIsSubmitting(false);
     }
   }

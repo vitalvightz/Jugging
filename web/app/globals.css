@@ -4638,13 +4638,11 @@ html[data-theme="light"]:root a.weigh-in-surface:focus-visible {
   line-height: 1.4;
 }
 
-.custom-select-menu[data-state="opening"] {
-  animation: custom-select-menu-in 140ms ease forwards;
-}
-
+/* "opening" flips to "open" one frame in. Both states carry the same
+   animation so it runs to the end instead of snapping visible mid-fade. */
+.custom-select-menu[data-state="opening"],
 .custom-select-menu[data-state="open"] {
-  opacity: 1;
-  transform: translateY(0);
+  animation: custom-select-menu-in 140ms ease forwards;
 }
 
 .custom-select-menu[data-state="closing"] {
@@ -4696,7 +4694,8 @@ html[data-theme="light"]:root a.weigh-in-surface:focus-visible {
   transform-origin: bottom center;
 }
 
-.custom-select-menu-sheet[data-state="opening"] {
+.custom-select-menu-sheet[data-state="opening"],
+.custom-select-menu-sheet[data-state="open"] {
   animation: custom-select-sheet-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
 
@@ -17981,6 +17980,13 @@ html[data-app-surface="workspace"][data-theme="dark"] .desktop-nav-toggle {
   border-radius: 50%;
   background: var(--text-muted);
   flex-shrink: 0;
+}
+
+/* Unlock moments (lib/unlock-moments.ts) swap the dot for the animated mark. */
+.toast-mark {
+  display: block;
+  flex-shrink: 0;
+  color: var(--text-primary);
 }
 
 .toast-success {

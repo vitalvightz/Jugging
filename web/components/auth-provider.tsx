@@ -95,6 +95,15 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
   const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latestMeRef = useRef<MeResponse | null>(me);
   const loadMeRef = useRef<LoadMe | null>(null);
+  const sessionRef = useRef<AppSession | null>(session);
+  // Bumped by replaceMe. A /me load that started before a screen replaced the
+  // profile (signup recording consent, a starting-path save) must not land its
+  // older response on top, or the next route sees a stale profile and bounces.
+  const replaceSeqRef = useRef(0);
+
+  useEffect(() => {
+    sessionRef.current = session;
+  }, [session]);
 
   useEffect(() => {
     latestMeRef.current = me;
@@ -120,6 +129,7 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
     loadGenerationRef.current = currentLoadId;
     let shouldHoldHydration = false;
     let admissionChecked = false;
+    const replaceSeqAtStart = replaceSeqRef.current;
 
     if (!nextSession?.access_token) {
       if (loadGenerationRef.current === currentLoadId) {
@@ -160,7 +170,11 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
         setIsMeHydrated(true);
         return;
       }
-      if (hydratedAccessTokenRef.current !== nextSession.access_token && !hasCurrentProfile) setMe(null);
+      if (
+        hydratedAccessTokenRef.current !== nextSession.access_token
+        && !hasCurrentProfile
+        && replaceSeqRef.current === replaceSeqAtStart
+      ) setMe(null);
       setIsMeHydrated(false);
 
       let nextMe: MeResponse | null = null;
@@ -192,7 +206,13 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
       }
       clearRetryTimer();
       setHasTransientMeError(false);
-      setMe(nextMe);
+      const replacedDuringLoad = replaceSeqRef.current !== replaceSeqAtStart
+        && Boolean(latestMeRef.current && latestMeRef.current.profile.athlete_id === nextSession.user_id);
+      if (replacedDuringLoad) {
+        nextMe = latestMeRef.current;
+      } else {
+        setMe(nextMe);
+      }
       // Set now, not after the render commits: the auth-change and getSession
       // paths both load at startup, and the later one must see this result.
       latestMeRef.current = nextMe;
@@ -393,8 +413,13 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
   }
 
   function replaceMe(nextMe: MeResponse | null) {
+    replaceSeqRef.current += 1;
+    latestMeRef.current = nextMe;
     setMe(nextMe);
-    hydratedAccessTokenRef.current = nextMe && session?.access_token ? session.access_token : null;
+    // Read the live session: a caller that just signed up holds a closure from
+    // before the session existed.
+    const accessToken = sessionRef.current?.access_token;
+    hydratedAccessTokenRef.current = nextMe && accessToken ? accessToken : null;
     setIsMeHydrated(true);
   }
 

@@ -85,6 +85,14 @@ export function AuthForm({
     return `/login${params.size ? `?${params}` : ""}`;
   };
   const emailInputRef = useRef<HTMLInputElement | null>(null);
+  // Set once this form has started its own navigation (behind the fade). The
+  // already-signed-in redirect below must then stand down: it would otherwise
+  // jump to a route before the fade covers it, or to a stale-profile route.
+  const navigationStartedRef = useRef(false);
+  const navigateAway = (href: string) => {
+    navigationStartedRef.current = true;
+    fadeNavigate(() => router.replace(href));
+  };
   const [showEmail, setShowEmail] = useState(false);
   const [accountType, setAccountType] = useState<"athlete" | "coach">("athlete");
   const [isGooglePending, setIsGooglePending] = useState(false);
@@ -100,6 +108,10 @@ export function AuthForm({
   const [verificationEmail, setVerificationEmail] = useState<string | null>(null);
   const [verificationCode, setVerificationCode] = useState("");
   const [resendCooldown, setResendCooldown] = useState(0);
+  // The code step has no security check of its own: the one passed at signup
+  // already covered it, and verifying a code needs none. Only a resend does
+  // (Supabase checks it on /resend), so it runs only once Resend is tapped.
+  const [resendChallengeOpen, setResendChallengeOpen] = useState(false);
   const [isVerifyPending, startVerifyTransition] = useTransition();
   const [isResendPending, startResendTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
@@ -147,6 +159,18 @@ export function AuthForm({
   const handleCaptchaUnavailable = useCallback(() => {
     setError(CAPTCHA_UNAVAILABLE_MESSAGE);
   }, []);
+  const sendResendRef = useRef<(token: string | undefined) => void>(() => undefined);
+  // Stable, so the widget is not re-created on every render.
+  const handleResendToken = useCallback((token: string | null) => {
+    setCaptchaToken(token);
+    if (!token) return;
+    setResendChallengeOpen(false);
+    sendResendRef.current(token);
+  }, []);
+  const handleResendCaptchaUnavailable = useCallback(() => {
+    setResendChallengeOpen(false);
+    setError(CAPTCHA_UNAVAILABLE_MESSAGE);
+  }, []);
 
   function resetCaptcha() {
     if (!requiresCaptcha) {
@@ -157,13 +181,17 @@ export function AuthForm({
   }
 
   useEffect(() => {
-    if (!isReady) {
+    if (!isReady || navigationStartedRef.current) {
       return;
     }
-    if (session && me && !(mode === "signup" && (isPending || isVerifyPending))) {
+    // A submit in flight owns the redirect for both modes.
+    if (session && me && !isPending && !isVerifyPending) {
+      navigationStartedRef.current = true;
       router.replace(destination(me));
     }
-  }, [isReady, me, router, session, mode, isPending, isVerifyPending, accountType]);
+    // destination reads accountType and the URL; its identity changes each render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isReady, me, router, session, isPending, isVerifyPending]);
 
   useEffect(() => {
     if (showEmail) {
@@ -201,7 +229,7 @@ export function AuthForm({
         ...(healthDataConsent ? { health_data_consent: true } : {}),
       });
       replaceMe(nextMe);
-      fadeNavigate(() => router.replace(destination(nextMe)));
+      navigateAway(destination(nextMe));
     } catch (complianceError) {
       setError(
         complianceError instanceof Error
@@ -332,7 +360,7 @@ export function AuthForm({
 
       const accessToken = data.session?.access_token ?? null;
       if (!accessToken) {
-        fadeNavigate(() => router.replace("/plans"));
+        navigateAway("/plans");
         return;
       }
 
@@ -348,7 +376,8 @@ export function AuthForm({
         return;
       }
       const nextMe = await getMe(accessToken).catch(() => null);
-      fadeNavigate(() => router.replace(nextMe ? destination(nextMe) : "/plans"));
+      if (nextMe) replaceMe(nextMe);
+      navigateAway(nextMe ? destination(nextMe) : "/plans");
     });
   }
 
@@ -384,12 +413,16 @@ export function AuthForm({
     if (!verificationEmail) return;
     setMessage(null);
     setError(null);
-    const captchaTokenForRequest = requiresCaptcha ? captchaToken ?? undefined : undefined;
-    if (requiresCaptcha && !captchaTokenForRequest) {
-      setError(CAPTCHA_REQUIRED_MESSAGE);
+    if (requiresCaptcha && !captchaToken) {
+      // Sent from handleResendToken as soon as the check passes.
+      setResendChallengeOpen(true);
       return;
     }
+    sendResendCode(requiresCaptcha ? captchaToken ?? undefined : undefined);
+  }
 
+  function sendResendCode(captchaTokenForRequest: string | undefined) {
+    if (!verificationEmail) return;
     startResendTransition(async () => {
       let result;
       try {
@@ -416,10 +449,15 @@ export function AuthForm({
     });
   }
 
+  useEffect(() => {
+    sendResendRef.current = sendResendCode;
+  });
+
   function handleUseDifferentEmail() {
     setVerificationEmail(null);
     setVerificationCode("");
     setResendCooldown(0);
+    setResendChallengeOpen(false);
     setMessage(null);
     setError(null);
   }
@@ -533,12 +571,14 @@ export function AuthForm({
               <p className="muted auth-verify-hint">{t("linkFallback")}</p>
             </div>
 
-            <TurnstileChallenge
-              action="signup"
-              onTokenChange={setCaptchaToken}
-              onUnavailable={handleCaptchaUnavailable}
-              resetKey={captchaResetKey}
-            />
+            {resendChallengeOpen ? (
+              <TurnstileChallenge
+                action="signup"
+                onTokenChange={handleResendToken}
+                onUnavailable={handleResendCaptchaUnavailable}
+                resetKey={captchaResetKey}
+              />
+            ) : null}
 
             <div className="form-actions auth-form-actions">
               <button
@@ -553,7 +593,8 @@ export function AuthForm({
                   type="button"
                   className="auth-text-link auth-magic-link-action"
                   onClick={handleResendCode}
-                  disabled={isResendPending || resendCooldown > 0 || isCaptchaBlocked}
+                  disabled={isResendPending || resendChallengeOpen || resendCooldown > 0}
+                  aria-busy={isResendPending || resendChallengeOpen || undefined}
                 >
                   {resendCooldown > 0 ? t("resendIn", { seconds: resendCooldown }) : t("resendCode")}
                 </button>
