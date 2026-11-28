@@ -12,7 +12,7 @@
 /* Keep the shared equipment tiles (globals.css) intact inside the sheet's form styles. */
 .equipment :global(.equipment-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; }
 .equipment :global(.equipment-tile) span { overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
-@media (max-width: 360px) { .equipment :global(.equipment-tile) { gap: 7px; padding: 9px 8px; font-size: 0.78rem; } }
+@media (max-width: 360px) { .equipment :global(.equipment-tile) { padding: 9px 8px; } }
 .equipment :global(.equipment-tile) { display: flex; gap: 9px; color: var(--text-primary); font-size: 0.86rem; }
 .equipment :global(.equipment-tile) input[type="checkbox"] { width: 16px; height: 16px; min-height: 16px; margin: 0; padding: 0; flex: 0 0 16px; accent-color: var(--brand-red); }
 .discovery > summary { min-height: 44px; }

@@ -3,7 +3,6 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px 12px;
-  margin-block: 0 16px;
   padding: 14px 16px;
   border: 1px solid color-mix(in srgb, var(--success-ink) 30%, var(--border-default));
   border-radius: var(--radius-card, 16px);

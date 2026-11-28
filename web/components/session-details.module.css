@@ -77,7 +77,6 @@
 .manualHead h3 { margin: 0; }
 .manualAction { min-height: 44px; padding: 0 2px; border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .manualAction:hover { color: var(--text-primary); }
-.recordedHeading { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 10px; color: var(--text-muted); }
 .response { margin-top: 16px; padding-left: 12px; border-left: 2px solid var(--border-default); font-size: 13px; }
 .response > span { color: var(--text-muted); }
 .response p { margin: 8px 0; }
