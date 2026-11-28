@@ -73,6 +73,7 @@ export function RehabExerciseGuide({ block, demo, children }: { block: Structure
   return <div className="injury-sheet-body ex-detail rehab-guide sp-block-embedded">
     {summary ? <p className={measured ? "rehab-guide-dose" : "rehab-guide-pace"} aria-label="Exercise prescription">{summary}</p> : null}
     {quick.setup.length || quick.limits.length || quick.range ? <section className="rehab-guide-how" aria-label="How to perform">
+      <h3 className="sp-stat-label">What to do</h3>
       {quick.setup.length ? <p>{quick.setup.join(" ")}</p> : null}
       {quick.range || quick.limits.length ? <p>{[quick.range ? `${quick.range}.` : null, ...quick.limits].filter(Boolean).join(" ")}</p> : null}
     </section> : null}
