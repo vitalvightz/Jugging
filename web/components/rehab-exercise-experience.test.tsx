@@ -8,6 +8,7 @@ import { ExerciseMediaProvider } from "./exercise-demo";
 import { ExerciseLogProvider } from "./exercise-log";
 import { ExerciseRow } from "./structured-plan-renderer";
 import type { ExerciseMedia, StructuredBlock } from "@/lib/types";
+import pathways from "../../data/rehab_pathways.json";
 
 // Exported by the real Today API; numeric prescriptions are never re-created here.
 const fixtures = JSON.parse(readFileSync("e2e/fixtures/rehab-today.json", "utf8"));
@@ -15,6 +16,8 @@ const load: StructuredBlock = fixtures.achilles.view.live_prescription.session.b
 const restore: StructuredBlock = fixtures.chest.view.live_prescription.session.blocks[0];
 const demo: ExerciseMedia = { provider: "youtube", video_id: "AAAAAAAAAAA", start_s: 0, source: "curated" };
 const bankFixtures = JSON.parse(readFileSync("e2e/fixtures/rehab-bank-publication.json", "utf8"));
+const shoulderBruise = pathways.profiles.flatMap(profile => profile.prescriptions)
+  .find(prescription => prescription.drill_id === "shoulder_contusion_recovery_support")!;
 
 async function open(block: StructuredBlock, media: ExerciseMedia | null, running = false) {
   const container = document.createElement("div"); document.body.append(container);
@@ -38,7 +41,7 @@ for (const [pilot, block] of Object.entries(fixtures.pilot_blocks) as Array<[str
         assert.ok(words(sheet.textContent!).includes(words(sentence)), `Missing approved instruction: ${sentence}`);
       }
       const dose = sheet.querySelector(".rehab-guide-dose")!.textContent!;
-      assert.ok(dose.includes(`Sets${block.sets}`) && dose.includes(`Reps${block.reps}`));
+      assert.ok(dose.includes(`${block.sets} set`) && dose.includes(`${block.reps} reps`));
       assert.match(sheet.textContent!, /Bodyweight only/);
       assert.match(sheet.textContent!, /Safety limits/);
       // Multi-sentence rules become one safety bullet per sentence, unchanged.
@@ -50,11 +53,32 @@ for (const [pilot, block] of Object.entries(fixtures.pilot_blocks) as Array<[str
   });
 }
 
+test("shoulder bruise has one stop cue and keeps urgent help outside Safety details", async () => {
+  const { sheet, cleanup } = await open({
+    block_type: "rehab", block_id: "shoulder-bruise", rehab_drill_id: shoulderBruise.drill_id,
+    display_name: "Shoulder contusion protection guidance", dose: {}, drill_snapshot: { equipment: [] },
+    instructions: shoulderBruise.instructions, stop_rules: shoulderBruise.stop_when,
+    frequency: shoulderBruise.frequency, source_references: shoulderBruise.sources,
+  }, null);
+  try {
+    const details = sheet.querySelector<HTMLDetailsElement>(".rehab-guide-details")!;
+    assert.equal(details.open, false);
+    assert.match(sheet.querySelector(".rehab-guide-pace")!.textContent!, /Self-paced/);
+    assert.match(sheet.querySelector(".rehab-guide-how")!.textContent!, /Follow any sling or movement limits/);
+    assert.equal(sheet.querySelectorAll(".rehab-guide-stop").length, 1);
+    assert.match(sheet.querySelector(".rehab-guide-warning")!.textContent!, /Get urgent help.*tight swelling/);
+    assert.equal(sheet.querySelector(".rehab-guide-warning")!.closest("details"), null);
+    assert.equal(sheet.querySelectorAll("ul:not(details ul), ol").length, 0);
+    assert.match(details.textContent!, /expanding lump or hematoma/);
+    assert.equal(details.querySelectorAll("a").length, shoulderBruise.sources.length);
+  } finally { cleanup(); }
+});
+
 for (const running of [false, true]) {
   test(`actual Today LOAD prescription and demo remain available with running=${running}`, async () => {
     const { sheet, cleanup } = await open(load, demo, running);
     try {
-      assert.match(sheet.querySelector(".rehab-guide-dose")!.textContent!, /Reps10.*Sets1/);
+      assert.match(sheet.querySelector(".rehab-guide-dose")!.textContent!, /1 set.*10 reps/);
       assert.match(sheet.textContent!, /stable support/i);
       assert.match(sheet.textContent!, /Bodyweight only/);
       assert.match(sheet.textContent!, /Floor level only/);
@@ -76,7 +100,7 @@ for (const media of [null, { ...demo, video_id: "invalid" }]) {
       assert.match(sheet.textContent!, /Go at your own pace/);
       assert.match(sheet.textContent!, /Avoid forced chest stretches/);
       assert.doesNotMatch(sheet.textContent!, /Demo not assigned|Demo video/);
-      assert.match(sheet.textContent!, /How to perform/);
+      assert.ok(sheet.querySelector('[aria-label="How to perform"]'));
       assert.equal(sheet.querySelector("iframe, .ex-demo"), null);
       assert.equal(sheet.querySelector(".sp-block-stats"), null);
       assert.doesNotMatch(sheet.textContent!, /\b\d+ (sets?|reps?|seconds?|kg)\b|ResistanceBodyweight/);
@@ -102,7 +126,7 @@ for (const [pilot, fixture] of Object.entries(bankFixtures) as Array<[string, ty
         assert.doesNotMatch(sheet.textContent!, /Self-paced/);
       }
       assert.doesNotMatch(sheet.textContent!, /Demo not assigned|Demo video/);
-      assert.ok(sheet.querySelector(".rehab-guide-how ol li"));
+      assert.ok(sheet.querySelector(".rehab-guide-how p"));
       assert.equal(sheet.querySelectorAll("form").length, 0);
     } finally { cleanup(); }
   });

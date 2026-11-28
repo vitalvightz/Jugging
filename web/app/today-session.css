@@ -769,11 +769,12 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
 .rehab-guide { gap: 16px; padding-bottom: 24px; }
 .rehab-guide-demo:empty { display: none; }
 .rehab-guide-pace { margin: 0; font-size: var(--type-body-sm); }
-.rehab-guide-how { padding: 12px 12px 12px; border-left: 3px solid var(--brand-red); background: var(--bg-support); }
-.rehab-guide-how ol { counter-reset: rehab-step; list-style: none; display: grid; gap: 12px; margin: 8px 0 0; padding: 0; }
-.rehab-guide-how li { counter-increment: rehab-step; display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; color: var(--text-primary); font-size: 0.92rem; line-height: 1.5; overflow-wrap: anywhere; }
-.rehab-guide-how li::before { content: counter(rehab-step) "."; color: var(--text-muted); font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.85; }
-.rehab-guide-requirements:empty { display: none; }
+.rehab-guide-dose { margin: 0; color: var(--text-primary); font-weight: 650; }
+.rehab-guide-how { display: grid; gap: 6px; }
+.rehab-guide-how p, .rehab-guide-stop, .rehab-guide-warning { margin: 0; line-height: 1.5; }
+.rehab-guide-stop, .rehab-guide-warning { border-left: 2px solid var(--brand-red); padding-left: 10px; }
+.rehab-guide-warning { font-size: var(--type-body-sm); }
+.rehab-guide-details { overflow-wrap: anywhere; }
 .rehab-guide-safety .sp-stat-label { display: block; margin-bottom: 8px; }
 .rehab-guide-safety .sp-cues li { padding-left: 12px; color: var(--text-primary); }
 

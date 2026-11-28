@@ -76,9 +76,11 @@ export function ExerciseDemo({
   leadCue,
   onLeadCuePinnedChange,
   preview = false,
+  guidanceAbove = false,
 }: {
   media: ExerciseMedia;
   exerciseName: string;
+  guidanceAbove?: boolean;
   /** First coaching cue, pinned under the video while the demo leads the row. */
   leadCue?: string | null;
   /** Tells the row whether the lead cue is shown here, so the cue list below
@@ -268,7 +270,7 @@ export function ExerciseDemo({
   if (mode === "error") {
     return (
       <div className="ex-demo-unavailable" role="status">
-        <span>Video unavailable here. Use the cues below.</span>
+        <span>{guidanceAbove ? "Video unavailable here. Follow the instructions above." : "Video unavailable here. Use the cues below."}</span>
         <a href={demoFullVideoUrl(media)} target="_blank" rel="noopener noreferrer">
           Watch on YouTube
         </a>

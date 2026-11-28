@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { StructuredBlock } from "@/lib/types";
-import { getRehabExerciseGuide, REHAB_RANGES, rehabRestrictionText } from "@/lib/rehab-exercise-guide";
+import { getRehabExerciseGuide, getRehabQuickGuide, REHAB_RANGES, rehabRestrictionText } from "@/lib/rehab-exercise-guide";
 
 /** Rehab stop_rules also contain dose/range limits, not only symptom triggers. */
 export function RehabExerciseLimits({ rules, compact = false }: { rules: string[]; compact?: boolean }) {
@@ -48,31 +48,49 @@ export function RehabPrescription({ block, compact = false }: { block: Structure
   </>;
 }
 
-/** Banked rehab exercise sheet, with or without a demo; all text is approved
- * content, split into steps rather than rewritten or generated. It reuses the
- * plan exercise card's demo, stat tiles, cue panel and closing asides. */
+/** Shared athlete view for Today, Plan and active sessions. */
 export function RehabExerciseGuide({ block, demo, children }: { block: StructuredBlock; demo?: ReactNode; children?: ReactNode }) {
   const guide = getRehabExerciseGuide(block);
+  const quick = getRehabQuickGuide(block, guide);
   const measured = guide.metrics.some(metric => metric.label !== "Frequency");
   const frequency = guide.metrics.find(metric => metric.label === "Frequency");
+  const side = block.injury_side === "left" ? "Left side" : block.injury_side === "right" ? "Right side" : null;
+  const sets = guide.metrics.find(metric => metric.label === "Sets")?.value;
+  const dose = guide.metrics.filter(metric => metric.label !== "Frequency" && metric.label !== "Sets").map(metric =>
+    metric.label === "Reps" ? `${metric.value} reps` : metric.label === "Hold" ? `${metric.value} hold` : metric.value);
+  if (sets) dose.unshift(`${sets} ${sets === "1" ? "set" : "sets"}`);
+  const load = block.resistance?.mode === "external_kg" && typeof block.resistance.kg === "number"
+    ? `${block.resistance.kg} kg` : null;
+  const summary = [side, ...dose, guide.selfPaced ? "Self-paced" : null, load, frequency?.value].filter(Boolean).join(" · ");
+  const sources = Array.from(new Set(block.source_references ?? [])).flatMap(source => {
+    try {
+      const url = new URL(source);
+      return url.protocol === "https:" || url.protocol === "http:" ? [url] : [];
+    } catch {
+      return [];
+    }
+  });
+  const original = block.instructions?.trim() || [block.execution_instructions, ...(block.coaching_cues ?? [])].filter(Boolean).join(" ");
   return <div className="injury-sheet-body ex-detail rehab-guide sp-block-embedded">
-    {demo ? <div className="rehab-guide-demo">{demo}</div> : null}
-    {guide.selfPaced || (!measured && frequency) ? <p className="ex-detail-summary rehab-guide-pace">
-      {[guide.selfPaced ? "Self-paced" : null, frequency?.value].filter(Boolean).join(" · ")}
-    </p> : null}
-    {measured ? <div className="sp-block-stats rehab-guide-dose" data-count={guide.metrics.length} role="group" aria-label="Exercise prescription">
-      {guide.metrics.map(metric => <span key={metric.label} className="sp-stat">
-        <span className="sp-stat-label">{metric.label}</span>{metric.value}
-      </span>)}
-    </div> : null}
-    {guide.steps.length ? <section className="rehab-guide-how" aria-label="How to perform">
-      <span className="sp-stat-label">How to perform</span>
-      <ol>{guide.steps.map(step => <li key={step}>{step}</li>)}</ol>
+    {summary ? <p className={measured ? "rehab-guide-dose" : "rehab-guide-pace"} aria-label="Exercise prescription">{summary}</p> : null}
+    {quick.setup.length || quick.limits.length || quick.range ? <section className="rehab-guide-how" aria-label="How to perform">
+      {quick.setup.length ? <p>{quick.setup.join(" ")}</p> : null}
+      {quick.range || quick.limits.length ? <p>{[quick.range ? `${quick.range}.` : null, ...quick.limits].filter(Boolean).join(" ")}</p> : null}
     </section> : null}
-    <div className="sp-block-asides rehab-guide-requirements">
-      <RehabPrescription block={block} compact />
-      {guide.safety.length ? <RehabExerciseLimits rules={guide.safety} compact /> : null}
-    </div>
+    {quick.stop ? <p className="rehab-guide-stop"><strong>Stop if:</strong> {quick.stop}</p> : null}
+    {quick.warnings.length ? <p className="rehab-guide-warning">{quick.warnings.join(" ")}</p> : null}
+    {demo ? <div className="rehab-guide-demo">{demo}</div> : null}
+    {original || guide.safety.length || sources.length || block.range_choice || block.resistance || block.drill_snapshot?.equipment?.length ? (
+      <details className="ex-detail-section rehab-guide-details">
+        <summary>Safety details</summary>
+        {original ? <p>{original}</p> : null}
+        <RehabPrescription block={block} compact />
+        {guide.safety.length ? <RehabExerciseLimits rules={guide.safety} compact /> : null}
+        {sources.length ? <ul aria-label="Sources">{sources.map(source => <li key={source.href}>
+          <a href={source.href} target="_blank" rel="noopener noreferrer">{source.hostname.replace(/^www\./, "")}</a>
+        </li>)}</ul> : null}
+      </details>
+    ) : null}
     {children}
   </div>;
 }

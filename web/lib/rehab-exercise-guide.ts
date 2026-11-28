@@ -1,4 +1,5 @@
 import type { StructuredBlock } from "./types";
+import shortCopy from "./rehab-short-copy.json";
 
 /** A link to the existing prescribed exercise row, never a second player. */
 export function rehabExerciseTarget(block: StructuredBlock): string | undefined {
@@ -41,6 +42,7 @@ function sentences(value: string): string[] {
 }
 const safetySentence = /^(?:stop\b|seek\b|follow\b.*(?:clinician|restriction)|do not\b|don't\b|no\b|avoid\b|never\b|this\b.*(?:not|doesn't)|(?:use|stay|keep|work)\b.*(?:pain-free|low effort|comfortable effort|restrictions|;\s*(?:no|do not)))|\b(?:not a strength test|does not establish readiness)\b/i;
 const textKey = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+const urgent = /\b(?:urgent(?:ly)?|emergency|immediate(?:ly)?|before (?:exercise|continuing)|stop and seek|needs medical assessment)\b/i;
 
 function safetyKey(rule: string): string {
   // Narrow equivalents only. Red flags, escalation, range, resistance, side,
@@ -63,7 +65,7 @@ export function getRehabExerciseGuide(block: StructuredBlock) {
     else if (key === "during or after symptom stop" && /pain or symptoms/i.test(rule)) safety[index] = rule;
   }
   for (const sentence of source.flatMap(sentences)) {
-    if (safetySentence.test(sentence)) addSafety(sentence);
+    if (safetySentence.test(sentence) || urgent.test(sentence)) addSafety(sentence);
     else if (!stepKeys.has(textKey(sentence))) { stepKeys.add(textKey(sentence)); steps.push(sentence); }
   }
   for (const rule of [...(block.stop_rules ?? []), ...(block.mandatory_restrictions ?? [])]) {
@@ -86,7 +88,38 @@ export function getRehabExerciseGuide(block: StructuredBlock) {
   if (positive(reps) || (typeof reps === "string" && reps.trim())) metrics.push({ label: "Reps", value: String(reps) });
   if (positive(sets)) metrics.push({ label: "Sets", value: String(sets) });
   const frequency = block.frequency ?? block.drill_snapshot?.prescription?.frequency;
-  if (frequency === "daily") metrics.push({ label: "Frequency", value: "Daily" });
+  if (frequency === "daily") metrics.push({ label: "Frequency", value: "Once daily max" });
   if (frequency === "scheduled_sessions") metrics.push({ label: "Frequency", value: "Rehab days" });
   return { steps, safety: consolidatedSafety, metrics, selfPaced: !!dose && Object.keys(dose).length === 0 };
+}
+
+const background = /^(?:this (?:conservative baseline|protection guidance|guidance|baseline|exercise|prescription) (?:does not|grants no)|calm or restore is not|follow clinician restrictions[.;] calm or restore is not)/i;
+const assessment = /^(?:seek (?:clinical |medical )?(?:assessment|review)|arrange assessment)\b/i;
+const stopStart = /^stop(?:\s+(?:if|when|for))?\b\s*/i;
+
+/** A short version applies only to the exact wording it was checked against.
+ * Unknown, changed or extra restrictions remain visible in the default view. */
+export function getRehabQuickGuide(block: StructuredBlock, guide = getRehabExerciseGuide(block)) {
+  const copy = shortCopy.find(entry => entry.id === block.rehab_drill_id
+    && block.instructions?.trim() === entry.instructions
+    && (block.stop_rules ?? []).every(rule => entry.stopRules.includes(rule))
+    && (block.mandatory_restrictions ?? []).every(rule => entry.restrictions.includes(rule))
+    && (!block.range_choice || block.range_choice === entry.range)
+    && (!block.resistance || block.resistance.mode === "bodyweight"));
+  const urgentWarnings = guide.safety.filter(rule => urgent.test(rule));
+  const routineStops = guide.safety.filter(rule => /^stop\b/i.test(rule) && !urgent.test(rule));
+  const visibleLimits = guide.safety.filter(rule =>
+    !urgent.test(rule) && !/^stop\b/i.test(rule) && !background.test(rule) && !assessment.test(rule));
+  const warnings = copy
+    ? [...copy.warnings, ...urgentWarnings.filter(rule => !copy.replacedWarnings.includes(rule))]
+    : urgentWarnings;
+  const setup = copy?.setup ?? guide.steps.filter(step => !background.test(step));
+  const range = block.range_choice ? REHAB_RANGES[block.range_choice] ?? block.range_choice.replaceAll("_", " ") : null;
+  return {
+    setup,
+    limits: copy ? [] : visibleLimits,
+    range: copy ? null : range,
+    stop: copy?.stop ?? routineStops.map(rule => rule.replace(stopStart, "").replace(/^[A-Z]/, letter => letter.toLowerCase())).join(" "),
+    warnings,
+  };
 }

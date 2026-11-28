@@ -1,0 +1,143 @@
+[
+  {
+    "id": "shoulder_contusion_recovery_support",
+    "instructions": "Protect the bruised shoulder from repeated contact, heavy lifting and provoking reaching. Support the arm comfortably when resting and follow any individual sling or movement restriction. Do not press a ball or percussion device into the bruise, hang from a trap bar or add band resistance. This protection guidance does not establish structural healing or readiness for contact. Stop if symptoms worsen during or after the activity. Seek assessment for increasing or excessive swelling, an expanding lump or hematoma, inability to use or bear weight on the limb, or major loss of function. Seek urgent help for severe pain with tense swelling, compartment syndrome concern, altered sensation, a cold limb or circulation changes, an open wound, or suspected fracture, dislocation or tear. Follow clinician restrictions; CALM or RESTORE is not return-to-contact clearance.",
+    "stopRules": [
+      "Stop if symptoms worsen during or after the activity. Seek assessment for increasing or excessive swelling, an expanding lump or hematoma, inability to use or bear weight on the limb, or major loss of function. Seek urgent help for severe pain with tense swelling, compartment syndrome concern, altered sensation, a cold limb or circulation changes, an open wound, or suspected fracture, dislocation or tear. Follow clinician restrictions; CALM or RESTORE is not return-to-contact clearance."
+    ],
+    "restrictions": [],
+    "range": null,
+    "setup": [
+      "Support the arm when resting. Follow any sling or movement limits.",
+      "Avoid contact, heavy lifting, painful reaching, pressure tools, hanging and bands."
+    ],
+    "stop": "symptoms worsen during or after activity.",
+    "warnings": [
+      "Get urgent help for severe pain with tight swelling, numbness or other sensation changes, a cold arm or circulation changes, an open wound, or a suspected break, dislocation, tear or compartment syndrome."
+    ],
+    "replacedWarnings": [
+      "Seek urgent help for severe pain with tense swelling, compartment syndrome concern, altered sensation, a cold limb or circulation changes, an open wound, or suspected fracture, dislocation or tear."
+    ]
+  },
+  {
+    "id": "shoulder_tendonitis_wall_push_up",
+    "instructions": "Stand facing a stable wall, close enough to reach it comfortably without leaning. Place both hands on the wall at shoulder height, slightly wider than shoulder width, turned out slightly, with elbows below shoulders. Keep your body tall and feet fixed near the wall. Slowly bend your elbows a small comfortable amount to bring your body towards the wall, then gently push back. Keep within a pain-free range and clinician restrictions. Do not move your feet further back, lower your hands, add resistance or work to fatigue. Stop for pain, worsening symptoms during or after work, weakness or a feeling of instability.",
+    "stopRules": [
+      "Stop for pain, worsening symptoms, weakness or instability during or after work.",
+      "Seek assessment for traumatic loss of function, suspected tear, altered sensation or unexplained weakness."
+    ],
+    "restrictions": [
+      "wall_only_feet_near_wall_no_added_resistance",
+      "comfortable_range_within_clinician_restrictions",
+      "elbows_below_shoulders_no_foot_distance_or_automatic_increase",
+      "stop_for_worsening_during_or_delayed_symptoms",
+      "no_sport_or_contact_clearance"
+    ],
+    "range": "comfortable_within_clinician_restrictions",
+    "setup": [
+      "Stand close to a stable wall, hands at shoulder height, slightly wider than shoulders and turned out a little.",
+      "Keep feet fixed and elbows below shoulders. Bend a little, then push back. Stay pain-free and follow clinician limits. No added resistance or fatigue work."
+    ],
+    "stop": "pain, worsening symptoms, weakness or instability during or after exercise.",
+    "warnings": [],
+    "replacedWarnings": []
+  },
+  {
+    "id": "ankle_sprain_seated_bilateral_heel_raise",
+    "instructions": "Sit on a stable chair with both feet flat on the floor. Keeping the front of both feet on the floor, slowly raise both heels within a comfortable range and slowly lower them to the floor. Stay seated; no weights, band, pressure on the knees, step, forced range or automatic increase. Follow clinician restrictions. Stop if pain or symptoms worsen during or after the work.",
+    "stopRules": [
+      "Maximum 1 set of 10 once daily, seated with no added resistance or automatic increase.",
+      "Use only a comfortable range within clinician restrictions; stop for pain or worsening during or delayed symptoms.",
+      "Seek assessment for loss of function, inability to bear weight, bony tenderness, deformity, altered sensation, severe swelling or instability.",
+      "This grants no running, jumping, cutting, sparring or contact clearance."
+    ],
+    "restrictions": [
+      "seated_bilateral_floor_level_no_added_resistance",
+      "comfortable_range_within_clinician_restrictions",
+      "no_standing_step_forced_range_or_automatic_increase",
+      "stop_for_worsening_during_or_delayed_symptoms",
+      "no_sport_or_contact_clearance"
+    ],
+    "range": "comfortable_within_clinician_restrictions",
+    "setup": [
+      "Sit on a stable chair with both feet flat. Keep the forefeet down as you slowly lift and lower both heels.",
+      "Use a comfortable range within clinician limits. Stay seated, with no step, knee pressure, forced range, added resistance or increase."
+    ],
+    "stop": "pain or symptoms worsen during or after exercise.",
+    "warnings": [],
+    "replacedWarnings": []
+  },
+  {
+    "id": "elbow_tendonitis_supported_hand_weight_wrist_extension",
+    "instructions": "Support the affected forearm palm-down on a table with the wrist free to move. With the hand empty, raise the wrist in the comfortable range, within any clinician restrictions, then slowly lower over five seconds. Keep the forearm supported. No dumbbell, band, forceful grip, forced end range, speed or automatic increase. Stop if symptoms worsen during or after the work.",
+    "stopRules": [
+      "Hand weight only: 1 set of 10, maximum once daily. No added resistance or automatic increase.",
+      "Keep the forearm supported and use only a comfortable range within clinician restrictions.",
+      "Stop for worsening during or delayed symptoms and seek clinical review.",
+      "Stop and seek assessment for trauma, loss of function, numbness, a hot red swollen elbow or fever.",
+      "Follow clinician restrictions; this grants no training or contact clearance."
+    ],
+    "restrictions": [
+      "hand_weight_only_no_added_resistance",
+      "supported_forearm_comfortable_range_within_clinician_restrictions",
+      "no_forceful_grip_speed_forced_range_or_automatic_increase",
+      "stop_for_worsening_during_or_delayed_symptoms",
+      "follow_clinician_restrictions_no_training_or_contact_clearance"
+    ],
+    "range": "comfortable_within_clinician_restrictions",
+    "setup": [
+      "Rest the affected forearm palm-down on a table with the wrist free.",
+      "With the hand empty, lift the wrist within clinician limits and lower over five seconds. No forced range, forceful grip, added resistance or increase."
+    ],
+    "stop": "symptoms worsen during or after exercise. Ask your clinician to review it.",
+    "warnings": [],
+    "replacedWarnings": []
+  },
+  {
+    "id": "achilles_tendonitis_eccentric_calf_drops_on_step",
+    "instructions": "Beside stable support on firm level ground, raise both heels, then transfer weight to the affected leg and slowly lower its heel only to the floor. Do not use a step, lower into deep dorsiflexion, increase depth or add speed or weight. Stop if symptoms worsen during or after the work.",
+    "stopRules": [
+      "Once daily only: 1 set of 10 controlled lowerings beside stable support on level ground.",
+      "Bodyweight only: no added resistance.",
+      "No step or lowering below floor level.",
+      "No speed, bouncing, hopping or automatic progression.",
+      "Stop for worsening during or delayed symptoms and seek clinical review.",
+      "Stop and seek assessment for a snap, sudden pain or loss of function.",
+      "Follow clinician restrictions; this prescription grants no training or contact clearance."
+    ],
+    "restrictions": [
+      "bodyweight_only_no_added_resistance",
+      "floor_only_no_step_or_below_floor_dorsiflexion",
+      "follow_clinician_restrictions_no_training_or_contact_clearance",
+      "no_speed_bouncing_hopping_or_automatic_progression",
+      "stable_support_controlled_lowering",
+      "stop_for_worsening_during_or_delayed_symptoms_seek_review",
+      "stop_seek_assessment_for_snap_sudden_pain_or_loss_of_function"
+    ],
+    "range": "floor_level",
+    "setup": [
+      "Hold stable support on level ground. Raise both heels, then slowly lower on the affected side.",
+      "Stop at floor level and follow clinician limits. No step, deeper range, weight, speed, bouncing, hopping or increase."
+    ],
+    "stop": "symptoms worsen during or after exercise. Ask your clinician to review it.",
+    "warnings": [],
+    "replacedWarnings": []
+  },
+  {
+    "id": "chest_strain_comfortable_movement",
+    "instructions": "When pain no longer stops movement, gently move your shoulder and arm through a comfortable range. Go at your own pace and stop before pain prevents movement. Avoid forced chest stretches, resisted chest flies and surgical-repair routines.",
+    "stopRules": [
+      "Stop if pain prevents comfortable movement or symptoms worsen.",
+      "Seek help for severe or worsening pain, swelling or inability to use the area."
+    ],
+    "restrictions": [],
+    "range": null,
+    "setup": [
+      "Once pain no longer stops movement, gently move your shoulder and arm in a comfortable range.",
+      "Go at your own pace. Avoid forced stretches, resisted chest flies and surgical-repair routines."
+    ],
+    "stop": "pain prevents comfortable movement or symptoms worsen.",
+    "warnings": [],
+    "replacedWarnings": []
+  }
+]
