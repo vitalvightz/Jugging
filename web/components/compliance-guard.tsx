@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
+import { LoadingCard } from "@/components/auth-guard";
 import { useAppSession } from "@/components/auth-provider";
 import { requiresComplianceAcceptance } from "@/lib/compliance";
 
@@ -28,6 +29,8 @@ export function RequireComplianceAcceptance({ children }: Readonly<{ children: R
 
   // Do not mount protected forms while profile compliance is unresolved or the
   // redirect is pending: their effects may start fetching or saving immediately.
-  if (!isMeHydrated || mustAccept) return <p role="status">Checking your account…</p>;
+  // Same card as RequireAuth, which the gated forms render next, so the load
+  // reads as one screen instead of an unstyled line swapping into a card.
+  if (!isMeHydrated || mustAccept) return <LoadingCard label="Checking your access" />;
   return <>{children}</>;
 }

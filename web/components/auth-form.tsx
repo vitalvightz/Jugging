@@ -85,6 +85,14 @@ export function AuthForm({
     return `/login${params.size ? `?${params}` : ""}`;
   };
   const emailInputRef = useRef<HTMLInputElement | null>(null);
+  // Set once this form has started its own navigation (behind the fade). The
+  // already-signed-in redirect below must then stand down: it would otherwise
+  // jump to a route before the fade covers it, or to a stale-profile route.
+  const navigationStartedRef = useRef(false);
+  const navigateAway = (href: string) => {
+    navigationStartedRef.current = true;
+    fadeNavigate(() => router.replace(href));
+  };
   const [showEmail, setShowEmail] = useState(false);
   const [accountType, setAccountType] = useState<"athlete" | "coach">("athlete");
   const [isGooglePending, setIsGooglePending] = useState(false);
@@ -157,13 +165,17 @@ export function AuthForm({
   }
 
   useEffect(() => {
-    if (!isReady) {
+    if (!isReady || navigationStartedRef.current) {
       return;
     }
-    if (session && me && !(mode === "signup" && (isPending || isVerifyPending))) {
+    // A submit in flight owns the redirect for both modes.
+    if (session && me && !isPending && !isVerifyPending) {
+      navigationStartedRef.current = true;
       router.replace(destination(me));
     }
-  }, [isReady, me, router, session, mode, isPending, isVerifyPending, accountType]);
+    // destination reads accountType and the URL; its identity changes each render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isReady, me, router, session, isPending, isVerifyPending]);
 
   useEffect(() => {
     if (showEmail) {
@@ -201,7 +213,7 @@ export function AuthForm({
         ...(healthDataConsent ? { health_data_consent: true } : {}),
       });
       replaceMe(nextMe);
-      fadeNavigate(() => router.replace(destination(nextMe)));
+      navigateAway(destination(nextMe));
     } catch (complianceError) {
       setError(
         complianceError instanceof Error
@@ -332,7 +344,7 @@ export function AuthForm({
 
       const accessToken = data.session?.access_token ?? null;
       if (!accessToken) {
-        fadeNavigate(() => router.replace("/plans"));
+        navigateAway("/plans");
         return;
       }
 
@@ -348,7 +360,8 @@ export function AuthForm({
         return;
       }
       const nextMe = await getMe(accessToken).catch(() => null);
-      fadeNavigate(() => router.replace(nextMe ? destination(nextMe) : "/plans"));
+      if (nextMe) replaceMe(nextMe);
+      navigateAway(nextMe ? destination(nextMe) : "/plans");
     });
   }
 
