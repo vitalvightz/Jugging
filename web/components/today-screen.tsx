@@ -257,11 +257,11 @@ function TodayVerdict({ tone, kicker, title, line, compact = false }: {
   compact?: boolean;
 }) {
   if (compact) {
+    // Only the small tone-coloured line ("Sun 18 Oct · Check-in due").
     return (
       <div className={styles.verdictCompact}>
         <h1 className="sr-only">Today</h1>
-        <h2 className={styles.verdictCompactTitle} data-verdict>{title}</h2>
-        {kicker ? <p className={styles.verdictKicker}>{kicker}</p> : null}
+        <h2 className={styles.verdictKicker} data-verdict>{kicker}</h2>
       </div>
     );
   }
@@ -498,7 +498,7 @@ export function TodayScreen() {
   const todaySessionTitle = hasPlan && resolvedDecision.hasSession && resolvedDecision.sessionIsToday
     ? getSessionTitle(state.today.next_session).trim() : "";
   const verdictTitle = verdictBanner ? getTodayVerdictHeadline(verdictBanner)
-    : showCheckin ? "Daily check-in" : fightDay ? "Fight day" : restDay ? "Rest day" : "Today";
+    : showCheckin ? "Check-in due" : fightDay ? "Fight day" : restDay ? "Rest day" : "Today";
   // The questions sit right under the headline, so no line explains them;
   // only the session they set the day for is named.
   const verdictLine = !verdictBanner && showCheckin
@@ -604,7 +604,7 @@ export function TodayScreen() {
           // Stale in place during a refresh, like the guidance beneath it.
           <div className={styles.decisionBody} data-refreshing={isRefreshing ? "true" : undefined} aria-busy={isRefreshing || undefined}>
             {checkinLeads ? (
-              <TodayVerdict compact tone={verdictTone} kicker={dayLabel} title={verdictTitle} />
+              <TodayVerdict compact tone={verdictTone} kicker={verdictKicker} title={verdictTitle} />
             ) : (
               <TodayVerdict tone={verdictTone} kicker={verdictKicker} title={verdictTitle} line={verdictLine} />
             )}

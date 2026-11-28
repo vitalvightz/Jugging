@@ -510,30 +510,7 @@
   border-color: color-mix(in srgb, var(--tone-ink) 30%, var(--border-default)) !important;
 }
 
-/* Compact: the check-in's own slim header, a status dot, title and date. */
-.verdictCompact {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 24px;
-}
-
-.verdictCompact .verdictCompactTitle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  font-size: 15px;
-  font-weight: 650;
-  line-height: 1.2;
-}
-
-.verdictCompactTitle::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--tone-ink, var(--text-secondary));
-}
-
-.verdictCompact .verdictKicker { margin-left: auto; }
+/* Compact: only the small kicker line heads the check-in. */
+.verdictCompact { display: flex; align-items: center; min-height: 20px; }
+/* As the heading here, it keeps the kicker's size over global h2 rules. */
+.verdictCompact .verdictKicker { font-size: 11px; font-weight: 500; line-height: 1.3; }

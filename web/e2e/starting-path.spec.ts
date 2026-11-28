@@ -122,7 +122,7 @@ test("Home opens the scheduled session check-in in one tap on mobile", async ({ 
   await action.click();
   const form = page.locator("#today-checkin");
   // One tap lands on the check-in card with its questions in view.
-  await expect(page.locator("[data-verdict]")).toHaveText("Daily check-in");
+  await expect(page.locator("[data-verdict]")).toContainText("Check-in due");
   await expect(page.locator("[data-verdict]")).toBeInViewport();
   await expect(form.getByRole("group", { name: "Sleep" })).toBeInViewport({ ratio: 1 });
   await page.screenshot({ animations: "disabled", path: test.info().outputPath("today-checkin.png") });
@@ -274,7 +274,7 @@ for (const width of [320, 390, 1280]) {
     }
     // The daily check-in is the same as a planned athlete's, sent plan-free.
     // The check-in leads: its questions sit inside the verdict card, no tiles.
-    await expect(page.locator("[data-verdict]")).toHaveText("Daily check-in");
+    await expect(page.locator("[data-verdict]")).toContainText("Check-in due");
     await expect(page.getByRole("list", { name: "Today command status" })).toHaveCount(0);
     await expect(page.locator("#today-checkin.today-checkin-embedded")).toBeVisible();
     await page.getByRole("button", { name: "Log session", exact: true }).click();
@@ -290,10 +290,10 @@ for (const width of [320, 390, 1280]) {
     await expect(page.getByRole("button", { name: "Repeat last session", exact: true })).toContainText("Boxing · Pads");
     // Boxing gets no sparring follow-up; the tile now reports today's log.
     await expect(page.getByRole("dialog", { name: "Log your sparring" })).toHaveCount(0);
-    await expect(page.locator("[data-verdict]")).toHaveText("Daily check-in");
+    await expect(page.locator("[data-verdict]")).toContainText("Check-in due");
     await page.reload();
     // Still not checked in, so after reload the verdict leads with the check-in.
-    await expect(page.locator("[data-verdict]")).toHaveText("Daily check-in");
+    await expect(page.locator("[data-verdict]")).toContainText("Check-in due");
     await expect(page.getByRole("button", { name: "Repeat last session", exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     expect((await new AxeBuilder({ page }).include("main").analyze()).violations).toEqual([]);
@@ -425,7 +425,7 @@ for (const width of [320, 390, 1280]) {
     await page.goto("/today");
     await expect(page.getByRole("heading", { name: "Today", level: 1 })).toHaveCount(1);
     // Before the check-in the verdict asks for it; the camp name returns once checked in.
-    await expect(page.locator("[data-verdict]")).toHaveText("Daily check-in");
+    await expect(page.locator("[data-verdict]")).toContainText("Check-in due");
     await expect(page.getByRole("list", { name: "Today command status" })).toHaveCount(0);
     await expect(page.locator("#today-checkin.today-checkin-embedded")).toBeVisible();
     if (width > 720) await expect(page.getByRole("navigation", { name: "Quick actions" }).getByRole("link", { name: "View plan" })).toHaveAttribute("href", "/plans/plan-9");

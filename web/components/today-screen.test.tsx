@@ -141,7 +141,7 @@ test("without a plan, the same Today shares logging, injuries and the daily chec
     assert.equal(container.querySelectorAll("h1").length, 1);
     // The check-in leads: its questions sit inside the verdict card, and the
     // status tiles that would only repeat "check-in due" are not shown.
-    assert.equal(container.querySelector("[data-verdict]")?.textContent, "Daily check-in");
+    assert.match(container.querySelector("[data-verdict]")?.textContent ?? "", /Check-in due$/);
     assert.equal(container.querySelector('[aria-label="Today command status"]'), null);
     assert.ok(container.querySelector("section[data-tone] #today-checkin.today-checkin-embedded form"));
     assert.equal(container.querySelector("#today-session"), null);
