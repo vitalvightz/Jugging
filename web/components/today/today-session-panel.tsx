@@ -957,7 +957,7 @@ export function TodaySessionPanel({
           ? status === "done" ? "Guidance followed today." : "Follow the guidance, then check it off."
           : decisionBlocksCurrentSession
             ? "Training caution: follow today's recommended limits."
-            : "This entry has nothing to log. Follow it as written.";
+            : "No session to log.";
 
   async function saveCompletion(
     nextStatus: TodayCompletionStatus,
@@ -1507,6 +1507,8 @@ export function TodaySessionPanel({
     ? relevantFocusItem(visibleFocus, focusTarget, (item) => item.origin === "inferred" && (item.scope === "sport_technique" || item.scope === "mental_skill"))
     : null;
 
+  const hasFocus = [session.primary_focus, session.emphasis, session.reason, session.coach_note].some(value => value?.trim());
+  const hasSessionSummary = Boolean(session.coach_led_contact || duration || hasFocus || (!isSessionPreview && status !== "not_started"));
   const sessionDetails = showStructuredBlocks ? (
     <TodaySessionBlocks
       planId={state.active_plan?.id}
@@ -1522,16 +1524,12 @@ export function TodaySessionPanel({
     />
   ) : presentationPending ? (
     isSessionPreview ? null : <Skeleton variant="block" height={140} />
-  ) : (
+  ) : hasSessionSummary ? (
     <div className="today-session-summary">
-      <div>
-        <p className="today-detail-label">Day</p>
-        <p>{formatSessionDate(session)}</p>
-      </div>
-      <div>
+      {hasFocus ? <div>
         <p className="today-detail-label">Focus</p>
-        <p>{getSessionFocus(session)}</p>
-      </div>
+        <p>{getSessionFocus({ ...session, effective_load: undefined })}</p>
+      </div> : null}
       {session.coach_led_contact ? (
         <div>
           <p className="today-detail-label">Coach contact</p>
@@ -1544,14 +1542,14 @@ export function TodaySessionPanel({
           <p>{duration}</p>
         </div>
       ) : null}
-      {!isSessionPreview ? (
+      {!isSessionPreview && status !== "not_started" ? (
         <div>
           <p className="today-detail-label">Status</p>
           <p>{rehabOnlyPrescription && status === "skipped" ? "Not done" : getCompletionLabel(status)}</p>
         </div>
       ) : null}
     </div>
-  );
+  ) : null;
   return (
     <section
       id="today-session"
