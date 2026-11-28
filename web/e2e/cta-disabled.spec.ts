@@ -27,9 +27,12 @@ for (const theme of ["dark", "light"]) {
     }
     await expect(enabled).toHaveCSS("opacity", "1");
     await expect(enabled).toHaveCSS("cursor", "pointer");
+    // An enabled CTA answers hover with its hover fill; it stays flat (no
+    // lift or glow), so reduced motion has nothing extra to remove.
+    const rest = await enabled.evaluate(el => getComputedStyle(el).backgroundColor);
     await enabled.hover();
-    await expect(enabled).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, -1)");
-    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect.poll(() => enabled.evaluate(el => getComputedStyle(el).backgroundColor)).not.toBe(rest);
     await expect(enabled).toHaveCSS("transform", "none");
+    await expect(enabled).toHaveCSS("box-shadow", "none");
   });
 }
