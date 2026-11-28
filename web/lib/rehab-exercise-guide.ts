@@ -4,13 +4,10 @@ import shortCopyData from "./rehab-short-copy.json";
 const shortCopy: readonly {
   id: string;
   instructions: string;
-  stopRules: readonly string[];
-  restrictions: readonly string[];
-  range: string | null;
   setup: readonly string[];
-  stop: string;
-  warnings: readonly string[];
-  replacedWarnings: readonly string[];
+  stop?: string;
+  warnings?: readonly string[];
+  replacedWarnings?: readonly string[];
 }[] = shortCopyData;
 
 /** A link to the existing prescribed exercise row, never a second player. */
@@ -109,29 +106,37 @@ const background = /^(?:this (?:conservative baseline|protection guidance|guidan
 const assessment = /^(?:seek (?:clinical |medical )?(?:assessment|review)|arrange assessment)\b/i;
 const stopStart = /^stop(?:\s+(?:if|when|for))?\b\s*/i;
 
-/** A short version applies only to the exact wording it was checked against.
- * Unknown, changed or extra restrictions remain visible in the default view. */
+const shortStops: Record<string, string> = {
+  "stop if pain or symptoms worsen during or after the movement": "pain or symptoms worsen during or after.",
+  "stop if pain slipping or symptoms worsen during or after the work": "pain, slipping or symptoms worsen during or after.",
+  "stop if symptoms worsen during or after the activity": "symptoms worsen during or after.",
+  "stop if symptoms worsen during or after the movement": "symptoms worsen during or after.",
+  "stop if activity makes symptoms worse or causes new symptoms": "symptoms worsen or new symptoms start.",
+};
+
+/** Apply edited setup copy only to the matching approved instructions. Urgent
+ * warnings and any additional prescription restrictions still come from the block. */
 export function getRehabQuickGuide(block: StructuredBlock, guide = getRehabExerciseGuide(block)) {
   const copy = shortCopy.find(entry => entry.id === block.rehab_drill_id
-    && block.instructions?.trim() === entry.instructions
-    && (block.stop_rules ?? []).every(rule => entry.stopRules.includes(rule))
-    && (block.mandatory_restrictions ?? []).every(rule => entry.restrictions.includes(rule))
-    && (!block.range_choice || block.range_choice === entry.range)
-    && (!block.resistance || block.resistance.mode === "bodyweight"));
+    && block.instructions?.trim() === entry.instructions);
   const urgentWarnings = guide.safety.filter(rule => urgent.test(rule));
   const routineStops = guide.safety.filter(rule => /^stop\b/i.test(rule) && !urgent.test(rule));
   const visibleLimits = guide.safety.filter(rule =>
     !urgent.test(rule) && !/^stop\b/i.test(rule) && !background.test(rule) && !assessment.test(rule));
   const warnings = copy
-    ? [...copy.warnings, ...urgentWarnings.filter(rule => !copy.replacedWarnings.includes(rule))]
+    ? [...(copy.warnings ?? []), ...urgentWarnings.filter(rule => !copy.replacedWarnings?.includes(rule))]
     : urgentWarnings;
   const setup = copy?.setup ?? guide.steps.filter(step => !background.test(step));
   const range = block.range_choice ? REHAB_RANGES[block.range_choice] ?? block.range_choice.replaceAll("_", " ") : null;
+  const stop = Array.from(new Set(routineStops.map(rule => shortStops[textKey(rule)] ??
+    rule.replace(stopStart, "").replace(/^[A-Z]/, letter => letter.toLowerCase())))).join(" ");
   return {
     setup,
     limits: copy ? [] : visibleLimits,
     range: copy ? null : range,
-    stop: copy?.stop ?? routineStops.map(rule => rule.replace(stopStart, "").replace(/^[A-Z]/, letter => letter.toLowerCase())).join(" "),
+    stop: stop || copy?.stop || "",
     warnings,
+    details: guide.safety.filter(rule => !urgent.test(rule) && !/^stop\b/i.test(rule) && !background.test(rule)
+      && (Boolean(copy) || assessment.test(rule))),
   };
 }

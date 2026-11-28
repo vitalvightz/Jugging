@@ -70,7 +70,6 @@ export function RehabExerciseGuide({ block, demo, children }: { block: Structure
       return [];
     }
   });
-  const original = block.instructions?.trim() || [block.execution_instructions, ...(block.coaching_cues ?? [])].filter(Boolean).join(" ");
   return <div className="injury-sheet-body ex-detail rehab-guide sp-block-embedded">
     {summary ? <p className={measured ? "rehab-guide-dose" : "rehab-guide-pace"} aria-label="Exercise prescription">{summary}</p> : null}
     {quick.setup.length || quick.limits.length || quick.range ? <section className="rehab-guide-how" aria-label="How to perform">
@@ -80,12 +79,10 @@ export function RehabExerciseGuide({ block, demo, children }: { block: Structure
     {quick.stop ? <p className="rehab-guide-stop"><strong>Stop if:</strong> {quick.stop}</p> : null}
     {quick.warnings.length ? <p className="rehab-guide-warning">{quick.warnings.join(" ")}</p> : null}
     {demo ? <div className="rehab-guide-demo">{demo}</div> : null}
-    {original || guide.safety.length || sources.length || block.range_choice || block.resistance || block.drill_snapshot?.equipment?.length ? (
+    {quick.details.length || sources.length ? (
       <details className="ex-detail-section rehab-guide-details">
         <summary>Safety details</summary>
-        {original ? <p>{original}</p> : null}
-        <RehabPrescription block={block} compact />
-        {guide.safety.length ? <RehabExerciseLimits rules={guide.safety} compact /> : null}
+        {quick.details.length ? <RehabExerciseLimits rules={quick.details} compact /> : null}
         {sources.length ? <ul aria-label="Sources">{sources.map(source => <li key={source.href}>
           <a href={source.href} target="_blank" rel="noopener noreferrer">{source.hostname.replace(/^www\./, "")}</a>
         </li>)}</ul> : null}

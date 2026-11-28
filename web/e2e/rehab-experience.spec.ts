@@ -159,8 +159,7 @@ for (const width of [375, 1280]) {
     await expect(page.locator(".today-injury-summary-row")).toContainText("LOAD exercises aren’t available for this injury in UNLXCK yet.");
     await page.getByRole("button", { name: block.display_name, exact: false }).first().click();
     const detail = page.getByRole("dialog");
-    await expect(detail).toContainText("Go at your own pace");
-    await expect(detail).toContainText("No equipment needed");
+    await expect(detail).toContainText("Self-paced");
     await expect(detail.getByRole("region", { name: "How to perform" })).toBeVisible();
     await expect(detail).not.toContainText("Demo not assigned");
     await expect(detail.locator("iframe, .sp-block-stats")).toHaveCount(0);
@@ -205,7 +204,7 @@ test("published Achilles LOAD uses the shared embed and completes with the exist
     .compareDocumentPosition(element.querySelector(".rehab-guide-demo")!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
   await expect(detail).toContainText("Bodyweight only");
   await expect(detail).toContainText("Floor level only");
-  await expect(detail).toContainText("does not provide training or contact clearance");
+  await expect(detail).not.toContainText("does not provide training or contact clearance");
   await detail.evaluate(element => { element.scrollTop = 0; });
   await shot(page, "after-achilles-prescription-375.png");
   await detail.getByRole("button", { name: `Play ${block.display_name} demo` }).click();
@@ -277,7 +276,7 @@ for (const name of Object.keys(bankFixtures) as (keyof typeof bankFixtures)[]) {
     if (name === "achilles_tendonitis") {
       await expect(detail).toContainText("10");
       await expect(detail).toContainText("Bodyweight only");
-      await expect(detail).toContainText("10 seconds");
+      await expect(detail.locator(".rehab-guide-dose")).toContainText("10s hold");
     } else {
       await expect(detail).toContainText("Self-paced");
       await expect(detail.locator(".sp-block-stats")).toHaveCount(0);
@@ -302,7 +301,7 @@ for (const viewport of [{ width: 375, height: 844 }, { width: 668, height: 488 }
     await page.getByRole("button", { name: block.display_name, exact: false }).first().click();
     const detail = page.getByRole("dialog");
     await expect(detail.locator(".rehab-guide-dose")).toContainText("10s hold · 10 reps · Once daily max");
-    await expect(detail.locator(".rehab-guide-how p")).toHaveCount(2);
+    await expect(detail.locator(".rehab-guide-how p")).toHaveCount(1);
     expect(await detail.evaluate(element => {
       const dose = element.querySelector(".rehab-guide-dose")!;
       const steps = element.querySelector(".rehab-guide-how")!;

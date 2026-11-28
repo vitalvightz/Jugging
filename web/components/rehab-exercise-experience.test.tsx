@@ -31,21 +31,15 @@ async function open(block: StructuredBlock, media: ExerciseMedia | null, running
 }
 
 for (const [pilot, block] of Object.entries(fixtures.pilot_blocks) as Array<[string, StructuredBlock & { instructions: string }]>) {
-  test(`${pilot} keeps its exact Today instructions, dose and restrictions in the shared exercise sheet`, async () => {
+  test(`${pilot} shows short directions with the prescribed dose and stop cue`, async () => {
     const { sheet, cleanup } = await open(block, demo);
     try {
-      // The shared renderer places the Stop sentence above the movement cues.
-      // Every approved sentence must survive that presentation split.
-      const words = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-      for (const sentence of block.instructions.split(/(?<=[.!?])\s+/)) {
-        assert.ok(words(sheet.textContent!).includes(words(sentence)), `Missing approved instruction: ${sentence}`);
-      }
+      const how = sheet.querySelector(".rehab-guide-how")!.textContent!;
+      assert.ok(how.split(/\s+/).length <= 30);
+      assert.ok(!sheet.textContent!.includes(block.instructions));
       const dose = sheet.querySelector(".rehab-guide-dose")!.textContent!;
       assert.ok(dose.includes(`${block.sets} set`) && dose.includes(`${block.reps} reps`));
-      assert.match(sheet.textContent!, /Bodyweight only/);
-      assert.match(sheet.textContent!, /Safety limits/);
-      // Multi-sentence rules become one safety bullet per sentence, unchanged.
-      for (const rule of block.stop_rules ?? []) assert.ok(words(sheet.textContent!).includes(words(rule)), `Missing stop rule: ${rule}`);
+      assert.equal(sheet.querySelectorAll(".rehab-guide-stop").length, 1);
       assert.doesNotMatch(sheet.textContent!, /Stop if Once daily/);
       assert.doesNotMatch(sheet.textContent!, /mandatory_restrictions|automatic_increase/);
       assert.equal(sheet.querySelectorAll("form").length, 0);
@@ -64,7 +58,7 @@ test("shoulder bruise has one stop cue and keeps urgent help outside Safety deta
     const details = sheet.querySelector<HTMLDetailsElement>(".rehab-guide-details")!;
     assert.equal(details.open, false);
     assert.match(sheet.querySelector(".rehab-guide-pace")!.textContent!, /Self-paced/);
-    assert.match(sheet.querySelector(".rehab-guide-how")!.textContent!, /Follow any sling or movement limits/);
+    assert.match(sheet.querySelector(".rehab-guide-how")!.textContent!, /Follow sling limits/);
     assert.equal(sheet.querySelectorAll(".rehab-guide-stop").length, 1);
     assert.match(sheet.querySelector(".rehab-guide-warning")!.textContent!, /Get urgent help.*tight swelling/);
     assert.equal(sheet.querySelector(".rehab-guide-warning")!.closest("details"), null);
@@ -83,7 +77,7 @@ for (const running of [false, true]) {
       assert.match(sheet.textContent!, /Bodyweight only/);
       assert.match(sheet.textContent!, /Floor level only/);
       assert.match(sheet.textContent!, /No speed, bouncing, hopping or automatic progression/);
-      assert.match(sheet.textContent!, /does not provide training or contact clearance/);
+      assert.doesNotMatch(sheet.textContent!, /does not provide training or contact clearance/);
       // The plan's shared player leads the guide, outside any disclosure.
       assert.ok(sheet.querySelector('.rehab-guide-demo .ex-demo'));
       assert.match(sheet.innerHTML, /AAAAAAAAAAA/);
@@ -97,8 +91,8 @@ for (const media of [null, { ...demo, video_id: "invalid" }]) {
   test(`missing or invalid demo leaves approved self-paced instructions usable: ${media?.video_id ?? "missing"}`, async () => {
     const { sheet, cleanup } = await open(restore, media);
     try {
-      assert.match(sheet.textContent!, /Go at your own pace/);
-      assert.match(sheet.textContent!, /Avoid forced chest stretches/);
+      assert.match(sheet.textContent!, /Self-paced/);
+      assert.match(sheet.textContent!, /No forced stretches/);
       assert.doesNotMatch(sheet.textContent!, /Demo not assigned|Demo video/);
       assert.ok(sheet.querySelector('[aria-label="How to perform"]'));
       assert.equal(sheet.querySelector("iframe, .ex-demo"), null);
@@ -114,15 +108,11 @@ for (const [pilot, fixture] of Object.entries(bankFixtures) as Array<[string, ty
     const { sheet, cleanup } = await open(block, null);
     try {
       assert.ok(sheet.textContent!.includes(block.display_name!));
-      for (const equipment of block.drill_snapshot?.equipment ?? []) {
-        assert.ok(sheet.textContent!.toLowerCase().includes(equipment.replaceAll("_", " ")));
-      }
       if (Object.keys(block.dose ?? {}).length === 0) {
         assert.match(sheet.textContent!, /Self-paced/);
         assert.equal(sheet.querySelector(".sp-block-stats"), null);
       } else {
-        assert.match(sheet.textContent!, /10 seconds/);
-        assert.match(sheet.textContent!, /repeat 10 times/);
+        assert.match(sheet.querySelector(".rehab-guide-dose")!.textContent!, /10s hold.*10 reps/);
         assert.doesNotMatch(sheet.textContent!, /Self-paced/);
       }
       assert.doesNotMatch(sheet.textContent!, /Demo not assigned|Demo video/);
