@@ -5,7 +5,7 @@
    full-width sheet under the bar: the wrapper goes static so the bar (fixed,
    so positioned) is the menu's containing block. */
 .unlxck-language-switcher-header{position:relative;right:auto;bottom:auto;z-index:auto;display:flex}
-.unlxck-language-switcher-header .unlxck-language-switcher-trigger{min-height:40px;padding:0 12px;border-color:var(--border-default,#3d3d40);border-radius:var(--radius-btn);background:transparent;color:var(--text-secondary,#c8c8cc)}
+.unlxck-language-switcher-header .unlxck-language-switcher-trigger{min-height:44px;padding:0 12px;border-color:var(--border-default,#3d3d40);border-radius:var(--radius-btn);background:transparent;color:var(--text-secondary,#c8c8cc)}
 .unlxck-language-switcher-header .unlxck-language-switcher-trigger:hover{border-color:var(--border-strong,#5a5a5e);color:var(--text-primary,#fff)}
 .unlxck-language-switcher-header .unlxck-language-switcher-trigger:focus-visible{outline:2px solid #e02b2b;outline-offset:2px}
 .unlxck-language-switcher-header .unlxck-language-menu{top:calc(100% + 10px);right:0;bottom:auto;left:auto;border-radius:var(--radius-btn)}

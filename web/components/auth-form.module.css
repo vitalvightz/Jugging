@@ -42,7 +42,7 @@
 .back { justify-self: start; min-height: 44px; padding: 0; background: none; border: 0; font: inherit; cursor: pointer; }
 .accountLink { justify-self: center; display: inline-flex; align-items: center; min-height: 44px; text-align: center; }
 .legal { display: flex; justify-content: center; gap: 12px; color: var(--text-secondary); font-size: var(--type-meta); }
-.legal a { display: inline-flex; align-items: center; min-height: 32px; }
+.legal a { display: inline-flex; align-items: center; min-height: 44px; }
 .legal span { align-self: center; }
 /* The shared email actions are sticky in long mobile forms. Here they remain
    in flow, so they cannot cover the consent choices or legal footer. */

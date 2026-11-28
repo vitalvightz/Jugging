@@ -50,8 +50,8 @@
 
 .play {
   position: relative;
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: rgba(10, 10, 11, 0.62);
 }
@@ -81,7 +81,7 @@
 
 /* Quiet text actions, matching the sheet's header actions. */
 .textAction {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0;
   border: 0;
   background: none;
@@ -118,7 +118,7 @@
   flex: none;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 16px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-pill);
@@ -210,8 +210,8 @@
 .noteRemove {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   margin-left: auto;
   padding: 0;
   border: 0;
@@ -342,7 +342,7 @@
   align-items: center;
   gap: 12px;
   min-width: 0;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0;
   border: 0;
   background: none;
@@ -369,8 +369,8 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-width: 40px;
-  min-height: 40px;
+  min-width: 44px;
+  min-height: 44px;
   border-radius: var(--radius-pill);
   font: inherit;
   font-size: var(--type-body-sm);

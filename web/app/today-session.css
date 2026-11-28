@@ -693,8 +693,8 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
   display: inline-grid;
   flex: none;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   margin: -8px -8px -8px 0;
   padding: 0;
   border: 0;
@@ -863,7 +863,7 @@ html[data-theme="light"] .today-segment.today-segment-chosen:hover:not(.today-se
   flex: 1 1 0;
   min-width: 0;
   max-width: 7.5em;
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 8px;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-btn);
@@ -1094,7 +1094,7 @@ html .today-page .today-decision-banner[data-headless="true"][data-tone] {
 }
 
 .today-page .today-checkin-embedded .today-checkin-form .today-segment {
-  min-height: 38px;
+  min-height: 44px;
   padding: 4px 8px;
   border-radius: 8px;
   font-size: var(--type-body-sm);

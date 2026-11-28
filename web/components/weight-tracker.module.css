@@ -24,7 +24,7 @@
 .rangeToggle { flex: none; }
 /* The smallest phones: the range buttons move under the title instead of running off the screen. */
 @media (max-width: 359px) { .trendHead { flex-wrap: wrap; } }
-.rangeToggle button { min-height: 30px; padding: 0 8px; font-size: 0.74rem; }
+.rangeToggle button { min-height: 44px; padding: 0 8px; font-size: 0.74rem; }
 .readout p { margin: 0; }
 .readout strong { font-size: 1.9rem; font-weight: 700; letter-spacing: -.035em; line-height: 1.1; color: var(--text-primary); font-variant-numeric: tabular-nums; }
 .readout .meta { margin-top: 2px; font-size: var(--type-meta); line-height: 1.45; color: var(--text-muted); font-variant-numeric: tabular-nums; }
@@ -46,7 +46,7 @@
 .targetOutside { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: 8px 0 0; font-size: var(--type-label-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; opacity: .85; }
 .targetOutside i { width: 12px; border-top: 1px dashed var(--progress-gold); opacity: .7; }
 .trendFooter { display: grid; justify-items: start; }
-.edit { min-height: 36px; padding: 0; }
+.edit { min-height: 44px; padding: 0; }
 .listSection { display: grid; gap: 12px; }
 .listSection > :global(.secondary-button) { justify-self: start; }
 .row { padding: 0; }

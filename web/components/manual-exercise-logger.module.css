@@ -26,7 +26,7 @@
 .searchInput, .notes input { width: 100%; min-height: 48px; box-sizing: border-box; padding: 12px; border: 1px solid var(--border-default); border-radius: var(--radius-btn); background: var(--bg-panel); color: var(--text-primary); font: inherit; font-size: var(--type-body-lg); }
 .searchInput::placeholder { color: var(--text-muted); }
 .recent { display: flex; flex-wrap: wrap; gap: 8px; }
-.recent button { min-height: 36px; max-width: 100%; padding: 0 12px; overflow: hidden; border: 1px solid var(--border-subtle); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--text-primary) 4%, var(--bg-panel)); color: var(--text-secondary); font: inherit; font-size: var(--type-body-sm); text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.recent button { min-height: 44px; max-width: 100%; padding: 0 12px; overflow: hidden; border: 1px solid var(--border-subtle); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--text-primary) 4%, var(--bg-panel)); color: var(--text-secondary); font: inherit; font-size: var(--type-body-sm); text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
 .recent button:hover { color: var(--text-primary); border-color: var(--border-default); }
 /* The 36px pills keep a 44px hit area. */
 .recent button { position: relative; }

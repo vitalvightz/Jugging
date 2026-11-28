@@ -381,7 +381,7 @@
 /* Session type: one tap, every option visible. */
 .typeField { display: grid; gap: 8px; color: var(--text-secondary); font-size: var(--type-body); min-width: 0; }
 .typeChips { display: flex; flex-wrap: wrap; gap: 8px; }
-.typeChips button { min-height: 40px; padding: 0 12px; border: 1px solid var(--border-default); border-radius: var(--radius-pill); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--type-body); cursor: pointer; }
+.typeChips button { min-height: 44px; padding: 0 12px; border: 1px solid var(--border-default); border-radius: var(--radius-pill); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--type-body); cursor: pointer; }
 .typeChips button[aria-pressed="true"] { color: var(--text-primary); border-color: var(--brand-red); background: color-mix(in srgb, var(--text-primary) 8%, transparent); }
 .typeChips button:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
 
@@ -402,7 +402,7 @@
 .textButton { justify-self: start; width: auto; min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: var(--type-body); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 /* Secondary actions share one line; long text truncates instead of wrapping into a column. */
 .pickerLinks { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-width: 0; }
-.pickerLinks .textButton { min-height: 36px; font-size: var(--type-body-sm); font-weight: 500; color: var(--text-secondary); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pickerLinks .textButton { min-height: 44px; font-size: var(--type-body-sm); font-weight: 500; color: var(--text-secondary); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pickerLinks .textButton:last-child { flex: 0 0 auto; }
 .textButton:disabled { opacity: 0.5; cursor: not-allowed; }
 .added { display: grid; gap: 8px; min-width: 0; padding-top: 4px; }
@@ -423,12 +423,12 @@
 .addedBody { display: grid; gap: 8px; padding: 0 12px 12px; }
 .addedFoot { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .addedFoot small { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-size: var(--type-meta); }
-.addedFoot .textButton { min-height: 36px; font-size: var(--type-body-sm); }
+.addedFoot .textButton { min-height: 44px; font-size: var(--type-body-sm); }
 /* The quick dose reads as one line: [3] × [5] reps, [5] × [5][min] rest [30] s. */
 .inlineDose { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--text-secondary); font-size: var(--type-body); min-width: 0; }
-.sheet .inlineDose input[type="number"] { width: 56px; min-height: 40px; padding: 8px; text-align: center; }
-.sheet .inlineDose select { width: auto; min-height: 40px; padding: 8px; }
-.sheet .inlineDose .inlineText { flex: 1 1 100%; min-height: 40px; }
+.sheet .inlineDose input[type="number"] { width: 56px; min-height: 44px; padding: 8px; text-align: center; }
+.sheet .inlineDose select { width: auto; min-height: 44px; padding: 8px; }
+.sheet .inlineDose .inlineText { flex: 1 1 100%; min-height: 44px; }
 /* A checkbox reads with its label on one line. */
 .sheet label.toggle { display: flex; align-items: center; gap: 12px; color: var(--text-primary); }
 @media (min-width: 900px) {
@@ -436,14 +436,14 @@
 }
 
 .historyToolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.historyToolbar button { min-height: 40px; }
+.historyToolbar button { min-height: 44px; }
 .historyToolbar > span { margin-left: auto; color: var(--text-secondary); font-size: var(--type-meta); }
 .scheduleSettings { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
 .scheduleSettings:empty { display: none; }
 .scheduleChoice { display: grid; gap: 8px; }
 .scheduleChoice > span { color: var(--text-secondary); font-size: 0.875rem; }
 .viewToggle { display: inline-flex; justify-self: start; padding: 3px; gap: 3px; background: var(--bg-input); border: 1px solid var(--border-default); border-radius: var(--radius-btn); }
-.viewToggle button { min-height: 40px; padding: 0 16px; color: var(--text-secondary, inherit); background: transparent; border: 0; border-radius: calc(var(--radius-btn) - 3px); font: inherit; font-weight: 600; cursor: pointer; }
+.viewToggle button { min-height: 44px; padding: 0 16px; color: var(--text-secondary, inherit); background: transparent; border: 0; border-radius: calc(var(--radius-btn) - 3px); font: inherit; font-weight: 600; cursor: pointer; }
 .viewToggle button[aria-pressed="true"] { color: #fff; background: var(--brand-red); }
 .editor select { min-height: 44px; width: 100%; padding: 12px; color: var(--text-primary); background: var(--bg-input); border: 1px solid var(--border-default); border-radius: var(--radius-btn); font: inherit; }
 .calendarEditorLayout { display: grid; gap: 24px; min-width: 0; align-items: start; }
@@ -492,10 +492,10 @@
 .copyBanner p strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .copyBanner p span { color: var(--text-secondary); font-size: var(--type-label-sm); }
 .copyBanner > div { display: flex; gap: 8px; }
-.copyBanner button { min-height: 36px; padding: 8px 12px; border: 1px solid var(--border-default); border-radius: 8px; background: var(--bg-input); color: var(--text-primary); font: inherit; font-size: var(--type-meta); cursor: pointer; }
+.copyBanner button { min-height: 44px; padding: 8px 12px; border: 1px solid var(--border-default); border-radius: 8px; background: var(--bg-input); color: var(--text-primary); font: inherit; font-size: var(--type-meta); cursor: pointer; }
 .copyBanner button:disabled { opacity: .4; cursor: not-allowed; }
 .copyBanner .copyDone { border-color: #bf2446; background: #84152d; }
-.calendarPaste { width: 100%; min-height: 28px; margin-top: 4px; padding: 4px 2px; border: 1px dashed #bf2446; border-radius: 8px; background: transparent; color: #f5c3cd; font: inherit; font-size: var(--type-label-xs); font-weight: 600; cursor: copy; }
+.calendarPaste { width: 100%; min-height: 44px; margin-top: 4px; padding: 4px 2px; border: 1px dashed #bf2446; border-radius: 8px; background: transparent; color: #f5c3cd; font: inherit; font-size: var(--type-label-xs); font-weight: 600; cursor: copy; }
 .calendarPaste:hover { background: #2c1720; }
 .dayActions { display: flex; flex-wrap: wrap; gap: 8px; }
 .dayActions button:disabled { opacity: .4; cursor: not-allowed; }
@@ -514,7 +514,7 @@
   .selectedDaySessions small { color: var(--text-secondary); font-size: var(--type-label-sm); font-weight: 400; }
 }
 .quickControls { display: flex; gap: 8px; flex-wrap: wrap; padding: 8px 0; }
-.quickControls button { min-height: 36px; padding: 8px 12px; border: 1px solid var(--border-default); border-radius: 8px; background: var(--bg-input); color: var(--text-secondary); font-size: var(--type-label-sm); }
+.quickControls button { min-height: 44px; padding: 8px 12px; border: 1px solid var(--border-default); border-radius: 8px; background: var(--bg-input); color: var(--text-secondary); font-size: var(--type-label-sm); }
 .quickDose { width: 100%; container-type: inline-size; box-sizing: border-box; display: grid; justify-items: start; gap: 12px; padding: 12px; border: 1px solid var(--border-default); border-radius: var(--radius-btn); background: var(--bg-panel); }
 .quickDose > :global(.ghost-button) { width: auto; min-height: 44px; padding: 8px 12px; }
 @media (min-width: 1600px) {

@@ -6,8 +6,8 @@
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   margin: -8px -8px -8px 0;
   border: 0;
   border-radius: var(--radius-pill);
@@ -225,8 +225,8 @@
 .search button {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border: 0;
   border-radius: var(--radius-btn);
   background: transparent;
@@ -246,7 +246,7 @@
   background: var(--bg-surface-alt);
 }
 .scope {
-  min-height: 40px;
+  min-height: 44px;
   white-space: nowrap;
   padding: 8px;
   border: 0;
@@ -438,7 +438,7 @@
   padding: 4px 12px 12px;
 }
 .formatField select {
-  min-height: 40px;
+  min-height: 44px;
   width: 100%;
   border: 0;
   background: transparent;

@@ -1,7 +1,7 @@
 .card { gap: 12px; }
 .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .toggle { display: inline-grid; grid-auto-flow: column; gap: 2px; padding: 3px; border: 1px solid var(--border-subtle); border-radius: var(--radius-pill); background: var(--bg-surface); }
-.toggle button { min-height: 32px; padding: 0 12px; border: 1px solid transparent; border-radius: var(--radius-pill); background: transparent; color: var(--text-secondary); font: inherit; font-size: 0.78rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.toggle button { min-height: 44px; padding: 0 12px; border: 1px solid transparent; border-radius: var(--radius-pill); background: transparent; color: var(--text-secondary); font: inherit; font-size: 0.78rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .toggle button[aria-pressed="true"] { border-color: var(--border-active); background: var(--brand-red-soft); color: var(--text-primary); }
 .toggle button:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
 /* Big white numerals, centred, as the at-a-glance headline. */

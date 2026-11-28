@@ -10,10 +10,10 @@
 .weightValue input::-webkit-outer-spin-button, .weightValue input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .weightValue input:focus { outline: none; }
 .weightValue > span { font-size: var(--type-body-lg); color: var(--text-secondary); }
-.fasted button { min-height: 40px; padding: 0 24px; }
+.fasted button { min-height: 44px; padding: 0 24px; }
 .when { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .formError { margin: 0; font-size: 0.85rem; color: var(--danger-ink); }
 .actions { display: grid; gap: 12px; }
 .actions > button { width: 100%; }
-.weighInType button { min-height: 40px; padding: 0 16px; }
+.weighInType button { min-height: 44px; padding: 0 16px; }
 .hint { margin: 8px 0 0; font-size: 0.8rem; line-height: 1.5; color: var(--text-muted); }

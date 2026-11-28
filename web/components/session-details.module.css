@@ -140,7 +140,7 @@
 /* Pace and times run long; keep the three tiles on one line at phone width. */
 .runTiles dd { font-size: clamp(1.15rem, 5.4vw, 1.5rem); }
 .runTiles dd small { margin-left: 2px; font-size: 0.55em; font-weight: 600; letter-spacing: 0; color: var(--text-secondary); }
-.runEdit { min-height: 32px; padding: 0; }
+.runEdit { min-height: 44px; padding: 0; }
 .runTiles div { padding: 12px 4px; }
 .runPrompt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; }
 .runPrompt p { margin: 0; flex: 1 1 200px; font-size: 0.88rem; color: var(--text-secondary); }
@@ -148,7 +148,7 @@
 .runTrendHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
 .runSectionTitle { margin: 0; font-size: 1rem; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
 .runToggle { flex: none; }
-.runToggle button { min-height: 30px; padding: 0 12px; font-size: 0.74rem; }
+.runToggle button { min-height: 44px; padding: 0 12px; font-size: 0.74rem; }
 .runToggle button:disabled { opacity: .45; cursor: not-allowed; }
 .runReadout p { margin: 0; }
 .runReadout strong { font-size: 1.9rem; font-weight: 700; letter-spacing: -.035em; line-height: 1.1; font-variant-numeric: tabular-nums; }
@@ -195,11 +195,11 @@
 .quickActions > div { display: contents; }
 .quickActions > div > :not(button) { flex: 1 1 100%; order: -1; margin: 0; }
 .quickActions :global(.ghost-button) {
-  flex: 1 1 0; gap: 8px; width: auto; min-width: 0; min-height: 40px; padding: 0 12px;
+  flex: 1 1 0; gap: 8px; width: auto; min-width: 0; min-height: 44px; padding: 0 12px;
   border-color: var(--border-strong); border-radius: var(--radius-pill); background: transparent;
   font-size: var(--type-body-sm); white-space: nowrap;
 }
 .quickActions :global(.ghost-button):hover { background: var(--bg-surface-alt); }
 .quickActions :global(.ghost-button) svg { flex: none; }
 .quickActions form { display: flex; flex-wrap: wrap; gap: 8px; }
-.quickActions form :global(.ghost-button), .quickActions form :global(.cta) { flex: 0 0 auto; min-height: 40px; }
+.quickActions form :global(.ghost-button), .quickActions form :global(.cta) { flex: 0 0 auto; min-height: 44px; }

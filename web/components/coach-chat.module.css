@@ -281,8 +281,8 @@
   display: inline-grid;
   flex: none;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   margin-left: -12px;
   padding: 0;
   border: 0;
@@ -457,8 +457,8 @@
 .more {
   position: absolute;
   top: 50%;
-  width: 26px;
-  height: 26px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 1px solid var(--border-default);
   border-radius: 50%;
@@ -595,8 +595,8 @@
 
 .actions button {
   flex: none;
-  min-width: 32px;
-  height: 32px;
+  min-width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   border-radius: var(--radius-pill);

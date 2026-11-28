@@ -63,11 +63,11 @@
 .selectedRecord strong[data-weight] { color: var(--progress-gold); }
 .bestPill { display: inline-block; margin-left: 12px; padding: 2px 8px; border: 1px solid var(--progress-gold-border); border-radius: var(--radius-pill); background: var(--progress-gold-soft); color: var(--progress-gold); font-size: var(--type-label-sm); font-weight: 700; vertical-align: 6px; }
 .metrics { flex-wrap: wrap; }
-.metrics button { min-height: 36px; }
+.metrics button { min-height: 44px; }
 .metrics button[aria-pressed="true"] { background: var(--brand-red); color: #fff; }
 .selectedRecord strong { font-size: 30px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .selectedRecord p { margin: 4px 0; }
-.selectedRecord .textButton { min-height: 36px; padding: 0; }
+.selectedRecord .textButton { min-height: 44px; padding: 0; }
 .twoRecords { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .twoRecords button { padding: 16px 0; border: 0; border-bottom: 1px solid var(--border-default); background: none; color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
 .twoRecords strong { display: block; font-size: var(--type-title-md); margin: 8px 0; }

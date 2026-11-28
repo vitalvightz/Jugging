@@ -494,7 +494,7 @@ select:focus-visible {
 }
 
 .structured-card-rebuild-button {
-  min-height: 38px;
+  min-height: 44px;
   flex: none;
 }
 
@@ -2002,7 +2002,7 @@ html[data-theme="light"] .cta:disabled {
 .admin-feedback-actions > button,
 .admin-feedback-disclosure > summary,
 .admin-feedback-copy {
-  min-height: 34px;
+  min-height: 44px;
   padding: 8px 12px;
   border: 1px solid transparent;
   border-radius: 8px;
@@ -3977,7 +3977,7 @@ html[data-theme="light"]:root a.weigh-in-surface:focus-visible {
 
 .onboarding-save-indicator-retry {
   margin-left: 4px;
-  min-height: 28px;
+  min-height: 44px;
   padding: 0 12px;
   border: 1px solid currentColor;
   border-radius: 8px;
@@ -4441,7 +4441,7 @@ html[data-theme="light"]:root a.weigh-in-surface:focus-visible {
   display: flex;
   align-items: center;
   width: 100%;
-  min-height: 42px;
+  min-height: 44px;
   padding: 12px;
   border: none;
   border-radius: var(--radius-btn);
@@ -5970,7 +5970,7 @@ button.mobile-step-rail-item {
 /* Overflow menu (•••) in the hero corner: All plans, Edit Plan, Rename… */
 .plan-hero-menu > summary.ghost-button {
   min-width: 44px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 12px;
   letter-spacing: 0.08em;
 }
@@ -6198,8 +6198,8 @@ button.mobile-step-rail-item {
   gap: 24px;
   width: min(100%, 1180px);
   margin-inline: auto;
-  --settings-card-radius: 24px;
-  --settings-inner-radius: 18px;
+  --settings-card-radius: var(--radius-card);
+  --settings-inner-radius: var(--radius-stat);
 }
 
 .settings-layout {
@@ -6351,7 +6351,7 @@ button.mobile-step-rail-item {
 .settings-section-nav-link {
   display: flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 12px;
   border-radius: var(--radius-btn);
   border: 1px solid transparent;
@@ -6594,7 +6594,7 @@ button.mobile-step-rail-item {
 }
 
 .settings-segmented-control button {
-  min-height: 38px;
+  min-height: 44px;
   border: 1px solid transparent;
   border-radius: var(--radius-btn);
   background: transparent;
@@ -6674,7 +6674,7 @@ button.mobile-step-rail-item {
 
   .settings-section-nav-link {
     flex: 0 0 auto;
-    min-height: 38px;
+    min-height: 44px;
     padding: 8px 12px;
     border-radius: var(--radius-btn);
     border-color: rgba(255, 255, 255, 0.07);
@@ -6698,7 +6698,7 @@ button.mobile-step-rail-item {
   }
 
   .settings-section-nav-link {
-    min-height: 40px;
+    min-height: 44px;
     font-size: var(--type-label-sm);
     letter-spacing: 0.08em;
   }
@@ -6786,7 +6786,7 @@ button.mobile-step-rail-item {
   top: 50%;
   right: 8px;
   transform: translateY(-50%);
-  min-height: 32px;
+  min-height: 44px;
   padding: 0 12px;
   border: 1px solid var(--border-default);
   border-radius: 8px;
@@ -6813,7 +6813,7 @@ button.mobile-step-rail-item {
 .settings-password-toggle {
   position: static;
   transform: none;
-  min-height: 36px;
+  min-height: 44px;
 }
 
 .plan-card {
@@ -7275,7 +7275,7 @@ button.mobile-step-rail-item {
   display: grid;
   gap: 12px;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: var(--radius-stat);
+  border-radius: var(--radius-card);
   padding: 16px;
   background: rgba(12, 13, 16, 0.86);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
@@ -7848,7 +7848,7 @@ html[data-theme="light"] .today-terminal-status {
   flex: 1 1 0;
   align-items: center;
   justify-content: center;
-  min-height: 42px;
+  min-height: 44px;
   padding: 8px 12px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 8px;
@@ -9561,7 +9561,7 @@ html[data-theme="light"] .today-injury-other-warning {
     z-index: 70;
     align-items: center;
     gap: 12px;
-    min-height: 42px;
+    min-height: 44px;
     padding: 0 12px;
     border-radius: var(--radius-btn);
     border: 1px solid var(--border-default);
@@ -9644,7 +9644,7 @@ html[data-theme="light"] .today-injury-other-warning {
 .brand-topbar-login {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 8px;
   border-radius: var(--radius-btn);
   color: var(--text-primary);
@@ -9925,7 +9925,7 @@ html[data-theme="light"] .today-injury-other-warning {
 
 @media (max-width: 720px) {
   .mobile-nav-toggle {
-    min-height: 40px;
+    min-height: 44px;
     padding: 0 12px;
     border-radius: var(--radius-btn);
     gap: 8px;
@@ -11059,7 +11059,7 @@ html:has(.global-generation-status) .app-content {
   right: 14px;
   bottom: calc(14px + var(--safe-area-bottom));
   z-index: 100;
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 12px;
   border-radius: var(--radius-pill);
   border: 1px solid rgba(181, 18, 43, 0.35);
@@ -11412,7 +11412,7 @@ html[data-theme="light"] .global-generation-status-dismiss:hover {
   }
 
   .global-generation-status-reopen {
-    min-height: 40px;
+    min-height: 44px;
     padding: 0 12px;
   }
 }
@@ -11693,8 +11693,8 @@ html[data-theme="light"] .global-generation-status-dismiss:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.06);
   color: var(--text-muted);
@@ -11926,7 +11926,7 @@ html[data-theme="light"] .global-generation-status-dismiss:hover {
   display: grid;
   gap: 16px;
   padding: 24px;
-  border-radius: 30px;
+  border-radius: var(--radius-card);
 }
 
 .athlete-profile-overview-header {
@@ -12011,6 +12011,12 @@ html[data-theme="light"] .global-generation-status-dismiss:hover {
   min-height: 28px;
   padding: 4px 12px;
   font-size: 0.82rem;
+}
+
+/* As a removable chip (admin goals and weak areas) the pill is a button, so it
+   takes the 44px touch target; display pills stay compact. */
+button.athlete-profile-pill-compact {
+  min-height: 44px;
 }
 
 .athlete-profile-pill-alt {
@@ -12210,7 +12216,7 @@ html[data-theme="light"] .global-generation-status-dismiss:hover {
 
 .empty-state-card {
   padding: 24px;
-  border-radius: var(--radius-panel);
+  border-radius: var(--radius-card);
   border: 1px dashed rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.02);
 }
@@ -12239,7 +12245,7 @@ html[data-theme="light"] .global-generation-status-dismiss:hover {
 
   .athlete-profile-overview-card {
     padding: 24px;
-    border-radius: var(--radius-panel);
+    border-radius: var(--radius-card);
   }
 
   .athlete-profile-overview-section {
@@ -12279,7 +12285,7 @@ html[data-theme="light"] .global-generation-status-dismiss:hover {
   .athlete-profile-overview-card {
     gap: 12px;
     padding: 16px;
-    border-radius: var(--radius-panel);
+    border-radius: var(--radius-card);
   }
 
   .athlete-profile-overview-grid {
@@ -12425,7 +12431,7 @@ html[data-theme="light"] .injury-card-note-pill {
 }
 
 .injury-card-edit-btn {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 12px;
   border-radius: var(--radius-btn);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -12454,7 +12460,7 @@ html[data-theme="light"] .injury-card {
 
 html[data-theme="light"] .injury-card-active {
   border-color: rgba(80, 81, 84, 0.16);
-  box-shadow: 0 14px 30px rgba(57, 58, 61, 0.08), 0 0 0 1px rgba(80, 81, 84, 0.07);
+  box-shadow: 0 0 0 1px rgba(80, 81, 84, 0.07);
 }
 
 @media (max-width: 640px) {
@@ -13636,7 +13642,7 @@ html[data-theme="light"] .gi-remove-confirm-panel .danger-button:focus-visible {
 
 .gi-stale-note-clear {
   flex-shrink: 0;
-  min-height: 32px;
+  min-height: 44px;
   padding: 0 12px;
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.18);
@@ -14279,8 +14285,8 @@ html[data-theme="light"] {
   --danger-soft: rgba(189, 16, 32, 0.09);
   --danger-ink: #a50f1e;
   --shadow-standard: 0 18px 40px rgba(20, 24, 34, 0.08);
-  --shadow-support: 0 12px 28px rgba(20, 24, 34, 0.06);
-  --shadow-stat: 0 8px 18px rgba(20, 24, 34, 0.05);
+  --shadow-support: 0 0 #0000;
+  --shadow-stat: 0 0 #0000;
 }
 
 html[data-theme="light"],
@@ -14409,16 +14415,14 @@ html[data-theme="light"] .sidebar-link:hover {
 html[data-theme="light"] .sidebar-link-active {
   background: rgba(255, 255, 255, 0.82);
   border-color: rgba(80, 81, 84, 0.12);
-  box-shadow: inset 3px 0 0 var(--brand-red), 0 10px 24px rgba(62, 63, 66, 0.06);
+  box-shadow: inset 3px 0 0 var(--brand-red);
 }
 
 html[data-theme="light"] .sidebar-avatar,
 html[data-theme="light"] .avatar-upload-circle {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(230, 232, 235, 0.98));
   border-color: rgba(189, 16, 32, 0.14);
-  box-shadow:
-    0 0 0 4px rgba(255, 255, 255, 0.55),
-    0 10px 24px rgba(63, 64, 67, 0.08);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.55);
 }
 
 html[data-theme="light"] .sidebar-avatar-initials,
@@ -14504,7 +14508,7 @@ html[data-theme="light"] .appearance-mode-card {
 
 html[data-theme="light"] .appearance-mode-card-active {
   border-color: rgba(189, 16, 32, 0.14);
-  box-shadow: inset 0 0 0 1px rgba(189, 16, 32, 0.08), 0 12px 28px rgba(63, 64, 67, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(189, 16, 32, 0.08);
 }
 
 html[data-theme="light"] .overview-command-shell::before {
@@ -14520,13 +14524,13 @@ html[data-theme="light"] .overview-operational-item {
 html[data-theme="light"] .overview-next-action {
   border-color: rgba(80, 81, 84, 0.1);
   background: linear-gradient(180deg, rgba(250, 252, 255, 0.995), rgba(241, 243, 246, 0.985));
-  box-shadow: 0 16px 36px rgba(63, 64, 67, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
 }
 
 html[data-theme="light"] .plans-featured-card {
   border-color: rgba(80, 81, 84, 0.1);
   background: linear-gradient(180deg, rgba(250, 252, 255, 0.995), rgba(241, 243, 246, 0.985));
-  box-shadow: 0 18px 40px rgba(63, 64, 67, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
 }
 
 html[data-theme="light"] .plans-featured-card::before {
@@ -14551,7 +14555,7 @@ html[data-theme="light"] .overview-decision-item {
 html[data-theme="light"] .overview-disclosure {
   border-color: rgba(80, 81, 84, 0.1);
   background: linear-gradient(180deg, rgba(245, 247, 250, 0.99), rgba(236, 238, 241, 0.985));
-  box-shadow: 0 12px 28px rgba(63, 64, 67, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.68);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.68);
 }
 
 html[data-theme="light"] .overview-disclosure[open] .overview-disclosure-summary {
@@ -14565,7 +14569,7 @@ html[data-theme="light"] .overview-disclosure-body {
 html[data-theme="light"] .overview-snapshot-strip {
   border-color: rgba(80, 81, 84, 0.1);
   background: linear-gradient(180deg, rgba(245, 247, 250, 0.99), rgba(236, 238, 241, 0.985));
-  box-shadow: 0 12px 28px rgba(63, 64, 67, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.68);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.68);
 }
 
 html[data-theme="light"] .overview-snapshot-item + .overview-snapshot-item {
@@ -14740,7 +14744,7 @@ html[data-theme="light"] .mobile-step-rail-item {
   border-color: rgba(80, 81, 84, 0.14);
   background: linear-gradient(180deg, rgba(250, 252, 255, 0.98), rgba(242, 244, 247, 0.98));
   color: var(--text-primary);
-  box-shadow: 0 10px 24px rgba(80, 81, 84, 0.1);
+  box-shadow: none;
 }
 
 html[data-theme="light"] .mobile-step-rail-item::after {
@@ -14908,7 +14912,7 @@ html[data-theme="light"] .settings-segmented-control .settings-segment-active {
 html[data-theme="light"] .today-shell {
   border-color: rgba(189, 16, 32, 0.12);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.995), rgba(242, 244, 247, 0.985));
-  box-shadow: 0 18px 40px rgba(63, 64, 67, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
 }
 
 html[data-theme="light"] .today-shell::before {
@@ -14920,22 +14924,22 @@ html[data-theme="light"] .today-shell::before {
 html[data-theme="light"] .today-card {
   border-color: rgba(80, 81, 84, 0.1);
   background: rgba(255, 255, 255, 0.78);
-  box-shadow: 0 12px 28px rgba(63, 64, 67, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.64);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.64);
 }
 
 html[data-theme="light"] .today-card[data-tone="red"] {
   border-color: color-mix(in srgb, var(--brand-red) 26%, transparent);
-  box-shadow: inset 3px 0 0 var(--brand-red), 0 12px 28px rgba(63, 64, 67, 0.05);
+  box-shadow: inset 3px 0 0 var(--brand-red);
 }
 
 html[data-theme="light"] .today-card[data-tone="amber"] {
   border-color: color-mix(in srgb, var(--progress-gold) 26%, transparent);
-  box-shadow: inset 3px 0 0 var(--progress-gold), 0 12px 28px rgba(63, 64, 67, 0.05);
+  box-shadow: inset 3px 0 0 var(--progress-gold);
 }
 
 html[data-theme="light"] .today-card[data-tone="green"] {
   border-color: color-mix(in srgb, var(--success-ink) 24%, transparent);
-  box-shadow: inset 3px 0 0 var(--success-ink), 0 12px 28px rgba(63, 64, 67, 0.05);
+  box-shadow: inset 3px 0 0 var(--success-ink);
 }
 
 html[data-theme="light"] .today-card[data-tone="red"]::before {
@@ -15019,9 +15023,7 @@ html[data-theme="light"] .today-decision-banner {
   background:
     linear-gradient(105deg, var(--decision-wash), transparent 34%),
     rgba(255, 255, 255, 0.88);
-  box-shadow:
-    inset 3px 0 0 var(--decision-accent),
-    0 10px 26px rgba(63, 64, 67, 0.045);
+  box-shadow: inset 3px 0 0 var(--decision-accent);
 }
 
 html[data-theme="light"] .today-decision-banner[data-tone="neutral"] {
@@ -15117,7 +15119,7 @@ html[data-theme="light"] .today-segment-active {
   border-color: transparent;
   background: linear-gradient(180deg, var(--brand-red), var(--brand-red-hover));
   color: #ffffff;
-  box-shadow: 0 2px 10px rgba(189, 16, 32, 0.3);
+  box-shadow: none;
 }
 
 html[data-theme="light"] .today-flag-option {
@@ -15554,9 +15556,9 @@ html[data-app-surface="workspace"][data-theme="dark"] .desktop-nav-toggle {
 
   html[data-mobile-tab-bar] .global-generation-status-dismiss,
   html[data-mobile-tab-bar] .global-generation-status-cta {
-    width: 36px;
-    height: 36px;
-    min-height: 36px;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
     font-size: var(--type-title-sm);
   }
 
@@ -15601,7 +15603,7 @@ html[data-app-surface="workspace"][data-theme="dark"] .desktop-nav-toggle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 40px;
+    min-height: 44px;
     border: 1px solid var(--border-default);
     background: var(--bg-panel);
     color: var(--text-primary);
@@ -15625,8 +15627,8 @@ html[data-app-surface="workspace"][data-theme="dark"] .desktop-nav-toggle {
   .phone-account-button {
     right: calc(var(--mobile-nav-offset-side) + var(--safe-area-right));
     /* Pin both axes: with only a width, a tall photo stretched it into an oval. */
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     min-height: 0;
     flex-shrink: 0;
     aspect-ratio: 1;
@@ -15651,8 +15653,8 @@ html[data-app-surface="workspace"][data-theme="dark"] .desktop-nav-toggle {
     z-index: 70;
     display: inline-grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     border: 1px solid var(--border-default);
     border-radius: 50%;
     background: var(--bg-panel);
@@ -15846,7 +15848,7 @@ html[data-app-surface="workspace"][data-theme="dark"] .desktop-nav-toggle {
 }
 
 .toast-action {
-  min-height: 32px;
+  min-height: 44px;
   padding: 0 12px;
   border: 1px solid var(--border-default);
   border-radius: 8px;
@@ -15867,8 +15869,8 @@ html[data-app-surface="workspace"][data-theme="dark"] .desktop-nav-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: none;
   background: transparent;
@@ -16578,7 +16580,7 @@ html[data-theme="light"] .quick-build-guide {
   background:
     radial-gradient(circle at top right, var(--progress-gold-soft), transparent 36%),
     linear-gradient(180deg, rgba(250, 252, 255, 0.98), rgba(244, 246, 249, 0.98));
-  box-shadow: var(--shadow-support);
+  box-shadow: none;
 }
 
 html[data-theme="light"] .quick-build-guide-track {
@@ -17830,8 +17832,8 @@ html[data-theme="light"] .loading-operational-item {
   position: relative;
   z-index: 1;
   flex: 0 0 auto;
-  width: 26px;
-  height: 26px;
+  width: 44px;
+  height: 44px;
   /* A 26px mark with a 44px hit area, level with the exercise name. */
   align-self: flex-start;
   margin: -12px -8px -8px;
@@ -18023,7 +18025,7 @@ html[data-theme="light"] .loading-operational-item {
 }
 .ex-log-field input {
   width: 100%;
-  min-height: 34px;
+  min-height: 44px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -18053,7 +18055,7 @@ html[data-theme="light"] .loading-operational-item {
 .ex-log-chip {
   flex: 1 1 auto;
   min-width: 0;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 4px;
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
@@ -18330,7 +18332,7 @@ video.ex-demo-player {
 .ex-demo-control {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  min-height: 44px;
   padding: 8px 12px;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-pill);
@@ -18359,7 +18361,7 @@ video.ex-demo-player {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
+  min-height: 44px;
   color: var(--text-secondary);
   font-weight: 600;
   text-decoration: none;
@@ -20431,7 +20433,7 @@ html[data-theme="light"] .sp-status-tag[data-tone="neutral"] {
 
 .history-exercise-search { display: grid; gap: 8px; margin-bottom: 16px; color: var(--text-muted); font-size: 0.85rem; }
 .history-exercise-search input {
-  width: 100%; min-width: 0; min-height: 42px; padding: 12px;
+  width: 100%; min-width: 0; min-height: 44px; padding: 12px;
   border: 1px solid var(--border-subtle); border-radius: var(--radius-btn);
   background: var(--bg-surface-alt); color: var(--text-primary);
 }
@@ -20491,7 +20493,7 @@ button.injury-progress:hover > svg { color: var(--text-primary); }
 .today-injury-card .today-injury-status-row .today-segment-active { background: var(--brand-red-soft); border-color: var(--brand-red); color: var(--text-primary); }
 .injury-clearance { border-top: 1px solid var(--border-default); padding-top: 4px; }
 .injury-clearance-value { margin-left: auto; color: var(--text-muted); font-size: var(--type-meta); text-align: right; }
-.today-injury-card .injury-resolve-link { align-self: flex-start; min-height: 32px; padding: 0; border: 0; background: transparent; font: inherit; font-size: var(--type-label-sm); color: var(--text-muted); cursor: pointer; }
+.today-injury-card .injury-resolve-link { align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: transparent; font: inherit; font-size: var(--type-label-sm); color: var(--text-muted); cursor: pointer; }
 .injury-guidance-sources { font-size: var(--type-meta); color: var(--text-secondary); }
 .injury-guidance-sources summary { cursor: pointer; padding: 8px 0; }
 .injury-guidance-sources a { display: block; padding: 8px 0; color: var(--text-secondary); }
@@ -20567,7 +20569,7 @@ button.injury-progress:hover > svg { color: var(--text-primary); }
 .history-row-cue .sp-stat-label { flex: none; }
 .history-takeaway-filter { display: grid; gap: 12px; justify-items: start; }
 .history-takeaway-filter .history-exercise-search { width: 100%; margin-bottom: 0; }
-button.history-chip { min-height: 32px; font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+button.history-chip { min-height: 44px; font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
 button.history-chip[aria-pressed="true"] { border-color: var(--border-active); background: var(--brand-red-soft); color: var(--text-primary); }
 button.history-chip:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
 /* A manual sparring session's report action reads as primary among the row actions. */

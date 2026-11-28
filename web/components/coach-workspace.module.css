@@ -30,7 +30,7 @@
 .workspace :global(.ghost-button),
 .workspace :global(.cta) {
   font-size: var(--type-meta);
-  min-height: 36px;
+  min-height: 44px;
   min-width: 0;
   width: auto;
   padding: 8px 12px;
@@ -50,7 +50,7 @@
   min-height: 44px;
 }
 .pageHead :global(.cta) {
-  min-height: 40px;
+  min-height: 44px;
 }
 .back {
   justify-self: start;
@@ -246,7 +246,7 @@
 .search,
 .invite input {
   width: 100%;
-  min-height: 36px;
+  min-height: 44px;
   padding: 8px 12px;
   border: 1px solid var(--border-default);
   border-radius: 8px;
@@ -625,14 +625,14 @@
 .planCardActions > .desktopScheduleAction { display: none; }
 .planFilters { display: none; gap: 12px; flex-wrap: wrap; }
 .multiplePlanFilters { display: flex; }
-.planFilters button { min-height: 38px; padding: 8px 16px; border: 1px solid #292c32; border-radius: var(--radius-btn); background: #101215; color: #bfc3cb; font: inherit; font-size: var(--type-meta); cursor: pointer; }
+.planFilters button { min-height: 44px; padding: 8px 16px; border: 1px solid #292c32; border-radius: var(--radius-btn); background: #101215; color: #bfc3cb; font: inherit; font-size: var(--type-meta); cursor: pointer; }
 .planFilters button[aria-pressed="true"] { background: #b5122b; border-color: #b5122b; color: #fff; }
 .planSchedule { margin-top: 16px; padding-top: 16px; border-top: 1px solid #292c32; }
 @media (min-width: 760px) {
   .plansDashboard { gap: 24px; }
   .desktopPlanText { display: inline; }
   .mobilePlanText { display: none; }
-  .plansPageHeader .planRefresh { width: 42px; height: 42px; border: 1px solid #292c32; background: #101215; }
+  .plansPageHeader .planRefresh { width: 44px; height: 44px; border: 1px solid #292c32; background: #101215; }
   .plansSelectorRow { align-items: center; gap: 16px; }
   .plansSelectorRow .fighterSelector { padding: 12px; border: 1px solid #292c32; border-radius: var(--radius-btn); background: #101215; }
   .plansSelectorRow .fighterSelector select { min-height: 44px; background: #15171c; }
@@ -717,14 +717,14 @@
 .planDeleteLink { color: #e2738a; }
 .planDeleteLink:hover { color: #ff8fa5; }
 :global(html[data-theme="light"]) .planDeleteLink { color: #b3122f; }
-.planShareToggle { min-height: 36px; padding: 8px 12px; border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--type-meta); font-weight: 550; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.planShareToggle { min-height: 44px; padding: 8px 12px; border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--type-meta); font-weight: 550; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .planShareToggle:hover { color: var(--text-primary); }
 .planSharePanel { display: grid; gap: 12px; margin: 0; padding: 12px; border: 1px solid #292c32; border-radius: var(--radius-btn); background: #131519; text-align: left; }
 .planSharePanel legend { padding: 0 4px; color: var(--text-secondary); font-size: var(--type-label-xs); font-weight: 600; letter-spacing: .09em; text-transform: uppercase; }
 .planShareList { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
 .planShareList label, .planShareAssign { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border: 1px solid #292c32; border-radius: var(--radius-btn); font-size: var(--type-body-sm); cursor: pointer; }
 .planShareList label:has(input:checked) { border-color: #bf2446; background: #221319; }
-.planShareAssign { border: 0; padding: 0; min-height: 32px; color: var(--text-secondary); font-size: var(--type-meta); }
+.planShareAssign { border: 0; padding: 0; min-height: 44px; color: var(--text-secondary); font-size: var(--type-meta); }
 .planShareList input, .planShareAssign input { width: 18px; height: 18px; margin: 0; accent-color: #ca1032; }
 .planShareActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .planShareActions > button { min-height: 44px; margin: 0; }
@@ -860,7 +860,7 @@
   align-self: flex-start;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 44px;
   margin-left: auto;
   padding: 0 12px;
   border: 1px solid var(--border-strong);

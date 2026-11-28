@@ -353,7 +353,7 @@
 }
 .cm-view-toggle-option {
   min-width: 96px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 16px;
   border-radius: var(--radius-btn);
   font-size: 0.9rem;

@@ -10,7 +10,7 @@
 .label { margin: 0 0 12px; color: var(--text-muted); font-size: var(--type-label-sm); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
 /* Same chip language as the Log training sheet. */
 .sports { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
-.sport { min-height: 40px; padding: 0 12px; border: 1px solid transparent; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--text-primary) 5%, var(--bg-panel)); color: var(--text-muted); font: inherit; font-size: var(--type-body-sm); font-weight: 500; cursor: pointer; transition: color 140ms, background 140ms, border-color 140ms; }
+.sport { min-height: 44px; padding: 0 12px; border: 1px solid transparent; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--text-primary) 5%, var(--bg-panel)); color: var(--text-muted); font: inherit; font-size: var(--type-body-sm); font-weight: 500; cursor: pointer; transition: color 140ms, background 140ms, border-color 140ms; }
 .sport:hover { color: var(--text-primary); }
 .sport[aria-pressed="true"] { color: var(--text-primary); background: color-mix(in srgb, var(--text-primary) 10%, var(--bg-panel)); border-color: var(--brand-red); }
 .choices { display: grid; border-top: 1px solid var(--border-subtle); }

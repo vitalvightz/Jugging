@@ -32,7 +32,7 @@
 .error { color: var(--danger-ink); font-size: var(--type-meta); line-height: 1.5; }
 .results summary { min-height: 44px; align-content: center; color: var(--set-muted); font-size: var(--type-body-sm); cursor: pointer; }
 .value { padding: 8px 0; font-size: var(--type-body); font-variant-numeric: tabular-nums; text-align: center; }
-.results .row { min-height: 36px; border-radius: 0; }
+.results .row { min-height: 44px; border-radius: 0; }
 .results .value { padding: 8px 0; }
 
 .unreported { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--set-muted); font: inherit; font-size: var(--type-title-md); cursor: pointer; }

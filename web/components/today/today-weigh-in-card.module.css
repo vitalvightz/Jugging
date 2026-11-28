@@ -22,7 +22,7 @@
 .link { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .done { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; font-size: 0.9rem; }
 .done strong { font-variant-numeric: tabular-nums; }
-.edit { min-height: 40px; padding: 0 16px; border: 1px solid var(--border-default); border-radius: var(--radius-pill); background: transparent; color: inherit; font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+.edit { min-height: 44px; padding: 0 16px; border: 1px solid var(--border-default); border-radius: var(--radius-pill); background: transparent; color: inherit; font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
 .edit:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
 .done > span { color: var(--text-secondary); }
 .done strong { color: var(--text-primary); }
