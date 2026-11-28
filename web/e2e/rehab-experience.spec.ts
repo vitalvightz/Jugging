@@ -340,9 +340,10 @@ for (const width of [375, 1280]) {
     const row = page.locator(`[id="rehab-exercise-${block.block_id}"]`);
     await expect(row).toBeInViewport();
     await row.getByRole("button", { name: block.display_name, exact: false }).click();
-    for (const sentence of block.instructions.split(/(?<=\.)\s+/)) {
-      await expect(page.getByRole("dialog")).toContainText(sentence);
-    }
+    const detail = page.getByRole("dialog");
+    await expect(detail.locator(".rehab-guide-how")).toContainText("gently move your shoulder and arm");
+    await expect(detail.locator(".rehab-guide-stop")).toBeVisible();
+    await expect(detail).not.toContainText(block.instructions);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(errors).toEqual([]);
   });
