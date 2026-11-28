@@ -1006,7 +1006,7 @@ export function TodayInjuryManager({
           width and Today never turns into a long form. */}
       <button
         type="button"
-        className="today-risk-more today-injury-add-trigger"
+        className={nothingFlagged ? "today-injury-add-trigger" : "today-risk-more today-injury-add-trigger"}
         aria-haspopup="dialog"
         onClick={() => {
           if (editingFlagId) { clearBodyMapSelection(); setEditingFlagId(null); }

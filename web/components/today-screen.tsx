@@ -257,7 +257,7 @@ function TodayVerdict({ tone, kicker, title, line }: {
   return (
     <div className={styles.verdict}>
       <h1 className="sr-only">Today</h1>
-      <span className={styles.verdictBadge} data-tone={tone} aria-hidden="true">
+      <span className={styles.verdictBadge} aria-hidden="true">
         <TileIcon name={VERDICT_ICON[tone]} />
       </span>
       <div className={styles.verdictText}>

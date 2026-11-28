@@ -122,18 +122,13 @@
   letter-spacing: -0.03em;
 }
 
-.heroDate,
-.heroPhase {
+.heroDate {
   margin: 0;
   color: var(--text-secondary);
   font-family: var(--font-mono);
   font-size: var(--type-label-sm);
   letter-spacing: var(--tracking-kicker);
   text-transform: uppercase;
-}
-
-.heroPhase:empty {
-  display: none;
 }
 
 .tileLink:focus-visible,
@@ -347,14 +342,6 @@
 
 .trainingLog { scroll-margin-block: 80px; }
 
-.heroIntro {
-  max-width: 34ch;
-  margin: 10px 0 0;
-  color: var(--text-secondary);
-  font-size: 14px;
-  line-height: 1.55;
-}
-
 .injuryConsent h2 {
   margin: 0 0 6px;
   font-size: 16px;
@@ -375,7 +362,6 @@
 @media (max-width: 720px) { .command { padding-block: 12px; } }
 
 .heroDate { flex: none; margin-top: 8px; letter-spacing: 0.04em; }
-.heroPhase { font-family: var(--font-sans); font-size: 13px; letter-spacing: 0; text-transform: none; overflow-wrap: anywhere; }
 
 /* Today already has a visible shell: a delayed reveal creates a blank gap.
    Keep the shimmer, with no second opacity animation on the children. */
@@ -466,18 +452,15 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--bg-surface-alt);
-  color: var(--text-secondary);
+  /* --tone-ink comes from the command card; neutral falls back to grey. */
+  background: color-mix(in srgb, var(--tone-ink, var(--text-secondary)) 14%, transparent);
+  color: var(--tone-ink, var(--text-secondary));
 }
 
 .verdictBadge .icon {
   width: 20px;
   height: 20px;
 }
-
-.verdictBadge[data-tone="green"] { background: rgba(95, 227, 154, 0.12); color: #5fe39a; }
-.verdictBadge[data-tone="amber"] { background: rgba(245, 196, 81, 0.13); color: #f5c451; }
-.verdictBadge[data-tone="red"] { background: rgba(255, 107, 117, 0.14); color: #ff8a94; }
 
 .verdictText {
   display: flex;
@@ -489,7 +472,7 @@
 .verdictKicker {
   overflow: hidden;
   margin: 0;
-  color: var(--text-secondary);
+  color: var(--tone-ink, var(--text-secondary));
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.1em;
@@ -515,20 +498,14 @@
   line-height: 1.45;
 }
 
-/* The whole command card carries the tone; the guidance inside sits flat on it. */
-.command[data-tone="green"] { background: #0e1813 !important; border-color: #1f3a2a !important; }
-.command[data-tone="amber"] { background: #17130a !important; border-color: #4a3a17 !important; }
-.command[data-tone="red"] { background: #1a0e10 !important; border-color: #4a1d24 !important; }
-.command[data-tone="green"] .verdictKicker { color: #8fb9a0; }
-.command[data-tone="amber"] .verdictKicker { color: #c9b27a; }
-.command[data-tone="red"] .verdictKicker { color: #d79aa1; }
+/* The whole command card carries the tone, from the theme's tone inks, so
+   light and dark need no separate palettes. The guidance inside sits flat. */
+.command[data-tone="green"] { --tone-ink: var(--success-ink); }
+.command[data-tone="amber"] { --tone-ink: var(--progress-gold); }
+.command[data-tone="red"] { --tone-ink: var(--danger-ink); }
 
-:global(html[data-theme="light"]) .command[data-tone="green"] { background: #f1faf4 !important; border-color: #bfe3cb !important; }
-:global(html[data-theme="light"]) .command[data-tone="amber"] { background: #fdf7ea !important; border-color: #ecd9a6 !important; }
-:global(html[data-theme="light"]) .command[data-tone="red"] { background: #fdf1f2 !important; border-color: #f0c4c9 !important; }
-:global(html[data-theme="light"]) .command[data-tone="green"] .verdictKicker { color: #2f6b47; }
-:global(html[data-theme="light"]) .command[data-tone="amber"] .verdictKicker { color: #7a5a12; }
-:global(html[data-theme="light"]) .command[data-tone="red"] .verdictKicker { color: #9c2a36; }
-:global(html[data-theme="light"]) .verdictBadge[data-tone="green"] { background: #dcf3e4; color: #1d7a43; }
-:global(html[data-theme="light"]) .verdictBadge[data-tone="amber"] { background: #f7ead0; color: #8a5a00; }
-:global(html[data-theme="light"]) .verdictBadge[data-tone="red"] { background: #f9dcdf; color: #b3202f; }
+/* html raises this over the theme's plain .command background. */
+:global(html) .command:is([data-tone="green"], [data-tone="amber"], [data-tone="red"]) {
+  background: color-mix(in srgb, var(--tone-ink) 6%, var(--bg-panel)) !important;
+  border-color: color-mix(in srgb, var(--tone-ink) 30%, var(--border-default)) !important;
+}
