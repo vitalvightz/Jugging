@@ -35,12 +35,12 @@
   top: 16px;
   right: 16px;
   margin: 0;
-  padding: 4px 10px;
+  padding: 4px 12px;
   border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--surface-panel, #111216);
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--type-meta);
   animation: refresh-badge-in 200ms ease-out;
 }
 
@@ -125,7 +125,7 @@
 .quickActions {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .quickTitle {
@@ -159,7 +159,7 @@
   gap: 8px;
   min-width: 0;
   min-height: 44px;
-  padding: 8px 10px;
+  padding: 8px 12px;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-stat);
   color: var(--text-primary);
@@ -182,7 +182,7 @@
     position: relative;
     flex-direction: column;
     align-items: flex-start;
-    gap: 6px;
+    gap: 8px;
   }
 
   .quickAction .chevron {
@@ -201,13 +201,13 @@
 .trainingLog { scroll-margin-block: 80px; }
 
 .injuryConsent h2 {
-  margin: 0 0 6px;
-  font-size: 16px;
+  margin: 0 0 8px;
+  font-size: var(--type-body-lg);
 }
 
 .injuryConsent p {
-  margin: 0 0 14px;
-  font-size: 13px;
+  margin: 0 0 12px;
+  font-size: var(--type-body-sm);
   line-height: 1.5;
 }
 
@@ -284,16 +284,16 @@
 }
 
 /* A one-time ready moment inside the existing header, with one compact action. */
-.programmeArrival { max-width: 100%; min-width: 0; display: grid; gap: 6px; }
-.arrivalTitle { display: flex; align-items: center; gap: 7px; margin: 0; padding-right: 76px; font-size: 12px; font-weight: 600; line-height: 18px; }
+.programmeArrival { max-width: 100%; min-width: 0; display: grid; gap: 8px; }
+.arrivalTitle { display: flex; align-items: center; gap: 8px; margin: 0; padding-right: 76px; font-size: var(--type-meta); font-weight: 600; line-height: 18px; }
 .arrivalTitle svg { flex: none; width: 17px; height: 17px; color: var(--success-ink); }
 .hero .arrivalHeadline { margin: 0; font-size: clamp(21px, 5vw, 24px); line-height: 1.15; letter-spacing: -0.025em; overflow-wrap: anywhere; text-wrap: balance; }
-.arrivalLinks { display: flex; align-items: center; flex-wrap: wrap; gap: 0 14px; }
-.arrivalLinks a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 13px; font-weight: 600; text-underline-offset: 3px; }
+.arrivalLinks { display: flex; align-items: center; flex-wrap: wrap; gap: 0 12px; }
+.arrivalLinks a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: var(--type-body-sm); font-weight: 600; text-underline-offset: 3px; }
 .arrivalLinks .arrivalStart { width: auto; flex: none; padding: 0 12px; min-height: 44px; border-radius: var(--radius-btn); }
 .hero:has(.programmeArrival) :global(.today-hero-copy) { flex: 1; }
 .hero:has(.programmeArrival) { position: relative; padding-bottom: 12px; border-bottom: 1px solid var(--border-subtle); }
-.hero:has(.programmeArrival) .heroDate { position: absolute; top: 0; right: 0; margin-top: 0; font-size: 10px; }
+.hero:has(.programmeArrival) .heroDate { position: absolute; top: 0; right: 0; margin-top: 0; font-size: var(--type-label-xs); }
 
 /* -- Verdict: tone badge, the day, one short headline ---------------------- */
 .verdict {
@@ -331,7 +331,7 @@
   margin: 0;
   color: var(--tone-ink, var(--text-secondary));
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--type-label-sm);
   letter-spacing: 0.1em;
   text-overflow: ellipsis;
   text-transform: uppercase;
@@ -340,7 +340,7 @@
 
 .verdict .verdictTitle {
   margin: 0;
-  font-size: 24px;
+  font-size: var(--type-title-md);
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.015em;
@@ -351,7 +351,7 @@
   grid-column: 1 / -1;
   margin: 8px 0 0;
   color: var(--text-primary);
-  font-size: 15px;
+  font-size: var(--type-body-lg);
   line-height: 1.45;
 }
 
@@ -370,7 +370,7 @@
 /* Compact: only the small kicker line heads the check-in. */
 .verdictCompact { display: flex; align-items: center; min-height: 20px; }
 /* As the heading here, it keeps the kicker's size over global h2 rules. */
-.verdictCompact .verdictKicker { font-size: 11px; font-weight: 500; line-height: 1.3; }
+.verdictCompact .verdictKicker { font-size: var(--type-label-sm); font-weight: 500; line-height: 1.3; }
 
 /* -- Checked in: the verdict folds to one slim status line ----------------- */
 .collapse { min-width: 0; }
@@ -402,25 +402,25 @@
 
 .collapse[open] > .collapseSummary::after { transform: rotate(-135deg); }
 
-.collapseSummary:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 4px; border-radius: 6px; }
+.collapseSummary:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 4px; border-radius: 8px; }
 
 .collapseSummary[data-refreshing="true"] { opacity: 0.5; }
 
 .collapseTitle {
-  font-size: 17px;
+  font-size: var(--type-title-sm);
   font-weight: 700;
   line-height: 1.25;
 }
 
 .collapseAction {
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: var(--type-body);
   line-height: 1.4;
 }
 
 .collapseSafety {
   color: var(--tone-ink, var(--text-secondary));
-  font-size: 13px;
+  font-size: var(--type-body-sm);
   font-weight: 600;
   line-height: 1.4;
 }
@@ -428,7 +428,21 @@
 .collapseBody {
   display: grid;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 12px;
   padding-top: 8px;
   border-top: 1px solid var(--border-subtle);
 }
+
+/* Decided: the verdict is a status line, not grouped content, so it drops the
+   card and reads as one tone-coloured line over a divider. It keeps its box
+   while it holds the check-in (that content does need grouping). */
+:global(html) .command:has(> .collapse):not(:has(#today-checkin)) {
+  padding: 0 0 12px;
+  border: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.command:has(> .collapse):not(:has(#today-checkin)) .collapseTitle { color: var(--tone-ink, var(--text-primary)); }

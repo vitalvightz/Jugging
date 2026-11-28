@@ -7,8 +7,8 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 14px;
-  padding: 6px 2px 4px;
+  gap: 12px;
+  padding: 8px 2px 4px;
 }
 
 .xp-athlete-avatar {
@@ -22,7 +22,7 @@
   background: var(--bg-surface-alt);
   color: var(--text-primary);
   font-family: var(--font-mono);
-  font-size: 16px;
+  font-size: var(--type-body-lg);
   font-weight: 600;
   letter-spacing: 0.08em;
 }
@@ -90,18 +90,18 @@
 .xp-athlete-skeleton-copy {
   display: grid;
   min-width: 0;
-  gap: 6px;
+  gap: 8px;
 }
 
 .xp-progress-card.xp-progress-card--page {
   min-height: 0;
-  padding: 20px;
+  padding: 24px;
   border-radius: var(--radius-card);
 }
 
 .xp-progress-card--page .xp-progress-action-link {
-  margin: -4px -6px;
-  padding: 4px 6px;
+  margin: -4px -8px;
+  padding: 4px 8px;
   border-radius: 8px;
   color: var(--text-secondary);
   text-decoration: none;
@@ -121,11 +121,11 @@
 }
 
 .xp-page--refined .xp-page-panel {
-  padding: 20px;
+  padding: 24px;
 }
 
 .xp-page--refined .xp-page-section-heading {
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .xp-page--refined .xp-page-section-heading h2,
@@ -157,7 +157,7 @@
 
 .xp-page--refined .xp-award-row {
   min-height: 54px;
-  padding: 10px 0;
+  padding: 12px 0;
 }
 
 .xp-page--refined .xp-award-row strong {
@@ -179,7 +179,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 18px 20px;
+  padding: 16px 24px;
   cursor: pointer;
   list-style: none;
 }
@@ -208,7 +208,7 @@
   flex: 0 0 auto;
   color: var(--progress-gold);
   font-family: var(--font-mono);
-  font-size: 22px;
+  font-size: var(--type-title-md);
   transition: transform var(--transition-base);
 }
 
@@ -217,50 +217,50 @@
 }
 
 .xp-explanation-content {
-  padding: 0 20px 20px;
+  padding: 0 24px 24px;
   border-top: 1px solid var(--border-subtle);
 }
 
 .xp-explanation-content > p {
-  margin: 18px 0 0;
+  margin: 16px 0 0;
 }
 
 .xp-explanation-content ul {
-  margin-top: 14px;
+  margin-top: 12px;
 }
 
 @media (max-width: 760px) {
   .xp-page--refined {
-    gap: 14px;
+    gap: 12px;
   }
 
   .xp-athlete-header {
-    gap: 11px;
+    gap: 12px;
     padding-top: 2px;
   }
 
   .xp-athlete-avatar {
     width: 46px;
     height: 46px;
-    font-size: 14px;
+    font-size: var(--type-body);
   }
 
   .xp-athlete-identity h1 {
-    font-size: 22px;
+    font-size: var(--type-title-md);
   }
 
   .xp-athlete-style-line {
-    font-size: 11px;
+    font-size: var(--type-label-sm);
     line-height: 1.45;
   }
 
   .xp-athlete-record-line {
-    font-size: 12px;
+    font-size: var(--type-meta);
   }
 
   .xp-progress-card.xp-progress-card--page,
   .xp-page--refined .xp-page-panel {
-    padding: 18px;
+    padding: 16px;
   }
 
   .xp-page--refined .xp-page-section-heading {
@@ -273,11 +273,11 @@
   }
 
   .xp-explanation-disclosure summary {
-    padding: 16px 18px;
+    padding: 16px;
   }
 
   .xp-explanation-content {
-    padding: 0 18px 18px;
+    padding: 0 16px 16px;
   }
 }
 
@@ -292,8 +292,8 @@
   }
 
   .xp-refresh-button {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
   }
 
   .xp-progress-card.xp-progress-card--page,
@@ -302,7 +302,7 @@
   }
 
   .xp-explanation-disclosure summary {
-    padding: 15px 16px;
+    padding: 16px;
   }
 
   .xp-explanation-content {

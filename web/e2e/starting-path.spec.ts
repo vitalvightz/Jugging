@@ -632,7 +632,8 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [390, "dark"],
     const watch = page.getByRole("region", { name: "Today's Watch" });
     await expect(watch.getByRole("link", { name: "Check in to unlxck" })).toHaveAttribute("href", "#today-checkin");
     await expect(page.locator("html")).toHaveAttribute("data-theme", appearance);
-    await expect(watch).toHaveCSS("background-color", appearance === "light" ? "rgb(255, 255, 255)" : "rgb(17, 19, 23)");
+    // An open section between dividers on the page, not a filled card.
+    await expect(watch).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     const lock = watch.getByRole("link", { name: "Check in to unlxck" }).locator("[data-watch-mark]");
     await expect(lock).toBeVisible();
     await expect(lock).toHaveAttribute("data-state", "locked");

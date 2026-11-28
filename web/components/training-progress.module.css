@@ -1,52 +1,52 @@
-.preview { border-top: 1px solid var(--border-default); padding-top: 22px; margin-top: 8px; min-width: 0; }
+.preview { border-top: 1px solid var(--border-default); padding-top: 24px; margin-top: 8px; min-width: 0; }
 .sectionHead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.sectionHead h3, .weekDetail h3 { margin: 0; font-size: 16px; letter-spacing: -.02em; }
-.sectionHead p { margin: 6px 0 0; font-size: 12px; color: var(--text-muted); }
-.textButton { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 44px; border: 0; padding: 0 4px; background: none; color: var(--text-primary); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-.textButton span { color: var(--text-muted); font-size: 17px; }
-.headline { display: flex; align-items: center; gap: 18px; margin: 24px 0 14px; }
+.sectionHead h3, .weekDetail h3 { margin: 0; font-size: var(--type-body-lg); letter-spacing: -.02em; }
+.sectionHead p { margin: 8px 0 0; font-size: var(--type-meta); color: var(--text-muted); }
+.textButton { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 44px; border: 0; padding: 0 4px; background: none; color: var(--text-primary); font: inherit; font-size: var(--type-meta); font-weight: 700; cursor: pointer; white-space: nowrap; }
+.textButton span { color: var(--text-muted); font-size: var(--type-title-sm); }
+.headline { display: flex; align-items: center; gap: 16px; margin: 24px 0 12px; }
 .headline strong { font-size: clamp(38px, 6vw, 52px); font-weight: 700; line-height: 1; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
-.headline > span { font-size: 12px; line-height: 1.8; color: var(--text-secondary); }
-.note { margin: 10px 0; font-size: 12px; color: var(--text-muted); line-height: 1.65; }
-.chartScroll { overflow-x: auto; overscroll-behavior-x: contain; margin: 22px 0 10px; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+.headline > span { font-size: var(--type-meta); line-height: 1.8; color: var(--text-secondary); }
+.note { margin: 12px 0; font-size: var(--type-meta); color: var(--text-muted); line-height: 1.65; }
+.chartScroll { overflow-x: auto; overscroll-behavior-x: contain; margin: 24px 0 12px; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
 .chartScroll::-webkit-scrollbar { height: 4px; }
 .chartScroll::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
-.weekChart { height: 228px; padding: 12px 2px 30px 30px; }
+.weekChart { height: 228px; padding: 12px 2px 32px 32px; }
 .weekChart[data-preview] { height: 158px; }
 .weekPlot { position: relative; height: 100%; }
 .gridline { position: absolute; left: 0; right: 0; height: 1px; background: var(--border-subtle); pointer-events: none; }
 .gridline > span { position: absolute; right: calc(100% + 8px); transform: translateY(-50%); color: var(--text-muted); font: 10px var(--font-mono); }
 .columns { position: absolute; inset: 0; display: flex; }
-.weekButton { position: relative; flex: 1; min-width: 44px; padding: 0 7px; border: 0; background: none; color: var(--text-secondary); cursor: pointer; }
+.weekButton { position: relative; flex: 1; min-width: 44px; padding: 0 8px; border: 0; background: none; color: var(--text-secondary); cursor: pointer; }
 .barTrack { display: flex; align-items: flex-end; height: 100%; pointer-events: none; }
 .weekBar { display: block; width: 100%; border-radius: 3px 3px 0 0; background: color-mix(in srgb, var(--text-primary) 35%, transparent); transition: background 160ms ease; }
 .weekBar[data-current] { background: transparent; border: 1px solid var(--text-muted); border-bottom: 0; }
 .weekBar[data-unknown] { border: 1px dashed var(--text-muted); background: none; }
 .weekButton[aria-pressed="true"] .weekBar, .weekButton:hover .weekBar { background: var(--brand-red); border-color: var(--brand-red); }
-.weekTick { position: absolute; top: calc(100% + 12px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 10px; }
+.weekTick { position: absolute; top: calc(100% + 12px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: var(--type-label-xs); }
 .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-.segment { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--border-default); border-radius: 9px; }
-.segment button { min-height: 44px; padding: 0 13px; border: 0; border-radius: 6px; background: transparent; color: var(--text-secondary); font: inherit; font-size: 12px; cursor: pointer; }
+.segment { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--border-default); border-radius: 8px; }
+.segment button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--type-meta); cursor: pointer; }
 .segment button[aria-pressed="true"] { background: var(--bg-surface-alt); color: var(--text-primary); }
-.selectLabel { display: grid; gap: 4px; font-size: 10px; color: var(--text-muted); }
-.selectLabel select { max-width: 100%; min-height: 44px; border: 1px solid var(--border-default); border-radius: 6px; background: var(--bg-panel); color: var(--text-primary); font: inherit; font-size: 12px; padding: 0 12px; }
-.weekDetail { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border-default); }
+.selectLabel { display: grid; gap: 4px; font-size: var(--type-label-xs); color: var(--text-muted); }
+.selectLabel select { max-width: 100%; min-height: 44px; border: 1px solid var(--border-default); border-radius: 8px; background: var(--bg-panel); color: var(--text-primary); font: inherit; font-size: var(--type-meta); padding: 0 12px; }
+.weekDetail { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border-default); }
 .sessionList { margin-top: 16px; }
 .sessionList > li { padding: 0; }
 .sessionOpen { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; min-height: 72px; padding: 16px; border: 0; background: transparent; color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
-.sessionOpen > span:first-child { min-width: 0; display: grid; gap: 6px; }
-.sessionOpen strong { font-size: 14px; overflow-wrap: anywhere; }
-.sessionOpen > span:first-child > span { font-size: 11px; color: var(--text-muted); }
+.sessionOpen > span:first-child { min-width: 0; display: grid; gap: 8px; }
+.sessionOpen strong { font-size: var(--type-body); overflow-wrap: anywhere; }
+.sessionOpen > span:first-child > span { font-size: var(--type-label-sm); color: var(--text-muted); }
 .exerciseChart { min-width: 0; }
-.discoveryHint { display: flex; align-items: center; gap: 12px; margin: 12px 0 0; padding: 10px 12px; border: 1px solid var(--border-default); border-left: 2px solid var(--brand-red); border-radius: 8px; background: var(--bg-panel); color: var(--text-secondary); font-size: 13px; line-height: 1.4; }
+.discoveryHint { display: flex; align-items: center; gap: 12px; margin: 12px 0 0; padding: 12px; border: 1px solid var(--border-default); border-left: 2px solid var(--brand-red); border-radius: 8px; background: var(--bg-panel); color: var(--text-secondary); font-size: var(--type-body-sm); line-height: 1.4; }
 .discoveryHint span { flex: 1; }
-.discoveryHint button { flex: 0 0 44px; width: 44px; height: 44px; margin: -10px -10px -10px 0; border: 0; background: transparent; color: var(--text-muted); font: inherit; font-size: 20px; cursor: pointer; }
+.discoveryHint button { flex: 0 0 44px; width: 44px; height: 44px; margin: -12px -12px -12px 0; border: 0; background: transparent; color: var(--text-muted); font: inherit; font-size: var(--type-title-md); cursor: pointer; }
 .discoveryHint button:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
 .exerciseChart .sectionHead { flex-wrap: wrap; align-items: center; }
-.exerciseChart h3 { font-size: 16px; margin: 0 0 14px; }
-.linePlot { position: relative; height: 230px; margin: 16px 0 4px; touch-action: pan-y; cursor: pointer; border-radius: 6px; }
-.yTick { position: absolute; left: 0; transform: translateY(-110%); font-size: 11px; color: var(--text-muted); font-variant-numeric: tabular-nums; pointer-events: none; }
-.dateAxis { display: flex; justify-content: space-between; gap: 12px; font-size: 11px; color: var(--text-muted); }
+.exerciseChart h3 { font-size: var(--type-body-lg); margin: 0 0 12px; }
+.linePlot { position: relative; height: 230px; margin: 16px 0 4px; touch-action: pan-y; cursor: pointer; border-radius: 8px; }
+.yTick { position: absolute; left: 0; transform: translateY(-110%); font-size: var(--type-label-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; pointer-events: none; }
+.dateAxis { display: flex; justify-content: space-between; gap: 12px; font-size: var(--type-label-sm); color: var(--text-muted); }
 .linePlot svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .lineGrid { stroke: var(--border-subtle); stroke-width: 1; }
 .area { fill: var(--brand-red); opacity: .12; stroke: none; }
@@ -55,29 +55,29 @@
 .point { fill: var(--bg-panel); stroke: var(--text-secondary); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .activePoint { fill: var(--brand-red); stroke: var(--text-primary); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .axis { fill: var(--text-muted); font: 11px var(--font-sans); }
-.about { margin: 4px 0 0; font-size: 12px; color: var(--text-muted); line-height: 1.6; }
-.about summary { padding: 6px 0; cursor: pointer; color: var(--text-secondary); }
+.about { margin: 4px 0 0; font-size: var(--type-meta); color: var(--text-muted); line-height: 1.6; }
+.about summary { padding: 8px 0; cursor: pointer; color: var(--text-secondary); }
 .about[open] summary { margin-bottom: 4px; }
 .about p { margin: 0 0 8px; }
-.selectedRecord { margin: 16px 0 0; padding: 14px 16px; border: 1px solid var(--border-subtle); border-radius: 14px; background: var(--bg-stat); }
+.selectedRecord { margin: 16px 0 0; padding: 12px 16px; border: 1px solid var(--border-subtle); border-radius: var(--radius-btn); background: var(--bg-stat); }
 .selectedRecord strong[data-weight] { color: var(--progress-gold); }
-.bestPill { display: inline-block; margin-left: 10px; padding: 2px 8px; border: 1px solid var(--progress-gold-border); border-radius: 999px; background: var(--progress-gold-soft); color: var(--progress-gold); font-size: 11px; font-weight: 700; vertical-align: 6px; }
+.bestPill { display: inline-block; margin-left: 12px; padding: 2px 8px; border: 1px solid var(--progress-gold-border); border-radius: var(--radius-pill); background: var(--progress-gold-soft); color: var(--progress-gold); font-size: var(--type-label-sm); font-weight: 700; vertical-align: 6px; }
 .metrics { flex-wrap: wrap; }
-.metrics button { min-height: 36px; }
+.metrics button { min-height: 44px; }
 .metrics button[aria-pressed="true"] { background: var(--brand-red); color: #fff; }
 .selectedRecord strong { font-size: 30px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .selectedRecord p { margin: 4px 0; }
-.selectedRecord .textButton { min-height: 36px; padding: 0; }
+.selectedRecord .textButton { min-height: 44px; padding: 0; }
 .twoRecords { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .twoRecords button { padding: 16px 0; border: 0; border-bottom: 1px solid var(--border-default); background: none; color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
-.twoRecords strong { display: block; font-size: 24px; margin: 8px 0; }
-.twoRecords span { font-size: 12px; color: var(--text-muted); }
+.twoRecords strong { display: block; font-size: var(--type-title-md); margin: 8px 0; }
+.twoRecords span { font-size: var(--type-meta); color: var(--text-muted); }
 .preview button:focus-visible, .exerciseChart :focus-visible { outline: 2px solid var(--brand-red); outline-offset: 3px; }
 @media (max-width: 600px) {
   .controls { gap: 8px; }
-  .segment button { padding: 0 11px; }
+  .segment button { padding: 0 12px; }
   .selectLabel { flex-basis: 100%; }
-  .headline { gap: 14px; }
+  .headline { gap: 12px; }
   .linePlot { height: 205px; }
 }
 @media (prefers-reduced-motion: reduce) { .weekBar { transition: none; } }

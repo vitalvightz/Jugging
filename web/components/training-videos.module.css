@@ -2,13 +2,13 @@
   position: relative;
   display: grid;
   gap: 12px;
-  margin-top: 14px;
+  margin-top: 12px;
 }
 
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
-  gap: 10px;
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -27,7 +27,7 @@
   aspect-ratio: 1;
   overflow: hidden;
   border: 1px solid var(--border-default);
-  border-radius: 14px;
+  border-radius: var(--radius-btn);
   background: var(--bg-surface-alt);
   padding: 0;
   cursor: pointer;
@@ -50,8 +50,8 @@
 
 .play {
   position: relative;
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: rgba(10, 10, 11, 0.62);
 }
@@ -77,11 +77,11 @@
 
 
 .player { display: grid; gap: 8px; }
-.playerActions { display: flex; justify-content: flex-end; gap: 20px; }
+.playerActions { display: flex; justify-content: flex-end; gap: 24px; }
 
 /* Quiet text actions, matching the sheet's header actions. */
 .textAction {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0;
   border: 0;
   background: none;
@@ -118,10 +118,10 @@
   flex: none;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 16px;
   border: 1px solid var(--border-strong);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--text-primary);
   font: inherit;
@@ -165,7 +165,7 @@
   display: grid;
   place-items: center;
   border: 1.5px dashed var(--text-secondary);
-  border-radius: 16px;
+  border-radius: var(--radius-stat);
   background: rgba(10, 10, 11, 0.86);
   color: var(--text-primary);
   font-size: var(--type-body-sm);
@@ -197,9 +197,9 @@
 .note {
   display: grid;
   gap: 2px;
-  padding: 8px 8px 6px 12px;
+  padding: 8px 8px 8px 12px;
   border: 1px solid var(--border-default);
-  border-radius: 16px;
+  border-radius: var(--radius-stat);
   background: var(--bg-surface-alt);
 }
 .note[data-author="coach"] { border-color: var(--progress-gold-border); background: var(--progress-gold-soft); }
@@ -210,8 +210,8 @@
 .noteRemove {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   margin-left: auto;
   padding: 0;
   border: 0;
@@ -229,7 +229,7 @@
 
 
 
-.noteActions, .recActions { display: flex; align-items: center; justify-content: flex-end; gap: 20px; }
+.noteActions, .recActions { display: flex; align-items: center; justify-content: flex-end; gap: 24px; }
 
 @media (min-width: 900px) {
   .notes { max-width: 560px; }
@@ -241,9 +241,9 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 12px 16px;
-  padding: 12px 14px;
+  padding: 12px;
   border: 1px solid var(--border-default);
-  border-radius: 14px;
+  border-radius: var(--radius-btn);
   background: var(--bg-surface-alt);
 }
 
@@ -279,9 +279,9 @@
   left: 0;
   display: grid;
   min-width: 180px;
-  padding: 6px;
+  padding: 8px;
   border: 1px solid var(--border-default);
-  border-radius: 14px;
+  border-radius: var(--radius-btn);
   background: var(--bg-surface);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
 }
@@ -289,11 +289,11 @@
 .menuItem {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-height: 44px;
   padding: 0 12px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-btn);
   background: none;
   color: var(--text-primary);
   font: inherit;
@@ -317,9 +317,9 @@
   align-items: center;
   gap: 12px;
   min-height: 56px;
-  padding: 8px 8px 8px 14px;
+  padding: 8px 8px 8px 12px;
   border: 1px solid var(--border-default);
-  border-radius: 14px;
+  border-radius: var(--radius-btn);
   background: var(--bg-surface-alt);
 }
 
@@ -342,7 +342,7 @@
   align-items: center;
   gap: 12px;
   min-width: 0;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0;
   border: 0;
   background: none;
@@ -369,9 +369,9 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-width: 40px;
-  min-height: 40px;
-  border-radius: 999px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--radius-pill);
   font: inherit;
   font-size: var(--type-body-sm);
   font-weight: 600;
@@ -380,7 +380,7 @@
 }
 
 .docDownload {
-  padding: 0 14px;
+  padding: 0 12px;
   border: 1px solid var(--border-strong);
   background: transparent;
   color: var(--text-primary);
@@ -403,7 +403,7 @@
 @container (max-width: 360px) {
   .docDownload { padding: 0; }
   .docDownloadLabel { display: none; }
-  .doc { gap: 10px; padding-left: 12px; }
+  .doc { gap: 12px; padding-left: 12px; }
 }
 
 /* Desktop: rows keep a readable width instead of stretching across the sheet. */
@@ -433,7 +433,7 @@
 .attachShort { display: none; }
 @container (max-width: 300px) {
   .head { gap: 8px; }
-  .head .headTitle { font-size: 14px; }
+  .head .headTitle { font-size: var(--type-body); }
   .head .attachFull { display: none; }
   .head .attachShort { display: inline; }
   /* With the mic beside it, Attach becomes a paperclip; its name stays for screen readers. */
@@ -459,7 +459,7 @@
   min-width: 0;
   margin: 0;
   overflow: hidden;
-  font-size: 16px;
+  font-size: var(--type-body-lg);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -476,7 +476,7 @@
 /* In a headed section (at most 560px wide) the photo gets the full width and
    its note and actions sit underneath, rather than squeezing it into half. */
 @media (min-width: 900px) {
-  .videos[data-headed] .player { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .videos[data-headed] .player { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .videos[data-headed] .playerSide { flex-direction: row; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 0; }
   .videos[data-headed] .playerActions { flex: none; }
 }

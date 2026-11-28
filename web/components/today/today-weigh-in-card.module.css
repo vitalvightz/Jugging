@@ -1,16 +1,16 @@
-.card { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--border-subtle); border-radius: var(--radius-support, 14px); background: var(--bg-panel); color: var(--text-primary); }
+.card { display: grid; gap: 8px; padding: 12px 16px; border: 1px solid var(--border-subtle); border-radius: var(--radius-support, 14px); background: var(--bg-panel); color: var(--text-primary); }
 .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .kicker { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: 700; color: var(--text-primary); }
-.status { display: inline-flex; flex-shrink: 0; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
+.status { display: inline-flex; flex-shrink: 0; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
 .status[data-tone="green"] { color: var(--success-ink); }
 .status[data-tone="amber"] { color: var(--progress-gold); }
 .status[data-tone="red"] { color: var(--danger-ink); }
 .journey { display: grid; gap: 8px; }
 .ends { display: flex; justify-content: space-between; gap: 12px; font-size: 0.85rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-.track { height: 6px; border-radius: 999px; background: var(--border-default); overflow: hidden; }
+.track { height: 6px; border-radius: var(--radius-pill); background: var(--border-default); overflow: hidden; }
 .track > span { display: block; height: 100%; border-radius: inherit; background: var(--text-secondary); transition: width 0.4s ease; }
 :global(html[data-theme="light"]) .track > span { background: var(--progress-gold); }
-.weighIn { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid var(--border-subtle); font-size: 0.85rem; }
+.weighIn { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid var(--border-subtle); font-size: 0.85rem; }
 .weighIn > span:last-child { color: var(--text-muted); }
 .when svg { color: var(--text-primary); }
 .when { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -22,7 +22,7 @@
 .link { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .done { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; font-size: 0.9rem; }
 .done strong { font-variant-numeric: tabular-nums; }
-.edit { min-height: 40px; padding: 0 16px; border: 1px solid var(--border-default); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+.edit { min-height: 44px; padding: 0 16px; border: 1px solid var(--border-default); border-radius: var(--radius-pill); background: transparent; color: inherit; font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
 .edit:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
 .done > span { color: var(--text-secondary); }
 .done strong { color: var(--text-primary); }
@@ -32,7 +32,7 @@
 .countdown { font-weight: 500; white-space: nowrap; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
 .link { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.85rem; color: var(--text-secondary); }
-.log { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 4px; border: 0; border-radius: 6px; background: transparent; color: var(--text-primary); font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+.log { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 4px; border: 0; border-radius: 8px; background: transparent; color: var(--text-primary); font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
 .log:hover, .link:hover { color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; }
 .log:focus-visible, .link:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
 .done { flex-wrap: wrap; margin-top: 0; gap: 4px 8px; }

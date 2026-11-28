@@ -13,7 +13,7 @@
   place-items: center;
   width: 72px;
   height: 72px;
-  margin-bottom: 22px;
+  margin-bottom: 24px;
   border: 1px solid rgba(224, 53, 79, 0.55);
   border-radius: 50%;
   background: radial-gradient(circle at 50% 35%, rgba(224, 53, 79, 0.28), rgba(14, 12, 14, 0.95) 70%);
@@ -55,7 +55,7 @@
 [data-granted] .badge { color: #ffffff; }
 
 /* Beats the global `.auth-card p` reset. */
-p.lead.lead { margin: 14px 0 0; }
+p.lead.lead { margin: 12px 0 0; }
 
 .form { display: grid; gap: 12px; }
 
@@ -74,7 +74,7 @@ p.lead.lead { margin: 14px 0 0; }
 .slots {
   position: relative;
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 
 .slotInput {
@@ -88,7 +88,7 @@ p.lead.lead { margin: 14px 0 0; }
   background: transparent;
   color: transparent;
   caret-color: transparent;
-  font-size: 16px; /* no iOS zoom on focus */
+  font-size: var(--type-body-lg); /* no iOS zoom on focus */
   letter-spacing: 2em;
   cursor: text;
 }
@@ -99,7 +99,7 @@ p.lead.lead { margin: 14px 0 0; }
   place-items: center;
   height: clamp(60px, 17vw, 68px);
   border: 1px solid var(--border-default);
-  border-radius: 12px;
+  border-radius: var(--radius-btn);
   background: rgba(255, 255, 255, 0.03);
   color: #ffffff;
   font-family: var(--font-mono);
@@ -144,9 +144,9 @@ p.lead.lead { margin: 14px 0 0; }
 /* "That account needs an invite" after being turned away at sign-in. */
 .notice {
   margin: 0;
-  padding: 12px 14px;
+  padding: 12px;
   border: 1px solid rgba(224, 53, 79, 0.35);
-  border-radius: 10px;
+  border-radius: var(--radius-btn);
   background: rgba(224, 53, 79, 0.08);
   color: var(--text-primary);
   font-size: var(--type-body-sm);
@@ -155,7 +155,7 @@ p.lead.lead { margin: 14px 0 0; }
 
 .error { margin: 0; color: #ff8a9b; font-size: var(--type-body-sm); }
 
-.submit { width: 100%; min-height: 54px; border-radius: 10px; }
+.submit { width: 100%; min-height: 54px; border-radius: var(--radius-btn); }
 
 .apply { display: grid; gap: 12px; }
 
@@ -184,7 +184,7 @@ p.lead.lead { margin: 14px 0 0; }
   justify-self: center;
   width: 48px;
   height: 48px;
-  border-radius: 14px;
+  border-radius: var(--radius-btn);
   background: linear-gradient(45deg, #f58529, #dd2a7b 50%, #8134af 80%, #515bd4);
   color: #ffffff;
   transition: transform 140ms ease, box-shadow 140ms ease;

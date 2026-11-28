@@ -1,8 +1,8 @@
 .root { min-width: 0; }
-.prompt { padding: 18px 0; border-bottom: 1px solid var(--border-default); }
-.eyebrow { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); }
-.question { margin: 0 0 4px; font-size: 17px; font-weight: 650; line-height: 1.4; text-wrap: balance; }
-.evidence { margin: 6px 0; font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+.prompt { padding: 16px 0; border-bottom: 1px solid var(--border-default); }
+.eyebrow { margin: 0 0 8px; font-size: var(--type-label-sm); text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); }
+.question { margin: 0 0 4px; font-size: var(--type-title-sm); font-weight: 650; line-height: 1.4; text-wrap: balance; }
+.evidence { margin: 8px 0; font-size: var(--type-body-sm); line-height: 1.5; color: var(--text-muted); }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; max-width: 360px; }
 .actions > button { width: auto; flex: 1 1 0; min-width: 0; padding-inline: 12px; }
 .actions button { min-height: 44px; }

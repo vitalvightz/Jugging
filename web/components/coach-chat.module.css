@@ -80,7 +80,7 @@
     margin: auto;
     padding: 0;
     border: 1px solid var(--border-default);
-    border-radius: 18px;
+    border-radius: var(--radius-card);
     box-shadow: 0 24px 80px rgb(0 0 0 / 45%);
   }
 }
@@ -105,8 +105,8 @@
 
 .count:not(:empty) {
   min-width: 22px;
-  padding: 2px 7px;
-  border-radius: 999px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
   background: var(--brand-red);
   color: #fff;
   font-size: var(--type-label-sm);
@@ -196,8 +196,8 @@
 .badge {
   flex-shrink: 0;
   min-width: 20px;
-  padding: 1px 6px;
-  border-radius: 999px;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
   background: var(--brand-red);
   color: #fff;
   font-size: var(--type-label-sm);
@@ -247,14 +247,14 @@
 .listLoading,
 .threadLoading {
   display: grid;
-  gap: 10px;
+  gap: 12px;
   padding: 16px;
 }
 
 .empty,
 .placeholder {
   display: grid;
-  gap: 14px;
+  gap: 12px;
   justify-items: start;
   padding: 24px 16px;
   color: var(--text-secondary);
@@ -281,9 +281,9 @@
   display: inline-grid;
   flex: none;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  margin-left: -10px;
+  width: 44px;
+  height: 44px;
+  margin-left: -12px;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -339,9 +339,9 @@
 .older {
   align-self: center;
   margin-bottom: 8px;
-  padding: 6px 12px;
+  padding: 8px 12px;
   border: 1px solid var(--border-default);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--text-secondary);
   font-size: var(--type-meta);
@@ -353,7 +353,7 @@
   gap: 8px;
   max-width: 420px;
   margin: auto;
-  padding: 20px;
+  padding: 24px;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-card);
   background: var(--bg-support);
@@ -373,12 +373,12 @@
 .day {
   display: flex;
   justify-content: center;
-  margin: 12px 0 6px;
+  margin: 12px 0 8px;
 }
 
 .day span {
-  padding: 3px 10px;
-  border-radius: 999px;
+  padding: 3px 12px;
+  border-radius: var(--radius-pill);
   background: var(--bg-surface);
   color: var(--text-muted);
   font-size: var(--type-label-sm);
@@ -404,23 +404,23 @@
 .bubble {
   position: relative;
   display: grid;
-  gap: 6px;
-  padding: 8px 12px 6px;
-  border-radius: 18px;
+  gap: 8px;
+  padding: 8px 12px 8px;
+  border-radius: var(--radius-card);
   font-size: var(--type-body);
   line-height: 1.4;
   cursor: default;
 }
 
 .mine .bubble {
-  border-bottom-right-radius: 6px;
+  border-bottom-right-radius: 8px;
   background: var(--brand-red);
   color: #fff;
 }
 
 .theirs .bubble {
   border: 1px solid var(--border-default);
-  border-bottom-left-radius: 6px;
+  border-bottom-left-radius: 8px;
   background: var(--bg-surface);
   color: var(--text-primary);
 }
@@ -457,15 +457,15 @@
 .more {
   position: absolute;
   top: 50%;
-  width: 26px;
-  height: 26px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 1px solid var(--border-default);
   border-radius: 50%;
   background: var(--bg-surface-alt);
   color: var(--text-muted);
   transform: translateY(-50%);
-  font-size: 16px;
+  font-size: var(--type-body-lg);
   line-height: 1;
   opacity: 0;
   cursor: pointer;
@@ -500,7 +500,7 @@
 .card {
   display: grid;
   gap: 2px;
-  padding: 6px 10px;
+  padding: 8px 12px;
   border-left: 3px solid var(--danger-ink);
   border-radius: 8px;
   background: rgba(0, 0, 0, 0.22);
@@ -530,7 +530,7 @@
   display: block;
   max-width: 100%;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: var(--radius-btn);
   background: rgba(0, 0, 0, 0.2);
 }
 
@@ -549,7 +549,7 @@
 /* A voice note is just the player with its time beneath: no extra height. */
 .bubble:has(> .voice) {
   gap: 2px;
-  padding: 6px 10px 5px;
+  padding: 8px 12px 4px;
 }
 
 /* Reactions tuck under the bubble's bottom edge, on its outer side. */
@@ -559,14 +559,14 @@
   display: flex;
   gap: 4px;
   margin-top: -8px;
-  padding: 0 10px;
+  padding: 0 12px;
   line-height: 1.2;
 }
 
 .reactions span {
-  padding: 1px 6px;
+  padding: 1px 8px;
   border: 1px solid var(--border-default);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--bg-surface-alt);
   font-size: var(--type-meta);
 }
@@ -587,7 +587,7 @@
   padding: 2px 4px;
   overflow-x: auto;
   border: 1px solid var(--border-strong);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--bg-surface-alt);
   box-shadow: var(--shadow-support);
   scrollbar-width: none;
@@ -595,14 +595,14 @@
 
 .actions button {
   flex: none;
-  min-width: 32px;
-  height: 32px;
+  min-width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--text-primary);
-  font-size: 17px;
+  font-size: var(--type-title-sm);
   line-height: 1;
   cursor: pointer;
 }
@@ -615,12 +615,12 @@
 .actions button:not(.textAction) + .textAction {
   margin-left: 4px;
   border-left: 1px solid var(--border-default);
-  border-radius: 0 999px 999px 0;
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
 }
 
 .actions .textAction,
 .textAction {
-  padding: 0 10px;
+  padding: 0 12px;
   border: 0;
   background: transparent;
   color: var(--text-secondary);
@@ -639,9 +639,9 @@
 .typing {
   display: inline-flex;
   gap: 4px;
-  padding: 12px 14px;
+  padding: 12px;
   border: 1px solid var(--border-default);
-  border-radius: 18px 18px 18px 6px;
+  border-radius: var(--radius-card) var(--radius-card) var(--radius-card) 8px;
   background: var(--bg-surface);
 }
 
@@ -680,7 +680,7 @@
   gap: 12px;
   margin: 0 16px 8px;
   padding: 8px 12px;
-  border-radius: 12px;
+  border-radius: var(--radius-btn);
   background: var(--danger-soft);
   color: var(--danger-ink);
   font-size: var(--type-body-sm);
@@ -704,7 +704,7 @@
   display: grid;
   gap: 8px;
   /* The sheet already pads for the home indicator; padding it here too left a gap. */
-  padding: 8px 10px;
+  padding: 8px 12px;
   border-top: 1px solid var(--border-default);
   background: var(--bg-panel);
   flex-shrink: 0;
@@ -712,7 +712,7 @@
 
 .attached {
   display: grid;
-  gap: 6px;
+  gap: 8px;
 }
 
 .chip {
@@ -720,7 +720,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 6px 10px;
+  padding: 8px 12px;
   border-left: 3px solid var(--brand-red);
   border-radius: 8px;
   background: var(--bg-surface);
@@ -744,7 +744,7 @@
   border: 0;
   background: transparent;
   color: var(--text-muted);
-  font-size: 20px;
+  font-size: var(--type-title-md);
   cursor: pointer;
 }
 
@@ -764,13 +764,13 @@
   display: flex;
   flex: 1;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
   height: 44px;
-  padding: 0 14px;
+  padding: 0 12px;
   overflow: hidden;
   border: 1px solid var(--border-active);
-  border-radius: 22px;
+  border-radius: var(--radius-card);
   background: var(--bg-input);
   animation: recording-in 160ms ease-out;
 }
@@ -868,16 +868,16 @@
   width: 100%;
   min-height: 44px;
   max-height: 140px;
-  padding: 11px 16px;
+  padding: 12px 16px;
   border: 1px solid var(--border-default);
-  border-radius: 22px;
+  border-radius: var(--radius-card);
   background: var(--bg-input);
   color: var(--text-primary);
   font: inherit;
   /* 16px: iOS Safari zooms the whole page into any field smaller than this.
      20px lines + 11px padding + 1px borders = 44px for one line, the same as
      the recording strip, so the mic never shifts between the two. */
-  font-size: 16px;
+  font-size: var(--type-body-lg);
   line-height: 20px;
   resize: none;
   overflow-y: auto;
@@ -904,7 +904,7 @@
   border: 1px solid var(--border-default);
   background: transparent;
   color: var(--text-primary);
-  font-size: 24px;
+  font-size: var(--type-title-md);
   line-height: 1;
 }
 
@@ -912,7 +912,7 @@
   border: 0;
   background: var(--brand-red);
   color: #fff;
-  font-size: 18px;
+  font-size: var(--type-title-sm);
 }
 
 .send:hover {
@@ -927,7 +927,7 @@
 
 .readOnly {
   margin: 0;
-  padding: 14px 16px;
+  padding: 12px 16px;
   border-top: 1px solid var(--border-default);
   color: var(--text-muted);
   font-size: var(--type-body-sm);
@@ -936,11 +936,11 @@
 
 .report {
   display: grid;
-  gap: 10px;
+  gap: 12px;
   margin: 0 12px 8px;
   padding: 12px;
   border: 1px solid var(--border-strong);
-  border-radius: 14px;
+  border-radius: var(--radius-btn);
   background: var(--bg-surface);
 }
 
@@ -952,14 +952,14 @@
 
 .report label {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   font-size: var(--type-body-sm);
 }
 
 .report textarea {
-  padding: 8px 10px;
+  padding: 8px 12px;
   border: 1px solid var(--border-default);
-  border-radius: 10px;
+  border-radius: var(--radius-btn);
   background: var(--bg-input);
   color: var(--text-primary);
   font: inherit;

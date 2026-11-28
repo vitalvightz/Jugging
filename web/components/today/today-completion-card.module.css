@@ -2,8 +2,8 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px 12px;
-  padding: 14px 16px;
+  gap: 12px;
+  padding: 12px 16px;
   border: 1px solid color-mix(in srgb, var(--success-ink) 30%, var(--border-default));
   border-radius: var(--radius-card, 16px);
   background: color-mix(in srgb, var(--success-ink) 6%, var(--bg-panel));
@@ -22,13 +22,13 @@
 
 .text { min-width: 0; }
 
-.card .title { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.2; }
+.card .title { margin: 0; font-size: var(--type-title-sm); font-weight: 700; line-height: 1.2; }
 
 .session {
   overflow: hidden;
   margin: 2px 0 0;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: var(--type-body-sm);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -37,7 +37,7 @@
   margin: 0;
   color: var(--success-ink);
   font-family: var(--font-mono);
-  font-size: 15px;
+  font-size: var(--type-body-lg);
   font-weight: 700;
 }
 
@@ -52,18 +52,18 @@
 .stats dt {
   color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--type-label-xs);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
-.stats dd { margin: 2px 0 0; font-size: 14px; font-weight: 600; }
+.stats dd { margin: 2px 0 0; font-size: var(--type-body); font-weight: 600; }
 
 .track {
   grid-column: 1 / -1;
   height: 4px;
   overflow: hidden;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--text-primary) 10%, transparent);
 }
 

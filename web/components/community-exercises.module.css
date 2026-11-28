@@ -1,8 +1,8 @@
 .stack { display: grid; gap: 12px; min-width: 0; }
 .stack p { margin: 0; }
-.check { display: flex !important; align-items: start; gap: 10px !important; }
+.check { display: flex !important; align-items: start; gap: 12px !important; }
 .check input { flex-shrink: 0; }
-.attribution { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; color: var(--text-secondary); }
+.attribution { display: inline-flex; gap: 8px; align-items: center; font-size: var(--type-meta); color: var(--text-secondary); }
 .attribution img { width: 22px; height: 22px; object-fit: cover; border-radius: 50%; }
 .discovery { margin-top: 16px; }
 .equipment { min-width: 0; }
@@ -12,8 +12,8 @@
 /* Keep the shared equipment tiles (globals.css) intact inside the sheet's form styles. */
 .equipment :global(.equipment-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; }
 .equipment :global(.equipment-tile) span { overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
-@media (max-width: 360px) { .equipment :global(.equipment-tile) { padding: 9px 8px; } }
-.equipment :global(.equipment-tile) { display: flex; gap: 9px; color: var(--text-primary); font-size: 0.86rem; }
+@media (max-width: 360px) { .equipment :global(.equipment-tile) { padding: 8px; } }
+.equipment :global(.equipment-tile) { display: flex; gap: 8px; color: var(--text-primary); font-size: 0.86rem; }
 .equipment :global(.equipment-tile) input[type="checkbox"] { width: 16px; height: 16px; min-height: 16px; margin: 0; padding: 0; flex: 0 0 16px; accent-color: var(--brand-red); }
 .discovery > summary { min-height: 44px; }
 .reviewRow { display: flex; gap: 12px; align-items: center; }
@@ -23,11 +23,11 @@
 .reviewContent { display: grid; gap: 16px; min-width: 0; }
 @media(min-width:820px) { .reviewContent { grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: start; } .dialog:global(.injury-sheet) { width: min(100%,720px); } }
 
-.notice { border-left: 2px solid var(--border-default); padding-left: 10px; font-size: 13px; line-height: 1.45; color: var(--text-secondary); }
+.notice { border-left: 2px solid var(--border-default); padding-left: 12px; font-size: var(--type-body-sm); line-height: 1.45; color: var(--text-secondary); }
 .submissions { display: grid; justify-items: start; gap: 8px; min-width: 0; }
 .submissions > div { width: 100%; }
-.submissions > :global(.ghost-button) { width: auto; min-height: 44px; padding: 0 16px; font-size: 14px; }
+.submissions > :global(.ghost-button) { width: auto; min-height: 44px; padding: 0 16px; font-size: var(--type-body); }
 .submissionRow { border-top: 1px solid var(--border-default); padding: 8px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-width: 0; }
-.submissionRow > span { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; font-size: 13px; }
-.submissionRow > span > span { font-size: 12px; }
+.submissionRow > span { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; font-size: var(--type-body-sm); }
+.submissionRow > span > span { font-size: var(--type-meta); }
 .submissionRow button { flex-shrink: 0; }

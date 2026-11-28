@@ -1,31 +1,31 @@
 .library { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .library .card { padding: 0; min-width: 0; overflow: hidden; }
-.open { display: flex; align-items: center; gap: 14px; width: 100%; height: 100%; padding: 16px; border: 0; border-radius: inherit; background: transparent; color: var(--text-primary); text-align: left; font: inherit; cursor: pointer; }
+.open { display: flex; align-items: center; gap: 12px; width: 100%; height: 100%; padding: 16px; border: 0; border-radius: inherit; background: transparent; color: var(--text-primary); text-align: left; font: inherit; cursor: pointer; }
 .open:hover { background: color-mix(in srgb, var(--text-primary) 3%, transparent); }
 .open:focus-visible { outline: 2px solid var(--brand-red); outline-offset: -3px; }
-.chevron { color: var(--text-muted); font-size: 24px; }
-.resultLabel { display: block; margin: 2px 0 0; color: var(--text-muted); font-size: 12px; line-height: 1.5; }
+.chevron { color: var(--text-muted); font-size: var(--type-title-md); }
+.resultLabel { display: block; margin: 2px 0 0; color: var(--text-muted); font-size: var(--type-meta); line-height: 1.5; }
 .result { font-size: clamp(16px, 2vw, 20px); font-weight: 750; line-height: 1.25; overflow-wrap: anywhere; }
-.date { display: block; margin-top: 5px; color: var(--text-muted); font-size: 12px; }
-.scope { margin: 0 0 16px; color: var(--text-muted); font-size: 13px; line-height: 1.6; }
+.date { display: block; margin-top: 4px; color: var(--text-muted); font-size: var(--type-meta); }
+.scope { margin: 0 0 16px; color: var(--text-muted); font-size: var(--type-body-sm); line-height: 1.6; }
 .discoveryHint { display: flex; align-items: center; gap: 12px; border-left: 2px solid var(--brand-red); border-radius: 8px; color: var(--text-secondary); line-height: 1.4; }
 .discoveryHint span { flex: 1; }
-.discoveryHint button { flex: 0 0 44px; width: 44px; height: 44px; border: 0; background: transparent; color: var(--text-muted); font: inherit; font-size: 20px; cursor: pointer; }
+.discoveryHint button { flex: 0 0 44px; width: 44px; height: 44px; border: 0; background: transparent; color: var(--text-muted); font: inherit; font-size: var(--type-title-md); cursor: pointer; }
 .discoveryHint button:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
-.legacy { margin-top: 28px; }
-.legacy h2 { margin-bottom: 8px; font-size: 16px; }
-.detailResult { display: block; margin-top: 6px; font-size: 26px; line-height: 1.3; overflow-wrap: anywhere; }
+.legacy { margin-top: 24px; }
+.legacy h2 { margin-bottom: 8px; font-size: var(--type-body-lg); }
+.detailResult { display: block; margin-top: 8px; font-size: 26px; line-height: 1.3; overflow-wrap: anywhere; }
 .detailHeading { min-width: 0; }
 /* Gold is reserved for weight. */
 .result[data-weight], .detailResult[data-weight] { color: var(--progress-gold); }
-.views { display: flex; gap: 4px; margin: 0 0 16px; padding: 4px; border: 1px solid var(--border-default); border-radius: 12px; }
-.views button { flex: 1; min-height: 40px; border: 0; border-radius: 8px; background: transparent; color: var(--text-secondary); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.views { display: flex; gap: 4px; margin: 0 0 16px; padding: 4px; border: 1px solid var(--border-default); border-radius: var(--radius-btn); }
+.views button { flex: 1; min-height: 44px; border: 0; border-radius: 8px; background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--type-body); font-weight: 600; cursor: pointer; }
 .views button[aria-selected="true"] { background: var(--brand-red); color: #fff; }
 .views button:focus-visible, .chips button:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
-.historyHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 12px; }
+.historyHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; margin-bottom: 12px; }
 .historyHead h3 { margin: 0; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chips button { min-height: 32px; padding: 0 12px; border: 1px solid var(--border-default); border-radius: 999px; background: transparent; color: var(--text-secondary); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { min-height: 44px; padding: 0 12px; border: 1px solid var(--border-default); border-radius: var(--radius-pill); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--type-meta); font-weight: 600; cursor: pointer; }
 .chips button[aria-pressed="true"] { border-color: var(--brand-red); background: var(--brand-red-soft); color: var(--text-primary); }
 @media (min-width: 1100px) { .views { display: none; } }
 @media (min-width: 900px) {
@@ -37,24 +37,24 @@
 /* Keep the sticky record header short on phones: name and best load share one row. */
 @media (max-width: 600px) {
   .detailHeading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex: 1; }
-  .detailHeading h2 { font-size: 20px; }
+  .detailHeading h2 { font-size: var(--type-title-md); }
   .detailHeading > div:last-child { flex-shrink: 0; max-width: 55%; text-align: right; }
-  .detailHeading .resultLabel { margin: 0; font-size: 11px; }
-  .detailResult { margin-top: 2px; font-size: 18px; text-wrap: balance; }
+  .detailHeading .resultLabel { margin: 0; font-size: var(--type-label-sm); }
+  .detailResult { margin-top: 2px; font-size: var(--type-title-sm); text-wrap: balance; }
 }
 /* Loading placeholders sized like the record they stand in for. */
 .recordSkeleton { display: grid; gap: 12px; }
 
 .cardMain { flex: 1; min-width: 0; }
-.cardName { display: block; font-weight: 650; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.cardName { display: block; font-weight: 650; font-size: var(--type-body); line-height: 1.4; overflow-wrap: anywhere; }
 .cardResult { max-width: 45%; text-align: right; }
-.cardResult .resultLabel { font-size: 10px; line-height: 1.4; }
-.toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; }
-.search { display: flex; flex: 1 1 190px; align-items: center; gap: 10px; min-width: 0; padding: 0 12px; min-height: 46px; border: 1px solid var(--border-default); border-radius: 12px; color: var(--text-muted); background: var(--bg-stat); }
+.cardResult .resultLabel { font-size: var(--type-label-xs); line-height: 1.4; }
+.toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.search { display: flex; flex: 1 1 190px; align-items: center; gap: 12px; min-width: 0; padding: 0 12px; min-height: 46px; border: 1px solid var(--border-default); border-radius: var(--radius-btn); color: var(--text-muted); background: var(--bg-stat); }
 .search:focus-within { outline: 2px solid var(--brand-red); outline-offset: 2px; }
-.search input { width: 100%; min-width: 0; padding: 12px 0; border: 0; outline: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: 14px; }
+.search input { width: 100%; min-width: 0; padding: 12px 0; border: 0; outline: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: var(--type-body); }
 .search svg { flex-shrink: 0; }
-.count { color: var(--text-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-.discoveryHint { border: 0; background: transparent; padding: 0; margin: 0; font-size: 12px; }
+.count { color: var(--text-muted); font-size: var(--type-meta); font-variant-numeric: tabular-nums; }
+.discoveryHint { border: 0; background: transparent; padding: 0; margin: 0; font-size: var(--type-meta); }
 .discoveryHint button { margin: 0; }
 .library .card { border-left-width: 1px; }
