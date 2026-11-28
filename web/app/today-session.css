@@ -770,7 +770,7 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
 .rehab-guide-demo:empty { display: none; }
 .rehab-guide-pace { margin: 0; color: var(--text-muted); font-size: var(--type-body-sm); }
 .rehab-guide-dose { margin: 0; color: var(--text-primary); font-weight: 650; }
-.rehab-guide-how { display: grid; gap: 6px; padding: 12px; background: var(--bg-support); border: 1px solid var(--border-subtle); border-radius: var(--radius-btn); }
+.rehab-guide-how { display: grid; gap: 6px; padding-top: 12px; border-top: 1px solid var(--border-subtle); }
 .rehab-guide-how h3 { margin: 0; }
 .rehab-guide-how p, .rehab-guide-stop, .rehab-guide-warning { margin: 0; line-height: 1.5; }
 .rehab-guide-stop strong { color: var(--danger-ink); }
