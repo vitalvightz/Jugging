@@ -43,9 +43,30 @@ const TAB_ICONS: Record<string, ReactNode> = {
       <path d="M8 2.5h4M10 2.5V5M10 11l2.5-2.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   ),
+  "/coach": (
+    <svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true">
+      <path d="M3 10.5L10 4l7 6.5V16a1 1 0 0 1-1 1h-3v-4H8v4H4a1 1 0 0 1-1-1v-5.5z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+    </svg>
+  ),
   "/coach/chats": (
     <svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true">
       <path d="M4 4h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H9l-4 3v-3H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+    </svg>
+  ),
+  // The roster: people, not a document.
+  "/coach/fighters": (
+    <svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true">
+      <circle cx="7.5" cy="7" r="2.75" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M2.5 16.5V16a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M13 4.4a2.75 2.75 0 0 1 0 5.2M14.5 12.1a4 4 0 0 1 3 3.9v.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  ),
+  // Training plans: a clipboard checklist.
+  "/coach/plans": (
+    <svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true">
+      <path d="M7 4H5.5A1.5 1.5 0 0 0 4 5.5v10A1.5 1.5 0 0 0 5.5 17h9a1.5 1.5 0 0 0 1.5-1.5v-10A1.5 1.5 0 0 0 14.5 4H13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <rect x="7" y="2.5" width="6" height="3" rx="1" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M7.5 9.5h.01M10 9.5h3M7.5 13h.01M10 13h3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   ),
 };
@@ -254,7 +275,7 @@ export function MobileTabBar() {
             }}
           >
             <span className="mobile-tab-bar-icon" aria-hidden="true">
-              {TAB_ICONS[tab.href] ?? TAB_ICONS[["/", "/today", "/plans", "/history"][tabs.indexOf(tab)]]}
+              {TAB_ICONS[tab.href]}
               {tab.href === "/coach/chats" && coachUnread ? <span className="phone-chat-badge">{coachUnread > 9 ? "9+" : coachUnread}</span> : null}
             </span>
             {tab.href === "/coach/chats" && coachUnread ? <span className="sr-only">{coachUnread} unread</span> : null}
