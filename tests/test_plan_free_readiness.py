@@ -12,7 +12,6 @@ import pytest
 
 from api.services.today_service import (
     PLAN_FREE_CLEAN_TITLE,
-    PLAN_FREE_CLEARANCE_NOTE,
     resolve_training_day,
 )
 from tests.support import _build_client, withdraw_health_consent
@@ -114,7 +113,8 @@ def test_a_clean_check_in_says_nothing_about_an_imaginary_session():
     assert body["recommendation_state"] == "train_as_planned"
     lines = body["recommendation_reason"].splitlines()
     assert lines[0] == PLAN_FREE_CLEAN_TITLE
-    assert PLAN_FREE_CLEARANCE_NOTE in lines
+    # No blanket "not medical clearance" line on a clear day.
+    assert not any("medical clearance" in line for line in lines)
     text = body["recommendation_reason"].lower()
     assert "planned work" not in text and "full session" not in text
     # A thin evidence base is reported, not hidden.

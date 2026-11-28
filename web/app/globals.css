@@ -3131,7 +3131,7 @@ html[data-theme="light"] .overview-next-session-blocked {
   font-weight: 700;
 }
 
-/* Next-planned: pending pill + caution row (future combat sessions). */
+/* Next-planned: pending line, and Home's pending pill + caution row. */
 .overview-session-pending,
 .today-pending-line {
   display: flex;
@@ -3143,8 +3143,7 @@ html[data-theme="light"] .overview-next-session-blocked {
   line-height: 1.4;
 }
 
-.overview-pending-pill,
-.today-pending-pill {
+.overview-pending-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -3162,8 +3161,7 @@ html[data-theme="light"] .overview-next-session-blocked {
 }
 
 /* Breathing dot marks the pill as a live "waiting on you" state. */
-.overview-pending-pill::before,
-.today-pending-pill::before {
+.overview-pending-pill::before {
   content: "";
   width: 6px;
   height: 6px;
@@ -3172,25 +3170,21 @@ html[data-theme="light"] .overview-next-session-blocked {
   animation: today-status-dot-pulse 2s ease-in-out infinite;
 }
 
-html[data-theme="light"] .overview-pending-pill,
-html[data-theme="light"] .today-pending-pill {
+html[data-theme="light"] .overview-pending-pill {
   border-color: color-mix(in srgb, var(--progress-gold, #96713b) 42%, transparent);
   background: color-mix(in srgb, var(--progress-gold, #96713b) 12%, white);
   color: var(--progress-gold, #96713b);
 }
 
-html[data-theme="light"] .overview-caution-label,
-html[data-theme="light"] .today-caution-label {
+html[data-theme="light"] .overview-caution-label {
   color: var(--progress-gold, #96713b);
 }
 
-html[data-theme="light"] .overview-caution-row,
-html[data-theme="light"] .today-caution-row {
+html[data-theme="light"] .overview-caution-row {
   background: color-mix(in srgb, var(--progress-gold, #96713b) 8%, white);
 }
 
-.overview-caution-row,
-.today-caution-row {
+.overview-caution-row {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 10px;
@@ -3202,8 +3196,7 @@ html[data-theme="light"] .today-caution-row {
   background: rgba(214, 175, 106, 0.08);
 }
 
-.overview-caution-label,
-.today-caution-label {
+.overview-caution-label {
   font-family: var(--font-mono), monospace;
   font-size: 11px;
   font-weight: 700;
@@ -3212,8 +3205,7 @@ html[data-theme="light"] .today-caution-row {
   color: #e6c27d;
 }
 
-.overview-caution-text,
-.today-caution-text {
+.overview-caution-text {
   color: var(--text-secondary);
   font-size: 13.5px;
   line-height: 1.4;
@@ -8302,7 +8294,8 @@ html[data-theme="light"] .today-readiness-strip [data-tone="risk"] dd::before {
 }
 
 /* Checked rows carry their outcome: a tick for clear, a mark for a flag. */
-.today-decision-values li[data-result]::before {
+.today-decision-values li[data-result]::before,
+.today-decision-check::before {
   display: inline-block;
   width: 14px;
   margin-right: 6px;
@@ -8310,7 +8303,8 @@ html[data-theme="light"] .today-readiness-strip [data-tone="risk"] dd::before {
   text-align: center;
 }
 
-.today-decision-values li[data-result="clear"]::before {
+.today-decision-values li[data-result="clear"]::before,
+.today-decision-check::before {
   content: "✓";
   color: var(--success-ink);
 }
@@ -9954,8 +9948,7 @@ html[data-theme="light"] .today-injury-other-warning {
 
   .today-decision-banner,
   .today-readiness-strip [data-tone] dd::before,
-  .overview-pending-pill::before,
-  .today-pending-pill::before {
+  .overview-pending-pill::before {
     animation: none;
   }
 

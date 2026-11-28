@@ -788,7 +788,6 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
 .rehab-guide-safety .sp-cues li { padding-left: 14px; color: var(--text-primary); }
 
 /* The light theme's gold is too pale for small text on its own tint. */
-html[data-theme="light"] .today-pending-pill { color: #6f5120; }
 
 /* Keep preview status and its timer shortcut together. */
 .today-next-planned-note + .today-session-actions.today-action-tray { margin-top: 0; padding-block: 0; }
@@ -977,10 +976,10 @@ html[data-theme="light"] .today-segment.today-segment-chosen:hover:not(.today-se
 .today-checkin-card .today-card-head .kicker { color: var(--text-secondary); }
 .today-page .today-checkin-card h2 { font-size: clamp(18px, 4.5vw, 22px); line-height: 1.2; }
 .today-page .today-checkin-form { gap: 10px; }
-.today-checkin-card .today-field-label { margin: 0; }
-.today-checkin-card .today-segment-row { gap: 6px; }
+:is(.today-checkin-card, .today-checkin-embedded) .today-field-label { margin: 0; }
+:is(.today-checkin-card, .today-checkin-embedded) .today-segment-row { gap: 6px; }
 .today-page .today-checkin-form .today-segment { min-height: 44px; padding: 6px 8px; font-size: 14px; }
-.today-checkin-card .today-segment:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 3px; }
+:is(.today-checkin-card, .today-checkin-embedded) .today-segment:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 3px; }
 .today-checkin-card .today-red-flags { padding: 0 10px; }
 .today-checkin-card .today-red-flags summary { min-height: 44px; align-content: center; font-size: 14px; }
 .today-checkin-card .today-red-flags[open] { padding-bottom: 10px; }
@@ -1006,4 +1005,157 @@ html[data-theme="light"] .today-checkin-card .today-primary-action:hover:not(:di
   .today-session-card .today-action-tools > .today-tool-button,
   .today-session-card .today-action-tools > .today-tool-link { gap: 3px; padding-inline: 2px; font-size: 11px; }
   .today-session-card .today-action-tools .today-tool-icon { flex-basis: 14px; width: 14px; height: 14px; }
+}
+
+/* -- Headless guidance: Today's verdict header leads, the panel sits flat ---- */
+html .today-page .today-decision-banner[data-headless="true"],
+html .today-page .today-decision-banner[data-headless="true"][data-tone] {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  animation: none;
+}
+
+.today-page .today-decision-banner[data-headless="true"][data-compact="true"] .today-decision-command {
+  display: flex;
+}
+
+.today-page .today-decision-banner[data-headless="true"] .today-decision-action {
+  margin-top: 0;
+  font-size: var(--type-body-lg, 16px);
+  font-weight: 600;
+}
+
+.today-page .today-decision-banner[data-headless="true"] .today-decision-evidence {
+  margin: 4px 0 8px;
+  padding: 4px 14px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-stat);
+}
+
+/* All clear: one quiet row of ticks instead of three "fine" tiles. */
+.today-page .today-decision-checks,
+.today-page .today-decision-banner .today-decision-disclosure > summary.today-decision-checks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  min-height: 44px;
+  margin: 0;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+
+/* Today ends on its own content; the disclaimer stays, but quietly. */
+@media (max-width: 720px) {
+  .app-content:has(.today-page) > .app-safety-footer {
+    max-width: 320px;
+    border-top: 0;
+    font-size: 0.6875rem;
+    line-height: 1.45;
+  }
+}
+
+/* Preview unlock: a lock and one plain sentence, no status pill. */
+.today-pending-line { align-items: flex-start; }
+.today-pending-lock { flex: none; margin-top: 2px; color: var(--text-muted); }
+
+/* Nothing flagged: the injury card is a single tappable row. */
+.today-page .today-injury-card[data-empty="true"] {
+  padding: 0;
+}
+
+/* No pill class on this trigger, so only a plain-button reset is needed. */
+.today-injury-card[data-empty="true"] .today-injury-add-trigger {
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 16px;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.today-injury-add-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.today-injury-add-copy strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.today-injury-add-copy .muted {
+  font-size: 13px;
+}
+
+/* -- Check-in inside Today's top card ---------------------------------------
+   Each question is one row: a short label, then its answers as one segmented
+   track (a quiet groove, the chosen answer filled). */
+.today-checkin-embedded { scroll-margin-block: 80px; }
+
+.today-checkin-embedded .today-checkin-form { gap: 8px; }
+
+.today-checkin-embedded .today-field-group {
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.today-checkin-embedded .today-field-label { font-size: 10px; }
+
+.today-page .today-checkin-embedded .today-segment-row {
+  flex-wrap: nowrap;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--text-primary) 4%, transparent);
+}
+
+.today-page .today-checkin-embedded .today-checkin-form .today-segment {
+  min-height: 38px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  font-size: 13px;
+  box-shadow: none;
+  transform: none;
+}
+
+.today-page .today-checkin-embedded .today-checkin-form .today-segment:not(.today-segment-active) {
+  border-color: transparent;
+  background: none;
+}
+
+.today-checkin-embedded .today-red-flags {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.today-checkin-embedded .today-red-flags summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.today-checkin-embedded .today-red-flags[open] { padding-bottom: 12px; }
+
+.today-checkin-embedded .today-primary-action { min-height: 46px; }
+
+@media (max-width: 360px) {
+  .today-checkin-embedded .today-field-group { grid-template-columns: minmax(0, 1fr); gap: 6px; }
 }

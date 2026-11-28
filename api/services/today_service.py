@@ -1212,7 +1212,6 @@ def submit_today_checkin(
 _PLANNED_CLEAN_TITLES = frozenset({"Full session.", "Sharp work only."})
 PLAN_FREE_CLEAN_TITLE = "No warning signs today."
 PLAN_FREE_CLEAN_ACTION = "Train as your coach plans and stop anything that hurts."
-PLAN_FREE_CLEARANCE_NOTE = "This check-in is not medical clearance for sparring or contact."
 
 
 def _plan_free_wording(adjustment: ReadinessAdjustment) -> ReadinessAdjustment:
@@ -1224,8 +1223,9 @@ def _plan_free_wording(adjustment: ReadinessAdjustment) -> ReadinessAdjustment:
     title, action = adjustment.title, adjustment.action
     if title in _PLANNED_CLEAN_TITLES:
         title, action = PLAN_FREE_CLEAN_TITLE, PLAN_FREE_CLEAN_ACTION
-    return replace(adjustment, title=title, action=action,
-                   safety=adjustment.safety or PLAN_FREE_CLEARANCE_NOTE)
+    # No blanket clearance caveat: the app-wide disclaimer already says Unlxck
+    # is not medical advice, and a restrictive decision keeps its own safety copy.
+    return replace(adjustment, title=title, action=action)
 
 
 def _submit_plan_free_checkin(

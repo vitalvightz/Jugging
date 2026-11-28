@@ -23,6 +23,7 @@ import {
   getSafeSessionView,
   getTierMeta,
   getTodayDecisionBanner,
+  getTodayVerdictHeadline,
   getVisibleRiskWatch,
   hasActivePlan,
   hasTodaySession,
@@ -150,7 +151,7 @@ test("preview session shows PREVIEW instead of GO and stays neutral", () => {
   assert.equal(banner?.displayState, "preview");
   assert.equal(banner?.tone, "neutral");
   assert.equal(uncheckedPreview?.chip, "PREVIEW");
-  assert.equal(uncheckedPreview?.title, "Session preview");
+  assert.equal(uncheckedPreview?.title, "Coming up");
   assert.equal(uncheckedPreview?.detail.includes("check-in is clear"), false);
 });
 
@@ -556,12 +557,12 @@ test("pending rehab responses are read across the exact active plan", async () =
   }
 });
 
-test("Today session card uses short preview wording and Next session label", () => {
+test("Today session card uses short preview wording and Next up label", () => {
   const source = readFileSync(new URL("../components/today/today-session-panel.tsx", import.meta.url), "utf8");
 
-  assert.equal(source.includes('kicker: "Next session"'), true);
+  assert.equal(source.includes('kicker: "Next up"'), true);
   assert.equal(source.includes('kicker: "Next scheduled session"'), false);
-  assert.equal(source.includes("Available ${when} after check-in."), true);
+  assert.equal(source.includes("Unlocks ${when} once you check in."), true);
 
 });
 
@@ -1197,4 +1198,23 @@ test("a severe injury does not block a safe filler session (injury_hold_exempt)"
     today: { ...BASE_STATE.today, injury_hold_exempt: true },
   };
   assert.equal(getInjuryOverrideBanner(fillerState), null);
+});
+
+test("the Today verdict speaks like a coach on clear days and plainly for injury or stopping", () => {
+  const verdict = (displayState: Parameters<typeof getTodayVerdictHeadline>[0]["displayState"],
+    title = "", chip: Parameters<typeof getTodayVerdictHeadline>[0]["chip"] = "GO") =>
+    getTodayVerdictHeadline({ displayState, title, chip });
+
+  assert.equal(verdict("go", "Full session."), "Green light");
+  assert.equal(verdict("go", "Sharp work only."), "Stay sharp");
+  assert.equal(verdict("go", "Fight day", "NO TRAINING"), "Fight day");
+  assert.equal(verdict("adjust", "Session reduced."), "Dial it back");
+  // Red tiers and injury holds keep plain, serious words.
+  assert.equal(verdict("pull_back"), "Pull back today");
+  assert.equal(verdict("stop"), "No training today");
+  assert.equal(verdict("no_training"), "No training today");
+  assert.equal(verdict("rehab_only"), "Rehab only today");
+  assert.equal(verdict("injury_blocked", "Training caution", "CHECK"), "Injury hold");
+  assert.equal(verdict("safety_notice", "Skin care active.", "SKIN CARE"), "Skin care active");
+  assert.equal(verdict("preview"), "Coming up");
 });

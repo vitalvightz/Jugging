@@ -68,7 +68,10 @@ export function TodayReadinessForm({
   onRefresh,
   onSaved,
   onSavingChange,
+  embedded = false,
 }: {
+  /** Inside Today's check-in card: no card or heading of its own. */
+  embedded?: boolean;
   /** Omitted when the athlete has no active programme. */
   plan?: TodayActivePlan;
   sessionTitle?: string;
@@ -83,11 +86,13 @@ export function TodayReadinessForm({
     // The form can mount after the router has already tried to find the fragment.
     if (window.location.hash !== "#today-checkin") return;
     const frame = window.requestAnimationFrame(() => {
-      sectionRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
+      // Embedded, land on the card that holds it so its headline stays in view.
+      const target = embedded ? sectionRef.current?.closest("section") ?? sectionRef.current : sectionRef.current;
+      target?.scrollIntoView({ block: "start", behavior: "instant" });
       sectionRef.current?.focus({ preventScroll: true });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, []);
+  }, [embedded]);
   const { showToast } = useToast();
   const [sleep, setSleep] = useState<TodayCheckinSleep>("good");
   const [body, setBody] = useState<TodayCheckinBody>("normal");
@@ -155,13 +160,18 @@ export function TodayReadinessForm({
   }
 
   return (
-    <section ref={sectionRef} tabIndex={-1} id="today-checkin" className="today-card today-checkin-card" aria-labelledby="today-checkin-heading">
-      <div className="today-card-head">
-        <div>
-          <p className="kicker">{sessionTitle ?? "Fast check-in"}</p>
-          <h2 id="today-checkin-heading">Set today&apos;s recommendation</h2>
+    <section ref={sectionRef} tabIndex={-1} id="today-checkin"
+      className={embedded ? "today-checkin-embedded" : "today-card today-checkin-card"} aria-labelledby="today-checkin-heading">
+      {embedded ? (
+        <h2 id="today-checkin-heading" className="sr-only">Today&apos;s check-in</h2>
+      ) : (
+        <div className="today-card-head">
+          <div>
+            <p className="kicker">{sessionTitle ?? "Fast check-in"}</p>
+            <h2 id="today-checkin-heading">Set today&apos;s recommendation</h2>
+          </div>
         </div>
-      </div>
+      )}
       <form className="today-checkin-form" onSubmit={handleSubmit}>
         <SegmentGroup label="Sleep" value={sleep} options={SLEEP_OPTIONS} onChange={(value) => { markStarted(); setSleep(value); }} />
         <SegmentGroup label="Body" value={body} options={BODY_OPTIONS} onChange={(value) => { markStarted(); setBody(value); }} />

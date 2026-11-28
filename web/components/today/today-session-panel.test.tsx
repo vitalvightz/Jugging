@@ -272,9 +272,9 @@ test("a session the backend scopes to next stays a locked preview", () => {
     </ToastProvider>,
   );
 
-  assert.match(html, /Next session/);
+  assert.match(html, /Next up/);
   assert.match(html, /Sat 08 Aug 2026/);
-  assert.match(html, /Available on the day after check-in\./);
+  assert.match(html, /Unlocks on the day once you check in\./);
   assert.doesNotMatch(html, />Start session<|>Skip session<|>Mark skipped</);
 });
 
@@ -534,7 +534,7 @@ test("a session the backend scopes to today unlocks on that scope alone", () => 
   assert.match(html, /Today&#x27;s session/);
   assert.match(html, />Start session</);
   assert.match(html, />Skip session</);
-  assert.doesNotMatch(html, /Preview only|after check-in\./);
+  assert.doesNotMatch(html, /Preview only|once you check in\./);
   assert.match(html, /class="today-session-summary"/);
   assert.ok(html.indexOf(">Start session</") < html.indexOf('class="today-session-summary"'));
 });
@@ -740,7 +740,7 @@ test("a declared sparring day leads with the sparring, with the app work alongsi
     /today-action-tray[\s\S]*class="cta"[^>]*>Start hard sparring<[\s\S]*class="secondary-button"[^>]*>Start Mobility flush</,
   );
   // The planned rounds cover timing, so no blank timer beside them.
-  assert.match(html, /<\/svg>Free timer<\/button>/);
+  assert.match(html, /<\/svg>Round timer<\/button>/);
   // The lead button already starts the rounds, so no duplicate shortcut.
   assert.doesNotMatch(html, /<\/svg>Sparring rounds<\/button>/);
   assert.doesNotMatch(html, /completion is unavailable|nothing to log/);
@@ -814,7 +814,7 @@ test("sparring rounds remain available before check-in and under a stop", () => 
   for (const tier of ["not_checked_in", "stop"] as const) {
     const html = renderPanel(contactDayState(tier));
     assert.match(html, /Sparring rounds<\/button>|>Start hard sparring</);
-    assert.match(html, /Free timer<\/button>/);
+    assert.match(html, /Round timer<\/button>/);
     if (tier === "not_checked_in") assert.match(html, /Check in to get today&#x27;s training guidance/);
     assert.doesNotMatch(html, /locked by|unlock after/);
   }
@@ -855,7 +855,7 @@ function nextContactDayState(): TodayCommandView {
 
 test("a next session on a declared sparring day is headlined by the sparring", () => {
   const html = renderPanel(nextContactDayState());
-  assert.match(html, /Next session/);
+  assert.match(html, /Next up/);
   assert.match(html, /<h2 id="today-session-heading">Hard sparring<\/h2>/);
   assert.match(html, /Also that day<\/span> Breathing Reset/);
   // Preview only: nothing about tomorrow's contact can be started today.
@@ -875,10 +875,10 @@ test("completed training previews the next main session instead of leading optio
     ] }] }] } as StructuredPlan;
   const html = renderToStaticMarkup(<ToastProvider><TodaySessionPanel state={state}
     structuredPlan={structuredPlan} token="token" onRefresh={async () => {}} /></ToastProvider>);
-  assert.match(html, /Next session/);
+  assert.match(html, /Next up/);
   assert.match(html, /<h2 id="today-session-heading">Strength<\/h2>/);
   // The eyebrow drops the year; the optional visualisation never names the day.
-  assert.match(html, /class="today-session-date">Sun 27 Sept?</);
+  assert.match(html, /class="today-session-date">Sun 27 Sept? · In 2 days</);
   assert.doesNotMatch(html, /class="today-session-parts"/);
   assert.doesNotMatch(html, />Start session<|>Mark done</);
 });
@@ -1485,7 +1485,7 @@ test("a logged day no longer offers its sparring rounds", () => {
     const html = renderPanel(state);
     assert.doesNotMatch(html, /Sparring rounds<\/button>|>Start hard sparring</);
     // With the day's rounds gone, the blank timer is back.
-    assert.match(html, /<\/svg>Free timer<\/button>/);
+    assert.match(html, /<\/svg>Round timer<\/button>/);
   }
 });
 
@@ -1636,13 +1636,13 @@ test("local log controls reuse the calendar projection; a new plan refreshes the
 });
 
 test("a previewed session says when it opens and that an injury may still change it", () => {
-  assert.equal(previewUnlockCopy("2026-10-29", "2026-10-28", false), "Available tomorrow after check-in.");
-  assert.equal(previewUnlockCopy("2026-10-31", "2026-10-28", false), "Available Saturday after check-in.");
-  assert.equal(previewUnlockCopy("2026-11-08", "2026-10-28", false), "Available on the day after check-in.");
-  assert.equal(previewUnlockCopy(undefined, "2026-10-28", false), "Available on the day after check-in.");
+  assert.equal(previewUnlockCopy("2026-10-29", "2026-10-28", false), "Unlocks tomorrow once you check in.");
+  assert.equal(previewUnlockCopy("2026-10-31", "2026-10-28", false), "Unlocks Saturday once you check in.");
+  assert.equal(previewUnlockCopy("2026-11-08", "2026-10-28", false), "Unlocks on the day once you check in.");
+  assert.equal(previewUnlockCopy(undefined, "2026-10-28", false), "Unlocks on the day once you check in.");
   assert.equal(
     previewUnlockCopy("2026-10-29", "2026-10-28", true),
-    "Available tomorrow after check-in. It may be adjusted for your injury.",
+    "Unlocks tomorrow once you check in. It may be adjusted for your injury.",
   );
 });
 
@@ -1797,7 +1797,7 @@ test("advisory concussion warning keeps Start and both timers accessible", () =>
   assert.match(html, /<strong role="alert">Stop training and seek medical clearance\.<\/strong>/);
   assert.match(html, />Start session</);
   assert.match(html, /Sparring rounds<\/button>/);
-  assert.match(html, /Free timer<\/button>/);
+  assert.match(html, /Round timer<\/button>/);
   assert.doesNotMatch(html, /locked|unlock|Do not start this session/);
 });
 
@@ -1808,7 +1808,7 @@ test("advisory clinician warning gives a reason without locking actions", () => 
   assert.match(html, /Training caution: follow your clinician&#x27;s contact restrictions\./);
   assert.match(html, />Start session</);
   assert.match(html, /Sparring rounds<\/button>/);
-  assert.match(html, /Free timer<\/button>/);
+  assert.match(html, /Round timer<\/button>/);
   assert.doesNotMatch(html, /locked|unlock|Do not start this session/);
 });
 

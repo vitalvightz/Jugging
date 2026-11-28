@@ -42,7 +42,9 @@ import {
   resolveTodayDecision,
   shouldShowTodayCheckin,
   getSessionTitle,
+  getTodayVerdictHeadline,
   withoutInjuryTrackingReminder,
+  type TodayDecisionTone,
 } from "@/lib/today-authoritative";
 import type { NutritionWorkspaceState, TodayCompletionStatus } from "@/lib/types";
 
@@ -162,8 +164,11 @@ function TodayReadinessStrip({
   injuriesHref,
   sessionHref,
   fightDay = false,
+  restDay = false,
 }: {
   fightDay?: boolean;
+  /** No session on the plan today: say so instead of "Not started". */
+  restDay?: boolean;
   hasPlan: boolean;
   canCheckIn: boolean;
   loggedToday: boolean | null;
@@ -201,6 +206,8 @@ function TodayReadinessStrip({
       )}
       {hasPlan && fightDay ? (
         <StatusTile label="Session" value="Fight day" tone="clear" icon="check" actionLabel="" />
+      ) : hasPlan && restDay && completionStatus === "not_started" ? (
+        <StatusTile label="Session" value="Rest day" tone="clear" icon="check" actionLabel="" />
       ) : hasPlan ? (
         <StatusTile
           label="Session"
@@ -230,6 +237,46 @@ function TodayReadinessStrip({
         actionLabel="Go to injury manager"
       />
     </ul>
+  );
+}
+
+const VERDICT_ICON: Record<TodayDecisionTone, TileIconName> = {
+  green: "check",
+  amber: "clock",
+  red: "injury",
+  neutral: "clock",
+};
+
+/** The lead of Today: a tone badge, the day, and one short verdict. Compact,
+ * it is a single slim line over the check-in it introduces. */
+function TodayVerdict({ tone, kicker, title, line, compact = false }: {
+  tone: TodayDecisionTone;
+  kicker: string;
+  title: string;
+  line?: string;
+  compact?: boolean;
+}) {
+  if (compact) {
+    // Only the small tone-coloured line ("Sun 18 Oct · Check-in due").
+    return (
+      <div className={styles.verdictCompact}>
+        <h1 className="sr-only">Today</h1>
+        <h2 className={styles.verdictKicker} data-verdict>{kicker}</h2>
+      </div>
+    );
+  }
+  return (
+    <div className={styles.verdict}>
+      <h1 className="sr-only">Today</h1>
+      <span className={styles.verdictBadge} aria-hidden="true">
+        <TileIcon name={VERDICT_ICON[tone]} />
+      </span>
+      <div className={styles.verdictText}>
+        {kicker ? <p className={styles.verdictKicker}>{kicker}</p> : null}
+        <h2 className={styles.verdictTitle} data-verdict>{title}</h2>
+      </div>
+      {line ? <p className={styles.verdictLine}>{line}</p> : null}
+    </div>
   );
 }
 
@@ -375,7 +422,7 @@ export function TodayScreen() {
               ? "Access is locked"
               : isOffline
                 ? "You’re offline."
-                : "Today is temporarily unavailable"}
+                : "Today didn’t load"}
           </h1>
           <p className="muted" role="alert">
             {isAccessIssue
@@ -390,7 +437,7 @@ export function TodayScreen() {
         </div>
         <div className="today-action-row">
           <button type="button" className="cta" onClick={() => void refresh()}>
-            Retry Today
+            Try again
           </button>
           <Link href="/plans" className="secondary-button">
             Open Plans
@@ -443,21 +490,58 @@ export function TodayScreen() {
   const decisionBanner = hasPlan
     ? resolvedDecision.currentGuidanceBanner ?? resolvedDecision.banner
     : getPlanFreeGuidanceBanner(state, resolvedDecision);
+  // The verdict header: one tone, the day, and one short headline. A current
+  // decision leads; before a check-in the check-in is the lead.
+  const restDay = hasPlan && !fightDay && !resolvedDecision.sessionIsToday;
+  const verdictBanner = decisionBanner && decisionBanner.displayState !== "preview" ? decisionBanner : null;
+  const verdictTone: TodayDecisionTone = verdictBanner?.tone ?? (showCheckin ? "amber" : "neutral");
+  const todaySessionTitle = hasPlan && resolvedDecision.hasSession && resolvedDecision.sessionIsToday
+    ? getSessionTitle(state.today.next_session).trim() : "";
+  const verdictTitle = verdictBanner ? getTodayVerdictHeadline(verdictBanner)
+    : showCheckin ? "Check-in due" : fightDay ? "Fight day" : restDay ? "Rest day" : "Today";
+  // The questions sit right under the headline, so no line explains them;
+  // only the session they set the day for is named.
+  const verdictLine = !verdictBanner && showCheckin
+    ? todaySessionTitle && !/today/i.test(todaySessionTitle) ? `${todaySessionTitle} today.` : undefined
+    : !hasPlan && !verdictBanner ? "Your training, your record. Log coach-led or solo sessions." : undefined;
+  const dayLabel = trainingDayLabel === "Today" ? "" : trainingDayLabel.replace(/\s\d{4}$/, "");
+  const dayState = fightDay ? "Fight day" : showCheckin ? "Check-in due" : restDay ? "Rest day" : hasPlan ? `${planTitle}${weekLabel}` : "";
+  const verdictKicker = [dayLabel, dayState].filter(Boolean).join(" · ");
+  // A bare preview note only repeats the session card below; under the
+  // verdict it is kept only when it carries a safety sentence.
+  const headerPreviewNote = decisionBanner && !showProgrammeArrival && !verdictBanner && !decisionBanner.safety
+    ? null : decisionBanner;
+  const completion = state.today.completion_status;
+  // Three tiles that all say "fine" are noise: on a clear day they fold into
+  // one row of ticks, and come back the moment something needs the athlete.
+  const allClear = Boolean(verdictBanner) && verdictTone === "green" && canCheckIn && !showCheckin
+    && openInjuryCount === 0 && completion !== "started";
+  // Before a check-in with nothing else leading, the verdict card *is* the
+  // check-in: the questions sit inside it, and the tiles add nothing.
+  const checkinLeads = showCheckin && !verdictBanner && !showProgrammeArrival;
+  const showStrip = !allClear && !(checkinLeads && openInjuryCount === 0 && completion !== "started");
+  const clearChecks = allClear
+    ? ["Check-in", "Injuries", "Recovery", ...(["done", "modified", "skipped"].includes(completion) ? ["Session logged"] : [])]
+    : undefined;
   // Settle the form before centering an earned Watch so the lock stays in view.
+  const checkinForm = (embedded: boolean) => (
+    <TodayReadinessForm
+      embedded={embedded}
+      plan={hasPlan ? activePlan : undefined}
+      token={token ?? ""}
+      sessionTitle={hasPlan && resolvedDecision.hasSession ? getSessionTitle(state.today.next_session) : undefined}
+      warnings={state.today.warnings}
+      onSavingChange={state.today.daily_watch && !state.today.daily_watch_unlocked ? setSavingWatch : undefined}
+      onSaved={state.today.daily_watch && !state.today.daily_watch_unlocked ? setWatchRevealDay : undefined}
+      onRefresh={refresh}
+    />
+  );
   const readinessForm = (
     <>
-      {!watchJustSaved && <Collapse show={showCheckin}>
-        {showCheckin ? (
-          <TodayReadinessForm
-            plan={hasPlan ? activePlan : undefined}
-            token={token ?? ""}
-            sessionTitle={hasPlan && resolvedDecision.hasSession ? getSessionTitle(state.today.next_session) : undefined}
-            warnings={state.today.warnings}
-            onSavingChange={state.today.daily_watch && !state.today.daily_watch_unlocked ? setSavingWatch : undefined}
-            onSaved={state.today.daily_watch && !state.today.daily_watch_unlocked ? setWatchRevealDay : undefined}
-            onRefresh={refresh}
-          />
-        ) : null}
+      {/* When something else leads (an injury hold, a safety notice), the
+          check-in keeps its own card below. */}
+      {!watchJustSaved && <Collapse show={showCheckin && !checkinLeads}>
+        {showCheckin && !checkinLeads ? checkinForm(false) : null}
       </Collapse>}
       {state.today.daily_watch && (showCheckin || watchJustSaved || state.today.daily_watch_unlocked) ? (
         <DailyWatchPreview key={state.today.training_day} watch={state.today.daily_watch}
@@ -494,55 +578,64 @@ export function TodayScreen() {
       {error ? (
         <section className="panel" role="alert">
           <p>Today couldn’t refresh. Your entries are safe. Refresh before starting or saving a session.</p>
-          <button type="button" className="secondary-button" onClick={() => void refresh()}>Retry Today</button>
+          <button type="button" className="secondary-button" onClick={() => void refresh()}>Try again</button>
         </section>
       ) : null}
-      <section className={`panel today-shell ${styles.command} ${styles.contentReveal}`}>
-        <div className={styles.hero}>
-          <div className="today-hero-copy">
-            {showProgrammeArrival ? null : <h1>Today</h1>}
-            {hasPlan ? (
-              showProgrammeArrival ? (
-                <div className={styles.programmeArrival}>
-                  <p className={styles.arrivalTitle}><TileIcon name="check" ring />{openOngoing ? "Programme ready" : "Your camp is ready"}</p>
-                  <h1 className={styles.arrivalHeadline}>{arrivalMetadata}</h1>
-                  <div className={styles.arrivalLinks}>
-                    {arrivalAction ? <a className={`cta ${styles.arrivalStart}`} href="#today-session" onClick={event => {
-                      event.preventDefault();
-                      arrivalAction.scrollIntoView({ block: "center", behavior: "auto" });
-                      arrivalAction.focus({ preventScroll: true });
-                    }}>Go to Session</a> : null}
-                    <Link href={`/plans/${activePlan.id}`} onClick={dismissPlanHint}>View Full Plan <span aria-hidden="true">→</span></Link>
-                  </div>
+      <section className={`panel today-shell ${styles.command} ${styles.contentReveal}`} data-tone={verdictTone}>
+        {showProgrammeArrival ? (
+          <div className={styles.hero}>
+            <div className="today-hero-copy">
+              <div className={styles.programmeArrival}>
+                <p className={styles.arrivalTitle}><TileIcon name="check" ring />{openOngoing ? "Programme ready" : "Your camp is ready"}</p>
+                <h1 className={styles.arrivalHeadline}>{arrivalMetadata}</h1>
+                <div className={styles.arrivalLinks}>
+                  {arrivalAction ? <a className={`cta ${styles.arrivalStart}`} href="#today-session" onClick={event => {
+                    event.preventDefault();
+                    arrivalAction.scrollIntoView({ block: "center", behavior: "auto" });
+                    arrivalAction.focus({ preventScroll: true });
+                  }}>Go to Session</a> : null}
+                  <Link href={`/plans/${activePlan.id}`} onClick={dismissPlanHint}>View Full Plan <span aria-hidden="true">→</span></Link>
                 </div>
-              ) : <p className={styles.heroPhase}>{planTitle}{weekLabel}</p>
+              </div>
+            </div>
+            {trainingDayLabel !== "Today" ? <p className={styles.heroDate}>{trainingDayLabel.replace(/\s\d{4}$/, "")}</p> : null}
+          </div>
+        ) : (
+          // Stale in place during a refresh, like the guidance beneath it.
+          <div className={styles.decisionBody} data-refreshing={isRefreshing ? "true" : undefined} aria-busy={isRefreshing || undefined}>
+            {checkinLeads ? (
+              <TodayVerdict compact tone={verdictTone} kicker={verdictKicker} title={verdictTitle} />
             ) : (
-              <p className={styles.heroIntro}>Your training, your record. Log coach-led or solo sessions.</p>
+              <TodayVerdict tone={verdictTone} kicker={verdictKicker} title={verdictTitle} line={verdictLine} />
             )}
           </div>
-          {trainingDayLabel !== "Today" ? <p className={styles.heroDate}>{trainingDayLabel.replace(/\s\d{4}$/, "")}</p> : null}
-        </div>
-        <TodayReadinessStrip
-          hasPlan={hasPlan}
-          canCheckIn={canCheckIn}
-          loggedToday={loggedToday}
-          needsCheckin={showCheckin}
-          openInjuryCount={state.open_injuries?.length ?? 0}
-          completionStatus={state.today.completion_status}
-          checkinHref={showCheckin ? "#today-checkin" : undefined}
-          injuriesHref={token ? "#today-injury" : undefined}
-          sessionHref={resolvedDecision.displayTier === "preview" ? undefined : "#today-session"}
-          fightDay={fightDay}
-        />
+        )}
+        {showStrip ? (
+          <TodayReadinessStrip
+            hasPlan={hasPlan}
+            canCheckIn={canCheckIn}
+            loggedToday={loggedToday}
+            needsCheckin={showCheckin}
+            openInjuryCount={state.open_injuries?.length ?? 0}
+            completionStatus={state.today.completion_status}
+            checkinHref={showCheckin ? "#today-checkin" : undefined}
+            injuriesHref={token ? "#today-injury" : undefined}
+            sessionHref={resolvedDecision.displayTier === "preview" ? undefined : "#today-session"}
+            fightDay={fightDay}
+            restDay={restDay}
+          />
+        ) : null}
+        {/* The check-in itself, inside the card that asks for it. */}
+        {!watchJustSaved && checkinLeads ? checkinForm(true) : null}
         {/* A refresh marks the guidance stale in place; swapping it for a
             one-line notice collapsed the page and pulled everything below up. */}
         {error ? null : <AutoHeight className={styles.decision}>
           <div className={styles.decisionBody} data-refreshing={isRefreshing ? "true" : undefined} aria-busy={isRefreshing || undefined}>
             {isRefreshing ? <p role="status" className={styles.refreshBadge}>Updating Today…</p> : null}
             <TodayDecisionPanel
-              banner={decisionBanner && state.live_prescription?.session.blocks?.length && state.live_prescription.session.blocks.every(isCalmRehabBlock)
-                ? { ...decisionBanner, action: decisionBanner.action?.replace(/rehab/gi, "guidance"), detail: decisionBanner.detail.replace(/rehab/gi, "guidance") }
-                : decisionBanner}
+              banner={headerPreviewNote && state.live_prescription?.session.blocks?.length && state.live_prescription.session.blocks.every(isCalmRehabBlock)
+                ? { ...headerPreviewNote, action: headerPreviewNote.action?.replace(/rehab/gi, "guidance"), detail: headerPreviewNote.detail.replace(/rehab/gi, "guidance") }
+                : headerPreviewNote}
               compactPreview={resolvedDecision.hasSession && !resolvedDecision.currentGuidanceBanner}
               tier={resolvedDecision.currentGuidanceBanner ? resolvedDecision.authoritativeTier : resolvedDecision.displayTier}
               triggers={state.today.recommendation_trigger_labels}
@@ -552,6 +645,8 @@ export function TodayScreen() {
                 ? state.today.recommendation_sources?.filter((source) => source !== "today's planned session")
                 : state.today.recommendation_sources}
               confidenceNote={state.today.recommendation_confidence_note}
+              headless={!showProgrammeArrival}
+              clearChecks={clearChecks}
             />
           </div>
         </AutoHeight>}
@@ -563,7 +658,7 @@ export function TodayScreen() {
             the athlete something to judge, rather than at the foot of the page. */}
         {hasPlan && !fightDay && !error && decisionBanner && resolvedDecision.recommendationState !== "not_checked_in" ? (
           <details className="today-feedback-disclosure">
-            <summary>Does today&apos;s guidance fit how you feel?</summary>
+            <summary>Feel different? Tell us</summary>
             <ContextualFeedback
               key={`daily-feedback-${state.active_plan?.id ?? "none"}-${state.today.training_day}`}
               token={token ?? ""}

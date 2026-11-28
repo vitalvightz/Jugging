@@ -122,18 +122,13 @@
   letter-spacing: -0.03em;
 }
 
-.heroDate,
-.heroPhase {
+.heroDate {
   margin: 0;
   color: var(--text-secondary);
   font-family: var(--font-mono);
   font-size: var(--type-label-sm);
   letter-spacing: var(--tracking-kicker);
   text-transform: uppercase;
-}
-
-.heroPhase:empty {
-  display: none;
 }
 
 .tileLink:focus-visible,
@@ -347,14 +342,6 @@
 
 .trainingLog { scroll-margin-block: 80px; }
 
-.heroIntro {
-  max-width: 34ch;
-  margin: 10px 0 0;
-  color: var(--text-secondary);
-  font-size: 14px;
-  line-height: 1.55;
-}
-
 .injuryConsent h2 {
   margin: 0 0 6px;
   font-size: 16px;
@@ -375,7 +362,6 @@
 @media (max-width: 720px) { .command { padding-block: 12px; } }
 
 .heroDate { flex: none; margin-top: 8px; letter-spacing: 0.04em; }
-.heroPhase { font-family: var(--font-sans); font-size: 13px; letter-spacing: 0; text-transform: none; overflow-wrap: anywhere; }
 
 /* Today already has a visible shell: a delayed reveal creates a blank gap.
    Keep the shimmer, with no second opacity animation on the children. */
@@ -451,3 +437,80 @@
 .hero:has(.programmeArrival) :global(.today-hero-copy) { flex: 1; }
 .hero:has(.programmeArrival) { position: relative; padding-bottom: 12px; border-bottom: 1px solid var(--border-subtle); }
 .hero:has(.programmeArrival) .heroDate { position: absolute; top: 0; right: 0; margin-top: 0; font-size: 10px; }
+
+/* -- Verdict: tone badge, the day, one short headline ---------------------- */
+.verdict {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 12px;
+}
+
+.verdictBadge {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  /* --tone-ink comes from the command card; neutral falls back to grey. */
+  background: color-mix(in srgb, var(--tone-ink, var(--text-secondary)) 14%, transparent);
+  color: var(--tone-ink, var(--text-secondary));
+}
+
+.verdictBadge .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.verdictText {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.verdictKicker {
+  overflow: hidden;
+  margin: 0;
+  color: var(--tone-ink, var(--text-secondary));
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.verdict .verdictTitle {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.verdictLine {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+  color: var(--text-primary);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+/* The whole command card carries the tone, from the theme's tone inks, so
+   light and dark need no separate palettes. The guidance inside sits flat. */
+.command[data-tone="green"] { --tone-ink: var(--success-ink); }
+.command[data-tone="amber"] { --tone-ink: var(--progress-gold); }
+.command[data-tone="red"] { --tone-ink: var(--danger-ink); }
+
+/* html raises this over the theme's plain .command background. */
+:global(html) .command:is([data-tone="green"], [data-tone="amber"], [data-tone="red"]) {
+  background: color-mix(in srgb, var(--tone-ink) 6%, var(--bg-panel)) !important;
+  border-color: color-mix(in srgb, var(--tone-ink) 30%, var(--border-default)) !important;
+}
+
+/* Compact: only the small kicker line heads the check-in. */
+.verdictCompact { display: flex; align-items: center; min-height: 20px; }
+/* As the heading here, it keeps the kicker's size over global h2 rules. */
+.verdictCompact .verdictKicker { font-size: 11px; font-weight: 500; line-height: 1.3; }

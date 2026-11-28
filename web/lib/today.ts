@@ -142,16 +142,16 @@ const DECISION_BANNERS: Record<
   },
   pull_back: {
     title: "Pull back today",
-    detail: "Your body is not ready for hard combat work.",
+    detail: "Not a day for hard combat work.",
     action: "Skip hard combat work today. Use recovery or light mobility instead.",
     tone: "red",
   },
 };
 
 const PREVIEW_BANNER = {
-  title: "Session preview",
-  detail: "This session is not open today.",
-  action: "Completion opens on the matched training day.",
+  title: "Coming up",
+  detail: "This session isn't open yet.",
+  action: "Have a look now. Logging opens on the day.",
   tone: "neutral" as const,
 };
 
@@ -788,6 +788,40 @@ const TIER_META: Record<TodayDecisionTier, TodayTierMeta> = {
   preview: { label: "Session preview", eyebrow: "Next session", tone: "neutral" },
   not_checked_in: { label: "Check in required", eyebrow: "Today's action", tone: "neutral" },
 };
+
+/** Strip a trailing full stop so a sentence-style title reads as a headline. */
+function headlineText(value: string | undefined): string {
+  return (value ?? "").trim().replace(/[.!]+$/, "");
+}
+
+/**
+ * The short verdict that leads Today, in a coach's voice on clear days and in
+ * plain words whenever pain, injury or stopping is involved. Presentation only:
+ * the tier, tone and every safety sentence still come from the banner.
+ */
+export function getTodayVerdictHeadline(banner: Pick<TodayDecisionBanner, "displayState" | "chip" | "title">): string {
+  switch (banner.displayState) {
+    case "go":
+      // Fight day reuses the go state with its own NO TRAINING headline.
+      if (banner.chip === "NO TRAINING") return headlineText(banner.title) || "No training today";
+      return /^sharp\b/i.test(banner.title ?? "") ? "Stay sharp" : "Green light";
+    case "adjust":
+      return "Dial it back";
+    case "pull_back":
+      return "Pull back today";
+    case "stop":
+    case "no_training":
+      return "No training today";
+    case "rehab_only":
+      return "Rehab only today";
+    case "injury_blocked":
+      return "Injury hold";
+    case "safety_notice":
+      return headlineText(banner.title) || "Check before training";
+    case "preview":
+      return "Coming up";
+  }
+}
 
 export function getTierMeta(tier: TodayDecisionTier): TodayTierMeta {
   return TIER_META[tier];

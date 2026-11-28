@@ -2065,7 +2065,7 @@ def _specific_soft_warning_message(
         return (
             "modify",
             "Session reduced.",
-            "Your check-ins have been poor for a few days, so your body is not bouncing back.",
+            "Your last few check-ins have been rough, so ease off today.",
             "Cut rounds and intensity today. Do not add conditioning.",
         )
 
@@ -2388,7 +2388,7 @@ def _soft_warning_message(
     return (
         "train_as_planned",
         "Full session.",
-        "Your sleep, body, and pain checks are all clear today.",
+        "Sleep, body and pain all check out.",
         _for_modality(
             modality,
             strength="Run the planned work and keep the lifts crisp.",

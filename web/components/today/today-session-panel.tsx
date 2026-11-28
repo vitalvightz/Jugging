@@ -295,7 +295,7 @@ function getSessionRelationCopy(
       completionStatus === "modified" ||
       completionStatus === "skipped";
     return {
-      kicker: "Next session",
+      kicker: "Next up",
       status: "Preview",
       helper: loggedToday
         ? "Today's session is logged, so this shows your next session."
@@ -1212,7 +1212,7 @@ export function TodaySessionPanel({
         {tools && showFreeTimer ? (
           <button type="button" className="action-utility today-tool-button" onClick={roundTimer.open}>
             <ToolIcon name="timer" />
-            Free timer
+            Round timer
           </button>
         ) : null}
         {/* Skip shares the utilities' row rather than taking one of its own. */}
@@ -1434,6 +1434,9 @@ export function TodaySessionPanel({
         "",
       )
     : textValue(session.weekday_with_label || session.weekday);
+  const daysAway = isSessionPreview ? daysUntil(session.calendar_date, state.today.training_day) : NaN;
+  const sessionWhenLabel = daysAway === 1 ? "Tomorrow" : daysAway > 1 && daysAway < 7 ? `In ${daysAway} days` : "";
+  const sessionDateText = [sessionDateLabel, sessionWhenLabel].filter(Boolean).join(" · ");
   const unlockCopy = previewUnlockCopy(
     session.calendar_date,
     state.today.training_day,
@@ -1562,7 +1565,7 @@ export function TodaySessionPanel({
           <div>
             <div className="today-session-eyebrow">
               <p className="kicker">{relationCopy.kicker}</p>
-              {sessionDateLabel ? <p className="today-session-date">{sessionDateLabel}</p> : null}
+              {sessionDateText ? <p className="today-session-date">{sessionDateText}</p> : null}
             </div>
             <h2 id="today-session-heading">{shownTitle}</h2>
             {partsSubtitle ? <p className="today-session-parts today-fade-in">{partsSubtitle}</p> : null}
@@ -1672,14 +1675,14 @@ export function TodaySessionPanel({
             <div className="today-preview-screen">
               <p className="today-preview-meta">
                 <span>{relationCopy.kicker}</span>
-                {sessionDateLabel ? <span>{sessionDateLabel}</span> : null}
+                {sessionDateText ? <span>{sessionDateText}</span> : null}
               </p>
               {summaryChips.length > 0 && !safeSession ? <SummaryChipList chips={summaryChips} /> : null}
               {safeSession ? <SafeSessionCard view={safeSession} /> : sessionDetails}
               {isSessionPreview ? (
                 <p className="today-pending-line">
-                  <span className="today-pending-pill">Pending</span>
-                  {unlockCopy}
+                  <LockGlyph />
+                  <span>{unlockCopy}</span>
                 </p>
               ) : null}
             </div>
@@ -1688,17 +1691,12 @@ export function TodaySessionPanel({
         {isSessionPreview && !safeSession ? (
           <div className="today-next-planned-note">
             <p className="today-pending-line">
-              <span className="today-pending-pill">Pending</span>
-              {unlockCopy}
+              <LockGlyph />
+              <span>
+                {unlockCopy}
+                {nextIsHardCombat ? " That check-in sets how hard you go." : null}
+              </span>
             </p>
-            {nextIsHardCombat ? (
-              <div className="today-caution-row">
-                <span className="today-caution-label">Caution</span>
-                <span className="today-caution-text">
-                  Combat session next. Re-check fatigue, pain and injury before clearing.
-                </span>
-              </div>
-            ) : null}
           </div>
         ) : null}
 
@@ -1919,6 +1917,22 @@ export function TodaySessionPanel({
   );
 }
 
+/** Whole calendar days from the training day to a session date. */
+function daysUntil(sessionDate: string | null | undefined, trainingDay: string | null | undefined): number {
+  return sessionDate && trainingDay
+    ? Math.round((Date.parse(`${sessionDate.slice(0, 10)}T00:00:00Z`) - Date.parse(`${trainingDay.slice(0, 10)}T00:00:00Z`)) / 86_400_000)
+    : NaN;
+}
+
+function LockGlyph() {
+  return (
+    <svg className="today-pending-lock" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
+      <path d="M8 11V8a4 4 0 018 0v3" fill="none" stroke="currentColor" strokeWidth="2" />
+    </svg>
+  );
+}
+
 /** When a previewed session opens, in the athlete's terms ("tomorrow", not
  * "on the day"), and that an open injury may still change it at check-in. */
 export function previewUnlockCopy(
@@ -1926,14 +1940,12 @@ export function previewUnlockCopy(
   trainingDay: string | null | undefined,
   hasOpenInjury: boolean,
 ): string {
-  const days = sessionDate && trainingDay
-    ? Math.round((Date.parse(`${sessionDate.slice(0, 10)}T00:00:00Z`) - Date.parse(`${trainingDay.slice(0, 10)}T00:00:00Z`)) / 86_400_000)
-    : NaN;
+  const days = daysUntil(sessionDate, trainingDay);
   const when = days === 1
     ? "tomorrow"
     : days > 1 && days < 7
       ? new Date(`${sessionDate!.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" })
       : "on the day";
-  const unlock = `Available ${when} after check-in.`;
+  const unlock = `Unlocks ${when} once you check in.`;
   return hasOpenInjury ? `${unlock} It may be adjusted for your injury.` : unlock;
 }

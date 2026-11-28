@@ -139,7 +139,7 @@ def test_green_copy_never_claims_clear_while_injured():
     adj = _decision("Recovery mobility", [graze])
     assert adj.decision == "train_as_planned"
     assert "knuckle graze" in adj.reason
-    assert adj.reason != "Your sleep, body, and pain checks are all clear today."
+    assert adj.reason != "Sleep, body and pain all check out."
     assert "clean" in adj.action
     _assert_card_shape(adj)
 

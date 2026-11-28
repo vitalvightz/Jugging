@@ -50,6 +50,8 @@ export function TodayDecisionPanel({
   sources,
   confidenceNote,
   compactPreview = false,
+  headless = false,
+  clearChecks: clearCheckLabels,
 }: {
   banner: TodayDecisionBanner | null;
   tier?: TodayDecisionTier;
@@ -63,6 +65,12 @@ export function TodayDecisionPanel({
   confidenceNote?: string;
   /** The next-session card below already names the exercise and explains its lock. */
   compactPreview?: boolean;
+  /** Today renders the verdict header (badge, date, headline) itself, so the
+   * panel drops its own scope label and chip. */
+  headless?: boolean;
+  /** All-clear checks shown as one quiet row of ticks. With evidence it is the
+   * disclosure's summary; without, a plain line. */
+  clearChecks?: string[];
 }) {
   if (!banner) {
     return null;
@@ -136,6 +144,14 @@ export function TodayDecisionPanel({
   // The reasons open by themselves only when they decide whether to train at
   // all (a red day, a safety notice); an adjusted day keeps them a tap away.
   const openEvidence = isCurrentGuidance && (isSafetyNotice || banner.tone === "red");
+  const clearChecks = (clearCheckLabels ?? []).filter((check) => check.trim());
+  const checkRow = clearChecks.length ? (
+    <>
+      {clearChecks.map((check) => (
+        <span key={check} className="today-decision-check">{check}</span>
+      ))}
+    </>
+  ) : null;
   return (
     <div
       id="today-decision"
@@ -144,15 +160,18 @@ export function TodayDecisionPanel({
       data-tone={banner.tone}
       data-compact={isCompactPreview || undefined}
       data-current-guidance={isCurrentGuidance || undefined}
+      data-headless={headless || undefined}
       role="status"
     >
       <div className="today-decision-command">
-        <div className="today-decision-heading">
-          {isCurrentGuidance ? <span className="today-decision-scope">TODAY&apos;S GUIDANCE</span> : null}
-          <span className="today-decision-icon" aria-hidden="true">
-            {banner.chip}
-          </span>
-        </div>
+        {headless ? null : (
+          <div className="today-decision-heading">
+            {isCurrentGuidance ? <span className="today-decision-scope">TODAY&apos;S GUIDANCE</span> : null}
+            <span className="today-decision-icon" aria-hidden="true">
+              {banner.chip}
+            </span>
+          </div>
+        )}
         {directive ? (
           <p className="today-decision-action">
             {directive.lead}
@@ -164,13 +183,20 @@ export function TodayDecisionPanel({
           <p className="today-decision-safety">{banner.safety}</p>
         ) : null}
       </div>
+      {checkRow && !hasEvidence ? <p className="today-decision-checks">{checkRow}</p> : null}
       {hasEvidence ? (
         <details className="today-decision-disclosure" open={openEvidence}>
-          <summary>{isSafetyNotice ? "Why this message?" : "Why this decision?"}</summary>
+          {checkRow ? (
+            <summary className="today-decision-checks" aria-label={`What we checked: ${clearChecks.join(", ")} all clear`}>
+              {checkRow}
+            </summary>
+          ) : (
+            <summary>{isSafetyNotice ? "Why we're flagging this" : "What we checked"}</summary>
+          )}
         <dl className="today-decision-evidence" data-evidence-count={evidenceCount}>
           {triggerLabels.length ? (
             <div className="today-decision-row">
-              <dt>Trigger</dt>
+              <dt>What changed</dt>
               <dd>
                 <ul className="today-decision-values">
                   {triggerLabels.map((trigger) => (
@@ -196,7 +222,7 @@ export function TodayDecisionPanel({
           ) : null}
           {contextLabels.length ? (
             <div className="today-decision-row">
-              <dt>Context</dt>
+              <dt>Where you are in camp</dt>
               <dd>
                 <ul className="today-decision-values">
                   {contextLabels.map((contextLabel) => (
@@ -208,7 +234,7 @@ export function TodayDecisionPanel({
           ) : null}
           {usedSources.length || note ? (
             <div className="today-decision-row">
-              <dt>{isSafetyNotice ? "Message based on" : "Decision based on"}</dt>
+              <dt>Based on</dt>
               <dd>
                 {usedSources.length ? (
                   <ul className="today-decision-inputs">
