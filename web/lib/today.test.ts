@@ -676,7 +676,6 @@ test("Today renders one recommendation and feedback prompt in the required DOM o
     "utf8",
   );
   const orderedMarkers = [
-    "<TodayReadinessStrip",
     "<TodayDecisionPanel",
     // Compact risks belong to the command surface, immediately after the
     // decision, rather than beneath the injury manager.
@@ -699,8 +698,8 @@ test("Today renders one recommendation and feedback prompt in the required DOM o
   assert.equal((screen.match(/surface="daily_recommendation"/g) ?? []).length, 1);
   assert.ok(screen.includes("resolvedDecision.useSafeReplacement"));
   const normalizedScreen = screen.replace(/\r\n/g, "\n");
-  // Safe replacement puts the check-in after the session; the session keeps
-  // one slot either way so a reorder never remounts it.
+  // The check-in sits inside the verdict card; the Watch slot still follows
+  // safe replacement, and the session keeps one slot so it never remounts.
   assert.ok(normalizedScreen.indexOf(
     "{resolvedDecision.useSafeReplacement ? null : readinessForm}\n      {sessionPanel}\n      {resolvedDecision.useSafeReplacement ? readinessForm : null}",
   ) >= 0);
