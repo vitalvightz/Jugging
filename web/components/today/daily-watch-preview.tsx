@@ -35,7 +35,8 @@ export function DailyWatchPreview({ watch, locked, saving, reveal, onPreviewSess
         </div>
         <div ref={cover} className={styles.cover} aria-hidden={!locked || undefined}>
           <a href={locked ? "#today-checkin" : undefined} className={styles.unlock}>
-            <UnlxckMark className={styles.mark} data-watch-mark unlocked={!locked} animate={reveal} haptics />
+            <UnlxckMark className={styles.mark} data-watch-mark size={38} duration={UNLOCK_TIMELINE.durationMs}
+              unlocked={!locked} animate={reveal} haptics />
             {saving ? "Saving check-in…" : reveal ? "Unlxcked" : "Check in to unlxck"}
           </a>
         </div>

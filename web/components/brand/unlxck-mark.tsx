@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, type SVGProps } from "react";
 import {
   LOCKED_POSE,
-  UNLOCK_HAPTICS,
+  UNLOCK_HAPTIC_MS,
   UNLOCK_TIMELINE,
   UNLOCKED_POSE,
   UNLXCK_BODY_PATH,
@@ -13,17 +13,19 @@ import {
   unlockPose,
 } from "@/lib/brand/unlxck-mark";
 
-type UnlxckMarkProps = Omit<SVGProps<SVGSVGElement>, "children" | "viewBox"> & {
+type UnlxckMarkProps = Omit<SVGProps<SVGSVGElement>, "children" | "viewBox" | "width" | "height"> & {
+  /** Rendered width and height (px number or CSS length). Defaults to 1em, so it follows font size. */
+  size?: number | string;
+  /** Length of the unlock in ms; every step scales with it. */
+  duration?: number;
   /** Draw the shackle open. */
   unlocked?: boolean;
   /** When `unlocked` turns on, play the unlock instead of jumping to it. */
   animate?: boolean;
-  /** Vibrate on release and when the shackle hits its stop (supported devices only). */
+  /** Vibrate once on release (supported devices only). */
   haptics?: boolean;
-  /** Fires when the shackle releases, 220 ms into the unlock. */
+  /** Fires when the shackle releases, 20% into the unlock. */
   onRelease?: () => void;
-  /** Fires when the shackle reaches its stop, 640 ms into the unlock. */
-  onSeat?: () => void;
   /** Accessible name. Without one the mark is decorative and hidden from assistive tech. */
   title?: string;
 };
@@ -36,10 +38,13 @@ const prefersReducedMotion = () =>
  * theme like text does. Unlocking moves only the shackle; the U stays fixed.
  * With reduced motion the mark goes straight to the open pose with no haptics.
  */
-export function UnlxckMark({ unlocked = false, animate = false, haptics = false, onRelease, onSeat, title, ...svg }: UnlxckMarkProps) {
+export function UnlxckMark({
+  unlocked = false, animate = false, haptics = false, size = "1em",
+  duration = UNLOCK_TIMELINE.durationMs, onRelease, title, ...svg
+}: UnlxckMarkProps) {
   const shackle = useRef<SVGPathElement>(null);
-  const callbacks = useRef({ onRelease, onSeat, haptics });
-  useLayoutEffect(() => { callbacks.current = { onRelease, onSeat, haptics }; });
+  const callbacks = useRef({ onRelease, haptics });
+  useLayoutEffect(() => { callbacks.current = { onRelease, haptics }; });
   const playing = unlocked && animate;
 
   useLayoutEffect(() => {
@@ -54,32 +59,29 @@ export function UnlxckMark({ unlocked = false, animate = false, haptics = false,
       setPose(UNLOCKED_POSE);
       return;
     }
-    const cues = [
-      { at: UNLOCK_TIMELINE.releaseMs, pulse: UNLOCK_HAPTICS.releaseMs, fire: () => callbacks.current.onRelease?.() },
-      { at: UNLOCK_TIMELINE.swingEndMs, pulse: UNLOCK_HAPTICS.seatMs, fire: () => callbacks.current.onSeat?.() },
-    ];
-    let next = 0;
+    const releaseAt = duration * (UNLOCK_TIMELINE.releaseMs / UNLOCK_TIMELINE.durationMs);
+    let released = false;
     let start: number | null = null;
     let frame = 0;
     const tick = (now: number) => {
       start ??= now;
       const elapsed = now - start;
-      setPose(unlockPose(elapsed));
-      while (next < cues.length && elapsed >= cues[next].at) {
-        const cue = cues[next++];
-        if (callbacks.current.haptics) navigator.vibrate?.(cue.pulse);
-        cue.fire();
+      setPose(unlockPose(elapsed, duration));
+      if (!released && elapsed >= releaseAt) {
+        released = true;
+        if (callbacks.current.haptics) navigator.vibrate?.(UNLOCK_HAPTIC_MS);
+        callbacks.current.onRelease?.();
       }
-      if (elapsed < UNLOCK_TIMELINE.durationMs) frame = requestAnimationFrame(tick);
+      if (elapsed < duration) frame = requestAnimationFrame(tick);
     };
     setPose(LOCKED_POSE);
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [playing]);
+  }, [playing, duration]);
 
   const staticTransform = shackleTransform(unlocked && !animate ? UNLOCKED_POSE : LOCKED_POSE);
   return (
-    <svg viewBox={UNLXCK_MARK_VIEWBOX} fill="currentColor" role={title ? "img" : undefined}
+    <svg viewBox={UNLXCK_MARK_VIEWBOX} width={size} height={size} fill="currentColor" role={title ? "img" : undefined}
       aria-hidden={title ? undefined : true} data-state={unlocked ? "unlocked" : "locked"} {...svg}>
       {title ? <title>{title}</title> : null}
       <path d={UNLXCK_BODY_PATH} />

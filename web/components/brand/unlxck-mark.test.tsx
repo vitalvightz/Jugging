@@ -43,6 +43,8 @@ test("the mark is decorative by default, themed by currentColor, and named when 
   assert.match(decorative, /fill="currentColor"/);
   assert.match(decorative, /viewBox="0 0 120 120"/);
   assert.match(decorative, /data-state="locked"/);
+  assert.match(decorative, /width="1em"/);
+  assert.match(renderToStaticMarkup(<UnlxckMark size={24} />), /width="24" height="24"/);
   const named = renderToStaticMarkup(<UnlxckMark title="UNLXCK" />);
   assert.match(named, /role="img"/);
   assert.match(named, /<title>UNLXCK<\/title>/);
@@ -55,19 +57,19 @@ test("a static unlocked mark draws the same shackle rotated open", () => {
   assert.ok(html.includes(`transform="${OPEN}"`));
 });
 
-test("unlocking plays the motion, fires release then seat, and vibrates on both", async () => {
+test("unlocking plays the motion, fires release once, and vibrates once", async () => {
   const restoreMotion = setReducedMotion(false);
   const vibrate = stubVibrate();
   const order: string[] = [];
   const ui = await mount(<UnlxckMark haptics />);
   try {
     assert.equal(ui.shackle().getAttribute("transform"), null);
-    await ui.render(<UnlxckMark unlocked animate haptics onRelease={() => order.push("release")} onSeat={() => order.push("seat")} />);
+    await ui.render(<UnlxckMark unlocked animate haptics duration={600} onRelease={() => order.push("release")} />);
     assert.equal(ui.svg().dataset.state, "unlocked");
     assert.deepEqual(order, []);
-    await wait(UNLOCK_TIMELINE.durationMs + 200);
-    assert.deepEqual(order, ["release", "seat"]);
-    assert.deepEqual(vibrate.pulses, [18, 8]);
+    await wait(800);
+    assert.deepEqual(order, ["release"]);
+    assert.deepEqual(vibrate.pulses, [18]);
     assert.equal(ui.shackle().getAttribute("transform"), OPEN);
   } finally {
     ui.cleanup();

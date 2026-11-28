@@ -46,6 +46,12 @@ test("the motion is continuous: even the release pop moves under 0.2 units per m
   }
 });
 
+test("other durations scale the whole timeline", () => {
+  assert.deepEqual(unlockPose(110, 550), unlockPose(220));
+  assert.deepEqual(unlockPose(300, 2200), unlockPose(150));
+  assert.equal(unlockPose(550, 550).angle, UNLXCK_SHACKLE_OPEN_DEG);
+});
+
 test("the lift pops out on release and is fully back by the stop", () => {
   assert.ok(Math.abs(unlockPose(UNLOCK_TIMELINE.liftPeakMs).lift - UNLOCK_TIMELINE.liftUnits) < 1e-6);
   assert.equal(unlockPose(UNLOCK_TIMELINE.swingEndMs).lift, 0);

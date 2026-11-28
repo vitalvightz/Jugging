@@ -66,15 +66,10 @@
 .unlock:hover { text-decoration: underline; }
 .unlock:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
-.mark {
-  display: block;
-  inline-size: 38px;
-  block-size: 38px;
-}
+.mark { display: block; }
 
-/* The haptic and the shackle motion run on UnlxckMark's clock; the release
-   lands on the 20% frame where `clarify` starts to clear. Only the shackle
-   moves, so the mark itself is never translated or scaled during the reveal. */
+/* UnlxckMark gets the same duration as the reveal, so its release (20%)
+   lands on the frame where `clarify` starts to clear. */
 @media (prefers-reduced-motion: no-preference) {
   .study[data-locked] .mark { animation: breathe 2.8s ease-in-out 2; }
 

@@ -24,9 +24,8 @@ export const UNLXCK_SHACKLE_HINGE = { x: 85.06, y: 73.03 } as const;
 export const UNLXCK_SHACKLE_OPEN_DEG = 11.88;
 
 /**
- * Unlock timeline in ms from the start of the reveal. The release lands at 20%
- * of the duration, the same frame the Daily Watch blur starts to clear (see
- * `clarify` in daily-watch-preview.module.css).
+ * Unlock timeline in ms at the default 1100 ms duration. Other durations scale
+ * every step in proportion, so the release always lands at 20%.
  */
 export const UNLOCK_TIMELINE = {
   durationMs: 1100,
@@ -41,8 +40,8 @@ export const UNLOCK_TIMELINE = {
   overshoot: 1.04,
 } as const;
 
-/** Haptic pulses in ms: a firm click on release, a light tick at the stop. */
-export const UNLOCK_HAPTICS = { releaseMs: 18, seatMs: 8 } as const;
+/** Haptic pulse on release, in ms. */
+export const UNLOCK_HAPTIC_MS = 18;
 
 export type ShacklePose = { angle: number; lift: number };
 
@@ -73,12 +72,13 @@ const liftFallEase = cubicBezier(0.4, 0, 0.6, 1);
 const progress = (ms: number, from: number, to: number) => Math.min(1, Math.max(0, (ms - from) / (to - from)));
 
 /**
- * Where the shackle is `ms` into the unlock: still until the release, a quick
- * lift out of the U, a swing about the hinge that runs 4% past open, then a
- * short settle into the open angle.
+ * Where the shackle is `elapsed` ms into an unlock lasting `durationMs`: still
+ * until the release, a quick lift out of the U, a rigid swing about the hinge
+ * that runs 4% past open, then a short settle into the open angle.
  */
-export function unlockPose(ms: number): ShacklePose {
+export function unlockPose(elapsed: number, durationMs: number = UNLOCK_TIMELINE.durationMs): ShacklePose {
   const t = UNLOCK_TIMELINE;
+  const ms = elapsed * (t.durationMs / durationMs);
   if (ms < t.releaseMs) return LOCKED_POSE;
   if (ms >= t.seatMs) return UNLOCKED_POSE;
 
