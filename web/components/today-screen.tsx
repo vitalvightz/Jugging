@@ -488,10 +488,10 @@ export function TodayScreen() {
     ? getSessionTitle(state.today.next_session).trim() : "";
   const verdictTitle = verdictBanner ? getTodayVerdictHeadline(verdictBanner)
     : showCheckin ? "Check in first" : fightDay ? "Fight day" : restDay ? "Rest day" : "Today";
+  // The questions sit right under the headline, so no line explains them;
+  // only the session they set the day for is named.
   const verdictLine = !verdictBanner && showCheckin
-    ? todaySessionTitle && !/today/i.test(todaySessionTitle)
-      ? `${todaySessionTitle} today. Three quick questions set how hard you go.`
-      : "Three quick questions on sleep, body and pain."
+    ? todaySessionTitle && !/today/i.test(todaySessionTitle) ? `${todaySessionTitle} today.` : undefined
     : !hasPlan && !verdictBanner ? "Your training, your record. Log coach-led or solo sessions." : undefined;
   const dayLabel = trainingDayLabel === "Today" ? "" : trainingDayLabel.replace(/\s\d{4}$/, "");
   const dayState = fightDay ? "Fight day" : showCheckin ? "Check-in due" : restDay ? "Rest day" : hasPlan ? `${planTitle}${weekLabel}` : "";
