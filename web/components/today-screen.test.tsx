@@ -135,6 +135,28 @@ const NO_PLAN_STATE: TodayCommandView = { active_plan: {},
   open_injuries: [], risk_watch: [], week_summary: {}, quick_actions: [] };
 const CONSENTED = {profile: {role: "athlete", health_consent_granted: true, athlete_timezone: "Europe/London"}, plan_count: 0};
 
+test("Watch studied state belongs to the athlete, not the browser", async () => {
+  const day = NO_PLAN_STATE.today.training_day;
+  const key = "unlxck:watch-studied:v1";
+  const state: TodayCommandView = {...NO_PLAN_STATE, today: {...NO_PLAN_STATE.today,
+    daily_watch_unlocked: true, daily_watch: {title: "Footwork", insight: "Control distance",
+      objective: null, instructions: [], is_recovery_day: false}}};
+  window.localStorage.setItem(key, day);
+  window.localStorage.setItem(`${key}:athlete-a`, day);
+  try {
+    for (const [athleteId, studied] of [["athlete-a", true], ["athlete-b", false]] as const) {
+      const {container, cleanup} = await renderToday(state,
+        {...CONSENTED, profile: {...CONSENTED.profile, athlete_id: athleteId}});
+      try {
+        assert.equal(container.querySelector('section[aria-labelledby="daily-watch-heading"]')?.hasAttribute("data-studied"), studied);
+      } finally { await cleanup(); }
+    }
+  } finally {
+    window.localStorage.removeItem(key);
+    window.localStorage.removeItem(`${key}:athlete-a`);
+  }
+});
+
 test("without a plan, the same Today shares logging, injuries and the daily check-in", async () => {
   const {container, cleanup} = await renderToday(NO_PLAN_STATE, CONSENTED);
   try {

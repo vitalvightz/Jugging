@@ -17,8 +17,8 @@ export function TodayCompletionCard({ trainingDay, sessionTitle }: {
 }) {
   const xp = useContext(XpContext);
   const progress = xp?.isHydrated ? xp.progress : null;
-  const earnedToday = (progress?.state.recentAwards ?? [])
-    .filter((award) => (award.calendarDate ?? award.awardedAt.slice(0, 10)) === trainingDay)
+  const earnedForSession = (progress?.state.recentAwards ?? [])
+    .filter((award) => award.action === "planned_session_completed" && (award.calendarDate ?? award.awardedAt.slice(0, 10)) === trainingDay)
     .reduce((total, award) => total + award.amount, 0);
   const level = progress ? resolveXpLevel(progress.state.totalXp) : null;
   const week = progress?.currentWeek;
@@ -30,7 +30,7 @@ export function TodayCompletionCard({ trainingDay, sessionTitle }: {
         <h2 id="today-complete-heading" className={styles.title}>Session complete</h2>
         {sessionTitle ? <p className={styles.session}>{sessionTitle}</p> : null}
       </div>
-      {earnedToday > 0 ? <p className={styles.xp}>+{earnedToday} XP</p> : null}
+      {earnedForSession > 0 ? <p className={styles.xp}>+{earnedForSession} XP</p> : null}
       {level || (week && week.plannedSessions > 0) ? (
         <dl className={styles.stats}>
           {week && week.plannedSessions > 0 ? (
