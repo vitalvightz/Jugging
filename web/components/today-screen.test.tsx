@@ -149,6 +149,7 @@ test("Watch studied state belongs to the athlete, not the browser", async () => 
         {...CONSENTED, profile: {...CONSENTED.profile, athlete_id: athleteId}});
       try {
         assert.equal(container.querySelector('section[aria-labelledby="daily-watch-heading"]')?.hasAttribute("data-studied"), studied);
+        assert.equal(container.querySelector('section[aria-labelledby="daily-watch-heading"]')?.textContent?.includes("Viewed today"), studied);
       } finally { await cleanup(); }
     }
   } finally {
