@@ -597,12 +597,12 @@ export function getSupplementaryRiskWatch(
 ): TodayCommandView["risk_watch"] {
   // The verdict leads with today's decision on a session day and, through the
   // current-day guidance, on a rest day too: a stop or pull-back already says
-  // "no hard work", and a stop's reason already names the injury.
+  // "no hard work". Only a confirmed severe-injury session hold duplicates
+  // the injury warning; a rest-day STOP may have an unrelated cause.
   const verdictShowsToday = decision.sessionIsToday || Boolean(decision.currentGuidanceBanner);
   const severeInjuryStop =
     decision.authoritativeTier === "stop" &&
-    verdictShowsToday &&
-    (decision.severeInjuryBlocksCurrentSession || !decision.sessionIsToday);
+    decision.severeInjuryBlocksCurrentSession;
   const mainDecisionAlreadyShowsBlock =
     verdictShowsToday &&
     (decision.authoritativeTier === "pull_back" ||

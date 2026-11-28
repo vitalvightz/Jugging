@@ -401,6 +401,27 @@ test("severe-injury STOP removes only the known duplicate injury risk", () => {
   ]);
 });
 
+test("rest-day STOP preserves a distinct worsening-injury warning", () => {
+  const decision = resolveTodayDecision({
+    ...BASE_STATE,
+    today: {
+      ...BASE_STATE.today,
+      recommendation_state: "pull_back",
+      decision_tier: "stop",
+      recommendation_reason: "No training today.\nYour report includes dizziness.\nSeek medical advice.",
+      next_session: { ...BASE_STATE.today.next_session, session_relation: "next" },
+      session_scope: "next",
+    },
+  });
+  const risks: TodayCommandView["risk_watch"] = [
+    { category: "stop_red_flag", priority: 1, icon: "stop", label: "Stop", text: "Do not train", tone: "stop" },
+    { category: "active_injury_worse", priority: 2, icon: "bandage", label: "Injury worsening", text: "Knee pain is getting worse", tone: "stop" },
+  ];
+  assert.equal(decision.sessionIsToday, false);
+  assert.equal(decision.currentGuidanceBanner?.chip, "STOP");
+  assert.deepEqual(getSupplementaryRiskWatch(risks, decision), [risks[1]]);
+});
+
 test("risk filtering preserves stable reminders and distinct pain outside severe STOP", () => {
   const risks: TodayCommandView["risk_watch"] = [
     { category: "reminder", priority: 1, icon: "info", label: "Skin care", text: "Keep it covered", tone: "watch" },
