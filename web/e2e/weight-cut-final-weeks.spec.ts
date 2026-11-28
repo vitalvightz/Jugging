@@ -303,7 +303,7 @@ for (const theme of ["dark", "light"] as const) for (const width of [320, 390]) 
   await card.getByRole("button", { name: "Log today's weight" }).click();
   await expect(page.getByRole("dialog", { name: "Log today's weight" })).toBeVisible();
   await page.keyboard.press("Escape");
-  const checkin = page.getByRole("region", { name: "Set today's recommendation" });
+  const checkin = page.getByRole("region", { name: "Today's check-in" });
   await checkin.getByRole("button", { name: "Poor", exact: true }).click();
   await expect(checkin.getByRole("button", { name: "Poor", exact: true })).toHaveAttribute("aria-pressed", "true");
   const pain = checkin.getByRole("group", { name: "Pain", exact: true });

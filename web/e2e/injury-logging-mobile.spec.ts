@@ -99,18 +99,22 @@ test("sheet backdrop does not fade its text and injury rows have no tap flash", 
   await expect(summary).toHaveAttribute("aria-expanded", "false");
 });
 
-test("expanded decision evidence reaches the rounded card edge", async ({ page, baseURL }) => {
+test("expanded decision evidence stays within the folded verdict", async ({ page, baseURL }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const { sheet } = await setup(page, baseURL!);
   await sheet.getByRole("button", { name: "Close", exact: true }).click();
   await expect(sheet).toHaveCount(0);
   const card = page.locator(".today-decision-banner[data-current-guidance]").first();
+  const verdict = page.locator("details").filter({ has: page.locator("summary [data-verdict]") });
+  if (await verdict.count() && await verdict.getAttribute("open") === null) await verdict.locator(":scope > summary").click();
   const disclosure = card.locator(".today-decision-disclosure");
-  if (await disclosure.getAttribute("open") === null) await disclosure.locator("summary").click();
+  if (await disclosure.count() && await disclosure.getAttribute("open") === null) await disclosure.locator("summary").click();
   const evidence = card.locator(".today-decision-evidence");
+  await expect(evidence).toBeVisible();
   const cardBox = (await card.boundingBox())!;
   const evidenceBox = (await evidence.boundingBox())!;
-  expect(Math.abs(cardBox.y + cardBox.height - evidenceBox.y - evidenceBox.height)).toBeLessThanOrEqual(2);
+  expect(evidenceBox.x).toBeGreaterThanOrEqual(cardBox.x);
+  expect(evidenceBox.x + evidenceBox.width).toBeLessThanOrEqual(cardBox.x + cardBox.width);
   await shot(page, "decision-evidence-390");
 });
 

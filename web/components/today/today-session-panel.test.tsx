@@ -273,7 +273,7 @@ test("a session the backend scopes to next stays a locked preview", () => {
   );
 
   assert.match(html, /Next up/);
-  assert.match(html, /Sat 08 Aug 2026/);
+  assert.match(html, /Sat 08 Aug/);
   assert.match(html, /Unlocks on the day once you check in\./);
   assert.doesNotMatch(html, />Start session<|>Skip session<|>Mark skipped</);
 });
@@ -535,8 +535,7 @@ test("a session the backend scopes to today unlocks on that scope alone", () => 
   assert.match(html, />Start session</);
   assert.match(html, />Skip session</);
   assert.doesNotMatch(html, /Preview only|once you check in\./);
-  assert.match(html, /class="today-session-summary"/);
-  assert.ok(html.indexOf(">Start session</") < html.indexOf('class="today-session-summary"'));
+  assert.doesNotMatch(html, /today-session-summary|Follow the current plan guidance|Not started/);
 });
 
 test("safe replacement renders without blocked terminal or completion controls", () => {
@@ -645,10 +644,11 @@ test("while the next day's parts load, the preview tray holds its place instead 
   assert.match(loading, /<button type="button" class="cta" aria-haspopup="dialog" disabled="">.*?Preview session<\/button>/);
   assert.doesNotMatch(loading, /today-session-summary/);
 
-  // Once the read is done with no parts for that day, the summary is the answer.
+  // Without structured parts, keep the dated header and unlock note.
   const settled = render(false);
   assert.doesNotMatch(settled, />Preview session</);
-  assert.match(settled, /today-session-summary/);
+  assert.doesNotMatch(settled, /today-session-summary/);
+  assert.match(settled, /Sat 10 Oct/);
 });
 
 function renderPanel(state: TodayCommandView): string {
@@ -806,7 +806,7 @@ test("an idless day falls back to honest copy instead of a dead end", () => {
   const state = contactDayState("green");
   state.today.next_session = { ...state.today.next_session, session_id: undefined, coach_led_contact: undefined };
   const html = renderPanel(state);
-  assert.match(html, /This entry has nothing to log/);
+  assert.match(html, /No session to log/);
   assert.doesNotMatch(html, /completion is unavailable for this entry/);
 });
 
