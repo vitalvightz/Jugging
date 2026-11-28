@@ -768,12 +768,13 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
    and closing asides (shared sp-block-embedded rules), on the sheet's spacing. */
 .rehab-guide { gap: 16px; padding-bottom: 24px; }
 .rehab-guide-demo:empty { display: none; }
-.rehab-guide-pace { margin: 0; font-size: var(--type-body-sm); }
+.rehab-guide-pace { margin: 0; color: var(--text-muted); font-size: var(--type-body-sm); }
 .rehab-guide-dose { margin: 0; color: var(--text-primary); font-weight: 650; }
-.rehab-guide-how { display: grid; gap: 6px; }
+.rehab-guide-how { display: grid; gap: 6px; padding-top: 12px; border-top: 1px solid var(--border-subtle); }
+.rehab-guide-how h3 { margin: 0; }
 .rehab-guide-how p, .rehab-guide-stop, .rehab-guide-warning { margin: 0; line-height: 1.5; }
-.rehab-guide-stop, .rehab-guide-warning { border-left: 2px solid var(--brand-red); padding-left: 10px; }
-.rehab-guide-warning { font-size: var(--type-body-sm); }
+.rehab-guide-stop strong { color: var(--danger-ink); }
+.rehab-guide-warning { border-left: 2px solid var(--brand-red); padding-left: 10px; font-size: var(--type-body-sm); }
 .rehab-guide-details { overflow-wrap: anywhere; }
 .rehab-guide-safety .sp-stat-label { display: block; margin-bottom: 8px; }
 .rehab-guide-safety .sp-cues li { padding-left: 12px; color: var(--text-primary); }
