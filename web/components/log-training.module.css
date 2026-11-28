@@ -1,13 +1,13 @@
 .training { min-width: 0; }
-.consent { display: grid; gap: 12px; padding: 8px 20px 24px; font-size: 14px; line-height: 1.6; }
+.consent { display: grid; gap: 12px; padding: 8px 24px 24px; font-size: var(--type-body); line-height: 1.6; }
 .consent p { margin: 0; }
 .primary { width: 100%; min-height: 48px; gap: 8px; }
 .actionRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 12px 0; background: transparent; color: var(--text-primary); border: 0; border-bottom: 1px solid var(--border-default); text-align: left; cursor: pointer; font: inherit; }
 .actionRow > span:first-child { display: grid; gap: 4px; }
 .actionRow strong { font-size: var(--type-title-sm); }
-.actionRow > span[aria-hidden] { font-size: 24px; }
+.actionRow > span[aria-hidden] { font-size: var(--type-title-md); }
 .actionRow:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 4px; }
-.dialog { width: min(440px, calc(100vw - 32px)); max-height: calc(var(--sheet-height, 100dvh) - 32px); box-sizing: border-box; padding: 0; overflow: hidden; color: var(--text-primary); background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 16px; box-shadow: 0 24px 80px rgb(0 0 0 / 40%); }
+.dialog { width: min(440px, calc(100vw - 32px)); max-height: calc(var(--sheet-height, 100dvh) - 32px); box-sizing: border-box; padding: 0; overflow: hidden; color: var(--text-primary); background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: var(--radius-stat); box-shadow: 0 24px 80px rgb(0 0 0 / 40%); }
 .dialog[open] { display: flex; flex-direction: column; }
 .dialog::backdrop { background: rgb(0 0 0 / 75%); }
 /* Opens and closes in motion rather than appearing and vanishing in a frame. */
@@ -19,15 +19,15 @@
 @keyframes sheet-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(8px) scale(0.98); } }
 @keyframes backdrop-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes backdrop-out { from { opacity: 1; } to { opacity: 0; } }
-.header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 12px 16px 4px 20px; flex-shrink: 0; }
-.header h2 { margin: 6px 0 0; font-size: 23px; line-height: 1.2; letter-spacing: -.025em; }
-.source { margin: 8px 0 4px; color: var(--text-muted); font-size: 13px; line-height: 1.5; }
+.header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 12px 16px 4px 24px; flex-shrink: 0; }
+.header h2 { margin: 8px 0 0; font-size: 23px; line-height: 1.2; letter-spacing: -.025em; }
+.source { margin: 8px 0 4px; color: var(--text-muted); font-size: var(--type-body-sm); line-height: 1.5; }
 .close { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; padding: 0; border: 0; background: transparent; color: var(--text-muted); font: inherit; font-size: 26px; cursor: pointer; }
 .form { display: flex; flex-direction: column; min-height: 0; }
-.body { display: grid; gap: 12px; padding: 4px 20px 0; overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+.body { display: grid; gap: 12px; padding: 4px 24px 0; overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
 .fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
-.fieldset legend { padding: 0; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
-.unit { margin-left: 5px; color: var(--text-muted); font-size: 12px; font-weight: 400; }
+.fieldset legend { padding: 0; margin-bottom: 8px; font-size: var(--type-body); font-weight: 600; }
+.unit { margin-left: 4px; color: var(--text-muted); font-size: var(--type-meta); font-weight: 400; }
 .activityGrid, .durationGrid, .effortGrid { display: grid; gap: 4px; }
 .activityGrid, .effortGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .durationGrid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -35,31 +35,31 @@
 .fieldset .activityGrid button { padding: 4px; line-height: 1.2; }
 /* Per-session sport switch: a quiet text link, then one row of small pills. */
 .activityLegend { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
-.fieldset .sportSwitch { min-height: 44px; margin: -14px 0; padding: 0 2px; border: 0; border-radius: 6px; background: transparent; box-shadow: none; color: var(--text-muted); font-size: 12px; font-weight: 400; }
+.fieldset .sportSwitch { min-height: 44px; margin: -12px 0; padding: 0 2px; border: 0; border-radius: 8px; background: transparent; box-shadow: none; color: var(--text-muted); font-size: var(--type-meta); font-weight: 400; }
 .fieldset .sportSwitch:hover, .fieldset .sportSwitch[aria-expanded="true"] { color: var(--text-primary); }
 .sportMenu { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
-.fieldset .sportMenu button { min-height: 36px; padding: 0 10px; border-radius: 999px; font-size: 12px; }
-.fieldset button { min-height: 44px; min-width: 0; padding: 0 4px; border: 1px solid transparent; border-radius: 8px; background: color-mix(in srgb, var(--text-primary) 4%, var(--bg-panel)); color: var(--text-muted); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.fieldset .sportMenu button { min-height: 36px; padding: 0 12px; border-radius: var(--radius-pill); font-size: var(--type-meta); }
+.fieldset button { min-height: 44px; min-width: 0; padding: 0 4px; border: 1px solid transparent; border-radius: 8px; background: color-mix(in srgb, var(--text-primary) 4%, var(--bg-panel)); color: var(--text-muted); font: inherit; font-size: var(--type-body-sm); font-weight: 500; cursor: pointer; }
 .fieldset button[aria-pressed="true"] { color: var(--text-primary); background: color-mix(in srgb, var(--text-primary) 10%, var(--bg-panel)); border-color: color-mix(in srgb, var(--text-primary) 28%, transparent); box-shadow: inset 0 -2px var(--brand-red); }
 .dialog button:disabled { cursor: wait; opacity: .55; }
 .dialog button:focus-visible, .dialog input:focus-visible, .dialog summary:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
-.customDuration { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; font-size: 13px; color: var(--text-muted); }
-.customDuration input { width: 100px; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 8px; border: 1px solid var(--border-default); border-radius: 8px; background: var(--bg-panel); color: var(--text-primary); font: inherit; font-size: 16px; color-scheme: dark; }
+.customDuration { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: var(--type-body-sm); color: var(--text-muted); }
+.customDuration input { width: 100px; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 8px; border: 1px solid var(--border-default); border-radius: 8px; background: var(--bg-panel); color: var(--text-primary); font: inherit; font-size: var(--type-body-lg); color-scheme: dark; }
 .customDuration input[type="date"] { width: 155px; }
 /* Roadwork distance: a custom value with a km / mi switch beside it. */
 .runCustom { display: flex; align-items: flex-end; gap: 8px; }
 .runCustom .customDuration { flex: 1; }
 .unitToggle { display: grid; grid-template-columns: repeat(2, 48px); gap: 4px; }
-.runMinutes { margin: 0; font-size: 13px; color: var(--text-muted); }
-.dateChoice { border-top: 1px solid var(--border-subtle); color: var(--text-muted); font-size: 12px; }
+.runMinutes { margin: 0; font-size: var(--type-body-sm); color: var(--text-muted); }
+.dateChoice { border-top: 1px solid var(--border-subtle); color: var(--text-muted); font-size: var(--type-meta); }
 .dateChoice summary { min-height: 44px; align-content: center; cursor: pointer; }
 .resetDate { min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--text-primary); font: inherit; cursor: pointer; }
-.detailsToggle { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-top: -6px; padding: 0; border: 0; border-top: 1px solid var(--border-subtle); background: transparent; color: var(--text-muted); font: inherit; font-size: 13px; cursor: pointer; }
-.expandedDetails { display: grid; gap: 18px; }
+.detailsToggle { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-top: -8px; padding: 0; border: 0; border-top: 1px solid var(--border-subtle); background: transparent; color: var(--text-muted); font: inherit; font-size: var(--type-body-sm); cursor: pointer; }
+.expandedDetails { display: grid; gap: 16px; }
 .expandedDetails[hidden] { display: none; }
-.actions { display: grid; gap: 10px; padding: 8px 20px max(16px, env(safe-area-inset-bottom)); flex-shrink: 0; background: var(--bg-panel); }
+.actions { display: grid; gap: 12px; padding: 8px 20px max(16px, env(safe-area-inset-bottom)); flex-shrink: 0; background: var(--bg-panel); }
 .actions button { width: 100%; min-height: 44px; }
-.error { margin: 0; color: var(--text-primary); font-size: 13px; line-height: 1.4; }
+.error { margin: 0; color: var(--text-primary); font-size: var(--type-body-sm); line-height: 1.4; }
 .editControl { display: inline-flex; flex: 0 0 auto; }
 .editButton { display: inline-flex; justify-content: center; align-items: center; flex: 0 0 auto; width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--text-muted); cursor: pointer; }
 .editButton:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
@@ -67,7 +67,7 @@
 .repeatButton:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
 .chevron { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: var(--text-muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 600px) {
-  .dialog { position: fixed; inset: auto 0 var(--sheet-bottom, 0px); margin: 0 auto; width: 100%; max-width: 440px; max-height: calc(var(--sheet-height, 100dvh) - 12px); border-radius: 18px 18px 0 0; border-bottom: 0; }
+  .dialog { position: fixed; inset: auto 0 var(--sheet-bottom, 0px); margin: 0 auto; width: 100%; max-width: 440px; max-height: calc(var(--sheet-height, 100dvh) - 12px); border-radius: var(--radius-card) var(--radius-card) 0 0; border-bottom: 0; }
   /* A bottom sheet here: it slides up from, and back down to, the edge. */
   .dialog[open] { animation-name: sheet-up; }
   .dialog[data-closing] { animation-name: sheet-down; }
@@ -81,5 +81,5 @@
 }
 
 /* Coach mode: the fighter picker, and the line confirming where the session was saved. */
-.customDuration select { flex: 1; min-width: 0; max-width: 260px; min-height: 44px; box-sizing: border-box; padding: 8px; border: 1px solid var(--border-default); border-radius: 8px; background: var(--bg-panel); color: var(--text-primary); font: inherit; font-size: 16px; color-scheme: dark; }
+.customDuration select { flex: 1; min-width: 0; max-width: 260px; min-height: 44px; box-sizing: border-box; padding: 8px; border: 1px solid var(--border-default); border-radius: 8px; background: var(--bg-panel); color: var(--text-primary); font: inherit; font-size: var(--type-body-lg); color-scheme: dark; }
 .coachSaved { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin: 8px 0 0; font-size: 0.85rem; color: var(--text-secondary); }

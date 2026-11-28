@@ -8,10 +8,10 @@
 .exercises > span:first-child { display: grid; gap: 2px; }
 .exercises strong { font-size: 0.95rem; font-weight: 700; }
 .exercises > span:first-child > span { color: var(--text-secondary); font-size: 0.82rem; }
-.exercises > span[aria-hidden] { color: var(--text-muted); font-size: 22px; }
+.exercises > span[aria-hidden] { color: var(--text-muted); font-size: var(--type-title-md); }
 .exercises:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
 .question { font-size: 1rem; font-weight: 700; color: var(--text-primary); }
-.input { width: 100%; min-height: 48px; box-sizing: border-box; padding: 12px 14px; border: 1px solid var(--border-default); border-radius: 10px; background: var(--bg-panel); color: var(--text-primary); font: inherit; font-size: 16px; resize: vertical; }
+.input { width: 100%; min-height: 48px; box-sizing: border-box; padding: 12px; border: 1px solid var(--border-default); border-radius: var(--radius-btn); background: var(--bg-panel); color: var(--text-primary); font: inherit; font-size: var(--type-body-lg); resize: vertical; }
 .input::placeholder { color: var(--text-muted); }
 .input:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 1px; }
 .footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

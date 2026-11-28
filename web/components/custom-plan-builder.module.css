@@ -3,7 +3,7 @@
   max-width: 1320px;
   margin: auto;
   display: grid;
-  gap: 20px;
+  gap: 24px;
   padding-bottom: calc(var(--custom-save-height, 160px) + 32px);
 }
 .header {
@@ -19,7 +19,7 @@
 }
 .header p {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--type-body);
 }
 .row {
   display: flex;
@@ -35,12 +35,12 @@
   width: auto;
   flex-shrink: 0;
   padding: 8px;
-  font-size: 14px;
+  font-size: var(--type-body);
   min-height: 44px;
 }
 .badge {
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--type-meta);
 }
 .editor {
   border: 0;
@@ -53,9 +53,9 @@
 .editor label,
 .sheet label {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: var(--type-body);
   min-width: 0;
 }
 .editor input,
@@ -70,9 +70,9 @@
   background: var(--bg-input);
   color: var(--text-primary);
   border-radius: var(--radius-btn);
-  padding: 10px;
+  padding: 12px;
   font: inherit;
-  font-size: 16px;
+  font-size: var(--type-body-lg);
 }
 .sheet input[type="checkbox"] {
   width: 24px;
@@ -88,7 +88,7 @@
 .exercises {
   list-style: none;
   padding: 0;
-  margin: 10px 0 12px;
+  margin: 12px 0 12px;
 }
 .exercise {
   padding: 12px 0;
@@ -97,12 +97,12 @@
 .sheet {
   display: grid;
   gap: 16px;
-  padding: 20px;
+  padding: 24px;
 }
 .dose {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 112px), 1fr));
-  gap: 10px 12px;
+  gap: 12px;
   width: 100%;
 
   min-width: 0;
@@ -115,7 +115,7 @@
   gap: 4px;
   min-width: 0;
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: var(--type-body);
 }
 .dose label > :is(input:not([type="checkbox"]), select, textarea),
 .dose label > .row > :is(input, select) {
@@ -123,21 +123,21 @@
   width: 100%;
   min-width: 0;
   min-height: 44px;
-  padding: 8px 10px;
+  padding: 8px 12px;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-btn);
   background: var(--bg-input);
   color: var(--text-primary);
   font: inherit;
-  font-size: 16px;
+  font-size: var(--type-body-lg);
 }
 .dose label > .row > select { width: auto; flex: 0 0 auto; }
 .dose > .wide { max-width: 100%; }
 
 .dose[data-mode="reps"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.dose[data-mode="reps"] > label:not(.wide) > input { padding-inline: 6px; }
+.dose[data-mode="reps"] > label:not(.wide) > input { padding-inline: 8px; }
 
-.dose > fieldset { box-sizing: border-box; min-width: 0; margin: 0; padding: 10px; }
+.dose > fieldset { box-sizing: border-box; min-width: 0; margin: 0; padding: 12px; }
 .dose > div:empty { display: none; }
 .dose label.toggle {
   display: flex;
@@ -170,7 +170,7 @@
   align-items: center;
   gap: 8px 12px;
   width: min(880px, calc(100% - 32px));
-  padding: 10px 12px;
+  padding: 12px;
   background: var(--bg-panel);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-card);
@@ -181,17 +181,17 @@
   flex: 1 1 0;
   min-width: 0;
   margin: 0;
-  font-size: 13px;
+  font-size: var(--type-body-sm);
   line-height: 1.35;
   color: var(--text-secondary);
 }
 .unsavedStatus { white-space: nowrap; }
 .saveStatus[data-attention="true"] { color: var(--progress-gold); }
 /* Doubled class beats the global mobile rule that stretches every ghost button. */
-.saveBar .fixButton { width: auto; min-height: 44px; padding: 4px 14px; font-size: 13px; flex-shrink: 0; }
+.saveBar .fixButton { width: auto; min-height: 44px; padding: 4px 12px; font-size: var(--type-body-sm); flex-shrink: 0; }
 .saveActions { flex: 1 1 100%; display: flex; gap: 8px; }
 .saveActions :global(.cta) { flex: 1 1 auto; width: auto; min-height: 48px; white-space: nowrap; }
-.saveActions :global(.ghost-button) { flex: 0 0 auto; width: auto; min-height: 48px; padding: 0 14px; font-size: 14px; white-space: nowrap; }
+.saveActions :global(.ghost-button) { flex: 0 0 auto; width: auto; min-height: 48px; padding: 0 12px; font-size: var(--type-body); white-space: nowrap; }
 @media (max-width: 767px) {
   .saveBar {
     bottom: calc(var(--mobile-tab-bar-clearance) + 8px);
@@ -210,7 +210,7 @@
 .weekday {
   color: var(--text-secondary);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--type-meta);
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -250,20 +250,20 @@
 .sessionActions { display: flex; flex-wrap: wrap; gap: 8px; flex: 0 1 auto; }
 
 /* Who can see a self-made exercise, stated before the share action. */
-.visibility { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--border-default); border-radius: 12px; }
-.visibility p { display: grid; gap: 2px; margin: 0; font-size: 14px; line-height: 1.4; }
-.visibility .muted { font-size: 13px; }
+.visibility { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--border-default); border-radius: var(--radius-btn); }
+.visibility p { display: grid; gap: 2px; margin: 0; font-size: var(--type-body); line-height: 1.4; }
+.visibility .muted { font-size: var(--type-body-sm); }
 
 /* Compact, inline revision notice using the same control styles as Today. */
 .communityNotice {
   display: grid;
   justify-items: start;
   gap: 8px;
-  font-size: 13px;
+  font-size: var(--type-body-sm);
   line-height: 1.45;
   color: var(--text-secondary);
   border-left: 2px solid var(--border-default);
-  padding-left: 10px;
+  padding-left: 12px;
 }
 
 /* Seven tiles on one row at every width; the selected day drives the single-day view below. */
@@ -277,19 +277,19 @@
   min-height: 64px;
   padding: 8px 2px;
   border: 1px solid var(--border-default);
-  border-radius: 12px;
+  border-radius: var(--radius-btn);
   background: var(--bg-surface);
   color: var(--text-primary);
   font: inherit;
   cursor: pointer;
 }
-.dayTile strong { font-size: 14px; }
+.dayTile strong { font-size: var(--type-body); }
 .dayTile small {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 10px;
+  font-size: var(--type-label-xs);
   color: var(--text-secondary);
 }
 .dayTile[aria-pressed="true"] { background: var(--brand-red); border-color: var(--brand-red); }
@@ -308,18 +308,18 @@
   display: grid;
   justify-items: center;
   gap: 4px;
-  padding: 28px 16px;
+  padding: 24px 16px;
   border: 1px dashed var(--border-default);
   border-radius: var(--radius-card);
   text-align: center;
 }
-.emptyDay h2 { margin: 0; font-size: 18px; }
-.emptyDay p { margin: 0 0 8px; font-size: 14px; }
-.emptyDay :global(.ghost-button) { width: auto; min-height: 44px; padding: 0 18px; }
+.emptyDay h2 { margin: 0; font-size: var(--type-title-sm); }
+.emptyDay p { margin: 0 0 8px; font-size: var(--type-body); }
+.emptyDay :global(.ghost-button) { width: auto; min-height: 44px; padding: 0 16px; }
 /* Labelled add actions: a bare plus icon read as decoration, not as "add a session". */
 .addSession { gap: 8px; font-weight: 600; }
 .addSession svg, .deleteButton svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.emptyDay .addSession { width: auto; margin-top: 4px; min-height: 44px; padding: 0 14px; font-size: 14px; }
+.emptyDay .addSession { width: auto; margin-top: 4px; min-height: 44px; padding: 0 12px; font-size: var(--type-body); }
 .deleteButton:hover, .deleteButton:focus-visible { color: var(--danger-ink); border-color: var(--danger-ink); }
 .dangerButton { color: var(--danger-ink); }
 .weekday[data-attention="true"] { color: var(--progress-gold); }
@@ -336,7 +336,7 @@
   background: transparent;
   color: var(--text-primary);
   font: inherit;
-  font-size: 15px;
+  font-size: var(--type-body-lg);
   font-weight: 600;
   cursor: pointer;
 }
@@ -351,201 +351,201 @@
 }
 .cardAction svg { fill: currentColor; stroke: none; }
 .exerciseContext, .exercisePrescription, .editorActions { display: grid; gap: 16px; min-width: 0; }
-.exerciseContext h3, .exercisePrescription h3 { margin: 0; font-size: 18px; letter-spacing: -.02em; }
+.exerciseContext h3, .exercisePrescription h3 { margin: 0; font-size: var(--type-title-sm); letter-spacing: -.02em; }
 @media (min-width: 900px) {
-  .editorPanel:global(.injury-sheet) { width: min(100%, 800px); border-radius: 18px; animation: none; }
+  .editorPanel:global(.injury-sheet) { width: min(100%, 800px); border-radius: var(--radius-card); animation: none; }
   .exercisePanel:global(.injury-sheet) { width: min(100%, 1120px); }
-  .editorPanel > :global(.injury-sheet-header) { position: sticky; top: 0; z-index: 2; padding: 20px 28px; border-bottom: 1px solid var(--border-subtle); background: var(--bg-panel); }
-  .editorPanel .sheet { padding: 24px 28px 28px; gap: 24px; }
+  .editorPanel > :global(.injury-sheet-header) { position: sticky; top: 0; z-index: 2; padding: 24px; border-bottom: 1px solid var(--border-subtle); background: var(--bg-panel); }
+  .editorPanel .sheet { padding: 24px 24px 24px; gap: 24px; }
   .sessionSheet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sessionSheet > .typeField, .sessionSheet > .wideField { grid-column: 1 / -1; }
   .exerciseEditor { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); align-items: start; }
   .exercisePrescription { border-left: 1px solid var(--border-subtle); padding-left: 24px; }
-  .exerciseEditor > .editorActions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; padding-top: 20px; border-top: 1px solid var(--border-subtle); }
+  .exerciseEditor > .editorActions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; padding-top: 24px; border-top: 1px solid var(--border-subtle); }
   .editorActions > button { min-height: 48px; }
   .editorActions > :global(.cta) { min-width: 200px; }
 }
 
 /* Optional extras fold away; the summary says what is inside. */
-.advanced { border: 1px solid var(--border-subtle); border-radius: 12px; color: var(--text-secondary); font-size: 14px; min-width: 0; }
-.advanced summary { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; cursor: pointer; list-style: none; }
+.advanced { border: 1px solid var(--border-subtle); border-radius: var(--radius-btn); color: var(--text-secondary); font-size: var(--type-body); min-width: 0; }
+.advanced summary { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; cursor: pointer; list-style: none; }
 .advanced summary::-webkit-details-marker { display: none; }
 .advanced summary::before { content: ""; flex: 0 0 auto; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform var(--transition-fast); }
 .advanced[open] summary::before { transform: rotate(45deg); }
 .advanced summary > span { font-weight: 600; color: var(--text-primary); }
-.advanced summary > small { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-size: 12px; }
+.advanced summary > small { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-size: var(--type-meta); }
 .advanced summary:focus-visible { outline: 2px solid var(--brand-red); outline-offset: -2px; }
-.groupBody { display: grid; gap: 12px; padding: 0 14px 14px; }
+.groupBody { display: grid; gap: 12px; padding: 0 12px 12px; }
 .advanced .dose.groupBody { display: grid; }
 
 /* Session type: one tap, every option visible. */
-.typeField { display: grid; gap: 8px; color: var(--text-secondary); font-size: 14px; min-width: 0; }
-.typeChips { display: flex; flex-wrap: wrap; gap: 6px; }
-.typeChips button { min-height: 40px; padding: 0 14px; border: 1px solid var(--border-default); border-radius: 999px; background: transparent; color: var(--text-secondary); font: inherit; font-size: 14px; cursor: pointer; }
+.typeField { display: grid; gap: 8px; color: var(--text-secondary); font-size: var(--type-body); min-width: 0; }
+.typeChips { display: flex; flex-wrap: wrap; gap: 8px; }
+.typeChips button { min-height: 40px; padding: 0 12px; border: 1px solid var(--border-default); border-radius: var(--radius-pill); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--type-body); cursor: pointer; }
 .typeChips button[aria-pressed="true"] { color: var(--text-primary); border-color: var(--brand-red); background: color-mix(in srgb, var(--text-primary) 8%, transparent); }
 .typeChips button:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
 
 /* Add sheet: search, one-tap add, then each added exercise's dose in place. */
-.picker { display: grid; gap: 10px; min-width: 0; }
+.picker { display: grid; gap: 12px; min-width: 0; }
 .pickerSearch input[type="search"] { -webkit-appearance: none; appearance: none; }
-.pickerNotice { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--text-secondary); font-size: 13px; }
+.pickerNotice { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--text-secondary); font-size: var(--type-body-sm); }
 .results { list-style: none; margin: 0; padding: 0; display: grid; transition: opacity 140ms; }
 .results[data-refreshing="true"] { opacity: 0.55; }
 .result { display: flex; align-items: center; gap: 8px; min-width: 0; border-bottom: 1px solid var(--border-subtle); }
-.resultMain { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; padding: 10px 0; border: 0; background: transparent; color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
-.resultName { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.resultMeta { font-size: 12px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.resultAdd { flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--border-default); border-radius: 999px; background: transparent; color: var(--text-primary); font: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
+.resultMain { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; padding: 12px 0; border: 0; background: transparent; color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
+.resultName { font-size: var(--type-body-lg); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.resultMeta { font-size: var(--type-meta); color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.resultAdd { flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--border-default); border-radius: var(--radius-pill); background: transparent; color: var(--text-primary); font: inherit; font-size: var(--type-title-md); line-height: 1; cursor: pointer; }
 .resultAdd svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .resultAdd:disabled { opacity: 0.4; cursor: not-allowed; }
 .resultAdd:focus-visible, .resultMain:focus-visible, .textButton:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
-.textButton { justify-self: start; width: auto; min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.textButton { justify-self: start; width: auto; min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: var(--type-body); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 /* Secondary actions share one line; long text truncates instead of wrapping into a column. */
 .pickerLinks { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-width: 0; }
-.pickerLinks .textButton { min-height: 36px; font-size: 13px; font-weight: 500; color: var(--text-secondary); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pickerLinks .textButton { min-height: 36px; font-size: var(--type-body-sm); font-weight: 500; color: var(--text-secondary); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pickerLinks .textButton:last-child { flex: 0 0 auto; }
 .textButton:disabled { opacity: 0.5; cursor: not-allowed; }
 .added { display: grid; gap: 8px; min-width: 0; padding-top: 4px; }
 .added h3 { margin: 0; font: 600 11px/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
 .added ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.addedRow { border: 1px solid var(--border-subtle); border-radius: 12px; min-width: 0; }
-.addedHead { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 14px; border: 0; background: transparent; color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
-.addedHead:focus-visible { outline: 2px solid var(--text-primary); outline-offset: -2px; border-radius: 12px; }
+.addedRow { border: 1px solid var(--border-subtle); border-radius: var(--radius-btn); min-width: 0; }
+.addedHead { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 12px; border: 0; background: transparent; color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
+.addedHead:focus-visible { outline: 2px solid var(--text-primary); outline-offset: -2px; border-radius: var(--radius-btn); }
 .addedText { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
 .addedText strong, .addedText small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.addedText strong { font-size: 15px; }
+.addedText strong { font-size: var(--type-body-lg); }
 .addedTodo { color: var(--progress-gold); }
 .addedRow[data-attention="true"] { border-color: color-mix(in srgb, var(--progress-gold) 45%, transparent); }
 .addedRow[data-attention="true"] .addedText small { color: var(--progress-gold); }
-.addedText small { font-size: 13px; color: var(--text-secondary); }
+.addedText small { font-size: var(--type-body-sm); color: var(--text-secondary); }
 .chevron { flex: 0 0 auto; width: 8px; height: 8px; border-right: 1.5px solid var(--text-muted); border-bottom: 1.5px solid var(--text-muted); transform: translateY(-3px) rotate(45deg); transition: transform var(--transition-fast); }
 .addedHead[aria-expanded="true"] .chevron { transform: translateY(2px) rotate(-135deg); }
-.addedBody { display: grid; gap: 8px; padding: 0 14px 10px; }
+.addedBody { display: grid; gap: 8px; padding: 0 12px 12px; }
 .addedFoot { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.addedFoot small { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-size: 12px; }
-.addedFoot .textButton { min-height: 36px; font-size: 13px; }
+.addedFoot small { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-size: var(--type-meta); }
+.addedFoot .textButton { min-height: 36px; font-size: var(--type-body-sm); }
 /* The quick dose reads as one line: [3] × [5] reps, [5] × [5][min] rest [30] s. */
-.inlineDose { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 14px; min-width: 0; }
-.sheet .inlineDose input[type="number"] { width: 56px; min-height: 40px; padding: 6px; text-align: center; }
-.sheet .inlineDose select { width: auto; min-height: 40px; padding: 6px 8px; }
+.inlineDose { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--text-secondary); font-size: var(--type-body); min-width: 0; }
+.sheet .inlineDose input[type="number"] { width: 56px; min-height: 40px; padding: 8px; text-align: center; }
+.sheet .inlineDose select { width: auto; min-height: 40px; padding: 8px; }
 .sheet .inlineDose .inlineText { flex: 1 1 100%; min-height: 40px; }
 /* A checkbox reads with its label on one line. */
-.sheet label.toggle { display: flex; align-items: center; gap: 10px; color: var(--text-primary); }
+.sheet label.toggle { display: flex; align-items: center; gap: 12px; color: var(--text-primary); }
 @media (min-width: 900px) {
-  .addPanel:global(.injury-sheet) { width: min(100%, 640px); border-radius: 18px; }
+  .addPanel:global(.injury-sheet) { width: min(100%, 640px); border-radius: var(--radius-card); }
 }
 
 .historyToolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .historyToolbar button { min-height: 40px; }
-.historyToolbar > span { margin-left: auto; color: var(--text-secondary); font-size: 12px; }
+.historyToolbar > span { margin-left: auto; color: var(--text-secondary); font-size: var(--type-meta); }
 .scheduleSettings { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
 .scheduleSettings:empty { display: none; }
-.scheduleChoice { display: grid; gap: 6px; }
+.scheduleChoice { display: grid; gap: 8px; }
 .scheduleChoice > span { color: var(--text-secondary); font-size: 0.875rem; }
 .viewToggle { display: inline-flex; justify-self: start; padding: 3px; gap: 3px; background: var(--bg-input); border: 1px solid var(--border-default); border-radius: var(--radius-btn); }
-.viewToggle button { min-height: 40px; padding: 0 18px; color: var(--text-secondary, inherit); background: transparent; border: 0; border-radius: calc(var(--radius-btn) - 3px); font: inherit; font-weight: 600; cursor: pointer; }
+.viewToggle button { min-height: 40px; padding: 0 16px; color: var(--text-secondary, inherit); background: transparent; border: 0; border-radius: calc(var(--radius-btn) - 3px); font: inherit; font-weight: 600; cursor: pointer; }
 .viewToggle button[aria-pressed="true"] { color: #fff; background: var(--brand-red); }
-.editor select { min-height: 44px; width: 100%; padding: 10px; color: var(--text-primary); background: var(--bg-input); border: 1px solid var(--border-default); border-radius: var(--radius-btn); font: inherit; }
-.calendarEditorLayout { display: grid; gap: 20px; min-width: 0; align-items: start; }
-.weeklyEditorLayout { display: grid; gap: 20px; min-width: 0; }
+.editor select { min-height: 44px; width: 100%; padding: 12px; color: var(--text-primary); background: var(--bg-input); border: 1px solid var(--border-default); border-radius: var(--radius-btn); font: inherit; }
+.calendarEditorLayout { display: grid; gap: 24px; min-width: 0; align-items: start; }
+.weeklyEditorLayout { display: grid; gap: 24px; min-width: 0; }
 .sessionPanel { display: grid; gap: 16px; min-width: 0; }
 .sessionPanel > .addSession { justify-self: start; }
 .calendarEditorLayout > div { min-width: 0; }
 .calendarEditorLayout > div:first-child, .weeklyEditorLayout > div:first-child { scroll-margin-top: 80px; }
-.datedCalendar { min-width: 0; padding: 16px; background: var(--bg-panel); border: 1px solid var(--border-default); border-radius: 16px; }
+.datedCalendar { min-width: 0; padding: 16px; background: var(--bg-panel); border: 1px solid var(--border-default); border-radius: var(--radius-stat); }
 .calendarToolbar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; margin-bottom: 16px; }
 .calendarEditorLayout .calendarHeader { position: sticky; top: 72px; z-index: 2; background: var(--bg-panel); }
 @media (min-width: 1024px) {
   .calendarEditorLayout .calendarHeader { top: 16px; }
 }
-.calendarToolbar > strong { min-width: 0; text-align: center; font-size: 12px; line-height: 1.5; color: var(--text-secondary); }
-.calendarToolbar > div { display: flex; gap: 6px; min-width: 0; }
-.calendarToolbar button, .calendarFooter button { min-height: 44px; padding: 8px 10px; border: 1px solid var(--border-default); border-radius: 8px; background: var(--bg-input); color: var(--text-primary); font: inherit; font-size: 12px; cursor: pointer; }
+.calendarToolbar > strong { min-width: 0; text-align: center; font-size: var(--type-meta); line-height: 1.5; color: var(--text-secondary); }
+.calendarToolbar > div { display: flex; gap: 8px; min-width: 0; }
+.calendarToolbar button, .calendarFooter button { min-height: 44px; padding: 8px 12px; border: 1px solid var(--border-default); border-radius: 8px; background: var(--bg-input); color: var(--text-primary); font: inherit; font-size: var(--type-meta); cursor: pointer; }
 /* Theme tokens, not fixed dark colours: in the light theme those left dark text on dark red. */
 .calendarToolbar button[aria-pressed="true"] { background: var(--brand-red); border-color: var(--brand-red); color: #fff; }
 .calendarWeekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding-bottom: 8px; }
 .calendarGrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.calendarColumn { font-size: 12px; color: var(--text-secondary); text-align: center; padding-bottom: 6px; }
+.calendarColumn { font-size: var(--type-meta); color: var(--text-secondary); text-align: center; padding-bottom: 8px; }
 .calendarDate { min-width: 0; min-height: 120px; padding: 4px; border: 1px solid var(--border-default); border-radius: 8px; background: var(--bg-input); }
 .calendarGrid[data-view="month"] .calendarDate { min-height: 76px; }
 /* A red tint over the theme's own surface, so the date and its sessions stay readable in both themes. */
 .calendarDate[data-selected="true"] { border-color: var(--brand-red); background: color-mix(in srgb, var(--brand-red) 12%, var(--bg-input)); }
 .calendarDate[data-outside="true"] { background: transparent; }
 .calendarDate[data-outside="true"] .dateSelect { color: var(--text-secondary); }
-.dateSelect { display: grid; gap: 4px; width: 100%; min-height: 44px; padding: 5px; border: 0; background: transparent; color: var(--text-primary); text-align: left; cursor: pointer; }
+.dateSelect { display: grid; gap: 4px; width: 100%; min-height: 44px; padding: 4px; border: 0; background: transparent; color: var(--text-primary); text-align: left; cursor: pointer; }
 .calendarDate[data-rest="true"] { border-style: dotted; background: transparent; }
 .datedCalendar[data-readonly="true"] .dateSelect:not(button) { cursor: default; }
-.dateSelect > span { font-size: 15px; font-weight: 600; }
-.dateSelect small { color: var(--text-secondary); font-size: 11px; overflow-wrap: anywhere; }
+.dateSelect > span { font-size: var(--type-body-lg); font-weight: 600; }
+.dateSelect small { color: var(--text-secondary); font-size: var(--type-label-sm); overflow-wrap: anywhere; }
 /* Match the training history key in cards, selected-day rows and mobile dots. */
 .calendarSession, .selectedDaySessions li { --session-colour: var(--training-general); }
 .calendarSession[data-type="strength_power"], .calendarSession[data-type="conditioning"], .selectedDaySessions li[data-type="strength_power"], .selectedDaySessions li[data-type="conditioning"] { --session-colour: var(--training-strength); }
 .calendarSession[data-type="sparring"], .selectedDaySessions li[data-type="sparring"] { --session-colour: var(--training-sparring); }
 .calendarSession[data-type="recovery"], .selectedDaySessions li[data-type="recovery"] { --session-colour: var(--training-rehab); }
-.calendarSession { display: grid; gap: 5px; width: 100%; min-height: 44px; padding: 8px 5px; margin-top: 5px; border: 1px solid color-mix(in srgb, var(--session-colour) 30%, var(--border-default)); border-left: 3px solid var(--session-colour); border-radius: 6px; background: color-mix(in srgb, var(--session-colour) 8%, var(--bg-input)); color: var(--text-primary); text-align: left; cursor: grab; }
-.calendarSession strong { min-width: 0; overflow-wrap: anywhere; font-size: 12px; line-height: 1.4; font-weight: 550; }
-.calendarSession small { font-size: 11px; color: #b5aab3; overflow-wrap: anywhere; }
-.calendarSession[data-attention="true"] small::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 50%; background: var(--progress-gold); }
-.calendarAdd { width: 100%; min-height: 44px; margin-top: 5px; padding: 5px 2px; border: 0; background: transparent; color: var(--text-secondary); font-size: 11px; cursor: pointer; }
-.copyBanner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 12px; padding: 10px 12px; border: 1px solid #6a2637; border-radius: 10px; background: #221319; }
-.copyBanner p { display: grid; gap: 2px; margin: 0; min-width: 0; font-size: 12px; }
+.calendarSession { display: grid; gap: 4px; width: 100%; min-height: 44px; padding: 8px 4px; margin-top: 4px; border: 1px solid color-mix(in srgb, var(--session-colour) 30%, var(--border-default)); border-left: 3px solid var(--session-colour); border-radius: 8px; background: color-mix(in srgb, var(--session-colour) 8%, var(--bg-input)); color: var(--text-primary); text-align: left; cursor: grab; }
+.calendarSession strong { min-width: 0; overflow-wrap: anywhere; font-size: var(--type-meta); line-height: 1.4; font-weight: 550; }
+.calendarSession small { font-size: var(--type-label-sm); color: #b5aab3; overflow-wrap: anywhere; }
+.calendarSession[data-attention="true"] small::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 8px; border-radius: 50%; background: var(--progress-gold); }
+.calendarAdd { width: 100%; min-height: 44px; margin-top: 4px; padding: 4px 2px; border: 0; background: transparent; color: var(--text-secondary); font-size: var(--type-label-sm); cursor: pointer; }
+.copyBanner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; margin-bottom: 12px; padding: 12px; border: 1px solid #6a2637; border-radius: var(--radius-btn); background: #221319; }
+.copyBanner p { display: grid; gap: 2px; margin: 0; min-width: 0; font-size: var(--type-meta); }
 .copyBanner p strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-.copyBanner p span { color: var(--text-secondary); font-size: 11px; }
-.copyBanner > div { display: flex; gap: 6px; }
-.copyBanner button { min-height: 36px; padding: 6px 12px; border: 1px solid var(--border-default); border-radius: 8px; background: var(--bg-input); color: var(--text-primary); font: inherit; font-size: 12px; cursor: pointer; }
+.copyBanner p span { color: var(--text-secondary); font-size: var(--type-label-sm); }
+.copyBanner > div { display: flex; gap: 8px; }
+.copyBanner button { min-height: 36px; padding: 8px 12px; border: 1px solid var(--border-default); border-radius: 8px; background: var(--bg-input); color: var(--text-primary); font: inherit; font-size: var(--type-meta); cursor: pointer; }
 .copyBanner button:disabled { opacity: .4; cursor: not-allowed; }
 .copyBanner .copyDone { border-color: #bf2446; background: #84152d; }
-.calendarPaste { width: 100%; min-height: 28px; margin-top: 5px; padding: 4px 2px; border: 1px dashed #bf2446; border-radius: 6px; background: transparent; color: #f5c3cd; font: inherit; font-size: 10px; font-weight: 600; cursor: copy; }
+.calendarPaste { width: 100%; min-height: 28px; margin-top: 4px; padding: 4px 2px; border: 1px dashed #bf2446; border-radius: 8px; background: transparent; color: #f5c3cd; font: inherit; font-size: var(--type-label-xs); font-weight: 600; cursor: copy; }
 .calendarPaste:hover { background: #2c1720; }
-.dayActions { display: flex; flex-wrap: wrap; gap: 6px; }
+.dayActions { display: flex; flex-wrap: wrap; gap: 8px; }
 .dayActions button:disabled { opacity: .4; cursor: not-allowed; }
 .calendarPaste:disabled { opacity: .3; cursor: default; }
 .copyToRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; }
 .copyToRow > button { min-height: 44px; }
-.copyToRow > p { grid-column: 1 / -1; margin: 0; color: var(--text-secondary); font-size: 12px; }
+.copyToRow > p { grid-column: 1 / -1; margin: 0; color: var(--text-secondary); font-size: var(--type-meta); }
 .copyToRow > p:empty { display: none; }
 .calendarFooter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
-.calendarFooter span { max-width: 32ch; color: var(--text-secondary); font-size: 11px; line-height: 1.6; }
-.selectedCalendarDay { margin: 12px 0 0; font-size: 12px; color: var(--text-secondary); }
+.calendarFooter span { max-width: 32ch; color: var(--text-secondary); font-size: var(--type-label-sm); line-height: 1.6; }
+.selectedCalendarDay { margin: 12px 0 0; font-size: var(--type-meta); color: var(--text-secondary); }
 .selectedDaySessions { display: none; }
 @media (max-width: 600px) {
-  .selectedDaySessions { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
-  .selectedDaySessions li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; border-left: 3px solid var(--session-colour); border-radius: 6px; background: var(--bg-input); font-size: 12px; font-weight: 550; }
-  .selectedDaySessions small { color: var(--text-secondary); font-size: 11px; font-weight: 400; }
+  .selectedDaySessions { display: grid; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+  .selectedDaySessions li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; border-left: 3px solid var(--session-colour); border-radius: 8px; background: var(--bg-input); font-size: var(--type-meta); font-weight: 550; }
+  .selectedDaySessions small { color: var(--text-secondary); font-size: var(--type-label-sm); font-weight: 400; }
 }
-.quickControls { display: flex; gap: 8px; flex-wrap: wrap; padding: 6px 0; }
-.quickControls button { min-height: 36px; padding: 6px 10px; border: 1px solid var(--border-default); border-radius: 7px; background: var(--bg-input); color: var(--text-secondary); font-size: 11px; }
-.quickDose { width: 100%; container-type: inline-size; box-sizing: border-box; display: grid; justify-items: start; gap: 10px; padding: 14px; border: 1px solid var(--border-default); border-radius: 10px; background: var(--bg-panel); }
+.quickControls { display: flex; gap: 8px; flex-wrap: wrap; padding: 8px 0; }
+.quickControls button { min-height: 36px; padding: 8px 12px; border: 1px solid var(--border-default); border-radius: 8px; background: var(--bg-input); color: var(--text-secondary); font-size: var(--type-label-sm); }
+.quickDose { width: 100%; container-type: inline-size; box-sizing: border-box; display: grid; justify-items: start; gap: 12px; padding: 12px; border: 1px solid var(--border-default); border-radius: var(--radius-btn); background: var(--bg-panel); }
 .quickDose > :global(.ghost-button) { width: auto; min-height: 44px; padding: 8px 12px; }
 @media (min-width: 1600px) {
   .calendarEditorLayout { grid-template-columns: minmax(0, 2fr) minmax(340px, 1fr); }
   .calendarEditorLayout > .sessionPanel { position: sticky; top: 24px; }
   .calendarEditorLayout .dayView { grid-template-columns: minmax(0, 1fr); }
-  .calendarEditorLayout .emptyDay { padding: 20px 12px; }
+  .calendarEditorLayout .emptyDay { padding: 24px 12px; }
 }
 @media (max-width: 600px) {
   .scheduleSettings { grid-template-columns: 2fr 1fr; }
-  .datedCalendar { padding: 10px; }
+  .datedCalendar { padding: 12px; }
   .calendarGrid { gap: 2px; }
   .calendarDate { padding: 1px; min-height: 74px; }
-  .calendarSession { padding: 5px 2px; }
+  .calendarSession { padding: 4px 2px; }
   .calendarSession small, .calendarAdd { display: none; }
   .calendarSession strong { font-size: 8px; line-height: 1.5; }
   .dateSelect { padding: 4px; }
   .dateSelect small { font-size: 8px; }
   .calendarToolbar { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-  .calendarToolbar > strong { grid-column: 1 / -1; grid-row: 2; font-size: 11px; }
+  .calendarToolbar > strong { grid-column: 1 / -1; grid-row: 2; font-size: var(--type-label-sm); }
   .copyBanner > div { flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   /* The phone cell is ~30px wide: no side padding and a lighter 10px label keep
      "Paste" inside it with wider fallback fonts (Linux sans) too. */
-  .calendarPaste { flex-basis: 100%; min-height: 44px; padding-inline: 0; font-size: 10px; font-weight: 500; }
+  .calendarPaste { flex-basis: 100%; min-height: 44px; padding-inline: 0; font-size: var(--type-label-xs); font-weight: 500; }
   .calendarFooter span { display: none; }
   .dayActions { flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .copyBanner > div[data-move] { grid-template-columns: minmax(0, 1fr); }
   /* Phone calendars use dots and counts; readable names appear under the selected date. */
   .calendarGrid .calendarDate { display: flex; flex-wrap: wrap; align-content: flex-start; min-height: 76px; padding: 2px; }
   .calendarGrid .dateSelect { flex-basis: 100%; min-height: 44px; padding: 3px; }
-  .calendarGrid .dateSelect > span { font-size: 13px; }
+  .calendarGrid .dateSelect > span { font-size: var(--type-body-sm); }
   .calendarGrid .calendarSession { display: grid; place-items: center; width: 24px; height: 24px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 99px; background: transparent; }
   .calendarGrid .calendarSession::before { content: ""; width: 9px; height: 9px; border-radius: 99px; background: var(--session-colour); }
   .calendarGrid .calendarSession strong { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -557,37 +557,37 @@
 .calendarDate[data-fight-day="true"] .dateSelect small { color: var(--text-primary); }
 .calendarDate[data-fight-day="true"][data-outside="true"] { opacity: 1; }
 .datedCalendar[data-readonly="true"] .calendarSession { cursor: pointer; }
-.datedCalendar[data-readonly="true"] .selectedDaySessions { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
-.datedCalendar[data-readonly="true"] .selectedDaySessions li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; border-left: 3px solid var(--session-colour); border-radius: 6px; background: var(--bg-input); font-size: 12px; font-weight: 550; }
-.datedCalendar[data-readonly="true"] .selectedDaySessions small { color: var(--text-secondary); font-size: 11px; font-weight: 400; }
+.datedCalendar[data-readonly="true"] .selectedDaySessions { display: grid; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+.datedCalendar[data-readonly="true"] .selectedDaySessions li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; border-left: 3px solid var(--session-colour); border-radius: 8px; background: var(--bg-input); font-size: var(--type-meta); font-weight: 550; }
+.datedCalendar[data-readonly="true"] .selectedDaySessions small { color: var(--text-secondary); font-size: var(--type-label-sm); font-weight: 400; }
 
 /* An imported plan: the note and what to check, above the sessions. */
 .importNote { display: grid; gap: 8px; min-width: 0; }
 .importNote > p { margin: 0; }
-.sessionNotes { margin: 6px 0 0; color: var(--text-secondary); font-size: 14px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+.sessionNotes { margin: 8px 0 0; color: var(--text-secondary); font-size: var(--type-body); line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
 
 /* One scrolling sheet; the review position survives an exercise editor opening above it. */
 .reviewPanel:global(.injury-sheet) { width: min(100%, 640px); }
-.reviewContent p { margin: 0; color: var(--text-secondary); font-size: 14px; line-height: 1.5; }
-.reviewContent h3 { margin: 0 0 4px; font-size: 17px; overflow-wrap: anywhere; }
+.reviewContent p { margin: 0; color: var(--text-secondary); font-size: var(--type-body); line-height: 1.5; }
+.reviewContent h3 { margin: 0 0 4px; font-size: var(--type-title-sm); overflow-wrap: anywhere; }
 .reviewIssues { list-style: none; padding: 0; margin: 8px 0 0; }
 .reviewIssues li { display: grid; grid-template-columns: minmax(0, 1fr) 64px; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border-default); }
 .reviewIssues li > span { min-width: 0; overflow-wrap: anywhere; }
-.reviewIssues :global(.ghost-button) { box-sizing: border-box; width: 100%; min-height: 44px; padding: 8px 14px; }
+.reviewIssues :global(.ghost-button) { box-sizing: border-box; width: 100%; min-height: 44px; padding: 8px 12px; }
 @media (max-width: 767px) {
   .builder { gap: 16px; }
-  .saveBar { width: calc(100% - 24px); gap: 4px 8px; padding: 6px 10px 10px; }
+  .saveBar { width: calc(100% - 24px); gap: 4px 8px; padding: 8px 12px 12px; }
   .unsavedDetail, .scheduleHint { display: none; }
   .historyToolbar { gap: 4px; flex-wrap: nowrap; }
-  .historyToolbar :global(.ghost-button) { width: 44px; min-height: 44px; padding: 4px; font-size: 22px; }
-  .historyToolbar button > span:first-child { font-size: 20px; }
+  .historyToolbar :global(.ghost-button) { width: 44px; min-height: 44px; padding: 4px; font-size: var(--type-title-md); }
+  .historyToolbar button > span:first-child { font-size: var(--type-title-md); }
   .historyToolbar .historyLabel { display: none; }
   .historyToolbar > span { flex: 1 1 auto; margin-left: auto; text-align: right; }
   /* Keep one-line actions on one line at phone widths. */
-  .saveActions :global(.cta) { padding: 0 12px; font-size: 15px; }
-  .addSession { white-space: nowrap; font-size: 14px; }
+  .saveActions :global(.cta) { padding: 0 12px; font-size: var(--type-body-lg); }
+  .addSession { white-space: nowrap; font-size: var(--type-body); }
   .session :global(.sp-session-head) { flex-wrap: wrap; gap: 8px; }
-  .sessionActions :global(.ghost-button) { width: auto; min-height: 44px; padding: 8px 10px; font-size: 13px; }
+  .sessionActions :global(.ghost-button) { width: auto; min-height: 44px; padding: 8px 12px; font-size: var(--type-body-sm); }
   .quickControls button { min-height: 44px; }
 }
 
@@ -601,7 +601,7 @@
 .flagged {
   outline: 2px solid var(--accent, #c8102e);
   outline-offset: 4px;
-  border-radius: 12px;
+  border-radius: var(--radius-btn);
   transition: outline-color 0.4s ease;
 }
 
@@ -618,9 +618,9 @@
   .dose[data-mode="reps"] > .doseLoad { grid-column: auto; }
 }
 .dose[data-mode="reps"] > .doseLoad { grid-column: 1 / -1; }
-.dose[data-mode="reps"] > .toggle { font-size: 12px; gap: 6px; }
+.dose[data-mode="reps"] > .toggle { font-size: var(--type-meta); gap: 8px; }
 .dose[data-mode="reps"] > .advanced { grid-column: span 2; }
-.dose[data-mode="reps"] > .advanced summary { padding-inline: 8px; gap: 6px; }
+.dose[data-mode="reps"] > .advanced summary { padding-inline: 8px; gap: 8px; }
 @container (min-width: 720px) {
   .dose[data-mode="reps"] > .doseLoad { grid-column: auto; }
   .dose[data-mode="reps"] > .advanced { grid-column: 1 / -1; }

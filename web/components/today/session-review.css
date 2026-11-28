@@ -28,7 +28,7 @@
 .today-review-content {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-padding-block: 16px;
@@ -60,9 +60,9 @@
 }
 
 .today-review-count {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: var(--type-body);
   font-variant-numeric: tabular-nums;
 }
 
@@ -77,7 +77,7 @@
   background: var(--bg-surface);
   color: var(--text-secondary);
   font: inherit;
-  font-size: 22px;
+  font-size: var(--type-title-md);
   line-height: 1;
   cursor: pointer;
 }
@@ -85,7 +85,7 @@
 .today-review-hint {
   margin: 0;
   color: var(--text-secondary);
-  font-size: 15px;
+  font-size: var(--type-body-lg);
 }
 
 .today-review-chips {
@@ -105,7 +105,7 @@
   background: var(--progress-gold-soft);
   color: var(--progress-gold);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--type-body);
   font-weight: 600;
   cursor: pointer;
 }
@@ -151,7 +151,7 @@
 
 .today-review-blocks .ex-log-tick {
   align-self: center;
-  margin-block: -9px;
+  margin-block: -8px;
 }
 
 .today-review-blocks .sp-session[data-layout="section"] :is(.ex-row-thumb, .ex-row-placeholder) {
@@ -202,7 +202,7 @@
 .today-review-outcome {
   margin: 0;
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: var(--type-body);
 }
 
 .today-review-outcome strong {
@@ -216,18 +216,18 @@
 .today-review-planned {
   margin: 0;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--type-body-sm);
 }
 
 .today-review-unlogged {
   margin: 0;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: var(--type-body);
 }
 
 @media (max-width: 380px) {
   .today-review-blocks .sp-session[data-layout="section"] .ex-row-head {
-    gap: 10px;
+    gap: 12px;
     min-height: 68px;
   }
 
@@ -260,6 +260,6 @@
   }
 }
 
-.today-review-discovery { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; margin: 0; padding: 10px 12px; border: 1px solid var(--border-default); border-left: 2px solid var(--brand-red); border-radius: 10px; background: var(--bg-panel); color: var(--text-secondary); font: inherit; font-size: 13px; line-height: 1.5; text-align: left; cursor: pointer; }
-.today-review-discovery > span { flex: none; font-size: 20px; }
+.today-review-discovery { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; margin: 0; padding: 12px; border: 1px solid var(--border-default); border-left: 2px solid var(--brand-red); border-radius: var(--radius-btn); background: var(--bg-panel); color: var(--text-secondary); font: inherit; font-size: var(--type-body-sm); line-height: 1.5; text-align: left; cursor: pointer; }
+.today-review-discovery > span { flex: none; font-size: var(--type-title-md); }
 .today-review-discovery:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }

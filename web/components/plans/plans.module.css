@@ -5,7 +5,7 @@
   gap: var(--space-3);
 }
 
-.pageHeader { position: relative; display: grid; gap: 6px; padding-bottom: 4px; }
+.pageHeader { position: relative; display: grid; gap: 8px; padding-bottom: 4px; }
 .pageSubtitle { margin: 0; color: var(--text-secondary); font-size: var(--type-body); line-height: 1.5; }
 
 .pageTitle {
@@ -19,7 +19,7 @@
 /* -- Current camp ----------------------------------------------------------- */
 .campCard {
   display: grid;
-  gap: 10px;
+  gap: 12px;
   padding: 16px;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-card);
@@ -46,7 +46,7 @@
 }
 
 .activePill {
-  padding: 4px 10px;
+  padding: 4px 12px;
   border-radius: var(--radius-pill);
   background: var(--bg-stat);
   color: var(--text-secondary);
@@ -103,7 +103,7 @@
 }
 
 .campSummary { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; color: var(--text-secondary); }
-.campSummary > div { display: inline-flex; gap: 6px; min-width: 0; }
+.campSummary > div { display: inline-flex; gap: 8px; min-width: 0; }
 .campSummary dt { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .campSummary dd { margin: 0; font-size: var(--type-body-sm); overflow-wrap: anywhere; }
 .campSummary > div + div::before { content: "·"; }
@@ -125,7 +125,7 @@
   justify-content: center;
   gap: 8px;
   min-height: 52px;
-  border-radius: 12px;
+  border-radius: var(--radius-btn);
 }
 
 .quietLinks {
@@ -204,7 +204,7 @@
   gap: 12px;
   width: 100%;
   min-height: 64px;
-  padding: 14px 16px;
+  padding: 12px 16px;
   border: 0;
   background: none;
   color: var(--text-primary);
@@ -225,7 +225,7 @@
 }
 
 .profileRow:hover { background: var(--bg-surface); }
-.profileAvatar { display: grid; place-items: center; flex: 0 0 48px; width: 48px; height: 54px; overflow: hidden; border-radius: 12px; background: var(--bg-surface-alt); color: var(--text-secondary); font-size: 18px; font-weight: 700; }
+.profileAvatar { display: grid; place-items: center; flex: 0 0 48px; width: 48px; height: 54px; overflow: hidden; border-radius: var(--radius-btn); background: var(--bg-surface-alt); color: var(--text-secondary); font-size: var(--type-title-sm); font-weight: 700; }
 .profileAvatar img { width: 100%; height: 100%; object-fit: cover; }
 .profileName { font-size: var(--type-body); font-weight: 600; }
 .profileSummary { line-height: 1.5; }
@@ -233,7 +233,7 @@
 .featuredDetails { display: flex; align-items: center; gap: 12px; padding: 0; min-height: 44px; border: 0; background: transparent; color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
 .featuredDetails svg { flex: 0 0 16px; width: 16px; height: 16px; fill: none; stroke: var(--text-muted); stroke-width: 1.8; }
 .featuredDetails:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 4px; border-radius: 4px; }
-@media (min-width: 600px) { .page { gap: 20px; } }
+@media (min-width: 600px) { .page { gap: 24px; } }
 @media (min-width: 961px) {
   .pageHeader { grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; }
   .pageTitle { grid-column: 1; grid-row: 1; }
@@ -252,8 +252,8 @@
   gap: 3px;
 }
 
-.rowHeading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 10px; }
-.customPill { flex: 0 0 auto; padding: 2px 7px; border: 1px solid var(--border-default); border-radius: 5px; color: var(--text-secondary); font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.rowHeading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 12px; }
+.customPill { flex: 0 0 auto; padding: 2px 8px; border: 1px solid var(--border-default); border-radius: 4px; color: var(--text-secondary); font-family: var(--font-mono); font-size: var(--type-label-xs); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
 .rowTitle {
   overflow-wrap: anywhere;
   font-size: var(--type-body-lg);
@@ -325,13 +325,13 @@
   gap: 0;
   padding: 12px 0;
   border: 1px solid var(--border-default);
-  border-radius: 14px;
+  border-radius: var(--radius-btn);
   background: var(--bg-surface-alt);
 }
 
 .facts[data-layout="row"] > div {
   min-width: 0;
-  padding: 0 14px;
+  padding: 0 12px;
 }
 
 .facts[data-layout="row"] > div + div {
@@ -375,7 +375,7 @@
   display: grid;
   overflow: hidden;
   border: 1px solid var(--border-default);
-  border-radius: 14px;
+  border-radius: var(--radius-btn);
   background: var(--bg-surface-alt);
 }
 
@@ -420,7 +420,7 @@
 
 .inlineForm {
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 
 .inlineForm label {

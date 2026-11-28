@@ -29,17 +29,17 @@
   gap: 8px;
   padding: max(12px, env(safe-area-inset-top)) 12px 8px 20px;
 }
-.counter { flex: 1 1 auto; min-width: 0; overflow: hidden; color: rgba(255, 255, 255, 0.72); font-size: 14px;
+.counter { flex: 1 1 auto; min-width: 0; overflow: hidden; color: rgba(255, 255, 255, 0.72); font-size: var(--type-body);
   font-variant-numeric: tabular-nums; white-space: nowrap; text-overflow: ellipsis; }
 .action {
   min-height: 36px;
   padding: 0 12px;
   border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: none;
   color: #fff;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--type-body);
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -70,7 +70,7 @@
   /* As large as fits, keeping its shape, never past its real size. */
   width: min(100%, var(--natural), calc((100dvh - 150px) * var(--ratio)));
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: var(--radius-btn);
   background: rgba(255, 255, 255, 0.06);
 }
 .preview, .full {
@@ -89,10 +89,10 @@
   position: absolute;
   right: 10px;
   bottom: 10px;
-  padding: 4px 10px;
-  border-radius: 999px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
   background: rgba(0, 0, 0, 0.6);
-  font-size: 12px;
+  font-size: var(--type-meta);
 }
 
 .nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0, 0, 0, 0.45); }
@@ -106,7 +106,7 @@
   margin: 0;
   padding: 10px 20px max(14px, env(safe-area-inset-bottom));
   color: rgba(255, 255, 255, 0.55);
-  font-size: 12px;
+  font-size: var(--type-meta);
   text-align: center;
 }
 

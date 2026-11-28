@@ -1,7 +1,7 @@
 .panel {
   display: grid;
-  gap: 14px;
-  padding: 18px;
+  gap: 12px;
+  padding: 16px;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-card);
   background: var(--bg-panel);
@@ -21,7 +21,7 @@
 .panel .head .title {
   margin: 0;
   color: var(--text-primary);
-  font-size: 17px;
+  font-size: var(--type-title-sm);
   font-weight: 700;
   letter-spacing: -0.01em;
   text-transform: none;
@@ -34,7 +34,7 @@
   min-height: 40px;
   padding: 0 16px;
   border: 1px solid var(--border-strong);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--text-primary);
   font-size: var(--type-body-sm);
   font-weight: 600;
@@ -64,7 +64,7 @@
   height: 28px;
   padding: 0;
   border: 1px solid var(--border-strong);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--bg-input);
   cursor: pointer;
   transition: background var(--transition-fast), border-color var(--transition-fast);
@@ -110,7 +110,7 @@
 .days {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
+  gap: 8px;
   max-width: 340px;
 }
 
@@ -118,7 +118,7 @@
   height: 36px;
   padding: 0;
   border: 1px solid var(--border-default);
-  border-radius: 10px;
+  border-radius: var(--radius-btn);
   background: transparent;
   color: var(--text-muted);
   font-size: var(--type-body-sm);
@@ -136,7 +136,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .time {
@@ -149,9 +149,9 @@
 
 .time input {
   height: 36px;
-  padding: 0 10px;
+  padding: 0 12px;
   border: 1px solid var(--border-default);
-  border-radius: 10px;
+  border-radius: var(--radius-btn);
   background: var(--bg-input);
   color: var(--text-primary);
   font: inherit;
@@ -175,7 +175,7 @@
   margin-left: auto;
   padding: 0 16px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--brand-red);
   color: #fff;
   font: inherit;

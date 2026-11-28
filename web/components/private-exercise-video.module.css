@@ -6,7 +6,7 @@
 .preview video { object-fit: contain; }
 @media (min-width: 820px) {
   .dialog:global(.injury-sheet) { width: min(100%, 720px); }
-  .content[data-preview="true"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 20px; }
+  .content[data-preview="true"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 24px; }
 }
 
 .expandFrame {

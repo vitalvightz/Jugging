@@ -8,7 +8,7 @@
   margin-left: auto;
   padding: 0 12px;
   border: 1px solid var(--border-default);
-  border-radius: 12px;
+  border-radius: var(--radius-btn);
   color: var(--text-primary);
   font-size: var(--type-body);
   font-weight: 600;

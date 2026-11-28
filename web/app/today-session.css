@@ -17,7 +17,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 4px 12px;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 .today-session-head .today-session-eyebrow .kicker,
@@ -39,7 +39,7 @@
 }
 
 .today-session-parts {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   color: var(--text-secondary);
   font-size: var(--type-body-lg);
 }
@@ -54,8 +54,8 @@
 .today-session-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 14px;
-  margin: 10px 0 0;
+  gap: 8px 12px;
+  margin: 12px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -63,7 +63,7 @@
 .today-session-chips li {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   color: var(--text-secondary);
   font-size: var(--type-body);
   line-height: 1.2;
@@ -81,7 +81,7 @@
   align-items: center;
   gap: 12px;
   margin: 16px 0 0;
-  padding: 12px 14px;
+  padding: 12px;
   border-radius: var(--radius-stat);
   background: var(--bg-stat);
   color: var(--text-primary);
@@ -138,10 +138,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
   min-height: 52px;
-  border-radius: 12px;
+  border-radius: var(--radius-btn);
   font-size: var(--type-body-lg);
 }
 
@@ -153,7 +153,7 @@
 /* -- Numbered session parts ------------------------------------------------- */
 .today-blocks-sessions > .sp-session[data-layout="section"] + .sp-session[data-layout="section"] {
   margin-top: 8px;
-  padding-top: 20px;
+  padding-top: 24px;
 }
 
 .sp-section-head {
@@ -215,7 +215,7 @@
 .sp-section-details > summary {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   color: var(--text-secondary);
   font-size: var(--type-body-sm);
   cursor: pointer;
@@ -249,8 +249,8 @@
 .sp-section-details-body {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-top: 10px;
+  gap: 12px;
+  margin-top: 12px;
 }
 
 .sp-section-details-body .sp-session-objective {
@@ -279,7 +279,7 @@
 }
 
 .sp-session[data-layout="section"] .ex-row-head {
-  gap: 14px;
+  gap: 12px;
   min-height: 88px;
   padding: 12px 16px 12px 12px;
 }
@@ -294,7 +294,7 @@
   order: 1;
   width: 64px;
   height: 64px;
-  border-radius: 12px;
+  border-radius: var(--radius-btn);
 }
 
 .sp-session[data-layout="section"] .ex-row-thumb img {
@@ -353,7 +353,7 @@
    Specific enough to hold over the per-tone and light-theme washes. */
 html .today-page .today-decision-banner,
 html .today-page .today-decision-banner[data-tone] {
-  padding: 14px 16px;
+  padding: 12px 16px;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-card);
   background: var(--bg-stat);
@@ -387,7 +387,7 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
 
 /* The reason, quieter than the instruction it explains. */
 .today-page .today-decision-banner .today-decision-action + .today-decision-detail {
-  margin-top: 10px;
+  margin-top: 12px;
   color: var(--text-secondary);
   font-size: var(--type-body);
   line-height: 1.5;
@@ -512,7 +512,7 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 14px;
+  padding: 12px;
   border: 0;
   background: none;
   color: var(--text-primary);
@@ -530,7 +530,7 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
 .today-injury-summary-icon {
   width: 48px;
   height: 48px;
-  border-radius: 12px;
+  border-radius: var(--radius-btn);
   background:
     radial-gradient(circle at 50% 55%, var(--danger-soft), transparent 70%),
     var(--bg-stat);
@@ -577,7 +577,7 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 10px;
+  gap: 4px 12px;
   margin-top: 4px;
 }
 
@@ -627,7 +627,7 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
   align-items: center;
   gap: 12px;
   margin: 0;
-  padding: 10px 14px 12px 74px;
+  padding: 12px 12px 12px 74px;
   border-top: 1px solid var(--border-subtle);
   color: var(--text-secondary);
   font-size: var(--type-body-sm);
@@ -638,14 +638,14 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
   display: flex;
   flex: 1;
   flex-wrap: wrap;
-  gap: 6px 16px;
+  gap: 8px 16px;
   min-width: 0;
 }
 
 .today-injury-chip-list > span {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .today-injury-chip-list > span::before {
@@ -663,14 +663,14 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
 .today-injury-controls {
   display: grid;
   gap: 12px;
-  padding: 0 14px 14px;
+  padding: 0 12px 12px;
 }
 
 /* These rows remain outside the collapsible controls; keep their contents
    aligned with the padded controls rather than the card's clipped edge. */
 .today-injury-item > .injury-clearance,
 .today-injury-item > .today-injury-care {
-  padding-inline: 14px;
+  padding-inline: 12px;
 }
 
 .today-injury-controls[hidden] {
@@ -679,7 +679,7 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
 
 @media (max-width: 420px) {
   .today-injury-chips {
-    padding-left: 14px;
+    padding-left: 12px;
   }
 }
 
@@ -695,7 +695,7 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
   place-items: center;
   width: 36px;
   height: 36px;
-  margin: -6px -8px -6px 0;
+  margin: -8px -8px -8px 0;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -748,12 +748,12 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
 /* Back sits before the title on a full screen. */
 .injury-sheet[data-variant="screen"] .injury-sheet-header { flex-direction: row-reverse; justify-content: flex-end; gap: 4px; }
 .injury-sheet[data-variant="screen"] .injury-sheet-close { margin: 0 0 0 -12px; }
-.today-preview-screen { display: grid; gap: 16px; max-width: 720px; margin: 0 auto; padding: 8px 20px 32px; }
+.today-preview-screen { display: grid; gap: 16px; max-width: 720px; margin: 0 auto; padding: 8px 24px 32px; }
 .today-preview-meta { display: flex; justify-content: space-between; margin: 0; color: var(--text-secondary); font: 600 var(--type-label-sm) var(--font-mono); letter-spacing: var(--tracking-label); text-transform: uppercase; }
 .today-preview-screen .today-session-chips { margin: 0; }
 
 .ex-detail-summary { color: var(--text-secondary); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; }
-.ex-detail-stop { display: flex; align-items: flex-start; gap: 10px; color: var(--text-secondary); }
+.ex-detail-stop { display: flex; align-items: flex-start; gap: 12px; color: var(--text-secondary); }
 .ex-detail-stop svg { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 2px; fill: none; stroke: var(--danger-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .ex-detail-section { border-top: 1px solid var(--border-subtle); }
 .ex-detail-section > summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; font-weight: 600; cursor: pointer; list-style: none; }
@@ -761,21 +761,21 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
 .ex-detail-section > summary::after { content: ""; width: 7px; height: 7px; border-right: 2px solid var(--text-muted); border-bottom: 2px solid var(--text-muted); transform: translateY(-2px) rotate(45deg); transition: transform 0.15s ease; }
 .ex-detail-section[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
 .ex-detail-section > summary:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
-.ex-detail-section[open] { display: grid; gap: 10px; padding-bottom: 14px; }
+.ex-detail-section[open] { display: grid; gap: 12px; padding-bottom: 12px; }
 
 /* Approved text is the exercise when no demonstration is available. */
 /* Banked rehab guide: the plan exercise card's demo, stat tiles, cue panel
    and closing asides (shared sp-block-embedded rules), on the sheet's spacing. */
-.rehab-guide { gap: 18px; padding-bottom: 24px; }
+.rehab-guide { gap: 16px; padding-bottom: 24px; }
 .rehab-guide-demo:empty { display: none; }
-.rehab-guide-pace { margin: 0; font-size: 13px; }
-.rehab-guide-how { padding: 10px 14px 12px; border-left: 3px solid var(--brand-red); background: var(--bg-support); }
-.rehab-guide-how ol { counter-reset: rehab-step; list-style: none; display: grid; gap: 10px; margin: 8px 0 0; padding: 0; }
+.rehab-guide-pace { margin: 0; font-size: var(--type-body-sm); }
+.rehab-guide-how { padding: 12px 12px 12px; border-left: 3px solid var(--brand-red); background: var(--bg-support); }
+.rehab-guide-how ol { counter-reset: rehab-step; list-style: none; display: grid; gap: 12px; margin: 8px 0 0; padding: 0; }
 .rehab-guide-how li { counter-increment: rehab-step; display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; color: var(--text-primary); font-size: 0.92rem; line-height: 1.5; overflow-wrap: anywhere; }
 .rehab-guide-how li::before { content: counter(rehab-step) "."; color: var(--text-muted); font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.85; }
 .rehab-guide-requirements:empty { display: none; }
-.rehab-guide-safety .sp-stat-label { display: block; margin-bottom: 6px; }
-.rehab-guide-safety .sp-cues li { padding-left: 14px; color: var(--text-primary); }
+.rehab-guide-safety .sp-stat-label { display: block; margin-bottom: 8px; }
+.rehab-guide-safety .sp-cues li { padding-left: 12px; color: var(--text-primary); }
 
 /* The light theme's gold is too pale for small text on its own tint. */
 
@@ -795,17 +795,17 @@ html[data-theme="light"] .today-segment.today-segment-chosen:hover:not(.today-se
 .today-rehab-checkoff-note { margin: 8px 0 0; color: var(--text-secondary); font-size: 0.82rem; }
 
 /* Today-only density: keep controls touchable and supporting copy secondary. */
-.today-page .today-card { gap: 10px; padding: 14px 16px; }
+.today-page .today-card { gap: 12px; padding: 12px 16px; }
 .today-page .today-card-head h2 { font-size: clamp(20px, 4.5vw, 24px); }
 .today-page .today-session-head h2 { font-size: clamp(22px, 5vw, 28px); }
 .today-page .today-session-parts { font-size: var(--type-body); }
-.today-page .today-field-group { gap: 6px; }
+.today-page .today-field-group { gap: 8px; }
 
 .today-page .today-decision-banner { margin-bottom: 0; }
-.today-page .today-decision-heading { flex-wrap: wrap; gap: 6px 12px; }
+.today-page .today-decision-heading { flex-wrap: wrap; gap: 8px 12px; }
 .today-page .today-decision-scope {
   font-family: var(--font-sans);
-  font-size: 11px;
+  font-size: var(--type-label-sm);
   letter-spacing: 0.04em;
 }
 .today-page .today-decision-action-rest { font-size: var(--type-body); }
@@ -817,20 +817,20 @@ html[data-theme="light"] .today-segment.today-segment-chosen:hover:not(.today-se
   padding: 4px 16px 12px;
   background: transparent;
 }
-.today-page .today-decision-row { padding: 10px 0; }
+.today-page .today-decision-row { padding: 12px 0; }
 .today-page .today-decision-row + .today-decision-row {
   border-left: 0;
   border-top: 1px solid var(--border-subtle);
 }
 .today-page .today-decision-row dt {
   font-family: var(--font-sans);
-  font-size: 12px;
+  font-size: var(--type-meta);
   letter-spacing: 0;
   text-transform: none;
   opacity: 1;
 }
 .today-page .today-decision-row dd { margin-top: 4px; color: var(--text-secondary); }
-.today-page .today-risk-item { padding: 10px 0; gap: 4px 16px; }
+.today-page .today-risk-item { padding: 12px 0; gap: 4px 16px; }
 .today-page .today-risk-label,
 .today-page .today-risk-text { margin: 0; }
 .today-page .today-risk-body { gap: 4px; }
@@ -850,13 +850,13 @@ html[data-theme="light"] .today-segment.today-segment-chosen:hover:not(.today-se
   margin: 4px 0 0;
   padding: 2px 4px 2px 12px;
   border: 1px solid var(--border-subtle);
-  border-radius: 12px;
+  border-radius: var(--radius-btn);
   background: color-mix(in srgb, var(--text-primary) 3%, transparent);
 }
 .today-training-time > .today-tool-icon { flex: none; color: var(--text-muted); }
 .today-training-time-label {
   color: var(--text-secondary);
-  font-size: 13.5px;
+  font-size: var(--type-body);
   white-space: nowrap;
 }
 .today-training-time-input {
@@ -870,7 +870,7 @@ html[data-theme="light"] .today-segment.today-segment-chosen:hover:not(.today-se
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: 15px;
+  font-size: var(--type-body-lg);
   font-variant-numeric: tabular-nums;
 }
 .today-training-time-input:focus-visible { outline: 2px solid var(--border-active); outline-offset: 2px; }
@@ -898,16 +898,16 @@ html[data-theme="light"] .today-segment.today-segment-chosen:hover:not(.today-se
   border: 0;
   background: transparent;
   color: var(--text-muted);
-  font-size: 18px;
+  font-size: var(--type-title-sm);
   line-height: 1;
   cursor: pointer;
 }
 .today-training-time-dismiss:hover { color: var(--text-secondary); }
 .today-training-time-note {
   flex-basis: 100%;
-  margin: 0 0 6px;
+  margin: 0 0 8px;
   color: var(--text-muted);
-  font-size: 12.5px;
+  font-size: var(--type-body-sm);
 }
 
 /* -- Compact tray: one lead action, everything else quieter ---------------- */
@@ -935,7 +935,7 @@ html[data-theme="light"] .today-segment.today-segment-chosen:hover:not(.today-se
 }
 
 /* Week intent sits tight under the actions instead of opening a new section. */
-.today-session-card .today-open-week-note { gap: 6px; line-height: 1.4; }
+.today-session-card .today-open-week-note { gap: 8px; line-height: 1.4; }
 
 /* Technical / light-combat note on Today: one compact line-pair, the full
    explanation stays behind its (i). */
@@ -949,30 +949,30 @@ html[data-theme="light"] .today-segment.today-segment-chosen:hover:not(.today-se
   align-items: center;
   column-gap: 8px;
 }
-.today-session-card .cm-day-context-contact .cm-light-technical-head { gap: 6px; }
+.today-session-card .cm-day-context-contact .cm-light-technical-head { gap: 8px; }
 .today-session-card .cm-day-context-contact .sp-today-note {
   flex: 1 1 180px;
   margin: 0;
-  font-size: 13px;
+  font-size: var(--type-body-sm);
   line-height: 1.4;
 }
 
 /* Compact daily readiness; scoped so clinical injury forms keep their layout. */
-.today-page .today-checkin-card { padding: 14px 16px; gap: 12px; }
+.today-page .today-checkin-card { padding: 12px 16px; gap: 12px; }
 .today-checkin-card .today-card-head .kicker { color: var(--text-secondary); }
 .today-page .today-checkin-card h2 { font-size: clamp(18px, 4.5vw, 22px); line-height: 1.2; }
-.today-page .today-checkin-form { gap: 10px; }
+.today-page .today-checkin-form { gap: 12px; }
 :is(.today-checkin-card, .today-checkin-embedded) .today-field-label { margin: 0; }
-:is(.today-checkin-card, .today-checkin-embedded) .today-segment-row { gap: 6px; }
-.today-page .today-checkin-form .today-segment { min-height: 44px; padding: 6px 8px; font-size: 14px; }
+:is(.today-checkin-card, .today-checkin-embedded) .today-segment-row { gap: 8px; }
+.today-page .today-checkin-form .today-segment { min-height: 44px; padding: 8px; font-size: var(--type-body); }
 :is(.today-checkin-card, .today-checkin-embedded) .today-segment:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 3px; }
-.today-checkin-card .today-red-flags { padding: 0 10px; }
-.today-checkin-card .today-red-flags summary { min-height: 44px; align-content: center; font-size: 14px; }
-.today-checkin-card .today-red-flags[open] { padding-bottom: 10px; }
-.today-checkin-card .today-flag-grid { gap: 6px; padding-top: 8px; }
-.today-checkin-card .today-flag-option { min-height: 44px; padding: 6px 8px; }
+.today-checkin-card .today-red-flags { padding: 0 12px; }
+.today-checkin-card .today-red-flags summary { min-height: 44px; align-content: center; font-size: var(--type-body); }
+.today-checkin-card .today-red-flags[open] { padding-bottom: 12px; }
+.today-checkin-card .today-flag-grid { gap: 8px; padding-top: 8px; }
+.today-checkin-card .today-flag-option { min-height: 44px; padding: 8px; }
 .today-checkin-card .today-primary-action,
-html[data-theme="light"] .today-checkin-card .today-primary-action { min-height: 44px; padding: 8px 14px; background: var(--bg-surface-alt); border: 1px solid var(--border-strong); color: var(--text-primary); box-shadow: none; font-size: 14px; }
+html[data-theme="light"] .today-checkin-card .today-primary-action { min-height: 44px; padding: 8px 12px; background: var(--bg-surface-alt); border: 1px solid var(--border-strong); color: var(--text-primary); box-shadow: none; font-size: var(--type-body); }
 .today-checkin-card .today-primary-action:hover:not(:disabled),
 html[data-theme="light"] .today-checkin-card .today-primary-action:hover:not(:disabled) { background: var(--bg-stat); box-shadow: none; }
 
@@ -983,13 +983,13 @@ html[data-theme="light"] .today-checkin-card .today-primary-action:hover:not(:di
   flex-wrap: nowrap;
   gap: 4px;
   padding-inline: 4px;
-  font-size: 12px;
+  font-size: var(--type-meta);
   white-space: nowrap;
 }
 .today-session-card .today-action-tools .today-tool-icon { flex: 0 0 16px; width: 16px; height: 16px; }
 @media (max-width: 360px) {
   .today-session-card .today-action-tools > .today-tool-button,
-  .today-session-card .today-action-tools > .today-tool-link { gap: 3px; padding-inline: 2px; font-size: 11px; }
+  .today-session-card .today-action-tools > .today-tool-link { gap: 3px; padding-inline: 2px; font-size: var(--type-label-sm); }
   .today-session-card .today-action-tools .today-tool-icon { flex-basis: 14px; width: 14px; height: 14px; }
 }
 
@@ -1017,7 +1017,7 @@ html .today-page .today-decision-banner[data-headless="true"][data-tone] {
 
 .today-page .today-decision-banner[data-headless="true"] .today-decision-evidence {
   margin: 4px 0 8px;
-  padding: 4px 14px 10px;
+  padding: 4px 12px 12px;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-stat);
 }
@@ -1045,7 +1045,7 @@ html .today-page .today-decision-banner[data-headless="true"][data-tone] {
 .today-injury-card[data-empty="true"] .today-injury-add-trigger {
   width: 100%;
   min-height: 64px;
-  padding: 10px 16px;
+  padding: 12px 16px;
   border: 0;
   background: none;
   color: var(--text-primary);
@@ -1061,12 +1061,12 @@ html .today-page .today-decision-banner[data-headless="true"][data-tone] {
 }
 
 .today-injury-add-copy strong {
-  font-size: 16px;
+  font-size: var(--type-body-lg);
   font-weight: 600;
 }
 
 .today-injury-add-copy .muted {
-  font-size: 13px;
+  font-size: var(--type-body-sm);
 }
 
 /* -- Check-in inside Today's top card ---------------------------------------
@@ -1082,22 +1082,22 @@ html .today-page .today-decision-banner[data-headless="true"][data-tone] {
   gap: 8px;
 }
 
-.today-checkin-embedded .today-field-label { font-size: 10px; }
+.today-checkin-embedded .today-field-label { font-size: var(--type-label-xs); }
 
 .today-page .today-checkin-embedded .today-segment-row {
   flex-wrap: nowrap;
   gap: 2px;
   padding: 2px;
   border: 1px solid var(--border-subtle);
-  border-radius: 10px;
+  border-radius: var(--radius-btn);
   background: color-mix(in srgb, var(--text-primary) 4%, transparent);
 }
 
 .today-page .today-checkin-embedded .today-checkin-form .today-segment {
   min-height: 38px;
-  padding: 4px 6px;
+  padding: 4px 8px;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: var(--type-body-sm);
   box-shadow: none;
   transform: none;
 }
@@ -1118,7 +1118,7 @@ html .today-page .today-decision-banner[data-headless="true"][data-tone] {
   align-items: center;
   min-height: 44px;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: var(--type-body-sm);
   font-weight: 600;
 }
 
@@ -1127,5 +1127,5 @@ html .today-page .today-decision-banner[data-headless="true"][data-tone] {
 .today-checkin-embedded .today-primary-action { min-height: 46px; }
 
 @media (max-width: 360px) {
-  .today-checkin-embedded .today-field-group { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .today-checkin-embedded .today-field-group { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 }

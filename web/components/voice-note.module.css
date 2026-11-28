@@ -94,7 +94,7 @@
   height: 28px;
   padding: 0;
   border: 1px solid var(--border-default);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: none;
   color: var(--text-secondary);
   font: inherit;
