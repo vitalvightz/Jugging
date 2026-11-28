@@ -10,24 +10,24 @@ import styles from "./daily-watch-preview.module.css";
 
 const STUDIED_KEY = "unlxck:watch-studied:v1";
 
-/** The day's Watch counts as studied once its briefing is opened. Kept on this
+/** The day's Watch counts as viewed once its briefing is opened. Kept on this
  * device only: it is a nudge, not a record, so a failed read just reads unseen. */
-function readStudied(day: string | undefined): boolean {
-  if (!day) return false;
-  try { return window.localStorage.getItem(STUDIED_KEY) === day; } catch { return false; }
+function readStudied(day: string | undefined, athleteId: string | undefined): boolean {
+  if (!day || !athleteId) return false;
+  try { return window.localStorage.getItem(`${STUDIED_KEY}:${athleteId}`) === day; } catch { return false; }
 }
 
-function markStudied(day: string | undefined) {
-  if (!day) return;
-  try { window.localStorage.setItem(STUDIED_KEY, day); } catch { /* private mode: stay unseen */ }
+function markStudied(day: string | undefined, athleteId: string | undefined) {
+  if (!day || !athleteId) return;
+  try { window.localStorage.setItem(`${STUDIED_KEY}:${athleteId}`, day); } catch { /* private mode: stay unseen */ }
 }
 
-export function DailyWatchPreview({ watch, day, locked, saving, reveal, onPreviewSession }: {
-  watch: DailyWatch; day?: string; locked: boolean; saving: boolean; reveal: boolean; onPreviewSession?: () => void;
+export function DailyWatchPreview({ watch, day, athleteId, locked, saving, reveal, onPreviewSession }: {
+  watch: DailyWatch; day?: string; athleteId?: string; locked: boolean; saving: boolean; reveal: boolean; onPreviewSession?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [studied, setStudied] = useState(false);
-  useEffect(() => setStudied(readStudied(day)), [day]);
+  useEffect(() => setStudied(readStudied(day, athleteId)), [day, athleteId]);
   const fadeThrough = useFadeThrough();
   const cover = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -45,7 +45,7 @@ export function DailyWatchPreview({ watch, day, locked, saving, reveal, onPrevie
       </h2>
       {!locked && (
         <button type="button" className={styles.open} aria-label="Open today's Watch"
-          onClick={() => fadeThrough(() => { markStudied(day); setStudied(true); setOpen(true); })} />
+          onClick={() => fadeThrough(() => { markStudied(day, athleteId); setStudied(true); setOpen(true); })} />
       )}
       <div className={styles.study} data-locked={locked || undefined} data-reveal={reveal || undefined}
         style={{ "--reveal-duration": `${UNLOCK_TIMELINE.durationMs}ms` } as CSSProperties}>
@@ -54,7 +54,7 @@ export function DailyWatchPreview({ watch, day, locked, saving, reveal, onPrevie
           <p>{watch.insight}</p>
           {locked ? null : (
             <p className={styles.status} aria-hidden="true">
-              {studied ? <><span className={styles.tick}>✓</span> Studied today</> : <>Study today&apos;s insight <span>→</span></>}
+              {studied ? <><span className={styles.tick}>✓</span> Viewed today</> : <>Study today&apos;s insight <span>→</span></>}
             </p>
           )}
         </div>
