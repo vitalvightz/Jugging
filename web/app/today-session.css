@@ -1007,3 +1007,104 @@ html[data-theme="light"] .today-checkin-card .today-primary-action:hover:not(:di
   .today-session-card .today-action-tools > .today-tool-link { gap: 3px; padding-inline: 2px; font-size: 11px; }
   .today-session-card .today-action-tools .today-tool-icon { flex-basis: 14px; width: 14px; height: 14px; }
 }
+
+/* -- Headless guidance: Today's verdict header leads, the panel sits flat ---- */
+html .today-page .today-decision-banner[data-headless="true"],
+html .today-page .today-decision-banner[data-headless="true"][data-tone] {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  animation: none;
+}
+
+.today-page .today-decision-banner[data-headless="true"][data-compact="true"] .today-decision-command {
+  display: flex;
+}
+
+.today-page .today-decision-banner[data-headless="true"] .today-decision-action {
+  margin-top: 0;
+  font-size: var(--type-body-lg, 16px);
+  font-weight: 600;
+}
+
+.today-page .today-decision-banner[data-headless="true"] .today-decision-evidence {
+  margin: 4px 0 8px;
+  padding: 4px 14px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-stat);
+}
+
+/* All clear: one quiet row of ticks instead of three "fine" tiles. */
+.today-page .today-decision-checks,
+.today-page .today-decision-banner .today-decision-disclosure > summary.today-decision-checks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  min-height: 44px;
+  margin: 0;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.today-decision-check::before {
+  content: "✓";
+  margin-right: 5px;
+  color: var(--success-ink);
+  font-weight: 800;
+}
+
+.today-page .today-feedback-disclosure > summary { font-size: 13px; }
+
+/* Today ends on its own content; the disclaimer stays, but quietly. */
+@media (max-width: 720px) {
+  .app-content:has(.today-page) > .app-safety-footer {
+    max-width: 320px;
+    border-top: 0;
+    font-size: 0.6875rem;
+    line-height: 1.45;
+  }
+}
+
+/* Preview unlock: a lock and one plain sentence, no status pill. */
+.today-pending-line { align-items: flex-start; }
+.today-pending-lock { flex: none; margin-top: 2px; color: var(--text-muted); }
+
+/* Nothing flagged: the injury card is a single tappable row. */
+.today-page .today-injury-card[data-empty="true"] {
+  padding: 0;
+}
+
+.today-page .today-injury-card[data-empty="true"] .today-injury-add-trigger {
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--type-body);
+  letter-spacing: 0;
+}
+
+.today-injury-add-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.today-injury-add-copy strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.today-injury-add-copy .muted {
+  font-size: 13px;
+}

@@ -551,7 +551,7 @@ export default function HomePage() {
     if (needsStartingPath(me)) return <p role="status">Opening your starting options…</p>;
     if (me.profile.starting_path === "tracking_first") {
       if (!commandState && !commandError) return <WorkspaceOverviewSkeleton />;
-      if (!commandState && commandError) return <section className="panel"><h1>Today is temporarily unavailable</h1><p role="alert">Couldn’t load your training workspace.</p><button type="button" className="secondary-button" onClick={() => void loadCommandState()}>Retry Today</button></section>;
+      if (!commandState && commandError) return <section className="panel"><h1>Today didn’t load</h1><p role="alert">Couldn’t load your training workspace.</p><button type="button" className="secondary-button" onClick={() => void loadCommandState()}>Try again</button></section>;
     }
     const latestPlan = me.latest_plan ?? null;
     const draft = (me.profile.onboarding_draft as { current_step?: number } | null) ?? null;

@@ -48,7 +48,7 @@ test("a live session uses the same current-day card styling as post-session guid
   for (const html of [live, afterSession]) {
     assert.match(html, /data-current-guidance="true"/);
     assert.match(html, /TODAY'S GUIDANCE/);
-    assert.match(html, /Why this decision/);
+    assert.match(html, /What we checked/);
     assert.match(html, /Poor sleep/);
   }
   assert.match(live, /Cut 1 round/);
@@ -79,12 +79,12 @@ test("an adjusted day keeps its evidence in a closed native disclosure with sepa
     triggers: ["Poor sleep for 3 days", "Feeling flat"],
     context: ["Fight week / taper", "Hard session planned"],
   });
-  assert.ok(html.includes("Trigger"));
+  assert.ok(html.includes("What changed"));
   assert.ok(html.includes("Poor sleep for 3 days"));
   assert.ok(html.includes("Feeling flat"));
-  assert.ok(html.includes("Context"));
+  assert.ok(html.includes("Where you are in camp"));
   assert.ok(html.includes("<details"));
-  assert.ok(html.includes("<summary>Why this decision?</summary>"));
+  assert.ok(html.includes("<summary>What we checked</summary>"));
   assert.ok(!/<details[^>]*\sopen/.test(html));
   assert.equal((html.match(/today-decision-values/g) ?? []).length, 2);
   assert.ok(html.includes('data-evidence-count="2"'));
@@ -112,27 +112,27 @@ test("context never renders inside the trigger row", () => {
     triggers: ["Poor sleep"],
     context: ["Fight week"],
   });
-  const triggerRow = html.slice(html.indexOf("Trigger"), html.indexOf("Context"));
+  const triggerRow = html.slice(html.indexOf("What changed"), html.indexOf("Where you are in camp"));
   assert.ok(triggerRow.includes("Poor sleep"));
   assert.ok(!triggerRow.includes("Fight week"));
 });
 
 test("a row with nothing in it does not render", () => {
   const html = render({ banner: BANNER, triggers: ["Poor sleep"] });
-  assert.ok(html.includes("Trigger"));
-  assert.ok(!html.includes("Context"));
+  assert.ok(html.includes("What changed"));
+  assert.ok(!html.includes("Where you are in camp"));
 });
 
 test("empty evidence does not render a disclosure", () => {
   const html = render({ banner: BANNER });
   assert.ok(!html.includes("<details"));
-  assert.ok(!html.includes("Why this decision?"));
+  assert.ok(!html.includes("What we checked"));
 });
 
 test("blank labels never render an empty row", () => {
   const html = render({ banner: BANNER, triggers: ["", "   "], context: [""] });
-  assert.ok(!html.includes("Trigger"));
-  assert.ok(!html.includes("Context"));
+  assert.ok(!html.includes("What changed"));
+  assert.ok(!html.includes("Where you are in camp"));
 });
 
 test("decision based on always lists the available sources", () => {
@@ -140,7 +140,7 @@ test("decision based on always lists the available sources", () => {
     banner: BANNER,
     sources: ["today's check-in", "your recent sessions"],
   });
-  assert.ok(html.includes("Decision based on"));
+  assert.ok(html.includes("Based on"));
   assert.ok(html.includes("today-decision-inputs"));
   assert.ok(html.includes("today's check-in"));
   assert.ok(html.includes("your recent sessions"));
@@ -219,7 +219,7 @@ test("a clear check-in keeps its explanation reachable without a future-session 
   });
 
   assert.match(html, /TODAY'S GUIDANCE/);
-  assert.match(html, /Why this decision/);
+  assert.match(html, /What we checked/);
   assert.match(html, /Good sleep/);
   assert.doesNotMatch(html, /Cut 1 round/);
   assert.ok(!/<details[^>]*\sopen/.test(html));
@@ -244,7 +244,7 @@ test("a missing-data note renders beneath the available sources", () => {
     sources: ["today's check-in"],
     confidenceNote: "Less to go on today: today's session isn't resolved yet.",
   });
-  assert.ok(html.includes("Decision based on"));
+  assert.ok(html.includes("Based on"));
   assert.ok(html.includes("today's session isn't resolved yet"));
   assert.ok(html.indexOf("today-decision-inputs") < html.indexOf("today-decision-gap"));
 });
@@ -254,7 +254,7 @@ test("a missing-data note still renders when no source was available", () => {
     banner: BANNER,
     confidenceNote: "Safety history is unavailable.",
   });
-  assert.ok(html.includes("Decision based on"));
+  assert.ok(html.includes("Based on"));
   assert.ok(html.includes("Safety history is unavailable."));
 });
 
@@ -382,9 +382,9 @@ test("a current skin-care message stays authoritative over preview timing", () =
 
   assert.ok(html.includes(">SKIN CARE<"));
   assert.ok(html.includes("Keep the left eyebrow cut clean and covered."));
-  assert.ok(html.includes("Why this message?"));
+  assert.match(html, /Why we(?:'|&#x27;)re flagging this/);
   assert.ok(/<details[^>]*\sopen/.test(html));
-  assert.ok(html.includes("Message based on"));
+  assert.ok(html.includes("Based on"));
   assert.ok(html.includes("your tracked injuries"));
   assert.ok(html.includes("Skin injury"));
   assert.ok(html.includes("No session change"));

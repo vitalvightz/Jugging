@@ -73,7 +73,7 @@ async function setup(page: Page, baseURL: string, options: { path?: string | nul
       const pulled = body.pain === "high";
       const reason = pulled
         ? "Rehab only today.\nPain is high, so contact and impact are not safe today.\nUse rehab or easy mobility only; skip sparring, pads, bag work, and conditioning."
-        : "No warning signs today.\nYour sleep, body, and pain checks are all clear today.\nTrain as your coach plans and stop anything that hurts.\nThis check-in is not medical clearance for sparring or contact.";
+        : "No warning signs today.\nYour sleep, body, and pain checks are all clear today.\nTrain as your coach plans and stop anything that hurts.";
       checkin = { recommendation_state: pulled ? "pull_back" : "train_as_planned", decision_tier: pulled ? "pull_back" : "green", recommendation_reason: reason };
       return json({ checkin: { ...body, id: "checkin-1", athlete_id: "athlete-1", plan_id: null, phase: null, training_day: "2026-10-18", ...checkin },
         training_day: "2026-10-18", recommendation_state: checkin.recommendation_state, recommendation_reason: reason, triggers: [], warnings: [] }, 201);
@@ -289,7 +289,8 @@ for (const width of [320, 390, 1280]) {
     await expect(page.getByRole("dialog", { name: "Log your sparring" })).toHaveCount(0);
     await expect(page.getByRole("list", { name: "Today command status" })).toContainText("Logged");
     await page.reload();
-    await expect(page.getByText(/^Your training, your record\./)).toBeVisible();
+    // Still not checked in, so after reload the verdict leads with the check-in.
+    await expect(page.locator("[data-verdict]")).toHaveText("Check in first");
     await expect(page.getByRole("button", { name: "Repeat last session", exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     expect((await new AxeBuilder({ page }).include("main").analyze()).violations).toEqual([]);
@@ -359,10 +360,10 @@ test("Profile failure never becomes first-use onboarding", async ({ page, baseUR
 
 test("Today failure never becomes a no-plan empty state", async ({ page, baseURL }) => {
   await setup(page, baseURL!, { path: "tracking_first", failToday: true }); await page.goto("/today");
-  await expect(page.getByRole("heading", { name: "Today is temporarily unavailable" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Today didn’t load" })).toBeVisible();
   await expect(page.getByText("No training logged yet", { exact: true })).toHaveCount(0);
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Today is temporarily unavailable" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Today didn’t load" })).toBeVisible();
   await expect(page.getByText("Build your fight camp in minutes.", { exact: true })).toHaveCount(0);
 });
 
@@ -372,10 +373,10 @@ for (const width of [320, 390, 1280]) {
     const writes = await setup(page, baseURL!, { path: "tracking_first" });
     await page.goto("/today");
     const manager = page.locator("#today-injury");
-    await expect(manager).toContainText("No injuries tracked.");
+    await expect(manager).toContainText("Nothing flagged right now.");
     // Compact by default: the questionnaire stays closed until asked for.
     await expect(manager.locator("form.today-injury-add")).toBeHidden();
-    await manager.getByRole("button", { name: /Add injury/ }).click();
+    await manager.getByRole("button", { name: /Report pain or injury/ }).click();
     const add = page.getByRole("dialog", { name: "Add injury", exact: true });
     await add.getByRole("button", { name: /Enter it manually/ }).click();
     await add.getByLabel(/Affected area/).fill("left shoulder");
@@ -398,7 +399,7 @@ for (const width of [320, 390, 1280]) {
     expect(writes[1]).toEqual({ injuries: [{ flag_id: "flag-1", status: "improving" }] });
     await manager.getByRole("button", { name: "Mark resolved" }).click();
     await manager.getByRole("button", { name: "Yes, resolve", exact: true }).click();
-    await expect(manager).toContainText("No injuries tracked.");
+    await expect(manager).toContainText("Nothing flagged right now.");
     expect(writes[2]).toEqual({ injuries: [{ flag_id: "flag-1", status: "resolved" }] });
     await expect(page.getByRole("list", { name: "Today command status" })).toContainText("None");
   });
@@ -409,7 +410,7 @@ test("without health-data consent the injury form is never offered", async ({ pa
   await page.goto("/today");
   const injuries = page.locator("#today-injury");
   await expect(injuries).toContainText("Reporting an injury needs health-data consent.");
-  await expect(injuries.getByRole("button", { name: /Add injury/ })).toHaveCount(0);
+  await expect(injuries.getByRole("button", { name: /Add injury|Report pain or injury/ })).toHaveCount(0);
   expect(writes).toEqual([]);
 });
 
@@ -419,7 +420,8 @@ for (const width of [320, 390, 1280]) {
     await setup(page, baseURL!, { path: "tracking_first", activePlan: true, plan: true });
     await page.goto("/today");
     await expect(page.getByRole("heading", { name: "Today", level: 1 })).toHaveCount(1);
-    await expect(page.getByText("Autumn camp", { exact: true })).toBeVisible();
+    // Before the check-in the verdict asks for it; the camp name returns once checked in.
+    await expect(page.locator("[data-verdict]")).toHaveText("Check in first");
     const status = page.getByRole("list", { name: "Today command status" });
     await expect(status).toContainText("Check-in");
     await expect(status).not.toContainText("Not assessed");
@@ -427,7 +429,7 @@ for (const width of [320, 390, 1280]) {
     if (width > 720) await expect(page.getByRole("navigation", { name: "Quick actions" }).getByRole("link", { name: "View plan" })).toHaveAttribute("href", "/plans/plan-9");
     await expect(page.getByRole("navigation", { name: "Quick actions" }).getByRole("link", { name: "Add my plan" })).toHaveCount(0);
     // Shared sections are the same components as the no-plan state.
-    await expect(page.locator("#today-injury")).toContainText("No injuries tracked.");
+    await expect(page.locator("#today-injury")).toContainText("Nothing flagged right now.");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.screenshot({ path: test.info().outputPath(`planned-today-${width}.png`), fullPage: true });
   });
@@ -512,13 +514,16 @@ for (const width of [320, 390, 1280]) {
     expect((await new AxeBuilder({ page }).include("main").analyze()).violations).toEqual([]);
     await checkin.getByRole("button", { name: "Submit check-in", exact: true }).click();
     await expect(page.locator("#today-decision")).toContainText("Train as your coach plans");
-    await expect(page.locator("#today-decision")).toContainText("not medical clearance");
+    await expect(page.locator("#today-decision")).not.toContainText("medical clearance");
     await expect(page.locator("#today-decision")).not.toContainText(/Session unchanged|planned session/);
     expect(writes[0]).not.toHaveProperty("plan_id");
     expect(writes[0]).not.toHaveProperty("phase");
     await page.reload();
     await expect(page.locator("#today-checkin")).toHaveCount(0);
-    await expect(page.getByRole("list", { name: "Today command status" })).toContainText("Done");
+    // All clear: the status tiles fold into one row of ticks under the verdict.
+    await expect(page.getByRole("list", { name: "Today command status" })).toHaveCount(0);
+    await expect(page.locator(".today-decision-checks")).toContainText("Check-in");
+    await expect(page.locator("[data-verdict]")).toHaveText("Green light");
     await expect(page.locator("#today-decision")).toContainText("Train as your coach plans");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.screenshot({ path: test.info().outputPath(`plan-free-checkin-${width}.png`), fullPage: true });

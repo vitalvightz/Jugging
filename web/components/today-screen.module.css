@@ -451,3 +451,84 @@
 .hero:has(.programmeArrival) :global(.today-hero-copy) { flex: 1; }
 .hero:has(.programmeArrival) { position: relative; padding-bottom: 12px; border-bottom: 1px solid var(--border-subtle); }
 .hero:has(.programmeArrival) .heroDate { position: absolute; top: 0; right: 0; margin-top: 0; font-size: 10px; }
+
+/* -- Verdict: tone badge, the day, one short headline ---------------------- */
+.verdict {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 12px;
+}
+
+.verdictBadge {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--bg-surface-alt);
+  color: var(--text-secondary);
+}
+
+.verdictBadge .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.verdictBadge[data-tone="green"] { background: rgba(95, 227, 154, 0.12); color: #5fe39a; }
+.verdictBadge[data-tone="amber"] { background: rgba(245, 196, 81, 0.13); color: #f5c451; }
+.verdictBadge[data-tone="red"] { background: rgba(255, 107, 117, 0.14); color: #ff8a94; }
+
+.verdictText {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.verdictKicker {
+  overflow: hidden;
+  margin: 0;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.verdict .verdictTitle {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.verdictLine {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+  color: var(--text-primary);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+/* The whole command card carries the tone; the guidance inside sits flat on it. */
+.command[data-tone="green"] { background: #0e1813 !important; border-color: #1f3a2a !important; }
+.command[data-tone="amber"] { background: #17130a !important; border-color: #4a3a17 !important; }
+.command[data-tone="red"] { background: #1a0e10 !important; border-color: #4a1d24 !important; }
+.command[data-tone="green"] .verdictKicker { color: #8fb9a0; }
+.command[data-tone="amber"] .verdictKicker { color: #c9b27a; }
+.command[data-tone="red"] .verdictKicker { color: #d79aa1; }
+
+:global(html[data-theme="light"]) .command[data-tone="green"] { background: #f1faf4 !important; border-color: #bfe3cb !important; }
+:global(html[data-theme="light"]) .command[data-tone="amber"] { background: #fdf7ea !important; border-color: #ecd9a6 !important; }
+:global(html[data-theme="light"]) .command[data-tone="red"] { background: #fdf1f2 !important; border-color: #f0c4c9 !important; }
+:global(html[data-theme="light"]) .command[data-tone="green"] .verdictKicker { color: #2f6b47; }
+:global(html[data-theme="light"]) .command[data-tone="amber"] .verdictKicker { color: #7a5a12; }
+:global(html[data-theme="light"]) .command[data-tone="red"] .verdictKicker { color: #9c2a36; }
+:global(html[data-theme="light"]) .verdictBadge[data-tone="green"] { background: #dcf3e4; color: #1d7a43; }
+:global(html[data-theme="light"]) .verdictBadge[data-tone="amber"] { background: #f7ead0; color: #8a5a00; }
+:global(html[data-theme="light"]) .verdictBadge[data-tone="red"] { background: #f9dcdf; color: #b3202f; }

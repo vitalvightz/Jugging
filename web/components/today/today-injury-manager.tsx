@@ -652,14 +652,19 @@ export function TodayInjuryManager({
     setAddMissing(null);
   }
 
+  const nothingFlagged = openInjuries.length === 0 && !effectiveClearance;
   return (
-    <section id="today-injury" className="today-card today-injury-card" aria-labelledby="today-injury-heading">
-      <div className="today-card-head">
-        <div>
-          <p className="kicker">Injury check-in</p>
-          <h2 id="today-injury-heading">Injury status</h2>
+    <section id="today-injury" className="today-card today-injury-card" data-empty={nothingFlagged || undefined}
+      aria-labelledby="today-injury-heading">
+      {/* Nothing flagged: the card is one plain row that opens the report.
+          Plain words on purpose: no one should wonder whether theirs counts. */}
+      {nothingFlagged ? null : (
+        <div className="today-card-head">
+          <div>
+            <h2 id="today-injury-heading">Injuries</h2>
+          </div>
         </div>
-      </div>
+      )}
       {/* Omit only a duplicate single-injury summary. Unclear or different
           effective restrictions must remain visible above the individual report. */}
       {effectiveClearance && (openInjuries.length !== 1 || effectiveClearance.requires_update ||
@@ -995,9 +1000,7 @@ export function TodayInjuryManager({
             })}
           </ul>
         </>
-      ) : (
-        <p className="muted">No injuries tracked.</p>
-      )}
+      ) : null}
 
       {/* Adding or editing opens its own sheet, so the body map gets the full
           width and Today never turns into a long form. */}
@@ -1010,7 +1013,12 @@ export function TodayInjuryManager({
           setIsAddFormOpen(true);
         }}
       >
-        <span>+ {openInjuries.length ? "Add another injury" : "Add injury"}</span>
+        {nothingFlagged ? (
+          <span className="today-injury-add-copy">
+            <strong id="today-injury-heading">Report pain or injury</strong>
+            <span className="muted">Nothing flagged right now.</span>
+          </span>
+        ) : <span>+ {openInjuries.length ? "Add another injury" : "Add injury"}</span>}
         <span className="today-injury-add-chevron" aria-hidden="true" />
       </button>
 

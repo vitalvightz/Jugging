@@ -166,9 +166,9 @@ const DEFAULT_COPY_BY_TIER: Record<
     action: "Complete today's planned session.",
   },
   preview: {
-    title: "Session preview",
-    detail: "This session is not open today.",
-    action: "Completion opens on the matched training day.",
+    title: "Coming up",
+    detail: "This session isn't open yet.",
+    action: "Have a look now. Logging opens on the day.",
   },
 };
 
@@ -447,7 +447,7 @@ const FIGHT_DAY_BANNER: TodayDecisionBanner = {
   displayState: "go",
   chip: "NO TRAINING",
   title: "Fight day",
-  detail: "No training today. Your camp is done.",
+  detail: "The work's done. No training today.",
   action: "Follow your coach's warm-up and fight protocol.",
   tone: "green",
 };

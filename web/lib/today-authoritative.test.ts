@@ -484,7 +484,7 @@ test("future mobility preview uses its own session copy, not today's strength or
   });
 
   assert.equal(resolved.banner?.chip, "PREVIEW");
-  assert.equal(resolved.banner?.title, "Session preview");
+  assert.equal(resolved.banner?.title, "Coming up");
   assert.equal(resolved.banner?.detail, "Mobility Reset is next on your plan.");
   assert.equal(
     resolved.banner?.action,

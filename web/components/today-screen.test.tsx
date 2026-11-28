@@ -43,7 +43,7 @@ test("a failed post-save refresh keeps the check-in form mounted and offers retr
     assert.equal(todayReads, 2);
     assert.equal(container.querySelector("form"), form);
     assert.match(container.textContent ?? "", /Today couldn’t refresh/);
-    assert.match(container.textContent ?? "", /Retry Today/);
+    assert.match(container.textContent ?? "", /Try again/);
     assert.equal(submit.disabled, false);
   } finally {
     await act(async () => { root.unmount(); });
@@ -81,14 +81,15 @@ test("a refresh keeps the guidance in place, dimmed, instead of collapsing it to
       previewAppearanceMode: () => {}, refreshMe: async () => {}, replaceMe: () => {}, signOut: async () => {}}}>
       <ToastProvider><TodayScreen /></ToastProvider>
     </AppSessionContext.Provider>); });
-    const banner = container.querySelector(".today-decision-banner");
+    // Before the check-in the verdict is the guidance that leads Today.
+    const banner = container.querySelector("[data-verdict]");
     assert.ok(banner);
     const submit = container.querySelector<HTMLButtonElement>('form [type="submit"]')!;
     await act(async () => { submit.click(); });
     assert.equal(todayReads, 2);
 
     // Mid-refresh: the same guidance element, marked stale, with the status beside it.
-    assert.equal(container.querySelector(".today-decision-banner"), banner);
+    assert.equal(container.querySelector("[data-verdict]"), banner);
     assert.ok(banner.closest('[aria-busy="true"]'));
     const status = [...container.querySelectorAll('[role="status"]')].find(node => node.textContent === "Updating Today…");
     assert.ok(status);
@@ -160,7 +161,10 @@ test("without a plan, a current injury hold still leads Today", async () => {
       updated_at: "2026-10-07T08:00:00Z"}]};
   const {container, cleanup} = await renderToday(held, CONSENTED);
   try {
-    assert.match(container.querySelector("#today-decision")?.textContent ?? "", /STOP.*Active severe injury: Left knee/);
+    // The verdict header leads in red with a plain headline; the panel carries the reason.
+    assert.equal(container.querySelector("section[data-tone]")?.getAttribute("data-tone"), "red");
+    assert.match(container.querySelector("[data-verdict]")?.textContent ?? "", /^(No training today|Injury hold)$/);
+    assert.match(container.querySelector("#today-decision")?.textContent ?? "", /Active severe injury: Left knee/);
     assert.match(container.querySelector('[aria-label="Today command status"]')?.textContent ?? "", /1 active/);
     assert.equal(container.querySelector("#today-checkin"), null);
   } finally { await cleanup(); }
@@ -216,16 +220,18 @@ test("a clean plan-free result never describes a session that does not exist", a
   const checkedIn: TodayCommandView = {...NO_PLAN_STATE, today: {...NO_PLAN_STATE.today,
     recommendation_state: "train_as_planned", decision_tier: "green",
     recommendation_reason: "No warning signs today.\nYour sleep, body, and pain checks are all clear today.\n"
-      + "Train as your coach plans and stop anything that hurts.\n"
-      + "This check-in is not medical clearance for sparring or contact."}};
+      + "Train as your coach plans and stop anything that hurts."}};
   const {container, cleanup} = await renderToday(checkedIn, CONSENTED);
   try {
     const lead = container.querySelector("#today-decision")?.textContent ?? "";
     // The panel leads with the action; nothing in it describes a session.
     assert.match(lead, /Train as your coach plans/);
-    assert.match(lead, /not medical clearance/);
+    assert.doesNotMatch(lead, /medical clearance/);
     assert.doesNotMatch(lead, /Session unchanged|planned session|planned work/);
-    assert.match(container.querySelector('[aria-label="Today command status"]')?.textContent ?? "", /Check-in.*Done/);
+    // All clear: the three tiles fold into one row of ticks.
+    assert.equal(container.querySelector('[aria-label="Today command status"]'), null);
+    assert.match(container.querySelector(".today-decision-checks")?.textContent ?? "", /Check-in.*Injuries.*Recovery/);
+    assert.equal(container.querySelector("[data-verdict]")?.textContent, "Green light");
     assert.equal(container.querySelector("#today-checkin"), null);
   } finally { await cleanup(); }
 });

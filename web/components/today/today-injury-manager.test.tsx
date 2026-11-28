@@ -352,7 +352,7 @@ test("persistent guidance follows refreshed injury data and clears with the inju
 
   await render([]);
   assert.equal(container.querySelector(".today-injury-guidance"), null);
-  assert.match(container.textContent ?? "", /No injuries tracked\./);
+  assert.match(container.textContent ?? "", /Nothing flagged right now\./);
 
   cleanup();
 });
@@ -871,6 +871,9 @@ function unmountMain(container: HTMLElement, root: Root) {
 }
 
 // The add / edit form opens in a sheet portaled to the body, so look there.
+// The empty state is one row: its title and status line form the button text.
+const EMPTY_INJURY_TRIGGER = "Report pain or injuryNothing flagged right now.";
+
 function button(container: HTMLElement, label: string): HTMLButtonElement {
   const found = Array.from((container.ownerDocument?.body ?? container).querySelectorAll("button")).find(
     (item) => item.textContent?.trim() === label,
@@ -902,10 +905,10 @@ async function setImpact(label: string) {
 test("add injury form stays off the page and opens in its own sheet from the empty-state trigger", async () => {
   const { container, root } = mountMain();
   try {
-    const trigger = button(container, "+ Add injury");
+    const trigger = button(container, EMPTY_INJURY_TRIGGER);
     assert.equal(document.querySelector("form.today-injury-add"), null);
     assert.equal(trigger.getAttribute("aria-haspopup"), "dialog");
-    assert.match(container.textContent ?? "", /No injuries tracked\./);
+    assert.match(container.textContent ?? "", /Nothing flagged right now\./);
 
     await click(trigger);
 
@@ -954,7 +957,7 @@ test("successful injury submission refreshes, resets, and collapses the form", a
     refreshes += 1;
   });
   try {
-    await click(button(container, "+ Add injury"));
+    await click(button(container, EMPTY_INJURY_TRIGGER));
     await click(button(container, "Can’t find the area? Enter it manually"));
     const area = document.querySelector<HTMLInputElement>("#today-injury-area");
     assert.ok(area);
@@ -984,7 +987,7 @@ test("successful injury submission refreshes, resets, and collapses the form", a
     });
     assert.equal(document.querySelector("form.today-injury-add"), null);
 
-    await click(button(container, "+ Add injury"));
+    await click(button(container, EMPTY_INJURY_TRIGGER));
     assert.equal(document.querySelector<HTMLInputElement>("#today-injury-area"), null);
     assert.equal(document.querySelector('.injury-impact-input'), null);
     assert.equal(document.querySelector('[aria-label="Type"]'), null);
@@ -1034,7 +1037,7 @@ test("adding a skin injury asks the five surface questions immediately", async (
       renderTree();
     });
 
-    await click(button(container, "+ Add injury"));
+    await click(button(container, EMPTY_INJURY_TRIGGER));
     await click(button(container, "Can’t find the area? Enter it manually"));
     const area = document.querySelector<HTMLInputElement>("#today-injury-area");
     assert.ok(area);
@@ -1125,7 +1128,7 @@ test("adding a non-surface injury does not open the skin follow-up", async () =>
       renderTree();
     });
 
-    await click(button(container, "+ Add injury"));
+    await click(button(container, EMPTY_INJURY_TRIGGER));
     await click(button(container, "Can’t find the area? Enter it manually"));
     const area = document.querySelector<HTMLInputElement>("#today-injury-area");
     assert.ok(area);
@@ -1189,7 +1192,7 @@ test("adding a medical-review skin injury skips the questions for its banner", a
       renderTree();
     });
 
-    await click(button(container, "+ Add injury"));
+    await click(button(container, EMPTY_INJURY_TRIGGER));
     await click(button(container, "Can’t find the area? Enter it manually"));
     const area = document.querySelector<HTMLInputElement>("#today-injury-area");
     assert.ok(area);
@@ -1229,7 +1232,7 @@ test("failed injury submission leaves the populated form open", async () => {
     refreshes += 1;
   });
   try {
-    await click(button(container, "+ Add injury"));
+    await click(button(container, EMPTY_INJURY_TRIGGER));
     await click(button(container, "Can’t find the area? Enter it manually"));
     const area = document.querySelector<HTMLInputElement>("#today-injury-area");
     assert.ok(area);
@@ -1301,7 +1304,7 @@ test("submitting without a type says so instead of refusing silently", async () 
   };
   const { container, root } = mountMain();
   try {
-    await click(button(container, "+ Add injury"));
+    await click(button(container, EMPTY_INJURY_TRIGGER));
     await click(button(container, "Can’t find the area? Enter it manually"));
     const area = document.querySelector<HTMLInputElement>("#today-injury-area");
     assert.ok(area);
@@ -1347,7 +1350,7 @@ test("submitting without an area names the area, not the type", async () => {
   };
   const { container, root } = mountMain();
   try {
-    await click(button(container, "+ Add injury"));
+    await click(button(container, EMPTY_INJURY_TRIGGER));
     assert.equal(document.querySelector('[aria-label="Type"]'), null);
 
     const form = document.querySelector<HTMLFormElement>("form.today-injury-add");
@@ -1377,7 +1380,7 @@ test("tap-first selection never opens text fields or changes impact on repeated 
   const { container, root } = mountMain();
   const { calls, restore } = stubCheckin();
   try {
-    await click(button(container, "+ Add injury"));
+    await click(button(container, EMPTY_INJURY_TRIGGER));
     assert.equal(document.querySelector("#today-injury-area"), null);
     assert.equal(document.querySelector("#today-injury-detail"), null);
     const selectShoulder = async () => {
@@ -1454,7 +1457,7 @@ test("Other opens area-specific types that tap in the condition word", async () 
         </ToastProvider>,
       );
     });
-    await click(button(container, "+ Add injury"));
+    await click(button(container, EMPTY_INJURY_TRIGGER));
     await click(button(container, "Can’t find the area? Enter it manually"));
     const area = document.querySelector<HTMLInputElement>("#today-injury-area");
     assert.ok(area);
@@ -1503,7 +1506,7 @@ test("switching away from Other drops its specific type", async () => {
         </ToastProvider>,
       );
     });
-    await click(button(container, "+ Add injury"));
+    await click(button(container, EMPTY_INJURY_TRIGGER));
     await click(button(container, "Can’t find the area? Enter it manually"));
     const area = document.querySelector<HTMLInputElement>("#today-injury-area");
     assert.ok(area);
@@ -1666,7 +1669,7 @@ test("an injury without published exercises keeps its actual stage and content m
 test("location steps keep the form short, focus description, and never preselect impact", async () => {
   const { container, root } = mountMain();
   try {
-    await click(button(container, "+ Add injury"));
+    await click(button(container, EMPTY_INJURY_TRIGGER));
     assert.equal(document.querySelector('[aria-label="Type"]'), null);
     assert.equal(document.querySelector('input[type="range"]'), null);
     assert.equal(document.querySelector('button[type="submit"]'), null);
@@ -1696,7 +1699,7 @@ test("location steps keep the form short, focus description, and never preselect
 test("cancelling a draft resets location and answers before another injury", async () => {
   const { container, root } = mountMain();
   try {
-    const trigger = button(container, "+ Add injury");
+    const trigger = button(container, EMPTY_INJURY_TRIGGER);
     trigger.focus();
     await click(trigger);
     await click(button(container, "Can’t find the area? Enter it manually"));
