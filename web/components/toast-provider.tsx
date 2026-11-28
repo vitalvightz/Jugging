@@ -1,5 +1,6 @@
 "use client";
 
+import { UnlxckMark } from "@/components/brand/unlxck-mark";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 export type ToastTone = "info" | "success" | "error";
@@ -23,6 +24,8 @@ export interface ToastOptions {
     label: string;
     onClick: () => void;
   };
+  /** Play the UNLXCK unlock (with its release haptic) in place of the dot. Carries into a merged toast. */
+  unlock?: boolean;
 }
 
 interface Toast extends ToastOptions {
@@ -124,7 +127,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   /** Fold `suffix` into a recent toast that opted in to one of `keys`, on screen or still queued. */
   const mergeIntoRecent = useCallback(
-    ({ suffix, keys }: NonNullable<ToastOptions["merge"]>, now: number): boolean => {
+    ({ suffix, keys }: NonNullable<ToastOptions["merge"]>, now: number, unlock = false): boolean => {
       const canMerge = (toast: Toast) =>
         toast.tone !== "error" &&
         !toast.suffix &&
@@ -134,7 +137,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         .reverse()
         .find((toast) => canMerge(toast) && now - (shownAtRef.current.get(toast.id) ?? 0) <= MERGE_WINDOW_MS);
       if (visible) {
-        const merged = { ...visible, suffix };
+        const merged = { ...visible, suffix, unlock: visible.unlock || unlock };
         commit(toastsRef.current.map((toast) => (toast.id === visible.id ? merged : toast)));
         // Restart the clock so the reward gets its full read time.
         armDismissTimer(merged);
@@ -144,7 +147,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         .reverse()
         .find((item) => canMerge(item.toast) && now - item.queuedAt <= MERGE_WINDOW_MS);
       if (queued) {
-        queued.toast = { ...queued.toast, suffix };
+        queued.toast = { ...queued.toast, suffix, unlock: queued.toast.unlock || unlock };
         return true;
       }
       return false;
@@ -163,7 +166,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     // Merges never take a slot, so settle every ready one first.
     const stillPending: PendingToast[] = [];
     for (const item of pending) {
-      if (item.readyAt <= now && item.toast.merge && mergeIntoRecent(item.toast.merge, now)) continue;
+      if (item.readyAt <= now && item.toast.merge && mergeIntoRecent(item.toast.merge, now, item.toast.unlock)) continue;
       stillPending.push(item);
     }
     pending = stillPending;
@@ -247,7 +250,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               className={`toast toast-${toast.tone ?? "info"}${toast.leaving ? " is-leaving" : ""}`}
               role="status"
             >
-              <span className="toast-dot" aria-hidden="true" />
+              {toast.unlock ? (
+                <UnlxckMark className="toast-mark" size={18} unlocked animate haptics />
+              ) : (
+                <span className="toast-dot" aria-hidden="true" />
+              )}
               <span className="toast-message">
                 {toast.suffix ? toast.message.replace(/\.$/, "") : toast.message}
                 {toast.suffix ? (
