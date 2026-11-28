@@ -11,7 +11,7 @@
       body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: calc(28px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); background: #080809; color: #fff; }
       main { width: min(100%, 400px); padding: 32px; border: 1px solid #ffffff1c; border-radius: 16px; background: #101012; box-shadow: 0 24px 64px #0008; }
       header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 22px; margin-bottom: 26px; border-bottom: 1px solid #ffffff12; }
-      img { display: block; width: 28px; height: 28px; object-fit: contain; }
+      header svg { display: block; }
       .label { margin: 0; color: #b2b2ba; font: 500 10px/1.4 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; letter-spacing: .18em; }
       h1 { margin: 0; font-size: clamp(27px, 7.3vw, 34px); font-weight: 500; line-height: 1.03; letter-spacing: -.045em; }
       .brand { display: block; margin-bottom: 8px; font-size: clamp(46px, 12vw, 58px); font-weight: 700; letter-spacing: -.065em; }
@@ -28,7 +28,7 @@
   <body>
     <main>
       <header>
-        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAKCSURBVGhD7ZlNqE5BGMdvwkKyEQvFRvnYSEnKQixsZKUsWLAjO3EXvkspsbCwsLJmRT5KSZFSiuTjrm5uyUY33Q2SyP09eo6Zmp57zpmLOefM0fnVqfd9Zp6Z/3+e8/XOOzIyMDCQFcBiG+sNIrIVeGfj2SMi84Dz4rDtWQNsBJ578b0yICLHgB8qGvgJTPfCgIisAR76FXfi+2EAOAR8dsKnA/F5GwCWA7dLVj1/A8Be4KNf9RoT+RkATgeCC4HAe+AZv2nPALDExmIAN70BJ/4GsBQ47r63auAEcF9EVti2KoBrTugksC+IX+jCwFE36ZSIHLDtZQC3gLvAMhPvzoAHuAestv1CgFU2pnRqIJwM+AIctn1j5GCgOIJqPNInrM2pIhsDphrnbE4VwMWSsTozUFRC7/k2pwrgkssJXyd6ZWCluyUX5GLglM2JARwBvvlqdG0gWgERmS8iG8IYsA544qsRtiUlkYE5wARwVUQWmPjZpg2M/qsBBRhz/d8Am03b9vB7UlJUQAFe+dPF5f/xtfNXJKzAaz9OYOQxsNb2TUoTBky+vpYctP2TkfAUmmHAj6HY/slosgLuyP85oORsYFZ3k//BQHEbtWO0YSB2DYzanDKAlxXjNG7gZMXEeihPdcfB5oUA+4Gv5jW6NQM7dIIqEy4+XvVA8gsQyZ+0eUkB9uhSR0RMAdtM3pVZiH8b2yRIArArmLRKjG6b7xaRhcAdFys7bXz/F3brpVGAncD3iAn9PFEj3v+WfgAssnM0jr766gVZZ6KqLRB/XUTm2rFbA9gCfKoROuMIjF2243UCsMltN0ZNBOLP2HE6RUTWAx+8wDr0XxqbPzDQEb8AA/Cy7T+uJdgAAAAASUVORK5CYII=" alt="" width="28" height="28" />
+        <svg viewBox="0 0 120 120" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M28.75 34.05L48.5 47.08L48.5 88.26L60.39 98.74L72.51 88.03L72.51 58.72L92.81 73.08L92.81 91.24L70.85 111.4L49.19 111.4L28.75 91.43Z"/><path d="M92.81 8.43L92.81 64.48L75.77 52.62L75.77 30.87L60.55 40.99L60.55 30.94Z"/></svg>
         <p class="label">CONNECTION</p>
       </header>
       <h1><span class="brand">UNLXCK</span>your connection.</h1>

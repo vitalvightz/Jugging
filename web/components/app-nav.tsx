@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -409,9 +410,9 @@ export function AppNav() {
       {showBrandTopbar ? (
         <header className="brand-topbar" aria-label={t("entryNavigation")}>
           <Link href="/" className="brand-topbar-mark" aria-label="UNLXCK">
-            <img
+            <Image
               className="brand-topbar-logo"
-              src="/brand/unlxck-one-angle-48.png"
+              src="/brand/unlxck-logo.png"
               alt=""
               width={48}
               height={48}
@@ -488,9 +489,9 @@ export function AppNav() {
         <div className="sidebar-shell">
           <div className="sidebar-brand">
             <div className="sidebar-brand-header">
-              <img
+              <Image
                 className="sidebar-brand-logo"
-                src="/brand/unlxck-one-angle-48.png"
+                src="/brand/unlxck-logo.png"
                 alt="UNLXCK"
                 width={48}
                 height={48}
