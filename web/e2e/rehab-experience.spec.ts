@@ -275,7 +275,7 @@ for (const name of Object.keys(bankFixtures) as (keyof typeof bankFixtures)[]) {
     await expect(detail.getByRole("region", { name: "How to perform" }).locator("p").first()).toBeVisible();
     if (name === "achilles_tendonitis") {
       await expect(detail).toContainText("10");
-      await expect(detail).toContainText("Bodyweight only");
+      await expect(detail.locator(".rehab-guide-how")).toContainText("No added load.");
       await expect(detail.locator(".rehab-guide-dose")).toContainText("10s hold");
     } else {
       await expect(detail).toContainText("Self-paced");
