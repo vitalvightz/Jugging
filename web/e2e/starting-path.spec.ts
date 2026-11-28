@@ -518,6 +518,8 @@ for (const width of [320, 390, 1280]) {
     expect(writes[0]).not.toHaveProperty("phase");
     await page.reload();
     await expect(page.locator("#today-checkin")).toHaveCount(0);
+    await expect(page.getByText(/This check-in is not medical clearance/).first()).toBeVisible();
+    await page.locator("#today-decision summary").first().click();
     await expect(page.getByRole("list", { name: "Today command status" })).toContainText("Done");
     await expect(page.locator("#today-decision")).toContainText("Train as your coach plans");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -672,6 +674,7 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [390, "dark"],
     await page.reload();
     await expect(watch.getByRole("heading", { name: longWatch.title })).toBeVisible();
     await expect(watch.getByRole("link", { name: "Check in to unlxck" })).toHaveCount(0);
+    await page.screenshot({ path: test.info().outputPath("today-after-checkin.png"), animations: "disabled" });
     const open = watch.getByRole("button", { name: "Open today's Watch" });
     await open.click({ position: { x: 5, y: 5 } });
     const briefing = page.getByRole("dialog", { name: "Today's Watch" });

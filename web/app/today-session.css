@@ -369,6 +369,31 @@ html .today-page .today-decision-banner[data-tone] {
   box-shadow: none;
 }
 
+/* An unrestricted check-in shares one disclosure with its supporting details. */
+html .today-page .today-decision-banner[data-condensed] {
+  padding: 8px 0 0;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+  border-radius: 0;
+}
+.today-page [data-condensed] .today-decision-command {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 4px 8px;
+}
+.today-page [data-condensed] .today-decision-safety,
+.today-page [data-condensed] .today-decision-action ~ .today-decision-detail { grid-column: 1 / -1; }
+.today-page [data-condensed] .today-decision-scope {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.today-page .today-decision-banner[data-condensed] .today-decision-action {
+  margin: 0;
+  font-size: var(--type-body);
+}
+
 /* Let the evidence background meet the card's clipped, rounded bottom edge. */
 html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
   padding-bottom: 0;
@@ -809,7 +834,7 @@ html[data-theme="light"] .today-segment.today-segment-chosen:hover:not(.today-se
 .today-page { gap: 12px; }
 .today-page .today-card { gap: 10px; padding: 14px 16px; }
 .today-page .today-card-head h2 { font-size: clamp(20px, 4.5vw, 24px); }
-.today-page .today-session-head h2 { font-size: clamp(22px, 5vw, 28px); }
+.today-page .today-session-head h2 { font: 750 clamp(26px, 6vw, 40px)/1.06 var(--font-display); text-wrap: balance; }
 .today-page .today-session-parts { font-size: var(--type-body); }
 .today-page .today-checkin-form { gap: 10px; }
 .today-page .today-field-group { gap: 6px; }

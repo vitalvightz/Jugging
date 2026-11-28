@@ -675,13 +675,13 @@ test("Today renders one recommendation and feedback prompt in the required DOM o
     "utf8",
   );
   const orderedMarkers = [
-    "<TodayReadinessStrip",
     "<TodayDecisionPanel",
+    "{compactGuidance ? statusAndFeedback : null}",
     // Compact risks belong to the command surface, immediately after the
     // decision, rather than beneath the injury manager.
     "<TodayRiskWatch",
-    // Feedback sits with the guidance it asks about, inside the command card.
-    'surface="daily_recommendation"',
+    // Other states show status and feedback below visible risks.
+    "{compactGuidance || checkinFirst ? null : statusAndFeedback}",
     // Session renders via the {sessionPanel} slot so its safe-replacement
     // ordering with the readiness form stays intact.
     "{sessionPanel}",

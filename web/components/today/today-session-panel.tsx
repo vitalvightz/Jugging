@@ -108,7 +108,7 @@ function formatSessionDate(session: TodaySession): string {
   const dayPart = session.calendar_date ? formatTrainingDay(session.calendar_date) : dayText;
   const hasCountdownInDayPart = Boolean(dayPart && countdown && dayPart.includes(countdown));
   const parts = [dayPart, hasCountdownInDayPart ? null : countdown].filter(Boolean);
-  return parts.length ? parts.join(" / ") : "Athlete-local training day";
+  return parts.join(" / ");
 }
 
 function getSessionDuration(session: TodaySession): string | null {
@@ -1403,10 +1403,11 @@ export function TodaySessionPanel({
   // Avoid the "Today's session / Today's session" stutter: when the session has
   // no real name and falls back to the generic title that already matches the
   // kicker, headline the training day instead so the eyebrow and heading differ.
+  const sessionDay = formatSessionDate(session);
   const sessionHeadline =
     sessionTitle.trim().toLowerCase() === "today's session" ||
     sessionTitle.trim().toLowerCase() === relationCopy.kicker.trim().toLowerCase()
-      ? formatSessionDate(session)
+      ? sessionDay || sessionTitle
       : sessionTitle;
   const previewContactHeadline = previewContactTarget ? contactTitle(previewContactTarget) : "";
   const previewContactIsSession =
@@ -1504,6 +1505,7 @@ export function TodaySessionPanel({
     ? relevantFocusItem(visibleFocus, focusTarget, (item) => item.origin === "inferred" && (item.scope === "sport_technique" || item.scope === "mental_skill"))
     : null;
 
+  const sessionFocus = getSessionFocus(session);
   const sessionDetails = showStructuredBlocks ? (
     <TodaySessionBlocks
       planId={state.active_plan?.id}
@@ -1521,14 +1523,14 @@ export function TodaySessionPanel({
     isSessionPreview ? null : <Skeleton variant="block" height={140} />
   ) : (
     <div className="today-session-summary">
-      <div>
+      {sessionDay ? <div>
         <p className="today-detail-label">Day</p>
-        <p>{formatSessionDate(session)}</p>
-      </div>
-      <div>
+        <p>{sessionDay}</p>
+      </div> : null}
+      {sessionFocus ? <div>
         <p className="today-detail-label">Focus</p>
-        <p>{getSessionFocus(session)}</p>
-      </div>
+        <p>{sessionFocus}</p>
+      </div> : null}
       {session.coach_led_contact ? (
         <div>
           <p className="today-detail-label">Coach contact</p>

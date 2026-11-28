@@ -1,11 +1,7 @@
 .command {
+  display: grid;
   gap: 8px;
-  border-color: var(--border-subtle, rgba(255, 255, 255, 0.1)) !important;
-  background: var(--surface-panel, #111216) !important;
-}
-
-.command::before {
-  display: none;
+  min-width: 0;
 }
 
 .rehabAccess {
@@ -98,12 +94,6 @@
   border-color: rgba(20, 20, 25, 0.12);
 }
 
-:global(html[data-theme="light"]) .command {
-  background: #fff !important;
-  border-color: rgba(20, 20, 25, 0.12) !important;
-}
-
-/* -- Hero: date, Today, phase; the camp countdown pill on the right ------- */
 .hero {
   display: flex;
   align-items: flex-start;
@@ -116,8 +106,9 @@
 }
 
 .hero h1 {
+  font-family: var(--font-display);
   margin: 2px 0;
-  font-size: clamp(36px, 10vw, 56px);
+  font-size: clamp(22px, 4vw, 28px);
   line-height: 0.95;
   letter-spacing: -0.03em;
 }
@@ -162,101 +153,39 @@
 .tiles {
   padding: 0;
   list-style: none;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 18px;
   margin: 0;
 }
 
-.tile {
-  min-width: 0;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-stat);
-  background: var(--bg-stat);
-  --tile-ink: var(--text-secondary);
-}
-
-.tile[data-tone="clear"] {
-  --tile-ink: var(--success-ink);
-}
-
-.tile[data-tone="pending"] {
-  --tile-ink: var(--progress-gold);
-}
-
-.tile[data-tone="risk"] {
-  --tile-ink: var(--danger-ink);
-}
-
-.tile > div,
-.tile,
-.tileLink {
-  color: var(--text-primary);
-}
-
-.tileLink,
-.tile:not(:has(.tileLink)) {
-  display: flex;
+.tile { --tile-ink: var(--text-secondary); }
+.tile[data-tone="pending"] { --tile-ink: var(--progress-gold); }
+.tile[data-tone="risk"] { --tile-ink: var(--danger-ink); }
+.tileLink, .tile:not(:has(.tileLink)), .tileText {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  min-height: 56px;
-  padding: 8px 12px;
+  gap: 5px;
+}
+.tileLink {
+  min-height: 44px;
+  color: inherit;
   text-decoration: none;
 }
-
-.tileLink:hover {
-  background: var(--bg-surface-alt);
-  border-radius: inherit;
+.tileLink[href="#today-checkin"] {
+  padding-inline: 12px;
+  border-radius: var(--radius-btn);
+  background: var(--text-primary);
+  color: var(--bg-panel);
 }
+.tileLink[href="#today-checkin"] :is(.tileIcon, .tileLabel) { color: inherit; }
+.tileLink:hover .tileValue { text-decoration: underline; }
+.tileIcon { color: var(--tile-ink); }
+.tileIcon .icon { width: 15px; height: 15px; }
+.tileLabel { color: var(--text-secondary); font-size: var(--type-meta); }
+.tileValue { font-size: var(--type-body-sm); font-weight: 650; }
 
-.tileIcon {
-  flex: 0 0 auto;
-  color: var(--tile-ink);
-}
-
-.tileIcon .icon {
-  width: 30px;
-  height: 30px;
-}
-
-.tileText {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.tileLabel {
-  overflow: hidden;
-  color: var(--text-secondary);
-  font-size: var(--type-meta);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.tileValue {
-  margin: 0;
-  font-size: var(--type-body);
-  font-weight: 650;
-  line-height: 1.2;
-}
-
-/* Keep icons beside their status text, including on phones. */
-@media (max-width: 480px) {
-  .tileLink, .tile:not(:has(.tileLink)) { gap: 6px; min-height: 56px; padding: 8px; }
-  .tileIcon .icon { width: 16px; height: 16px; }
-  .tile .chevron { display: none; }
-  .tileLabel { font-size: 11px; }
-  .tileValue { font-size: 12px; white-space: nowrap; }
-}
-@media (max-width: 360px) {
-  .tiles { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-  .tileLink, .tile:not(:has(.tileLink)) { min-height: 44px; padding: 6px 10px; }
-  .tileText { flex: 1; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
-  .tile .chevron { display: block; }
-}
-
-/* -- Quick actions --------------------------------------------------------- */
 .quickActions {
   display: flex;
   flex-direction: column;
@@ -347,14 +276,6 @@
 
 .trainingLog { scroll-margin-block: 80px; }
 
-.heroIntro {
-  max-width: 34ch;
-  margin: 10px 0 0;
-  color: var(--text-secondary);
-  font-size: 14px;
-  line-height: 1.55;
-}
-
 .injuryConsent h2 {
   margin: 0 0 6px;
   font-size: 16px;
@@ -372,7 +293,7 @@
 }
 
 .tileModifier { color: var(--text-secondary); font-size: 11px; line-height: 1.2; }
-@media (max-width: 720px) { .command { padding-block: 12px; } }
+
 
 .heroDate { flex: none; margin-top: 8px; letter-spacing: 0.04em; }
 .heroPhase { font-family: var(--font-sans); font-size: 13px; letter-spacing: 0; text-transform: none; overflow-wrap: anywhere; }

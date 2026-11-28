@@ -53,20 +53,10 @@ const ARRIVAL_REREAD_DELAY_MS = 1500;
 function TodayLoadingState() {
   return (
     <div className={`today-page ${styles.loading}`} aria-busy="true" aria-label="Loading Today">
-      <section className={`panel today-shell ${styles.command}`} aria-hidden="true">
-        <Skeleton variant="text" width={120} height={42} />
+      <section className={styles.command} aria-hidden="true">
+        <Skeleton variant="text" width={80} height={26} />
         <Skeleton variant="text" width="55%" height={12} />
-        <ul className={styles.tiles}>
-          {[0, 1, 2].map(index => (
-            <li key={index} className={styles.tile}>
-              <Skeleton variant="circle" width={30} height={30} />
-              <span className={styles.tileText}>
-                <Skeleton variant="text" width={48} height={10} />
-                <Skeleton variant="text" width={48} height={14} />
-              </span>
-            </li>
-          ))}
-        </ul>
+        <Skeleton variant="text" width="75%" height={16} />
       </section>
       <section className={`panel ${styles.loadingSession}`} aria-hidden="true" />
     </div>
@@ -134,7 +124,6 @@ function StatusTile({
         <span className={styles.tileValue}>{value}</span>
         {modified ? <span className={styles.tileModifier}>Modified</span> : null}
       </span>
-      {href ? <span className={styles.chevron} aria-hidden="true" /> : null}
     </>
   );
   return (
@@ -443,6 +432,38 @@ export function TodayScreen() {
   const decisionBanner = hasPlan
     ? resolvedDecision.currentGuidanceBanner ?? resolvedDecision.banner
     : getPlanFreeGuidanceBanner(state, resolvedDecision);
+  const checkinFirst = showCheckin && (!decisionBanner || decisionBanner.displayState === "preview");
+  const compactGuidance = !error && !showCheckin && !fightDay && decisionBanner?.displayState === "go"
+    && decisionBanner.tone === "green"
+    && !openInjuryCount && !commandRisks.length
+    && !state.today.recommendation_safety_checks?.some(check => check.result !== "no_session_change");
+  const statusAndFeedback = (
+    <>
+      <TodayReadinessStrip
+        hasPlan={hasPlan}
+        canCheckIn={canCheckIn}
+        loggedToday={loggedToday}
+        needsCheckin={showCheckin}
+        openInjuryCount={openInjuryCount}
+        completionStatus={state.today.completion_status}
+        checkinHref={showCheckin ? "#today-checkin" : undefined}
+        injuriesHref={token ? "#today-injury" : undefined}
+        sessionHref={resolvedDecision.displayTier === "preview" ? undefined : "#today-session"}
+        fightDay={fightDay}
+      />
+      {hasPlan && !fightDay && !error && decisionBanner && resolvedDecision.recommendationState !== "not_checked_in" ? (
+        <details className="today-feedback-disclosure">
+          <summary>Does today&apos;s guidance fit how you feel?</summary>
+          <ContextualFeedback
+            key={`daily-feedback-${state.active_plan?.id ?? "none"}-${state.today.training_day}`}
+            token={token ?? ""}
+            surface="daily_recommendation"
+            className="today-feedback-card"
+          />
+        </details>
+      ) : null}
+    </>
+  );
   // Settle the form before centering an earned Watch so the lock stays in view.
   const readinessForm = (
     <>
@@ -497,7 +518,7 @@ export function TodayScreen() {
           <button type="button" className="secondary-button" onClick={() => void refresh()}>Retry Today</button>
         </section>
       ) : null}
-      <section className={`panel today-shell ${styles.command} ${styles.contentReveal}`}>
+      <section aria-label="Today overview" className={`${styles.command} ${styles.contentReveal}`}>
         <div className={styles.hero}>
           <div className="today-hero-copy">
             {showProgrammeArrival ? null : <h1>Today</h1>}
@@ -516,24 +537,11 @@ export function TodayScreen() {
                   </div>
                 </div>
               ) : <p className={styles.heroPhase}>{planTitle}{weekLabel}</p>
-            ) : (
-              <p className={styles.heroIntro}>Your training, your record. Log coach-led or solo sessions.</p>
-            )}
+            ) : null}
           </div>
           {trainingDayLabel !== "Today" ? <p className={styles.heroDate}>{trainingDayLabel.replace(/\s\d{4}$/, "")}</p> : null}
         </div>
-        <TodayReadinessStrip
-          hasPlan={hasPlan}
-          canCheckIn={canCheckIn}
-          loggedToday={loggedToday}
-          needsCheckin={showCheckin}
-          openInjuryCount={state.open_injuries?.length ?? 0}
-          completionStatus={state.today.completion_status}
-          checkinHref={showCheckin ? "#today-checkin" : undefined}
-          injuriesHref={token ? "#today-injury" : undefined}
-          sessionHref={resolvedDecision.displayTier === "preview" ? undefined : "#today-session"}
-          fightDay={fightDay}
-        />
+        {checkinFirst ? statusAndFeedback : null}
         {/* A refresh marks the guidance stale in place; swapping it for a
             one-line notice collapsed the page and pulled everything below up. */}
         {error ? null : <AutoHeight className={styles.decision}>
@@ -552,26 +560,16 @@ export function TodayScreen() {
                 ? state.today.recommendation_sources?.filter((source) => source !== "today's planned session")
                 : state.today.recommendation_sources}
               confidenceNote={state.today.recommendation_confidence_note}
-            />
+            >
+              {compactGuidance ? statusAndFeedback : null}
+            </TodayDecisionPanel>
           </div>
         </AutoHeight>}
         <TodayRiskWatch
           risks={commandRisks}
           hasActiveInjury={openInjuryCount > 0}
         />
-        {/* Asked beside the guidance it is about, once a check-in has given
-            the athlete something to judge, rather than at the foot of the page. */}
-        {hasPlan && !fightDay && !error && decisionBanner && resolvedDecision.recommendationState !== "not_checked_in" ? (
-          <details className="today-feedback-disclosure">
-            <summary>Does today&apos;s guidance fit how you feel?</summary>
-            <ContextualFeedback
-              key={`daily-feedback-${state.active_plan?.id ?? "none"}-${state.today.training_day}`}
-              token={token ?? ""}
-              surface="daily_recommendation"
-              className="today-feedback-card"
-            />
-          </details>
-        ) : null}
+        {compactGuidance || checkinFirst ? null : statusAndFeedback}
       </section>
 
       {showWeighIn && nutrition ? <TodayWeighInCard token={token!} fightDate={String(activePlan.fight_date)} trainingDay={trainingDate!} workspace={nutrition} onWorkspaceChange={setNutrition} /> : null}
