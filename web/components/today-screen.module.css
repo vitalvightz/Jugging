@@ -1,4 +1,5 @@
 .command {
+  position: relative;
   gap: 8px;
   border-color: var(--border-subtle, rgba(255, 255, 255, 0.1)) !important;
   background: var(--surface-panel, #111216) !important;
@@ -131,7 +132,6 @@
   text-transform: uppercase;
 }
 
-.tileLink:focus-visible,
 .quickAction:focus-visible {
   outline: 2px solid var(--brand-red);
   outline-offset: 2px;
@@ -151,104 +151,6 @@
   border-top: 2px solid var(--text-muted);
   border-right: 2px solid var(--text-muted);
   transform: rotate(45deg);
-}
-
-/* -- Status tiles ---------------------------------------------------------- */
-.tiles {
-  padding: 0;
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin: 0;
-}
-
-.tile {
-  min-width: 0;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-stat);
-  background: var(--bg-stat);
-  --tile-ink: var(--text-secondary);
-}
-
-.tile[data-tone="clear"] {
-  --tile-ink: var(--success-ink);
-}
-
-.tile[data-tone="pending"] {
-  --tile-ink: var(--progress-gold);
-}
-
-.tile[data-tone="risk"] {
-  --tile-ink: var(--danger-ink);
-}
-
-.tile > div,
-.tile,
-.tileLink {
-  color: var(--text-primary);
-}
-
-.tileLink,
-.tile:not(:has(.tileLink)) {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 56px;
-  padding: 8px 12px;
-  text-decoration: none;
-}
-
-.tileLink:hover {
-  background: var(--bg-surface-alt);
-  border-radius: inherit;
-}
-
-.tileIcon {
-  flex: 0 0 auto;
-  color: var(--tile-ink);
-}
-
-.tileIcon .icon {
-  width: 30px;
-  height: 30px;
-}
-
-.tileText {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.tileLabel {
-  overflow: hidden;
-  color: var(--text-secondary);
-  font-size: var(--type-meta);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.tileValue {
-  margin: 0;
-  font-size: var(--type-body);
-  font-weight: 650;
-  line-height: 1.2;
-}
-
-/* Keep icons beside their status text, including on phones. */
-@media (max-width: 480px) {
-  .tileLink, .tile:not(:has(.tileLink)) { gap: 6px; min-height: 56px; padding: 8px; }
-  .tileIcon .icon { width: 16px; height: 16px; }
-  .tile .chevron { display: none; }
-  .tileLabel { font-size: 11px; }
-  .tileValue { font-size: 12px; white-space: nowrap; }
-}
-@media (max-width: 360px) {
-  .tiles { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-  .tileLink, .tile:not(:has(.tileLink)) { min-height: 44px; padding: 6px 10px; }
-  .tileText { flex: 1; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
-  .tile .chevron { display: block; }
 }
 
 /* -- Quick actions --------------------------------------------------------- */
@@ -358,7 +260,6 @@
   :global(html[data-mobile-tab-bar]) .quickActions { display: none; }
 }
 
-.tileModifier { color: var(--text-secondary); font-size: 11px; line-height: 1.2; }
 @media (max-width: 720px) { .command { padding-block: 12px; } }
 
 .heroDate { flex: none; margin-top: 8px; letter-spacing: 0.04em; }
@@ -376,9 +277,9 @@
 
 .contentReveal :global(.today-decision-banner) { animation: none; }
 
-/* Reserve space only while loading; loaded guidance follows its content. */
+/* Loading mirrors the slim verdict line, not the old full card, so nothing
+   jumps when Today arrives. */
 .loading .command {
-  min-block-size: 30rem;
   align-content: start;
 }
 
@@ -514,3 +415,64 @@
 .verdictCompact { display: flex; align-items: center; min-height: 20px; }
 /* As the heading here, it keeps the kicker's size over global h2 rules. */
 .verdictCompact .verdictKicker { font-size: 11px; font-weight: 500; line-height: 1.3; }
+
+/* -- Checked in: the verdict folds to one slim status line ----------------- */
+.collapse { min-width: 0; }
+
+.collapseSummary {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding-right: 24px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.collapseSummary::-webkit-details-marker { display: none; }
+
+/* A chevron that turns when the details are open. */
+.collapseSummary::after {
+  content: "";
+  position: absolute;
+  top: 22px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--text-muted);
+  border-bottom: 2px solid var(--text-muted);
+  transform: rotate(45deg);
+  transition: transform 0.15s ease;
+}
+
+.collapse[open] > .collapseSummary::after { transform: rotate(-135deg); }
+
+.collapseSummary:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 4px; border-radius: 6px; }
+
+.collapseSummary[data-refreshing="true"] { opacity: 0.5; }
+
+.collapseTitle {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.collapseAction {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.collapseSafety {
+  color: var(--tone-ink, var(--text-secondary));
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.collapseBody {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}

@@ -166,7 +166,9 @@ test("without a plan, a current injury hold still leads Today", async () => {
     assert.equal(container.querySelector("section[data-tone]")?.getAttribute("data-tone"), "red");
     assert.match(container.querySelector("[data-verdict]")?.textContent ?? "", /^(No training today|Injury hold)$/);
     assert.match(container.querySelector("#today-decision")?.textContent ?? "", /Active severe injury: Left knee/);
-    assert.match(container.querySelector('[aria-label="Today command status"]')?.textContent ?? "", /1 active/);
+    // Decided, so the verdict is a slim status line; the injury card carries the count.
+    assert.ok(container.querySelector("details > summary [data-verdict]"));
+    assert.equal(container.querySelector('[aria-label="Today command status"]'), null);
     assert.equal(container.querySelector("#today-checkin"), null);
   } finally { await cleanup(); }
 });
@@ -229,10 +231,11 @@ test("a clean plan-free result never describes a session that does not exist", a
     assert.match(lead, /Train as your coach plans/);
     assert.doesNotMatch(lead, /medical clearance/);
     assert.doesNotMatch(lead, /Session unchanged|planned session|planned work/);
-    // All clear: the three tiles fold into one row of ticks.
+    // Checked in: the verdict folds to one slim line, the reasoning behind a tap.
     assert.equal(container.querySelector('[aria-label="Today command status"]'), null);
-    assert.match(container.querySelector(".today-decision-checks")?.textContent ?? "", /Check-in.*Injuries.*Recovery/);
-    assert.equal(container.querySelector("[data-verdict]")?.textContent, "Green light");
+    const verdict = container.querySelector("details > summary [data-verdict]");
+    assert.equal(verdict?.textContent, "Green light");
+    assert.equal(verdict?.closest("details")?.hasAttribute("open"), false);
     assert.equal(container.querySelector("#today-checkin"), null);
   } finally { await cleanup(); }
 });
@@ -242,7 +245,8 @@ test("without consent a plan-free athlete is not asked for readiness data", asyn
     {...CONSENTED, profile: {...CONSENTED.profile, health_consent_granted: false}});
   try {
     assert.equal(container.querySelector("#today-checkin"), null);
-    assert.match(container.querySelector('[aria-label="Today command status"]')?.textContent ?? "", /Readiness.*Not assessed/);
+    // No check-in to ask for and nothing decided: a plain "Today" header.
+    assert.equal(container.querySelector("[data-verdict]")?.textContent, "Today");
   } finally { await cleanup(); }
 });
 

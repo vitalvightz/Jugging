@@ -676,7 +676,6 @@ test("Today renders one recommendation and feedback prompt in the required DOM o
     "utf8",
   );
   const orderedMarkers = [
-    "<TodayReadinessStrip",
     "<TodayDecisionPanel",
     // Compact risks belong to the command surface, immediately after the
     // decision, rather than beneath the injury manager.
@@ -699,11 +698,13 @@ test("Today renders one recommendation and feedback prompt in the required DOM o
   assert.equal((screen.match(/surface="daily_recommendation"/g) ?? []).length, 1);
   assert.ok(screen.includes("resolvedDecision.useSafeReplacement"));
   const normalizedScreen = screen.replace(/\r\n/g, "\n");
-  // Safe replacement puts the check-in after the session; the session keeps
-  // one slot either way so a reorder never remounts it.
+  // The check-in sits inside the verdict card; the Watch follows the session
+  // on a training day, and the session keeps one slot so it never remounts.
   assert.ok(normalizedScreen.indexOf(
-    "{resolvedDecision.useSafeReplacement ? null : readinessForm}\n      {sessionPanel}\n      {resolvedDecision.useSafeReplacement ? readinessForm : null}",
+    "{watchAfterSession ? null : readinessForm}\n      {sessionPanel}\n      {watchAfterSession ? readinessForm : null}",
   ) >= 0);
+  // A training day leads with its session; safe replacement still puts it first.
+  assert.ok(screen.includes("const watchAfterSession = resolvedDecision.useSafeReplacement"));
   assert.equal(sessionPanel.includes("TodayDecisionPanel"), false);
   assert.equal(sessionPanel.includes("ContextualFeedback"), false);
   assert.ok(screen.includes('resolvedDecision.displayTier === "preview"'));

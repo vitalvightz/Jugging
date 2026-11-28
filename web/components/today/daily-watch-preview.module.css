@@ -8,11 +8,35 @@
   overflow: hidden;
 }
 
-.watch h2 {
-  margin: 0 0 4px;
-  font-size: 13px;
-  font-weight: 750;
+/* A film-study kicker in the brand red gives the Watch its own identity. */
+.watch .kicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  color: var(--danger-ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
+
+.kickerIcon { width: 16px; height: 16px; flex: none; }
+
+/* The call to study, or once opened today, a quiet tick. */
+.study .status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.watch[data-studied] .study .status { color: var(--text-secondary); font-weight: 500; }
+.tick { color: var(--success-ink); font-weight: 800; }
 
 .study {
   position: relative;
@@ -108,7 +132,6 @@
   color: var(--text-secondary);
   cursor: pointer;
 }
-.open span { position: absolute; inset: 9px 16px auto auto; }
 .open:hover { color: var(--text-primary); }
 .open:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
 

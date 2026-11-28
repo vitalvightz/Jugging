@@ -389,7 +389,8 @@ for (const width of [320, 390, 1280]) {
     await page.keyboard.press("Home");
     await add.getByRole("button", { name: "Save injury", exact: true }).click();
     await expect(add).toHaveCount(0);
-    await expect(page.getByRole("list", { name: "Today command status" })).toContainText("1 active");
+    // The injury card carries it; Today has no separate status tiles.
+    await expect(manager).toContainText(/left shoulder/i);
     expect(writes[0]).toMatchObject({ injuries: [{ body_area: "left shoulder" }] });
     expect(writes[0]).not.toHaveProperty("plan_id");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -501,7 +502,8 @@ test("a rocked report shows the safety notice at once and Today stops leading wi
   await prompt.getByRole("button", { name: "Save", exact: true }).click();
   const saved = page.getByRole("dialog", { name: "Sparring logged" });
   await expect(saved.getByRole("alert")).toContainText("No more contact today");
-  await expect(page.locator("#today-decision")).toContainText("No more contact today");
+  // Decided days fold to a slim line that keeps the instruction in view.
+  await expect(page.locator("section.today-shell")).toContainText("No more contact today");
   expect(writes.filter(row => "head_contact" in row)).toHaveLength(1);
   await page.screenshot({ path: test.info().outputPath("rocked-today.png"), fullPage: true });
 });
@@ -524,7 +526,7 @@ for (const width of [320, 390, 1280]) {
     await expect(page.locator("#today-checkin")).toHaveCount(0);
     // All clear: the status tiles fold into one row of ticks under the verdict.
     await expect(page.getByRole("list", { name: "Today command status" })).toHaveCount(0);
-    await expect(page.locator(".today-decision-checks")).toContainText("Check-in");
+    await expect(page.locator("details > summary [data-verdict]")).toBeVisible();
     await expect(page.locator("[data-verdict]")).toHaveText("Green light");
     await expect(page.locator("#today-decision")).toContainText("Train as your coach plans");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -538,8 +540,8 @@ test("a plan-free athlete reporting high pain is pulled back, not cleared", asyn
   const checkin = page.locator("#today-checkin");
   await checkin.getByRole("group", { name: "Pain", exact: true }).getByRole("button", { name: "High", exact: true }).click();
   await checkin.getByRole("button", { name: "Submit check-in", exact: true }).click();
-  await expect(page.locator("#today-decision")).toContainText("Use rehab or easy mobility only");
-  await expect(page.locator("#today-decision")).not.toContainText("Train as your coach plans");
+  await expect(page.locator("section.today-shell")).toContainText("Use rehab or easy mobility only");
+  await expect(page.locator("section.today-shell")).not.toContainText("Train as your coach plans");
 });
 
 for (const width of [320, 390, 1280]) {

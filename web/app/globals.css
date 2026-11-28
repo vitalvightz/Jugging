@@ -8293,8 +8293,7 @@ html[data-theme="light"] .today-readiness-strip [data-tone="risk"] dd::before {
 }
 
 /* Checked rows carry their outcome: a tick for clear, a mark for a flag. */
-.today-decision-values li[data-result]::before,
-.today-decision-check::before {
+.today-decision-values li[data-result]::before {
   display: inline-block;
   width: 14px;
   margin-right: 6px;
@@ -8302,8 +8301,7 @@ html[data-theme="light"] .today-readiness-strip [data-tone="risk"] dd::before {
   text-align: center;
 }
 
-.today-decision-values li[data-result="clear"]::before,
-.today-decision-check::before {
+.today-decision-values li[data-result="clear"]::before {
   content: "✓";
   color: var(--success-ink);
 }
@@ -22175,19 +22173,6 @@ html[data-theme="light"] .sp-status-tag[data-tone="neutral"] {
    positioning. */
 .today-feedback-card {
   margin-top: 0;
-}
-
-.today-feedback-disclosure > summary {
-  min-height: 44px;
-  align-content: center;
-  color: var(--text-secondary);
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.today-feedback-disclosure > summary:focus-visible {
-  outline: 2px solid var(--brand-red);
-  outline-offset: 2px;
 }
 
 .feedback-question {

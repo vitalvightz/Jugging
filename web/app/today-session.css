@@ -1036,22 +1036,6 @@ html .today-page .today-decision-banner[data-headless="true"][data-tone] {
   border-radius: var(--radius-stat);
 }
 
-/* All clear: one quiet row of ticks instead of three "fine" tiles. */
-.today-page .today-decision-checks,
-.today-page .today-decision-banner .today-decision-disclosure > summary.today-decision-checks {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 14px;
-  min-height: 44px;
-  margin: 0;
-  border-top: 1px solid var(--border-subtle);
-  color: var(--text-secondary);
-  font-size: 13px;
-  font-weight: 500;
-}
-
-
 /* Today ends on its own content; the disclaimer stays, but quietly. */
 @media (max-width: 720px) {
   .app-content:has(.today-page) > .app-safety-footer {

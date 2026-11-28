@@ -51,7 +51,7 @@ export function TodayDecisionPanel({
   confidenceNote,
   compactPreview = false,
   headless = false,
-  clearChecks: clearCheckLabels,
+  flatEvidence = false,
 }: {
   banner: TodayDecisionBanner | null;
   tier?: TodayDecisionTier;
@@ -68,9 +68,9 @@ export function TodayDecisionPanel({
   /** Today renders the verdict header (badge, date, headline) itself, so the
    * panel drops its own scope label and chip. */
   headless?: boolean;
-  /** All-clear checks shown as one quiet row of ticks. With evidence it is the
-   * disclosure's summary; without, a plain line. */
-  clearChecks?: string[];
+  /** Already behind a tap (Today's folded verdict): show the evidence
+   * directly instead of nesting a second disclosure. */
+  flatEvidence?: boolean;
 }) {
   if (!banner) {
     return null;
@@ -144,14 +144,64 @@ export function TodayDecisionPanel({
   // The reasons open by themselves only when they decide whether to train at
   // all (a red day, a safety notice); an adjusted day keeps them a tap away.
   const openEvidence = isCurrentGuidance && (isSafetyNotice || banner.tone === "red");
-  const clearChecks = (clearCheckLabels ?? []).filter((check) => check.trim());
-  const checkRow = clearChecks.length ? (
-    <>
-      {clearChecks.map((check) => (
-        <span key={check} className="today-decision-check">{check}</span>
-      ))}
-    </>
-  ) : null;
+
+  const evidence = (
+    <dl className="today-decision-evidence" data-evidence-count={evidenceCount}>
+      {triggerLabels.length ? (
+        <div className="today-decision-row">
+          <dt>What changed</dt>
+          <dd>
+            <ul className="today-decision-values">
+              {triggerLabels.map((trigger) => (
+                <li key={trigger}>{trigger}</li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+      ) : null}
+      {checks.length ? (
+        <div className="today-decision-row">
+          <dt>Checked</dt>
+          <dd>
+            <ul className="today-decision-values">
+              {checks.map((check) => (
+                <li key={check.code} data-result={check.clear ? "clear" : "flag"}>
+                  {`${check.label}: ${check.result_label}`}
+                </li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+      ) : null}
+      {contextLabels.length ? (
+        <div className="today-decision-row">
+          <dt>Where you are in camp</dt>
+          <dd>
+            <ul className="today-decision-values">
+              {contextLabels.map((contextLabel) => (
+                <li key={contextLabel}>{contextLabel}</li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+      ) : null}
+      {usedSources.length || note ? (
+        <div className="today-decision-row">
+          <dt>Based on</dt>
+          <dd>
+            {usedSources.length ? (
+              <ul className="today-decision-inputs">
+                {usedSources.map((source) => (
+                  <li key={source}>{source}</li>
+                ))}
+              </ul>
+            ) : null}
+            {note ? <span className="today-decision-gap">{note}</span> : null}
+          </dd>
+        </div>
+      ) : null}
+    </dl>
+  );
   return (
     <div
       id="today-decision"
@@ -178,76 +228,16 @@ export function TodayDecisionPanel({
             {directive.rest ? <span className="today-decision-action-rest">{directive.rest}</span> : null}
           </p>
         ) : null}
-        {!isCompactPreview && !sameGuidance(banner.detail, banner.action) ? <p className="today-decision-detail">{banner.detail}</p> : null}
+        {!isCompactPreview && banner.detail?.trim() && !sameGuidance(banner.detail, banner.action) ? <p className="today-decision-detail">{banner.detail}</p> : null}
         {banner.safety && !isSupersededReadinessMessage(banner.safety) && !sameGuidance(banner.safety, banner.action) && (isCompactPreview || !sameGuidance(banner.safety, banner.detail)) ? (
           <p className="today-decision-safety">{banner.safety}</p>
         ) : null}
       </div>
-      {checkRow && !hasEvidence ? <p className="today-decision-checks">{checkRow}</p> : null}
-      {hasEvidence ? (
+      {hasEvidence && flatEvidence ? evidence : null}
+      {hasEvidence && !flatEvidence ? (
         <details className="today-decision-disclosure" open={openEvidence}>
-          {checkRow ? (
-            <summary className="today-decision-checks" aria-label={`What we checked: ${clearChecks.join(", ")} all clear`}>
-              {checkRow}
-            </summary>
-          ) : (
-            <summary>{isSafetyNotice ? "Why we're flagging this" : "What we checked"}</summary>
-          )}
-        <dl className="today-decision-evidence" data-evidence-count={evidenceCount}>
-          {triggerLabels.length ? (
-            <div className="today-decision-row">
-              <dt>What changed</dt>
-              <dd>
-                <ul className="today-decision-values">
-                  {triggerLabels.map((trigger) => (
-                    <li key={trigger}>{trigger}</li>
-                  ))}
-                </ul>
-              </dd>
-            </div>
-          ) : null}
-          {checks.length ? (
-            <div className="today-decision-row">
-              <dt>Checked</dt>
-              <dd>
-                <ul className="today-decision-values">
-                  {checks.map((check) => (
-                    <li key={check.code} data-result={check.clear ? "clear" : "flag"}>
-                      {`${check.label}: ${check.result_label}`}
-                    </li>
-                  ))}
-                </ul>
-              </dd>
-            </div>
-          ) : null}
-          {contextLabels.length ? (
-            <div className="today-decision-row">
-              <dt>Where you are in camp</dt>
-              <dd>
-                <ul className="today-decision-values">
-                  {contextLabels.map((contextLabel) => (
-                    <li key={contextLabel}>{contextLabel}</li>
-                  ))}
-                </ul>
-              </dd>
-            </div>
-          ) : null}
-          {usedSources.length || note ? (
-            <div className="today-decision-row">
-              <dt>Based on</dt>
-              <dd>
-                {usedSources.length ? (
-                  <ul className="today-decision-inputs">
-                    {usedSources.map((source) => (
-                      <li key={source}>{source}</li>
-                    ))}
-                  </ul>
-                ) : null}
-                {note ? <span className="today-decision-gap">{note}</span> : null}
-              </dd>
-            </div>
-          ) : null}
-        </dl>
+          <summary>{isSafetyNotice ? "Why we're flagging this" : "What we checked"}</summary>
+          {evidence}
         </details>
       ) : null}
     </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { DailyWatch } from "@/lib/api-schema.generated";
 import { UnlxckMark } from "@/components/brand/unlxck-mark";
 import { useFadeThrough } from "@/components/fade-through";
@@ -8,10 +8,26 @@ import { UNLOCK_TIMELINE } from "@/lib/brand/unlxck-mark";
 import { InjuryDetailSheet } from "./injury-detail-sheet";
 import styles from "./daily-watch-preview.module.css";
 
-export function DailyWatchPreview({ watch, locked, saving, reveal, onPreviewSession }: {
-  watch: DailyWatch; locked: boolean; saving: boolean; reveal: boolean; onPreviewSession?: () => void;
+const STUDIED_KEY = "unlxck:watch-studied:v1";
+
+/** The day's Watch counts as studied once its briefing is opened. Kept on this
+ * device only: it is a nudge, not a record, so a failed read just reads unseen. */
+function readStudied(day: string | undefined): boolean {
+  if (!day) return false;
+  try { return window.localStorage.getItem(STUDIED_KEY) === day; } catch { return false; }
+}
+
+function markStudied(day: string | undefined) {
+  if (!day) return;
+  try { window.localStorage.setItem(STUDIED_KEY, day); } catch { /* private mode: stay unseen */ }
+}
+
+export function DailyWatchPreview({ watch, day, locked, saving, reveal, onPreviewSession }: {
+  watch: DailyWatch; day?: string; locked: boolean; saving: boolean; reveal: boolean; onPreviewSession?: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [studied, setStudied] = useState(false);
+  useEffect(() => setStudied(readStudied(day)), [day]);
   const fadeThrough = useFadeThrough();
   const cover = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -19,19 +35,28 @@ export function DailyWatchPreview({ watch, locked, saving, reveal, onPreviewSess
   }, [saving, reveal]);
 
   return (
-    <section className={styles.watch} aria-labelledby="daily-watch-heading">
-      <h2 id="daily-watch-heading">Today&apos;s Watch</h2>
+    <section className={styles.watch} data-studied={studied || undefined} aria-labelledby="daily-watch-heading">
+      <h2 id="daily-watch-heading" className={styles.kicker}>
+        <svg className={styles.kickerIcon} viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
+          <path d="M10 9.5v5l4.5-2.5z" fill="currentColor" />
+        </svg>
+        Today&apos;s Watch
+      </h2>
       {!locked && (
         <button type="button" className={styles.open} aria-label="Open today's Watch"
-          onClick={() => fadeThrough(() => setOpen(true))}>
-          <span aria-hidden="true">→</span>
-        </button>
+          onClick={() => fadeThrough(() => { markStudied(day); setStudied(true); setOpen(true); })} />
       )}
       <div className={styles.study} data-locked={locked || undefined} data-reveal={reveal || undefined}
         style={{ "--reveal-duration": `${UNLOCK_TIMELINE.durationMs}ms` } as CSSProperties}>
         <div className={styles.content} aria-hidden={locked || undefined}>
           <h3>{watch.title}</h3>
           <p>{watch.insight}</p>
+          {locked ? null : (
+            <p className={styles.status} aria-hidden="true">
+              {studied ? <><span className={styles.tick}>✓</span> Studied today</> : <>Study today&apos;s insight <span>→</span></>}
+            </p>
+          )}
         </div>
         <div ref={cover} className={styles.cover} aria-hidden={!locked || undefined}>
           <a href={locked ? "#today-checkin" : undefined} className={styles.unlock}>

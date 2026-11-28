@@ -1,0 +1,76 @@
+.card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 12px;
+  margin-block: 0 16px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--success-ink) 30%, var(--border-default));
+  border-radius: var(--radius-card, 16px);
+  background: color-mix(in srgb, var(--success-ink) 6%, var(--bg-panel));
+}
+
+.badge {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--success-ink) 16%, transparent);
+  color: var(--success-ink);
+  font-weight: 800;
+}
+
+.text { min-width: 0; }
+
+.card .title { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.2; }
+
+.session {
+  overflow: hidden;
+  margin: 2px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.xp {
+  margin: 0;
+  color: var(--success-ink);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.stats {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 0;
+}
+
+.stats dt {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.stats dd { margin: 2px 0 0; font-size: 14px; font-weight: 600; }
+
+.track {
+  grid-column: 1 / -1;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-primary) 10%, transparent);
+}
+
+.track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--success-ink);
+}

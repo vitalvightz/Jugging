@@ -29,7 +29,8 @@ for (const width of [390, 1280]) {
     await expect(loading.locator(":scope > section")).toHaveCount(2);
     expect((await loading.innerText()).trim()).toBe("");
     const commandBefore = await loading.locator(":scope > section").first().boundingBox();
-    expect(commandBefore!.height).toBeGreaterThanOrEqual(480);
+    // A slim placeholder in the shape of the verdict line, not the old 480px card.
+    expect(commandBefore!.height).toBeLessThan(160);
     const sessionBefore = await loading.locator(":scope > section").last().boundingBox();
     expect(sessionBefore!.y + sessionBefore!.height).toBeGreaterThan(900);
     const shimmer = () => loading.locator(":scope > section").evaluateAll(elements => elements.map(element => {
@@ -46,8 +47,7 @@ for (const width of [390, 1280]) {
     await expect(loading).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeVisible();
     const commandAfter = await page.locator(".today-shell").boundingBox();
-    // #3214 keeps the loading reservation but lets loaded guidance fit its content.
-    expect(commandAfter!.height).toBeLessThan(commandBefore!.height);
+    // The card starts where its placeholder was; it grows with its content.
     expect(Math.abs(commandAfter!.y - commandBefore!.y)).toBeLessThan(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.waitForTimeout(220); // Capture after the opacity reveal.
