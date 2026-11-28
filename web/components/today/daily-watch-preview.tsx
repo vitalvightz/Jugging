@@ -52,11 +52,11 @@ export function DailyWatchPreview({ watch, day, athleteId, locked, saving, revea
         <div className={styles.content} aria-hidden={locked || undefined}>
           <h3>{watch.title}</h3>
           <p>{watch.insight}</p>
-          {locked ? null : (
-            <p className={styles.status} aria-hidden="true">
-              {studied ? <><span className={styles.tick}>✓</span> Viewed today</> : <>Study today&apos;s insight <span>→</span></>}
-            </p>
-          )}
+          {/* Present while locked too (under the blur) so unlocking never
+              changes the card's height. */}
+          <p className={styles.status} aria-hidden="true">
+            {studied ? <><span className={styles.tick}>✓</span> Viewed today</> : <>Study today&apos;s insight <span>→</span></>}
+          </p>
         </div>
         <div ref={cover} className={styles.cover} aria-hidden={!locked || undefined}>
           <a href={locked ? "#today-checkin" : undefined} className={styles.unlock}>
