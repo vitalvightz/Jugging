@@ -108,6 +108,10 @@ export function AuthForm({
   const [verificationEmail, setVerificationEmail] = useState<string | null>(null);
   const [verificationCode, setVerificationCode] = useState("");
   const [resendCooldown, setResendCooldown] = useState(0);
+  // The code step has no security check of its own: the one passed at signup
+  // already covered it, and verifying a code needs none. Only a resend does
+  // (Supabase checks it on /resend), so it runs only once Resend is tapped.
+  const [resendChallengeOpen, setResendChallengeOpen] = useState(false);
   const [isVerifyPending, startVerifyTransition] = useTransition();
   const [isResendPending, startResendTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
@@ -153,6 +157,18 @@ export function AuthForm({
   }, [resendCooldown]);
 
   const handleCaptchaUnavailable = useCallback(() => {
+    setError(CAPTCHA_UNAVAILABLE_MESSAGE);
+  }, []);
+  const sendResendRef = useRef<(token: string | undefined) => void>(() => undefined);
+  // Stable, so the widget is not re-created on every render.
+  const handleResendToken = useCallback((token: string | null) => {
+    setCaptchaToken(token);
+    if (!token) return;
+    setResendChallengeOpen(false);
+    sendResendRef.current(token);
+  }, []);
+  const handleResendCaptchaUnavailable = useCallback(() => {
+    setResendChallengeOpen(false);
     setError(CAPTCHA_UNAVAILABLE_MESSAGE);
   }, []);
 
@@ -397,12 +413,16 @@ export function AuthForm({
     if (!verificationEmail) return;
     setMessage(null);
     setError(null);
-    const captchaTokenForRequest = requiresCaptcha ? captchaToken ?? undefined : undefined;
-    if (requiresCaptcha && !captchaTokenForRequest) {
-      setError(CAPTCHA_REQUIRED_MESSAGE);
+    if (requiresCaptcha && !captchaToken) {
+      // Sent from handleResendToken as soon as the check passes.
+      setResendChallengeOpen(true);
       return;
     }
+    sendResendCode(requiresCaptcha ? captchaToken ?? undefined : undefined);
+  }
 
+  function sendResendCode(captchaTokenForRequest: string | undefined) {
+    if (!verificationEmail) return;
     startResendTransition(async () => {
       let result;
       try {
@@ -429,10 +449,15 @@ export function AuthForm({
     });
   }
 
+  useEffect(() => {
+    sendResendRef.current = sendResendCode;
+  });
+
   function handleUseDifferentEmail() {
     setVerificationEmail(null);
     setVerificationCode("");
     setResendCooldown(0);
+    setResendChallengeOpen(false);
     setMessage(null);
     setError(null);
   }
@@ -546,12 +571,14 @@ export function AuthForm({
               <p className="muted auth-verify-hint">{t("linkFallback")}</p>
             </div>
 
-            <TurnstileChallenge
-              action="signup"
-              onTokenChange={setCaptchaToken}
-              onUnavailable={handleCaptchaUnavailable}
-              resetKey={captchaResetKey}
-            />
+            {resendChallengeOpen ? (
+              <TurnstileChallenge
+                action="signup"
+                onTokenChange={handleResendToken}
+                onUnavailable={handleResendCaptchaUnavailable}
+                resetKey={captchaResetKey}
+              />
+            ) : null}
 
             <div className="form-actions auth-form-actions">
               <button
@@ -566,7 +593,8 @@ export function AuthForm({
                   type="button"
                   className="auth-text-link auth-magic-link-action"
                   onClick={handleResendCode}
-                  disabled={isResendPending || resendCooldown > 0 || isCaptchaBlocked}
+                  disabled={isResendPending || resendChallengeOpen || resendCooldown > 0}
+                  aria-busy={isResendPending || resendChallengeOpen || undefined}
                 >
                   {resendCooldown > 0 ? t("resendIn", { seconds: resendCooldown }) : t("resendCode")}
                 </button>
