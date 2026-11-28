@@ -70,7 +70,7 @@ export function TodayReadinessForm({
   onSavingChange,
   embedded = false,
 }: {
-  /** Inside Today's "Check in first" card: no card or heading of its own. */
+  /** Inside Today's check-in card: no card or heading of its own. */
   embedded?: boolean;
   /** Omitted when the athlete has no active programme. */
   plan?: TodayActivePlan;

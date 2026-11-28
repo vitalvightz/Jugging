@@ -1099,8 +1099,9 @@ html .today-page .today-decision-banner[data-headless="true"][data-tone] {
   font-size: 13px;
 }
 
-/* -- Check-in inside the "Check in first" card ------------------------------
-   Each question is one row: a short label, then its three answers. */
+/* -- Check-in inside Today's top card ---------------------------------------
+   Each question is one row: a short label, then its answers as one segmented
+   track (a quiet groove, the chosen answer filled). */
 .today-checkin-embedded { scroll-margin-block: 80px; }
 
 .today-checkin-embedded .today-checkin-form { gap: 8px; }
@@ -1113,15 +1114,32 @@ html .today-page .today-decision-banner[data-headless="true"][data-tone] {
 
 .today-checkin-embedded .today-field-label { font-size: 10px; }
 
+.today-page .today-checkin-embedded .today-segment-row {
+  flex-wrap: nowrap;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--text-primary) 4%, transparent);
+}
+
 .today-page .today-checkin-embedded .today-checkin-form .today-segment {
-  min-height: 40px;
+  min-height: 38px;
   padding: 4px 6px;
+  border-radius: 8px;
   font-size: 13px;
   box-shadow: none;
+  transform: none;
+}
+
+.today-page .today-checkin-embedded .today-checkin-form .today-segment:not(.today-segment-active) {
+  border-color: transparent;
+  background: none;
 }
 
 .today-checkin-embedded .today-red-flags {
-  padding: 0 12px;
+  padding: 0;
+  border: 0;
   background: none;
 }
 
@@ -1129,13 +1147,14 @@ html .today-page .today-decision-banner[data-headless="true"][data-tone] {
   display: flex;
   align-items: center;
   min-height: 44px;
+  color: var(--text-secondary);
   font-size: 13px;
   font-weight: 600;
 }
 
 .today-checkin-embedded .today-red-flags[open] { padding-bottom: 12px; }
 
-.today-checkin-embedded .today-primary-action { min-height: 48px; }
+.today-checkin-embedded .today-primary-action { min-height: 46px; }
 
 @media (max-width: 360px) {
   .today-checkin-embedded .today-field-group { grid-template-columns: minmax(0, 1fr); gap: 6px; }

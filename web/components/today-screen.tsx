@@ -247,13 +247,24 @@ const VERDICT_ICON: Record<TodayDecisionTone, TileIconName> = {
   neutral: "clock",
 };
 
-/** The lead of Today: a tone badge, the day, and one short verdict. */
-function TodayVerdict({ tone, kicker, title, line }: {
+/** The lead of Today: a tone badge, the day, and one short verdict. Compact,
+ * it is a single slim line over the check-in it introduces. */
+function TodayVerdict({ tone, kicker, title, line, compact = false }: {
   tone: TodayDecisionTone;
   kicker: string;
   title: string;
   line?: string;
+  compact?: boolean;
 }) {
+  if (compact) {
+    return (
+      <div className={styles.verdictCompact}>
+        <h1 className="sr-only">Today</h1>
+        <h2 className={styles.verdictCompactTitle} data-verdict>{title}</h2>
+        {kicker ? <p className={styles.verdictKicker}>{kicker}</p> : null}
+      </div>
+    );
+  }
   return (
     <div className={styles.verdict}>
       <h1 className="sr-only">Today</h1>
@@ -487,7 +498,7 @@ export function TodayScreen() {
   const todaySessionTitle = hasPlan && resolvedDecision.hasSession && resolvedDecision.sessionIsToday
     ? getSessionTitle(state.today.next_session).trim() : "";
   const verdictTitle = verdictBanner ? getTodayVerdictHeadline(verdictBanner)
-    : showCheckin ? "Check in first" : fightDay ? "Fight day" : restDay ? "Rest day" : "Today";
+    : showCheckin ? "Daily check-in" : fightDay ? "Fight day" : restDay ? "Rest day" : "Today";
   // The questions sit right under the headline, so no line explains them;
   // only the session they set the day for is named.
   const verdictLine = !verdictBanner && showCheckin
@@ -592,7 +603,11 @@ export function TodayScreen() {
         ) : (
           // Stale in place during a refresh, like the guidance beneath it.
           <div className={styles.decisionBody} data-refreshing={isRefreshing ? "true" : undefined} aria-busy={isRefreshing || undefined}>
-            <TodayVerdict tone={verdictTone} kicker={verdictKicker} title={verdictTitle} line={verdictLine} />
+            {checkinLeads ? (
+              <TodayVerdict compact tone={verdictTone} kicker={dayLabel} title={verdictTitle} />
+            ) : (
+              <TodayVerdict tone={verdictTone} kicker={verdictKicker} title={verdictTitle} line={verdictLine} />
+            )}
           </div>
         )}
         {showStrip ? (
