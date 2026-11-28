@@ -15,6 +15,7 @@ import { XP_ACTIONS, resolveXpLevel, type XpAction, type XpAwardRecord } from "@
 import { getXpProgress, recordAppActivity } from "@/lib/xp-api";
 import { XP_REFRESH_EVENT } from "@/lib/xp-events";
 import { createFreshXpProgress, type XpProgress } from "@/lib/xp-progress";
+import { earnsUnlock, streakMilestoneReached } from "@/lib/unlock-moments";
 
 export const XP_PROGRESS_POLL_MS = 60_000;
 // Passive refreshes (tab focus, visibility, the poll) are skipped when progress
@@ -30,6 +31,12 @@ export type XpFeedbackEvent =
       label: string;
       awardIds: string[];
       actions: XpAction[];
+      /** Play the UNLXCK unlock on this confirmation (see lib/unlock-moments). */
+      unlock: boolean;
+    }
+  | {
+      kind: "streak";
+      days: number;
     }
   | {
       kind: "level_up";
@@ -157,6 +164,8 @@ export function XpProvider({ children }: Readonly<{ children: ReactNode }>) {
         const previousLevel = resolveXpLevel(previous.state.totalXp).currentLevel;
         const currentLevel = resolveXpLevel(next.state.totalXp).currentLevel;
         const awardIds = newAwards.map((award) => award.id);
+        const streakDays = streakMilestoneReached(previous.streaks.adherence, next.streaks.adherence);
+        const actions = newAwards.map((award) => award.action);
 
         if (currentLevel.level > previousLevel.level) {
           feedback = {
@@ -172,8 +181,11 @@ export function XpProvider({ children }: Readonly<{ children: ReactNode }>) {
             amount: newAwards.reduce((total, award) => total + award.amount, 0),
             label: feedbackLabel(newAwards),
             awardIds,
-            actions: newAwards.map((award) => award.action),
+            actions,
+            unlock: earnsUnlock(actions) || streakDays !== null,
           };
+        } else if (streakDays !== null) {
+          feedback = { kind: "streak", days: streakDays };
         }
       }
 

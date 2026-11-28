@@ -17992,6 +17992,13 @@ html[data-app-surface="workspace"][data-theme="dark"] .desktop-nav-toggle {
   flex-shrink: 0;
 }
 
+/* Unlock moments (lib/unlock-moments.ts) swap the dot for the animated mark. */
+.toast-mark {
+  display: block;
+  flex-shrink: 0;
+  color: var(--text-primary);
+}
+
 .toast-success {
   border-color: rgba(99, 153, 34, 0.32);
 }

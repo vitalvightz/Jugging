@@ -23,11 +23,17 @@ export function XpAwardFeedback() {
   const { showToast } = useToast();
 
   useEffect(() => {
+    if (feedback?.kind === "streak") {
+      showToast(`${feedback.days}-day training streak`, { tone: "success", durationMs: 4_500, delayMs: ROUTINE_DELAY_MS, unlock: true });
+      dismissFeedback();
+      return;
+    }
     if (!feedback || feedback.kind !== "routine") return;
     showToast(`+${feedback.amount} XP: ${feedback.label}`, {
       tone: "success",
       durationMs: 4_500,
       delayMs: ROUTINE_DELAY_MS,
+      unlock: feedback.unlock,
       merge: { suffix: `+${feedback.amount} XP`, keys: feedback.actions },
     });
     dismissFeedback();
