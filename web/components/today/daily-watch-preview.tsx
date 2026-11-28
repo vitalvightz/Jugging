@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import type { DailyWatch } from "@/lib/api-schema.generated";
 import { UnlxckMark } from "@/components/brand/unlxck-mark";
 import { useFadeThrough } from "@/components/fade-through";
@@ -17,6 +17,11 @@ function readStudied(day: string | undefined, athleteId: string | undefined): bo
   try { return window.localStorage.getItem(`${STUDIED_KEY}:${athleteId}`) === day; } catch { return false; }
 }
 
+function subscribeStorage(onChange: () => void): () => void {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
+}
+
 function markStudied(day: string | undefined, athleteId: string | undefined) {
   if (!day || !athleteId) return;
   try { window.localStorage.setItem(`${STUDIED_KEY}:${athleteId}`, day); } catch { /* private mode: stay unseen */ }
@@ -26,8 +31,10 @@ export function DailyWatchPreview({ watch, day, athleteId, locked, saving, revea
   watch: DailyWatch; day?: string; athleteId?: string; locked: boolean; saving: boolean; reveal: boolean; onPreviewSession?: () => void;
 }) {
   const [open, setOpen] = useState(false);
-  const [studied, setStudied] = useState(false);
-  useEffect(() => setStudied(readStudied(day, athleteId)), [day, athleteId]);
+  // Read from storage without an effect; the server render reads unseen.
+  const stored = useSyncExternalStore(subscribeStorage, () => readStudied(day, athleteId), () => false);
+  const [openedNow, setOpenedNow] = useState(false);
+  const studied = stored || openedNow;
   const fadeThrough = useFadeThrough();
   const cover = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -45,7 +52,7 @@ export function DailyWatchPreview({ watch, day, athleteId, locked, saving, revea
       </h2>
       {!locked && (
         <button type="button" className={styles.open} aria-label="Open today's Watch"
-          onClick={() => fadeThrough(() => { markStudied(day, athleteId); setStudied(true); setOpen(true); })} />
+          onClick={() => fadeThrough(() => { markStudied(day, athleteId); setOpenedNow(true); setOpen(true); })} />
       )}
       <div className={styles.study} data-locked={locked || undefined} data-reveal={reveal || undefined}
         style={{ "--reveal-duration": `${UNLOCK_TIMELINE.durationMs}ms` } as CSSProperties}>
