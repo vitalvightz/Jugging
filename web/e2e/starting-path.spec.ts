@@ -14,7 +14,7 @@ const longWatch = {
   insight: "Use the first exchanges to gather specific information instead of trying to solve the entire matchup immediately.",
 };
 
-async function setup(page: Page, baseURL: string, options: { path?: string | null; failSave?: boolean; failMe?: boolean; failToday?: boolean; terms?: boolean; plan?: boolean; consent?: boolean; rejectConsent?: boolean; failConsent?: boolean; manualHistory?: TrainingHistorySession[]; sharedHistory?: TrainingHistorySession[]; activePlan?: boolean; scheduledSession?: "today" | "next"; dailyWatch?: boolean; recoveryDay?: boolean; legacyWatch?: boolean; appearance?: "light" | "dark"; sports?: string[] } = {}) {
+async function setup(page: Page, baseURL: string, options: { path?: string | null; failSave?: boolean; failMe?: boolean; failToday?: boolean; terms?: boolean; plan?: boolean; consent?: boolean; rejectConsent?: boolean; failConsent?: boolean; manualHistory?: TrainingHistorySession[]; sharedHistory?: TrainingHistorySession[]; activePlan?: boolean; scheduledSession?: "today" | "next"; dailyWatch?: boolean; recoveryDay?: boolean; legacyWatch?: boolean; appearance?: "light" | "dark"; sports?: string[]; loggedSession?: boolean; startableSession?: boolean } = {}) {
   await isolateFromNetwork(page, baseURL);
   const storageKey = `sb-${new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://stub.supabase.co").hostname.split(".")[0]}-auth-token`;
   await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [storageKey, JSON.stringify({
@@ -59,9 +59,9 @@ async function setup(page: Page, baseURL: string, options: { path?: string | nul
     }
     if (endpoint === "/api/today") return options.failToday ? json({ detail: "Unavailable" }, 503) : json({
       active_plan: options.activePlan ? { id: "plan-9", name: "Autumn camp", phase: "GPP", fight_date: "2026-12-12" } : {},
-      today: { training_day: "2026-10-18", warnings: [], next_session: {}, completion_status: "not_started", session_scope: "none",
+      today: { training_day: "2026-10-18", warnings: [], next_session: {}, completion_status: options.loggedSession ? "done" : "not_started", session_scope: "none",
         ...(options.dailyWatch ? { daily_watch_unlocked: Boolean(checkin), daily_watch: options.legacyWatch ? { title: longWatch.title, insight: longWatch.insight } : { ...longWatch, is_recovery_day: options.recoveryDay } } : {}),
-        ...(options.scheduledSession ? { next_session: { title: "Hard sparring", session_relation: options.scheduledSession }, session_scope: options.scheduledSession } : {}),
+        ...(options.scheduledSession ? { next_session: { title: "Hard sparring", session_relation: options.scheduledSession, ...(options.startableSession ? { session_id: "sparring-1" } : {}) }, session_scope: options.scheduledSession } : {}),
         ...(checkin ? { recommendation_state: checkin.recommendation_state, decision_tier: checkin.decision_tier, recommendation_reason: checkin.recommendation_reason }
           : { recommendation_state: "not_checked_in", decision_tier: "not_checked_in" }) },
       open_injuries: injuries, risk_watch: [], week_summary: {}, quick_actions: [],
@@ -627,7 +627,7 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [390, "dark"],
     const training = appearance === "dark";
     const legacyWatch = !training && width === 320;
     await setup(page, baseURL!, { activePlan: true, plan: true, path: "plan_first", dailyWatch: true, appearance, legacyWatch,
-      scheduledSession: training || width === 390 ? "today" : "next", recoveryDay: !training });
+      scheduledSession: training ? "today" : "next", recoveryDay: !training, startableSession: training });
     await page.goto("/today");
     const watch = page.getByRole("region", { name: "Today's Watch" });
     await expect(watch.getByRole("link", { name: "Check in to unlxck" })).toHaveAttribute("href", "#today-checkin");
@@ -662,7 +662,7 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [390, "dark"],
     }, { times: 1 });
     await submit.click();
     try {
-      await expect(watch.getByText("Saving check-in…")).toBeInViewport();
+      await expect(watch.getByRole("link", { name: "Check in to unlxck" })).toBeInViewport();
       await expect(watch.locator("[data-watch-mark]")).toBeInViewport({ ratio: 1 });
       await expect(watch.getByRole("button", { name: "Open today's Watch" })).toHaveCount(0);
       if (width === 390) await watch.screenshot({ path: test.info().outputPath("watch-saving.png") });
@@ -682,6 +682,15 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [390, "dark"],
     await page.reload();
     await expect(watch.getByRole("heading", { name: longWatch.title })).toBeVisible();
     await expect(watch.getByRole("link", { name: "Check in to unlxck" })).toHaveCount(0);
+    const sessionCard = page.locator("#today-session");
+    const order = await sessionCard.evaluate((card) =>
+      Boolean(card.compareDocumentPosition(document.querySelector('[aria-labelledby="daily-watch-heading"]')!) & Node.DOCUMENT_POSITION_FOLLOWING));
+    expect(order).toBe(training);
+    if (training) {
+      await expect(sessionCard.getByRole("button", { name: "Start session" })).toBeVisible();
+      await expect(sessionCard).not.toContainText(/Athlete-local training day|Follow the current plan guidance|Not started/);
+      if (width === 390) await sessionCard.screenshot({ path: test.info().outputPath("start-session-390.png"), animations: "disabled" });
+    }
     const open = watch.getByRole("button", { name: "Open today's Watch" });
     await open.click({ position: { x: 5, y: 5 } });
     const briefing = page.getByRole("dialog", { name: "Today's Watch" });
@@ -704,3 +713,14 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [390, "dark"],
     await expect(open).toBeVisible();
   });
 }
+
+test("Today shows the logged accomplishment above the next session", async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await setup(page, baseURL!, { activePlan: true, plan: true, path: "plan_first", scheduledSession: "next", loggedSession: true });
+  await page.goto("/today");
+  const completion = page.getByRole("region", { name: "Session complete" });
+  await expect(completion).toBeVisible();
+  await expect(page.locator("#today-session")).toBeVisible();
+  expect(await completion.evaluate(card =>
+    Boolean(card.compareDocumentPosition(document.getElementById("today-session")!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+});
