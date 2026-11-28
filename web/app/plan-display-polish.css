@@ -41,10 +41,7 @@
   border-top: 1px solid var(--border-subtle);
 }
 .cm-day .sp-session-title {
-  font-size: 1.25rem;
-  font-weight: 750;
   letter-spacing: -0.02em;
-  line-height: 1.4;
   overflow-wrap: anywhere;
 }
 @keyframes plan-day-reveal {
@@ -134,11 +131,9 @@
 }
 .sp-modification-detail p { color: var(--text-secondary); }
 .cm-day-navigation {
-  display: flex;
   justify-content: flex-end;
-  margin-bottom: 10px;
 }
-.cm-day-navigation button { min-height: 44px; width: auto; padding: 8px 14px; }
+.cm-day-navigation button { min-height: 44px; padding: 8px 14px; }
 .cm-day-count { font-family: var(--font-sans); font-size: 0.75rem; }
 .cm-day-head, .cm-day-meta { flex-wrap: wrap; }
 .cm-day-current { box-shadow: inset 2px 0 0 var(--brand-red); }
@@ -152,8 +147,6 @@
 .cm-guardrails .sp-redflag { border: 0; background: none; padding: 4px 0; }
 .cm-guardrails .sp-collapse-title { margin: 0; font-size: 0.9rem; }
 .cm-guardrails .sp-active-notes header.sp-collapse-summary { cursor: default; }
-.sp-safety-explanation summary { min-height: 44px; padding: 12px 0; cursor: pointer; }
-.sp-safety-explanation { color: var(--text-secondary); font-size: 0.82rem; }
 .cm-day { scroll-margin-top: 24px; }
 @media (max-width: 720px) {
   .cm-day { scroll-margin-top: calc(var(--mobile-nav-clearance) + 8px); }
@@ -194,7 +187,6 @@
 .cm-week-pill-head { justify-content: center; }
 
 /* Week overview: dates + phase badge, countdown on the right, one facts line. */
-.cm-week-overview { padding: 14px 16px; }
 .cm-week-overview-head {
   display: flex;
   flex-wrap: wrap;
@@ -217,7 +209,7 @@
 }
 
 /* Safety: one collapsed row with a shield badge. */
-.sp-collapse.sp-redflags > .sp-collapse-summary { gap: 12px; padding: 12px 14px; }
+.sp-collapse.sp-redflags > .sp-collapse-summary { gap: 12px; }
 .sp-redflags-icon {
   flex: none;
   display: grid;
@@ -274,7 +266,6 @@
   .cm-cal-week-head, .cm-cal-week { width: 32px; }
 }
 
-.cm-cal-day { padding: 14px 16px; }
 .cm-cal-day-head {
   display: flex;
   flex-wrap: wrap;
@@ -311,7 +302,7 @@
   font-size: 0.8rem;
 }
 .cm-cal-day-count { margin: 4px 0 12px; color: var(--text-secondary); font-size: 0.85rem; }
-.cm-cal-day-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cm-cal-day-list { display: grid; margin: 0; padding: 0; list-style: none; }
 .cm-cal-day-row {
   display: flex;
   align-items: center;
@@ -372,9 +363,6 @@
   background: var(--text-primary);
   color: var(--bg-app);
   box-shadow: none;
-}
-@media (max-width: 360px) {
-  .cm-view-toggle-option { min-width: 80px; padding-inline: 12px; }
 }
 
 /* One spacing rhythm across the Plan: 12px between sections, 16px inside

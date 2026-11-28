@@ -42,9 +42,6 @@
 }
 
 /* The theme picker's 280px minimum track is wider than a phone's card. */
-.settings-card .appearance-mode-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 340px));
-}
 
 /* 4. Language switcher inside the navigation drawer (signed-in workspace). It
       shares the Sign out row so the drawer does not grow and push the nav list

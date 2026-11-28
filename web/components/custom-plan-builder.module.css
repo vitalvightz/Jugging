@@ -94,16 +94,6 @@
   padding: 12px 0;
   border-top: 1px solid var(--border-default);
 }
-.exerciseText {
-  display: grid;
-  gap: 6px;
-  overflow-wrap: anywhere;
-}
-.exerciseText small {
-  color: var(--text-secondary);
-  font-size: 13px;
-  line-height: 1.5;
-}
 .sheet {
   display: grid;
   gap: 16px;

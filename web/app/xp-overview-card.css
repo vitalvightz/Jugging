@@ -11,9 +11,9 @@
   border-color: color-mix(in srgb, var(--progress-gold) 32%, rgba(255, 255, 255, 0.08));
 }
 
-/* PR #2197 introduced full-page card rules after globals.css. Override only the
-   declarations that changed the Overview card, so the original compact card
-   structure in globals.css remains authoritative. */
+/* The Overview card's own values. The earlier copies these used to override
+   in globals.css and xp-interface.css were removed, so each property here has
+   a single source. */
 .xp-progress-card {
   min-height: 0;
   gap: 0;

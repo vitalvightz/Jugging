@@ -1,36 +1,12 @@
 .command {
   position: relative;
   gap: 8px;
-  border-color: var(--border-subtle, rgba(255, 255, 255, 0.1)) !important;
-  background: var(--surface-panel, #111216) !important;
+  border-color: var(--border-subtle, rgba(255, 255, 255, 0.1));
+  background: var(--surface-panel, #111216);
 }
 
 .command::before {
   display: none;
-}
-
-.rehabAccess {
-  border-top: 1px solid var(--border-subtle);
-  margin-top: 16px;
-  padding-top: 16px;
-}
-
-.rehabAccess a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  min-height: 48px;
-  padding: 8px 0;
-  color: var(--text-primary);
-  font-size: 14px;
-  overflow-wrap: anywhere;
-}
-
-.rehabAccess strong {
-  white-space: nowrap;
-  font-size: 13px;
 }
 
 /* -- Decision: during a refresh the guidance stays, dimmed, with a badge -- */
@@ -87,21 +63,14 @@
   }
 }
 
-.rehabAccessTitle {
-  margin: 0 0 4px;
-  color: var(--text-primary);
-  font-size: 15px;
-  font-weight: 750;
-}
-
 :global(html[data-theme="light"]) .refreshBadge {
   background: #fff;
   border-color: rgba(20, 20, 25, 0.12);
 }
 
 :global(html[data-theme="light"]) .command {
-  background: #fff !important;
-  border-color: rgba(20, 20, 25, 0.12) !important;
+  background: #fff;
+  border-color: rgba(20, 20, 25, 0.12);
 }
 
 /* -- Hero: date, Today, phase; the camp countdown pill on the right ------- */
@@ -128,7 +97,6 @@
   color: var(--text-secondary);
   font-family: var(--font-mono);
   font-size: var(--type-label-sm);
-  letter-spacing: var(--tracking-kicker);
   text-transform: uppercase;
 }
 
@@ -222,18 +190,6 @@
     top: 16px;
     right: 12px;
   }
-}
-
-.logTrainingLink {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  flex-shrink: 0;
-  color: var(--text-secondary);
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
 .logTrainingLink:focus-visible,
@@ -407,8 +363,8 @@
 
 /* html raises this over the theme's plain .command background. */
 :global(html) .command:is([data-tone="green"], [data-tone="amber"], [data-tone="red"]) {
-  background: color-mix(in srgb, var(--tone-ink) 6%, var(--bg-panel)) !important;
-  border-color: color-mix(in srgb, var(--tone-ink) 30%, var(--border-default)) !important;
+  background: color-mix(in srgb, var(--tone-ink) 6%, var(--bg-panel));
+  border-color: color-mix(in srgb, var(--tone-ink) 30%, var(--border-default));
 }
 
 /* Compact: only the small kicker line heads the check-in. */
