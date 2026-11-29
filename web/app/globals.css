@@ -12464,7 +12464,8 @@ html[data-theme="light"] .injury-card-active {
 }
 
 .body-map-segments button[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--text-secondary) 18%, var(--bg-surface-alt));
+  background: color-mix(in srgb, var(--text-secondary) 12%, var(--bg-surface-alt));
+  box-shadow: inset 0 -2px var(--brand-red);
   color: var(--text-primary);
 }
 

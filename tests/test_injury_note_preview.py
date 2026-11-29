@@ -119,3 +119,8 @@ def test_location_matching_runs_once_when_spelling_is_unchanged(monkeypatch):
     monkeypatch.setattr(injury_note_preview, "canonicalize_locations", track)
     injury_note_preview.preview_injury_note("left lcl")
     assert calls == ["left lcl"]
+
+
+@pytest.mark.parametrize("note", ["pain landing at an angle", "feels sore when running"])
+def test_typo_recovery_does_not_invent_anatomy(note):
+    assert all(not suggestion["location"] for suggestion in preview_injury_note(note))

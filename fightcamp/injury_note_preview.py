@@ -36,15 +36,22 @@ def _spelling_candidates() -> dict[str, str]:
 def _correct_location_words(text: str) -> str:
     candidates = _spelling_candidates()
 
-    def correct(match: re.Match[str]) -> str:
-        word = match[0]
+    def correct(word: str) -> str:
         if word in LOCATION_MAP or any(word in terms for terms in INJURY_SYNONYM_MAP.values()):
             return word
         nearby = [(term, location) for term, location in candidates.items()
                   if DamerauLevenshtein.distance(word, term, score_cutoff=1) == 1]
         return nearby[0][0] if len({location for _, location in nearby}) == 1 else word
 
-    return re.sub(r"\b[a-z]{5,}\b", correct, text)
+    if re.fullmatch(r"[a-z]{5,}", text):
+        return correct(text)
+    return re.sub(
+        r"\b((?:my(?:\s+(?:left|right))?|left|right|both|bilateral)\s+)([a-z]{5,})\b"
+        r"|^([a-z]{5,})(?=\s+([a-z]+)\b)",
+        lambda match: match[1] + correct(match[2]) if match[1]
+        else correct(match[3]) if match[4] in LOCATION_MAP else match[3],
+        text,
+    )
 
 
 def preview_injury_note(text: str) -> list[InjuryNoteSuggestion]:

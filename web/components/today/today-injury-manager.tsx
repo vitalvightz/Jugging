@@ -319,6 +319,7 @@ export function TodayInjuryManager({
   effectiveClearance,
   delayedPrompts = [],
   todaySafetyNoticeInjuryId = null,
+  healthConsentGranted = false,
   token,
   onRefresh,
 }: {
@@ -330,6 +331,7 @@ export function TodayInjuryManager({
   /** The injury whose skin instruction Today's main advice already shows. */
   todaySafetyNoticeInjuryId?: string | null;
   token: string;
+  healthConsentGranted?: boolean;
   onRefresh: () => Promise<void>;
 }) {
   const { showToast } = useToast();
@@ -1215,7 +1217,7 @@ export function TodayInjuryManager({
                 ? `${TODAY_INJURY_MAX_WORDS}-word limit. Extra removed`
                 : `Up to ${TODAY_INJURY_MAX_WORDS} words`}
             </small>
-            <InjuryNoteLookup token={token} text={manualText} buttonRef={areaLookupRef} onKeep={confirmManualArea} onArea={(area, match, note) => {
+            {healthConsentGranted ? <InjuryNoteLookup token={token} text={manualText} buttonRef={areaLookupRef} onKeep={confirmManualArea} onArea={(area, match, note) => {
               if (note.toLowerCase() !== area.toLowerCase()) {
                 const combined = [note, newDetail].filter(Boolean).join(". ");
                 const limited = limitInjuryEntryText(combined);
@@ -1248,8 +1250,8 @@ export function TodayInjuryManager({
                 setBodyMapVisible(!area);
                 setAddMissing(null);
               }
-            }} />
-
+            }} /> : <button type="button" className="gi-notes-toggle" disabled={!manualText.trim()}
+              onClick={confirmManualArea}>Keep my wording</button>}
           </div> : null}
           {newArea.trim() && !manualArea ? <button type="button" className="today-tool-link"
             onClick={() => { setManualArea(false); setBodyMapVisible(false); }}>Keep {newArea.trim()}</button> : null}
@@ -1328,7 +1330,7 @@ export function TodayInjuryManager({
                 ? `${TODAY_INJURY_MAX_WORDS}-word limit. Extra removed`
                 : `Up to ${TODAY_INJURY_MAX_WORDS} words`}
             </small>
-            <InjuryNoteLookup token={token} text={newDetail} />
+            {healthConsentGranted && <InjuryNoteLookup token={token} text={newDetail} />}
           </div>
           ) : null}
           </> : null}

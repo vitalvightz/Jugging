@@ -1,5 +1,6 @@
 "use client";
 
+import { formatRecognizedInjuryArea } from "@/components/injury-note-lookup";
 import Link from "next/link";
 import { ActionLink } from "@/components/action-link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -45,7 +46,7 @@ import {
 } from "@/lib/guided-injury";
 import { StepValidationPanel, type StepValidationCheck } from "@/components/onboarding-step-validation";
 import { GuidedInjuryCard, recognizedGuidedType } from "@/components/guided-injury-card";
-import { formatInjuryArea, formatInjuryDetail, stripInternalMarkers } from "@/lib/injury-display";
+import { formatInjuryDetail, stripInternalMarkers } from "@/lib/injury-display";
 import { OnboardingTrustNote } from "@/components/onboarding-trust-note";
 import { SafetyNote } from "@/components/safety-note";
 import { WhyTooltip } from "@/components/why-tooltip";
@@ -2092,7 +2093,7 @@ export function PlanIntakeForm() {
   function addInjuryNoteSuggestion(suggestion: InjuryNoteSuggestion, side: string) {
     const label = [side, suggestion.location].filter(Boolean).join(" ");
     const zone = recognizedBodyMapZone(label);
-    const area = formatInjuryArea([side, suggestion.area || suggestion.location].filter(Boolean).join(" "));
+    const area = formatRecognizedInjuryArea(suggestion.area || suggestion.location, side);
     if (guidedInjuries.some(injury => area
       ? (zone && (injury.zone === zone[0] || injury.area.trim().toLowerCase() === zone[1].label.toLowerCase()))
         || injury.area.trim().toLowerCase() === area.toLowerCase()
@@ -3253,12 +3254,12 @@ export function PlanIntakeForm() {
                         : "No body area found. You can edit the note or add an injury on the map."}</p>
                       {injuryNotePreview.map(suggestion => (
                         <div className="injury-note-review-row" key={`${suggestion.location}:${suggestion.side}:${suggestion.injury_type ?? ""}`}>
-                          <strong>{formatInjuryArea([suggestion.side, suggestion.area || suggestion.location].filter(Boolean).join(" ")) || suggestion.injury_type?.replaceAll("_", " ") || "Choose affected area"}</strong>
+                          <strong>{formatRecognizedInjuryArea(suggestion.area || suggestion.location, suggestion.side) || suggestion.injury_type?.replaceAll("_", " ") || "Choose affected area"}</strong>
                           <p className="muted">{suggestion.detail}</p>
                           {suggestion.trigger && <p>Triggered by {suggestion.trigger}</p>}
                           <div className="gi-clear-confirm-actions">
                             {(!suggestion.side && bodyMapLocationHasSides(suggestion.location) ? ["left", "right", ""] : [suggestion.side]).map(side => {
-                              const area = formatInjuryArea([side, suggestion.area || suggestion.location].filter(Boolean).join(" "));
+                              const area = formatRecognizedInjuryArea(suggestion.area || suggestion.location, side);
                               const zone = recognizedBodyMapZone([side, suggestion.location].filter(Boolean).join(" "));
                               const added = guidedInjuries.some(injury => area
                                 ? (zone && (injury.zone === zone[0] || injury.area.trim().toLowerCase() === zone[1].label.toLowerCase()))

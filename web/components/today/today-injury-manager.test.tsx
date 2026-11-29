@@ -97,7 +97,7 @@ test("single injury removes duplicate clearance while retaining overall safety r
       [[reported], { ...effective, level: "rehab_only", scopes: ["rehab"] }, true],
       [[reported], { ...effective, requires_update: true }, true],
     ] as Array<[InjuryFlagRecord[], typeof effective, boolean]>) {
-      await act(async () => root.render(<TodayInjuryManager trainingDay="2026-07-30" openInjuries={injuries} effectiveClearance={clearance}
+      await act(async () => root.render(<TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={injuries} effectiveClearance={clearance}
         token="t" onRefresh={async () => {}} />));
       assert.equal(Boolean(container.querySelector('[aria-label="Effective clinician clearance"]')), summaryVisible);
       assert.match(container.querySelector(".today-injury-summary-row")?.textContent ?? "", /Full training \/ contact/);
@@ -191,7 +191,7 @@ test("an unknown injury type leaves no placeholder or secondary line", async () 
 
   await act(async () => {
     root.render(
-      <TodayInjuryManager trainingDay="2026-07-30"
+      <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30"
         openInjuries={[
           {
             ...SHOULDER,
@@ -216,7 +216,7 @@ test("a cut card shows the normalised wound type beneath the injury name", async
 
   await act(async () => {
     root.render(
-      <TodayInjuryManager trainingDay="2026-07-30"
+      <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30"
         openInjuries={[
           {
             ...BLISTER,
@@ -246,7 +246,7 @@ test("the injury card never renders the planner's internal taxonomy tokens", asy
 
   await act(async () => {
     root.render(
-      <TodayInjuryManager trainingDay="2026-07-30"
+      <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30"
         openInjuries={[
           {
             ...BLISTER,
@@ -304,7 +304,7 @@ test("actionable skin guidance persists on its injury card", async () => {
 
   await act(async () => {
     root.render(
-      <TodayInjuryManager trainingDay="2026-07-30"
+      <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30"
         openInjuries={cases.map((item, index) => ({
           ...BLISTER,
           id: `surface-${index}`,
@@ -332,7 +332,7 @@ test("stable and non-surface injuries do not show persistent restriction guidanc
 
   await act(async () => {
     root.render(
-      <TodayInjuryManager trainingDay="2026-07-30" openInjuries={[BLISTER, SHOULDER]} token="t" onRefresh={async () => {}} />,
+      <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[BLISTER, SHOULDER]} token="t" onRefresh={async () => {}} />,
     );
   });
 
@@ -345,7 +345,7 @@ test("persistent guidance follows refreshed injury data and clears with the inju
   const render = async (openInjuries: InjuryFlagRecord[]) => {
     await act(async () => {
       root.render(
-        <TodayInjuryManager trainingDay="2026-07-30" openInjuries={openInjuries} token="t" onRefresh={async () => {}} />,
+        <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={openInjuries} token="t" onRefresh={async () => {}} />,
       );
     });
   };
@@ -370,7 +370,7 @@ test("marking a skin injury worse asks the surface follow-up before saving anyth
   try {
     await act(async () => {
       root.render(
-        <TodayInjuryManager trainingDay="2026-07-30" openInjuries={[BLISTER]} token="t" onRefresh={async () => {}} />,
+        <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[BLISTER]} token="t" onRefresh={async () => {}} />,
       );
     });
 
@@ -434,7 +434,7 @@ test("a medically concerning worse answer reports the raised severity immediatel
     await act(async () => {
       root.render(
         <ToastProvider>
-          <TodayInjuryManager trainingDay="2026-07-30" openInjuries={[{ ...BLISTER, severity: "mild" }]} token="t" onRefresh={async () => {}} />
+          <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[{ ...BLISTER, severity: "mild" }]} token="t" onRefresh={async () => {}} />
         </ToastProvider>,
       );
     });
@@ -461,7 +461,7 @@ test("a failed worse update leaves the injury unselected and the follow-up open"
   try {
     await act(async () => {
       root.render(
-        <TodayInjuryManager trainingDay="2026-07-30" openInjuries={[BLISTER]} token="t" onRefresh={async () => {}} />,
+        <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[BLISTER]} token="t" onRefresh={async () => {}} />,
       );
     });
 
@@ -487,7 +487,7 @@ test("a non-surface injury marked worse saves directly, with no skin questions",
   try {
     await act(async () => {
       root.render(
-        <TodayInjuryManager trainingDay="2026-07-30" openInjuries={[SHOULDER]} token="t" onRefresh={async () => {}} />,
+        <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[SHOULDER]} token="t" onRefresh={async () => {}} />,
       );
     });
 
@@ -512,7 +512,7 @@ test("daily response uses Better, Same and Worse", async () => {
 
   await act(async () => {
     root.render(
-      <TodayInjuryManager trainingDay="2026-07-30" openInjuries={[BLISTER]} token="t" onRefresh={async () => {}} />,
+      <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[BLISTER]} token="t" onRefresh={async () => {}} />,
     );
   });
 
@@ -532,7 +532,7 @@ test("resolution requires confirmation and keeps the modal available after failu
   const { container, root, cleanup } = mount();
 
   async function render(injuries: InjuryFlagRecord[]) {
-    await act(async () => root.render(<TodayInjuryManager trainingDay="2026-07-30"
+    await act(async () => root.render(<TodayInjuryManager healthConsentGranted trainingDay="2026-07-30"
       openInjuries={injuries} token="t" onRefresh={async () => {}} />));
   }
   try {
@@ -575,7 +575,7 @@ test("a restricted wound reported easing rechecks the skin before the restrictio
   try {
     await act(async () => {
       root.render(
-        <TodayInjuryManager trainingDay="2026-07-30" openInjuries={[OPEN_BLISTER]} token="t" onRefresh={async () => {}} />,
+        <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[OPEN_BLISTER]} token="t" onRefresh={async () => {}} />,
       );
     });
 
@@ -633,7 +633,7 @@ test("the recheck opens on what is stored, so saving it cannot silently clear an
   try {
     await act(async () => {
       root.render(
-        <TodayInjuryManager trainingDay="2026-07-30" openInjuries={[infected]} token="t" onRefresh={async () => {}} />,
+        <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[infected]} token="t" onRefresh={async () => {}} />,
       );
     });
 
@@ -665,7 +665,7 @@ test("a stable skin injury reported easing saves directly, with no recheck", asy
   try {
     await act(async () => {
       root.render(
-        <TodayInjuryManager trainingDay="2026-07-30" openInjuries={[BLISTER]} token="t" onRefresh={async () => {}} />,
+        <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[BLISTER]} token="t" onRefresh={async () => {}} />,
       );
     });
 
@@ -701,7 +701,7 @@ test("an untouched recheck preserves a stored drainage the bleeding answer does 
   try {
     await act(async () => {
       root.render(
-        <TodayInjuryManager trainingDay="2026-07-30"
+        <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30"
           openInjuries={[LEAKING_UNCONTROLLED_BLISTER]}
           token="t"
           onRefresh={async () => {}}
@@ -733,7 +733,7 @@ test("changing the bleeding answer does replace the stored drainage", async () =
   try {
     await act(async () => {
       root.render(
-        <TodayInjuryManager trainingDay="2026-07-30"
+        <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30"
           openInjuries={[LEAKING_UNCONTROLLED_BLISTER]}
           token="t"
           onRefresh={async () => {}}
@@ -779,7 +779,7 @@ test("a write in flight locks every row, so another injury's follow-up cannot be
   try {
     await act(async () => {
       root.render(
-        <TodayInjuryManager trainingDay="2026-07-30"
+        <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30"
           openInjuries={[SHOULDER, OPEN_BLISTER].map(injury => ({ ...injury,
             rehab_decision: { outcome: "prescribed_rehab", summary: "", reason_codes: [],
               schedule: { state: "already_completed", reason: "Logged rehab" } } }))}
@@ -833,7 +833,7 @@ test("a pending answer is announced, not just outlined", async () => {
   try {
     await act(async () => {
       root.render(
-        <TodayInjuryManager trainingDay="2026-07-30" openInjuries={[BLISTER]} token="t" onRefresh={async () => {}} />,
+        <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[BLISTER]} token="t" onRefresh={async () => {}} />,
       );
     });
 
@@ -881,7 +881,7 @@ function mountMain(
   act(() => {
     root.render(
       <ToastProvider>
-        <TodayInjuryManager trainingDay="2026-07-30" openInjuries={openInjuries} token="token" onRefresh={onRefresh} />
+        <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={openInjuries} token="token" onRefresh={onRefresh} />
       </ToastProvider>,
     );
   });
@@ -1045,7 +1045,7 @@ test("adding a skin injury asks the five surface questions immediately", async (
   const renderTree = () => {
     root.render(
       <ToastProvider>
-        <TodayInjuryManager trainingDay="2026-07-30"
+        <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30"
           openInjuries={openInjuries}
           token="t"
           onRefresh={async () => {
@@ -1136,7 +1136,7 @@ test("adding a non-surface injury does not open the skin follow-up", async () =>
   const renderTree = () => {
     root.render(
       <ToastProvider>
-        <TodayInjuryManager trainingDay="2026-07-30"
+        <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30"
           openInjuries={openInjuries}
           token="t"
           onRefresh={async () => {
@@ -1200,7 +1200,7 @@ test("adding a medical-review skin injury skips the questions for its banner", a
   const renderTree = () => {
     root.render(
       <ToastProvider>
-        <TodayInjuryManager trainingDay="2026-07-30"
+        <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30"
           openInjuries={openInjuries}
           token="t"
           onRefresh={async () => {
@@ -1479,7 +1479,7 @@ test("Other opens area-specific types that tap in the condition word", async () 
     await act(async () => {
       root.render(
         <ToastProvider>
-          <TodayInjuryManager trainingDay="2026-07-30" openInjuries={[]} token="t" onRefresh={async () => {}} />
+          <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[]} token="t" onRefresh={async () => {}} />
         </ToastProvider>,
       );
     });
@@ -1532,7 +1532,7 @@ test("switching away from Other drops its specific type", async () => {
     await act(async () => {
       root.render(
         <ToastProvider>
-          <TodayInjuryManager trainingDay="2026-07-30" openInjuries={[]} token="t" onRefresh={async () => {}} />
+          <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[]} token="t" onRefresh={async () => {}} />
         </ToastProvider>,
       );
     });
@@ -1618,7 +1618,7 @@ test(`${area} Today has no worksheet and one ${label} tap records the injury and
     return new Response(JSON.stringify({ open_injuries: [injury] }), { status: 200 });
   }) as typeof fetch;
   try {
-    await act(async () => root.render(<TodayInjuryManager trainingDay="2026-07-30" openInjuries={[injury]} token="token" onRefresh={async () => { refreshAfterWriteCounts.push(calls.length); }}
+    await act(async () => root.render(<TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[injury]} token="token" onRefresh={async () => { refreshAfterWriteCounts.push(calls.length); }}
       delayedPrompts={[{ injury_id: "injury", injury_episode_id: "episode", exposure_id: "exposure", region: area.toLowerCase(), question: "After rehab?", options: ["better", "same", "worse", "not_sure"] }]} />));
     assert.doesNotMatch(document.body.textContent ?? "", /Heel-rise|assessor|Achilles assessment|Range of motion|Loading task/);
     assert.equal(document.querySelector('input[type="datetime-local"]'), null);
@@ -1652,7 +1652,7 @@ test("a failed delayed response retries only the failed exposure after saving th
       injury_id: injury.id, injury_episode_id: "episode", exposure_id, region: "shoulder",
       question: "After rehab?", options: ["better", "same", "worse", "not_sure"],
     }));
-    await act(async () => root.render(<TodayInjuryManager trainingDay="2026-07-30" openInjuries={[injury]} token="token"
+    await act(async () => root.render(<TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[injury]} token="token"
       delayedPrompts={delayedPrompts} onRefresh={async () => { refreshAfterWriteCounts.push(calls.length); }} />));
     await click(statusButton(container, "Better"));
     assert.deepEqual(calls[0].injuries, [{ flag_id: injury.id, status: "improving" }]);
@@ -1686,7 +1686,7 @@ test("completed rehab needs its own check-in and each injury collapses independe
   const { calls, restore } = stubCheckin({ openInjuries: [injury, second] });
 
   async function render(trainingDay: string, first: InjuryFlagRecord) {
-    await act(async () => root.render(<TodayInjuryManager trainingDay={trainingDay} openInjuries={[first, second]}
+    await act(async () => root.render(<TodayInjuryManager healthConsentGranted trainingDay={trainingDay} openInjuries={[first, second]}
       rehabTargets={{ [first.id]: "#exercise" }} token="token" onRefresh={async () => {}} />));
   }
 
@@ -1723,7 +1723,7 @@ test("a skin injury card shows only skin care, and not twice when Today already 
     reason_codes: ["surface_wound_care"], stage: "calm" as const } };
   const render = async (todaySafetyNoticeInjuryId: string | null) => {
     await act(async () => {
-      root.render(<TodayInjuryManager trainingDay="2026-07-30" openInjuries={[skin]} todaySafetyNoticeInjuryId={todaySafetyNoticeInjuryId}
+      root.render(<TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[skin]} todaySafetyNoticeInjuryId={todaySafetyNoticeInjuryId}
         token="t" onRefresh={async () => {}} />);
     });
   };
@@ -1747,7 +1747,7 @@ test("an injury without published exercises keeps its actual stage and content m
     outcome: "unsupported_prescription", summary: "No suitable rehab is available for this injury yet.",
     reason_codes: ["unsupported_injury_policy"], stage: "calm" as const } };
   await act(async () => {
-    root.render(<TodayInjuryManager trainingDay="2026-07-30" openInjuries={[stiffness]} token="t" onRefresh={async () => {}} />);
+    root.render(<TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[stiffness]} token="t" onRefresh={async () => {}} />);
   });
   const text = container.textContent ?? "";
   assert.match(text, /Calm/);
@@ -1814,7 +1814,7 @@ test("clearance opens from details and contains the compact self-reported form",
   const injury = { ...SHOULDER, episode_id: "episode-1" };
   const ui = mount();
   try {
-    await act(async () => ui.root.render(<ToastProvider><TodayInjuryManager trainingDay="2026-07-30"
+    await act(async () => ui.root.render(<ToastProvider><TodayInjuryManager healthConsentGranted trainingDay="2026-07-30"
       openInjuries={[injury]} token="token" onRefresh={async () => {}} /></ToastProvider>));
     assert.equal(ui.container.querySelector('[aria-label="Report clearance"]'), null);
     const details = await openDetails(ui.container);
@@ -1840,7 +1840,7 @@ test("a medical hold stays visible when collapsed even beside permissive reporte
   }, rehab_decision: { outcome: "medical_review", summary: "Get this injury checked before training.", reason_codes: ["red_flag_medical_gate"] } };
   const ui = mount();
   try {
-    await act(async () => ui.root.render(<ToastProvider><TodayInjuryManager trainingDay="2026-07-30" openInjuries={[injury]} token="token" onRefresh={async () => {}} /></ToastProvider>));
+    await act(async () => ui.root.render(<ToastProvider><TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[injury]} token="token" onRefresh={async () => {}} /></ToastProvider>));
     const guidance = ui.container.querySelector('[aria-label="Guidance"]')!;
     assert.ok(guidance);
     assert.equal(guidance.closest("[hidden]"), null);
