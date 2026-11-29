@@ -367,6 +367,7 @@ export function TodayInjuryManager({
   const [newImpact, setNewImpact] = useState<InjuryImpact | "">("");
   const newSeverity = INJURY_IMPACT_OPTIONS.find((option) => option.value === newImpact)?.flagSeverity ?? "moderate";
   const [manualArea, setManualArea] = useState(false);
+  const [manualText, setManualText] = useState("");
   const areaLookupRef = useRef<HTMLButtonElement>(null);
   const [notesOpen, setNotesOpen] = useState(false);
   const [newType, setNewType] = useState<TodayInjuryTypeSelection>(NO_TODAY_INJURY_TYPE);
@@ -636,6 +637,7 @@ export function TodayInjuryManager({
     if (isAdding) {
       return;
     }
+    if (selectingLocation && manualArea) { areaLookupRef.current?.click(); return; }
     const area = newArea.trim();
     // A type is a required, explicit choice — an area alone cannot submit a blank
     // report. ("Other" is a valid choice; it just carries no condition word.)
@@ -708,7 +710,9 @@ export function TodayInjuryManager({
   }
 
   function confirmManualArea() {
-    if (!newArea.trim()) return;
+    if (!manualText.trim()) return;
+    setNewArea(manualText.trim());
+    setNewZone("");
     setManualArea(false);
     setBodyMapVisible(false);
     setAddMissing(null);
@@ -1156,7 +1160,7 @@ export function TodayInjuryManager({
           </> : null}
           {selectingLocation && (
             <button type="button" className="secondary-button injury-area-mode-button" aria-expanded={manualArea}
-              onClick={() => setManualArea(current => !current)}>
+              onClick={() => { if (!manualArea) setManualText(newArea); setManualArea(!manualArea); }}>
               {manualArea ? "Use the body map" : "Can’t find the area? Enter it manually"}
             </button>
           )}
@@ -1179,7 +1183,7 @@ export function TodayInjuryManager({
             <input
               id="today-injury-area"
               ref={areaInputRef}
-              value={newArea}
+              value={manualText}
               spellCheck
               placeholder="e.g. left shoulder"
               aria-invalid={addMissing === "area" || undefined}
@@ -1193,13 +1197,8 @@ export function TodayInjuryManager({
                 const raw = event.target.value;
                 const value = limitInjuryEntryText(raw);
                 setAreaLimited(value !== raw);
-                setNewArea(value);
-                setNewZone("");
-                if (value.trim()) {
-                  setAddMissing((current) => (current === "area" ? null : current));
-                } else {
-                  setNewZone("");
-                }
+                setManualText(value);
+                if (value.trim()) setAddMissing((current) => (current === "area" ? null : current));
               }}
             />
             <small
@@ -1211,18 +1210,25 @@ export function TodayInjuryManager({
                 ? `${TODAY_INJURY_MAX_WORDS}-word limit. Extra removed`
                 : `Up to ${TODAY_INJURY_MAX_WORDS} words`}
             </small>
-            <InjuryNoteLookup token={token} text={newArea} buttonRef={areaLookupRef} onArea={(area, match, note) => {
+            <InjuryNoteLookup token={token} text={manualText} buttonRef={areaLookupRef} onKeep={confirmManualArea} onArea={(area, match, note) => {
               if (note.toLowerCase() !== area.toLowerCase()) {
-                setNewDetail(current => limitInjuryEntryText([note, current].filter(Boolean).join(". ")));
-                if (match.injury_type) setNotesOpen(true);
+                const combined = [note, newDetail].filter(Boolean).join(". ");
+                const limited = limitInjuryEntryText(combined);
+                setNewDetail(limited);
+                setDetailLimited(limited !== combined);
+                if (match.injury_type || limited !== combined) setNotesOpen(true);
               }
               if (!newType && match.injury_type) {
                 const type = match.injury_type === "contusion" ? "bruise"
                   : match.injury_type === "graze" ? "abrasion"
-                  : match.injury_type === "nerve_involvement" ? "nerve" : match.injury_type;
-                const primary = TODAY_INJURY_TYPE_OPTIONS.find(option => option.value === type);
-                setNewType(primary?.value ?? "other");
-                setNewOtherType(Object.prototype.hasOwnProperty.call(TODAY_OTHER_INJURY_TYPES, type) ? type as TodayOtherInjuryType : "");
+                  : ["nerve_involvement", "acute_nerve_issue"].includes(match.injury_type) ? "nerve"
+                  : /^(acl|mcl|lcl|pcl)_tear$/.test(match.injury_type) ? "ligament_tear" : match.injury_type;
+                const primary = TODAY_INJURY_TYPE_OPTIONS.find(option => option.value === type && type !== "other");
+                if (primary) setNewType(primary.value);
+                else if (Object.prototype.hasOwnProperty.call(TODAY_OTHER_INJURY_TYPES, type)) {
+                  setNewType("other");
+                  setNewOtherType(type as TodayOtherInjuryType);
+                }
               }
               setNewArea(area[0].toUpperCase() + area.slice(1));
               setNewZone("");
@@ -1231,8 +1237,7 @@ export function TodayInjuryManager({
               setBodyMapVisible(false);
               setAddMissing(null);
             }} />
-            <button type="button" className="gi-notes-toggle injury-manual-entry" disabled={!newArea.trim()}
-              onClick={confirmManualArea}>Keep my wording</button>
+
           </div> : null}
           {newArea.trim() && !manualArea ? <button type="button" className="today-tool-link"
             onClick={() => { setManualArea(false); setBodyMapVisible(false); }}>Keep {newArea.trim()}</button> : null}

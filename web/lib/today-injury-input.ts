@@ -87,9 +87,14 @@ export const TODAY_INJURY_TYPE_OPTIONS: Array<{ value: TodayInjuryType; label: s
 export type TodayOtherInjuryType =
   | "sprain" | "strain" | "swelling" | "stiffness" | "instability" | "hyperextension"
   | "impingement" | "tendonitis" | "dislocation" | "fracture" | "concussion" | "nerve"
-  | "cut" | "laceration" | "abrasion" | "blister";
+  | "cut" | "laceration" | "abrasion" | "blister"
+  | "pain" | "ligament_tear" | "tendon_rupture" | "muscle_rupture";
 
 export const TODAY_OTHER_INJURY_TYPES: Record<TodayOtherInjuryType, { label: string; word: string; serious?: boolean }> = {
+  pain: { label: "Pain", word: "pain" },
+  ligament_tear: { label: "Ligament tear", word: "ligament tear", serious: true },
+  tendon_rupture: { label: "Tendon rupture", word: "tendon rupture", serious: true },
+  muscle_rupture: { label: "Muscle tear / rupture", word: "muscle rupture", serious: true },
   sprain: { label: "Sprain / rolled", word: "sprain" },
   strain: { label: "Strain / pulled", word: "strain" },
   swelling: { label: "Swelling", word: "swelling" },

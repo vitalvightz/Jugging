@@ -39,10 +39,11 @@ const icons = {
   abrasion: { name: "grip", shape: <><circle cx="12" cy="5" r="1" /><circle cx="19" cy="5" r="1" /><circle cx="5" cy="5" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" /><circle cx="12" cy="19" r="1" /><circle cx="19" cy="19" r="1" /><circle cx="5" cy="19" r="1" /></> },
   blister: { name: "circle", shape: <><circle cx="12" cy="12" r="10" fill="currentColor" /></> },
   other: { name: "ellipsis", shape: <><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" /></> },
-} satisfies Record<TodayInjuryType | TodayOtherInjuryType, { name: string; shape: ReactNode }>;
+} satisfies Record<Exclude<TodayInjuryType | TodayOtherInjuryType, "pain" | "ligament_tear" | "tendon_rupture" | "muscle_rupture">, { name: string; shape: ReactNode }>;
 
 export function InjuryTypeIcon({ type }: { type: TodayInjuryType | TodayOtherInjuryType }) {
-  const { name, shape } = icons[type];
+  const { name, shape } = icons[type === "pain" ? "soreness" : type === "muscle_rupture" ? "strain"
+    : type === "ligament_tear" || type === "tendon_rupture" ? "dislocation" : type];
   return <svg className="today-injury-type-icon" data-icon={name} aria-hidden="true" focusable="false"
     viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     {shape}

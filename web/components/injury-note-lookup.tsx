@@ -1,19 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState, type Ref } from "react";
+import { useLayoutEffect, useRef, useState, type Ref } from "react";
 import { previewInjuryNote, type InjuryNoteSuggestion } from "@/lib/api";
 
-export function InjuryNoteLookup({ token, text, onArea, buttonRef }: {
+export function InjuryNoteLookup({ token, text, onArea, onKeep, buttonRef }: {
   token: string;
   text: string;
   onArea?: (area: string, match: InjuryNoteSuggestion, note: string) => void;
+  onKeep?: () => void;
   buttonRef?: Ref<HTMLButtonElement>;
 }) {
   const requestRef = useRef<AbortController | null>(null);
-  const [lookup, setLookup] = useState<{ text: string; suggestions?: InjuryNoteSuggestion[]; error?: boolean } | null>(null);
-  const current = lookup?.text === text ? lookup : null;
+  const [lookup, setLookup] = useState<{ text: string; token: string; suggestions?: InjuryNoteSuggestion[]; error?: boolean } | null>(null);
+  const current = lookup?.text === text && lookup.token === token ? lookup : null;
   const loading = Boolean(current && !current.suggestions && !current.error);
-  useEffect(() => () => requestRef.current?.abort(), [text, token]);
+  useLayoutEffect(() => () => requestRef.current?.abort(), [text, token]);
 
   function apply(match: InjuryNoteSuggestion, note: string) {
     onArea?.([match.side, match.location].filter(Boolean).join(" "), match,
@@ -25,15 +26,15 @@ export function InjuryNoteLookup({ token, text, onArea, buttonRef }: {
     requestRef.current?.abort();
     const controller = new AbortController();
     requestRef.current = controller;
-    setLookup({ text });
+    setLookup({ text, token });
     try {
       const suggestions = await previewInjuryNote(token, text, controller.signal);
-      if (!controller.signal.aborted) {
+      if (!controller.signal.aborted && requestRef.current === controller) {
         if (onArea && suggestions.length === 1) apply(suggestions[0], text);
-        else setLookup({ text, suggestions });
+        else setLookup({ text, token, suggestions });
       }
     } catch {
-      if (!controller.signal.aborted) setLookup({ text, error: true });
+      if (!controller.signal.aborted && requestRef.current === controller) setLookup({ text, token, error: true });
     } finally {
       if (controller.signal.aborted && requestRef.current === controller) setLookup(null);
     }
@@ -54,5 +55,7 @@ export function InjuryNoteLookup({ token, text, onArea, buttonRef }: {
           : <span>{label}{trigger ? ` · Triggered by ${trigger}` : ""}</span>}</li>;
       })}
     </ul> : <p role="status">No matching body area. You can keep your wording.</p>)}
+    {onKeep && (current?.error || (current?.suggestions && current.suggestions.length !== 1)) &&
+      <button type="button" className="gi-notes-toggle injury-manual-entry" onClick={onKeep}>Keep my wording</button>}
   </div>;
 }
