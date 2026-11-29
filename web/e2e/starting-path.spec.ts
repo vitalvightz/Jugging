@@ -685,7 +685,7 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [390, "dark"],
     expect(await watch.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     await page.reload();
     await expect(watch.getByRole("heading", { name: longWatch.title })).toBeVisible();
-    await expect(watch.getByRole("link", { name: "Lxcked · Check in to unlxck" })).toHaveCount(0);
+    await expect(watch.getByRole("link", { name: /Check in to unlxck/ })).toHaveCount(0);
     const sessionCard = page.locator("#today-session");
     const order = await sessionCard.evaluate((card) =>
       Boolean(card.compareDocumentPosition(document.querySelector('[aria-labelledby="daily-watch-heading"]')!) & Node.DOCUMENT_POSITION_FOLLOWING));
