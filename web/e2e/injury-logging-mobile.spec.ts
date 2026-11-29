@@ -317,7 +317,7 @@ for (const note of ["left ankle sprain", "sprain"]) {
   test(`recognised injury uses existing region and type controls: ${note}`, async ({ page, baseURL }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const { sheet, writes } = await setup(page, baseURL!);
-    await sheet.getByRole("button", { name: "Can’t find the area? Enter it manually", exact: true }).click();
+    await sheet.getByRole("button", { name: "Enter manually", exact: true }).click();
     await sheet.getByRole("textbox", { name: "Affected area" }).fill(note);
     await sheet.getByRole("button", { name: "Find matching area" }).click();
     if (note === "sprain") {
@@ -339,7 +339,7 @@ for (const [note, area] of [["left biceps strain", "Left bicep"], ["right quads 
   test(`recognised canonical alias highlights existing body-map zone: ${note}`, async ({ page, baseURL }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const { sheet } = await setup(page, baseURL!);
-    await sheet.getByRole("button", { name: "Can’t find the area? Enter it manually", exact: true }).click();
+    await sheet.getByRole("button", { name: "Enter manually", exact: true }).click();
     await sheet.getByRole("textbox", { name: "Affected area" }).fill(note);
     await sheet.getByRole("button", { name: "Find matching area" }).click();
     await expect(sheet.locator(".today-injury-selection")).toContainText(area);
@@ -352,7 +352,7 @@ for (const [note, area] of [["left biceps strain", "Left bicep"], ["right quads 
 test("recognised ligament keeps its precise name and highlights its parent region", async ({ page, baseURL }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const { sheet } = await setup(page, baseURL!);
-  await sheet.getByRole("button", { name: "Can’t find the area? Enter it manually", exact: true }).click();
+  await sheet.getByRole("button", { name: "Enter manually", exact: true }).click();
   await sheet.getByRole("textbox", { name: "Affected area" }).fill("left lcl sprain");
   await sheet.getByRole("button", { name: "Find matching area" }).click();
   await expect(sheet.locator(".today-injury-selection")).toContainText("Left LCL");
