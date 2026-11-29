@@ -14272,7 +14272,7 @@ html[data-theme="light"] {
 }
 
 html[data-theme="light"] body::before {
-  background: url("/brand/spatter.svg") right -19vmin bottom -11vmin / 66vmin 66vmin no-repeat;
+  background: url("/brand/spatter.svg") right -19vmin bottom -17vmin / 66vmin 66vmin no-repeat;
 }
 
 @media (min-width: 721px) {
