@@ -369,6 +369,7 @@ for (const [width, appearance] of [[320, "light"], [390, "dark"], [1280, "dark"]
     const details = page.getByRole("dialog", { name: "Injury details", exact: true });
     const clearance = details.getByRole("button", { name: /^(Change|Report) clearance$/ });
     await expect(clearance).toContainText("Rehab only");
+    await expect(clearance).toHaveAccessibleDescription("Rehab only");
     await expect(details.getByText("Restore · Stage 2/5", { exact: true })).toBeVisible();
     await clearance.click();
     const sheet = page.getByRole("dialog", { name: "Clearance & restrictions", exact: true });
@@ -393,12 +394,17 @@ for (const [width, appearance] of [[320, "light"], [390, "dark"], [1280, "dark"]
     const editor = page.getByRole("dialog", { name: "Edit injury" });
     const other = editor.getByRole("button", { name: "Other", exact: true });
     const strain = editor.getByRole("button", { name: "Strain / pulled" });
+    const typePicker = editor.locator(".today-injury-edit-type");
+    await expect(other).toBeHidden();
+    await shot(page, `injury-edit-${width}-${appearance}.png`);
+    await typePicker.locator("summary").click();
     await other.click();
-    await strain.click();
-    await expect(strain).toHaveAttribute("aria-pressed", "true");
     await expect(other).toHaveAttribute("aria-expanded", "true");
     await expect(other).not.toHaveAttribute("aria-pressed");
-    await shot(page, `injury-edit-${width}-${appearance}.png`);
+    await strain.click();
+    await expect(typePicker.locator("summary")).toContainText("Strain / pulled");
+    await expect(typePicker.locator("summary")).toBeFocused();
+    await expect(strain).toBeHidden();
     await page.keyboard.press("Escape");
     await expect(editor).toHaveCount(0);
     await page.keyboard.press("Escape");

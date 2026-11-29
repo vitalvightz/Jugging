@@ -8518,6 +8518,25 @@ html[data-theme="light"] .today-injury-other-warning {
 }
 
 .today-injury-add-sheet .today-injury-add[data-editing] { padding-block-start: 0; }
+.today-injury-add[data-editing] .today-injury-selection,
+.today-injury-edit-type summary {
+  padding: 0 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-btn);
+  background: var(--bg-surface-alt);
+}
+.today-injury-edit-type summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: var(--type-body-sm);
+}
+.today-injury-edit-type summary::-webkit-details-marker { display: none; }
+.today-injury-edit-type summary:focus-visible { outline: 2px solid var(--brand-red); }
+.today-injury-edit-type[open] summary { margin-bottom: 8px; }
 .today-injury-add[data-editing] .today-injury-other {
   margin-top: 8px;
   padding: 8px 0 0;
