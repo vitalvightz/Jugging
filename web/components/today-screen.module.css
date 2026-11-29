@@ -243,7 +243,7 @@
   border-bottom: 0;
   border-end-start-radius: 0;
   border-end-end-radius: 0;
-  background: linear-gradient(var(--surface-panel, #111216), transparent);
+  background: linear-gradient(var(--bg-panel), transparent);
 }
 
 /* Both section-sized placeholders shimmer, including the otherwise empty
