@@ -249,16 +249,17 @@ test("a clean plan-free result never describes a session that does not exist", a
       + "Train as your coach plans and stop anything that hurts."}};
   const {container, cleanup} = await renderToday(checkedIn, CONSENTED);
   try {
-    const lead = container.querySelector("#today-decision")?.textContent ?? "";
-    // The panel leads with the action; nothing in it describes a session.
+    const lead = container.querySelector("section.today-shell")?.textContent ?? "";
+    // The status line leads with the action; nothing in it describes a session.
     assert.match(lead, /Train as your coach plans/);
     assert.doesNotMatch(lead, /medical clearance/);
     assert.doesNotMatch(lead, /Session unchanged|planned session|planned work/);
-    // Checked in: the verdict folds to one slim line, the reasoning behind a tap.
+    // Green is a static status line (no dropdown) that keeps its instruction.
     assert.equal(container.querySelector('[aria-label="Today command status"]'), null);
-    const verdict = container.querySelector("details > summary [data-verdict]");
+    const verdict = container.querySelector("[data-verdict]");
     assert.equal(verdict?.textContent, "Green light");
-    assert.equal(verdict?.closest("details")?.hasAttribute("open"), false);
+    assert.equal(verdict?.closest("details"), null);
+    assert.match(verdict?.parentElement?.textContent ?? "", /Train as your coach plans/);
     assert.equal(container.querySelector("#today-checkin"), null);
   } finally { await cleanup(); }
 });

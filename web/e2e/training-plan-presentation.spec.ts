@@ -94,7 +94,9 @@ for (const width of [320, 375, 390, 430, 1280]) {
     await expect(past).toContainText("Done"); await expect(past).toContainText("Missed");
     await expect(page.locator(".cm-rest-day")).toHaveCount(1);
     // Measure contrast at rest, not mid fade-in.
-    await page.waitForFunction(() => document.getAnimations().every(animation => animation.playState !== "running"));
+    await page.waitForFunction(() => document.getAnimations()
+      .filter(animation => animation.effect?.getTiming().iterations !== Infinity)
+      .every(animation => animation.playState !== "running"));
     const axe = await new AxeBuilder({ page }).include(".cm-days").analyze();
     expect(axe.violations).toEqual([]);
     await page.locator('.cm-week-pill[data-week-pos="7"]').click();

@@ -2,18 +2,16 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  border: 1px solid color-mix(in srgb, var(--success-ink) 30%, var(--border-default));
-  border-radius: var(--radius-card, 16px);
-  background: color-mix(in srgb, var(--success-ink) 6%, var(--bg-panel));
+  /* An acknowledgement on the page, not a card: green only in the tick, the
+     XP and the progress fill. */
+  gap: 4px 12px;
 }
 
 .badge {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background: color-mix(in srgb, var(--success-ink) 16%, transparent);
   color: var(--success-ink);
@@ -42,7 +40,7 @@
 }
 
 .stats {
-  grid-column: 1 / -1;
+  grid-column: 2 / -1;
   display: flex;
   flex-wrap: wrap;
   gap: 4px 24px;
@@ -57,11 +55,12 @@
   text-transform: uppercase;
 }
 
-.stats dd { margin: 2px 0 0; font-size: var(--type-body); font-weight: 600; }
+.stats dd { margin: 2px 0 0; color: var(--text-secondary); font-size: var(--type-body-sm); }
 
 .track {
-  grid-column: 1 / -1;
-  height: 4px;
+  grid-column: 2 / -1;
+  width: min(100%, 320px);
+  height: 3px;
   overflow: hidden;
   border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--text-primary) 10%, transparent);

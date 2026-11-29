@@ -429,8 +429,8 @@ for (const width of [320, 390, 1280]) {
     await expect(page.locator("[data-verdict]")).toContainText("Check-in due");
     await expect(page.getByRole("list", { name: "Today command status" })).toHaveCount(0);
     await expect(page.locator("#today-checkin.today-checkin-embedded")).toBeVisible();
-    if (width > 720) await expect(page.getByRole("navigation", { name: "Quick actions" }).getByRole("link", { name: "View plan" })).toHaveAttribute("href", "/plans/plan-9");
-    await expect(page.getByRole("navigation", { name: "Quick actions" }).getByRole("link", { name: "Add my plan" })).toHaveCount(0);
+    // With a plan, quick actions would only repeat the navigation.
+    await expect(page.getByRole("navigation", { name: "Quick actions" })).toHaveCount(0);
     // Shared sections are the same components as the no-plan state.
     await expect(page.locator("#today-injury")).toContainText("Nothing flagged right now.");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -517,18 +517,21 @@ for (const width of [320, 390, 1280]) {
     await expect(checkin).toBeVisible();
     expect((await new AxeBuilder({ page }).include("main").analyze()).violations).toEqual([]);
     await checkin.getByRole("button", { name: "Submit check-in", exact: true }).click();
-    await expect(page.locator("#today-decision")).toContainText("Train as your coach plans");
-    await expect(page.locator("#today-decision")).not.toContainText("medical clearance");
-    await expect(page.locator("#today-decision")).not.toContainText(/Session unchanged|planned session/);
+    // A green result is the static status line with its instruction.
+    const status = page.locator("section.today-shell");
+    await expect(status).toContainText("Train as your coach plans");
+    await expect(status).not.toContainText("medical clearance");
+    await expect(status).not.toContainText(/Session unchanged|planned session/);
     expect(writes[0]).not.toHaveProperty("plan_id");
     expect(writes[0]).not.toHaveProperty("phase");
     await page.reload();
     await expect(page.locator("#today-checkin")).toHaveCount(0);
     // All clear: the status tiles fold into one row of ticks under the verdict.
     await expect(page.getByRole("list", { name: "Today command status" })).toHaveCount(0);
-    await expect(page.locator("details > summary [data-verdict]")).toBeVisible();
+    // Green is a static status line, no dropdown, with its instruction in view.
     await expect(page.locator("[data-verdict]")).toHaveText("Green light");
-    await expect(page.locator("#today-decision")).toContainText("Train as your coach plans");
+    await expect(page.locator("details [data-verdict]")).toHaveCount(0);
+    await expect(page.locator("section.today-shell")).toContainText("Train as your coach plans");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.screenshot({ path: test.info().outputPath(`plan-free-checkin-${width}.png`), fullPage: true });
   });

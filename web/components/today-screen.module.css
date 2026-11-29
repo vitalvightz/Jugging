@@ -139,16 +139,13 @@
 
 .quickRow {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
 }
 
-.quickRowFour {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
 
 @media (max-width: 480px) {
-  .quickRowFour {
+  .quickRow {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -436,7 +433,7 @@
 /* Decided: the verdict is a status line, not grouped content, so it drops the
    card and reads as one tone-coloured line over a divider. It keeps its box
    while it holds the check-in (that content does need grouping). */
-:global(html) .command:has(> .collapse):not(:has(#today-checkin)) {
+:global(html) .command[data-flat] {
   padding: 0 0 12px;
   border: 0;
   border-bottom: 1px solid var(--border-subtle);
@@ -445,4 +442,22 @@
   box-shadow: none;
 }
 
-.command:has(> .collapse):not(:has(#today-checkin)) .collapseTitle { color: var(--tone-ink, var(--text-primary)); }
+.command[data-flat] .collapseTitle { color: var(--tone-ink, var(--text-primary)); }
+
+/* Green: one static status line, with feedback as a quiet inline action. */
+.status { display: flex; align-items: center; gap: 12px; }
+.statusText { display: grid; gap: 2px; flex: 1; min-width: 0; margin: 0; }
+.status[data-refreshing="true"] { opacity: 0.5; }
+.statusAction {
+  flex: none;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--type-body-sm);
+  cursor: pointer;
+}
+.statusAction:hover { color: var(--text-primary); }
+.statusAction:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; border-radius: 4px; }

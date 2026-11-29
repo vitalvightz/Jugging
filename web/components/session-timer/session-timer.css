@@ -1178,13 +1178,6 @@ html[data-theme="light"] .st-mini[data-tone="warn"] { --st-accent: #c26b00; }
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding-top: 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.today-action-tray > .today-action-tools:first-child {
-  padding-top: 0;
-  border-top: 0;
 }
 
 .today-action-tools .today-tool-button {

@@ -31,7 +31,7 @@
 }
 
 .today-session-head .today-session-eyebrow .kicker {
-  color: var(--brand-red);
+  color: var(--text-secondary);
 }
 
 .today-session-date {
@@ -848,10 +848,6 @@ html[data-theme="light"] .today-segment.today-segment-chosen:hover:not(.today-se
   flex-wrap: wrap;
   gap: 4px 8px;
   margin: 4px 0 0;
-  padding: 2px 4px 2px 12px;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-btn);
-  background: color-mix(in srgb, var(--text-primary) 3%, transparent);
 }
 .today-training-time > .today-tool-icon { flex: none; color: var(--text-muted); }
 .today-training-time-label {
@@ -1037,15 +1033,11 @@ html .today-page .today-decision-banner[data-headless="true"][data-tone] {
 .today-pending-lock { flex: none; margin-top: 2px; color: var(--text-muted); }
 
 /* Nothing flagged: the injury card is a single tappable row. */
-.today-page .today-injury-card[data-empty="true"] {
-  padding: 0;
-}
-
 /* No pill class on this trigger, so only a plain-button reset is needed. */
 .today-injury-card[data-empty="true"] .today-injury-add-trigger {
   width: 100%;
   min-height: 64px;
-  padding: 12px 16px;
+  padding: 12px 0;
   border: 0;
   background: none;
   color: var(--text-primary);
@@ -1129,3 +1121,47 @@ html .today-page .today-decision-banner[data-headless="true"][data-tone] {
 @media (max-width: 360px) {
   .today-checkin-embedded .today-field-group { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 }
+
+/* -- Today, PR 3: one primary action, colour only where it means something -- */
+
+/* The week's intent is context, not an alert: plain text, no red pill. */
+.today-session-card .today-open-week-note .sp-tag.sp-accent {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* On wide screens the primary action is a button, not a banner. */
+@media (min-width: 721px) {
+  .today-session-card .today-action-tray > .cta { justify-self: start; width: min(100%, 360px); }
+  /* Its utilities sit with it rather than spreading across the card. */
+  .today-session-card .today-action-tools { justify-content: flex-start; gap: 16px; }
+  .today-session-card .today-action-tools > .today-tool-button,
+  .today-session-card .today-action-tools > .today-tool-link { flex: 0 0 auto; }
+}
+
+/* While the check-in is due it is the day's one primary action; starting the
+   session stays available, one step quieter. */
+.today-page:has(#today-checkin) .today-session-card .today-action-tray > .cta,
+.today-page:has(#today-checkin) .today-session-card .today-action-tray > .cta:hover:not(:disabled) {
+  border-color: var(--border-default);
+  background: var(--bg-surface-alt);
+  color: var(--text-primary);
+}
+
+/* Injuries are a section of the page, not a card around cards: each injury
+   keeps its own card. With nothing flagged, the report row matches the
+   divided utility rows above it. */
+html .today-page .today-injury-card {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* Once the session is logged the acknowledgement above says so; the card's
+   own status line would only repeat it. */
+.today-page:has([aria-labelledby="today-complete-heading"]) .today-session-card .today-terminal-status { display: none; }

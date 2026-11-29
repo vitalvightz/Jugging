@@ -154,6 +154,7 @@ export function TodayScreen() {
   const trainingDate = state?.today.training_day;
   const [watchSessionDay, setWatchSessionDay] = useState<string>();
   const [savingWatch, setSavingWatch] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [watchRevealDay, setWatchRevealDay] = useState<string>();
   const day = trainingDate && /^\d{4}-\d{2}-\d{2}$/.test(trainingDate) ? new Date(`${trainingDate}T12:00:00`) : null;
   const progress = !openOngoing && day && !Number.isNaN(day.getTime()) ? resolvePlanProgress(structuredPlan, day) : null;
@@ -386,7 +387,18 @@ export function TodayScreen() {
     </AutoHeight>
   );
   const riskWatch = <TodayRiskWatch risks={commandRisks} hasActiveInjury={openInjuryCount > 0} />;
+  // Green needs no reasoning to expand: a static line, with the one way to
+  // say "this doesn't fit" kept beside it. Amber and red keep their guidance.
+  const staticVerdict = collapsed && verdictTone === "green";
   const showFeedback = hasPlan && !fightDay && !error && collapsed && resolvedDecision.recommendationState !== "not_checked_in";
+  const feedback = showFeedback ? (
+    <ContextualFeedback
+      key={`daily-feedback-${state.active_plan?.id ?? "none"}-${state.today.training_day}`}
+      token={token ?? ""}
+      surface="daily_recommendation"
+      className="today-feedback-card"
+    />
+  ) : null;
   const checkinForm = (
     <TodayReadinessForm
       embedded
@@ -444,7 +456,8 @@ export function TodayScreen() {
           <button type="button" className="secondary-button" onClick={() => void refresh()}>Try again</button>
         </section>
       ) : null}
-      <section className={`panel today-shell ${styles.command} ${styles.contentReveal}`} data-tone={verdictTone}>
+      <section className={`panel today-shell ${styles.command} ${styles.contentReveal}`} data-tone={verdictTone}
+        data-flat={collapsed && !showCheckin ? "" : undefined}>
         {/* Whatever the card holds, a refresh says so in one place. */}
         {isRefreshing ? <p role="status" className={styles.refreshBadge}>Updating Today…</p> : null}
         {showProgrammeArrival ? (
@@ -466,7 +479,24 @@ export function TodayScreen() {
             {trainingDayLabel !== "Today" ? <p className={styles.heroDate}>{trainingDayLabel.replace(/\s\d{4}$/, "")}</p> : null}
           </div>
         ) : null}
-        {collapsed ? (
+        {staticVerdict ? (
+          <>
+            <div className={styles.status} data-refreshing={isRefreshing ? "true" : undefined} aria-busy={isRefreshing || undefined}>
+              {showProgrammeArrival ? null : <h1 className="sr-only">Today</h1>}
+              <p className={styles.statusText}>
+                <span className={styles.verdictKicker}>{verdictKicker}</span>
+                <span className={styles.collapseTitle} data-verdict>{verdictTitle}</span>
+                {verdictBanner?.action ? <span className={styles.collapseAction}>{verdictBanner.action}</span> : null}
+              </p>
+              {showFeedback ? (
+                <button type="button" className={styles.statusAction} aria-expanded={feedbackOpen}
+                  onClick={() => setFeedbackOpen(open => !open)}>Feel different?</button>
+              ) : null}
+            </div>
+            {feedbackOpen ? feedback : null}
+            {riskWatch}
+          </>
+        ) : collapsed ? (
           <details className={styles.collapse}>
             <summary className={styles.collapseSummary} data-refreshing={isRefreshing ? "true" : undefined} aria-busy={isRefreshing || undefined}>
               {showProgrammeArrival ? null : <h1 className="sr-only">Today</h1>}
@@ -478,14 +508,7 @@ export function TodayScreen() {
             <div className={styles.collapseBody}>
               {guidance}
               {riskWatch}
-              {showFeedback ? (
-                <ContextualFeedback
-                  key={`daily-feedback-${state.active_plan?.id ?? "none"}-${state.today.training_day}`}
-                  token={token ?? ""}
-                  surface="daily_recommendation"
-                  className="today-feedback-card"
-                />
-              ) : null}
+              {feedback}
             </div>
           </details>
         ) : showProgrammeArrival ? null : (
@@ -551,57 +574,44 @@ export function TodayScreen() {
         </section>
       ) : null}
 
-      <nav className={styles.quickActions} aria-label="Quick actions">
-        <p className={styles.quickTitle}>Quick actions</p>
-        <div className={hasPlan ? styles.quickRow : `${styles.quickRow} ${styles.quickRowFour}`}>
-          {/* Without a plan the round timer stays: the check-in has its own tile. */}
-          {showCheckin && hasPlan ? (
-            <a href="#today-checkin" className={styles.quickAction}>
-              <TileIcon name="clock" />
-              Check in
-              <span className={styles.chevron} aria-hidden="true" />
-            </a>
-          ) : (
+      {/* With a plan every quick action repeats the navigation (sidebar, tab
+          bar) or the session card; only the no-plan starting points are unique. */}
+      {hasPlan ? null : (
+        <nav className={styles.quickActions} aria-label="Quick actions">
+          <p className={styles.quickTitle}>Quick actions</p>
+          <div className={styles.quickRow}>
             <Link href="/timer" className={styles.quickAction}>
               <TileIcon name="timer" />
               Round timer
               <span className={styles.chevron} aria-hidden="true" />
             </Link>
-          )}
-          {hasPlan ? (showProgrammeArrival ? null :
-            <Link href={`/plans/${activePlan.id}`} className={styles.quickAction} onClick={dismissPlanHint}>
-              <TileIcon name="plan" />
-              View plan
-              <span className={styles.chevron} aria-hidden="true" />
-            </Link>
-          ) : (me?.plan_count ?? 0) > 0 ? (
-            <Link href="/plans" className={styles.quickAction}>
-              <TileIcon name="plan" />
-              Choose a plan
-              <span className={styles.chevron} aria-hidden="true" />
-            </Link>
-          ) : (
-            <Link href="/quick-build" className={styles.quickAction}>
-              <TileIcon name="plan" />
-              Generate my S&amp;C plan
-              <span className={styles.chevron} aria-hidden="true" />
-            </Link>
-          )}
-          {hasPlan ? null : (
-            // Coach-led athletes put their coach's sessions into a plan of their own.
+            {(me?.plan_count ?? 0) > 0 ? (
+              <Link href="/plans" className={styles.quickAction}>
+                <TileIcon name="plan" />
+                Choose a plan
+                <span className={styles.chevron} aria-hidden="true" />
+              </Link>
+            ) : (
+              <Link href="/quick-build" className={styles.quickAction}>
+                <TileIcon name="plan" />
+                Generate my S&amp;C plan
+                <span className={styles.chevron} aria-hidden="true" />
+              </Link>
+            )}
+            {/* Coach-led athletes put their coach's sessions into a plan of their own. */}
             <Link href="/plans/custom" className={styles.quickAction}>
               <TileIcon name="plan" />
               Add my plan
               <span className={styles.chevron} aria-hidden="true" />
             </Link>
-          )}
-          <Link href="/history" className={styles.quickAction}>
-            <TileIcon name="history" />
-            History
-            <span className={styles.chevron} aria-hidden="true" />
-          </Link>
-        </div>
-      </nav>
+            <Link href="/history" className={styles.quickAction}>
+              <TileIcon name="history" />
+              History
+              <span className={styles.chevron} aria-hidden="true" />
+            </Link>
+          </div>
+        </nav>
+      )}
 
     </div>
   );
