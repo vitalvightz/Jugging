@@ -127,25 +127,27 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [430, 932], [
     await expect(sheet.getByRole("group", { name: "Type", exact: true })).toHaveCount(0);
     await expect(sheet.getByRole("slider")).toHaveCount(0);
     await shot(page, `location-${width}`);
-    const chooseByName = sheet.getByRole("button", { name: "Choose by name" });
+    const search = sheet.getByRole("searchbox", { name: "Search body area" });
     const shoulder = sheet.getByRole("button", { name: "Choose Left shoulder", exact: true });
     if (width === 1280) {
-      await expect(chooseByName).toBeHidden();
+      await expect(shoulder).toHaveCount(0);
       const bounds = (await sheet.boundingBox())!;
       expect(bounds).toEqual({ x: 0, y: 0, width, height });
       const figure = (await sheet.getByRole("group", { name: "front body map for injury selection" }).boundingBox())!;
       expect(figure.y + figure.height).toBeLessThan(height);
-      await sheet.getByRole("button", { name: "Back", exact: true }).click();
-      await expect(sheet.getByRole("button", { name: "Choose Left Achilles", exact: true })).toBeVisible();
-      await sheet.getByRole("button", { name: "Front", exact: true }).click();
+      await search.fill("left shoudler");
       expect((await shoulder.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       await shoulder.tap();
       expect((await sheet.boundingBox())!.width).toBeLessThan(width);
     } else if (width === 390) {
       await expect(shoulder).toBeHidden();
-      await chooseByName.tap();
+      await search.fill("shoulder");
+      await expect(sheet.getByRole("button", { name: "Choose Right shoulder", exact: true })).toBeVisible();
+      await search.press("Enter");
+      await expect(search).toBeVisible();
+      await search.fill("left shoudler");
       expect((await shoulder.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-      await shoulder.tap();
+      await search.press("Enter");
     } else {
       await sheet.locator('[aria-label="Left shoulder"]:visible').first().tap();
     }

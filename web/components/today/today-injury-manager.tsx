@@ -1146,7 +1146,7 @@ export function TodayInjuryManager({
               : "Choose the type you know, then say how it affects training today."}</p>
           </> : null}
             <div ref={mapRef} hidden={!selectingLocation || manualArea}>
-              <BodyMap side={bodyMapSide} selections={newInjurySelections} showRegionList
+              <BodyMap side={bodyMapSide} selections={newInjurySelections} showRegionSearch
                 onZoneSelect={selectBodyMapZone} onSideChange={setBodyMapSide} />
             </div>
           {!selectingLocation ? (

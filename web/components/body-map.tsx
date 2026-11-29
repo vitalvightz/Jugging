@@ -315,22 +315,50 @@ export function injuryOpeningView(area: string, location?: string | null, latera
   return "front";
 }
 
+const searchableRegions = Object.entries({ ...FRONT_ZONES, ...BACK_ZONES });
+
+function isOneEditAway(query: string, word: string) {
+  if (Math.abs(query.length - word.length) > 1) return false;
+  const first = [...query].findIndex((letter, index) => letter !== word[index]);
+  const index = first < 0 ? query.length : first;
+  if (query.length > word.length) return query.slice(index + 1) === word.slice(index);
+  if (query.length < word.length) return query.slice(index) === word.slice(index + 1);
+  return query.slice(index + 1) === word.slice(index + 1)
+    || (query[index] === word[index + 1] && query[index + 1] === word[index]
+      && query.slice(index + 2) === word.slice(index + 2));
+}
+
+function findRegions(query: string) {
+  const tokens = query.toLowerCase().match(/[a-z]+/g) ?? [];
+  if (!tokens.length) return [];
+  return searchableRegions.flatMap(([key, zone]) => {
+    const words = zone.label.toLowerCase().match(/[a-z]+/g) ?? [];
+    const scores = tokens.map(token => Math.min(...words.map(word =>
+      word === token ? 0 : word.startsWith(token) ? 1
+        : token.length >= 3 && isOneEditAway(token, word) ? 2 : Infinity,
+    )));
+    const score = scores.reduce((sum, value) => sum + value, 0);
+    return Number.isFinite(score) ? [{ key, zone, score }] : [];
+  }).sort((a, b) => a.score - b.score).slice(0, 5);
+}
+
 interface BodyMapProps {
   side: BodyMapSide;
   selections: BodyMapSelection[];
   onZoneSelect: (zone: string, label: string) => void;
   onSideChange: (side: BodyMapSide) => void;
-  showRegionList?: boolean;
+  showRegionSearch?: boolean;
 }
 
 export function isMuscleBodyMapZone(zone: string): boolean {
   return FRONT_ZONES[zone]?.layer === "muscle" || BACK_ZONES[zone]?.layer === "muscle";
 }
 
-export function BodyMap({ side, selections, onZoneSelect, onSideChange, showRegionList = false }: BodyMapProps) {
+export function BodyMap({ side, selections, onZoneSelect, onSideChange, showRegionSearch = false }: BodyMapProps) {
   const [layer, setLayer] = useState<BodyMapLayer>("muscle");
-  const [regionListOpen, setRegionListOpen] = useState(false);
-  const regionListId = useId();
+  const [regionQuery, setRegionQuery] = useState("");
+  const searchId = useId();
+  const matches = findRegions(regionQuery);
   const profile = side === "left" || side === "right";
   const zones = zonesByView[side];
   const figure = useRef<SVGSVGElement>(null);
@@ -397,6 +425,23 @@ export function BodyMap({ side, selections, onZoneSelect, onSideChange, showRegi
           </button>
         ))}
       </div>
+      {showRegionSearch && <div className="body-map-region-picker">
+        <label htmlFor={searchId}>Search body area</label>
+        <input id={searchId} type="search" maxLength={40} autoComplete="off" placeholder="e.g. left shoulder"
+          value={regionQuery} onChange={event => setRegionQuery(event.target.value)}
+          onKeyDown={event => {
+            if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+            event.preventDefault();
+            if (matches.length === 1) choose(matches[0].key, matches[0].zone);
+          }} />
+        <div className="body-map-region-list" role="group" aria-label="Matching body areas">
+          {matches.map(({ key, zone }) => <button key={key} type="button" aria-label={`Choose ${zone.label}`}
+            onClick={() => choose(key, zone)}>{zone.label}</button>)}
+        </div>
+        <p className="body-map-search-status" role="status">
+          {regionQuery.trim() && !matches.length ? "No matching area. Try another spelling or enter it manually." : ""}
+        </p>
+      </div>}
       <div className="body-map-svg-stack">
         <div className="body-map-svg-wrap">
           <div className="body-map-laterality" aria-hidden="true" hidden={profile}>
@@ -452,17 +497,6 @@ export function BodyMap({ side, selections, onZoneSelect, onSideChange, showRegi
           </svg>
         </div>
       </div>
-      {showRegionList ? <div className="body-map-region-picker" data-expanded={regionListOpen}>
-        <button type="button" className="body-map-region-toggle" aria-expanded={regionListOpen} aria-controls={regionListId}
-          onClick={() => setRegionListOpen(open => !open)}>
-          Choose by name
-        </button>
-        <div id={regionListId} className="body-map-region-list" role="group" aria-label={`${viewNames[side]} body regions`}>
-          {regions.map(([key, zone]) => <button key={key} type="button" aria-label={`Choose ${zone.label}`}
-            data-selected={Boolean(findSelectionForZone(selections, key, zone.label)) || undefined}
-            onClick={() => choose(key, zone)}>{zone.label}</button>)}
-        </div>
-      </div> : null}
       <p className="body-map-hint">Swipe to turn. Left and right refer to your body.</p>
     </div>
   );

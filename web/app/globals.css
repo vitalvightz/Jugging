@@ -12543,45 +12543,37 @@ html[data-theme="light"] .injury-card-active {
 }
 
 .body-map-region-picker {
-  margin-block-start: 8px;
+  display: grid;
+  gap: 6px;
+  margin-block: 8px;
+  min-width: 0;
 }
 
-.body-map-region-toggle,
+.body-map-region-picker input,
 .body-map-region-list button {
   min-height: 44px;
+  min-width: 0;
   padding: 6px 12px;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-btn);
   background: var(--bg-surface-alt);
   color: var(--text-primary);
   font: inherit;
-  cursor: pointer;
-}
-
-.body-map-region-toggle {
-  width: 100%;
 }
 
 .body-map-region-list {
-  display: none;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.body-map-region-picker[data-expanded="true"] .body-map-region-list {
   display: grid;
-  margin-block-start: 6px;
+  gap: 6px;
 }
 
 .body-map-region-list button {
   text-align: start;
-  font-size: var(--type-body);
+  cursor: pointer;
 }
 
-.body-map-region-list button:is(:hover, [data-selected]),
-.body-map-region-toggle:hover {
-  border-color: var(--danger-ink);
-}
+.body-map-region-list button:hover { border-color: var(--danger-ink); }
+.body-map-search-status { margin: 0; }
+.body-map-search-status:empty, .body-map-region-list:empty { display: none; }
 
 @media (min-width: 1024px) {
   .injury-sheet-backdrop:has(> .today-injury-map-screen) {
@@ -12620,14 +12612,9 @@ html[data-theme="light"] .injury-card-active {
     width: min(100%, clamp(240px, calc((100dvh - 270px) * 0.57), 390px));
   }
 
-  .today-injury-map-screen .body-map-region-list {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .today-injury-map-screen .body-map-region-toggle {
-    display: none;
-  }
+  .today-injury-map-screen :is(.body-map-svg-stack, .body-map-region-picker) { grid-row: 2; }
+  .today-injury-map-screen .body-map-svg-stack { grid-column: 1; }
+  .today-injury-map-screen .body-map-region-picker { grid-column: 2; }
 }
 
 .body-map-laterality {
