@@ -683,7 +683,7 @@ function ReadyPanel({
   return (
     <div className="st-setup">
       <button type="button" className="st-plan-summary" onClick={onAdjust} aria-label="Edit rounds and timing">
-        <span>{formatClock(item.workSec)}</span> work
+        <span>{formatClock(item.workSec)}</span> wxrk
         {item.restSec > 0 ? (
           <>
             {" "}
