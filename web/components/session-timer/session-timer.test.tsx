@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
+import type { ComponentProps } from "react";
 
 import { SessionTimer, logAsPlannedLabel, splitAlternative } from "./session-timer";
 import { blockToTimerItem } from "@/lib/session-timer/plan";
@@ -31,10 +32,11 @@ const ITEMS: TimerItem[] = [
   },
 ];
 
-function render(items: TimerItem[], visible = true): string {
+function render(items: TimerItem[], visible = true, exerciseCues?: ComponentProps<typeof SessionTimer>["exerciseCues"]): string {
   return renderToStaticMarkup(
     <SessionTimer
       items={items}
+      exerciseCues={exerciseCues}
       storageKey="test-run"
       sessionTitle="Fight-pace day"
       visible={visible}
@@ -222,6 +224,21 @@ test("the plan's coaching cue shows word for word as the coach's cue", () => {
   const html = render([{ ...ITEMS[1], cues: ["Drive the floor away."] }]);
   assert.match(html, /Coach’s cue<\/span><p>Drive the floor away\.<\/p>/);
   assert.doesNotMatch(render([ITEMS[1]]), /st-cue/);
+});
+
+test("the matched UNLXCK cue fills an empty timer cue and remains dismissible", () => {
+  const item = { ...ITEMS[1], blockId: "squat-block" };
+  const exerciseCues = {
+    cues: { "squat-block": { id: "inference", text: "Keep pressure even.", origin: "inferred" as const } },
+    onDismiss: () => undefined,
+  };
+  const html = render([item], true, exerciseCues);
+  assert.match(html, /Coach’s cue<\/span><p>Keep pressure even\./);
+  assert.match(html, /aria-label="Dismiss UNLXCK Coach feedback"/);
+  assert.doesNotMatch(render([{ ...item, cues: ["Drive the floor away."] }], true, exerciseCues), /Keep pressure even|Dismiss UNLXCK Coach/);
+  assert.doesNotMatch(render([item], true, { ...exerciseCues, cues: {} }), /st-cue/);
+  assert.doesNotMatch(render([{ ...item, blockId: "other" }], true, exerciseCues), /st-cue/);
+  assert.match(render([{ ...ITEMS[0], blockId: "squat-block" }], true, exerciseCues), /Keep pressure even/);
 });
 
 test("logging as planned names exactly what it records", () => {

@@ -1721,6 +1721,80 @@ test("YOUR FOCUS stays on the card and each UNLXCK Coach sits under its own exer
   }
 });
 
+test("the timer carries a matched cue, including on resume, and dismisses it from Today", async () => {
+  const state = contactDayState("green");
+  const day = toISODate(resolveTrainingDay(new Date()));
+  state.today.training_day = day;
+  state.today.next_session = { session_id: "cue-test", title: "Strength", calendar_date: day, session_relation: "today" };
+  state.live_prescription = { revision: "a".repeat(64), frozen: false, safety_hold: false, changes: [],
+    session: { session_id: "cue-test", title: "Strength", session_type: "strength_power", blocks: [
+      { block_id: "squat", block_type: "strength", display_name: "Back Squat", sets: 3, reps: "5" },
+      { block_id: "bench", block_type: "strength", display_name: "Bench Press", sets: 3, reps: "5" },
+    ] } };
+  const focus = { focus: null, training_day: null, sport: null, items: [{ id: "squat-cue", origin: "inferred",
+    focus: "Keep pressure even.", training_day: day, sport: null, scope: "specific_exercise", category: "strength",
+    exercise_targets: ["back squat"], movement_patterns: [] }] };
+  const original = globalThis.fetch;
+  let dismissed = false;
+  let deletes = 0;
+  globalThis.fetch = (async (input, init) => {
+    if (String(input).includes("/training-focus")) {
+      if (init?.method === "DELETE") {
+        assert.match(String(input), /squat-cue$/);
+        dismissed = true;
+        deletes++;
+        return new Response(null, { status: 204 });
+      }
+      return new Response(JSON.stringify({ ...focus, items: dismissed ? [] : focus.items }), { status: 200 });
+    }
+    if (init?.method === "POST") return new Response(JSON.stringify({ completion: { id: "completion-1" }, rehab_response_prompts: [] }), { status: 200 });
+    return new Response('{"response_sets":[],"history_truncated":false,"logs":[]}', { status: 200 });
+  }) as typeof fetch;
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  let root = createRoot(container);
+  const key = `unlxck.session-timer.run:plan-1:cue-test:${day}`;
+  window.localStorage.removeItem(key);
+  const render = () => root.render(<AuthProvider><ToastProvider><TodaySessionPanel state={state} structuredPlan={null}
+    token="token" painReasonAllowed onRefresh={async () => { state.today.completion_status = "started"; render(); }} /></ToastProvider></AuthProvider>);
+  const click = async (label: string, scope: ParentNode = document) => {
+    const button = [...scope.querySelectorAll("button")].find(b => b.textContent?.trim() === label);
+    assert.ok(button, label);
+    await act(async () => button.click());
+  };
+  const remount = async () => {
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    await act(async () => render());
+    await click("Resume session", container);
+  };
+  try {
+    await act(async () => render());
+    assert.match(container.querySelector(".ex-row-cue")?.textContent ?? "", /Keep pressure even/);
+    await click("Start session", container);
+    assert.match(document.querySelector(".st-cue")?.textContent ?? "", /Keep pressure even/);
+    await click("Start set 1");
+    assert.match(document.querySelector(".st-rail-cue")?.textContent ?? "", /Keep pressure even/);
+    assert.ok(window.localStorage.getItem(key), "started run is saved");
+    await remount();
+    assert.match(document.querySelector(".st-rail-cue")?.textContent ?? "", /Keep pressure even/);
+    const dismiss = document.querySelector<HTMLButtonElement>('.st-rail-cue button[aria-label="Dismiss UNLXCK Coach feedback"]');
+    assert.ok(dismiss);
+    await act(async () => dismiss.click());
+    assert.equal(deletes, 1);
+    assert.doesNotMatch(document.querySelector(".st-root")?.textContent ?? "", /Keep pressure even/);
+    assert.doesNotMatch(container.textContent ?? "", /Keep pressure even/);
+    await remount();
+    assert.ok(document.querySelector(".st-root"));
+    assert.doesNotMatch(document.querySelector(".st-root")?.textContent ?? "", /Keep pressure even/);
+  } finally {
+    globalThis.fetch = original;
+    await act(async () => root.unmount());
+    window.localStorage.removeItem(key);
+    container.remove();
+  }
+});
+
 test("UNLXCK Coach rows render only where Today provides cues", () => {
   const plan = { weeks: [{ week_index: 1, days: [{ date: "2026-06-13", weekday: "Sat", sessions: [{ session_id: "s", title: "Strength",
     blocks: [{ block_id: "pistol", block_type: "strength", display_name: "Assisted Pistol Squat", sets: 3, reps: "8" }] }] }] }] } as StructuredPlan;

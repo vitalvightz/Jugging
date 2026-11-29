@@ -1271,6 +1271,7 @@ export function TodaySessionPanel({
       <SessionTimer
         key={storageKey}
         items={items}
+        exerciseCues={source === "session" ? shownExerciseCues : null}
         storageKey={storageKey}
         sessionTitle={title}
         visible={mode === "open"}
