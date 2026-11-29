@@ -12743,11 +12743,11 @@ html[data-theme="light"] .injury-card-active {
 .onboarding-validation-detail { display: grid; gap: 12px; padding: 4px 0 16px; }
 
 .injury-body-map-layout.injury-body-map-layout-picking { grid-template-columns: minmax(0, 1fr); }
-/* In a single column, a sticky map would cover the location action in the next row. */
+/* Keep the map in the normal flow while selecting an injury location. */
 .injury-body-map-layout-picking .injury-body-map-col { position: static; }
 .injury-body-map-layout-picking .injury-card-stack { margin-top: 0; }
-.injury-location-choice { text-align: center; }
-.injury-location-choice .injury-manual-entry { min-height: 44px; }
+.injury-location-choice { display: grid; gap: 12px; }
+.injury-area-mode-button { width: fit-content; max-width: 100%; min-height: 44px; text-align: start; }
 
 .injury-card-streamlined .injury-card-header {
   display: grid;

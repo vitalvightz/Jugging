@@ -58,7 +58,10 @@ test("actual onboarding reveals map, then one editor, then a saved row before ad
   const ui = await mountInjuries();
   try {
     await ui.press("+ Add an injury or restriction");
-    assert.ok(ui.host.querySelector(".body-map-panel"));
+    const map = ui.host.querySelector(".body-map-panel");
+    const manual = ui.host.querySelector(".injury-area-mode-button");
+    assert.ok(map && manual);
+    assert.ok(manual.compareDocumentPosition(map) & window.Node.DOCUMENT_POSITION_FOLLOWING);
     assert.equal(ui.host.querySelector(".injury-card-form"), null);
     assert.equal(ui.host.querySelector(".injury-card-add-row"), null);
     const shoulder = ui.host.querySelector('[aria-label="Left shoulder"]');

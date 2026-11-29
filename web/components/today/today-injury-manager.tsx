@@ -1153,6 +1153,12 @@ export function TodayInjuryManager({
               ? "Choose where it hurts. Your answers help set today’s rehab and training limits."
               : "Choose the type you know, then say how it affects training today."}</p>
           </> : null}
+          {selectingLocation && (
+            <button type="button" className="secondary-button injury-area-mode-button" aria-expanded={manualArea}
+              onClick={() => setManualArea(current => !current)}>
+              {manualArea ? "Use the body map" : "Can’t find the area? Enter it manually"}
+            </button>
+          )}
             <div ref={mapRef} hidden={!selectingLocation || manualArea}>
               <BodyMap side={bodyMapSide} selections={newInjurySelections} showRegionSearch
                 onZoneSelect={selectBodyMapZone} onSideChange={setBodyMapSide} />
@@ -1164,10 +1170,6 @@ export function TodayInjuryManager({
             </div>
           ) : null}
           {selectingLocation ? <>
-          <button type="button" className="gi-notes-toggle injury-manual-entry" aria-expanded={manualArea}
-            onClick={() => setManualArea((current) => !current)}>
-            {manualArea ? "Use the body map" : "Can’t find the area? Enter it manually"}
-          </button>
           {manualArea ? <div className="field">
             <label htmlFor="today-injury-area">
               Affected area

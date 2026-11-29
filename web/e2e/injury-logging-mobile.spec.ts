@@ -128,6 +128,8 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [430, 932], [
     await page.setViewportSize({ width, height });
     const { sheet, trigger, writes, errors } = await setup(page, baseURL!);
     await expect(sheet.getByText("1. Where is the injury?")).toBeVisible();
+    await expect(sheet.getByRole("button", { name: "Can’t find the area? Enter it manually" })).toBeInViewport({ ratio: 1 });
+    await expect(sheet.getByText("Tap the affected area", { exact: true })).toBeInViewport({ ratio: 1 });
     await expect(sheet.getByRole("group", { name: "Type", exact: true })).toHaveCount(0);
     await expect(sheet.getByRole("slider")).toHaveCount(0);
     await shot(page, `location-${width}`);

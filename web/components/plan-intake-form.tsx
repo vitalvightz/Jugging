@@ -2322,6 +2322,23 @@ export function PlanIntakeForm() {
   const highFatigueFlag = (form.fatigue_level || "low") === "high" ? "High fatigue already reported" : null;
   const hasExtraPerformanceNotes = Boolean(mindsetChallengesText || notesText);
   const hasTrainingPreference = Boolean(trainingPreferenceText);
+  const injuryLocationMap = isInjuryMapOpen ? (
+    <div className="injury-body-map-col" ref={injuryMapRef}>
+      <BodyMap
+        side={bodyMapSide}
+        selections={guidedInjuries
+          .filter((injury) => injury.area.trim() || injury.zone)
+          .map((injury) => ({
+            active: activeGuidedInjuryIndex !== null && injury === guidedInjuries[activeGuidedInjuryIndex],
+            zone: injury.zone || undefined,
+            label: injury.area,
+            severity: normalizeGuidedInjurySeverity(injury.severity) || undefined,
+          }))}
+        onZoneSelect={handleBodyMapZoneSelect}
+        onSideChange={setBodyMapSide}
+      />
+    </div>
+  ) : null;
   const restrictionSummary = formatRestrictionSummary(guidedInjuries, form.injuries);
   const sexLabel = form.athlete.sex
     ? SEX_OPTIONS.find((option) => option.value === form.athlete.sex)?.label ?? formatValue(form.athlete.sex)
@@ -3276,23 +3293,7 @@ export function PlanIntakeForm() {
                       </div>
                     ) : null}
                     <div className={`injury-body-map-layout ${isInjuryMapOpen ? "injury-body-map-layout-picking" : "injury-body-map-layout-selected"}`}>
-                      {isInjuryMapOpen ? (
-                      <div className="injury-body-map-col" ref={injuryMapRef}>
-                        <BodyMap
-                          side={bodyMapSide}
-                          selections={guidedInjuries
-                            .filter((injury) => injury.area.trim() || injury.zone)
-                            .map((injury) => ({
-                              active: activeGuidedInjuryIndex !== null && injury === guidedInjuries[activeGuidedInjuryIndex],
-                              zone: injury.zone || undefined,
-                              label: injury.area,
-                              severity: normalizeGuidedInjurySeverity(injury.severity) || undefined,
-                            }))}
-                          onZoneSelect={handleBodyMapZoneSelect}
-                          onSideChange={setBodyMapSide}
-                        />
-                      </div>
-                      ) : null}
+                      {isInjuryMapOpen && activeGuidedInjuryIndex === null ? injuryLocationMap : null}
                       <div className="injury-cards-col">
                         <div className="injury-card-stack">
                           {guidedInjuries.map((injury, index) => {
@@ -3313,6 +3314,7 @@ export function PlanIntakeForm() {
                                   injury={injury}
                                   index={index}
                                   isActive={activeGuidedInjuryIndex === index}
+                                  locationMap={activeGuidedInjuryIndex === index ? injuryLocationMap : undefined}
                                   locationOnly={isInjuryMapOpen && (activeGuidedInjuryIndex === index || !injury.area.trim())}
                                   onManualEntry={() => {
                                     setActiveGuidedInjuryIndex(index);

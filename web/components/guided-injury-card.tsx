@@ -1,7 +1,7 @@
 "use client";
 
 import { InjuryNoteLookup } from "@/components/injury-note-lookup";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { GUIDED_INJURY_AREA_MAX, GUIDED_INJURY_NOTES_MAX } from "@/lib/input-limits";
 import { hasGuidedInjuryReviewRisk, type GuidedInjuryState } from "@/lib/guided-injury";
 import {
@@ -942,6 +942,7 @@ interface GuidedInjuryCardProps {
   onRemove: () => void;
   onChangeArea?: () => void;
   locationOnly?: boolean;
+  locationMap?: ReactNode;
   onManualEntry?: () => void;
 }
 
@@ -955,6 +956,7 @@ export function GuidedInjuryCard({
   onRemove,
   onChangeArea,
   locationOnly = false,
+  locationMap,
   onManualEntry,
 }: GuidedInjuryCardProps) {
   const notesFreeText = getNotesFreeText(injury.notes);
@@ -1085,10 +1087,11 @@ export function GuidedInjuryCard({
   if (locationOnly) {
     return (
       <div className="injury-location-choice">
-        <button type="button" className="gi-notes-toggle injury-manual-entry"
+        <button type="button" className="secondary-button injury-manual-entry injury-area-mode-button"
           onClick={() => { openManualEntry(); onManualEntry?.(); }}>
           Can’t find the area? Enter it manually
         </button>
+        {locationMap}
       </div>
     );
   }
