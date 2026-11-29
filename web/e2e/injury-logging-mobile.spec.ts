@@ -38,7 +38,11 @@ async function setup(page: Page, baseURL: string, longNames = false) {
           ? [{ location: "ankle", side: "left", detail: note, trigger: null, injury_type: "sprain" }]
           : note === "sprain"
             ? [{ location: "", side: "", detail: note, trigger: null, injury_type: "sprain" }]
-            : [];
+            : note === "left biceps strain"
+              ? [{ location: "biceps", side: "left", detail: note, trigger: null, injury_type: "strain" }]
+              : note === "right quads strain"
+                ? [{ location: "quads", side: "right", detail: note, trigger: null, injury_type: "strain" }]
+                : [];
       return route.fulfill({ json: suggestions });
     }
     if (path === "/api/today/injury-checkin") {
@@ -316,5 +320,19 @@ for (const note of ["left ankle sprain", "sprain"]) {
     await expect(sheet.getByRole("button", { name: "Sprain / rolled", exact: true })).toHaveAttribute("aria-pressed", "true");
     await expect(sheet.getByRole("button", { name: "Save injury", exact: true })).toBeVisible();
     expect(writes).toHaveLength(0);
+  });
+}
+
+
+for (const [note, area] of [["left biceps strain", "Left bicep"], ["right quads strain", "Right quad"]]) {
+  test(`recognised canonical alias highlights existing body-map zone: ${note}`, async ({ page, baseURL }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const { sheet } = await setup(page, baseURL!);
+    await sheet.getByRole("button", { name: "Can’t find the area? Enter it manually", exact: true }).click();
+    await sheet.getByRole("textbox", { name: "Affected area" }).fill(note);
+    await sheet.getByRole("button", { name: "Find matching area" }).click();
+    await expect(sheet.locator(".today-injury-selection")).toContainText(area);
+    await expect(sheet.locator(".today-injury-selection .anatomy-highlight")).toHaveCount(1);
+    await expect(sheet.getByRole("button", { name: "Strain / pulled", exact: true })).toHaveAttribute("aria-pressed", "true");
   });
 }
