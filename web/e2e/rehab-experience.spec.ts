@@ -370,6 +370,7 @@ for (const [width, appearance] of [
     await expect(injury.getByText("What do the stages mean?")).toHaveCount(0);
     await trigger.click();
     const details = page.getByRole("dialog", { name: "Injury details", exact: true });
+    await expect(details.locator('svg[data-icon="zap"]')).toHaveCount(1);
     const clearance = details.getByRole("button", { name: /^(Change|Report) clearance$/ });
     await expect(clearance).toContainText("Rehab only");
     await expect(clearance).toHaveAccessibleDescription("Rehab only");
@@ -401,11 +402,22 @@ for (const [width, appearance] of [
     await expect(other).toBeHidden();
     await shot(page, `injury-edit-${width}-${appearance}.png`);
     await typePicker.locator("summary").click();
+    await expect(editor.getByRole("button", { name: "Soreness", exact: true }).locator('svg[data-icon="activity"]')).toBeVisible();
+    await expect(other.locator('svg[data-icon="ellipsis"]')).toBeVisible();
     await other.click();
+    await expect(strain.locator('svg[data-icon="zap"]')).toHaveCSS("width", "18px");
+    expect(await strain.evaluate(button => {
+      const icon = button.querySelector("svg")!;
+      const height = button.getBoundingClientRect().height;
+      icon.style.display = "none";
+      try { return button.getBoundingClientRect().height === height; }
+      finally { icon.style.removeProperty("display"); }
+    })).toBe(true);
     await expect(other).toHaveAttribute("aria-expanded", "true");
     await expect(other).not.toHaveAttribute("aria-pressed");
     await strain.click();
     await expect(typePicker.locator("summary")).toContainText("Strain / pulled");
+    await expect(typePicker.locator('summary svg[data-icon="zap"]')).toBeVisible();
     await expect(typePicker.locator("summary")).toBeFocused();
     await expect(strain).toBeHidden();
     await page.keyboard.press("Escape");
