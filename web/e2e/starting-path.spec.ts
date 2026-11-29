@@ -745,6 +745,7 @@ test("Today shows a compact completion status above the next session", async ({ 
 
 test("a session save shows only its own XP and the toast leaves with Today", async ({ page, baseURL }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await setup(page, baseURL!, {
     activePlan: true, plan: true, path: "plan_first", scheduledSession: "today",
     startableSession: true, startedSession: true, consent: false,
@@ -791,11 +792,15 @@ test("a session save shows only its own XP and the toast leaves with Today", asy
     await expect(review.getByRole("textbox", { name: "Session Notes (optional)" })).toHaveValue("Keep my reset deliberate.");
     await expect(notifications.locator(".toast-suffix")).toHaveCount(0);
     await notifications.getByRole("button", { name: "Dismiss notification" }).click();
-    await save.click();
+    await Promise.all([
+      page.waitForFunction(() => document.querySelector(".toast-mark path:nth-of-type(2)")?.getAttribute("transform")?.includes("translate(")),
+      save.click(),
+    ]);
     const reward = notifications.locator(".toast").filter({ hasText: "Session complete" });
     await expect(reward).toHaveCount(1);
     await expect(reward.locator(".toast-suffix")).toHaveText("· +50 XP", { useInnerText: true });
-    await expect(reward.locator(".toast-mark").first()).toBeVisible();
+    await expect(reward.locator(".toast-mark")).toHaveAttribute("width", "38");
+    await expect(reward.locator(".toast-mark path").nth(1)).toHaveAttribute("transform", "rotate(11.88 85.06 73.03)");
     await expect(review).toHaveCount(0);
     await expect(page.locator(".fade-through")).toHaveCount(0);
     expect(writes).toBe(2);
