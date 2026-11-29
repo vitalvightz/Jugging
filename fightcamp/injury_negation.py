@@ -133,9 +133,11 @@ def _soft_cue_negates(rest_words: list[str]) -> bool:
     # A body-area prefix can also qualify a negated symptom: "without knee injury".
     if content and content[0] in {"left", "right", "both", "bilateral"}:
         rest = " ".join(content[1:]).replace("-", " ")
-    if any(rest.startswith(alias + " ") and _is_injury_symptom_token(rest[len(alias):].strip().split()[0])
-           for alias in LOCATION_MAP if rest.startswith(alias + " ") and rest[len(alias):].strip()):
-        return True
+    for alias in LOCATION_MAP:
+        if rest.startswith(alias + " "):
+            symptom = rest[len(alias):].strip().partition(" ")[0]
+            if _is_injury_symptom_token(symptom):
+                return True
     for word in content:
         token = word.strip("().,;:'\"-")
         if not token:
