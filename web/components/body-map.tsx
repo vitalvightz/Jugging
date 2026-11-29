@@ -12,6 +12,7 @@ export type BodyMapSelection = {
   // still match by label.
   zone?: string;
   label: string;
+  active?: boolean;
   severity?: BodyMapSeverity | "";
 };
 
@@ -29,9 +30,6 @@ type Zone = {
   // rendered regardless of the active layer so a selection can never vanish
   // behind the toggle.
   layer: "muscle" | "joint" | "both";
-  // Forces a render style regardless of the active layer (the head is always
-  // a soft region — a tiny "joint point" head would read wrong).
-  kind?: "muscle" | "joint";
   // Soft-ellipse dimensions used when the zone renders muscle-style. `rot`
   // tilts the ellipse (degrees, clockwise) so arm muscles follow the limb.
   rx?: number;
@@ -57,7 +55,7 @@ type Zone = {
 // resolves — bicep, forearm, groin, ribs, hand, foot, traps, tricep, Achilles
 // are all known locations.
 const FRONT_ZONES: Record<string, Zone> = {
-  head: { label: "Head / Neck", cx: 90, cy: 21, r: 17, layer: "both", kind: "muscle", rx: 13, ry: 16 },
+  head: { label: "Head / Neck", cx: 90, cy: 21, r: 17, layer: "both", rx: 13, ry: 16 },
   l_shoulder: { label: "Left shoulder", cx: 124, cy: 68, r: 13, layer: "both", rx: 11, ry: 9, rot: 20 },
   r_shoulder: { label: "Right shoulder", cx: 56, cy: 68, r: 13, layer: "both", rx: 11, ry: 9, rot: -20 },
   chest: { label: "Chest", cx: 90, cy: 88, r: 14, layer: "muscle", rx: 20, ry: 11 },
@@ -92,7 +90,7 @@ const FRONT_ZONES: Record<string, Zone> = {
 // every "Left" zone takes the lower cx and every "Right" zone the higher cx —
 // the opposite of FRONT_ZONES — while the anatomical labels stay the same.
 const BACK_ZONES: Record<string, Zone> = {
-  head: { label: "Head / Neck", cx: 90, cy: 21, r: 17, layer: "both", kind: "muscle", rx: 13, ry: 16 },
+  head: { label: "Head / Neck", cx: 90, cy: 21, r: 17, layer: "both", rx: 13, ry: 16 },
   traps: { label: "Traps", cx: 90, cy: 58, r: 9, layer: "muscle", rx: 13, ry: 6.5 },
   l_shoulder: { label: "Left shoulder", cx: 56, cy: 68, r: 13, layer: "both", rx: 11, ry: 9, rot: -20 },
   r_shoulder: { label: "Right shoulder", cx: 124, cy: 68, r: 13, layer: "both", rx: 11, ry: 9, rot: 20 },
@@ -124,10 +122,6 @@ const BACK_ZONES: Record<string, Zone> = {
   r_ankle: { label: "Right ankle", cx: 105, cy: 283, r: 9, layer: "joint" },
 };
 
-// Radius of the visible point drawn for joint-style zones. The tap target is
-// the zone's full (invisible) hit radius, not this dot.
-const JOINT_POINT_RADIUS = 4.5;
-
 // Half of the body outline (the viewer-left side, x < 90). The full figure is
 // this path plus a mirrored <use> across the vertical centre line x=90, which
 // guarantees the silhouette stays symmetric. The path is deliberately left
@@ -139,13 +133,13 @@ const SILHOUETTE_HALF = [
   "C83.6 40 83 44 79 47",
   "C67 49 55 54 50.5 63",
   "C44 69 42 77 41.5 85",
-  "C41.5 95 39.5 106 37.5 117",
-  "C35.5 124 33.5 131 31.5 138",
+  "C39 93 40 106 36 117",
+  "C30 123 30 131 30 138",
   "C29.5 146 27.5 152 25.5 159",
   "C23.5 166 21.5 172 20.5 178",
   "C19.5 184 20.5 190 23.5 191",
   "C26.5 192 28.5 188 29.5 183",
-  "C31 176 32 170 34 163",
+  "C31 179 33 176 34 172 Q35 168 33 168 L34 163",
   "C36 155 38 147 40 139",
   "C42 131 44 124 46 117",
   "C48 108 50 98 52.5 90",
@@ -154,9 +148,9 @@ const SILHOUETTE_HALF = [
   "C66 122 68 130 65 139",
   "C63.5 144 61.5 150 60.5 157",
   "C59.5 166 60.5 174 62.5 182",
-  "C64.5 193 65.5 204 66.5 214",
+  "C61.5 194 66 204 67 214",
   "C66.5 222 65.5 229 66.5 236",
-  "C67.5 246 66.5 256 68.5 266",
+  "C62.5 245 66 257 69 267",
   "C69.5 274 69.5 281 70.5 287",
   "C70.5 293 68.5 297 64.5 300",
   "C61 303 61 307 65 308",
@@ -185,15 +179,109 @@ function findSelectionForZone(
   return selections.find((entry) => !entry.zone && entry.label.trim().toLowerCase() === target);
 }
 
-function zonePath(key: string, zone: Zone): string {
-  const { cx: x, cy: y } = zone;
-  const w = zone.rx ?? 7; const h = zone.ry ?? 7;
-  if (key === "head") return "M77 21a13 16 0 1 0 26 0a13 16 0 1 0-26 0";
-  if (key === "chest") return "M63 76Q75 73 88 78L88 94Q75 97 66 88Z M92 78Q105 73 117 76L114 88Q105 97 92 94Z";
-  if (key === "core") return "M77 105Q90 108 103 105L99 135Q90 145 81 135Z";
-  if (key === "upper_back") return "M65 72Q77 68 88 78L87 102Q73 101 65 87Z M92 78Q103 68 115 72L115 87Q107 101 93 102Z";
-  if (key.endsWith("shoulder")) return `M${x-w} ${y-h*.4}Q${x-w*.5} ${y-h*1.3} ${x+w*.5} ${y-h}Q${x+w*1.2} ${y-h*.2} ${x+w} ${y+h*.5}L${x-w*.1} ${y+h}Z`;
-  return `M${x-w*.65} ${y-h}Q${x+w*.5} ${y-h*1.1} ${x+w} ${y-h*.4}L${x+w*.55} ${y+h*.75}Q${x} ${y+h*1.2} ${x-w*.55} ${y+h*.65}L${x-w} ${y-h*.4}Z`;
+// Original contours use the viewer-left half of the existing 180 × 316 figure.
+const headOutline = "M77 17C77 9 82 4 90 4C98 4 103 9 103 17L102 24C101 29 98 34 94 36Q90 39 86 36C82 34 79 29 78 24Z";
+
+const contours: Record<string, string> = {
+  head: headOutline + " M85 36Q90 40 95 36L99 46Q90 51 81 46Z",
+  shoulder: "M46 73C47 63 53 56 63 54Q64 60 61 65C58 72 54 77 50 83Q46 81 46 73Z",
+  bicep: "M51 79Q55 82 52 92C50 100 47 105 42 111Q40 103 43 94Q46 84 51 79Z",
+  tricep: "M48 80Q53 76 54 83C54 91 48 100 44 111Q40 108 41 99C42 92 45 86 48 80Z",
+  elbow: "M38 112Q43 109 46 114L43 122Q38 126 36 120Z",
+  forearm: "M37 123Q40 120 43 124C43 131 39 140 31 152L29 154Q30 145 31 137Q32 129 37 123Z",
+  wrist: "M26 154L35 156L33 163L24 161Z",
+  hand: "M24 164L33 166L30 179L27 183L25 190Q20 194 20 186L21 176Z",
+  chest: "M60 69C69 63 79 61 88 66L88 87Q84 94 76 93Q65 92 61 83Z M120 69C111 63 101 61 92 66L92 87Q96 94 104 93Q115 92 119 83Z",
+  ribs: "M63 91Q72 98 85 97L84 101Q71 102 64 96Z M65 100Q74 106 83 105L82 109Q74 110 67 105Z M117 91Q108 98 95 97L96 101Q109 102 116 96Z M115 100Q106 106 97 105L98 109Q106 110 113 105Z",
+  core: "M77 103Q83 105 89 103V117H78Z M91 103Q97 105 103 103L102 117H91Z M79 120H89V138Q82 135 79 128Z M91 120H101Q100 133 91 138Z",
+  traps: "M82 45Q90 49 98 45Q101 53 114 57Q103 62 90 78Q78 62 66 57Q79 52 82 45Z",
+  upper_back: "M61 69Q73 66 86 81Q88 95 87 113C77 107 71 99 66 91Q61 80 61 69Z M119 69Q107 66 94 81Q92 95 93 113C103 107 109 99 114 91Q119 80 119 69Z",
+  lower_back: "M69 106C74 114 81 118 88 121L89 146Q81 143 70 136Q72 124 69 106Z M111 106C106 114 99 118 92 121L91 146Q99 143 110 136Q108 124 111 106Z",
+  hip: "M64 143Q69 138 77 139Q76 148 64 162Q60 156 64 143Z",
+  groin: "M72 149Q81 153 89 163L87 177Q78 165 72 149Z M108 149Q99 153 91 163L93 177Q102 165 108 149Z",
+  glute: "M66 146Q77 140 87 149L88 166Q79 177 65 169Q61 158 66 146Z",
+  quad: "M65 169Q70 165 76 170C80 181 79 198 74 212Q66 207 65 169Z M79 170Q85 172 87 180Q86 204 79 214Q76 209 78 203Q82 184 79 170Z",
+  ham: "M64 174Q72 177 77 174Q79 191 72 212Q66 199 64 174Z M80 174L87 171Q88 191 79 214Q75 204 80 174Z",
+  knee: "M68 215Q74 212 81 216Q83 223 76 229Q69 227 68 220Z",
+  shin: "M70 233L78 230Q80 250 73 276Q69 254 70 233Z",
+  calf: "M68 233Q71 228 75 236C74 247 72 252 74 262Q66 259 67 246Q66 239 68 233Z M76 235Q80 228 82 235Q85 249 77 264Q73 263 75 255Q77 246 76 235Z",
+  achilles: "M72 260Q76 264 79 259L77 282L73 285Z",
+  ankle: "M70 277Q74 280 80 276L82 285Q78 292 70 288Z",
+  foot: "M71 290L81 290L83 302Q82 308 76 307H65Q60 305 66 299Z",
+};
+
+function Region({ name, zone, className }: { name: string; zone: Zone; className: string }) {
+  return <path className={className} d={contours[name.replace(/^[lr]_/, "")]}
+    transform={zone.cx > 90 ? "translate(180 0) scale(-1 1)" : undefined} />;
+}
+
+function Figure() {
+  const id = useId();
+  return <>
+    <defs><path id={`body-half-${id}`} d={SILHOUETTE_HALF} /></defs>
+    <g className="body-map-silhouette">
+      <path d={headOutline} />
+      <use href={`#body-half-${id}`} />
+      <use href={`#body-half-${id}`} transform="scale(-1 1) translate(-180 0)" />
+    </g>
+  </>;
+}
+
+// Interior landmarks use the same half-figure coordinates as the region shapes.
+const anatomyLines = {
+  front: [
+    "M83 37Q84 46 89 52 M66 56Q78 53 88 58", // Neck and collarbone
+    "M62 74Q70 77 86 72 M65 85Q75 89 85 85 M51 67Q53 63 58 59",
+    "M46 92Q45 99 43 105 M36 130Q34 139 32 146 M26 174L23 185",
+    "M67 96Q70 110 77 115 M80 109Q84 111 88 110 M81 126Q84 128 88 127",
+    "M68 149Q81 147 88 158 M69 177Q69 194 73 202",
+    "M70 221Q74 225 80 221 M75 237Q74 252 73 267",
+  ],
+  back: [
+    "M84 38Q85 48 89 52 M69 56Q80 60 88 72",
+    "M63 74Q74 74 82 86Q78 91 84 99", // Shoulder blade
+    "M62 83Q70 98 84 107 M73 117Q80 127 87 135",
+    "M49 85Q47 95 44 103 M39 128Q37 139 32 147 M26 174L23 185",
+    "M66 158Q75 165 86 158 M68 170Q76 175 85 169",
+    "M71 182Q74 196 72 205 M68 219Q75 215 82 219",
+    "M70 239Q69 248 72 254 M77 266L75 280",
+  ],
+} satisfies Record<BodyMapSide, string[]>;
+
+function AnatomyLines({ side }: { side: BodyMapSide }) {
+  const outline = anatomyLines[side].join(" ");
+  return <g className="body-map-contours" aria-hidden="true">
+    <path d={outline} />
+    <path d={outline} transform="translate(180 0) scale(-1 1)" />
+    <path d={side === "front" ? "M90 60V96 M90 104V138" : "M90 51Q88 80 90 108T90 148"} />
+  </g>;
+}
+
+export function RegionThumbnail({ area, zone, location, laterality }: { area: string; zone?: string; location?: string | null; laterality?: string | null }) {
+  const canonical = location?.toLowerCase().replaceAll("_", " ");
+  const sidePrefix = laterality === "left" || laterality === "right" ? laterality + " " : "";
+  const labels = [sidePrefix && canonical ? sidePrefix + canonical : undefined, area.trim().toLowerCase(), canonical];
+  for (const side of ["front", "back"] as const) {
+    const zones = side === "front" ? FRONT_ZONES : BACK_ZONES;
+    const entries = Object.entries(zones);
+    const matches = zone ? entries.filter(([key]) => key === zone) : labels.map(label =>
+      entries.filter(([, region]) => label === region.label.toLowerCase() ||
+        label === region.label.toLowerCase().replace(/^(left|right) /, ""))).find(group => group.length) ?? [];
+    if (!matches.length) continue;
+    const centerX = matches.reduce((sum, [, region]) => sum + region.cx, 0) / matches.length;
+    const shoulder = matches.some(([key]) => key.endsWith("_shoulder"));
+    const x = shoulder ? (centerX + 90) / 2 : centerX;
+    const y = matches[0][1].cy - (shoulder ? 8 : 0);
+    const size = Math.max(shoulder ? 76 : 64, ...matches.map(([, region]) => 2 * Math.abs(region.cx - x) + 34));
+    return <svg className="injury-anatomy" aria-hidden="true" viewBox={`${x - size / 2} ${y - size / 2} ${size} ${size}`}>
+      <Figure />
+      {Object.entries(zones).filter(([, region]) => region.layer !== "joint").map(([key, region]) =>
+        <Region key={key} name={key} zone={region} className="anatomy-contour" />)}
+      {matches.map(([key, region]) => <Region key={key} name={key} zone={region} className="anatomy-highlight" />)}
+      <AnatomyLines side={side} />
+    </svg>;
+  }
+  return <svg className="injury-anatomy" viewBox="35 0 110 140" aria-hidden="true"><Figure /><AnatomyLines side="front" /></svg>;
 }
 
 interface BodyMapProps {
@@ -208,7 +296,6 @@ export function isMuscleBodyMapZone(zone: string): boolean {
 }
 
 export function BodyMap({ side, selections, onZoneSelect, onSideChange }: BodyMapProps) {
-  const id = useId().replace(/:/g, "");
   const [layer, setLayer] = useState<BodyMapLayer>("muscle");
   const zones = side === "front" ? FRONT_ZONES : BACK_ZONES;
   const visibleZones = Object.entries(zones).filter(([key, zone]) =>
@@ -245,43 +332,32 @@ export function BodyMap({ side, selections, onZoneSelect, onSideChange }: BodyMa
             <span>{side === "front" ? "R" : "L"}</span><span>{side === "front" ? "L" : "R"}</span>
           </div>
           <svg viewBox="0 0 180 316" role="group" aria-label={`${side} body map for injury selection`}>
-            <defs><path id={`body-half-${id}`} d={SILHOUETTE_HALF} /></defs>
-            <g className="body-map-silhouette">
-              <ellipse cx={90} cy={21} rx={13} ry={16} />
-              <use href={`#body-half-${id}`} />
-              <use href={`#body-half-${id}`} transform="scale(-1 1) translate(-180 0)" />
-            </g>
-            <g className="body-map-contours" aria-hidden="true">
-              <path d={side === "front" ? "M90 53V140 M64 100Q77 105 88 100 M92 100Q103 105 116 100 M79 117H101 M81 128H99 M69 145Q90 154 111 145 M72 177Q70 195 74 208 M108 177Q110 195 106 208 M73 235Q72 251 75 266 M107 235Q108 251 105 266" : "M90 48V145 M64 76Q77 69 86 89 M116 76Q103 69 94 89 M64 154Q77 166 90 158Q103 166 116 154"} />
-            </g>
+            <Figure />
             {layer === "joint" ? <g className="body-map-contours body-map-joint-guides" aria-hidden="true">
               <path d="M56 68L39 118L29 156 M124 68L141 118L151 156 M70 155L75 220L75 282 M110 155L105 220L105 282" />
             </g> : null}
             {visibleZones.map(([key, zone]) => {
-              const used = Boolean(findSelectionForZone(selections, key, zone.label));
-              const joint = zone.layer === "joint" || (layer === "joint" && zone.layer === "both" && !zone.kind && key !== "upper_back" && key !== "lower_back");
+              const selection = findSelectionForZone(selections, key, zone.label);
+              const used = Boolean(selection);
+              const joint = zone.layer === "joint" || (layer === "joint" && zone.layer === "both" && key !== "head" && key !== "upper_back" && key !== "lower_back");
               const rx = zone.rx ?? 7; const ry = zone.ry ?? 7;
               return (
                 <g key={key} role="button" tabIndex={0} aria-label={zone.label} aria-pressed={used}
-                  className="body-map-zone-group"
+                  className="body-map-zone-group" data-existing={selection?.active === false || undefined}
                   onClick={() => choose(key, zone)}
                   onKeyDown={(event) => {
                     if (event.key === "Enter" || event.key === " ") {
                       event.preventDefault(); choose(key, zone);
                     }
                   }}>
+                  {selection?.severity ? <desc>{selection.severity} severity</desc> : null}
                   <ellipse cx={zone.cx} cy={zone.cy} rx={Math.max(rx, zone.r)} ry={Math.max(ry, zone.r)} className="body-map-zone-hit" />
-                  {joint ? <circle cx={zone.cx} cy={zone.cy} r={JOINT_POINT_RADIUS}
-                    className={`body-map-zone body-map-zone-joint ${used ? "body-map-zone-used" : ""}`} /> : <path
-                    className={`body-map-zone ${used ? "body-map-zone-used" : ""}`}
-                    transform={zone.rot ? `rotate(${zone.rot} ${zone.cx} ${zone.cy})` : undefined}
-                    d={zonePath(key, zone)} />}
-                  {key === "head" && !used ? <circle cx={90} cy={21} r={JOINT_POINT_RADIUS}
-                    className="body-map-zone body-map-zone-joint" aria-hidden="true" /> : null}
+                  <Region name={key} zone={zone} className={`body-map-zone ${joint ? "body-map-zone-joint" : ""} ${used ? "body-map-zone-used" : ""}`} />
                   {used ? <circle cx={zone.cx} cy={zone.cy} r={2.3} className="body-map-zone-dot" /> : null}
                 </g>
               );
             })}
+            <AnatomyLines side={side} />
           </svg>
         </div>
       </div>

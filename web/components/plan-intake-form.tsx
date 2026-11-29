@@ -3157,6 +3157,7 @@ export function PlanIntakeForm() {
                           selections={guidedInjuries
                             .filter((injury) => injury.area.trim() || injury.zone)
                             .map((injury) => ({
+                              active: activeGuidedInjuryIndex !== null && injury === guidedInjuries[activeGuidedInjuryIndex],
                               zone: injury.zone || undefined,
                               label: injury.area,
                               severity: normalizeGuidedInjurySeverity(injury.severity) || undefined,

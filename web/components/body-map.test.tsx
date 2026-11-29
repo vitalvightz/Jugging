@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { window } from "./test-dom";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { BodyMap } from "./body-map";
+import { renderToStaticMarkup } from "react-dom/server";
+import { BodyMap, RegionThumbnail } from "./body-map";
 
 test("head has a visible selectable target in both views and anatomy layers", async () => {
   const host = document.createElement("div"); document.body.appendChild(host);
@@ -18,7 +19,6 @@ test("head has a visible selectable target in both views and anatomy layers", as
         assert.ok(toggle); await act(async () => toggle.click());
         const head = host.querySelector('[aria-label="Head / Neck"]'); assert.ok(head);
         assert.ok(head.querySelector('path.body-map-zone'));
-        assert.ok(head.querySelector('.body-map-zone-joint'));
         await act(async () => head.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true })));
       }
     }
@@ -92,4 +92,32 @@ test("anatomy switch exposes joint markers and leaves saved muscles visible", as
     await act(async () => root.unmount());
     host.remove();
   }
+});
+
+test("every selectable region supplies its own thumbnail highlight with matching orientation", async () => {
+  const host = document.createElement("div");
+  const root = createRoot(host);
+  try {
+    for (const side of ["front", "back"] as const) {
+      await act(async () => root.render(<BodyMap side={side} selections={[]}
+        onZoneSelect={() => {}} onSideChange={() => {}} />));
+      for (const layer of ["Muscles", "Joints & bones"]) {
+        const toggle = Array.from(host.querySelectorAll("button")).find(button => button.textContent === layer);
+        assert.ok(toggle);
+        await act(async () => toggle.click());
+        for (const button of host.querySelectorAll(".body-map-zone-group")) {
+          const area = button.getAttribute("aria-label")!;
+          const path = button.querySelector("path");
+          assert.ok(path, area);
+          assert.ok(path.getAttribute("d"), area);
+          const image = document.createElement("div");
+          image.innerHTML = renderToStaticMarkup(<RegionThumbnail area={area} />);
+          assert.equal(image.querySelector(".anatomy-highlight")?.getAttribute("d"), path.getAttribute("d"), area);
+          if (side === "front" || /hamstring|Achilles|glute|calf|tricep/i.test(area)) {
+            assert.equal(image.querySelector(".anatomy-highlight")?.getAttribute("transform"), path.getAttribute("transform"), area);
+          }
+        }
+      }
+    }
+  } finally { await act(async () => root.unmount()); }
 });

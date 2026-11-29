@@ -12560,21 +12560,22 @@ html[data-theme="light"] .injury-card-active {
 }
 
 .body-map-tap-first .body-map-silhouette use,
-.body-map-tap-first .body-map-silhouette ellipse {
+.body-map-tap-first .body-map-silhouette path {
   stroke: color-mix(in srgb, var(--text-secondary) 65%, transparent);
   stroke-width: 1;
 }
 
 .body-map-contours {
   fill: none;
-  stroke: color-mix(in srgb, var(--text-secondary) 25%, transparent);
-  stroke-width: 0.7;
+  stroke: color-mix(in srgb, var(--text-secondary) 57%, transparent);
+  stroke-width: 0.8;
+  stroke-linecap: round;
   pointer-events: none;
 }
 
 .body-map-tap-first .body-map-zone {
-  fill: color-mix(in srgb, var(--text-secondary) 9%, transparent);
-  stroke: color-mix(in srgb, var(--text-secondary) 20%, transparent);
+  fill: color-mix(in srgb, var(--text-secondary) 17%, transparent);
+  stroke: color-mix(in srgb, var(--text-secondary) 42%, transparent);
   stroke-width: 0.6;
   pointer-events: none;
 }
@@ -12585,8 +12586,8 @@ html[data-theme="light"] .injury-card-active {
 }
 
 .body-map-tap-first .body-map-zone-group .body-map-zone-used {
-  fill: color-mix(in srgb, var(--brand-red) 55%, transparent);
-  stroke: var(--brand-red);
+  fill: color-mix(in srgb, var(--brand-red) 78%, var(--bg-app));
+  stroke: var(--danger-ink);
   stroke-width: 1.3;
 }
 
@@ -20968,4 +20969,9 @@ a, button, summary, [role="button"] { -webkit-tap-highlight-color: transparent; 
 
 .today-injury-add :is(.today-segment, .gi-chip) > .today-injury-type-icon {
   margin-inline-end: 0;
+}
+
+.body-map-tap-first .body-map-zone-group[data-existing] .body-map-zone-used {
+  fill: color-mix(in srgb, var(--brand-red) 16%, var(--bg-app));
+  stroke-dasharray: 2 1;
 }
