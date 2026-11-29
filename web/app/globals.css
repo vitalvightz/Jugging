@@ -9472,7 +9472,7 @@ html[data-theme="light"] .today-injury-other-warning {
 }
 
 /* Phone workspace chrome (+ Create, account button); shown only at phone widths. */
-.phone-create-button,
+.phone-workspace-actions,
 .phone-account-button,
 .phone-chat-button,
 .phone-top-band {
@@ -15475,11 +15475,23 @@ html[data-app-surface="workspace"][data-theme="dark"] .desktop-nav-toggle {
     pointer-events: none;
   }
 
-  .phone-create-button,
+  .phone-workspace-actions,
   .phone-account-button {
     position: fixed;
     top: calc(var(--mobile-nav-offset-top) + var(--safe-area-top));
     z-index: 70;
+  }
+
+  .phone-workspace-actions {
+    left: calc(var(--mobile-nav-offset-side) + var(--safe-area-left));
+    right: calc(var(--mobile-nav-offset-side) + var(--safe-area-right) + 102px);
+    display: flex;
+    gap: 6px;
+    pointer-events: none;
+  }
+
+  .phone-create-button,
+  .phone-account-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -15490,13 +15502,25 @@ html[data-app-surface="workspace"][data-theme="dark"] .desktop-nav-toggle {
   }
 
   .phone-create-button {
-    left: calc(var(--mobile-nav-offset-side) + var(--safe-area-left));
+    pointer-events: auto;
     gap: 8px;
     padding: 0 12px;
     border-radius: var(--radius-btn);
     font-size: var(--type-body);
     font-weight: 600;
     text-decoration: none;
+  }
+
+  .phone-workspace-actions:has(.phone-import-button) .phone-create-button {
+    gap: 4px;
+    padding-inline: 8px;
+    font-size: var(--type-body-sm);
+  }
+
+  .phone-import-button {
+    background: transparent;
+    border-color: var(--border-strong);
+    text-align: center;
   }
 
   .phone-create-button > span {

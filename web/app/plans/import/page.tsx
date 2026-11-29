@@ -12,7 +12,7 @@ export default function PlanImportPage() {
   const router = useRouter();
   return <RequireAuth>
     {session?.access_token ? <PlanImport accessToken={session.access_token} timezone={me?.profile.athlete_timezone}
-      onCancel={() => router.push("/create")}
+      onCancel={() => router.push(new URLSearchParams(window.location.search).get("from") === "plans" ? "/plans" : "/create")}
       onReview={imported => { stashImportedPlan(imported); router.push("/plans/custom?imported=1"); }} /> : null}
   </RequireAuth>;
 }
