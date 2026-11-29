@@ -21,15 +21,15 @@ def parser_mode(request):
 
 def test_note_preview_handles_typos_negation_and_multiple_areas():
     assert preview_injury_note("Left shoudler hurts on bench, no swelling. Right ankle hurts on landing.") == [
-        {"location": "shoulder", "side": "left", "detail": "left shoudler hurts on bench", "trigger": "bench", "injury_type": "pain"},
-        {"location": "ankle", "side": "right", "detail": "right ankle hurts on landing", "trigger": "landing", "injury_type": "pain"},
+        {"location": "shoulder", "area": "shoulder", "side": "left", "detail": "left shoudler hurts on bench", "trigger": "bench", "injury_type": "pain"},
+        {"location": "ankle", "area": "ankle", "side": "right", "detail": "right ankle hurts on landing", "trigger": "landing", "injury_type": "pain"},
     ]
     assert preview_injury_note("No left knee pain") == []
 
 
 def test_note_preview_leaves_unknown_laterality_for_review():
     assert preview_injury_note("Shoulder hurts") == [
-        {"location": "shoulder", "side": "", "detail": "shoulder hurts", "trigger": None, "injury_type": "pain"},
+        {"location": "shoulder", "area": "shoulder", "side": "", "detail": "shoulder hurts", "trigger": None, "injury_type": "pain"},
     ]
     assert preview_injury_note("Feeling good today") == []
     assert preview_injury_note("Left knee hurts [red_flags:none]")[0]["detail"] == "left knee hurts"
@@ -37,7 +37,7 @@ def test_note_preview_leaves_unknown_laterality_for_review():
 
 def test_note_preview_normalizes_colloquial_body_area():
     assert preview_injury_note("my arse") == [
-        {"location": "glutes", "side": "", "detail": "my arse", "trigger": None, "injury_type": None},
+        {"location": "glutes", "area": "arse", "side": "", "detail": "my arse", "trigger": None, "injury_type": None},
     ]
 
 
@@ -87,7 +87,7 @@ def test_negated_location_is_not_selected(note):
 
 def test_type_without_location_requests_area():
     assert preview_injury_note("sprain") == [
-        {"location": "", "side": "", "detail": "sprain", "trigger": None, "injury_type": "sprain"},
+        {"location": "", "area": "", "side": "", "detail": "sprain", "trigger": None, "injury_type": "sprain"},
     ]
 
 
@@ -96,3 +96,26 @@ def test_multiple_types_without_locations_remain_selectable():
     assert {(item["location"], item["injury_type"]) for item in suggestions} == {
         ("", "sprain"), ("", "strain"),
     }
+
+
+@pytest.mark.parametrize("anatomy", ["acl", "mcl", "lcl", "pcl", "meniscus"])
+def test_precise_anatomy_retains_alias_and_parent_region(anatomy):
+    result = preview_injury_note(f"left {anatomy}")
+    assert [(item["location"], item["area"], item["side"]) for item in result] == [
+        ("knee", anatomy, "left"),
+    ]
+
+
+def test_location_matching_runs_once_when_spelling_is_unchanged(monkeypatch):
+    from fightcamp import injury_note_preview
+
+    calls = []
+    original = injury_note_preview.canonicalize_locations
+
+    def track(text):
+        calls.append(text)
+        return original(text)
+
+    monkeypatch.setattr(injury_note_preview, "canonicalize_locations", track)
+    injury_note_preview.preview_injury_note("left lcl")
+    assert calls == ["left lcl"]
