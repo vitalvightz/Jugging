@@ -540,6 +540,8 @@ export function TodayScreen() {
       {token && me?.profile.role === "athlete"
         ? <EnableRemindersRow key={`${me.profile.athlete_id}:${token}`} token={token} athleteId={me.profile.athlete_id} /> : null}
 
+      {/* The everyday utilities: one column on phones, one row on wide screens. */}
+      <div className={styles.utilities}>
       {fightDay ? null : (
         <div id="today-training-log" className={styles.trainingLog} tabIndex={-1}>
           <TrainingHabitLog
@@ -571,6 +573,7 @@ export function TodayScreen() {
           <Link href="/settings#privacy" className="secondary-button">Review consent</Link>
         </section>
       ) : null}
+      </div>
 
       {/* With a plan every quick action repeats the navigation (sidebar, tab
           bar) or the session card; only the no-plan starting points are unique. */}

@@ -1055,7 +1055,8 @@ html .today-page .today-decision-banner[data-headless="true"][data-tone] {
 }
 
 .today-injury-add-copy strong {
-  font-size: var(--type-body-lg);
+  /* Same weight in the list as Repeat and Log beside it. */
+  font-size: var(--type-title-sm);
   font-weight: 600;
 }
 
@@ -1162,4 +1163,18 @@ html .today-page .today-injury-card {
   border-radius: 0;
   background: none;
   box-shadow: none;
+}
+
+/* On wide cards Save stays by the time it saves, not at the far edge. */
+@media (min-width: 721px) {
+  .today-session-card .today-training-time-save { margin-left: 0; }
+  /* The tools sit beside the primary action rather than under it. */
+  .today-session-card .today-session-actions.today-action-tray {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 24px;
+  }
+  .today-session-card .today-action-tray > .cta { flex: 0 1 360px; }
+  .today-session-card .today-action-tray > :not(.cta):not(.today-action-tools) { flex: 1 1 100%; }
 }
