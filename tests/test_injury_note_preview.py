@@ -89,3 +89,10 @@ def test_type_without_location_requests_area():
     assert preview_injury_note("sprain") == [
         {"location": "", "side": "", "detail": "sprain", "trigger": None, "injury_type": "sprain"},
     ]
+
+
+def test_multiple_types_without_locations_remain_selectable():
+    suggestions = preview_injury_note("sprain. strain")
+    assert {(item["location"], item["injury_type"]) for item in suggestions} == {
+        ("", "sprain"), ("", "strain"),
+    }
