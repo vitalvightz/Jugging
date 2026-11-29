@@ -117,9 +117,10 @@ test("Other types follow the area and write a word the scorer recognises", async
   assert.equal(readTodayOtherInjuryType("fracture. fell on it"), "fracture");
   assert.equal(readTodayOtherInjuryType("numbness and tingling"), "nerve");
   assert.equal(readTodayOtherInjuryType("odd ache after a sprain"), "");
-  for (const type of ["fracture", "dislocation", "concussion", "nerve", "ligament_tear", "tendon_rupture", "muscle_rupture"] as const) {
-    assert.equal(TODAY_OTHER_INJURY_TYPES[type].serious, true);
-  }
+  assert.deepEqual(
+    Object.entries(TODAY_OTHER_INJURY_TYPES).filter(([, value]) => value.serious).map(([type]) => type).sort(),
+    ["concussion", "dislocation", "fracture", "ligament_tear", "muscle_rupture", "nerve", "tendon_rupture"],
+  );
 });
 
 
