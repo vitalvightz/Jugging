@@ -1047,7 +1047,7 @@ for (const [status, performance, label] of [
     let refreshes = 0;
     globalThis.fetch = (async (_input, init) => {
       if (init?.method === "POST") calls.push(JSON.parse(String(init.body)));
-      return new Response(JSON.stringify({ completion: { id: "completion-1" }, rehab_response_prompts: [] }), { status: 200 });
+      return new Response(JSON.stringify({ completion: { id: "completion-1" }, completion_status: status, rehab_response_prompts: [] }), { status: 200 });
     }) as typeof fetch;
     try {
       await act(async () => { root.render(<AuthProvider><ToastProvider><TodaySessionPanel state={state} structuredPlan={null} token="token" onRefresh={async () => { refreshes++; }} /></ToastProvider></AuthProvider>); });

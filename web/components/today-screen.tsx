@@ -18,7 +18,6 @@ import { ContextualFeedback } from "@/components/feedback/contextual-feedback";
 import { Skeleton } from "@/components/skeleton";
 import { formatTrainingDay } from "@/components/today/format";
 import { AutoHeight } from "@/components/today/auto-height";
-import { TodayCompletionCard } from "@/components/today/today-completion-card";
 import { TodayDecisionPanel } from "@/components/today/today-decision-panel";
 import { TodayInjuryManager } from "@/components/today/today-injury-manager";
 import { DailyWatchPreview } from "@/components/today/daily-watch-preview";
@@ -522,6 +521,9 @@ export function TodayScreen() {
             )}
           </div>
         )}
+        {sessionLogged ? (
+          <p className={styles.sessionCompleted}><TileIcon name="check" />Session completed</p>
+        ) : null}
         {collapsed ? null : guidance}
         {collapsed ? null : riskWatch}
         {/* The check-in itself always sits inside the card that asks for it. */}
@@ -532,10 +534,6 @@ export function TodayScreen() {
 
       {/* The session keeps one slot, so a change of order never remounts it
           (and loses a running timer); only the check-in moves around it. */}
-      {sessionLogged ? (
-        <TodayCompletionCard trainingDay={state.today.training_day}
-          sessionTitle={resolvedDecision.sessionIsToday ? getSessionTitle(state.today.next_session) : undefined} />
-      ) : null}
       {watchAfterSession ? null : readinessForm}
       {sessionPanel}
       {watchAfterSession ? readinessForm : null}

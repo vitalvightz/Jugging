@@ -2781,7 +2781,13 @@ export type SessionCompletionResponse = {
   completion: SessionCompletionRecordResponse;
   completion_status: "done" | "modified" | "not_started" | "skipped" | "started";
   landing_session_state: "completed" | "none" | "resume";
+  session_xp_awards: SessionCompletionXpAward[];
   rehab_response_prompts: RehabResponsePromptResponse[];
+};
+
+export type SessionCompletionXpAward = {
+  id: string;
+  amount: number;
 };
 
 export type SessionDetailBlock = {

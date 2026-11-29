@@ -1,5 +1,7 @@
 "use client";
 
+import { usePathname } from "next/navigation";
+
 import { UnlxckMark } from "@/components/brand/unlxck-mark";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
@@ -10,6 +12,9 @@ export interface ToastOptions {
   durationMs?: number;
   /** Hold the toast back this long before it may appear. */
   delayMs?: number;
+  suffix?: string;
+  /** Visible only on the route that owns the confirmation. */
+  pathname?: string;
   /** Keys a follow-up toast may name in `merge` to fold into this one. */
   mergeKeys?: readonly string[];
   /**
@@ -31,7 +36,6 @@ export interface ToastOptions {
 interface Toast extends ToastOptions {
   id: number;
   message: string;
-  suffix?: string;
   leaving?: boolean;
 }
 
@@ -60,6 +64,8 @@ const EXIT_MS = 220;
 const MERGE_WINDOW_MS = 4_000;
 
 export function ToastProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const currentPath = useRef(pathname);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [pendingCount, setPendingCount] = useState(0);
   const idRef = useRef(0);
@@ -211,8 +217,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     pumpRef.current = pump;
   }, [pump]);
 
+  useEffect(() => {
+    currentPath.current = pathname;
+    for (const toast of [...toastsRef.current, ...pendingRef.current.map((item) => item.toast)]) {
+      if (toast.pathname && toast.pathname !== pathname) dismissToast(toast.id);
+    }
+  }, [dismissToast, pathname]);
+
   const showToast = useCallback(
     (message: string, options: ToastOptions = {}) => {
+      if (options.pathname && options.pathname !== currentPath.current) return 0;
       idRef.current += 1;
       const id = idRef.current;
       const now = Date.now();
@@ -244,7 +258,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <ToastIdleContext.Provider value={idle}>
         {children}
         <div className="toast-region" role="region" aria-live="polite" aria-label="Notifications">
-          {toasts.map((toast) => (
+          {toasts.filter((toast) => !toast.pathname || toast.pathname === pathname).map((toast) => (
             <div
               key={toast.id}
               className={`toast toast-${toast.tone ?? "info"}${toast.leaving ? " is-leaving" : ""}`}

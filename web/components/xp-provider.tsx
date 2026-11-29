@@ -44,6 +44,7 @@ export type XpFeedbackEvent =
       title: string;
       message: string;
       awardIds: string[];
+      pathname?: string;
     };
 
 type XpContextValue = {
@@ -89,12 +90,6 @@ function feedbackLabel(awards: XpAwardRecord[]): string {
   }
   for (const action of ["exercise_contribution_approved", "training_days_100", "training_days_50", "training_days_25", "training_days_10", "first_session_logged", "first_exercise_logged"] as const) {
     if (actions.has(action)) return XP_ACTIONS[action].label;
-  }
-  if (
-    actions.has("training_logged") ||
-    actions.has("planned_session_completed")
-  ) {
-    return "Session logged. Work done.";
   }
   if (
     actions.has("first_checkin_completed") ||
@@ -165,7 +160,13 @@ export function XpProvider({ children }: Readonly<{ children: ReactNode }>) {
         const currentLevel = resolveXpLevel(next.state.totalXp).currentLevel;
         const awardIds = newAwards.map((award) => award.id);
         const streakDays = streakMilestoneReached(previous.streaks.adherence, next.streaks.adherence);
-        const actions = newAwards.map((award) => award.action);
+        // Today renders these two awards from the save response, before this read
+        // may settle. Keep the ledger current without celebrating them twice.
+        const routineAwards = newAwards.filter(
+          ({ action }) => action !== "training_logged" && action !== "planned_session_completed",
+        );
+        const includesSessionAwards = routineAwards.length !== newAwards.length;
+        const actions = routineAwards.map((award) => award.action);
 
         if (currentLevel.level > previousLevel.level) {
           feedback = {
@@ -174,13 +175,14 @@ export function XpProvider({ children }: Readonly<{ children: ReactNode }>) {
             title: currentLevel.title,
             message: "Built through consistent work.",
             awardIds,
+            ...(includesSessionAwards ? { pathname: "/today" } : {}),
           };
-        } else if (newAwards.length > 0) {
+        } else if (routineAwards.length > 0) {
           feedback = {
             kind: "routine",
-            amount: newAwards.reduce((total, award) => total + award.amount, 0),
-            label: feedbackLabel(newAwards),
-            awardIds,
+            amount: routineAwards.reduce((total, award) => total + award.amount, 0),
+            label: feedbackLabel(routineAwards),
+            awardIds: routineAwards.map((award) => award.id),
             actions,
             unlock: earnsUnlock(actions) || streakDays !== null,
           };

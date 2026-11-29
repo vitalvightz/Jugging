@@ -209,7 +209,7 @@ test("first athlete load records activity explicitly before reading progress", a
   }
 });
 
-test("two session awards are aggregated into one +75 routine event", async () => {
+test("completion receipt awards update Progress without a second toast", async () => {
   const responses = [progressResponse(620), progressResponse(695, sessionAwards)];
   const fetchStub = installFetchStub((index) => responses[index] ?? responses.at(-1)!);
   const harness = await mountProvider({ athleteId: "athlete-1", accessToken: "token-1" });
@@ -217,14 +217,8 @@ test("two session awards are aggregated into one +75 routine event", async () =>
   try {
     await waitFor(() => harness.read().isHydrated, "baseline progress read did not finish");
     await harness.refresh();
-    assert.deepEqual(harness.read().feedback, {
-      kind: "routine",
-      amount: 75,
-      label: "Session logged. Work done.",
-      awardIds: ["planned-1", "logged-1"],
-      actions: ["planned_session_completed", "training_logged"],
-      unlock: true,
-    });
+    assert.equal(harness.read().progress.state.totalXp, 695);
+    assert.equal(harness.read().feedback, null);
   } finally {
     await harness.unmount();
     fetchStub.restore();
@@ -259,10 +253,10 @@ test("milestone feedback outranks the session label in a reconciled batch", asyn
     await harness.refresh();
     assert.deepEqual(harness.read().feedback, {
       kind: "routine",
-      amount: 375,
+      amount: 300,
       label: "Training phase complete",
-      awardIds: ["phase-1", "week-1", "planned-1", "logged-1"],
-      actions: ["phase_completed", "full_training_week_completed", "planned_session_completed", "training_logged"],
+      awardIds: ["phase-1", "week-1"],
+      actions: ["phase_completed", "full_training_week_completed"],
       unlock: true,
     });
   } finally {

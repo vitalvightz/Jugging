@@ -171,6 +171,33 @@ class TestSessionCompletion:
         assert body["completion"]["completed_at"]
         assert body["landing_session_state"] == "completed"
 
+    def test_completion_returns_only_new_awards_for_its_save(self, monkeypatch):
+        client, store, _ = _build_client()
+        _seed_plan(store)
+        award = {
+            "id": "planned-award",
+            "action": "planned_session_completed",
+            "amount": 50,
+            "awarded_at": "2026-11-28T12:00:00Z",
+        }
+        milestone = {**award, "id": "unrelated-exercise", "action": "first_exercise_logged"}
+        incomplete = {"action": "training_logged", "amount": 25}
+        results = iter([
+            [{"awarded": True, "award": item} for item in (award, milestone, incomplete)],
+            [{"awarded": False, "award": award}],
+        ])
+        monkeypatch.setattr(today_routes, "plan_completion_xp_eligible", lambda *args, **kwargs: True)
+        monkeypatch.setattr(today_routes, "award_session_progress", lambda *args, **kwargs: next(results))
+
+        saved = self._post(client, status="done")
+        assert saved.status_code == 201
+        assert saved.json()["session_xp_awards"] == [{"id": "planned-award", "amount": 50}]
+
+        replay = self._post(client, status="done")
+        assert replay.status_code == 201
+        assert replay.json()["completion"]["id"] == saved.json()["completion"]["id"]
+        assert replay.json()["session_xp_awards"] == []
+
     def test_modified_without_reason_is_rejected(self):
         client, store, _ = _build_client()
         _seed_plan(store)

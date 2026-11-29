@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { useToast, useToastIdle } from "@/components/toast-provider";
@@ -21,8 +22,14 @@ type LevelUpEvent = Extract<XpFeedbackEvent, { kind: "level_up" }>;
 export function XpAwardFeedback() {
   const { feedback, dismissFeedback } = useXp();
   const { showToast } = useToast();
+  const pathname = usePathname();
+  const levelUpOffRoute = feedback?.kind === "level_up" && feedback.pathname && feedback.pathname !== pathname;
 
   useEffect(() => {
+    if (levelUpOffRoute) {
+      dismissFeedback();
+      return;
+    }
     if (feedback?.kind === "streak") {
       showToast(`${feedback.days}-day training streak`, { tone: "success", durationMs: 4_500, delayMs: ROUTINE_DELAY_MS, unlock: true });
       dismissFeedback();
@@ -37,9 +44,9 @@ export function XpAwardFeedback() {
       merge: { suffix: `+${feedback.amount} XP`, keys: feedback.actions },
     });
     dismissFeedback();
-  }, [dismissFeedback, feedback, showToast]);
+  }, [dismissFeedback, feedback, levelUpOffRoute, showToast]);
 
-  if (!feedback || feedback.kind !== "level_up") return null;
+  if (!feedback || feedback.kind !== "level_up" || levelUpOffRoute) return null;
 
   return (
     <LevelUpFeedback
