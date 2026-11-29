@@ -398,11 +398,12 @@ for (const width of [320, 390, 1280]) {
     await page.screenshot({ path: test.info().outputPath(`no-plan-injury-${width}.png`), fullPage: true });
 
     await manager.locator(".today-injury-summary-row").click();
-    await manager.getByRole("button", { name: "Better", exact: true }).click();
+    const details = page.getByRole("dialog", { name: "Injury details" });
+    await details.getByRole("button", { name: "Better", exact: true }).click();
     await expect.poll(() => writes.length).toBe(2);
     expect(writes[1]).toEqual({ injuries: [{ flag_id: "flag-1", status: "improving" }] });
-    await manager.getByRole("button", { name: "Mark resolved" }).click();
-    await manager.getByRole("button", { name: "Yes, resolve", exact: true }).click();
+    await details.getByRole("button", { name: "Mark resolved" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Yes, resolve", exact: true }).click();
     await expect(manager).toContainText("Nothing flagged right now.");
     expect(writes[2]).toEqual({ injuries: [{ flag_id: "flag-1", status: "resolved" }] });
     // Injury resolved and check-in still due: the tiles fold away again.

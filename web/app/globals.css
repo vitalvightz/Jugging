@@ -8040,49 +8040,6 @@ html[data-theme="light"] .today-terminal-status {
   background: linear-gradient(135deg, rgba(181, 18, 43, 0.12), rgba(255, 255, 255, 0.025));
 }
 
-.today-injury-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.today-injury-name {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-  margin-right: auto;
-  color: var(--text-primary);
-}
-
-.today-injury-name strong {
-  font-weight: 700;
-}
-
-.today-injury-name small {
-  overflow: hidden;
-  color: var(--text-muted);
-  font-size: var(--type-meta);
-  font-weight: 500;
-  line-height: 1.35;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.today-injury-name .today-injury-summary {
-  white-space: normal;
-}
-
-.today-injury-card .today-injury-meta {
-  flex-wrap: nowrap;
-  align-items: flex-start;
-}
-
-.today-injury-meta .gi-change-btn {
-  flex-shrink: 0;
-  min-height: 44px;
-}
-
 .today-injury-care {
   display: grid;
   gap: 12px;
@@ -8169,27 +8126,6 @@ html[data-theme="light"] .today-terminal-status {
 .today-injury-status-label {
   margin: 2px 0 0;
   color: var(--text-muted);
-}
-
-/* "Same" is no longer an option (silence means same), so the check-in reads as
-   "only tell us if it changed" — this line says so, since three change-only
-   buttons with no "no change" option would otherwise leave an athlete hunting
-   for one. */
-
-/* No forced column basis on the status row: three short words — Easing / Worse /
-   Cleared — sit across one row on the default .today-segment flex wherever they
-   fit, and wrap on their own below that. (The old 2 + 2 rule was for four.) */
-
-.today-injury-confirm {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px;
-  border: 1px solid rgba(255, 120, 120, 0.32);
-  border-radius: var(--radius-btn);
-  background: rgba(255, 90, 90, 0.08);
 }
 
 /* Surface follow-up drawer. On a phone this is five questions deep inside a
@@ -8377,11 +8313,6 @@ html[data-theme="light"] .today-terminal-status {
    answered questions reads as answered rather than as five alarms. */
 .today-injury-surface-followup .today-segment-active {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
-}
-
-html[data-theme="light"] .today-injury-confirm {
-  border-color: rgba(189, 16, 32, 0.3);
-  background: rgba(189, 16, 32, 0.07);
 }
 
 html[data-theme="light"] .today-injury-confirm-cancel {
@@ -9292,19 +9223,6 @@ html[data-theme="light"] .today-injury-other-warning {
   .today-injury-confirm-yes,
   .today-injury-confirm-cancel {
     padding-inline: 12px;
-  }
-
-  /* The clear confirmation is a decision, not a toolbar — stack it so both
-     answers are full-width targets instead of two small pills squeezed
-     alongside wrapped text. */
-  .today-injury-confirm {
-    flex-direction: column;
-    align-items: stretch;
-    padding: 12px;
-  }
-
-  .today-injury-confirm .today-injury-confirm-actions > button {
-    flex: 1 1 0;
   }
 
   .today-segment {
@@ -20381,8 +20299,6 @@ html[data-theme="light"] .sp-status-tag[data-tone="neutral"] {
 /* Injury daily workspace: engine progress first, details in a focused sheet. */
 .today-injury-card .today-injury-item { border: 1px solid var(--border-default); border-radius: var(--radius-card); background: var(--bg-panel); }
 .today-injury-card .today-injury-item[data-severity="severe"] { border-color: var(--danger-ink); background: var(--bg-panel); }
-.today-injury-card .today-injury-name strong { font-size: var(--type-title-md); line-height: 1.3; letter-spacing: -0.025em; }
-.today-injury-card .today-injury-summary { margin-top: 4px; font-size: var(--type-body-sm); line-height: 1.5; color: var(--text-secondary); }
 .today-injury-card .gi-change-btn { min-height: 44px; border-radius: var(--radius-pill); padding: 8px 12px; font-size: var(--type-body-sm); }
 .today-injury-card .today-injury-care { gap: 12px; }
 /* One compact progression row; the summary row above shows the stage itself. */
@@ -20409,15 +20325,15 @@ button.injury-progress:hover > svg { color: var(--text-primary); }
 .injury-detail-link:hover { color: var(--text-primary); }
 .injury-detail-link:disabled { cursor: wait; opacity: 0.5; }
 .injury-chevron { flex-shrink: 0; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.today-injury-card .today-injury-update-head { border: 0; padding-top: 0; }
-.today-injury-card .today-injury-status-label { font: 500 15px/1.5 var(--font-sans); color: var(--text-secondary); letter-spacing: 0; text-transform: none; }
-.today-injury-card .today-injury-status-row { gap: 8px; }
-.today-injury-card .today-injury-status-row .today-segment { min-height: 48px; border-radius: var(--radius-btn); background: transparent; border: 1px solid var(--border-strong); font: 550 14px/1.4 var(--font-sans); }
+:is(.today-injury-card, .today-injury-details) .today-injury-update-head { border: 0; padding-top: 0; }
+:is(.today-injury-card, .today-injury-details) .today-injury-status-label { font: 500 15px/1.5 var(--font-sans); color: var(--text-secondary); letter-spacing: 0; text-transform: none; }
+:is(.today-injury-card, .today-injury-details) .today-injury-status-row { gap: 8px; }
+:is(.today-injury-card, .today-injury-details) .today-injury-status-row .today-segment { min-height: 48px; border-radius: var(--radius-btn); background: transparent; border: 1px solid var(--border-strong); font: 550 14px/1.4 var(--font-sans); }
 /* The soft fill needs dark text: the shared selected style is white on a solid red. */
-.today-injury-card .today-injury-status-row .today-segment-active { background: var(--brand-red-soft); border-color: var(--brand-red); color: var(--text-primary); }
+:is(.today-injury-card, .today-injury-details) .today-injury-status-row .today-segment-active { background: var(--brand-red-soft); border-color: var(--brand-red); color: var(--text-primary); }
 .injury-clearance { border-top: 1px solid var(--border-default); padding-top: 4px; }
 .injury-clearance-value { margin-left: auto; color: var(--text-muted); font-size: var(--type-meta); text-align: right; }
-.today-injury-card .injury-resolve-link { align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: transparent; font: inherit; font-size: var(--type-label-sm); color: var(--text-muted); cursor: pointer; }
+.today-injury-details .injury-resolve-link { color: var(--danger-ink); }
 .injury-guidance-sources { font-size: var(--type-meta); color: var(--text-secondary); }
 .injury-guidance-sources summary { cursor: pointer; padding: 8px 0; }
 .injury-guidance-sources a { display: block; padding: 8px 0; color: var(--text-secondary); }
@@ -20430,6 +20346,8 @@ button.injury-progress:hover > svg { color: var(--text-primary); }
 .injury-sheet-close { display: grid; place-items: center; flex-shrink: 0; height: 44px; width: 44px; margin-right: -8px; border: 0; background: transparent; color: var(--text-secondary); cursor: pointer; }
 .injury-sheet-close svg, .injury-permission-options svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .injury-sheet-body { display: grid; gap: 24px; padding: 16px 24px 24px; }
+.injury-clearance-sheet .injury-sheet-body,
+.injury-sheet-body.today-injury-details { gap: 12px; padding-top: 6px; padding-bottom: 12px; }
 .injury-sheet-body p { margin: 0; font-size: var(--type-body); line-height: 1.55; overflow-wrap: anywhere; }
 .injury-sheet-body .injury-sheet-caption { font-size: var(--type-label-sm); color: var(--text-secondary); }
 .injury-sheet-body .injury-sheet-note { font-size: var(--type-meta); color: var(--text-secondary); }
@@ -20437,15 +20355,15 @@ button.injury-progress:hover > svg { color: var(--text-primary); }
 .injury-sheet-body .field > label, .injury-permission-options legend { font: 500 15px/1.5 var(--font-sans); letter-spacing: 0; text-transform: none; color: var(--text-primary); }
 .injury-sheet-body select { font: 400 15px/1.5 var(--font-sans); min-height: 52px; background-color: var(--bg-surface-alt); border: 1px solid var(--border-default); border-radius: var(--radius-btn); }
 .injury-permission-options { border: 0; min-width: 0; padding: 0; margin: 0; }
-.injury-permission-options legend { padding: 0 0 12px; }
-.injury-permission-options label { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; padding: 12px 16px; background: var(--bg-surface-alt); color: var(--text-secondary); cursor: pointer; font: 400 14px/1.5 var(--font-sans); }
+.injury-permission-options legend { padding: 0 0 6px; }
+.injury-permission-options label { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 7px 12px; background: var(--bg-surface-alt); color: var(--text-secondary); cursor: pointer; font: 400 14px/1.5 var(--font-sans); }
 .injury-permission-options label:first-of-type { border-radius: var(--radius-btn) var(--radius-btn) 0 0; }
 .injury-permission-options label:last-child { border-radius: 0 0 var(--radius-btn) var(--radius-btn); }
 .injury-permission-options label + label::before { content: ""; position: absolute; top: 0; left: 16px; right: 16px; height: 1px; background: var(--border-default); }
 .injury-permission-options input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .injury-permission-options label[data-selected="true"] { color: var(--text-primary); }
 .injury-permission-options label:has(input:focus-visible) { outline: 2px solid var(--brand-red); outline-offset: -2px; z-index: 1; }
-.injury-permission-options svg { color: #df514b; flex-shrink: 0; }
+.injury-permission-options svg { color: var(--danger-ink); flex-shrink: 0; }
 .injury-sheet-footer { position: sticky; bottom: 0; padding: 12px 24px 24px; background: var(--bg-panel); }
 .injury-sheet-save { width: 100%; min-height: 48px; padding: 12px 24px; border: 0; border-radius: var(--radius-pill); background: var(--text-primary); color: var(--bg-panel); font: 600 15px/1.4 var(--font-sans); cursor: pointer; }
 .injury-sheet-save:disabled { opacity: 0.5; cursor: wait; }
@@ -20917,9 +20835,7 @@ a, button, summary, [role="button"] { -webkit-tap-highlight-color: transparent; 
 .history-records .history-row-note, .history-records .history-summary-line, .history-records .history-summary-note { line-height: 1.5; overflow-wrap: break-word; }
 
 /* Injury guidance stays beside the action it explains. */
-.injury-discovery-hint { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; margin: 0 0 12px; padding: 12px; border: 1px solid var(--border-default); border-left: 2px solid var(--brand-red); border-radius: var(--radius-btn); background: var(--bg-panel); color: var(--text-secondary); font: inherit; font-size: var(--type-body-sm); line-height: 1.5; text-align: left; cursor: pointer; }
-.injury-discovery-hint > span { flex: none; font-size: var(--type-title-md); }
-.injury-discovery-hint:focus-visible, .injury-stage-guide summary:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
+.injury-stage-guide summary:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
 .injury-entry-help { margin: 0 0 12px; color: var(--text-secondary); font-size: var(--type-body-sm); line-height: 1.5; }
 .injury-stage-guide { color: var(--text-secondary); font-size: var(--type-body-sm); line-height: 1.5; }
 .injury-stage-guide summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; }
@@ -20929,7 +20845,6 @@ a, button, summary, [role="button"] { -webkit-tap-highlight-color: transparent; 
 .injury-stage-guide dl > div { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; }
 .injury-stage-guide dt { font-weight: 600; color: var(--text-primary); }
 .injury-stage-guide dd { margin: 0; }
-.today-injury-item > .injury-clearance .injury-detail-link { min-height: 48px; color: var(--text-primary); font-weight: 600; }
 
 /* Shared one-time discovery tip (DiscoveryHint). */
 .discovery-hint { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 12px; border: 1px solid var(--border-default); border-left: 2px solid var(--brand-red); border-radius: 8px; background: var(--bg-panel); color: var(--text-secondary); font-size: var(--type-body-sm); line-height: 1.4; }
