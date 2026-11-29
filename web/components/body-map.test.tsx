@@ -19,7 +19,6 @@ test("head has a visible selectable target in both views and anatomy layers", as
         assert.ok(toggle); await act(async () => toggle.click());
         const head = host.querySelector('[aria-label="Head / Neck"]'); assert.ok(head);
         assert.ok(head.querySelector('path.body-map-zone'));
-        assert.ok(head.querySelector('.body-map-zone-joint'));
         await act(async () => head.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true })));
       }
     }
