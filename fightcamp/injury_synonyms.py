@@ -1082,6 +1082,7 @@ LEGACY_LOCATION_MAP = {
     "butt": "glutes",
     "buttocks": "glutes",
     "ass": "glutes",
+    "arse": "glutes",
     "cheeks": "unspecified",
     "butt cheek": "glutes",
     "butt cheeks": "glutes",

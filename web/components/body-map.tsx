@@ -1,8 +1,8 @@
 "use client";
 
-import { type PointerEvent, useId, useRef, useState } from "react";
+import { type PointerEvent, useEffect, useId, useRef, useState } from "react";
 
-import { profileArm, profileArmPose, profileArmRegions, profileOutline, profileRegions } from "./body-map-profile";
+import { profileArm, profileArmContours, profileArmPose, profileArmRegions, profileContours, profileFarLeg, profileOutline, profileRegions } from "./body-map-profile";
 
 const views = ["front", "left", "back", "right"] as const;
 export type BodyMapSide = typeof views[number];
@@ -261,10 +261,14 @@ function AnatomyLines({ side }: { side: "front" | "back" }) {
   </g>;
 }
 
+function normalizeMapLocation(location: string) {
+  return location.trim().toLowerCase().replaceAll("_", " ").replace(/\bglutes\b/g, "glute");
+}
+
 export function RegionThumbnail({ area, zone, location, laterality }: { area: string; zone?: string; location?: string | null; laterality?: string | null }) {
-  const canonical = location?.toLowerCase().replaceAll("_", " ");
+  const canonical = location ? normalizeMapLocation(location) : undefined;
   const sidePrefix = laterality === "left" || laterality === "right" ? laterality + " " : "";
-  const labels = [sidePrefix && canonical ? sidePrefix + canonical : undefined, area.trim().toLowerCase(), canonical];
+  const labels = [sidePrefix && canonical ? sidePrefix + canonical : undefined, normalizeMapLocation(area), canonical];
   for (const side of ["front", "back"] as const) {
     const zones = side === "front" ? FRONT_ZONES : BACK_ZONES;
     const entries = Object.entries(zones);
@@ -301,7 +305,7 @@ const zonesByView = { front: FRONT_ZONES, back: BACK_ZONES, left: profileZones("
 
 export function injuryOpeningView(area: string, location?: string | null, laterality?: string | null): BodyMapSide {
   const labels = [area, [laterality, location].filter(Boolean).join(" "), location ?? ""]
-    .map(label => label.trim().toLowerCase().replaceAll("_", " "));
+    .map(normalizeMapLocation);
   for (const label of labels) {
     for (const view of ["front", "back"] as const) {
       const match = Object.entries(zonesByView[view]).find(([, zone]) =>
@@ -316,6 +320,11 @@ export function injuryOpeningView(area: string, location?: string | null, latera
 }
 
 const searchableRegions = Object.entries({ ...FRONT_ZONES, ...BACK_ZONES });
+
+export function bodyMapLocationHasSides(location: string) {
+  return searchableRegions.some(([key, zone]) =>
+    key.startsWith("l_") && zone.label.toLowerCase() === `left ${normalizeMapLocation(location)}`);
+}
 
 function isOneEditAway(query: string, word: string) {
   if (Math.abs(query.length - word.length) > 1) return false;
@@ -360,20 +369,40 @@ export function BodyMap({ side, selections, onZoneSelect, onSideChange, showRegi
   const searchId = useId();
   const matches = findRegions(regionQuery);
   const profile = side === "left" || side === "right";
+  const profileShadeId = useId();
   const zones = zonesByView[side];
   const figure = useRef<SVGSVGElement>(null);
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
   const suppressClick = useRef(false);
 
-  function turn(next: BodyMapSide, direction: number) {
+  const turnAnimation = useRef<Animation | null>(null);
+  useEffect(() => () => turnAnimation.current?.cancel(), []);
+
+  function turn(next: BodyMapSide, direction: number, startAngle = 0) {
     if (side === next) return;
-    onSideChange(next);
-    if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-      figure.current?.animate?.([
-        { transform: `perspective(700px) rotateY(${direction * 65}deg)` },
-        { transform: "perspective(700px) rotateY(0deg)" },
-      ], { duration: 180, easing: "ease-out" });
+    turnAnimation.current?.cancel();
+    const svg = figure.current;
+    if (!svg?.animate || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      onSideChange(next);
+      return;
     }
+    const perspective = (angle: number) => `perspective(850px) rotateY(${angle}deg)`;
+    const outgoing = svg.animate([
+      { transform: perspective(startAngle), opacity: 1 },
+      { transform: perspective(-direction * 74), opacity: 0.18 },
+    ], { duration: 105, easing: "ease-in" });
+    turnAnimation.current = outgoing;
+    outgoing.onfinish = () => {
+      onSideChange(next);
+      turnAnimation.current = svg.animate([
+        { transform: perspective(direction * 74), opacity: 0.18 },
+        { transform: perspective(0), opacity: 1 },
+      ], { duration: 160, easing: "ease-out" });
+    };
+  }
+
+  function dragAngle(dx: number) {
+    return Math.max(-58, Math.min(58, dx / 2));
   }
 
   function endDrag(event: PointerEvent<SVGSVGElement>) {
@@ -387,6 +416,11 @@ export function BodyMap({ side, selections, onZoneSelect, onSideChange, showRegi
       const key = (event.target as Element).closest<SVGGElement>("[data-zone]")?.dataset.zone;
       if (key && zones[key]) {
         suppressClick.current = true;
+        // The tap already selected a region. Cancel the mouse click a browser
+        // can synthesize after the map is replaced by the next part of the form.
+        document.addEventListener("touchend", event => event.preventDefault(), {
+          capture: true, once: true, passive: false, signal: AbortSignal.timeout(300),
+        });
         choose(key, zones[key]);
       }
       return;
@@ -394,7 +428,7 @@ export function BodyMap({ side, selections, onZoneSelect, onSideChange, showRegi
     if (Math.abs(dx) < 32 || Math.abs(dx) <= Math.abs(dy)) return;
     suppressClick.current = true;
     const step = dx < 0 ? 1 : -1;
-    turn(views[(views.indexOf(side) + step + views.length) % views.length], step);
+    turn(views[(views.indexOf(side) + step + views.length) % views.length], step, dragAngle(dx));
   }
   const regions = Object.entries(zones);
   const visibleZones = regions.filter(([key, zone]) =>
@@ -448,7 +482,7 @@ export function BodyMap({ side, selections, onZoneSelect, onSideChange, showRegi
           <div className="body-map-laterality" aria-hidden="true" hidden={profile}>
             <span>{side === "front" ? "R" : "L"}</span><span>{side === "front" ? "L" : "R"}</span>
           </div>
-          <svg ref={figure} viewBox="0 0 180 316" role="group"
+          <svg ref={figure} viewBox="0 0 180 316" role="group" data-profile={profile || undefined}
             onPointerDown={event => {
               if (!event.isPrimary || event.button !== 0) return;
               suppressClick.current = false;
@@ -461,12 +495,30 @@ export function BodyMap({ side, selections, onZoneSelect, onSideChange, showRegi
               event.currentTarget.setPointerCapture(event.pointerId);
               suppressClick.current = true;
               if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-                event.currentTarget.style.transform = `perspective(700px) rotateY(${Math.max(-65, Math.min(65, dx / 2))}deg)`;
+                event.currentTarget.style.transform = `perspective(850px) rotateY(${dragAngle(dx)}deg)`;
             }}
             onPointerUp={endDrag} onPointerCancel={endDrag}
             onClickCapture={event => { if (suppressClick.current && event.detail) event.stopPropagation(); }} aria-label={`${side} body map for injury selection`}>
             <g transform={side === "right" ? "translate(180 0) scale(-1 1)" : undefined}>
-              {profile ? <g className="body-map-silhouette"><path d={profileOutline} /><path d={profileArm} transform={profileArmPose} /></g> : <Figure />}
+              {profile ? <>
+                <defs>
+                  <linearGradient id={profileShadeId}>
+                    <stop offset="0%" className="body-map-profile-light" />
+                    <stop offset="55%" className="body-map-profile-middle" />
+                    <stop offset="100%" className="body-map-profile-dark" />
+                  </linearGradient>
+                </defs>
+                <g className="body-map-silhouette" aria-hidden="true">
+                  <path d={profileFarLeg} className="body-map-profile-far" />
+                  <path d={profileArm} transform="rotate(-9 93 66) translate(7 -4)" className="body-map-profile-far" />
+                  <path d={profileOutline} fill={`url(#${profileShadeId})`} />
+                  <path d={profileArm} transform={profileArmPose} fill={`url(#${profileShadeId})`} />
+                </g>
+                <g className="body-map-contours" aria-hidden="true">
+                  <path d={profileContours} />
+                  <path d={profileArmContours} transform={profileArmPose} />
+                </g>
+              </> : <Figure />}
               {!profile && layer === "joint" ? <g className="body-map-contours body-map-joint-guides" aria-hidden="true">
                 <path d="M56 68L39 118L29 156 M124 68L141 118L151 156 M70 155L75 220L75 282 M110 155L105 220L105 282" />
               </g> : null}

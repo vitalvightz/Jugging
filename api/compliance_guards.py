@@ -36,7 +36,7 @@ from .compliance import (
 # Intake is a mixed endpoint. Keep ordinary camp setup usable after consent is
 # withdrawn, but never persist these health/readiness inputs from a bypassed UI.
 HEALTH_INTAKE_FIELDS = frozenset({
-    "fatigue_level", "injuries", "guided_injury", "guided_injuries",
+    "fatigue_level", "injury_note", "injury_note_reviewed", "injuries", "guided_injury", "guided_injuries",
     "pain", "pain_level", "soreness", "recovery", "sleep", "sleep_quality",
     "medical", "medical_conditions", "medical_restrictions", "restrictions",
     "current_weight_kg", "target_weight_kg", "target_weight_range_kg",

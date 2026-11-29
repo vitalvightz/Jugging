@@ -13,14 +13,14 @@ import { emptyPlanRequest } from "@/lib/onboarding";
 import { buildGuidedInjuryFields, EMPTY_GUIDED_INJURY, type GuidedInjuryState } from "@/lib/guided-injury";
 import type { MeResponse } from "@/lib/types";
 
-async function mountInjuries(injuries: GuidedInjuryState[] = []) {
+async function mountInjuries(injuries: GuidedInjuryState[] = [], injuryNote = "") {
   const originalScrollTo = window.scrollTo;
   const originalFrame = globalThis.requestAnimationFrame;
   const originalScrollIntoView = window.HTMLElement.prototype.scrollIntoView;
   window.scrollTo = () => {};
   globalThis.requestAnimationFrame = window.requestAnimationFrame.bind(window);
   window.HTMLElement.prototype.scrollIntoView = () => {};
-  const draft = { ...emptyPlanRequest(), ...buildGuidedInjuryFields(injuries), current_step: 3 };
+  const draft = { ...emptyPlanRequest(), ...buildGuidedInjuryFields(injuries), current_step: 3, injury_note: injuryNote };
   const me = { profile: { id: "fixture-athlete", full_name: "Fixture athlete", role: "athlete",
     health_consent_granted: true, onboarding_draft: draft }, latest_intake: null } as unknown as MeResponse;
   const router = { push() {}, replace() {}, refresh() {}, back() {}, forward() {}, prefetch() {}, bfcacheId: "fixture" };
@@ -58,7 +58,10 @@ test("actual onboarding reveals map, then one editor, then a saved row before ad
   const ui = await mountInjuries();
   try {
     await ui.press("+ Add an injury or restriction");
-    assert.ok(ui.host.querySelector(".body-map-panel"));
+    const map = ui.host.querySelector(".body-map-panel");
+    const manual = ui.host.querySelector(".injury-area-mode-button");
+    assert.ok(map && manual);
+    assert.ok(manual.compareDocumentPosition(map) & window.Node.DOCUMENT_POSITION_FOLLOWING);
     assert.equal(ui.host.querySelector(".injury-card-form"), null);
     assert.equal(ui.host.querySelector(".injury-card-add-row"), null);
     const shoulder = ui.host.querySelector('[aria-label="Left shoulder"]');
@@ -102,4 +105,40 @@ test("saved onboarding draft resumes its existing area without opening the map",
     await ui.press("Save injury");
     assert.equal(ui.host.querySelectorAll(".injury-card-streamlined").length, 1);
   } finally { await ui.cleanup(); }
+});
+
+test("a reopened injury note preserves the wording and adds suggestions to existing cards only when chosen", async () => {
+  const note = "Shoudler hurts on bench, no swelling";
+  const previousFetch = globalThis.fetch;
+  const requests: unknown[] = [];
+  const drafts: Record<string, unknown>[] = [];
+  globalThis.fetch = async (input, init) => {
+    if (String(input).endsWith("/onboarding/draft")) {
+      drafts.push(JSON.parse(String(init?.body)).onboarding_draft);
+      return Response.json({ ok: true, updated_at: "" });
+    }
+    assert.match(String(input), /injury-note\/preview$/);
+    requests.push(JSON.parse(String(init?.body)));
+    return Response.json([{ location: "shoulder", side: "", detail: "shoudler hurts on bench", trigger: "bench" }]);
+  };
+  const ui = await mountInjuries([{ ...EMPTY_GUIDED_INJURY, area: "Right knee", severity: "moderate" }], note);
+  try {
+    assert.equal(ui.host.querySelector<HTMLTextAreaElement>("#onboardingInjuryNote")?.value, note);
+    await ui.press("Review note");
+    assert.deepEqual(requests, [{ note }]);
+    assert.match(ui.host.textContent ?? "", /Triggered by bench/);
+    assert.equal(ui.host.querySelectorAll(".injury-card-streamlined").length, 1);
+    await ui.press("Add left shoulder");
+    assert.equal(ui.host.querySelectorAll(".injury-card-streamlined").length, 2);
+    assert.match(ui.host.textContent ?? "", /Right knee/);
+    assert.match(ui.host.textContent ?? "", /Left shoulder/);
+    await ui.press("Finish review");
+    assert.equal(ui.host.querySelector<HTMLTextAreaElement>("#onboardingInjuryNote")?.value, note);
+    await ui.press("Save draft");
+    assert.equal(drafts[0]?.injury_note, note);
+    assert.equal(drafts[0]?.injury_note_reviewed, true);
+  } finally {
+    globalThis.fetch = previousFetch;
+    await ui.cleanup();
+  }
 });

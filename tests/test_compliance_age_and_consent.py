@@ -584,6 +584,8 @@ def test_onboarding_without_health_consent_keeps_only_non_health_fields():
             "fight_date": "2026-10-01",
             "fatigue_level": "high",
             "injuries": "sore knee",
+            "injury_note": "left knee",
+            "injury_note_reviewed": True,
             "guided_injuries": [{"area": "knee"}],
             "athlete": {"full_name": "Ari", "weight_kg": 72, "target_weight_kg": 68},
         }},
@@ -591,6 +593,7 @@ def test_onboarding_without_health_consent_keeps_only_non_health_fields():
 
     assert response.status_code == 200
     draft = store.profiles["athlete-1"]["onboarding_draft"]
+    assert "injury_note" not in draft and "injury_note_reviewed" not in draft
     assert draft["current_step"] == 3
     assert draft["fight_date"] == "2026-10-01"
     assert draft["athlete"] == {"full_name": "Ari"}
@@ -822,3 +825,16 @@ def test_updating_to_a_future_date_of_birth_is_rejected():
     assert response.status_code == 403
     assert response.json()["detail"]["code"] == CODE_UNDER_MINIMUM_AGE
     assert store.profiles[DEFAULT_ATHLETE_USER.user_id]["date_of_birth"] == stored_before
+
+
+def test_injury_note_preview_requires_health_consent_and_does_not_write_a_draft():
+    client, store, _ = _build_client()
+    path = "/api/injury-note/preview"
+    response = client.post(path, headers=ATHLETE, json={"note": "my arse hurts"})
+    assert response.status_code == 200
+    assert response.json()[0]["location"] == "glutes"
+    assert not store.profiles[DEFAULT_ATHLETE_USER.user_id].get("onboarding_draft")
+    withdraw_health_consent(store)
+    response = client.post(path, headers=ATHLETE, json={"note": "my arse hurts"})
+    assert response.status_code == 403
+    assert response.json()["detail"]["code"] == CODE_HEALTH_CONSENT_REQUIRED
