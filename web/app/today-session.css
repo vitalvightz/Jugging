@@ -452,8 +452,7 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
 }
 
 /* The primary action sits on the card itself, not in a second box. */
-/* `html` outranks the light theme's tray fill, which drew a box in the card. */
-html .today-session-card .today-action-tray {
+.today-session-card .today-action-tray {
   padding: 0;
   border: 0;
   background: none;
@@ -1056,8 +1055,7 @@ html .today-page .today-decision-banner[data-headless="true"][data-tone] {
 }
 
 .today-injury-add-copy strong {
-  /* Same weight in the list as Repeat and Log beside it. */
-  font-size: var(--type-title-sm);
+  font-size: var(--type-body-lg);
   font-weight: 600;
 }
 
@@ -1168,6 +1166,10 @@ html .today-page .today-injury-card {
 
 /* On wide cards Save stays by the time it saves, not at the far edge. */
 @media (min-width: 721px) {
+  /* `html` outranks the light theme's tray fill, which drew a box in the card. */
+  html .today-session-card .today-action-tray { background: none; }
+  /* Same weight as Repeat and Log beside it. */
+  .today-injury-add-copy strong { font-size: var(--type-title-sm); }
   .today-session-card .today-training-time-save { margin-left: 0; }
   /* The tools sit beside the primary action rather than under it. */
   .today-session-card .today-session-actions.today-action-tray {
