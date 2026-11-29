@@ -2093,7 +2093,8 @@ export function PlanIntakeForm() {
     const label = [side, suggestion.location].filter(Boolean).join(" ");
     const zone = recognizedBodyMapZone(label);
     const area = zone?.[1].label ?? (label ? label[0].toUpperCase() + label.slice(1) : "");
-    if (guidedInjuries.some(injury => area ? injury.area.trim().toLowerCase() === area.toLowerCase()
+    if (guidedInjuries.some(injury => area
+      ? (zone && injury.zone === zone[0]) || injury.area.trim().toLowerCase() === area.toLowerCase()
       : injury.notes === suggestion.detail)) return;
     const injuries = guidedInjuries.filter(hasGuidedInjuryContent);
     if (injuries.length >= 64) {
@@ -3254,8 +3255,10 @@ export function PlanIntakeForm() {
                           <div className="gi-clear-confirm-actions">
                             {(!suggestion.side && bodyMapLocationHasSides(suggestion.location) ? ["left", "right", ""] : [suggestion.side]).map(side => {
                               const area = [side, suggestion.location].filter(Boolean).join(" ");
-                              const label = recognizedBodyMapZone(area)?.[1].label ?? area;
-                              const added = guidedInjuries.some(injury => area ? injury.area.trim().toLowerCase() === label.toLowerCase()
+                              const zone = recognizedBodyMapZone(area);
+                              const label = zone?.[1].label ?? area;
+                              const added = guidedInjuries.some(injury => area
+                                ? (zone && injury.zone === zone[0]) || injury.area.trim().toLowerCase() === label.toLowerCase()
                                 : injury.notes === suggestion.detail);
                               return <button key={side} type="button" className="secondary-button" disabled={added}
                                 onClick={() => addInjuryNoteSuggestion(suggestion, side)}>
