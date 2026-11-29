@@ -1535,7 +1535,7 @@ export function PlanIntakeForm() {
     const existingIndex = guidedInjuries.findIndex(
       (injury) =>
         (injury.zone && injury.zone === zoneKey) ||
-        (!injury.zone && injury.area.trim().toLowerCase() === area.toLowerCase()),
+        (!injury.zone && injury.area.trim().toLowerCase() === label.toLowerCase()),
     );
     if (existingIndex >= 0) {
       // Reopen the selected injury without changing its functional impact.
@@ -3257,7 +3257,7 @@ export function PlanIntakeForm() {
                               const area = formatInjuryArea([side, suggestion.area || suggestion.location].filter(Boolean).join(" "));
                               const zone = recognizedBodyMapZone([side, suggestion.location].filter(Boolean).join(" "));
                               const added = guidedInjuries.some(injury => area
-                                ? (zone && injury.zone === zone[0]) || injury.area.trim().toLowerCase() === label.toLowerCase()
+                                ? (zone && injury.zone === zone[0]) || injury.area.trim().toLowerCase() === area.toLowerCase()
                                 : injury.notes === suggestion.detail);
                               return <button key={side} type="button" className="secondary-button" disabled={added}
                                 onClick={() => addInjuryNoteSuggestion(suggestion, side)}>
