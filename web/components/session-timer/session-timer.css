@@ -531,6 +531,11 @@
   gap: 2px 8px;
 }
 
+/* Desktop has the width for all four formats on one line. */
+@media (min-width: 900px) {
+  .st-round-presets { grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(100%, 560px); }
+}
+
 .st-root .action-choice {
   --choice-ink: var(--st-ink);
   --choice-muted: var(--st-ink-soft);

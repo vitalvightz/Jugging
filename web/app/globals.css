@@ -20847,6 +20847,23 @@ a, button, summary, [role="button"] { -webkit-tap-highlight-color: transparent; 
 .overview-decision-headline { min-block-size: 2.08em; }
 .overview-decision-copy { min-block-size: 6em; align-content: start; }
 .overview-decision-copy [role="status"] .skeleton { display: block; margin-top: 8px; }
+/* Beside the XP card the headline is one line and the copy two, so wide
+   screens reserve that much: the loading state still matches, without
+   leaving bands of empty card. */
+@media (min-width: 901px) {
+  .overview-decision-headline { min-block-size: 1.04em; }
+  .overview-decision-copy { min-block-size: 3em; }
+  /* The action is a button beside its link, not a banner. */
+  .action-stack.overview-primary-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; }
+  .action-stack.overview-primary-actions > .cta { flex: 1 1 240px; width: auto; max-width: 360px; }
+}
+/* With room, the four plan facts read as one row. */
+@media (min-width: 1100px) {
+  .overview-operational-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .overview-operational-item:nth-child(n) { padding: 12px 16px; border-bottom: 0; }
+  .overview-operational-item:first-child { padding-left: 0; }
+  .overview-operational-item:not(:first-child) { border-left: 1px solid rgba(255, 255, 255, 0.06); }
+}
 .skeleton-content-reveal { animation: skeleton-appear 180ms ease-out; }
 @media (prefers-reduced-motion: reduce) {
   .skeleton-content-reveal { animation: none; }

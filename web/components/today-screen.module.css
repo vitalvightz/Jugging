@@ -500,3 +500,23 @@
   /* Whitespace separates the row; the dividers were for stacking. */
   .trainingLog [role="region"] button { border-bottom: 0; }
 }
+
+/* Main column for the session, supporting column for the Watch and the
+   utilities, once Today is wide enough for both to read comfortably. */
+.columns,
+.main,
+.rail { display: contents; }
+
+@container (min-width: 900px) {
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 65fr) minmax(300px, 35fr);
+    align-items: start;
+    gap: 12px 32px;
+  }
+  .main,
+  .rail { display: grid; gap: 12px; min-width: 0; }
+  /* The utilities stack again inside the narrow column. */
+  .rail { container-type: inline-size; }
+  .rail .quickRow { grid-template-columns: minmax(0, 1fr); }
+}

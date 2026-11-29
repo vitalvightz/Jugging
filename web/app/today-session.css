@@ -452,7 +452,8 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
 }
 
 /* The primary action sits on the card itself, not in a second box. */
-.today-session-card .today-action-tray {
+/* `html` outranks the light theme's tray fill, which drew a box in the card. */
+html .today-session-card .today-action-tray {
   padding: 0;
   border: 0;
   background: none;
@@ -1175,6 +1176,6 @@ html .today-page .today-injury-card {
     align-items: center;
     column-gap: 24px;
   }
-  .today-session-card .today-action-tray > .cta { flex: 0 1 360px; }
+  .today-session-card .today-action-tray > .cta { flex: 1 1 260px; max-width: 360px; }
   .today-session-card .today-action-tray > :not(.cta):not(.today-action-tools) { flex: 1 1 100%; }
 }
