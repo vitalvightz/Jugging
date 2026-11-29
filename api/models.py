@@ -266,6 +266,7 @@ def _validate_onboarding_draft_field_lengths(value: Any) -> Any:
             raise ValueError(f"onboarding_draft.{key} must contain at most {max_items} items")
         _validate_list_item_lengths(cleaned, field=f"onboarding_draft.{key}", max_chars=max_item_chars)
 
+    check_text(value, "injury_note", 500)
     for key, max_chars in _PLAN_TEXT_LIMITS.items():
         check_text(value, key, max_chars)
     for key, max_chars in _PROFILE_TEXT_LIMITS.items():

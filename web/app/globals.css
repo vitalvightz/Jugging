@@ -12542,6 +12542,15 @@ html[data-theme="light"] .injury-card-active {
   margin-inline: auto;
 }
 
+.injury-note-lookup ul {
+  margin-block: 4px 0;
+  padding-inline-start: 1.25rem;
+}
+
+.injury-note-lookup li > button {
+  min-height: 44px;
+}
+
 .body-map-region-picker {
   display: grid;
   gap: 6px;

@@ -10,6 +10,7 @@ import {
   type BodyMapSeverity,
   type BodyMapSide,
 } from "@/components/body-map";
+import { InjuryNoteLookup } from "@/components/injury-note-lookup";
 import { LevelSlider } from "@/components/rating-controls";
 import { Collapse } from "@/components/today/collapse";
 import { InjuryTypeIcon } from "./injury-type-icon";
@@ -705,6 +706,13 @@ export function TodayInjuryManager({
     }
   }
 
+  function confirmManualArea() {
+    if (!newArea.trim()) return;
+    setManualArea(false);
+    setBodyMapVisible(false);
+    setAddMissing(null);
+  }
+
   function selectBodyMapZone(zone: string, label: string) {
     const sameZone = newZone === zone;
     setNewZone(zone);
@@ -1173,10 +1181,10 @@ export function TodayInjuryManager({
               placeholder="e.g. left shoulder"
               aria-invalid={addMissing === "area" || undefined}
               aria-describedby={addMissing === "area" ? addErrorId : undefined}
-              onBlur={(event) => {
-                if (event.currentTarget.value.trim() && !(event.relatedTarget as HTMLElement | null)?.closest(".injury-manual-entry")) {
-                  setManualArea(false); setBodyMapVisible(false); setAddMissing(null);
-                }
+              onKeyDown={event => {
+                if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+                event.preventDefault();
+                confirmManualArea();
               }}
               onChange={(event) => {
                 const raw = event.target.value;
@@ -1200,6 +1208,16 @@ export function TodayInjuryManager({
                 ? `${TODAY_INJURY_MAX_WORDS}-word limit. Extra removed`
                 : `Up to ${TODAY_INJURY_MAX_WORDS} words`}
             </small>
+            <InjuryNoteLookup token={token} text={newArea} onArea={area => {
+              setNewArea(area[0].toUpperCase() + area.slice(1));
+              setNewZone("");
+              setAreaLimited(false);
+              setManualArea(false);
+              setBodyMapVisible(false);
+              setAddMissing(null);
+            }} />
+            <button type="button" className="gi-notes-toggle injury-manual-entry" disabled={!newArea.trim()}
+              onClick={confirmManualArea}>Keep my wording</button>
           </div> : null}
           {newArea.trim() && !manualArea ? <button type="button" className="today-tool-link"
             onClick={() => { setManualArea(false); setBodyMapVisible(false); }}>Keep {newArea.trim()}</button> : null}
@@ -1278,6 +1296,7 @@ export function TodayInjuryManager({
                 ? `${TODAY_INJURY_MAX_WORDS}-word limit. Extra removed`
                 : `Up to ${TODAY_INJURY_MAX_WORDS} words`}
             </small>
+            <InjuryNoteLookup token={token} text={newDetail} />
           </div>
           ) : null}
           </> : null}

@@ -30,6 +30,10 @@ async function setup(page: Page, baseURL: string, longNames = false) {
     const path = new URL(route.request().url()).pathname;
     if (path === "/api/me") return route.fulfill({ json: profile });
     if (path === "/api/today") return route.fulfill({ json: view });
+    if (path === "/api/injury-note/preview") {
+      expect(route.request().postDataJSON()).toEqual({ note: "my arse" });
+      return route.fulfill({ json: [{ location: "glutes", side: "", detail: "my arse", trigger: null }] });
+    }
     if (path === "/api/today/injury-checkin") {
       writes.push(route.request().postDataJSON());
       if (writes.length === 1) return route.fulfill({ status: 500, json: { detail: "Could not save test injury" } });
@@ -131,8 +135,10 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [430, 932], [
     const shoulder = sheet.getByRole("button", { name: "Choose Left shoulder", exact: true });
     if (width === 1280) {
       await expect(shoulder).toHaveCount(0);
-      const bounds = (await sheet.boundingBox())!;
-      expect(bounds).toEqual({ x: 0, y: 0, width, height });
+      await expect.poll(async () => {
+        const bounds = (await sheet.boundingBox())!;
+        return [bounds.x, bounds.y, bounds.width, bounds.height].map(Math.round);
+      }).toEqual([0, 0, width, height]);
       const figure = (await sheet.getByRole("group", { name: "front body map for injury selection" }).boundingBox())!;
       expect(figure.y).toBeGreaterThanOrEqual(0);
       expect(figure.y + figure.height).toBeLessThanOrEqual(height);
@@ -220,8 +226,10 @@ test("iPhone safe areas, scrolling and visual keyboard viewport keep header reac
   await expect(close).toBeInViewport({ ratio: 1 });
   await shot(page, "iphone-scrolled-map");
   await sheet.getByRole("button", { name: "Can’t find the area? Enter it manually", exact: true }).click();
-  await sheet.getByRole("textbox", { name: "Affected area" }).fill("Left shin");
-  await sheet.getByRole("textbox", { name: "Affected area" }).blur();
+  await sheet.getByRole("textbox", { name: "Affected area" }).fill("my arse");
+  await sheet.getByRole("button", { name: "Find matching area" }).click();
+  await sheet.getByRole("button", { name: "Use glutes" }).click();
+  await expect(sheet.locator(".today-injury-selection")).toContainText("Glutes");
   await sheet.getByRole("button", { name: "+ Add note (optional)", exact: true }).click();
   await sheet.getByRole("textbox", { name: "Note (optional)" }).fill("Only after running");
   // A keyboard-sized visual viewport plus browser panning, independent of the

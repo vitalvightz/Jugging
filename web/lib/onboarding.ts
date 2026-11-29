@@ -172,7 +172,13 @@ export function hydratePlanRequest(me: MeResponse | null): PlanRequest {
   }
 
   const base = me.latest_intake ?? fallback;
-  const draftSource = (me.profile.onboarding_draft as PlanRequest | null | undefined) ?? null;
+  const draftSource = me.profile.onboarding_draft
+    ? { ...me.profile.onboarding_draft } as PlanRequest & { injury_note?: string; injury_note_reviewed?: boolean }
+    : null;
+  if (draftSource) {
+    delete draftSource.injury_note;
+    delete draftSource.injury_note_reviewed;
+  }
   const normalizedDraft = draftSource
     ? {
         ...draftSource,

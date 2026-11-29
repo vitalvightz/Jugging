@@ -1,5 +1,6 @@
 "use client";
 
+import { InjuryNoteLookup } from "@/components/injury-note-lookup";
 import { useEffect, useRef, useState } from "react";
 import { GUIDED_INJURY_AREA_MAX, GUIDED_INJURY_NOTES_MAX } from "@/lib/input-limits";
 import { hasGuidedInjuryReviewRisk, type GuidedInjuryState } from "@/lib/guided-injury";
@@ -933,6 +934,7 @@ function AvoidChips({
 
 interface GuidedInjuryCardProps {
   injury: GuidedInjuryState;
+  token?: string;
   index: number;
   isActive: boolean;
   onToggleActive: () => void;
@@ -945,6 +947,7 @@ interface GuidedInjuryCardProps {
 
 export function GuidedInjuryCard({
   injury,
+  token,
   index,
   isActive,
   onToggleActive,
@@ -1121,6 +1124,10 @@ export function GuidedInjuryCard({
               <input ref={areaInputRef} id={`gi-area-${index}`} value={injury.area} maxLength={GUIDED_INJURY_AREA_MAX}
                 onChange={(e) => { onUpdate("area", e.target.value); onUpdate("zone", ""); }}
                 placeholder="e.g. left shoulder" />
+              {token && <InjuryNoteLookup token={token} text={injury.area} onArea={area => {
+                onUpdate("area", area[0].toUpperCase() + area.slice(1));
+                onUpdate("zone", "");
+              }} />}
             </div>
           ) : null}
           {injury.area.trim() ? <>
@@ -1328,6 +1335,7 @@ export function GuidedInjuryCard({
                 placeholder="What happened, what irritates it, anything else relevant"
                 rows={2}
               />
+              {token && <InjuryNoteLookup token={token} text={notesFreeText} />}
             </div>
           ) : (
             <button

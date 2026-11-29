@@ -261,10 +261,14 @@ function AnatomyLines({ side }: { side: "front" | "back" }) {
   </g>;
 }
 
+function normalizeMapLocation(location: string) {
+  return location.trim().toLowerCase().replaceAll("_", " ").replace(/\bglutes\b/g, "glute");
+}
+
 export function RegionThumbnail({ area, zone, location, laterality }: { area: string; zone?: string; location?: string | null; laterality?: string | null }) {
-  const canonical = location?.toLowerCase().replaceAll("_", " ");
+  const canonical = location ? normalizeMapLocation(location) : undefined;
   const sidePrefix = laterality === "left" || laterality === "right" ? laterality + " " : "";
-  const labels = [sidePrefix && canonical ? sidePrefix + canonical : undefined, area.trim().toLowerCase(), canonical];
+  const labels = [sidePrefix && canonical ? sidePrefix + canonical : undefined, normalizeMapLocation(area), canonical];
   for (const side of ["front", "back"] as const) {
     const zones = side === "front" ? FRONT_ZONES : BACK_ZONES;
     const entries = Object.entries(zones);
@@ -301,7 +305,7 @@ const zonesByView = { front: FRONT_ZONES, back: BACK_ZONES, left: profileZones("
 
 export function injuryOpeningView(area: string, location?: string | null, laterality?: string | null): BodyMapSide {
   const labels = [area, [laterality, location].filter(Boolean).join(" "), location ?? ""]
-    .map(label => label.trim().toLowerCase().replaceAll("_", " "));
+    .map(normalizeMapLocation);
   for (const label of labels) {
     for (const view of ["front", "back"] as const) {
       const match = Object.entries(zonesByView[view]).find(([, zone]) =>
@@ -316,6 +320,11 @@ export function injuryOpeningView(area: string, location?: string | null, latera
 }
 
 const searchableRegions = Object.entries({ ...FRONT_ZONES, ...BACK_ZONES });
+
+export function bodyMapLocationHasSides(location: string) {
+  return searchableRegions.some(([key, zone]) =>
+    key.startsWith("l_") && zone.label.toLowerCase() === `left ${normalizeMapLocation(location)}`);
+}
 
 function isOneEditAway(query: string, word: string) {
   if (Math.abs(query.length - word.length) > 1) return false;
