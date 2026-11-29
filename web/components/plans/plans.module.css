@@ -197,6 +197,16 @@
   border-top: 1px solid var(--border-subtle);
 }
 
+/* Desktop: two plans per row, the same hairlines between them. */
+@media (min-width: 1100px) {
+  .rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rows li + li { border-top: 0; }
+  .rows li:nth-child(n + 3) { border-top: 1px solid var(--border-subtle); }
+  .rows li:nth-child(2n) { border-left: 1px solid var(--border-subtle); }
+  /* An odd last plan takes the whole row rather than leaving an empty cell. */
+  .rows li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
 .row,
 .profileRow {
   display: flex;
