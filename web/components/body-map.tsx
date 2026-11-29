@@ -321,6 +321,13 @@ export function injuryOpeningView(area: string, location?: string | null, latera
 
 const searchableRegions = Object.entries({ ...FRONT_ZONES, ...BACK_ZONES });
 
+// Resolve only an unambiguous existing zone; never guess a missing side.
+export function recognizedBodyMapZone(area: string) {
+  const label = normalizeMapLocation(area);
+  return searchableRegions.find(([, zone]) =>
+    normalizeMapLocation(zone.label) === label || (label === "head" && zone.label === "Head / Neck"));
+}
+
 export function bodyMapLocationHasSides(location: string) {
   return searchableRegions.some(([key, zone]) =>
     key.startsWith("l_") && zone.label.toLowerCase() === `left ${normalizeMapLocation(location)}`);
