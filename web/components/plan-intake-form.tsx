@@ -8,7 +8,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 
 import { RequireAuth } from "@/components/auth-guard";
 import { useAppSession } from "@/components/auth-provider";
-import { BodyMap, bodyMapLocationHasSides, type BodyMapSide } from "@/components/body-map";
+import { BodyMap, bodyMapLocationHasSides, recognizedBodyMapZone, type BodyMapSide } from "@/components/body-map";
 import { CustomSelect } from "@/components/custom-select";
 import { EquipmentSelector } from "@/components/equipment-selector";
 import { previewInjuryNote, saveOnboardingDraft, type InjuryNoteSuggestion } from "@/lib/api";
@@ -2087,20 +2087,23 @@ export function PlanIntakeForm() {
 
   function addInjuryNoteSuggestion(suggestion: InjuryNoteSuggestion, side: string) {
     const label = [side, suggestion.location].filter(Boolean).join(" ");
-    if (guidedInjuries.some(injury => injury.area.trim().toLowerCase() === label.toLowerCase())) return;
+    const zone = recognizedBodyMapZone(label);
+    const area = zone?.[1].label ?? (label ? label[0].toUpperCase() + label.slice(1) : "");
+    if (guidedInjuries.some(injury => area ? injury.area.trim().toLowerCase() === area.toLowerCase()
+      : !injury.area.trim() && injury.notes === suggestion.detail)) return;
     const injuries = guidedInjuries.filter(hasGuidedInjuryContent);
     if (injuries.length >= 64) {
       setInjuryNoteError("The injury list is full. Edit an existing injury card to add more detail.");
       return;
     }
-    const area = label[0].toUpperCase() + label.slice(1);
     const type = recognizedGuidedType(suggestion.injury_type);
-    syncGuidedInjuryFields([...injuries, { ...EMPTY_GUIDED_INJURY, area, notes: suggestion.detail,
+    syncGuidedInjuryFields([...injuries, { ...EMPTY_GUIDED_INJURY, area, zone: zone?.[0] ?? "", notes: suggestion.detail,
       ...(type ? { injury_type: type.value, surface_type: type.surface_type ?? "",
         injury_subtypes: [type.surface_type ? `${type.value}:${type.surface_type}` : type.value] } : {})
     }], false);
     setActiveGuidedInjuryIndex(injuries.length);
-    setIsInjuryMapOpen(false);
+    setIsInjuryMapOpen(!area);
+    if (!area) setChangingInjuryAreaIndex(injuries.length);
   }
 
   function handleNext() {
@@ -3241,16 +3244,18 @@ export function PlanIntakeForm() {
                         : "No body area found. You can edit the note or add an injury on the map."}</p>
                       {injuryNotePreview.map(suggestion => (
                         <div className="injury-note-review-row" key={`${suggestion.location}:${suggestion.side}`}>
-                          <strong>{[suggestion.side, suggestion.location].filter(Boolean).join(" ")}</strong>
+                          <strong>{[suggestion.side, suggestion.location].filter(Boolean).join(" ") || "Choose affected area"}</strong>
                           <p className="muted">{suggestion.detail}</p>
                           {suggestion.trigger && <p>Triggered by {suggestion.trigger}</p>}
                           <div className="gi-clear-confirm-actions">
                             {(!suggestion.side && bodyMapLocationHasSides(suggestion.location) ? ["left", "right", ""] : [suggestion.side]).map(side => {
                               const area = [side, suggestion.location].filter(Boolean).join(" ");
-                              const added = guidedInjuries.some(injury => injury.area.trim().toLowerCase() === area.toLowerCase());
+                              const label = recognizedBodyMapZone(area)?.[1].label ?? area;
+                              const added = guidedInjuries.some(injury => area ? injury.area.trim().toLowerCase() === label.toLowerCase()
+                                : !injury.area.trim() && injury.notes === suggestion.detail);
                               return <button key={side} type="button" className="secondary-button" disabled={added}
                                 onClick={() => addInjuryNoteSuggestion(suggestion, side)}>
-                                {added ? `Added ${area}` : `Add ${area}`}
+                                {area ? (added ? `Added ${area}` : `Add ${area}`) : added ? "Added" : "Choose area"}
                               </button>;
                             })}
                           </div>
