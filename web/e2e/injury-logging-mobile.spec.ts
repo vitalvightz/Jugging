@@ -31,7 +31,9 @@ async function setup(page: Page, baseURL: string, longNames = false) {
     if (path === "/api/me") return route.fulfill({ json: profile });
     if (path === "/api/today") return route.fulfill({ json: view });
     if (path === "/api/injury-note/preview") {
-      const { note } = route.request().postDataJSON();
+      const payload = route.request().postDataJSON();
+      const { note } = payload;
+      expect(payload).toEqual({ note });
       const suggestions = note === "my arse"
         ? [{ location: "glutes", side: "", detail: note, trigger: null, injury_type: null }]
         : note === "left ankle sprain"
