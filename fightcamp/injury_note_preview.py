@@ -65,19 +65,21 @@ def preview_injury_note(text: str) -> list[InjuryNoteSuggestion]:
             if default_location:
                 locations[default_location] = None
         if not locations:
-            continue
+            if recognized_type == "unspecified" or not recognized_type:
+                continue
+            locations[""] = None
         # An anatomy-only report (e.g. ACL) is not an affirmative sprain.
         anatomy = " ".join(re.sub(r"\b(?:my|the|left|right|both|bilateral)\b", "", corrected).split())
         injury_type = (recognized_type if recognized_type != "unspecified" and len(locations) == 1
                        and (scored["triage_category"] or anatomy not in LOCATION_MAP) else None)
         sides = set(re.findall(r"\b(left|right|both|bilateral)\b", detail))
-        side = next(iter(sides)) if len(sides) == 1 and len(locations) == 1 else ""
+        side = next(iter(sides)) if len(sides) == 1 and len(locations) == 1 and "" not in locations else ""
         if side == "bilateral":
             side = "both"
         trigger_match = _TRIGGER.search(detail)
         trigger = trigger_match[1] if trigger_match else None
         for location in locations:
-            if not location:
+            if location is None or (not location and not injury_type):
                 continue
             key = (location, side)
             if injury_type:
@@ -94,4 +96,4 @@ def preview_injury_note(text: str) -> list[InjuryNoteSuggestion]:
             else:
                 suggestions[key] = {"location": ("glutes" if location == "glute" else location.replace("_", " ")),
                                     "side": side, "detail": detail, "trigger": trigger, "injury_type": resolved_type}
-    return list(suggestions.values())
+    return [item for item in suggestions.values() if item["location"] or item["injury_type"]]
