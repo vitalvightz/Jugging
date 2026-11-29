@@ -1508,6 +1508,50 @@ def canonicalize_location(text: str, threshold: int = 85) -> str | None:
     return best
 
 
+def canonicalize_locations(text: str) -> list[str]:
+    """Collect distinct explicit locations for a form that can show ambiguity.
+
+    Reuse the parser's phrase matcher (and boundary matcher in degraded mode).
+    Prefer longest non-overlapping spans; do not promote a fuzzy guess to an
+    automatically selected card. The original single-location API stays intact.
+    """
+    text = " ".join(remove_negated_phrases(text.lower()).split())
+    if not text:
+        return []
+    nlp = get_nlp()
+    spans = []
+    matcher = None
+    if nlp:
+        doc = nlp(text)
+        _, _, matcher, locations = get_matchers(nlp)
+        if matcher:
+            spans = [(start, end, locations[match_id]) for match_id, start, end in matcher(doc)
+                     if not any(token._.negex for token in doc[start:end])]
+    if not matcher:
+        for alias, location in LOCATION_MAP.items():
+            if _phrase_in_text(alias, text):
+                spans.extend((match.start(), match.end(), location)
+                             for match in _PHRASE_IN_TEXT_PATTERN_CACHE[alias].finditer(text))
+    selected = []
+    end = -1
+    for start, stop, location in sorted(spans, key=lambda span: (span[0], -span[1])):
+        if start >= end:
+            end = stop
+            if location != "unspecified" and location not in selected:
+                selected.append(location)
+    if not selected and any(_phrase_in_text(term, text) for term in ("back", "spine")):
+        # Keep the existing contextual spine routing, without accepting partial
+        # fuzzy matches against unrelated prose.
+        context = canonicalize_location(text, threshold=101)
+        if context and context != "unspecified":
+            selected.append(context)
+        else:
+            for region, hints in SPINE_HINTS.items():
+                if any(_phrase_in_text(hint, text) for hint in hints):
+                    selected.append(region.replace("_", " "))
+    return selected
+
+
 def parse_injury_phrase(phrase: str) -> tuple[str | None, str | None]:
     """Extract canonical injury type and location from an injury phrase."""
     cleaned = remove_negated_phrases(phrase.lower())

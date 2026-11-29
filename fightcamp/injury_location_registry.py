@@ -3,6 +3,13 @@ from __future__ import annotations
 from typing import Any
 
 LOCATION_REGISTRY: dict[str, dict[str, Any]] = {
+    "head": {
+        "synonyms": ["head", "skull", "brain"],
+        "exclusion_region": "head",
+        "rehab_locations": ["unspecified"],
+        "region_group": "head_face",
+        "sensitive_contact_area": True,
+    },
     "knee": {
         "synonyms": [
             "knee",

@@ -9,7 +9,9 @@ from typing_extensions import TypedDict
 
 from .injury_negation import remove_negated_phrases
 from .injury_scoring import score_injury_phrase
-from .injury_synonyms import LOCATION_MAP, split_injury_text
+from .injury_location_registry import canonicalize_location_from_registry
+from .injury_synonyms import INJURY_SYNONYM_MAP, LOCATION_MAP, canonicalize_locations, split_injury_text
+from .injury_taxonomy import get_injury_rule
 
 
 class InjuryNoteSuggestion(TypedDict):
@@ -35,7 +37,7 @@ def _correct_location_words(text: str) -> str:
 
     def correct(match: re.Match[str]) -> str:
         word = match[0]
-        if word in LOCATION_MAP:
+        if word in LOCATION_MAP or any(word in terms for terms in INJURY_SYNONYM_MAP.values()):
             return word
         nearby = [(term, location) for term, location in candidates.items()
                   if DamerauLevenshtein.distance(word, term, score_cutoff=1) == 1]
@@ -44,53 +46,52 @@ def _correct_location_words(text: str) -> str:
     return re.sub(r"\b[a-z]{5,}\b", correct, text)
 
 
-@lru_cache(maxsize=1)
-def _location_pattern() -> re.Pattern[str]:
-    # Longest registered phrase wins at each position.
-    aliases = sorted(LOCATION_MAP, key=len, reverse=True)
-    return re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, aliases)) + r")(?!\w)")
-
-
-def _matched_locations(text: str) -> list[str]:
-    return list(dict.fromkeys(
-        LOCATION_MAP[match[0]] for match in _location_pattern().finditer(" ".join(text.lower().split()))
-        if LOCATION_MAP[match[0]] != "unspecified"
-    ))
-
-
 def preview_injury_note(text: str) -> list[InjuryNoteSuggestion]:
     suggestions: dict[tuple[str, str], InjuryNoteSuggestion] = {}
+    types: dict[tuple[str, str], set[str]] = {}
     # A raw note cannot supply internal guided-card flags such as [red_flags:none].
     prose = re.sub(r"\[[a-z_]+:[^\]]*\]", " ", text, flags=re.IGNORECASE)
     for phrase in split_injury_text(prose):
         detail = remove_negated_phrases(phrase).strip()
         if not detail:
             continue
-        locations = _matched_locations(detail)
-        if not locations:
-            locations = _matched_locations(_correct_location_words(detail))
-        if not locations:
-            continue
+        corrected = _correct_location_words(detail)
+        locations = dict.fromkeys(canonicalize_location_from_registry(location)
+                                  for location in canonicalize_locations(detail) + canonicalize_locations(corrected))
         scored = score_injury_phrase(detail)
         recognized_type = scored["triage_category"] or scored["injury_type"]
-        injury_type = recognized_type if recognized_type != "unspecified" and len(locations) == 1 else None
+        if not locations:
+            default_location = get_injury_rule(recognized_type).get("default_location")
+            if default_location:
+                locations[default_location] = None
+        if not locations:
+            continue
+        # An anatomy-only report (e.g. ACL) is not an affirmative sprain.
+        anatomy = " ".join(re.sub(r"\b(?:my|the|left|right|both|bilateral)\b", "", corrected).split())
+        injury_type = (recognized_type if recognized_type != "unspecified" and len(locations) == 1
+                       and (scored["triage_category"] or anatomy not in LOCATION_MAP) else None)
         sides = set(re.findall(r"\b(left|right|both|bilateral)\b", detail))
-        side = next(iter(sides)) if len(sides) == 1 else ""
+        side = next(iter(sides)) if len(sides) == 1 and len(locations) == 1 else ""
         if side == "bilateral":
             side = "both"
         trigger_match = _TRIGGER.search(detail)
         trigger = trigger_match[1] if trigger_match else None
         for location in locations:
+            if not location:
+                continue
             key = (location, side)
+            if injury_type:
+                types.setdefault(key, set()).add(injury_type)
+            known_types = types.get(key, set())
+            resolved_type = next(iter(known_types)) if len(known_types) == 1 else None
             if key in suggestions:
                 previous = suggestions[key]["detail"]
                 if detail not in previous:
                     suggestions[key]["detail"] = f"{previous}; {detail}"
                 if not suggestions[key]["trigger"]:
                     suggestions[key]["trigger"] = trigger
-                if suggestions[key]["injury_type"] != injury_type:
-                    suggestions[key]["injury_type"] = None
+                suggestions[key]["injury_type"] = resolved_type
             else:
-                suggestions[key] = {"location": location.replace("_", " "), "side": side, "detail": detail,
-                                    "trigger": trigger, "injury_type": injury_type}
+                suggestions[key] = {"location": ("glutes" if location == "glute" else location.replace("_", " ")),
+                                    "side": side, "detail": detail, "trigger": trigger, "injury_type": resolved_type}
     return list(suggestions.values())

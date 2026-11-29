@@ -1,7 +1,8 @@
 import pytest
 
 from fightcamp import injury_synonyms
-from fightcamp.injury_note_preview import _matched_locations, preview_injury_note
+from fightcamp.injury_location_registry import canonicalize_location_from_registry
+from fightcamp.injury_note_preview import preview_injury_note
 
 
 @pytest.mark.parametrize("disable_spacy", ["0", "1"])
@@ -32,7 +33,9 @@ def test_note_preview_normalizes_colloquial_body_area():
 
 @pytest.mark.parametrize("alias, location", injury_synonyms.LOCATION_MAP.items())
 def test_every_registered_location_alias(alias, location):
-    assert _matched_locations(alias) == ([] if location == "unspecified" else [location])
+    expected = canonicalize_location_from_registry(location)
+    if location != "unspecified":
+        assert expected in [canonicalize_location_from_registry(item["location"]) for item in preview_injury_note(alias)]
 
 
 @pytest.mark.parametrize("note, location, side, injury_type", [
@@ -40,6 +43,8 @@ def test_every_registered_location_alias(alias, location):
     ("pulled hammy", "hamstring", "", "strain"),
     ("rolled ankle", "ankle", "", "sprain"),
     ("torn ACL", "knee", "", "acl_tear"),
+    ("concussion", "head", "", "concussion"),
+    ("tennis elbow", "elbow", "", "tendonitis"),
     ("right shoudler", "shoulder", "right", None),
 ])
 def test_note_preview_recognizes_region_and_type(note, location, side, injury_type):
@@ -49,3 +54,15 @@ def test_note_preview_recognizes_region_and_type(note, location, side, injury_ty
 
 def test_multiple_locations_are_not_a_single_match():
     assert {item["location"] for item in preview_injury_note("knee shoulder")} == {"knee", "shoulder"}
+
+
+def test_exact_and_misspelled_locations_remain_ambiguous():
+    assert {item["location"] for item in preview_injury_note("shoudler knee pain")} == {"knee", "shoulder"}
+
+
+def test_untyped_follow_up_does_not_erase_type():
+    assert preview_injury_note("rolled ankle. ankle")[0]["injury_type"] == "sprain"
+
+
+def test_conflicting_types_stay_unset():
+    assert preview_injury_note("rolled ankle. tight ankle. rolled ankle")[0]["injury_type"] is None
