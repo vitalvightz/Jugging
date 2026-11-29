@@ -10,6 +10,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { OnceHint, useSeenOnce } from "@/components/once-hint";
+import type { ExerciseCues } from "@/components/structured-plan-renderer";
 import { RestSetLogger, TimerSetReview } from "./rest-set-logger";
 import { leaveSetUnreported, visibleSetLogTarget, pendingSetLogs, completeSetWithResults, endSessionWithResults, finishItemWithResults, finishItemAsPlannedWithResults } from "@/lib/session-timer/sets";
 import { lockOverlayScroll } from "@/lib/overlay-scroll-lock";
@@ -274,14 +275,19 @@ function SetTrack({ item, done, current }: { item: TimerItem; done: number; curr
   );
 }
 
-/** The coach's cue for this exercise, word for word from the plan. */
-function CoachCue({ item }: { item: TimerItem }) {
+/** Prefer the plan's cue; otherwise use the live, dismissible note-derived cue. */
+function CoachCue({ item, exerciseCues }: { item: TimerItem; exerciseCues?: ExerciseCues | null }) {
   const cues = item.cues?.filter(Boolean).slice(0, 2) ?? [];
-  if (!cues.length) return null;
+  const fallback = !cues.length && item.blockId ? exerciseCues?.cues[item.blockId] : null;
+  if (!cues.length && !fallback) return null;
   return (
     <div className="st-cue">
       <span className="st-cue-label">Coach&rsquo;s cue</span>
       {cues.map((cue) => <p key={cue}>{cue}</p>)}
+      {fallback ? <p>{fallback.text}{fallback.id && exerciseCues?.onDismiss ? (
+        <> <button type="button" className="st-link" aria-label="Dismiss UNLXCK Coach feedback"
+          onClick={() => exerciseCues.onDismiss?.(fallback.id!)}>Dismiss</button></>
+      ) : null}</p> : null}
     </div>
   );
 }
@@ -1139,6 +1145,7 @@ function ToBody({ children }: { children: ReactNode }) {
  */
 export function SessionTimer({
   items,
+  exerciseCues,
   storageKey,
   sessionTitle,
   visible,
@@ -1150,6 +1157,7 @@ export function SessionTimer({
   onClose,
 }: {
   items: TimerItem[];
+  exerciseCues?: ExerciseCues | null;
   storageKey: string;
   sessionTitle: string;
   visible: boolean;
@@ -1449,7 +1457,7 @@ export function SessionTimer({
               ) : (
                 <p className="st-plan-line">{describeItem(item)}</p>
               )}
-              <CoachCue item={item} />
+              <CoachCue item={item} exerciseCues={exerciseCues} />
             </>
           ) : (
             <>
@@ -1538,7 +1546,7 @@ export function SessionTimer({
               <strong>{upNext.target ? `${upNext.unit} · ${upNext.target}` : upNext.unit}</strong>
             </div>
           ) : null}
-          {item && state.phase !== "ready" ? <CoachCue item={item} /> : null}
+          {item && (state.phase !== "ready" || !item.cues?.some(Boolean)) ? <CoachCue item={item} exerciseCues={exerciseCues} /> : null}
             </>
           )}
           {item?.kind === "interval" ? (
