@@ -265,7 +265,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               role="status"
             >
               {toast.unlock ? (
-                <UnlxckMark className="toast-mark" size={38} unlocked animate haptics />
+                <UnlxckMark className="toast-mark" size={38} delayMs={500} unlocked animate haptics />
               ) : (
                 <span className="toast-dot" aria-hidden="true" />
               )}
