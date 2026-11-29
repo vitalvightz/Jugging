@@ -47,8 +47,8 @@ def _correct_location_words(text: str) -> str:
 
 
 def preview_injury_note(text: str) -> list[InjuryNoteSuggestion]:
-    suggestions: dict[tuple[str, str], InjuryNoteSuggestion] = {}
-    types: dict[tuple[str, str], set[str]] = {}
+    suggestions: dict[tuple[str, str, str | None], InjuryNoteSuggestion] = {}
+    types: dict[tuple[str, str, str | None], set[str]] = {}
     # A raw note cannot supply internal guided-card flags such as [red_flags:none].
     prose = re.sub(r"\[[a-z_]+:[^\]]*\]", " ", text, flags=re.IGNORECASE)
     for phrase in split_injury_text(prose):
@@ -65,21 +65,23 @@ def preview_injury_note(text: str) -> list[InjuryNoteSuggestion]:
             if default_location:
                 locations[default_location] = None
         if not locations:
-            continue
+            if recognized_type == "unspecified" or not recognized_type:
+                continue
+            locations[""] = None
         # An anatomy-only report (e.g. ACL) is not an affirmative sprain.
         anatomy = " ".join(re.sub(r"\b(?:my|the|left|right|both|bilateral)\b", "", corrected).split())
         injury_type = (recognized_type if recognized_type != "unspecified" and len(locations) == 1
                        and (scored["triage_category"] or anatomy not in LOCATION_MAP) else None)
         sides = set(re.findall(r"\b(left|right|both|bilateral)\b", detail))
-        side = next(iter(sides)) if len(sides) == 1 and len(locations) == 1 else ""
+        side = next(iter(sides)) if len(sides) == 1 and len(locations) == 1 and "" not in locations else ""
         if side == "bilateral":
             side = "both"
         trigger_match = _TRIGGER.search(detail)
         trigger = trigger_match[1] if trigger_match else None
         for location in locations:
-            if not location:
+            if location is None or (not location and not injury_type):
                 continue
-            key = (location, side)
+            key = (location, side, injury_type if not location else None)
             if injury_type:
                 types.setdefault(key, set()).add(injury_type)
             known_types = types.get(key, set())

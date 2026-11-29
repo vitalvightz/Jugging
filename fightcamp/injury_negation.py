@@ -122,6 +122,7 @@ def _soft_cue_negates(rest_words: list[str]) -> bool:
     progression/equipment/timing, not an absent injury.
     """
     from .injury_danger_terms import MEDICAL_SYMPTOM_PHRASES
+    from .injury_synonyms import LOCATION_MAP
 
     content = [word.strip("().,;:'\"-") for word in rest_words]
     while content and (not content[0] or content[0] in _NEGATION_DETERMINERS):
@@ -129,6 +130,15 @@ def _soft_cue_negates(rest_words: list[str]) -> bool:
     rest = " ".join(content).replace("-", " ")
     if any(rest == phrase or rest.startswith(phrase + " ") for phrase in MEDICAL_SYMPTOM_PHRASES):
         return True
+    # A body-area prefix can also qualify a negated symptom: "without knee injury".
+    if content and content[0] in {"left", "right", "both", "bilateral"}:
+        rest = " ".join(content[1:]).replace("-", " ")
+    for alias in LOCATION_MAP:
+        normalized_alias = alias.replace("-", " ")
+        if rest.startswith(normalized_alias + " "):
+            symptom = rest[len(normalized_alias):].strip().partition(" ")[0]
+            if _is_injury_symptom_token(symptom):
+                return True
     for word in content:
         token = word.strip("().,;:'\"-")
         if not token:

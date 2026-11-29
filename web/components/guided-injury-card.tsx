@@ -10,7 +10,7 @@ import {
 
 import { INJURY_IMPACT_OPTIONS, readInjuryImpact, writeInjuryImpact } from "@/lib/injury-impact";
 import { getInjuryRegion, isRibArea } from "@/lib/injury-region";
-import { isMuscleBodyMapZone } from "./body-map";
+import { isMuscleBodyMapZone, recognizedBodyMapZone } from "./body-map";
 
 // ── Injury-type option groups ────────────────────────────────────────
 
@@ -1164,8 +1164,13 @@ export function GuidedInjuryCard({
                   onUpdate("notes", setNotesFreeText(injury.notes, [notesFreeText.trim(), note].filter(Boolean).join(". ")));
                   setNotesOpen(true);
                 }
-                onUpdate("area", area[0].toUpperCase() + area.slice(1));
-                onUpdate("zone", "");
+                const zone = recognizedBodyMapZone(area);
+                onUpdate("area", zone?.[1].label ?? (area ? area[0].toUpperCase() + area.slice(1) : ""));
+                onUpdate("zone", zone?.[0] ?? "");
+                if (!area) {
+                  setAreaDraft("");
+                  onChangeArea?.();
+                }
               }} />}
             </div>
           ) : null}

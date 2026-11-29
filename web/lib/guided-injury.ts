@@ -144,7 +144,7 @@ export function hasGuidedInjuryDescriptorWithoutArea(
   value: Partial<GuidedInjuryState> | null | undefined,
 ): boolean {
   const details = normalizeGuidedInjuryState(value);
-  return !details.area && Boolean(details.severity || details.trend);
+  return !details.area && Boolean(details.severity || details.trend || details.injury_type);
 }
 
 // Injury types that always warrant a coach/admin look before release.

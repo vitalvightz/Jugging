@@ -262,7 +262,7 @@ function AnatomyLines({ side }: { side: "front" | "back" }) {
 }
 
 function normalizeMapLocation(location: string) {
-  return location.trim().toLowerCase().replaceAll("_", " ").replace(/\bglutes\b/g, "glute");
+  return location.trim().toLowerCase().replaceAll("_", " ").replace(/\b(glute|bicep|quad|tricep)s\b/g, "$1");
 }
 
 export function RegionThumbnail({ area, zone, location, laterality }: { area: string; zone?: string; location?: string | null; laterality?: string | null }) {
@@ -320,6 +320,18 @@ export function injuryOpeningView(area: string, location?: string | null, latera
 }
 
 const searchableRegions = Object.entries({ ...FRONT_ZONES, ...BACK_ZONES });
+
+// Resolve only an unambiguous existing zone; never guess a missing side.
+export function recognizedBodyMapZone(area: string) {
+  const label = normalizeMapLocation(area)
+    .replace(/\bbiceps\b/g, "bicep")
+    .replace(/\bquads\b/g, "quad")
+    .replace(/\btriceps\b/g, "tricep");
+  const unqualified = label.replace(/^(left|right) /, "");
+  return searchableRegions.find(([, zone]) =>
+    normalizeMapLocation(zone.label) === label
+    || ((unqualified === "head" || unqualified === "neck") && zone.label === "Head / Neck"));
+}
 
 export function bodyMapLocationHasSides(location: string) {
   return searchableRegions.some(([key, zone]) =>
