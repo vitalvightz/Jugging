@@ -2094,7 +2094,8 @@ export function PlanIntakeForm() {
     const zone = recognizedBodyMapZone(label);
     const area = formatInjuryArea([side, suggestion.area || suggestion.location].filter(Boolean).join(" "));
     if (guidedInjuries.some(injury => area
-      ? (zone && injury.zone === zone[0]) || injury.area.trim().toLowerCase() === area.toLowerCase()
+      ? (zone && (injury.zone === zone[0] || injury.area.trim().toLowerCase() === zone[1].label.toLowerCase()))
+        || injury.area.trim().toLowerCase() === area.toLowerCase()
       : injury.notes === suggestion.detail)) return;
     const injuries = guidedInjuries.filter(hasGuidedInjuryContent);
     if (injuries.length >= 64) {
@@ -3257,7 +3258,8 @@ export function PlanIntakeForm() {
                               const area = formatInjuryArea([side, suggestion.area || suggestion.location].filter(Boolean).join(" "));
                               const zone = recognizedBodyMapZone([side, suggestion.location].filter(Boolean).join(" "));
                               const added = guidedInjuries.some(injury => area
-                                ? (zone && injury.zone === zone[0]) || injury.area.trim().toLowerCase() === area.toLowerCase()
+                                ? (zone && (injury.zone === zone[0] || injury.area.trim().toLowerCase() === zone[1].label.toLowerCase()))
+                                  || injury.area.trim().toLowerCase() === area.toLowerCase()
                                 : injury.notes === suggestion.detail);
                               return <button key={side} type="button" className="secondary-button" disabled={added}
                                 onClick={() => addInjuryNoteSuggestion(suggestion, side)}>
