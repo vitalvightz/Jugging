@@ -2090,7 +2090,7 @@ export function PlanIntakeForm() {
     const zone = recognizedBodyMapZone(label);
     const area = zone?.[1].label ?? (label ? label[0].toUpperCase() + label.slice(1) : "");
     if (guidedInjuries.some(injury => area ? injury.area.trim().toLowerCase() === area.toLowerCase()
-      : !injury.area.trim() && injury.notes === suggestion.detail)) return;
+      : injury.notes === suggestion.detail)) return;
     const injuries = guidedInjuries.filter(hasGuidedInjuryContent);
     if (injuries.length >= 64) {
       setInjuryNoteError("The injury list is full. Edit an existing injury card to add more detail.");
@@ -2103,7 +2103,7 @@ export function PlanIntakeForm() {
     }], false);
     setActiveGuidedInjuryIndex(injuries.length);
     setIsInjuryMapOpen(!area);
-    if (!area) setChangingInjuryAreaIndex(injuries.length);
+    setChangingInjuryAreaIndex(area ? null : injuries.length);
   }
 
   function handleNext() {
@@ -3252,7 +3252,7 @@ export function PlanIntakeForm() {
                               const area = [side, suggestion.location].filter(Boolean).join(" ");
                               const label = recognizedBodyMapZone(area)?.[1].label ?? area;
                               const added = guidedInjuries.some(injury => area ? injury.area.trim().toLowerCase() === label.toLowerCase()
-                                : !injury.area.trim() && injury.notes === suggestion.detail);
+                                : injury.notes === suggestion.detail);
                               return <button key={side} type="button" className="secondary-button" disabled={added}
                                 onClick={() => addInjuryNoteSuggestion(suggestion, side)}>
                                 {area ? (added ? `Added ${area}` : `Add ${area}`) : added ? "Added" : "Choose area"}
