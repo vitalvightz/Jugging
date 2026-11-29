@@ -62,6 +62,9 @@
             "fixed_foam_pad_with_hand_support_and_eyes_open",
             "no_hops_reaches_perturbations_or_progression",
             "stop_for_instability_or_worsening"
+          ],
+          "prerequisite_drill_ids": [
+            "ankle_sprain_supported_balance"
           ]
         }
       },
@@ -121,6 +124,9 @@
             "clinician_cleared_exact_movement_and_setup",
             "fixed_setup_no_automatic_progression",
             "stop_for_instability_or_worsening"
+          ],
+          "prerequisite_drill_ids": [
+            "ankle_sprain_supported_balance"
           ]
         }
       },
@@ -216,6 +222,9 @@
             "clinician_cleared_exact_movement_and_setup",
             "fixed_setup_no_automatic_progression",
             "stop_for_instability_or_worsening"
+          ],
+          "prerequisite_drill_ids": [
+            "ankle_sprain_supported_balance"
           ]
         }
       },
@@ -511,6 +520,9 @@
             "clinician_cleared_exact_movement_and_setup",
             "fixed_setup_no_automatic_progression",
             "stop_for_instability_or_worsening"
+          ],
+          "prerequisite_drill_ids": [
+            "toe_sprain_seated_towel_scrunch"
           ]
         }
       },
@@ -2368,6 +2380,9 @@
             "clinician_cleared_exact_movement_and_setup",
             "fixed_setup_no_automatic_progression",
             "stop_for_instability_or_worsening"
+          ],
+          "prerequisite_drill_ids": [
+            "calf_strain_double_leg_calf_raises"
           ]
         }
       },
@@ -2692,6 +2707,9 @@
             "clinician_cleared_exact_movement_and_setup",
             "fixed_setup_no_automatic_progression",
             "stop_for_instability_or_worsening"
+          ],
+          "prerequisite_drill_ids": [
+            "knee_pain_counter_supported_mini_squat"
           ]
         }
       },
@@ -4743,6 +4761,9 @@
             "clinician_cleared_exact_movement_and_setup",
             "fixed_setup_no_automatic_progression",
             "stop_for_instability_or_worsening"
+          ],
+          "prerequisite_drill_ids": [
+            "quads_strain_seated_straight_leg_raise"
           ]
         }
       },
@@ -5596,6 +5617,9 @@
             "clinician_cleared_exact_movement_and_setup",
             "fixed_setup_no_automatic_progression",
             "stop_for_instability_or_worsening"
+          ],
+          "prerequisite_drill_ids": [
+            "groin_strain_supine_ball_squeeze"
           ]
         }
       },
@@ -12438,7 +12462,31 @@
         "contraction_type": "mixed",
         "sport_specificity": "general_rehab",
         "contact_level": "none",
-        "evidence_notes": "Regional movement reference: https://www.berkshirehealthcare.nhs.uk/advice/subacromial-pain-syndrome. Clinician assessment and clearance are required. One set of five is an app starting limit."
+        "evidence_notes": "Regional movement reference: https://www.berkshirehealthcare.nhs.uk/advice/subacromial-pain-syndrome. Clinician assessment and clearance are required. One set of five is an app starting limit.",
+        "compatible_injury_types": [
+          "pain",
+          "soreness",
+          "tightness"
+        ],
+        "prescription": {
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://www.berkshirehealthcare.nhs.uk/advice/subacromial-pain-syndrome"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "clinician_assessed_cause_and_cleared_movement",
+            "comfortable_range_no_automatic_progression",
+            "stop_for_worsening_or_instability"
+          ]
+        }
       },
       {
         "id": "shoulder_pain_recovery_support",
@@ -13000,6 +13048,9 @@
             "clinician_cleared_exact_movement_and_setup",
             "fixed_setup_no_automatic_progression",
             "stop_for_instability_or_worsening"
+          ],
+          "prerequisite_drill_ids": [
+            "shoulder_sprain_isometric_external_rotation"
           ]
         }
       },
@@ -13058,6 +13109,9 @@
             "clinician_cleared_exact_movement_and_setup",
             "fixed_setup_no_automatic_progression",
             "stop_for_instability_or_worsening"
+          ],
+          "prerequisite_drill_ids": [
+            "shoulder_sprain_isometric_external_rotation"
           ]
         }
       },
@@ -13332,6 +13386,9 @@
             "clinician_cleared_exact_movement_and_weight",
             "no_added_weight_or_automatic_progression",
             "stop_for_worsening_or_sudden_weakness"
+          ],
+          "prerequisite_drill_ids": [
+            "shoulder_tendonitis_wall_push_up"
           ]
         }
       },
@@ -13392,6 +13449,9 @@
             "clinician_cleared_exact_movement_and_setup",
             "fixed_setup_no_automatic_progression",
             "stop_for_instability_or_worsening"
+          ],
+          "prerequisite_drill_ids": [
+            "shoulder_tendonitis_wall_push_up"
           ]
         }
       },
@@ -13887,6 +13947,9 @@
             "clinician_cleared_exact_movement_and_setup",
             "fixed_setup_no_automatic_progression",
             "stop_for_instability_or_worsening"
+          ],
+          "prerequisite_drill_ids": [
+            "shoulder_strain_isometric_external_rotation"
           ]
         }
       }
@@ -14615,6 +14678,10 @@
             "clinician_cleared_exact_movement_and_setup",
             "fixed_setup_no_automatic_progression",
             "stop_for_instability_or_worsening"
+          ],
+          "prerequisite_drill_ids": [
+            "biceps_strain_light_water_bottle_curl",
+            "bicep_strain_isometric_bicep_curl_hold_mid_range"
           ]
         }
       },
@@ -15746,6 +15813,9 @@
             "clinician_cleared_exact_movement_and_setup",
             "fixed_setup_no_automatic_progression",
             "stop_for_instability_or_worsening"
+          ],
+          "prerequisite_drill_ids": [
+            "triceps_strain_wall_press_up"
           ]
         }
       },
@@ -15805,6 +15875,9 @@
             "clinician_cleared_exact_movement_and_setup",
             "fixed_setup_no_automatic_progression",
             "stop_for_instability_or_worsening"
+          ],
+          "prerequisite_drill_ids": [
+            "triceps_strain_wall_press_up"
           ]
         }
       },
@@ -16751,6 +16824,9 @@
             "clinician_cleared_exact_movement_and_setup",
             "fixed_setup_no_automatic_progression",
             "stop_for_instability_or_worsening"
+          ],
+          "prerequisite_drill_ids": [
+            "triceps_strain_wall_press_up"
           ]
         }
       },
@@ -18257,7 +18333,30 @@
         "contraction_type": "mixed",
         "sport_specificity": "general_rehab",
         "contact_level": "none",
-        "evidence_notes": "Regional movement reference: https://www.berkshirehealthcare.nhs.uk/advice/knee-injuries. Clinician assessment and clearance are required. One set of five is an app starting limit."
+        "evidence_notes": "Regional movement reference: https://www.berkshirehealthcare.nhs.uk/advice/knee-injuries. Clinician assessment and clearance are required. One set of five is an app starting limit.",
+        "compatible_injury_types": [
+          "pain",
+          "stiffness"
+        ],
+        "prescription": {
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://www.berkshirehealthcare.nhs.uk/advice/knee-injuries"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "external_kg",
+            "kg": 0.25
+          },
+          "mandatory_restrictions": [
+            "clinician_assessed_cause_and_cleared_movement",
+            "comfortable_range_no_automatic_progression",
+            "stop_for_worsening_or_instability"
+          ]
+        }
       },
       {
         "id": "elbow_pain_recovery_support",
@@ -18351,6 +18450,9 @@
             "clinician_cleared_exact_movement_and_weight",
             "no_added_weight_or_automatic_progression",
             "stop_for_worsening_or_sudden_weakness"
+          ],
+          "prerequisite_drill_ids": [
+            "elbow_tendonitis_supported_hand_weight_wrist_extension"
           ]
         }
       },
@@ -19198,6 +19300,9 @@
             "clinician_cleared_exact_movement_and_setup",
             "fixed_setup_no_automatic_progression",
             "stop_for_instability_or_worsening"
+          ],
+          "prerequisite_drill_ids": [
+            "wrist_sprain_supported_light_wrist_extension"
           ]
         }
       },
@@ -20252,7 +20357,30 @@
         "contraction_type": "mixed",
         "sport_specificity": "general_rehab",
         "contact_level": "none",
-        "evidence_notes": "Regional movement reference: https://www.kentcht.nhs.uk/leaflet/wrist-strength/. Clinician assessment and clearance are required. One set of five is an app starting limit."
+        "evidence_notes": "Regional movement reference: https://www.kentcht.nhs.uk/leaflet/wrist-strength/. Clinician assessment and clearance are required. One set of five is an app starting limit.",
+        "compatible_injury_types": [
+          "pain",
+          "stiffness"
+        ],
+        "prescription": {
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://www.kentcht.nhs.uk/leaflet/wrist-strength/"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "external_kg",
+            "kg": 0.25
+          },
+          "mandatory_restrictions": [
+            "clinician_assessed_cause_and_cleared_movement",
+            "comfortable_range_no_automatic_progression",
+            "stop_for_worsening_or_instability"
+          ]
+        }
       },
       {
         "id": "wrist_pain_recovery_support",
@@ -20485,6 +20613,9 @@
             "clinician_cleared_exact_movement_and_setup",
             "fixed_setup_no_automatic_progression",
             "stop_for_instability_or_worsening"
+          ],
+          "prerequisite_drill_ids": [
+            "wrist_sprain_band_assisted_wrist_flexion_hold"
           ]
         }
       }
@@ -21385,6 +21516,9 @@
             "clinician_cleared_exact_movement_and_setup",
             "fixed_setup_no_automatic_progression",
             "stop_for_instability_or_worsening"
+          ],
+          "prerequisite_drill_ids": [
+            "wrist_sprain_supported_light_wrist_extension"
           ]
         }
       },
@@ -22928,6 +23062,9 @@
             "clinician_cleared_exact_movement_and_setup",
             "fixed_setup_no_automatic_progression",
             "stop_for_instability_or_worsening"
+          ],
+          "prerequisite_drill_ids": [
+            "fingers_sprain_soft_sponge_squeeze"
           ]
         }
       },
@@ -24375,6 +24512,42 @@
         "sport_specificity": "general_rehab",
         "contact_level": "none",
         "evidence_notes": "Sources: https://www.nhs.uk/symptoms/neck-pain-and-stiff-neck/, https://www.nhs.uk/live-well/exercise/flexibility-exercises/. Exact nonspecific symptom baseline. No diagnosis, tissue mechanism, DOMS, numeric dose, pain ceiling, progression or swelling threshold inferred. Comfortable/non-provoking is a conservative baseline restriction, not a universal pain rule. Product low/moderate eligibility and cadence are retained. Sussex supports movement mechanics only; no injury-specific healing/loading protocol imported."
+      },
+      {
+        "id": "neck_stiffness_gentle_isometric_side_press",
+        "name": "Gentle isometric neck side press",
+        "notes": "After a clinician has assessed your neck stiffness and cleared this exercise, sit upright and place your hand against the side of your head. Gently press into your hand without tilting your head. Hold for five seconds, then relax. Stop if symptoms increase or you notice dizziness, arm symptoms or a new headache.",
+        "rehab_stage": "load",
+        "function": "activation",
+        "equipment": [],
+        "dose": {
+          "sets": 1,
+          "reps": 3,
+          "duration_seconds": 5
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop for worsening symptoms, dizziness, new headache, numbness or weakness."
+        ],
+        "target_regions": [
+          "neck"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [
+          "neck muscles"
+        ],
+        "contraction_type": "isometric",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "https://plr.cht.nhs.uk/download/1077/Neck%20Strength%20and%20stability%20Exercises%20A4 describes the movement. Three gentle holds are an app starting cap."
       },
       {
         "id": "neck_stiffness_neck_cars_controlled_articular_rotations",

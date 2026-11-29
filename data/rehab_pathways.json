@@ -239,6 +239,36 @@
       "description": "Reported loading permission for wrist pain.",
       "required_input": "Current episode rehabilitation loading permission.",
       "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "neck_stiffness_reported_load_permission_v1",
+      "description": "Reported loading permission for neck stiffness.",
+      "required_input": "Current episode clinician rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "elbow_stiffness_reported_load_permission_v1",
+      "description": "Reported loading permission for elbow stiffness.",
+      "required_input": "Current episode clinician rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "wrist_stiffness_reported_load_permission_v1",
+      "description": "Reported loading permission for wrist stiffness.",
+      "required_input": "Current episode clinician rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "shoulder_tightness_reported_load_permission_v1",
+      "description": "Reported loading permission for shoulder tightness.",
+      "required_input": "Current episode clinician rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "shoulder_soreness_reported_load_permission_v1",
+      "description": "Reported loading permission for shoulder soreness.",
+      "required_input": "Current episode clinician rehabilitation loading permission.",
+      "basis": "clinical"
     }
   ],
   "families": [
@@ -4520,7 +4550,7 @@
         },
         {
           "drill_id": "shoulder_pain_wall_push_up",
-          "bank_hash": "a45a96faecede5b899e8ca822f886069b0824dc8a4b58151f4329d69db2b54d3",
+          "bank_hash": "b91b4042ccbba688118b46cf3be8e718d81aece2323a42fef2dc7e4f5b016b41",
           "stage": "load",
           "instructions": "Start only after your clinician has assessed the cause of the pain and cleared this exercise. Stand facing a wall with both hands on it and elbows below shoulder height. Slowly bend the elbows a little and press back, staying comfortable.",
           "dose": {
@@ -4581,7 +4611,7 @@
       },
       "status": "active",
       "activation": "live",
-      "content_hash": "2f99f795d65d211fa4701c8f78493e383ebe71faca03845d92a859051703088d"
+      "content_hash": "4b3c2265e8ad5abc67105b9260cd337d76ac344bad22f939cfae254ab599888e"
     },
     {
       "policy_id": "elbow_pain",
@@ -4620,7 +4650,7 @@
         },
         {
           "drill_id": "elbow_pain_light_biceps_curl",
-          "bank_hash": "aaafe47f39329075f6072eaad202132f03871b3a3bc14713689d988bd17a3693",
+          "bank_hash": "f44a5dda491fc8242c764981ae4bfd9ec8071f06e92c1bf193705d3c49bf043d",
           "stage": "load",
           "instructions": "Start only after your clinician has assessed the cause of the pain and cleared this exercise. Hold a small 250 g water bottle with the elbow by your side. Slowly bend and straighten the elbow within a comfortable range.",
           "dose": {
@@ -4681,7 +4711,7 @@
       },
       "status": "active",
       "activation": "live",
-      "content_hash": "52ad04cf60fdad377f2ee4ac18feca8298c38faf6dd143244323816663eae89c"
+      "content_hash": "85d6eb05d7c58b1904515167cf975b0f519695b7ee500ede8581e3876b4fa6bd"
     },
     {
       "policy_id": "wrist_pain",
@@ -4718,7 +4748,7 @@
         },
         {
           "drill_id": "wrist_pain_light_wrist_extension",
-          "bank_hash": "efe74b82ece023c0ab0e72f7c88883578194649c0df9d36b5650e59e79668dcc",
+          "bank_hash": "d11f03fa95fa2d2032614a4311cbeec051e5b8ff017fe41d56b28ea3c10e8eea",
           "stage": "load",
           "instructions": "Start only after your clinician has assessed the cause of the pain and cleared this exercise. Rest your forearm on a table, palm down, with the wrist free. Hold a 250 g hand weight and slowly lift and lower the hand through a comfortable range.",
           "dose": {
@@ -4779,7 +4809,7 @@
       },
       "status": "active",
       "activation": "live",
-      "content_hash": "c1b5486b495a44628b700f0c456acf9f58f909c761192bcfc60a0934ff2c4a5e"
+      "content_hash": "0dc5db481a0028db71597e593a1b9f8bf55e60462e1bad2e0137552af691fc27"
     },
     {
       "policy_id": "hand_pain",
@@ -5194,13 +5224,14 @@
     },
     {
       "policy_id": "neck_stiffness",
-      "version": 1,
+      "version": 2,
       "region": "neck",
       "injury_type": "stiffness",
       "pathway_family": "nonspecific_msk_symptoms",
       "evidence_sources": [
         "https://www.nhs.uk/symptoms/neck-pain-and-stiff-neck/",
-        "https://www.nhs.uk/live-well/exercise/flexibility-exercises/"
+        "https://www.nhs.uk/live-well/exercise/flexibility-exercises/",
+        "https://plr.cht.nhs.uk/download/1077/Neck%20Strength%20and%20stability%20Exercises%20A4"
       ],
       "prescriptions": [
         {
@@ -5248,6 +5279,39 @@
             "https://www.nhs.uk/symptoms/neck-pain-and-stiff-neck/",
             "https://www.nhs.uk/live-well/exercise/flexibility-exercises/"
           ]
+        },
+        {
+          "drill_id": "neck_stiffness_gentle_isometric_side_press",
+          "bank_hash": "39b628077ca9ea910db46ba1350f560062bf98c8db8b8c7d72d456dd97c39415",
+          "stage": "load",
+          "instructions": "After a clinician has assessed your neck stiffness and cleared this exercise, sit upright and place your hand against the side of your head. Gently press into your hand without tilting your head. Hold for five seconds, then relax. Stop if symptoms increase or you notice dizziness, arm symptoms or a new headache.",
+          "dose": {
+            "sets": 1,
+            "reps": 3,
+            "duration_seconds": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop for worsening symptoms, dizziness, new headache, numbness or weakness."
+          ],
+          "sources": [
+            "https://plr.cht.nhs.uk/download/1077/Neck%20Strength%20and%20stability%20Exercises%20A4"
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "clinician_cleared_gentle_self_resistance",
+            "no_neck_motion_or_added_load"
+          ]
         }
       ],
       "blocked_regions": [
@@ -5257,22 +5321,40 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Current episode loading permission for a clinician-assessed presentation.",
+          "add_requirements": [
+            {
+              "requirement_id": "neck_stiffness_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "neck_stiffness_reported_load_permission_v1",
+              "description": "Current episode rehabilitation loading permission.",
+              "sources": [
+                "https://plr.cht.nhs.uk/download/1077/Neck%20Strength%20and%20stability%20Exercises%20A4"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "7d0bf7809aad763e215d6e4f183d0b2a0113c85b3c2ab078c1c9699cdb50c786"
+      "content_hash": "b94eac86aa60ee8d9109f0b57ab482c57fee60aa3937a7d50b8fc51d57ab72f7"
     },
     {
       "policy_id": "elbow_stiffness",
-      "version": 2,
+      "version": 3,
       "region": "elbow",
       "injury_type": "stiffness",
       "pathway_family": "nonspecific_msk_symptoms",
       "evidence_sources": [
         "https://www.nhs.uk/symptoms/elbow-and-arm-pain/",
-        "https://www.nhs.uk/symptoms/joint-pain/"
+        "https://www.nhs.uk/symptoms/joint-pain/",
+        "https://www.berkshirehealthcare.nhs.uk/advice/knee-injuries"
       ],
       "prescriptions": [
         {
@@ -5297,6 +5379,42 @@
             "https://www.nhs.uk/symptoms/elbow-and-arm-pain/",
             "https://www.nhs.uk/symptoms/joint-pain/"
           ]
+        },
+        {
+          "drill_id": "elbow_pain_light_biceps_curl",
+          "bank_hash": "f44a5dda491fc8242c764981ae4bfd9ec8071f06e92c1bf193705d3c49bf043d",
+          "stage": "load",
+          "instructions": "Start only after your clinician has assessed the cause of the pain and cleared this exercise. Hold a small 250 g water bottle with the elbow by your side. Slowly bend and straighten the elbow within a comfortable range.",
+          "dose": {
+            "sets": 1,
+            "reps": 5,
+            "duration_seconds": null
+          },
+          "camp_doses": {},
+          "readiness_doses": {},
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain or symptoms worsen, or if the joint gives way."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://www.berkshirehealthcare.nhs.uk/advice/knee-injuries"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "external_kg",
+            "kg": 0.25
+          },
+          "mandatory_restrictions": [
+            "clinician_assessed_cause_and_cleared_movement",
+            "comfortable_range_no_automatic_progression",
+            "stop_for_worsening_or_instability"
+          ]
         }
       ],
       "blocked_regions": [
@@ -5306,22 +5424,40 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Current episode loading permission for a clinician-assessed presentation.",
+          "add_requirements": [
+            {
+              "requirement_id": "elbow_stiffness_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "elbow_stiffness_reported_load_permission_v1",
+              "description": "Current episode rehabilitation loading permission.",
+              "sources": [
+                "https://www.berkshirehealthcare.nhs.uk/advice/knee-injuries"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "d36e5e3387adc8c8f00f21c75b772fa1c2f7a6ff027e26b8e72f6e6609f52a7d"
+      "content_hash": "ae406ea325c2c1c87474e70a8c5855de3741a8be81483d5c11c9c3aa7057a039"
     },
     {
       "policy_id": "wrist_stiffness",
-      "version": 1,
+      "version": 2,
       "region": "wrist",
       "injury_type": "stiffness",
       "pathway_family": "nonspecific_msk_symptoms",
       "evidence_sources": [
         "https://www.nhs.uk/symptoms/hand-pain/wrist-pain/",
-        "https://www.uhsussex.nhs.uk/resources/elbow-and-wrist-exercises/"
+        "https://www.uhsussex.nhs.uk/resources/elbow-and-wrist-exercises/",
+        "https://www.kentcht.nhs.uk/leaflet/wrist-strength/"
       ],
       "prescriptions": [
         {
@@ -5369,6 +5505,42 @@
             "https://www.nhs.uk/symptoms/hand-pain/wrist-pain/",
             "https://www.uhsussex.nhs.uk/resources/elbow-and-wrist-exercises/"
           ]
+        },
+        {
+          "drill_id": "wrist_pain_light_wrist_extension",
+          "bank_hash": "d11f03fa95fa2d2032614a4311cbeec051e5b8ff017fe41d56b28ea3c10e8eea",
+          "stage": "load",
+          "instructions": "Start only after your clinician has assessed the cause of the pain and cleared this exercise. Rest your forearm on a table, palm down, with the wrist free. Hold a 250 g hand weight and slowly lift and lower the hand through a comfortable range.",
+          "dose": {
+            "sets": 1,
+            "reps": 5,
+            "duration_seconds": null
+          },
+          "camp_doses": {},
+          "readiness_doses": {},
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain or symptoms worsen, or if the joint gives way."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://www.kentcht.nhs.uk/leaflet/wrist-strength/"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "external_kg",
+            "kg": 0.25
+          },
+          "mandatory_restrictions": [
+            "clinician_assessed_cause_and_cleared_movement",
+            "comfortable_range_no_automatic_progression",
+            "stop_for_worsening_or_instability"
+          ]
         }
       ],
       "blocked_regions": [
@@ -5378,12 +5550,29 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Current episode loading permission for a clinician-assessed presentation.",
+          "add_requirements": [
+            {
+              "requirement_id": "wrist_stiffness_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "wrist_stiffness_reported_load_permission_v1",
+              "description": "Current episode rehabilitation loading permission.",
+              "sources": [
+                "https://www.kentcht.nhs.uk/leaflet/wrist-strength/"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "886875568b2826d36895f9084268527a4fefbe4b42c6cc87b9fb5439f8612c8f"
+      "content_hash": "6de322a34caf7432b51eb206d10c6f6e8dea55f5d947b68f5ea8608a2a5c1516"
     },
     {
       "policy_id": "lower_back_stiffness",
@@ -5482,12 +5671,13 @@
     },
     {
       "policy_id": "shoulder_tightness",
-      "version": 2,
+      "version": 3,
       "region": "shoulder",
       "injury_type": "tightness",
       "pathway_family": "nonspecific_msk_symptoms",
       "evidence_sources": [
-        "https://www.nhs.uk/symptoms/shoulder-pain/"
+        "https://www.nhs.uk/symptoms/shoulder-pain/",
+        "https://www.berkshirehealthcare.nhs.uk/advice/subacromial-pain-syndrome"
       ],
       "prescriptions": [
         {
@@ -5511,6 +5701,42 @@
           "sources": [
             "https://www.nhs.uk/symptoms/shoulder-pain/"
           ]
+        },
+        {
+          "drill_id": "shoulder_pain_wall_push_up",
+          "bank_hash": "b91b4042ccbba688118b46cf3be8e718d81aece2323a42fef2dc7e4f5b016b41",
+          "stage": "load",
+          "instructions": "Start only after your clinician has assessed the cause of the pain and cleared this exercise. Stand facing a wall with both hands on it and elbows below shoulder height. Slowly bend the elbows a little and press back, staying comfortable.",
+          "dose": {
+            "sets": 1,
+            "reps": 5,
+            "duration_seconds": null
+          },
+          "camp_doses": {},
+          "readiness_doses": {},
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain or symptoms worsen, or if the joint gives way."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://www.berkshirehealthcare.nhs.uk/advice/subacromial-pain-syndrome"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "clinician_assessed_cause_and_cleared_movement",
+            "comfortable_range_no_automatic_progression",
+            "stop_for_worsening_or_instability"
+          ]
         }
       ],
       "blocked_regions": [
@@ -5520,12 +5746,29 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Current episode loading permission for a clinician-assessed presentation.",
+          "add_requirements": [
+            {
+              "requirement_id": "shoulder_tightness_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "shoulder_tightness_reported_load_permission_v1",
+              "description": "Current episode rehabilitation loading permission.",
+              "sources": [
+                "https://www.berkshirehealthcare.nhs.uk/advice/subacromial-pain-syndrome"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "550c0ca22dad51e7353de03ff360f89cff051c6be85f66d4d7786ade21099985"
+      "content_hash": "3c7b0302013e8de2ced0eedcc9a4c408aa57b5a8d6ab5dadcc9fe7fd351d152d"
     },
     {
       "policy_id": "neck_soreness",
@@ -5576,12 +5819,13 @@
     },
     {
       "policy_id": "shoulder_soreness",
-      "version": 2,
+      "version": 3,
       "region": "shoulder",
       "injury_type": "soreness",
       "pathway_family": "nonspecific_msk_symptoms",
       "evidence_sources": [
-        "https://www.nhs.uk/symptoms/shoulder-pain/"
+        "https://www.nhs.uk/symptoms/shoulder-pain/",
+        "https://www.berkshirehealthcare.nhs.uk/advice/subacromial-pain-syndrome"
       ],
       "prescriptions": [
         {
@@ -5605,6 +5849,42 @@
           "sources": [
             "https://www.nhs.uk/symptoms/shoulder-pain/"
           ]
+        },
+        {
+          "drill_id": "shoulder_pain_wall_push_up",
+          "bank_hash": "b91b4042ccbba688118b46cf3be8e718d81aece2323a42fef2dc7e4f5b016b41",
+          "stage": "load",
+          "instructions": "Start only after your clinician has assessed the cause of the pain and cleared this exercise. Stand facing a wall with both hands on it and elbows below shoulder height. Slowly bend the elbows a little and press back, staying comfortable.",
+          "dose": {
+            "sets": 1,
+            "reps": 5,
+            "duration_seconds": null
+          },
+          "camp_doses": {},
+          "readiness_doses": {},
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain or symptoms worsen, or if the joint gives way."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://www.berkshirehealthcare.nhs.uk/advice/subacromial-pain-syndrome"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "clinician_assessed_cause_and_cleared_movement",
+            "comfortable_range_no_automatic_progression",
+            "stop_for_worsening_or_instability"
+          ]
         }
       ],
       "blocked_regions": [
@@ -5614,12 +5894,29 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Current episode loading permission for a clinician-assessed presentation.",
+          "add_requirements": [
+            {
+              "requirement_id": "shoulder_soreness_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "shoulder_soreness_reported_load_permission_v1",
+              "description": "Current episode rehabilitation loading permission.",
+              "sources": [
+                "https://www.berkshirehealthcare.nhs.uk/advice/subacromial-pain-syndrome"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "95c12d1be0b1fe63ee2f9288ce9859094aecae1d02444add75f2553b66c0d8d0"
+      "content_hash": "22a1f76b1764b28085f68aea6d442409e01e30f22519129d0489916291673ea9"
     }
   ]
 }

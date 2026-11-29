@@ -1,8 +1,8 @@
 {
   "input_sha256": {
-    "data/rehab_bank.json": "4a050cf1568a88271f81816ae4bf59c35bfe83ecf43344f41d4754136715af70",
-    "data/rehab_metadata_review.json": "53b41124b9770cd519833747d42a0f988f1fbf2f26f6fc4ac2e531f62939f162",
-    "data/rehab_pathways.json": "fc1ee431479b55cc0823a7bf07ab6a85be75bdaf3bb9a970f83e3b4960ad9435",
+    "data/rehab_bank.json": "d5c90a63cd0b78ca6d5fa32afa8b09b261299c64553f78e7c6239bf718f20e14",
+    "data/rehab_metadata_review.json": "a48ace061578acbcc9be070ed3886cb9629374551168b0ecac29c05449e1517b",
+    "data/rehab_pathways.json": "ca6fca619b74bafc1e12dbc2e61eb263bf4d9049b096843da2d4ac9e8478dfdc",
     "docs/rehab-advanced-candidate-review.json": "cfd575d558de8a062d080e5404822a131dddba06491fa4ec07769dde7b585618"
   },
   "outside_active_profile_ids": {
@@ -9150,10 +9150,11 @@
       "dormant_count": 2,
       "exact_bank_count": 4,
       "injury_type": "stiffness",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "elbow_stiffness",
       "region": "elbow",
@@ -9190,6 +9191,12 @@
           "permission_entry_supported": false,
           "recovery_rule": "hold",
           "rejections": [
+            {
+              "drill_id": "elbow_pain_light_biceps_curl",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
             {
               "drill_id": "elbow_stiffness_elbow_bend_and_straighten",
               "reasons": [
@@ -9297,6 +9304,12 @@
               ]
             },
             {
+              "drill_id": "elbow_pain_light_biceps_curl",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
               "drill_id": "elbow_stiffness_elbow_bend_and_straighten",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
@@ -9317,8 +9330,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "elbow_pain_light_biceps_curl"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -9371,47 +9386,69 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "elbow_stiffness_reported_load_permission_v1",
+              "description": "Current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "elbow_stiffness_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://www.berkshirehealthcare.nhs.uk/advice/knee-injuries"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "elbow_pain_light_biceps_curl",
+              "elbow_stiffness_elbow_bend_and_straighten",
+              "elbow_stiffness_recovery_support"
+            ],
+            "moderate": [
+              "elbow_stiffness_elbow_bend_and_straighten",
+              "elbow_stiffness_recovery_support"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "elbow_pain_light_biceps_curl"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "elbow_stiffness_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "elbow_stiffness_elbow_bend_and_straighten",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "elbow_pain_light_biceps_curl",
+            "elbow_stiffness_elbow_bend_and_straighten",
+            "elbow_stiffness_recovery_support"
           ],
+          "empty_equipment_ids": [
+            "elbow_pain_light_biceps_curl",
+            "elbow_stiffness_elbow_bend_and_straighten",
+            "elbow_stiffness_recovery_support"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "elbow_pain_light_biceps_curl"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "elbow_pain_light_biceps_curl"
+            ],
+            "moderate": [
+              "elbow_stiffness_elbow_bend_and_straighten"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "elbow_stiffness_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -9447,7 +9484,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "elbow_pain_light_biceps_curl",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -9543,6 +9587,12 @@
           "rejections": [
             {
               "drill_id": "elbow_stiffness_recovery_support",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "elbow_pain_light_biceps_curl",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -22196,12 +22246,13 @@
         }
       ],
       "dormant_count": 3,
-      "exact_bank_count": 5,
+      "exact_bank_count": 6,
       "injury_type": "stiffness",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "neck_stiffness",
       "region": "neck",
@@ -22240,6 +22291,12 @@
           "rejections": [
             {
               "drill_id": "neck_stiffness_neck_cars_controlled_articular_rotations",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "neck_stiffness_gentle_isometric_side_press",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
@@ -22349,6 +22406,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "neck_stiffness_gentle_isometric_side_press",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -22365,8 +22428,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "neck_stiffness_gentle_isometric_side_press"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -22419,47 +22484,69 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "neck_stiffness_reported_load_permission_v1",
+              "description": "Current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "neck_stiffness_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://plr.cht.nhs.uk/download/1077/Neck%20Strength%20and%20stability%20Exercises%20A4"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "neck_stiffness_gentle_isometric_side_press",
+              "neck_stiffness_neck_cars_controlled_articular_rotations",
+              "neck_stiffness_recovery_support"
+            ],
+            "moderate": [
+              "neck_stiffness_neck_cars_controlled_articular_rotations",
+              "neck_stiffness_recovery_support"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "neck_stiffness_gentle_isometric_side_press"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "neck_stiffness_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "neck_stiffness_neck_cars_controlled_articular_rotations",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "neck_stiffness_gentle_isometric_side_press",
+            "neck_stiffness_neck_cars_controlled_articular_rotations",
+            "neck_stiffness_recovery_support"
           ],
+          "empty_equipment_ids": [
+            "neck_stiffness_gentle_isometric_side_press",
+            "neck_stiffness_neck_cars_controlled_articular_rotations",
+            "neck_stiffness_recovery_support"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "neck_stiffness_gentle_isometric_side_press"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "neck_stiffness_gentle_isometric_side_press"
+            ],
+            "moderate": [
+              "neck_stiffness_neck_cars_controlled_articular_rotations"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "neck_stiffness_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -22495,7 +22582,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "neck_stiffness_gentle_isometric_side_press",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -22597,6 +22691,12 @@
             },
             {
               "drill_id": "neck_stiffness_neck_cars_controlled_articular_rotations",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "neck_stiffness_gentle_isometric_side_press",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -27814,10 +27914,11 @@
       "dormant_count": 4,
       "exact_bank_count": 5,
       "injury_type": "soreness",
-      "live_prescription_count": 3,
+      "live_prescription_count": 4,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "shoulder_soreness",
       "region": "shoulder",
@@ -27854,6 +27955,12 @@
           "permission_entry_supported": false,
           "recovery_rule": "hold",
           "rejections": [
+            {
+              "drill_id": "shoulder_pain_wall_push_up",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
             {
               "drill_id": "shoulder_swelling_pendulum_circles",
               "reasons": [
@@ -27975,6 +28082,12 @@
               ]
             },
             {
+              "drill_id": "shoulder_pain_wall_push_up",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
               "drill_id": "shoulder_swelling_pendulum_circles",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
@@ -28007,8 +28120,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "shoulder_pain_wall_push_up"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -28061,59 +28176,82 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "shoulder_soreness_reported_load_permission_v1",
+              "description": "Current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "shoulder_soreness_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://www.berkshirehealthcare.nhs.uk/advice/subacromial-pain-syndrome"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "shoulder_pain_wall_push_up",
+              "shoulder_soreness_recovery_support",
+              "shoulder_swelling_pendulum_circles",
+              "shoulder_unspecified_lying_assisted_arm_raise"
+            ],
+            "moderate": [
+              "shoulder_soreness_recovery_support",
+              "shoulder_swelling_pendulum_circles",
+              "shoulder_unspecified_lying_assisted_arm_raise"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "shoulder_pain_wall_push_up"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "shoulder_soreness_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "shoulder_swelling_pendulum_circles",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "shoulder_unspecified_lying_assisted_arm_raise",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "shoulder_pain_wall_push_up",
+            "shoulder_soreness_recovery_support",
+            "shoulder_swelling_pendulum_circles",
+            "shoulder_unspecified_lying_assisted_arm_raise"
           ],
+          "empty_equipment_ids": [
+            "shoulder_pain_wall_push_up",
+            "shoulder_soreness_recovery_support",
+            "shoulder_swelling_pendulum_circles",
+            "shoulder_unspecified_lying_assisted_arm_raise"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "shoulder_pain_wall_push_up"
+              ]
             },
             {
               "equipment": [
                 "stable_support"
               ],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "shoulder_pain_wall_push_up"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "shoulder_pain_wall_push_up"
+            ],
+            "moderate": [
+              "shoulder_swelling_pendulum_circles"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "shoulder_pain_wall_push_up",
+            "shoulder_soreness_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 1,
@@ -28155,7 +28293,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "shoulder_pain_wall_push_up",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -28259,6 +28404,12 @@
           "rejections": [
             {
               "drill_id": "shoulder_soreness_recovery_support",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "shoulder_pain_wall_push_up",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -30563,10 +30714,11 @@
       "dormant_count": 4,
       "exact_bank_count": 5,
       "injury_type": "tightness",
-      "live_prescription_count": 3,
+      "live_prescription_count": 4,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "shoulder_tightness",
       "region": "shoulder",
@@ -30603,6 +30755,12 @@
           "permission_entry_supported": false,
           "recovery_rule": "hold",
           "rejections": [
+            {
+              "drill_id": "shoulder_pain_wall_push_up",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
             {
               "drill_id": "shoulder_swelling_pendulum_circles",
               "reasons": [
@@ -30724,6 +30882,12 @@
               ]
             },
             {
+              "drill_id": "shoulder_pain_wall_push_up",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
               "drill_id": "shoulder_swelling_pendulum_circles",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
@@ -30756,8 +30920,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "shoulder_pain_wall_push_up"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -30810,59 +30976,82 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "shoulder_tightness_reported_load_permission_v1",
+              "description": "Current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "shoulder_tightness_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://www.berkshirehealthcare.nhs.uk/advice/subacromial-pain-syndrome"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "shoulder_pain_wall_push_up",
+              "shoulder_swelling_pendulum_circles",
+              "shoulder_tightness_recovery_support",
+              "shoulder_unspecified_lying_assisted_arm_raise"
+            ],
+            "moderate": [
+              "shoulder_swelling_pendulum_circles",
+              "shoulder_tightness_recovery_support",
+              "shoulder_unspecified_lying_assisted_arm_raise"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "shoulder_pain_wall_push_up"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "shoulder_tightness_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "shoulder_swelling_pendulum_circles",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "shoulder_unspecified_lying_assisted_arm_raise",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "shoulder_pain_wall_push_up",
+            "shoulder_swelling_pendulum_circles",
+            "shoulder_tightness_recovery_support",
+            "shoulder_unspecified_lying_assisted_arm_raise"
           ],
+          "empty_equipment_ids": [
+            "shoulder_pain_wall_push_up",
+            "shoulder_swelling_pendulum_circles",
+            "shoulder_tightness_recovery_support",
+            "shoulder_unspecified_lying_assisted_arm_raise"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "shoulder_pain_wall_push_up"
+              ]
             },
             {
               "equipment": [
                 "stable_support"
               ],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "shoulder_pain_wall_push_up"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "shoulder_pain_wall_push_up"
+            ],
+            "moderate": [
+              "shoulder_swelling_pendulum_circles"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "shoulder_pain_wall_push_up",
+            "shoulder_tightness_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 1,
@@ -30904,7 +31093,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "shoulder_pain_wall_push_up",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -31008,6 +31204,12 @@
           "rejections": [
             {
               "drill_id": "shoulder_tightness_recovery_support",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "shoulder_pain_wall_push_up",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -36588,10 +36790,11 @@
       "dormant_count": 5,
       "exact_bank_count": 7,
       "injury_type": "stiffness",
-      "live_prescription_count": 3,
+      "live_prescription_count": 4,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "wrist_stiffness",
       "region": "wrist",
@@ -36630,6 +36833,12 @@
           "rejections": [
             {
               "drill_id": "wrist_stiffness_stick_roll_wrist_flex_ext",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "wrist_pain_light_wrist_extension",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
@@ -36755,6 +36964,12 @@
               ]
             },
             {
+              "drill_id": "wrist_pain_light_wrist_extension",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
               "drill_id": "wrist_unspecified_finger_extension_with_wrist_flexion",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
@@ -36781,8 +36996,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "wrist_pain_light_wrist_extension"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -36835,59 +37052,81 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "wrist_stiffness_reported_load_permission_v1",
+              "description": "Current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "wrist_stiffness_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://www.kentcht.nhs.uk/leaflet/wrist-strength/"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "wrist_pain_light_wrist_extension",
+              "wrist_stiffness_recovery_support",
+              "wrist_stiffness_stick_roll_wrist_flex_ext",
+              "wrist_unspecified_finger_extension_with_wrist_flexion"
+            ],
+            "moderate": [
+              "wrist_stiffness_recovery_support",
+              "wrist_stiffness_stick_roll_wrist_flex_ext",
+              "wrist_unspecified_finger_extension_with_wrist_flexion"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "wrist_pain_light_wrist_extension"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "wrist_stiffness_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "wrist_stiffness_stick_roll_wrist_flex_ext",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "wrist_unspecified_finger_extension_with_wrist_flexion",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "wrist_pain_light_wrist_extension",
+            "wrist_stiffness_recovery_support",
+            "wrist_stiffness_stick_roll_wrist_flex_ext",
+            "wrist_unspecified_finger_extension_with_wrist_flexion"
           ],
+          "empty_equipment_ids": [
+            "wrist_pain_light_wrist_extension",
+            "wrist_stiffness_recovery_support",
+            "wrist_stiffness_stick_roll_wrist_flex_ext",
+            "wrist_unspecified_finger_extension_with_wrist_flexion"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "wrist_pain_light_wrist_extension"
+              ]
             },
             {
               "equipment": [
                 "table"
               ],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "wrist_pain_light_wrist_extension"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "wrist_pain_light_wrist_extension"
+            ],
+            "moderate": [
+              "wrist_stiffness_stick_roll_wrist_flex_ext"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "wrist_stiffness_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 1,
@@ -36929,7 +37168,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "wrist_pain_light_wrist_extension",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -37039,6 +37285,12 @@
             },
             {
               "drill_id": "wrist_stiffness_stick_roll_wrist_flex_ext",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "wrist_pain_light_wrist_extension",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -37780,10 +38032,10 @@
     "dormant_unique_identities": 1468,
     "live_by_stage": {
       "calm": 64,
-      "load": 47,
+      "load": 52,
       "restore": 70
     },
-    "live_unique_identities": 172,
+    "live_unique_identities": 173,
     "outside_active_profile_counts": {
       "legacy_surface_inventory": 104,
       "no_active_exact_profile": 548,
@@ -37791,7 +38043,7 @@
     },
     "reviewed": 188,
     "reviewed_dormant": 38,
-    "surfaced_unique_identities": 152,
-    "total_drills": 1640
+    "surfaced_unique_identities": 153,
+    "total_drills": 1641
   }
 }

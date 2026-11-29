@@ -26,7 +26,7 @@ from fightcamp.rehab_pathways import PathwayTransition, TransitionRequirement
 
 from .rehab_evidence import (
     FAIL_DURING_RESPONSE_WORSE, FAIL_NEXT_DAY_RESPONSE_WORSE, group_events, has_defined_prescribed_dose,
-    has_measured_amount, read_exact_events, side_matches,
+    has_measured_amount, has_tolerated_response, performed_reviewed_work, read_exact_events, side_matches,
 )
 
 #: Functional checkpoints whose input the app actually captures. Data cannot
@@ -142,6 +142,24 @@ def _result(requirement: TransitionRequirement, status: str, reason: str, events
             "status": status, "reason_code": reason, "evidence_ids": [str(e.exposure_id) for e in events]}
 
 
+def tolerated_prerequisite_ids(injury, policy, exposures, *, history_truncated=False, as_of=None):
+    if history_truncated:
+        return set()
+    as_of = as_of or datetime.now(timezone.utc)
+    events, _ = read_exact_events(athlete_id=str(injury.get("athlete_id") or ""), injury=injury,
+                                  exposure_rows=exposures)
+    setback = episode_setback_at(injury, exposures)
+    reviewed = {p.drill_id: p for p in policy.prescriptions}
+    return {
+        event.drill_id
+        for group in group_events(events) if has_tolerated_response(group)
+        for event in performed_reviewed_work(group.events, policy.policy_id, reviewed)
+        if (recorded_at := _instant(event.provenance.recorded_at))
+        and event.occurred_at <= as_of and recorded_at <= as_of
+        and (setback is None or min(event.occurred_at, recorded_at) > setback)
+    }
+
+
 def evaluate_transition(transition: PathwayTransition, *, policy: ClinicalPolicy, injury: Mapping[str, Any],
                         exposures: Sequence[Mapping[str, Any]], history_truncated: bool = False,
                         as_of: datetime | None = None,
@@ -157,11 +175,7 @@ def evaluate_transition(transition: PathwayTransition, *, policy: ClinicalPolicy
     # Exposure to this policy's reviewed work for the stage being left, against
     # the same reviewed bank content, with a stated demand. Unknown demand is a
     # valid observation but never progression evidence.
-    stage_events = [e for e in events if e.provenance.policy_id == policy.policy_id
-                    and e.provenance.rehab_stage == transition.from_stage and e.drill_id in reviewed
-                    and e.provenance.bank_hash == reviewed[e.drill_id].bank_hash and not e.has_unknown_demand]
-    performed = [e for e in stage_events if e.dose_completed.completion_state in {"quantified", "performed_amount_unknown"}
-                 and not e.dose_completed.stopped_early]
+    performed = performed_reviewed_work(events, policy.policy_id, reviewed)
     performed_groups = [g for g in groups if g.group_id and any(e in performed for e in g.events)]
     latest = performed_groups[-1] if performed_groups else None
     # Later work still needs its own response. Removing the permission shortcut
@@ -288,7 +302,8 @@ def evaluate_transition(transition: PathwayTransition, *, policy: ClinicalPolicy
                     results.append(_result(requirement, PASS, "reported_permission_and_option_applicable"))
                 else:
                     results.append(_result(requirement, UNKNOWN, "rehabilitation_loading_not_reported"))
-            elif ((policy.injury_type in {"strain", "pain"} or policy.policy_id in {"shoulder_sprain", "toe_sprain", "hand_sprain"})
+            elif ((policy.injury_type == "strain" or policy.pathway_family == "nonspecific_msk_symptoms"
+                   or policy.policy_id in {"shoulder_sprain", "toe_sprain", "hand_sprain"})
                     and requirement.checkpoint == f"{policy.policy_id}_reported_load_permission_v1"
                     and transition.to_stage == "load"):
                 allowed = permits_rehabilitation_loading(injury)
