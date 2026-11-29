@@ -1,0 +1,2 @@
+exercise_key,family,example_name,block_type,occurrences,youtube_url,start_s,end_s,source,aliases,notes,review_sport,review_context,review_context_required
+calf-strain-supported-single-leg-calf-raise,calf-strain-supported-single-leg-calf-raise,Supported single-leg calf raise,rehab,,,,,curated,,"Candidate only: https://www.youtube.com/watch?v=qPd73snQfUs. Leave the import URL empty until the exact clip and prescription match.",rehabilitation,"Review the support, floor height, range and resistance against the final calf strain LOAD prescription. No aliases.",true
