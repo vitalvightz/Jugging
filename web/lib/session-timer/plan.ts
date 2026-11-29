@@ -110,11 +110,11 @@ export function countNoun(item: SetsItem): "set" | "round" {
 
 /**
  * The word shown while an item is being worked: "Spar" for a sparring block,
- * "Work" for everything else. Not every exercise is a lift or a hold, and the
+ * "Wxrk" for everything else. Not every exercise is a lift or a hold, and the
  * plan's structure never says which, so nothing more specific is claimed.
  */
-export function workPhaseLabel(item: TimerItem): "Spar" | "Work" {
-  return item.kind === "interval" && item.sparring ? "Spar" : "Work";
+export function workPhaseLabel(item: TimerItem): "Spar" | "Wxrk" {
+  return item.kind === "interval" && item.sparring ? "Spar" : "Wxrk";
 }
 
 /** Blocks the timer never runs: they are guidance, not executable work. */
