@@ -29,7 +29,7 @@ import {
   composeTodayInjuryDescription,
   readAchillesSite, stripAchillesSite, writeAchillesSite, type AchillesSite,
   readElbowSite, stripElbowSite, writeElbowSite, type ElbowSite,
-  readAnkleScope, stripAnkleScope, writeAnkleScope, type AnkleScope,
+  stripAnkleScope,
   readShoulderScope, stripShoulderScope, writeShoulderScope, type ShoulderScope,
   getTodayOtherInjuryTypes,
   readTodayOtherInjuryType,
@@ -349,7 +349,6 @@ export function TodayInjuryManager({
   const [achillesSite, setAchillesSite] = useState<AchillesSite>("unknown");
   const [elbowSite, setElbowSite] = useState<ElbowSite>("unknown");
   const [shoulderScope, setShoulderScope] = useState<ShoulderScope>("unknown");
-  const [ankleScope, setAnkleScope] = useState<AnkleScope>("unknown");
   // Whether the last edit hit the word/character cap, so the hint can explain the
   // trim instead of a word silently vanishing.
   const [areaLimited, setAreaLimited] = useState(false);
@@ -582,7 +581,6 @@ export function TodayInjuryManager({
       if (/achilles/i.test(area)) description = writeAchillesSite(description, achillesSite);
       if (/elbow/i.test(area) && newOtherType === "tendonitis") description = writeElbowSite(description, elbowSite);
       if (/shoulder/i.test(area) && newOtherType === "tendonitis") description = writeShoulderScope(description, shoulderScope);
-      if (/ankle/i.test(area) && newOtherType === "sprain") description = writeAnkleScope(description, ankleScope);
       // Whatever open injury the reconcile returns that was not here before this
       // add is the flag it just created — that is how we find it to route on.
       const previousIds = new Set(openInjuries.map((injury) => injury.id));
@@ -596,7 +594,7 @@ export function TodayInjuryManager({
       setBodyMapVisible(true);
       setNewType(NO_TODAY_INJURY_TYPE);
       setNewOtherType("");
-      setNewDetail(""); setAchillesSite("unknown"); setElbowSite("unknown"); setAnkleScope("unknown"); setShoulderScope("unknown");
+      setNewDetail(""); setAchillesSite("unknown"); setElbowSite("unknown"); setShoulderScope("unknown");
       setAreaLimited(false);
       setDetailLimited(false);
       setNewZone("");
@@ -646,7 +644,7 @@ export function TodayInjuryManager({
     setBodyMapVisible(true);
     setNewType(NO_TODAY_INJURY_TYPE);
     setNewOtherType("");
-    setNewDetail(""); setAchillesSite("unknown"); setElbowSite("unknown"); setAnkleScope("unknown"); setShoulderScope("unknown");
+    setNewDetail(""); setAchillesSite("unknown"); setElbowSite("unknown"); setShoulderScope("unknown");
     setAreaLimited(false);
     setDetailLimited(false);
     setAddMissing(null);
@@ -751,7 +749,6 @@ export function TodayInjuryManager({
                         setAchillesSite(readAchillesSite(injury.description ?? ""));
                         setElbowSite(readElbowSite(injury.description ?? ""));
                         setShoulderScope(readShoulderScope(injury.description ?? ""));
-                        setAnkleScope(readAnkleScope(injury.description ?? ""));
                         const description = stripShoulderScope(stripAnkleScope(stripElbowSite(stripAchillesSite(writeInjuryImpact(injury.description ?? "", "")))));
                         const otherType = readTodayOtherInjuryType(description);
                         const type = otherType ? undefined : TODAY_INJURY_TYPE_OPTIONS.find((option) => option.value !== "other" && new RegExp(`\\b${option.value}\\b`, "i").test(description));
@@ -1135,16 +1132,10 @@ export function TodayInjuryManager({
             onChange={value => setElbowSite(value as ElbowSite)}
           /> : null}
           {/shoulder/i.test(newArea) && newOtherType === "tendonitis" ? <SegmentGroup
-            label="What shoulder problem did your clinician describe?"
+            label="What did your clinician say about your shoulder?"
             value={shoulderScope}
-            options={[{ value: "nontraumatic_cuff", label: "Rotator cuff tendinopathy, no injury accident or tear" }, { value: "other", label: "Another problem" }, { value: "unknown", label: "Not sure" }]}
+            options={[{ value: "nontraumatic_cuff", label: "Rotator cuff irritation without a tear or sudden injury" }, { value: "other", label: "Another problem" }, { value: "unknown", label: "Not sure" }]}
             onChange={value => setShoulderScope(value as ShoulderScope)}
-          /> : null}
-          {/ankle/i.test(newArea) && newOtherType === "sprain" ? <SegmentGroup
-            label="What type of sprain did your clinician describe?"
-            value={ankleScope}
-            options={[{ value: "uncomplicated_lateral", label: "Uncomplicated outer ankle sprain" }, { value: "other", label: "Another type" }, { value: "unknown", label: "Not sure" }]}
-            onChange={value => setAnkleScope(value as AnkleScope)}
           /> : null}
           <div ref={impactGroupRef} className="injury-impact-input">
             <p className="today-field-label">Impact on training<span className="today-field-required">Required</span></p>

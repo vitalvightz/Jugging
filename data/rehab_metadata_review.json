@@ -411,6 +411,35 @@
     "review_version": 1
   },
   {
+    "drill_id": "toe_sprain_seated_towel_scrunch",
+    "source_hash": "bf2a4bf7bb312d5656ae3f96e343c6515da18d189f0524607fedc61aa9a601f6",
+    "location": "toe",
+    "injury_type": "sprain",
+    "name": "Seated light towel scrunch",
+    "notes": "Use only when a clinician has assessed an uncomplicated big-toe sprain and cleared gentle resisted toe movement. Sit with your foot on a light towel and keep your heel down. Gently gather a small fold of the towel with your toes, then release. Stay in a comfortable range and keep the towel unweighted.",
+    "movement_archetype": "locomotion",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "activation",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "toe"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": null,
+      "contact_level": null,
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
     "drill_id": "toe_sprain_reviewed_restore",
     "source_hash": "14f3d8edf7c4f1b752a4d3bb93e2946197754779e832ca4087ae092ab771e93b",
     "location": "toe",
@@ -1934,6 +1963,35 @@
       "laterality_applicability": null,
       "target_tissues": null,
       "contraction_type": null,
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
+    "drill_id": "calf_strain_supported_single_leg_heel_raise",
+    "source_hash": "a17875d09b826ddf460de0cc7bda10dae7e3ac42059b729e848b433cbd43d4f5",
+    "location": "calf",
+    "injury_type": "strain",
+    "name": "Supported single-leg heel raise",
+    "notes": "Begin once double-leg heel raises are easy and pain-free and your clinician allows single-leg loading. Hold a stable chair for balance. On level ground, raise the heel of the injured leg within a comfortable range, hold for five seconds and lower slowly. Follow clinician restrictions.",
+    "movement_archetype": "isometric",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "activation",
+      "equipment": null,
+      "impact": "none",
+      "load": null,
+      "velocity": "low",
+      "target_regions": [
+        "calf"
+      ],
+      "laterality_applicability": "side_specific",
+      "target_tissues": null,
+      "contraction_type": "isometric",
       "sport_specificity": "general_rehab",
       "contact_level": "none",
       "evidence_notes": null
@@ -4409,6 +4467,35 @@
     "review_version": 1
   },
   {
+    "drill_id": "quads_strain_seated_straight_leg_raise",
+    "source_hash": "a429f604f97605b04d1ae7393a2b95fbcf1dcd9f9e2f103ee2451d08c2849728",
+    "location": "quads",
+    "injury_type": "strain",
+    "name": "Seated straight leg raise",
+    "notes": "Begin once gentle movement is comfortable and your clinician has cleared this exercise. Sit upright with both legs out straight. Tighten the front of the affected thigh and lift the heel about 10 cm with the knee straight. Hold five seconds and lower slowly.",
+    "movement_archetype": "isometric",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "activation",
+      "equipment": null,
+      "impact": "none",
+      "load": null,
+      "velocity": "low",
+      "target_regions": [
+        "quads"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": "isometric",
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
     "drill_id": "quads_strain_reviewed_restore",
     "source_hash": "cab566fa1e90b7a4bab30066877320d6dfe18118572c53cd5703f419303ff7b8",
     "location": "quads",
@@ -4657,6 +4744,36 @@
     },
     "flags": [],
     "review_state": "reviewed",
+    "review_version": 1
+  },
+  {
+    "drill_id": "hamstring_strain_double_leg_bridge_reps",
+    "source_hash": "42f0e464437ecba7c0c3a5a7eccfd970a7c1d6cdc3857979ee3a62fe7c57bd50",
+    "location": "hamstrings",
+    "injury_type": "strain",
+    "name": "Double-leg hamstring bridge",
+    "notes": "Begin once gentle movement is comfortable and your clinician has cleared this exercise. Lie on your back with both knees bent and heels on the floor. Press through both heels to lift your hips a short, comfortable distance, then lower slowly between repetitions.",
+    "movement_archetype": "unknown",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "activation",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "hamstrings",
+        "hamstring"
+      ],
+      "laterality_applicability": "bilateral_only",
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": null,
+      "contact_level": null,
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
     "review_version": 1
   },
   {
@@ -4996,6 +5113,35 @@
       "laterality_applicability": "side_specific",
       "target_tissues": null,
       "contraction_type": null,
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
+    "drill_id": "groin_strain_supine_ball_squeeze",
+    "source_hash": "8adb924493d22e34daa354f248deda645192cb4dabc5af45d841caee0e2d84bd",
+    "location": "groin",
+    "injury_type": "strain",
+    "name": "Gentle adductor ball squeeze",
+    "notes": "Begin once gentle movement is comfortable and your clinician has cleared this exercise. Lie on your back with knees bent and feet on the floor. Place a soft ball between your knees. Squeeze gently without lifting your hips, hold five seconds and release.",
+    "movement_archetype": "isometric",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "activation",
+      "equipment": null,
+      "impact": "none",
+      "load": null,
+      "velocity": "low",
+      "target_regions": [
+        "groin"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": "isometric",
       "sport_specificity": "general_rehab",
       "contact_level": "none",
       "evidence_notes": null
@@ -10736,6 +10882,35 @@
     "review_version": 1
   },
   {
+    "drill_id": "chest_strain_gentle_palm_press",
+    "source_hash": "f861175001a4ebf5130ce8d74baa6ecbe40bf937b2e34d0831e922e93d0b9002",
+    "location": "chest",
+    "injury_type": "strain",
+    "name": "Gentle pec palm press",
+    "notes": "Begin once gentle movement is comfortable and your clinician has cleared this exercise. Use only for a clinician-confirmed pec muscle strain. Place your palms together in front of your chest, with elbows comfortably bent. Press the palms together gently for five seconds, then relax.",
+    "movement_archetype": "unknown",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "activation",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "chest"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": null,
+      "contact_level": null,
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
     "drill_id": "chest_strain_comfortable_movement",
     "source_hash": "73d83ba63a1476e4c44804a4abcf4eddf9e2c30a7b4a6ec5f97584905b6891a0",
     "location": "chest",
@@ -11576,6 +11751,35 @@
     "review_version": 1
   },
   {
+    "drill_id": "shoulder_strain_isometric_external_rotation",
+    "source_hash": "c21b67cb2af0fb9e6efaadf801e77ab0e144fe9a9f6e7769218891fd6a95cb57",
+    "location": "shoulder",
+    "injury_type": "strain",
+    "name": "Isometric shoulder outward press",
+    "notes": "Begin once gentle shoulder movement is comfortable and your clinician allows this exercise. Sit or stand with your upper arm against your side and elbow bent to 90 degrees. Gently press the back of your affected hand outward against your other hand without letting either arm move. Hold for 10 seconds, then relax.",
+    "movement_archetype": "isometric",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "activation",
+      "equipment": null,
+      "impact": "none",
+      "load": null,
+      "velocity": "low",
+      "target_regions": [
+        "shoulder"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": "isometric",
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
     "drill_id": "shoulder_strain_reviewed_restore",
     "source_hash": "7d5a65406d78a303427094e43ceed5167151ee4fa66cbd840bb124f4d95fb548",
     "location": "shoulder",
@@ -12397,6 +12601,35 @@
     },
     "flags": [],
     "review_state": "reviewed",
+    "review_version": 1
+  },
+  {
+    "drill_id": "shoulder_sprain_isometric_external_rotation",
+    "source_hash": "80a46452df02d0007993e925aa01730b3a0086c855962ee80b6ff601c1a85c3d",
+    "location": "shoulder",
+    "injury_type": "sprain",
+    "name": "Isometric shoulder outward press",
+    "notes": "Begin once gentle shoulder movement is comfortable and your clinician allows this exercise. Sit or stand with your upper arm against your side and elbow bent to 90 degrees. Gently press the back of your affected hand outward against your other hand without letting either arm move. Hold for 10 seconds, then relax.",
+    "movement_archetype": "isometric",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "activation",
+      "equipment": null,
+      "impact": "none",
+      "load": null,
+      "velocity": "low",
+      "target_regions": [
+        "shoulder"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": "isometric",
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
     "review_version": 1
   },
   {
@@ -13640,16 +13873,18 @@
   },
   {
     "drill_id": "bicep_strain_isometric_bicep_curl_hold_mid_range",
-    "source_hash": "ca074d324669e3a6b33905e33fc3a793962cef0a9aae4c02847ca464c5b9b349",
+    "source_hash": "ed4dce5fe79af4611f7b3fc3d20ab9285cb7406f694b3d9ac1633c23fb7e1916",
     "location": "bicep",
     "injury_type": "strain",
     "name": "Isometric Bicep Curl Hold (Mid-Range)",
-    "notes": "Support the upper arm and hold the elbow in comfortable mid-flexion against gentle resistance from the other hand, then relax. Keep pressure fixed. No weights, dynamic curls or fatigue progression within this drill. Stop if pain or symptoms worsen during or after the work.",
+    "notes": "Start only when your clinician has cleared gentle isometric elbow flexion for this muscle strain. Sit with the upper arm supported on a table and elbow comfortably bent. Use your other hand to resist a gentle attempt to bend the elbow further. Keep the elbow still for five seconds, then relax.",
     "movement_archetype": "isometric",
     "proposed": {
       "rehab_stage": "load",
       "function": "activation",
-      "equipment": [],
+      "equipment": [
+        "table"
+      ],
       "impact": "none",
       "load": "low",
       "velocity": "low",
@@ -13663,7 +13898,7 @@
       "contraction_type": "isometric",
       "sport_specificity": "general_rehab",
       "contact_level": "none",
-      "evidence_notes": "Manual review of fixed exercise mechanics. General injury guidance: https://www.nbt.nhs.uk/our-services/a-z-services/emergency-department/ed-miu-patient-information/elbow-injuries. This source does not establish a dose or efficacy for this exact equipment variant. Not an active prescription; LOAD requires separately sourced and evaluable pathway transitions. Unknown load remains unknown when external weight or manual pressure is not specified."
+      "evidence_notes": "https://leedscommunityhealthcare.nhs.uk/our-services/a-z-services/musculoskeletal-msk/elbow-problems/known-diagnosed-elbow-problems/elbow-osteoarthritis/ describes self-resisted elbow flexion mechanics. Gentle effort and three five-second holds are UNLXCK limits for the clinician-cleared strain variant."
     },
     "flags": [],
     "review_state": "reviewed",
@@ -13673,6 +13908,11 @@
         "source_hash": "c1d033af37c97132d4e9bc399f390056417a1cb230df5bd64f848f5b2cf3d4b1",
         "name": "Isometric Bicep Curl Hold (Mid-Range)",
         "notes": "GPP: Reinforce tendon tension at shortened length → SPP: Transition into dynamic curl variations"
+      },
+      {
+        "source_hash": "ca074d324669e3a6b33905e33fc3a793962cef0a9aae4c02847ca464c5b9b349",
+        "name": "Isometric Bicep Curl Hold (Mid-Range)",
+        "notes": "Support the upper arm and hold the elbow in comfortable mid-flexion against gentle resistance from the other hand, then relax. Keep pressure fixed. No weights, dynamic curls or fatigue progression within this drill. Stop if pain or symptoms worsen during or after the work."
       }
     ]
   },
@@ -13746,6 +13986,36 @@
     },
     "flags": [],
     "review_state": "reviewed",
+    "review_version": 1
+  },
+  {
+    "drill_id": "biceps_strain_light_water_bottle_curl",
+    "source_hash": "866115c47aebacbe12425a5eb632f6fb059e1a3bca76ba9fa0787396635e724a",
+    "location": "bicep",
+    "injury_type": "strain",
+    "name": "Light water-bottle biceps curl",
+    "notes": "Start when unweighted elbow bends are comfortable and your clinician has allowed light curls for this muscle strain. Stand with your elbow close to your side. Hold a small water bottle weighing about 250 g in the affected hand, palm up. Slowly bend and straighten your elbow within a pain-free range.",
+    "movement_archetype": "external_load_strength",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "activation",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "bicep",
+        "biceps"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
     "review_version": 1
   },
   {
@@ -14865,6 +15135,35 @@
     },
     "flags": [],
     "review_state": "reviewed",
+    "review_version": 1
+  },
+  {
+    "drill_id": "triceps_strain_wall_press_up",
+    "source_hash": "3319e40a9c05c1dae9b91b75cc2e747e5634659a859b5aa559b5cfd506400939",
+    "location": "triceps",
+    "injury_type": "strain",
+    "name": "Wall press-up for triceps strain",
+    "notes": "Start when unweighted elbow bends are comfortable and your clinician has allowed wall press-ups for this muscle strain. Face a wall with both palms flat and a little wider than your shoulders. Keep your feet planted and your body straight. Slowly bend your elbows within a pain-free range, then press back to the start.",
+    "movement_archetype": "external_load_strength",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "activation",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "triceps"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
     "review_version": 1
   },
   {
@@ -18110,6 +18409,35 @@
     },
     "flags": [],
     "review_state": "reviewed",
+    "review_version": 1
+  },
+  {
+    "drill_id": "wrist_sprain_supported_light_wrist_extension",
+    "source_hash": "5d5cb747ef8065a65a6d500b50d4ddacde4fc825b4c8f806d0d1427c505c5ebb",
+    "location": "wrist",
+    "injury_type": "sprain",
+    "name": "Supported light wrist extension",
+    "notes": "Start at least 28 days after the injury was recorded, once unweighted wrist movement is comfortable and your clinician has cleared this exercise. Sit with your forearm on a table, palm down and hand just past the edge. Hold a 250 g hand weight. Lift your hand a short, pain-free distance, pause briefly, then lower to level. Keep your forearm on the table.",
+    "movement_archetype": "external_load_strength",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "activation",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "wrist"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
     "review_version": 1
   },
   {
@@ -21757,6 +22085,35 @@
     },
     "flags": [],
     "review_state": "reviewed",
+    "review_version": 1
+  },
+  {
+    "drill_id": "fingers_sprain_soft_sponge_squeeze",
+    "source_hash": "e17188c2654662b04d11ed844c3de117335a6e914226a420c7f884d21aff5e4b",
+    "location": "fingers",
+    "injury_type": "sprain",
+    "name": "Gentle soft sponge squeeze",
+    "notes": "Use only for a clinician-confirmed simple volar plate sprain after clearance for light gripping. Rest your forearm on a table and gently squeeze a soft sponge with the affected hand. Release slowly. Use only a comfortable range and follow any splint or taping instructions.",
+    "movement_archetype": "external_load_strength",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "activation",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "fingers"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
     "review_version": 1
   },
   {

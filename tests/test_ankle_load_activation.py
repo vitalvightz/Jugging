@@ -20,7 +20,7 @@ from tests.test_rehab_transition_engine import event
 def bundle(*, scope="uncomplicated_lateral", permission="loading", severity="mild"):
     store, athlete, plan = FakeStore(), str(uuid4()), str(uuid4())
     store.intakes[athlete] = [dict(id=str(uuid4()), athlete_id=athlete, equipment_access=["chair", "stable_support"])]
-    injury = store.create_injury_flag(athlete, dict(body_area="Left ankle", description=f"sprain [ankle_scope:{scope}]",
+    injury = store.create_injury_flag(athlete, dict(body_area="Left ankle", description=f"sprain [ankle_scope:{scope}]" if scope else "sprain",
         severity=severity, status="monitoring", latest_reported_status="improving"))
     injury.update(side="left", canonical_location="ankle", body_region="ankle", injury_type="sprain",
                   created_at="2026-09-01T00:00:00Z", updated_at="2026-09-01T00:00:00Z")
@@ -49,17 +49,10 @@ def bundle(*, scope="uncomplicated_lateral", permission="loading", severity="mil
     return result
 
 
-@pytest.mark.parametrize("scope", ["unknown", "", "uncomplicated_lateral] [ankle_scope:unknown"])
-def test_unknown_or_conflicting_scope_does_not_qualify(scope):
+@pytest.mark.parametrize("scope", ["unknown", "", "uncomplicated_lateral] [ankle_scope:unknown", "other"])
+def test_legacy_scope_does_not_gate_seated_loading(scope):
     decision = view(bundle(scope=scope)).open_injuries[0]["rehab_decision"]
-    assert decision["stage"] == "restore"
-    assert "ankle_uncomplicated_lateral_not_reported" in decision["progression"]["next_transition"]["reason_codes"]
-
-
-def test_other_sprain_type_uses_existing_recovery_monitoring():
-    decision = view(bundle(scope="other")).open_injuries[0]["rehab_decision"]
-    assert decision["outcome"] == "unsupported_prescription"
-    assert not decision["prescription"] and "progression" not in decision
+    assert decision["stage"] == "load"
 
 
 def test_other_lower_limb_episode_cannot_borrow_bilateral_loading_permission():

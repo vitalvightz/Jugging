@@ -86,7 +86,7 @@ def test_shipped_profiles_cannot_enter_a_higher_stage(policy_id):
     elif policy_id == "shoulder_tendonitis":
         assert decision["progression"]["next_transition"]["reason_codes"] == ["shoulder_nontraumatic_cuff_not_reported"]
     elif policy_id == "ankle_sprain":
-        assert decision["progression"]["next_transition"]["reason_codes"] == ["ankle_uncomplicated_lateral_not_reported"]
+        assert decision["progression"]["next_transition"]["reason_codes"] == ["rehabilitation_loading_not_reported"]
     elif policy_id == "achilles_tendonitis":
         assert decision["progression"]["next_transition"]["reason_codes"] == ["rehabilitation_loading_not_reported"]
     else:
