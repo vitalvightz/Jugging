@@ -829,11 +829,16 @@ def test_updating_to_a_future_date_of_birth_is_rejected():
 
 def test_injury_note_preview_requires_health_consent_and_does_not_write_a_draft():
     client, store, _ = _build_client()
+    profile = store.profiles[DEFAULT_ATHLETE_USER.user_id]
+    draft = {"current_step": 3, "injury_note": "saved note", "guided_injuries": [{"area": "Left knee"}]}
+    profile["onboarding_draft"] = draft
     path = "/api/injury-note/preview"
     response = client.post(path, headers=ATHLETE, json={"note": "my arse hurts"})
     assert response.status_code == 200
     assert response.json()[0]["location"] == "glutes"
-    assert not store.profiles[DEFAULT_ATHLETE_USER.user_id].get("onboarding_draft")
+    assert store.profiles[DEFAULT_ATHLETE_USER.user_id]["onboarding_draft"] == {
+        "current_step": 3, "injury_note": "saved note", "guided_injuries": [{"area": "Left knee"}],
+    }
     withdraw_health_consent(store)
     response = client.post(path, headers=ATHLETE, json={"note": "my arse hurts"})
     assert response.status_code == 403

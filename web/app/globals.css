@@ -12634,6 +12634,11 @@ html[data-theme="light"] .injury-card-active {
   }
 }
 
+@media (max-height: 620px) {
+  .today-injury-map-screen > .injury-sheet-header { padding-block-start: 10px; }
+  .today-injury-map-screen .body-map-region-picker { margin-block: 0; }
+}
+
 .body-map-laterality {
   position: absolute;
   top: 18%;

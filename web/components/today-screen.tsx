@@ -572,6 +572,7 @@ export function TodayScreen() {
           delayedPrompts={state.delayed_rehab_prompts}
           todaySafetyNoticeInjuryId={state.today.primary_safety_notice?.injury_id ?? null}
           token={token}
+          healthConsentGranted={hasHealthDataConsent(me)}
           onRefresh={refresh}
         />
       ) : token ? (
