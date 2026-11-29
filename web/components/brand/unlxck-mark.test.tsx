@@ -64,10 +64,14 @@ test("unlocking plays the motion, fires release once, and vibrates once", async 
   const ui = await mount(<UnlxckMark haptics />);
   try {
     assert.equal(ui.shackle().getAttribute("transform"), null);
-    await ui.render(<UnlxckMark unlocked animate haptics duration={600} onRelease={() => order.push("release")} />);
+    await ui.render(<UnlxckMark unlocked animate haptics duration={600} delayMs={500} onRelease={() => order.push("release")} />);
     assert.equal(ui.svg().dataset.state, "unlocked");
     assert.deepEqual(order, []);
-    await wait(800);
+    await wait(250);
+    assert.equal(ui.shackle().getAttribute("transform"), null);
+    assert.deepEqual(order, []);
+    assert.deepEqual(vibrate.pulses, []);
+    await wait(1000);
     assert.deepEqual(order, ["release"]);
     assert.deepEqual(vibrate.pulses, [18]);
     assert.equal(ui.shackle().getAttribute("transform"), OPEN);
@@ -81,7 +85,7 @@ test("unlocking plays the motion, fires release once, and vibrates once", async 
 test("with reduced motion the shackle jumps open with no haptics", async () => {
   const restoreMotion = setReducedMotion(true);
   const vibrate = stubVibrate();
-  const ui = await mount(<UnlxckMark unlocked animate haptics />);
+  const ui = await mount(<UnlxckMark unlocked animate haptics delayMs={500} />);
   try {
     assert.equal(ui.shackle().getAttribute("transform"), OPEN);
     await wait(UNLOCK_TIMELINE.durationMs);
