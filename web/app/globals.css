@@ -20969,3 +20969,8 @@ a, button, summary, [role="button"] { -webkit-tap-highlight-color: transparent; 
 .today-injury-add :is(.today-segment, .gi-chip) > .today-injury-type-icon {
   margin-inline-end: 0;
 }
+
+.body-map-tap-first .body-map-zone-group[data-existing] .body-map-zone-used {
+  fill: color-mix(in srgb, var(--brand-red) 16%, var(--bg-app));
+  stroke-dasharray: 2 1;
+}

@@ -537,18 +537,27 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
   position: relative;
 }
 
-.today-injury-summary-icon::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 24px;
-  height: 24px;
-  background: var(--danger-ink);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h3l2-5 4 10 2-5h5'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h3l2-5 4 10 2-5h5'/%3E%3C/svg%3E") center / contain no-repeat;
+.injury-anatomy {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  vertical-align: middle;
+  fill: color-mix(in srgb, var(--text-secondary) 30%, var(--bg-stat));
 }
-
+.injury-anatomy .anatomy-contour {
+  fill: color-mix(in srgb, var(--text-secondary) 45%, var(--bg-stat));
+  stroke: var(--bg-stat);
+  stroke-width: 0.8;
+}
+.anatomy-highlight { fill: var(--brand-red); }
+.today-injury-summary-icon > .injury-anatomy { width: 100%; height: 100%; border-radius: inherit; }
+.today-injury-summary-icon > svg + svg {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  border-radius: 50%;
+  background: var(--bg-stat);
+}
 .today-injury-summary-text {
   display: flex;
   min-width: 0;

@@ -1,4 +1,5 @@
 "use client";
+import { RegionThumbnail } from "./body-map";
 import { sessionNotes } from "@/lib/training-history";
 import { TRAINING_FOCUS_CHANGED_EVENT } from "@/lib/training-focus";
 import { CoachFeedback } from "./coach-feedback";
@@ -564,7 +565,7 @@ function InjuryRow({ row }: { row: InjuryFlagRecord }) {
   return (
     <li className="history-row" data-tone={injuryStatusTone(row.status)}>
       <div className="history-row-head">
-        <span className="history-row-title">{title}</span>
+        <span className="history-row-title"><RegionThumbnail area={row.body_area} location={row.canonical_location ?? row.body_region} laterality={row.side} />{title}</span>
         <StatusBadge tone={injuryStatusTone(row.status)} label={injuryStatusLabel(row.status)} />
       </div>
       <div className="history-row-meta">

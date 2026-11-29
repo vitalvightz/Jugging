@@ -4,6 +4,7 @@ import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 
 import {
   BodyMap,
+  RegionThumbnail,
   type BodyMapSelection,
   type BodyMapSeverity,
   type BodyMapSide,
@@ -801,7 +802,7 @@ export function TodayInjuryManager({
               const injuryLabel = getInjuryLabel(injury);
               const injuryType = getInjuryType(injury);
               const showType = injuryType && !injuryLabel.toLowerCase().includes(injuryType.toLowerCase());
-              const iconType = detailsId === injury.id ? displayedInjuryType(injury, injuryLabel, injuryType) : undefined;
+              const iconType = displayedInjuryType(injury, injuryLabel, injuryType);
               const typeIcon = iconType ? <InjuryTypeIcon type={iconType} /> : null;
               const impact = readInjuryImpact(injury.description ?? "");
               const impactLabel = impact?.label ?? `${injury.severity} symptoms`;
@@ -996,7 +997,7 @@ export function TodayInjuryManager({
                   <button type="button" className="today-injury-summary-row" aria-label={detailsLabel}
                     aria-describedby={subtitle || savedStatus ? summaryDescriptionId : undefined}
                     aria-haspopup="dialog" onClick={() => { setDetailsCovered(false); setDetailsId(injury.id); }}>
-                    <span className="today-injury-summary-icon" data-region={injury.region_group ?? undefined} aria-hidden="true" />
+                    <span className="today-injury-summary-icon" aria-hidden="true"><RegionThumbnail area={injury.body_area} location={injury.canonical_location ?? injury.body_region} laterality={injury.side} />{typeIcon}</span>
                     <span className="today-injury-summary-text">
                       <strong>{injuryLabel}</strong>
                       <span className="today-injury-summary-description" id={summaryDescriptionId}>
@@ -1034,7 +1035,7 @@ export function TodayInjuryManager({
                     busy={isPending} onClose={() => { setDetailsId(null); if (surfaceFollowUp) setSurfaceFollowUpId(null); }}>
                     <div className="injury-sheet-body today-injury-details">
                       <div>
-                        <p className="injury-sheet-lead">{!showType ? typeIcon : null}{injuryLabel}</p>
+                        <p className="injury-sheet-lead"><RegionThumbnail area={injury.body_area} location={injury.canonical_location ?? injury.body_region} laterality={injury.side} />{!showType ? typeIcon : null}{injuryLabel}</p>
                         <p className="muted">{showType ? typeIcon : null}{[showType ? injuryType : null,
                           injury.status === "monitoring" ? "Monitoring" : "Tracking", impactLabel].filter(Boolean).join(" · ")}</p>
                         {!hasAction && nextRehabDay && !showCare
@@ -1147,7 +1148,7 @@ export function TodayInjuryManager({
             </div>
           {!selectingLocation ? (
             <div className="today-injury-selection" aria-live="polite">
-              <span aria-hidden="true">✓</span><strong>{newArea.trim()}</strong>
+              <RegionThumbnail area={newArea} zone={newZone || undefined} /><strong>{newArea.trim()}</strong>
               <button type="button" onClick={() => setBodyMapVisible(true)} disabled={isAdding}>Change</button>
             </div>
           ) : null}
