@@ -114,6 +114,7 @@ export function useTodayCommand(token: string | null): TodayCommand {
     }
     const sequence = ++refreshSequence.current;
     setIsRefreshing(true);
+    if (explicit) requestXpRefresh();
     try {
       const nextState = await getToday(token);
       if (sequence !== refreshSequence.current) return;
@@ -123,7 +124,6 @@ export function useTodayCommand(token: string | null): TodayCommand {
       // prescription in nextState remains authoritative for training actions.
       setState(nextState);
       setError(null);
-      if (explicit) requestXpRefresh();
       if (loadedPlanId.current !== activePlanId) {
         setStructuredPlan(null);
         setPlanSchedule(EMPTY_PLAN_SCHEDULE);

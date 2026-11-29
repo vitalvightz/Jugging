@@ -1,7 +1,8 @@
 /* Informational, so an open section between dividers rather than a card. */
 .watch {
-  padding: 16px 0;
-  border-block: 1px solid var(--border-subtle);
+  /* The verdict or card above already separates it; one rule closes it. */
+  padding: 4px 0 16px;
+  border-bottom: 1px solid var(--border-subtle);
   color: var(--text-primary);
   overflow: hidden;
 }

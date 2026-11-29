@@ -1,4 +1,4 @@
-import type { DailyWatch } from "./api-schema.generated";
+import type { DailyWatch, SessionCompletionXpAward } from "./api-schema.generated";
 import type { TrainingHabitPreferences } from "./training-habits";
 // Roles for the single UNLXCK app. New members may select athlete or coach;
 // admin and gym_owner remain operator-managed.
@@ -1592,6 +1592,7 @@ export type TodaySessionCompletionResponse = {
   completion: TodaySessionCompletionRecord;
   completion_status: TodayCompletionStatus;
   landing_session_state: "none" | "resume" | "completed";
+  session_xp_awards?: SessionCompletionXpAward[];
   rehab_response_prompts?: RehabResponsePrompt[];
 };
 

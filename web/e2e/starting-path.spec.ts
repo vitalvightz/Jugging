@@ -14,7 +14,7 @@ const longWatch = {
   insight: "Use the first exchanges to gather specific information instead of trying to solve the entire matchup immediately.",
 };
 
-async function setup(page: Page, baseURL: string, options: { path?: string | null; failSave?: boolean; failMe?: boolean; failToday?: boolean; terms?: boolean; plan?: boolean; consent?: boolean; rejectConsent?: boolean; failConsent?: boolean; manualHistory?: TrainingHistorySession[]; sharedHistory?: TrainingHistorySession[]; activePlan?: boolean; scheduledSession?: "today" | "next"; dailyWatch?: boolean; recoveryDay?: boolean; legacyWatch?: boolean; appearance?: "light" | "dark"; sports?: string[]; loggedSession?: boolean; startableSession?: boolean } = {}) {
+async function setup(page: Page, baseURL: string, options: { path?: string | null; failSave?: boolean; failMe?: boolean; failToday?: boolean; terms?: boolean; plan?: boolean; consent?: boolean; rejectConsent?: boolean; failConsent?: boolean; manualHistory?: TrainingHistorySession[]; sharedHistory?: TrainingHistorySession[]; activePlan?: boolean; scheduledSession?: "today" | "next"; dailyWatch?: boolean; recoveryDay?: boolean; legacyWatch?: boolean; appearance?: "light" | "dark"; sports?: string[]; loggedSession?: boolean; startableSession?: boolean; startedSession?: boolean } = {}) {
   await isolateFromNetwork(page, baseURL);
   const storageKey = `sb-${new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://stub.supabase.co").hostname.split(".")[0]}-auth-token`;
   await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [storageKey, JSON.stringify({
@@ -59,7 +59,7 @@ async function setup(page: Page, baseURL: string, options: { path?: string | nul
     }
     if (endpoint === "/api/today") return options.failToday ? json({ detail: "Unavailable" }, 503) : json({
       active_plan: options.activePlan ? { id: "plan-9", name: "Autumn camp", phase: "GPP", fight_date: "2026-12-12" } : {},
-      today: { training_day: "2026-10-18", warnings: [], next_session: {}, completion_status: options.loggedSession ? "done" : "not_started", session_scope: "none",
+      today: { training_day: "2026-10-18", warnings: [], next_session: {}, completion_status: options.loggedSession ? "done" : options.startedSession ? "started" : "not_started", session_scope: "none",
         ...(options.dailyWatch ? { daily_watch_unlocked: Boolean(checkin), daily_watch: options.legacyWatch ? { title: longWatch.title, insight: longWatch.insight } : { ...longWatch, is_recovery_day: options.recoveryDay } } : {}),
         ...(options.scheduledSession ? { next_session: { title: "Hard sparring", session_relation: options.scheduledSession, ...(options.startableSession ? { session_id: "sparring-1" } : {}) }, session_scope: options.scheduledSession } : {}),
         ...(checkin ? { recommendation_state: checkin.recommendation_state, decision_tier: checkin.decision_tier, recommendation_reason: checkin.recommendation_reason }
@@ -429,8 +429,8 @@ for (const width of [320, 390, 1280]) {
     await expect(page.locator("[data-verdict]")).toContainText("Check-in due");
     await expect(page.getByRole("list", { name: "Today command status" })).toHaveCount(0);
     await expect(page.locator("#today-checkin.today-checkin-embedded")).toBeVisible();
-    if (width > 720) await expect(page.getByRole("navigation", { name: "Quick actions" }).getByRole("link", { name: "View plan" })).toHaveAttribute("href", "/plans/plan-9");
-    await expect(page.getByRole("navigation", { name: "Quick actions" }).getByRole("link", { name: "Add my plan" })).toHaveCount(0);
+    // With a plan, quick actions would only repeat the navigation.
+    await expect(page.getByRole("navigation", { name: "Quick actions" })).toHaveCount(0);
     // Shared sections are the same components as the no-plan state.
     await expect(page.locator("#today-injury")).toContainText("Nothing flagged right now.");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -517,18 +517,21 @@ for (const width of [320, 390, 1280]) {
     await expect(checkin).toBeVisible();
     expect((await new AxeBuilder({ page }).include("main").analyze()).violations).toEqual([]);
     await checkin.getByRole("button", { name: "Submit check-in", exact: true }).click();
-    await expect(page.locator("#today-decision")).toContainText("Train as your coach plans");
-    await expect(page.locator("#today-decision")).not.toContainText("medical clearance");
-    await expect(page.locator("#today-decision")).not.toContainText(/Session unchanged|planned session/);
+    // A green result is the static status line with its instruction.
+    const status = page.locator("section.today-shell");
+    await expect(status).toContainText("Train as your coach plans");
+    await expect(status).not.toContainText("medical clearance");
+    await expect(status).not.toContainText(/Session unchanged|planned session/);
     expect(writes[0]).not.toHaveProperty("plan_id");
     expect(writes[0]).not.toHaveProperty("phase");
     await page.reload();
     await expect(page.locator("#today-checkin")).toHaveCount(0);
     // All clear: the status tiles fold into one row of ticks under the verdict.
     await expect(page.getByRole("list", { name: "Today command status" })).toHaveCount(0);
-    await expect(page.locator("details > summary [data-verdict]")).toBeVisible();
+    // Green is a static status line, no dropdown, with its instruction in view.
     await expect(page.locator("[data-verdict]")).toHaveText("Green light");
-    await expect(page.locator("#today-decision")).toContainText("Train as your coach plans");
+    await expect(page.locator("details [data-verdict]")).toHaveCount(0);
+    await expect(page.locator("section.today-shell")).toContainText("Train as your coach plans");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.screenshot({ path: test.info().outputPath(`plan-free-checkin-${width}.png`), fullPage: true });
   });
@@ -715,13 +718,94 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [390, "dark"],
   });
 }
 
-test("Today shows the logged accomplishment above the next session", async ({ page, baseURL }) => {
+test("Today shows a compact completion status above the next session", async ({ page, baseURL }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await setup(page, baseURL!, { activePlan: true, plan: true, path: "plan_first", scheduledSession: "next", loggedSession: true });
+  await setup(page, baseURL!, {
+    activePlan: true, plan: true, path: "plan_first", scheduledSession: "next", loggedSession: true, dailyWatch: true,
+  });
   await page.goto("/today");
-  const completion = page.getByRole("region", { name: "Session complete" });
+  await page.getByRole("button", { name: "Submit check-in", exact: true }).click();
+  const verdict = page.locator(".today-shell");
+  const completion = verdict.getByText("Session completed", { exact: true });
+  await expect(verdict.getByText("Green light", { exact: true })).toBeVisible();
   await expect(completion).toBeVisible();
+  const watch = page.getByRole("region", { name: "Today's Watch" });
+  await expect(watch.getByRole("heading", { name: longWatch.title }).locator("..")).toHaveCSS("filter", /^(none|blur\(0px\))$/);
+  expect(await completion.evaluate(status =>
+    Boolean(status.compareDocumentPosition(document.querySelector('[aria-labelledby="daily-watch-heading"]')!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+  await expect(verdict.getByRole("progressbar")).toHaveCount(0);
+  await expect(verdict).not.toContainText(/This week|XP to level/i);
+  await expect(page.getByRole("region", { name: "Notifications" })).not.toContainText("Session complete");
   await expect(page.locator("#today-session")).toBeVisible();
   expect(await completion.evaluate(card =>
     Boolean(card.compareDocumentPosition(document.getElementById("today-session")!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+  await page.screenshot({ path: test.info().outputPath("session-status-mobile.png") });
+});
+
+test("a session save shows only its own XP and the toast leaves with Today", async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await setup(page, baseURL!, {
+    activePlan: true, plan: true, path: "plan_first", scheduledSession: "today",
+    startableSession: true, startedSession: true, consent: false,
+  });
+  const award = { id: "this-session", action: "planned_session_completed", amount: 50, awarded_at: "2026-10-18T10:00:00Z" };
+  const other = { ...award, id: "other-session", amount: 25 };
+  let saved = false;
+  let writes = 0;
+  let releaseProgress!: () => void;
+  const delayedProgress = new Promise<void>((resolve) => { releaseProgress = resolve; });
+  await page.route("**/api/xp/progress", async (route) => {
+    const afterSave = saved;
+    if (afterSave) await delayedProgress;
+    await route.fulfill({ json: {
+      state: { total_xp: afterSave ? 175 : 100, recent_awards: afterSave ? [award, other] : [], last_daily_login_date: null },
+      streaks: {}, opportunities: [], current_week: null, major_milestones: [],
+    } });
+  });
+  await page.route("**/api/today/session-completion", async (route) => {
+    writes += 1;
+    const body = route.request().postDataJSON();
+    expect(body.session_id).toBe("sparring-1");
+    if (writes === 1) {
+      await route.fulfill({ status: 422, json: { detail: "Could not save. Try again." } });
+      return;
+    }
+    saved = true;
+    await route.fulfill({ status: 201, json: {
+      completion: { id: "completion-1" }, completion_status: "done", session_xp_awards: [award],
+    } });
+  });
+
+  await page.goto("/today");
+  await page.getByRole("button", { name: "Finish session", exact: true }).click();
+  const review = page.locator(".today-review-root");
+  await review.getByRole("slider", { name: "Session effort" }).press("ArrowRight");
+  await review.getByText("Add notes", { exact: true }).click();
+  await review.getByRole("textbox", { name: "Session Notes (optional)" }).fill("Keep my reset deliberate.");
+  const save = review.getByRole("button", { name: "Save session", exact: true });
+  const notifications = page.getByRole("region", { name: "Notifications" });
+  try {
+    await save.click();
+    await expect(notifications).toContainText("Could not save. Try again.");
+    await expect(review.getByRole("textbox", { name: "Session Notes (optional)" })).toHaveValue("Keep my reset deliberate.");
+    await expect(notifications.locator(".toast-suffix")).toHaveCount(0);
+    await notifications.getByRole("button", { name: "Dismiss notification" }).click();
+    await save.click();
+    const reward = notifications.locator(".toast").filter({ hasText: "Session complete" });
+    await expect(reward).toHaveCount(1);
+    await expect(reward.locator(".toast-suffix")).toHaveText("· +50 XP", { useInnerText: true });
+    await expect(reward.locator(".toast-mark").first()).toBeVisible();
+    await expect(review).toHaveCount(0);
+    await expect(page.locator(".fade-through")).toHaveCount(0);
+    expect(writes).toBe(2);
+    await page.screenshot({ path: test.info().outputPath("session-completion-mobile.png") });
+    await page.getByRole("link", { name: "Home", exact: true }).last().click();
+    await expect(page).toHaveURL(/\/$/);
+    const progress = page.waitForResponse((response) => response.url().endsWith("/api/xp/progress"));
+    releaseProgress();
+    await progress;
+    await expect(notifications).not.toContainText(/Session complete|\+50 XP|\+75 XP/);
+  } finally {
+    releaseProgress();
+  }
 });

@@ -13,11 +13,16 @@ const NAVIGATION_HOLD_MS = 900;
 
 type Phase = "idle" | "covering" | "covered" | "revealing";
 
-/** Runs `change` behind a quick fade through black. */
-export type FadeThrough = (change: () => void) => void;
+type FadeTransition = (change: () => void) => void;
 
-const now: FadeThrough = (change) => change();
-const FadeThroughContext = createContext<{ fadeThrough: FadeThrough; fadeFromBlack: FadeThrough; fadeNavigate: FadeThrough }>({
+/** Runs `change` behind a quick fade through black. */
+export type FadeThrough = (change: () => void, afterReveal?: () => void) => void;
+
+const now: FadeThrough = (change, afterReveal) => {
+  change();
+  afterReveal?.();
+};
+const FadeThroughContext = createContext<{ fadeThrough: FadeThrough; fadeFromBlack: FadeTransition; fadeNavigate: FadeTransition }>({
   fadeThrough: now,
   fadeFromBlack: now,
   fadeNavigate: now,
@@ -34,6 +39,7 @@ const FadeThroughContext = createContext<{ fadeThrough: FadeThrough; fadeFromBla
 export function FadeThroughProvider({ children }: { children: ReactNode }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const queued = useRef<Array<() => void>>([]);
+  const afterReveal = useRef<Array<() => void>>([]);
   const busy = useRef(false);
   const swapped = useRef(false);
   const timers = useRef<number[]>([]);
@@ -51,6 +57,7 @@ export function FadeThroughProvider({ children }: { children: ReactNode }) {
       timers.current.push(window.setTimeout(() => {
         busy.current = false;
         setPhase("idle");
+        afterReveal.current.splice(0).forEach((run) => run());
       }, REVEAL_MS));
     };
     // Two frames: the new screen commits and paints under the black first.
@@ -76,11 +83,12 @@ export function FadeThroughProvider({ children }: { children: ReactNode }) {
     revealSoon();
   }, [revealSoon]);
 
-  const fadeThrough = useCallback<FadeThrough>((change) => {
+  const fadeThrough = useCallback<FadeThrough>((change, onRevealed) => {
     if (prefersReducedMotion()) {
-      change();
+      now(change, onRevealed);
       return;
     }
+    if (onRevealed) afterReveal.current.push(onRevealed);
     if (busy.current) {
       // Still going dark: swap together. Already revealing: too late to hide it.
       if (swapped.current) change();
@@ -128,7 +136,7 @@ export function FadeThroughProvider({ children }: { children: ReactNode }) {
     return () => observer.disconnect();
   }, [liftAfterNavigation, pathname]);
 
-  const fadeNavigate = useCallback<FadeThrough>((navigate) => {
+  const fadeNavigate = useCallback<FadeTransition>((navigate) => {
     if (prefersReducedMotion() || busy.current) {
       navigate();
       return;
@@ -153,7 +161,7 @@ export function FadeThroughProvider({ children }: { children: ReactNode }) {
   // Arriving straight into a full screen (a page that opens its timer): start
   // already black, so the page underneath is never seen, then fade in. Call it
   // before the first paint (a layout effect).
-  const fadeFromBlack = useCallback<FadeThrough>((change) => {
+  const fadeFromBlack = useCallback<FadeTransition>((change) => {
     if (prefersReducedMotion() || busy.current) {
       change();
       return;
@@ -187,7 +195,7 @@ export function useFadeThrough(): FadeThrough {
 }
 
 /** Fade a full screen in from black, for arriving straight into it. */
-export function useFadeFromBlack(): FadeThrough {
+export function useFadeFromBlack(): FadeTransition {
   return useContext(FadeThroughContext).fadeFromBlack;
 }
 
@@ -196,6 +204,6 @@ export function useFadeFromBlack(): FadeThrough {
  * (signing in, opening a new plan), not for every link. Pass the navigation,
  * e.g. `fadeNavigate(() => router.push(href))`.
  */
-export function useFadeNavigate(): FadeThrough {
+export function useFadeNavigate(): FadeTransition {
   return useContext(FadeThroughContext).fadeNavigate;
 }

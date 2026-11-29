@@ -97,7 +97,6 @@ import type {
   TodayCompletionStatus,
   TodaySession,
 } from "@/lib/types";
-import { XP_TOAST_KEYS } from "@/lib/xp-events";
 
 function formatSessionDate(session: TodaySession): string {
   const dayText = session.weekday_with_label || session.weekday;
@@ -609,6 +608,7 @@ export function TodaySessionPanel({
   const [dismissedFocusIds, setDismissedFocusIds] = useState<readonly string[]>([]);
   const [intent, setIntent] = useState<CompletionIntent>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const completionInFlight = useRef(false);
   const [rehabCheckOff, setRehabCheckOff] = useState<{ value: "done" | "modified" | "skipped"; label: string; saved?: boolean } | null>(null);
   const [rehabPerformance, setRehabPerformance] = useState<"done_as_shown" | "changed" | "stopped" | "skipped" | undefined>();
   // The session the athlete just logged as trained, captured at write time.
@@ -976,13 +976,14 @@ export function TodaySessionPanel({
       showToast("Refresh Today before saving this session.", { tone: "error" });
       return false;
     }
-    if (!state.active_plan.id || !session.session_id || isSubmitting) {
+    if (!state.active_plan.id || !session.session_id || completionInFlight.current) {
       return false;
     }
     if (nextStatus === "done" && rehabChoiceRequired && !rehabPerformance && !rehabOnlyPrescription) {
       showToast("Choose Completed, Modified or Skipped for rehab.", { tone: "error" });
       return false;
     }
+    completionInFlight.current = true;
     setIsSubmitting(true);
     try {
       const completion = await submitTodaySessionCompletion(token, {
@@ -1002,14 +1003,23 @@ export function TodaySessionPanel({
         clearSavedRun(timerStorageKey);
         setActiveTimer((timer) => (timer?.source === "session" ? null : timer));
         setTimerNotes("");
-        // The full-screen review fades through black back to the logged card.
-        fadeThrough(() => setReviewOpen(false));
       }
       setRehabPerformance(undefined);
-      showToast(rehabOnlyPrescription && nextStatus === "skipped" ? "Not done" : getCompletionLabel(nextStatus), { tone: "success", mergeKeys: XP_TOAST_KEYS.session });
-      // Order matters: the confirmation toast is already up and the refresh
-      // below is what surfaces the XP award, so the review prompt is queued
-      // here and only renders once both have landed.
+      const savedStatus = completion.completion_status;
+      const completed = savedStatus === "done" || savedStatus === "modified";
+      const awards = new Map(completion.session_xp_awards?.map((award) => [award.id, award.amount]));
+      const xp = [...awards.values()].reduce((total, amount) => total + amount, 0);
+      const confirm = () => showToast(rehabOnlyPrescription && savedStatus === "skipped" ? "Not done" : getCompletionLabel(savedStatus), {
+        tone: completed ? "info" : "success",
+        pathname: completed ? "/today" : undefined,
+        unlock: completed,
+        suffix: xp > 0 ? `+${xp} XP` : undefined,
+      });
+      if (reviewOpen && nextStatus !== "started") {
+        fadeThrough(() => setReviewOpen(false), confirm);
+      } else {
+        confirm();
+      }
       setReviewableSession(
         shouldPromptSessionFeedback(nextStatus) && !rehabOnlyPrescription
           ? { planId: state.active_plan.id, sessionId: session.session_id }
@@ -1024,6 +1034,7 @@ export function TodaySessionPanel({
       await onRefresh();
       return false;
     } finally {
+      completionInFlight.current = false;
       setIsSubmitting(false);
     }
   }

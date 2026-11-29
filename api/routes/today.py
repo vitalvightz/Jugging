@@ -724,17 +724,32 @@ def build_today_router(*, require_profile, get_store) -> APIRouter:
         # Preserve the completion record, but only the single server-resolved
         # active plan may drive XP. This closes the overlapping/inactive-plan
         # path without deleting legitimate history or retro logs.
+        session_xp_awards = []
         if plan_completion_xp_eligible(
             store,
             athlete_id=profile.athlete_id,
             completion=row,
         ):
-            award_session_progress(
+            award_results = award_session_progress(
                 store,
                 athlete_id=profile.athlete_id,
                 athlete_timezone=profile.athlete_timezone,
                 completion=row,
             )
+            # Only the new ledger increments written for this completion.
+            # Reconciliation can also grant unrelated tracking milestones.
+            session_xp_awards = [
+                {"id": award["id"], "amount": award["amount"]}
+                for result in award_results
+                if isinstance(result, Mapping)
+                and result.get("awarded")
+                and isinstance(award := result.get("award"), Mapping)
+                and award.get("action") in {"training_logged", "planned_session_completed"}
+                and isinstance(award.get("id"), str)
+                and award["id"]
+                and type(award.get("amount")) is int
+                and award["amount"] > 0
+            ]
             try_award_completed_week_for_completion(
                 store,
                 athlete_id=profile.athlete_id,
@@ -745,6 +760,7 @@ def build_today_router(*, require_profile, get_store) -> APIRouter:
             completion=row,
             completion_status=completion_status,
             landing_session_state=completion_landing_state(completion_status),
+            session_xp_awards=session_xp_awards,
             rehab_response_prompts=_rehab_prompts_for_completion(
                 store, profile=profile, completion=row, simple_rehab=request_body.rehab_tracking == "injury_checkin"
             ),

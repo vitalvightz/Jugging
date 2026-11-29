@@ -2784,10 +2784,16 @@ class RehabResponsePromptResponse(BaseModel):
     guidance_only: bool = False
 
 
+class SessionCompletionXpAward(BaseModel):
+    id: str
+    amount: int = Field(gt=0)
+
+
 class SessionCompletionResponse(BaseModel):
     completion: SessionCompletionRecordResponse
     completion_status: CompletionStatus
     landing_session_state: LandingSessionState
+    session_xp_awards: list[SessionCompletionXpAward] = Field(default_factory=list)
     # Non-empty only when this session actually contained rehab attributable to
     # a known injury. A normal training session returns none and the athlete is
     # asked nothing extra. General session feedback is unaffected either way.

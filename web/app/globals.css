@@ -3307,9 +3307,8 @@ html[data-theme="light"]:root a.weigh-in-surface:focus-visible {
 
 .overview-disclosure {
   border-radius: var(--radius-card);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  background: linear-gradient(180deg, rgba(18, 20, 24, 0.96), rgba(13, 15, 18, 0.98));
-  box-shadow: var(--shadow-support);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-support);
   overflow: hidden;
 }
 
@@ -7281,46 +7280,13 @@ button.mobile-step-rail-item {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
 }
 
-.today-card[data-tone] {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
 
-.today-card[data-tone]::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
 
-.today-card[data-tone="red"] {
-  border-color: rgba(219, 47, 64, 0.4);
-  box-shadow: inset 3px 0 0 #e23a4c, inset 0 1px 0 rgba(255, 255, 255, 0.035);
-}
 
-.today-card[data-tone="red"]::before {
-  background: radial-gradient(circle at top left, rgba(219, 47, 64, 0.14), transparent 46%);
-}
 
-.today-card[data-tone="amber"] {
-  border-color: rgba(214, 175, 106, 0.34);
-  box-shadow: inset 3px 0 0 #d6af6a, inset 0 1px 0 rgba(255, 255, 255, 0.035);
-}
 
-.today-card[data-tone="amber"]::before {
-  background: radial-gradient(circle at top left, rgba(214, 175, 106, 0.14), transparent 46%);
-}
 
-.today-card[data-tone="green"] {
-  border-color: rgba(39, 174, 96, 0.34);
-  box-shadow: inset 3px 0 0 #2bb56e, inset 0 1px 0 rgba(255, 255, 255, 0.035);
-}
 
-.today-card[data-tone="green"]::before {
-  background: radial-gradient(circle at top left, rgba(39, 174, 96, 0.13), transparent 46%);
-}
 
 /* Instruction-first decision card. Tone is carried by one precise rail and the
    status chip; the surface stays calm while evidence gets the full width. */
@@ -14927,32 +14893,11 @@ html[data-theme="light"] .today-card {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.64);
 }
 
-html[data-theme="light"] .today-card[data-tone="red"] {
-  border-color: color-mix(in srgb, var(--brand-red) 26%, transparent);
-  box-shadow: inset 3px 0 0 var(--brand-red);
-}
 
-html[data-theme="light"] .today-card[data-tone="amber"] {
-  border-color: color-mix(in srgb, var(--progress-gold) 26%, transparent);
-  box-shadow: inset 3px 0 0 var(--progress-gold);
-}
 
-html[data-theme="light"] .today-card[data-tone="green"] {
-  border-color: color-mix(in srgb, var(--success-ink) 24%, transparent);
-  box-shadow: inset 3px 0 0 var(--success-ink);
-}
 
-html[data-theme="light"] .today-card[data-tone="red"]::before {
-  background: radial-gradient(circle at top left, rgba(189, 16, 32, 0.08), transparent 46%);
-}
 
-html[data-theme="light"] .today-card[data-tone="amber"]::before {
-  background: radial-gradient(circle at top left, rgba(150, 113, 59, 0.09), transparent 46%);
-}
 
-html[data-theme="light"] .today-card[data-tone="green"]::before {
-  background: radial-gradient(circle at top left, rgba(37, 131, 82, 0.08), transparent 46%);
-}
 
 html[data-theme="light"] .today-decision-banner,
 html[data-theme="light"] .today-red-flags,
@@ -15362,34 +15307,6 @@ html[data-app-surface="workspace"][data-theme="dark"] .app-sidebar {
   background: linear-gradient(180deg, rgba(16, 18, 21, 0.95), rgba(11, 13, 16, 0.94));
 }
 
-html[data-app-surface="workspace"][data-theme="dark"] .panel,
-html[data-app-surface="workspace"][data-theme="dark"] .hero-panel,
-html[data-app-surface="workspace"][data-theme="dark"] .step-card,
-html[data-app-surface="workspace"][data-theme="dark"] .review-card,
-html[data-app-surface="workspace"][data-theme="dark"] .list-card,
-html[data-app-surface="workspace"][data-theme="dark"] .plan-text-panel,
-html[data-app-surface="workspace"][data-theme="dark"] .viewer-panel,
-html[data-app-surface="workspace"][data-theme="dark"] .loading-card {
-  background: linear-gradient(180deg, rgba(20, 22, 26, 0.97), rgba(15, 17, 20, 0.97));
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
-}
-
-html[data-app-surface="workspace"][data-theme="dark"] .support-panel,
-html[data-app-surface="workspace"][data-theme="dark"] .plan-summary-card,
-html[data-app-surface="workspace"][data-theme="dark"] .status-card,
-html[data-app-surface="workspace"][data-theme="dark"] .sidebar-user-card,
-html[data-app-surface="workspace"][data-theme="dark"] .overview-disclosure {
-  background: linear-gradient(180deg, rgba(18, 20, 24, 0.96), rgba(14, 16, 19, 0.96));
-  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.14);
-}
-
-html[data-app-surface="workspace"][data-theme="dark"] .metric-card,
-html[data-app-surface="workspace"][data-theme="dark"] .plan-meta-item,
-html[data-app-surface="workspace"][data-theme="dark"] .overview-decision-item {
-  background: linear-gradient(180deg, rgba(24, 27, 31, 0.96), rgba(18, 21, 24, 0.96));
-  box-shadow: none;
-}
-
 html[data-app-surface="workspace"][data-theme="dark"] .sidebar-link-active {
   background: rgba(255, 255, 255, 0.04);
   border-color: rgba(255, 255, 255, 0.08);
@@ -15406,8 +15323,6 @@ html[data-app-surface="workspace"][data-theme="dark"] .plans-featured-card::befo
 html[data-app-surface="workspace"][data-theme="dark"] .overview-next-action,
 html[data-app-surface="workspace"][data-theme="dark"] .plans-featured-card {
   border-color: rgba(255, 255, 255, 0.09);
-  background: linear-gradient(180deg, rgba(20, 22, 26, 0.98), rgba(15, 17, 20, 0.98));
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.2);
 }
 
 html[data-app-surface="workspace"][data-theme="dark"] .plan-history-row-card:hover {
@@ -15429,6 +15344,11 @@ html[data-app-surface="workspace"][data-theme="dark"] .field label,
 html[data-app-surface="workspace"][data-theme="dark"] .checkbox-group-label {
   text-transform: none;
   letter-spacing: 0.08em;
+}
+
+/* Flat dark panels: brand red at label size fails contrast (2.7:1). */
+html[data-app-surface="workspace"][data-theme="dark"] .status-label {
+  color: var(--text-secondary);
 }
 
 html[data-app-surface="workspace"][data-theme="dark"] .sidebar-section-label::before {
