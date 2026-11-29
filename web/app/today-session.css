@@ -307,7 +307,7 @@
 
 .sp-session[data-layout="section"] .ex-row-placeholder {
   flex: 0 0 auto;
-  background: var(--bg-stat);
+  background: var(--bg-stat) url("/exercise-placeholder.webp") center / cover no-repeat;
   pointer-events: none;
 }
 
@@ -487,16 +487,9 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
   justify-self: end;
 }
 
-/* No demo video: a type glyph holds the thumbnail's place. */
+/* No demo video: the branded tile holds the thumbnail's place. */
 .sp-session[data-layout="section"] .ex-row-placeholder {
-  display: grid;
-  place-items: center;
-  color: var(--text-muted);
-}
-
-.ex-row-placeholder svg {
-  width: 26px;
-  height: 26px;
+  display: block;
 }
 
 /* -- Injury management: one compact row per injury ------------------------ */
