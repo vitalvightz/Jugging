@@ -47,8 +47,8 @@ def _correct_location_words(text: str) -> str:
 
 
 def preview_injury_note(text: str) -> list[InjuryNoteSuggestion]:
-    suggestions: dict[tuple[str, str], InjuryNoteSuggestion] = {}
-    types: dict[tuple[str, str], set[str]] = {}
+    suggestions: dict[tuple[str, str, str | None], InjuryNoteSuggestion] = {}
+    types: dict[tuple[str, str, str | None], set[str]] = {}
     # A raw note cannot supply internal guided-card flags such as [red_flags:none].
     prose = re.sub(r"\[[a-z_]+:[^\]]*\]", " ", text, flags=re.IGNORECASE)
     for phrase in split_injury_text(prose):
@@ -81,7 +81,7 @@ def preview_injury_note(text: str) -> list[InjuryNoteSuggestion]:
         for location in locations:
             if location is None or (not location and not injury_type):
                 continue
-            key = (location, side)
+            key = (location, side, injury_type if not location else None)
             if injury_type:
                 types.setdefault(key, set()).add(injury_type)
             known_types = types.get(key, set())
@@ -96,4 +96,4 @@ def preview_injury_note(text: str) -> list[InjuryNoteSuggestion]:
             else:
                 suggestions[key] = {"location": ("glutes" if location == "glute" else location.replace("_", " ")),
                                     "side": side, "detail": detail, "trigger": trigger, "injury_type": resolved_type}
-    return [item for item in suggestions.values() if item["location"] or item["injury_type"]]
+    return list(suggestions.values())
