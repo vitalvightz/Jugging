@@ -214,6 +214,7 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [430, 932], [
     await expect(sheet.getByRole("button", { name: "Choose Right shoulder", exact: true })).toHaveAttribute("aria-pressed", "false");
     await expect(sheet.locator(".body-map-selected-area")).toHaveText("Left shoulder");
     await search.clear();
+    await search.blur();
     await shot(page, `location-selected-${width}`);
     await sheet.getByRole("button", { name: "Keep Left shoulder", exact: true }).click();
     await expect(slider).toHaveAttribute("aria-valuetext", "Can’t train normally");
