@@ -311,6 +311,10 @@
   pointer-events: none;
 }
 
+html[data-theme="light"] .sp-session[data-layout="section"] .ex-row-placeholder {
+  background-image: url("/exercise-placeholder-light.webp");
+}
+
 .sp-session[data-layout="section"] .ex-row-text {
   order: 2;
 }
