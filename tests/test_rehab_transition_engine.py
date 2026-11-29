@@ -15,7 +15,7 @@ from api.contracts.injury_policy import resolve_injury_policy
 from api.contracts.rehab_evidence import IGNORED_ATHLETE_MISMATCH, IGNORED_EPISODE_MISMATCH, IGNORED_SIDE_MISMATCH
 from api.contracts.rehab_exposure import RehabExposureEvent
 from api.contracts.rehab_progression import (
-    CAPTURED_FUNCTIONAL_CHECKPOINTS, evaluate_transition, resolve_reviewed_progression,
+    CAPTURED_FUNCTIONAL_CHECKPOINTS, evaluate_transition, resolve_reviewed_progression, tolerated_prerequisite_ids,
 )
 from fightcamp.rehab_clinical import ClinicalPolicy, compose_policy, content_hash, load_pathway_catalog, policy_review_hash
 
@@ -96,6 +96,33 @@ def progress(rows=(), current=None, **kwargs):
     current = current or policy()
     return resolve_reviewed_progression(injury(**kwargs.pop("changes", {})), base_stage=kwargs.pop("base", "restore"),
                                         policy=current, exposures=list(rows), **kwargs)
+
+
+@pytest.mark.parametrize("case", ["valid", "unknown_demand", "missing_group", "inconsistent_group",
+                                  "worsening", "stopped", "future", "truncated", "other_episode",
+                                  "stale_bank_hash", "wrong_stage", "not_performed"])
+def test_exercise_prerequisite_requires_tolerated_reviewed_work(case):
+    options = {
+        "unknown_demand": {"load": "unknown"},
+        "missing_group": {"group": False},
+        "stopped": {"stopped": True},
+        "other_episode": {"episode": str(uuid4())},
+        "stale_bank_hash": {"bank_hash": "0" * 64},
+        "wrong_stage": {"stage": "load"},
+        "not_performed": {"completion": "partial_amount_unknown"},
+    }
+    row = event(**options.get(case, {}))
+    rows = [row]
+    if case == "inconsistent_group":
+        other = event(2, during="better")
+        other["event_json"]["response_group_id"] = row["event_json"]["response_group_id"]
+        rows.append(other)
+    if case == "worsening":
+        row["event_json"]["response"]["worsening_reported"] = True
+    as_of = START if case == "future" else START + timedelta(days=5)
+    ids = tolerated_prerequisite_ids(injury(), policy(), rows, as_of=as_of,
+                                     history_truncated=case == "truncated")
+    assert ids == ({RESTORE_DRILL["id"]} if case == "valid" else set())
 
 
 def requirement(result, rid):

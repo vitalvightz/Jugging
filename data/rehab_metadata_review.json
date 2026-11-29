@@ -23859,6 +23859,35 @@
     "review_version": 1
   },
   {
+    "drill_id": "neck_stiffness_gentle_isometric_side_press",
+    "source_hash": "3c5040431d5cb3b35abada73d12294fe54cc48bad7baf390100ec74712b7feec",
+    "location": "neck",
+    "injury_type": "stiffness",
+    "name": "Gentle isometric neck side press",
+    "notes": "After a clinician has assessed your neck stiffness and cleared this exercise, sit upright and place your hand against the side of your head. Gently press into your hand without tilting your head. Hold for five seconds, then relax. Stop if symptoms increase or you notice dizziness, arm symptoms or a new headache.",
+    "movement_archetype": "isometric",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "activation",
+      "equipment": null,
+      "impact": "none",
+      "load": null,
+      "velocity": "low",
+      "target_regions": [
+        "neck"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": "isometric",
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
     "drill_id": "neck_stiffness_neck_cars_controlled_articular_rotations",
     "source_hash": "cdf8dc4ffa2c8128b3a6875421fed5b651b7ced2856523c584a27b1a3e6af381",
     "location": "neck",
