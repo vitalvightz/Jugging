@@ -39,7 +39,7 @@ def test_every_registered_location_alias(alias, location):
 
 
 @pytest.mark.parametrize("note, location, side, injury_type", [
-    ("left ACL", "knee", "left", None),
+    ("left ACL", "knee", "left", "sprain"),
     ("pulled hammy", "hamstring", "", "strain"),
     ("rolled ankle", "ankle", "", "sprain"),
     ("torn ACL", "knee", "", "acl_tear"),
