@@ -78,31 +78,30 @@ for (const [name, message] of [
     await page.setViewportSize({ width: 375, height: 844 });
     const { errors } = await setup(page, baseURL!, name);
     const summary = page.locator(".today-injury-summary-row");
-    await expect(summary).toContainText(message);
-    if (name === "earned_load") {
-      await expect(summary).toContainText("DYNAMIC exercises aren’t available");
-      await expect(summary).not.toContainText(/Complete your|Confirm what/);
-    } else {
-      await expect(summary).not.toContainText(/LOAD follows|meet the checks/);
-    }
     if (name === "worsening") {
-      await expect(summary).toContainText("Stage: Calm");
-      await expect(summary).not.toContainText(/Future availability varies|Complete your|Confirm what/);
+      await expect(summary).toContainText("Calm");
+      await expect(page.locator(".today-injury-item")).toContainText(message);
+    } else {
+      await expect(summary).not.toContainText(message);
     }
     await summary.click();
-    if (name === "worsening") {
-      await expect(page.locator(".injury-progress")).toHaveCount(0);
-    } else {
-      await expect(page.locator(".injury-progress")).not.toContainText(message);
-      await page.locator("button.injury-progress").click();
-      await expect(page.getByRole("dialog")).toBeVisible();
-      await expect(page.getByRole("dialog").locator("form, input, select, textarea")).toHaveCount(0);
+    const details = page.getByRole("dialog", { name: "Injury details", exact: true });
+    await expect(details).toBeVisible();
+    if (name !== "worsening") {
+      await expect(details.locator(".injury-stage-meter")).toContainText(message);
+      await details.locator("button.injury-progress").click();
+      const checks = page.getByRole("dialog", { name: "Progression requirements" });
+      await expect(checks).toBeVisible();
+      await expect(checks.locator("form, input, select, textarea")).toHaveCount(0);
       if (name === "earned_load") {
-        await expect(page.getByRole("dialog")).toContainText("DYNAMIC exercises aren’t available");
-        await expect(page.getByRole("dialog").locator(".injury-requirements")).toHaveCount(0);
+        await expect(checks).toContainText("DYNAMIC exercises aren’t available");
+        await expect(checks.locator(".injury-requirements")).toHaveCount(0);
       }
       await page.keyboard.press("Escape");
+      await expect(checks).toHaveCount(0);
     }
+    await page.keyboard.press("Escape");
+    await expect(details).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await shot(page, `progression-${name}-375.png`);
     await expect(page).toHaveURL(/\/today$/);
@@ -115,7 +114,7 @@ test("a readiness schedule hold keeps LOAD eligibility at 375px", async ({ page,
   await page.setViewportSize({ width: 375, height: 844 });
   const { errors } = await setup(page, baseURL!, "earned_load", undefined, true);
   const summary = page.locator(".today-injury-summary-row");
-  await expect(summary).toContainText("Stage: Load");
+  await expect(summary).toContainText("Load");
   await expect(summary).not.toContainText("Progression is on hold");
   await summary.click();
   await expect(page.locator(".injury-stage-entry")).toContainText("You meet the checks for this LOAD exercise.");
@@ -156,7 +155,7 @@ for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 844 });
     const { block, errors } = await setup(page, baseURL!, "chest");
     await expect(page.locator(".today-injury-summary-row")).toBeVisible();
-    await expect(page.locator(".today-injury-summary-row")).toContainText("LOAD exercises aren’t available for this injury in UNLXCK yet.");
+    await expect(page.locator(".today-injury-summary-row")).toContainText("Restore");
     await page.getByRole("button", { name: block.display_name, exact: false }).first().click();
     const detail = page.getByRole("dialog");
     await expect(detail).toContainText("Self-paced");
@@ -333,8 +332,7 @@ for (const width of [375, 1280]) {
     await page.evaluate(() => window.scrollTo(0, 0));
     await shot(page, `${process.env.REHAB_QA_LABEL ?? "after"}-rehab-access-${width}.png`);
     const injury = page.locator(".today-injury-item").first();
-    await injury.locator(".today-injury-summary-row").click();
-    const access = injury.getByRole("link", { name: /View rehab/ });
+    const access = injury.getByRole("link", { name: "Start rehab", exact: true });
     await expect(access).toHaveAttribute("href", `#${encodeURIComponent(`rehab-exercise-${block.block_id}`)}`);
     await access.click();
     const row = page.locator(`[id="rehab-exercise-${block.block_id}"]`);
@@ -352,54 +350,42 @@ for (const width of [375, 1280]) {
 test("rehab access never offers held exercises", async ({ page, baseURL }) => {
   await setup(page, baseURL!, "achilles", undefined, true);
   await page.locator(".today-injury-summary-row").first().click();
-  await expect(page.getByRole("link", { name: /View rehab/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /Start rehab|Continue rehab/ })).toHaveCount(0);
 });
 
 for (const width of [320, 390, 1280]) {
-  test(`injury discovery keeps clearance visible and explains stages at ${width}px`, async ({ page, baseURL }) => {
+  test(`injury details and compact clearance work at ${width}px`, async ({ page, baseURL }) => {
     await page.setViewportSize({ width, height: 844 });
     const { errors } = await setup(page, baseURL!, "chest");
     const injury = page.locator(".today-injury-item").first();
-    await injury.scrollIntoViewIfNeeded();
-    await expect(injury.locator(".today-injury-summary-row")).toHaveAttribute("aria-expanded", "false");
-    const clearance = injury.getByRole("button", { name: /^(Change|Report) clearance$/ });
-    await expect(clearance).toBeVisible();
-    const cardBox = (await injury.boundingBox())!;
-    const clearanceBox = (await clearance.boundingBox())!;
-    expect(clearanceBox.x - cardBox.x).toBeGreaterThanOrEqual(12);
-    expect(cardBox.x + cardBox.width - clearanceBox.x - clearanceBox.width).toBeGreaterThanOrEqual(12);
-    await expect(page.locator(".injury-discovery-hint")).toContainText("what your clinician says you can do");
-    await shot(page, `injury-clearance-visible-${width}.png`);
+    const trigger = injury.getByRole("button", { name: "Injury details", exact: true });
+    await expect(injury.getByRole("button", { name: /^(Change|Report) clearance$/ })).toHaveCount(0);
+    await expect(injury.getByText("What do the stages mean?")).toHaveCount(0);
+    await trigger.click();
+    const details = page.getByRole("dialog", { name: "Injury details", exact: true });
+    const clearance = details.getByRole("button", { name: /^(Change|Report) clearance$/ });
     await clearance.click();
     const sheet = page.getByRole("dialog", { name: "Clearance & restrictions", exact: true });
     await expect(sheet).toBeVisible();
-    await expect(sheet).toContainText("The rehab exercises your clinician allows.");
-    await expect(sheet).toContainText("Whether your clinician allows training and contact.");
-    await expect(sheet).toContainText("Restrictions and safety holds still apply.");
-    await expect(page.locator(".injury-discovery-hint")).toHaveCount(0);
-    await sheet.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(sheet).toContainText("Record what your clinician has approved.");
+    await expect(sheet).toContainText("Self-reported clearance. Injury restrictions and safety checks still apply.");
+    await expect(sheet.getByRole("radio")).toHaveCount(7);
+    await expect(sheet.getByLabel("Full training / contact", { exact: true })).toBeEnabled();
+    await expect(sheet.getByRole("button", { name: "Save changes" })).toBeEnabled();
+    await shot(page, `injury-clearance-${width}.png`);
+    await page.keyboard.press("Escape");
     await expect(sheet).toHaveCount(0);
-    await injury.locator(".today-injury-summary-row").click();
-    const guide = injury.locator(".injury-stage-guide");
+    await expect(clearance).toBeFocused();
+    const guide = details.locator(".injury-stage-guide");
     await guide.locator("summary").click();
     await expect(guide).toContainText("Comfortable movement.");
-    const expandedClearance = (await clearance.boundingBox())!;
-    const guideBox = (await guide.boundingBox())!;
-    expect(Math.abs(expandedClearance.x - guideBox.x)).toBeLessThan(1);
-    expect(Math.abs(expandedClearance.width - guideBox.width)).toBeLessThan(1);
     await expect(guide).toContainText("Strengthening.");
     await expect(guide).toContainText("Sport-specific rehab.");
     await expect(guide.locator("input, select, button")).toHaveCount(0);
-    expect(await injury.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
     await shot(page, `injury-stage-guide-${width}.png`);
-    await page.getByRole("button", { name: "+ Add another injury", exact: true }).click();
-    const add = page.getByRole("dialog", { name: "Add another injury", exact: true });
-    await expect(add).toContainText("Your answers help set today’s rehab and training limits.");
-    await add.getByRole("button", { name: "Close", exact: true }).click();
-    await expect(add).toHaveCount(0);
-    await page.reload();
-    await expect(page.locator(".injury-discovery-hint")).toHaveCount(0);
-    await expect(page.locator(".today-injury-item").first().getByRole("button", { name: /^(Change|Report) clearance$/ })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(details).toHaveCount(0);
+    await expect(trigger).toBeFocused();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(errors).toEqual([]);
   });

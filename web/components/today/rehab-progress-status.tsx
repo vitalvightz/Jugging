@@ -112,7 +112,7 @@ export function rehabResponseStep(decision: RehabDecision): string | null {
   }
 }
 
-function rehabSafetyHold(decision: RehabDecision): string | null {
+export function rehabSafetyHold(decision: RehabDecision): string | null {
   const next = decision.progression?.next_transition;
   // A next stage UNLXCK doesn't offer can't be "on hold": its checks don't apply.
   const checked = next?.target_stage_live === false ? undefined : next;
@@ -163,12 +163,17 @@ export function rehabNextStep(decision: RehabDecision): string | null {
 }
 
 /** Availability and one next action stay visible; the row opens detailed checks. */
-export function RehabProgressStatus({ decision, statusLine, summaryVisible = false }: {
+export function RehabProgressStatus({ decision, statusLine, summaryVisible = false, onOpenChange }: {
   decision: RehabDecision;
   statusLine?: string | null;
   summaryVisible?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
   const [open, setOpen] = useState(false);
+  function changeOpen(value: boolean) {
+    setOpen(value);
+    onOpenChange?.(value);
+  }
   const stage = decision.stage;
   if (!stage || !STAGES.includes(stage)) return null;
   const next = decision.progression?.next_transition;
@@ -201,9 +206,9 @@ export function RehabProgressStatus({ decision, statusLine, summaryVisible = fal
   return <>
     {next ? <button type="button" className="injury-progress" aria-haspopup="dialog"
       aria-label={`${title}${nextStep ? `. ${nextStep}` : ""}${entry ? `. ${entry}` : ""}${statusLine ? `. ${statusLine}` : ""}. Progression requirements`}
-      onClick={() => setOpen(true)}>{content}</button>
+      onClick={() => changeOpen(true)}>{content}</button>
       : <div className="injury-progress">{content}</div>}
-    {open && next ? <InjuryDetailSheet title="Progression requirements" onClose={() => setOpen(false)}>
+    {open && next ? <InjuryDetailSheet title="Progression requirements" onClose={() => changeOpen(false)}>
       <div className="injury-sheet-body">
         <p className="injury-sheet-lead">{LABELS[stage]} → {LABELS[next.to_stage] ?? "Next stage"}
           {!unavailable && checks.length ? <small className="muted"> · {checks.filter(item => item.status !== "unknown" && item.status !== "fail").length} of {checks.length} done</small> : null}</p>
@@ -230,14 +235,14 @@ export function RehabProgressStatus({ decision, statusLine, summaryVisible = fal
 
 /** The stage at a glance for an injury's summary row: "Restore", the
  * five-step meter, and where it goes next. Null when there is no stage. */
-export function RehabStageMeter({ decision }: { decision: InjuryFlagRecord["rehab_decision"] }) {
+export function RehabStageMeter({ decision, compact = false }: { decision: InjuryFlagRecord["rehab_decision"]; compact?: boolean }) {
   const stage = decision?.stage;
   if (!decision || !stage || !STAGES.includes(stage)) return null;
   const current = STAGES.indexOf(stage);
   const next = decision.progression?.next_transition;
-  const entry = rehabEntryExplanation(decision);
-  const nextStep = rehabNextStep(decision);
-  return <><span className="injury-stage-meter">
+  const entry = compact ? null : rehabEntryExplanation(decision);
+  const nextStep = compact ? null : rehabNextStep(decision);
+  return <><span className="injury-stage-meter" data-compact={compact || undefined}>
     <span className="injury-stage-meter-steps" aria-hidden="true">
       {STAGES.map((value, index) => <span key={value} data-complete={index <= current}
         data-current={index === current || undefined} />)}
@@ -245,10 +250,10 @@ export function RehabStageMeter({ decision }: { decision: InjuryFlagRecord["reha
     <span className="injury-stage-meter-text">
       <span className="sr-only">Current rehab stage: {LABELS[stage]}. CALM → RESTORE → LOAD → DYNAMIC → RETURN. Future stages depend on published exercises and eligibility. </span>
       {entry ? <span className="injury-stage-entry">{entry}</span> : null}
-      {nextStep ?? (next ? null : `Stage ${current + 1} of ${STAGES.length} · Future availability varies by injury`)}
+      {compact ? `Stage ${current + 1}/${STAGES.length}` : nextStep ?? (next ? null : `Stage ${current + 1} of ${STAGES.length} · Future availability varies by injury`)}
     </span>
   </span>
-    <details className="injury-stage-guide">
+    {!compact ? <details className="injury-stage-guide">
       <summary>What do the stages mean?</summary>
       <dl>
         <div><dt>Calm</dt><dd>Protecting the area.</dd></div>
@@ -257,7 +262,7 @@ export function RehabStageMeter({ decision }: { decision: InjuryFlagRecord["reha
         <div><dt>Dynamic</dt><dd>Faster, controlled movement.</dd></div>
         <div><dt>Return</dt><dd>Sport-specific rehab.</dd></div>
       </dl>
-    </details>
+    </details> : null}
   </>;
 }
 

@@ -94,9 +94,10 @@ test("sheet backdrop does not fade its text and injury rows have no tap flash", 
   expect(await summary.evaluate(el => getComputedStyle(el).getPropertyValue("-webkit-tap-highlight-color"))).toBe("rgba(0, 0, 0, 0)");
   expect(await summary.evaluate(el => Boolean(el.closest(".today-injury-list")?.parentElement?.classList.contains("today-auto-height-inner")))).toBe(false);
   await summary.tap();
-  await expect(summary).toHaveAttribute("aria-expanded", "true");
-  await summary.tap();
-  await expect(summary).toHaveAttribute("aria-expanded", "false");
+  const details = page.getByRole("dialog", { name: "Injury details", exact: true });
+  await expect(details).toBeVisible();
+  await details.getByRole("button", { name: "Close", exact: true }).tap();
+  await expect(details).toHaveCount(0);
 });
 
 test("expanded decision evidence stays within the folded verdict", async ({ page, baseURL }) => {

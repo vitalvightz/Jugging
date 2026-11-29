@@ -56,8 +56,7 @@ for (const width of [375, 1280]) {
     const { writes, errors } = await setup(page, baseURL!, "available");
     await expect(page.locator("#today-session")).toHaveCount(0);
     await expect(page.locator("#today-rehab")).toBeVisible();
-    await page.locator(".today-injury-summary-row").first().click();
-    const access = page.locator(".today-injury-item").first().getByRole("link", { name: /View rehab/ });
+    const access = page.locator(".today-injury-item").first().getByRole("link", { name: "Start rehab" });
     const target = await access.getAttribute("href");
     expect(target).toBeTruthy();
     await access.click();
@@ -68,9 +67,9 @@ for (const width of [375, 1280]) {
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Complete rehab as shown", exact: true }).click();
     await expect(page.locator("#today-rehab")).toHaveCount(0);
-    const summary = page.locator(".today-injury-summary-row").first();
-    if (await summary.getAttribute("aria-expanded") !== "true") await summary.click();
-    await expect(page.locator(".today-injury-care").first()).toContainText("Done for today");
+    const card = page.locator(".today-injury-item").first();
+    await expect(card.getByText("Rehab completed", { exact: false })).toHaveCount(1);
+    await expect(card.getByRole("button", { name: "Better", exact: true })).toBeVisible();
     expect(writes).toHaveLength(1);
     expect(writes[0]).toMatchObject({ plan_id: null, status: "done", rehab_performance: "done_as_shown", rehab_tracking: "injury_checkin" });
     await expect(page.locator('a[href="#today-session"]')).toHaveCount(0);
@@ -88,19 +87,22 @@ test("thevital1 shoulder sprain and knee swelling show actual stages, permission
     const injury = view.open_injuries[index];
     await page.locator(".today-injury-summary-row").nth(index).click();
     const card = page.locator(".today-injury-item").nth(index);
-    await expect(card).toContainText("CALM → RESTORE → LOAD → DYNAMIC → RETURN");
-    await expect(card).toContainText("Contact training");
+    const details = page.getByRole("dialog", { name: "Injury details", exact: true });
+    await expect(details).toContainText("CALM → RESTORE → LOAD → DYNAMIC → RETURN");
+    await expect(card).toContainText("Full training / contact");
     if (!injury.rehab_decision?.prescription) {
       await expect(card).toContainText("No rehab exercises available for this stage yet.");
       await expect(card.locator(".injury-rehab-action")).toHaveCount(0);
       await expect(card).not.toContainText("Rehab due today");
     }
-    await card.getByRole("button", { name: "Change clearance" }).click();
-    const dialog = page.getByRole("dialog");
+    await details.getByRole("button", { name: "Change clearance" }).click();
+    const dialog = page.getByRole("dialog", { name: "Clearance & restrictions" });
     await expect(dialog.getByRole("radio", { name: "Sport-specific rehab", exact: true })).toBeChecked();
-    await expect(dialog.getByRole("radio", { name: "Contact training", exact: true })).toBeChecked();
+    await expect(dialog.getByRole("radio", { name: "Full training / contact", exact: true })).toBeChecked();
     await dialog.getByRole("button", { name: "Save changes", exact: true }).click();
     await expect(dialog).toHaveCount(0);
+    await details.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(details).toHaveCount(0);
     expect(writes.at(-1)).toMatchObject({ injury_id: injury.id, injury_episode_id: injury.episode_id,
       scopes: ["rehab", "training", "contact"], rehabilitation_permission: { schema_version: 1, level: "sport_specific" } });
   }
