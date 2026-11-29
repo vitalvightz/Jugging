@@ -88,13 +88,14 @@ html,
 body {
   margin: 0;
   min-height: 100%;
-  background:
-    radial-gradient(circle at top left, rgba(181, 18, 43, 0.14), transparent 26%),
-    radial-gradient(circle at top right, rgba(72, 78, 89, 0.1), transparent 24%),
-    linear-gradient(180deg, #080809 0%, #0d0f12 42%, #09090a 100%);
   color: var(--text-primary);
   font-family: var(--font-display);
 }
+
+/* Velocity: one diagonal plane and a band of fine parallel lines, as if the
+   page were moving. The page colour sits on html so the two body layers can
+   lie behind the content (z-index -1) without body painting over them. */
+html { background: #0b0b0d; }
 
 body {
   min-height: 100vh;
@@ -107,22 +108,27 @@ body[data-mobile-nav-lock="true"] {
   overflow: hidden;
 }
 
+/* The plane, over carbon with a restrained burgundy rising from one corner. */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
-  background-image: linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
-  background-size: 88px 88px;
-  opacity: 0.12;
+  z-index: -1;
+  background:
+    linear-gradient(118deg, transparent 0 58%, rgba(255, 255, 255, 0.018) 58% 100%),
+    radial-gradient(120% 70% at 100% 100%, rgba(92, 12, 30, 0.42), transparent 60%),
+    linear-gradient(160deg, #0b0b0d 0%, #0d0e11 55%, #120a0d 100%);
   pointer-events: none;
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.6), transparent 92%);
 }
 
+/* The lines: one band through the top right, at the plane's angle. */
 body::after {
   content: "";
   position: fixed;
   inset: 0;
-  opacity: 0;
+  z-index: -1;
+  background: repeating-linear-gradient(118deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 9px);
+  clip-path: polygon(70% 0, 100% 0, 100% 34%, 46% 100%, 34% 100%);
   pointer-events: none;
 }
 
@@ -14257,26 +14263,28 @@ html[data-theme="light"] {
   --shadow-stat: 0 0 #0000;
 }
 
-html[data-theme="light"],
-html[data-theme="light"] body {
-  background:
-    radial-gradient(circle at top right, rgba(90, 101, 115, 0.035), transparent 22%),
-    linear-gradient(180deg, #fbfcfd 0%, #f1f3f6 52%, #f7f9fb 100%);
+/* Light: flat silver with one blood spatter in the bottom-right corner. On
+   phones the tab bar frames it; wider screens put its core half off the
+   corner so the spray reaches into the page. */
+html[data-theme="light"] {
+  background: #f1f2f4;
   color: var(--text-primary);
 }
 
 html[data-theme="light"] body::before {
-  background-image:
-    linear-gradient(rgba(40, 46, 56, 0.026) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(40, 46, 56, 0.024) 1px, transparent 1px);
-  background-size: 120px 120px;
-  opacity: 0.1;
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.24), transparent 92%);
+  background: url("/brand/spatter.svg") right -19vmin bottom -21vmin / 66vmin 66vmin no-repeat;
+}
+
+@media (min-width: 721px) {
+  html[data-theme="light"] body::before {
+    background-position: right calc(-48px - 52.8vmin) bottom calc(-48px - 52.8vmin);
+    background-size: 110vmin 110vmin;
+  }
 }
 
 html[data-theme="light"] body::after {
-  opacity: 1;
-  background: linear-gradient(90deg, rgba(79, 89, 105, 0.02) 0%, transparent 14%, transparent 86%, rgba(79, 89, 105, 0.018) 100%);
+  background: none;
+  clip-path: none;
 }
 
 html[data-theme="light"] .athlete-profile-role-badge {
@@ -15289,19 +15297,6 @@ html[data-theme="light"] .face-scale-face[data-selected="true"] {
   border-color: transparent;
   background: transparent;
   color: var(--text-secondary);
-}
-
-html[data-app-surface="workspace"][data-theme="dark"] body {
-  background:
-    radial-gradient(circle at top left, rgba(181, 18, 43, 0.08), transparent 22%),
-    radial-gradient(circle at top right, rgba(76, 82, 92, 0.06), transparent 20%),
-    linear-gradient(180deg, #0b0d10 0%, #101317 46%, #0c0e11 100%);
-}
-
-html[data-app-surface="workspace"][data-theme="dark"] body::before {
-  background-size: 120px 120px;
-  opacity: 0.045;
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.24), transparent 92%);
 }
 
 html[data-app-surface="workspace"][data-theme="dark"] .app-sidebar {
@@ -20220,6 +20215,13 @@ html[data-theme="light"] .sp-status-tag[data-tone="neutral"] {
 .history-tab-body {
   display: grid;
   gap: 16px;
+}
+
+/* Desktop: two days per row, newest first along each row; the picker and
+   anything that is not a day keep the full width. */
+@media (min-width: 1100px) {
+  .history-tab-body:has(> .history-day-group) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; align-items: start; }
+  .history-tab-body > :not(.history-day-group) { grid-column: 1 / -1; }
 }
 
 .history-summary {
