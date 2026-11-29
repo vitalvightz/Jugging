@@ -31,15 +31,22 @@ def _spelling_candidates() -> dict[str, str]:
 def _correct_location_words(text: str) -> str:
     candidates = _spelling_candidates()
 
-    def correct(match: re.Match[str]) -> str:
-        word = match[0]
+    def correct(word: str) -> str:
         if word in LOCATION_MAP:
             return word
         nearby = [(term, location) for term, location in candidates.items()
                   if DamerauLevenshtein.distance(word, term, score_cutoff=1) == 1]
         return nearby[0][0] if len({location for _, location in nearby}) == 1 else word
 
-    return re.sub(r"\b[a-z]{5,}\b", correct, text)
+    if re.fullmatch(r"[a-z]{5,}", text):
+        return correct(text)
+    # Only correct a word in an explicit anatomical slot. Words in the rest
+    # of the sentence can be movement or mechanism details such as “angle”.
+    return re.sub(
+        r"\b((?:my(?:\s+(?:left|right))?|left|right|both|bilateral)\s+)([a-z]{5,})\b",
+        lambda match: match[1] + correct(match[2]),
+        text,
+    )
 
 
 def preview_injury_note(text: str) -> list[InjuryNoteSuggestion]:
@@ -50,12 +57,12 @@ def preview_injury_note(text: str) -> list[InjuryNoteSuggestion]:
         detail = remove_negated_phrases(phrase).strip()
         if not detail:
             continue
-        location = canonicalize_location(detail)
+        location = canonicalize_location(detail, threshold=101)
         if not location or location == "unspecified":
             corrected = _correct_location_words(detail)
             if corrected == detail:
                 continue
-            location = canonicalize_location(corrected)
+            location = canonicalize_location(corrected, threshold=101)
         if not location or location == "unspecified":
             continue
         sides = set(re.findall(r"\b(left|right|both|bilateral)\b", detail))

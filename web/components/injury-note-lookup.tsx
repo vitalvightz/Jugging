@@ -3,6 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { previewInjuryNote, type InjuryNoteSuggestion } from "@/lib/api";
 
+export function injuryNoteAreaLabel(location: string, side: string) {
+  return side === "both" ? `${location} (both sides)` : [side, location].filter(Boolean).join(" ");
+}
+
 export function InjuryNoteLookup({ token, text, onArea }: {
   token: string;
   text: string;
@@ -36,11 +40,11 @@ export function InjuryNoteLookup({ token, text, onArea }: {
     </button>
     {current?.error && <p role="status">Could not check the text. You can keep your wording or try again.</p>}
     {current?.suggestions && (current.suggestions.length ? <ul>
-      {current.suggestions.map(({ location, side, trigger }) => {
-        const label = [side, location].filter(Boolean).join(" ");
+      {current.suggestions.map(({ location, side, trigger, detail }) => {
+        const label = injuryNoteAreaLabel(location, side);
         return <li key={label}>{onArea
           ? <button type="button" className="gi-notes-toggle" onClick={() => onArea(label)}>Use {label}</button>
-          : <span>{label}{trigger ? ` · Triggered by ${trigger}` : ""}</span>}</li>;
+          : <span>{label} · {detail}{trigger ? ` · Triggered by ${trigger}` : ""}</span>}</li>;
       })}
     </ul> : <p role="status">No matching body area. You can keep your wording.</p>)}
   </div>;

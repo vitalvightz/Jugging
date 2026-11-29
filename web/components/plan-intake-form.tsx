@@ -1,5 +1,6 @@
 "use client";
 
+import { injuryNoteAreaLabel } from "@/components/injury-note-lookup";
 import Link from "next/link";
 import { ActionLink } from "@/components/action-link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -2086,7 +2087,7 @@ export function PlanIntakeForm() {
   }
 
   function addInjuryNoteSuggestion(suggestion: InjuryNoteSuggestion, side: string) {
-    const label = [side, suggestion.location].filter(Boolean).join(" ");
+    const label = injuryNoteAreaLabel(suggestion.location, side);
     if (guidedInjuries.some(injury => injury.area.trim().toLowerCase() === label.toLowerCase())) return;
     const injuries = guidedInjuries.filter(hasGuidedInjuryContent);
     if (injuries.length >= 64) {
@@ -3240,12 +3241,12 @@ export function PlanIntakeForm() {
                         : "No body area found. You can edit the note or add an injury on the map."}</p>
                       {injuryNotePreview.map(suggestion => (
                         <div className="injury-note-review-row" key={`${suggestion.location}:${suggestion.side}`}>
-                          <strong>{[suggestion.side, suggestion.location].filter(Boolean).join(" ")}</strong>
+                          <strong>{injuryNoteAreaLabel(suggestion.location, suggestion.side)}</strong>
                           <p className="muted">{suggestion.detail}</p>
                           {suggestion.trigger && <p>Triggered by {suggestion.trigger}</p>}
                           <div className="gi-clear-confirm-actions">
                             {(!suggestion.side && bodyMapLocationHasSides(suggestion.location) ? ["left", "right", ""] : [suggestion.side]).map(side => {
-                              const area = [side, suggestion.location].filter(Boolean).join(" ");
+                              const area = injuryNoteAreaLabel(suggestion.location, side);
                               const added = guidedInjuries.some(injury => injury.area.trim().toLowerCase() === area.toLowerCase());
                               return <button key={side} type="button" className="secondary-button" disabled={added}
                                 onClick={() => addInjuryNoteSuggestion(suggestion, side)}>
