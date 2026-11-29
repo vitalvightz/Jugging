@@ -1163,3 +1163,21 @@ html .today-page .today-injury-card {
   background: none;
   box-shadow: none;
 }
+
+/* On wide cards Save stays by the time it saves, not at the far edge. */
+@media (min-width: 721px) {
+  /* `html` outranks the light theme's tray fill, which drew a box in the card. */
+  html .today-session-card .today-action-tray { background: none; }
+  /* Same weight as Repeat and Log beside it. */
+  .today-injury-add-copy strong { font-size: var(--type-title-sm); }
+  .today-session-card .today-training-time-save { margin-left: 0; }
+  /* The tools sit beside the primary action rather than under it. */
+  .today-session-card .today-session-actions.today-action-tray {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 24px;
+  }
+  .today-session-card .today-action-tray > .cta { flex: 1 1 260px; max-width: 360px; }
+  .today-session-card .today-action-tray > :not(.cta):not(.today-action-tools) { flex: 1 1 100%; }
+}

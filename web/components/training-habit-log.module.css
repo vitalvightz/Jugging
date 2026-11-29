@@ -7,3 +7,11 @@
 .actions > button { width: auto; flex: 1 1 0; min-width: 0; padding-inline: 12px; }
 .actions button { min-height: 44px; }
 .root button:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 3px; }
+
+/* On wide Today pages the answers sit beside the question. */
+@container (min-width: 720px) {
+  .prompt { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; align-items: center; }
+  .prompt > :not(.actions) { grid-column: 1; }
+  .prompt > .actions { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; flex-wrap: nowrap; }
+  .prompt > .actions > button { flex: none; padding-inline: 16px; }
+}

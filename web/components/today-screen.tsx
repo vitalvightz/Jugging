@@ -530,16 +530,25 @@ export function TodayScreen() {
         {showCheckin && !watchJustSaved ? checkinForm : null}
       </section>
 
+      {/* Wide screens: the session in a main column, the Watch and the
+          everyday utilities beside it. Below that the wrappers dissolve and
+          the page reads in one column in this same order. */}
+      <div className={styles.columns}>
+      <div className={styles.main}>
       {showWeighIn && nutrition ? <TodayWeighInCard token={token!} fightDate={String(activePlan.fight_date)} trainingDay={trainingDate!} workspace={nutrition} onWorkspaceChange={setNutrition} /> : null}
 
       {/* The session keeps one slot, so a change of order never remounts it
           (and loses a running timer); only the check-in moves around it. */}
       {watchAfterSession ? null : readinessForm}
       {sessionPanel}
+      </div>
+      <div className={styles.rail}>
       {watchAfterSession ? readinessForm : null}
       {token && me?.profile.role === "athlete"
         ? <EnableRemindersRow key={`${me.profile.athlete_id}:${token}`} token={token} athleteId={me.profile.athlete_id} /> : null}
 
+      {/* The everyday utilities: one column on phones, one row on wide screens. */}
+      <div className={styles.utilities}>
       {fightDay ? null : (
         <div id="today-training-log" className={styles.trainingLog} tabIndex={-1}>
           <TrainingHabitLog
@@ -571,6 +580,7 @@ export function TodayScreen() {
           <Link href="/settings#privacy" className="secondary-button">Review consent</Link>
         </section>
       ) : null}
+      </div>
 
       {/* With a plan every quick action repeats the navigation (sidebar, tab
           bar) or the session card; only the no-plan starting points are unique. */}
@@ -610,7 +620,8 @@ export function TodayScreen() {
           </div>
         </nav>
       )}
-
+      </div>
+      </div>
     </div>
   );
 }
