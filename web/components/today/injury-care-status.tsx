@@ -161,7 +161,7 @@ export function InjuryCareStatus({ injury, token, onRefresh, showClearance = tru
     : null;
   const showScheduleRow = !trackingOnly && !resolved && Boolean(schedule) && !foldSchedule;
   const showTrackingSchedule = trackingOnly && (schedule?.state === "held" || schedule?.state === "deferred");
-  const showReason = Boolean(scheduleReason) && !resolved
+  const showReason = Boolean(scheduleReason) && !resolved && !(medicalReason && scheduleReason === summary)
     && (!trackingOnly || ((schedule?.state === "held" || schedule?.state === "deferred") && scheduleReason !== summary));
   const hasGuidance = Boolean(medicalReason) || trackingOnly || resolved || showSummary || showScheduleRow || showTrackingSchedule || showReason;
   return <div className="today-injury-care">
