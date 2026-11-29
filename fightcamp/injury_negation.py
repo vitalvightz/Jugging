@@ -134,8 +134,9 @@ def _soft_cue_negates(rest_words: list[str]) -> bool:
     if content and content[0] in {"left", "right", "both", "bilateral"}:
         rest = " ".join(content[1:]).replace("-", " ")
     for alias in LOCATION_MAP:
-        if rest.startswith(alias + " "):
-            symptom = rest[len(alias):].strip().partition(" ")[0]
+        normalized_alias = alias.replace("-", " ")
+        if rest.startswith(normalized_alias + " "):
+            symptom = rest[len(normalized_alias):].strip().partition(" ")[0]
             if _is_injury_symptom_token(symptom):
                 return True
     for word in content:
