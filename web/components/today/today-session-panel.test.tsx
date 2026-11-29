@@ -101,12 +101,8 @@ test("Today lays a multi-session day out as numbered parts with every exercise i
   for (const name of ["Read -&gt; React", "Tactical Watch: Southpaw Entries", "Slow-Lowered Pull-Up", "Single-Leg RDL Hold"]) {
     assert.match(html, new RegExp(name));
   }
-  // No demo video: each row shows an icon for what kind of work it is.
-  const glyphs = [...html.matchAll(/class="ex-row-placeholder" aria-hidden="true"><svg[^>]*><path d="([^"]+)"/g)]
-    .map((match) => match[1]);
-  assert.equal(glyphs.length, 5);
-  assert.equal(new Set(glyphs.slice(0, 3)).size, 3, "visualisation, tactical watch and mobility differ");
-  assert.equal(glyphs[3], glyphs[4], "both strength rows share the strength icon");
+  // No demo video: each row uses the same decorative branded tile.
+  assert.equal(html.match(/<span class="ex-row-placeholder" aria-hidden="true"><\/span>/g)?.length, 5);
   // The rationale waits behind one disclosure per part, closed by default.
   assert.equal(html.match(/<summary>Why this session<\/summary>/g)?.length, 2);
   assert.doesNotMatch(html, /<details class="sp-section-details" open/);
