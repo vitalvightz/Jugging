@@ -5,11 +5,18 @@ from fightcamp.injury_location_registry import canonicalize_location_from_regist
 from fightcamp.injury_note_preview import preview_injury_note
 
 
-@pytest.fixture(autouse=True, params=["0", "1"])
-def parser_mode(monkeypatch, request):
-    monkeypatch.setenv("UNLXCK_DISABLE_SPACY", request.param)
-    monkeypatch.setattr(injury_synonyms, "_NLP_INITIALIZED", False)
-    monkeypatch.setattr(injury_synonyms, "_NLP", None)
+@pytest.fixture(scope="module", autouse=True, params=["0", "1"])
+def parser_mode(request):
+    with pytest.MonkeyPatch.context() as monkeypatch:
+        monkeypatch.setenv("UNLXCK_DISABLE_SPACY", request.param)
+        monkeypatch.setattr(injury_synonyms, "_NLP_INITIALIZED", False)
+        monkeypatch.setattr(injury_synonyms, "_NLP", None)
+        monkeypatch.setattr(injury_synonyms, "_MATCHERS_INITIALIZED", False)
+        monkeypatch.setattr(injury_synonyms, "INJURY_MATCHER", None)
+        monkeypatch.setattr(injury_synonyms, "LOCATION_MATCHER", None)
+        monkeypatch.setattr(injury_synonyms, "INJURY_MATCH_ID_TO_CANONICAL", {})
+        monkeypatch.setattr(injury_synonyms, "LOC_MATCH_ID_TO_CANONICAL", {})
+        yield
 
 
 def test_note_preview_handles_typos_negation_and_multiple_areas():
