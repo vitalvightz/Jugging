@@ -91,10 +91,10 @@ class ClinicalPrescription(BaseModel):
         if self.resistance is not None:
             mode, kg = self.resistance.get("mode"), self.resistance.get("kg")
             if (set(self.resistance) != {"mode", "kg"} or
-                    not (mode == "bodyweight" and kg is None or
+                    not (mode in ("bodyweight", "resistance_band") and kg is None or
                          mode == "external_kg" and isinstance(kg, (int, float)) and not isinstance(kg, bool)
                          and math.isfinite(kg) and kg >= 0)):
-                raise ValueError("prescribed resistance must be bodyweight or an explicit nonnegative weight")
+                raise ValueError("prescribed resistance must be bodyweight, a band, or an explicit nonnegative weight")
         if any((self.range_choice, self.resistance, self.mandatory_restrictions)) and not (
                 self.range_choice and self.resistance and self.mandatory_restrictions and self.dose):
             raise ValueError("loading limits need range, resistance, restrictions and dose together")

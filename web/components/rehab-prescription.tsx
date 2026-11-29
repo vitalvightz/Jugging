@@ -22,7 +22,9 @@ export function RehabExerciseLimits({ rules, compact = false }: { rules: string[
 /** Display the approved fields only; never derive a dose from bank metadata. */
 export function RehabPrescription({ block, compact = false }: { block: StructuredBlock; compact?: boolean }) {
   if (block.block_type !== "rehab") return null;
-  const equipment = block.drill_snapshot?.equipment;
+  const equipment = block.drill_snapshot?.equipment?.filter(
+    item => !["table", "chair", "wall", "stable_support", "cloth"].includes(item),
+  );
   const words = (value: string) => value.replaceAll("_", " ");
   // The guide's aside lines read as sentences ("Wall", not "wall").
   const sentence = (value: string) => compact ? value.charAt(0).toUpperCase() + value.slice(1) : value;
@@ -32,7 +34,8 @@ export function RehabPrescription({ block, compact = false }: { block: Structure
   const rows = [
     ...(!compact && block.dose && Object.keys(block.dose).length === 0
       ? [{ label: "Prescription", text: "Self-paced · follow the instructions above" }] : []),
-    ...(equipment ? [{ label: "Equipment", text: equipment.length ? sentence(equipment.map(words).join(", ")) : "No equipment needed" }] : []),
+    ...(equipment?.length ? [{ label: "Equipment", text: sentence(equipment.map(words).join(", ")) }]
+      : block.drill_snapshot?.equipment?.length === 0 ? [{ label: "Equipment", text: "No equipment needed" }] : []),
     ...(resistance ? [{ label: "Resistance", text: resistance }] : []),
     ...(block.range_choice ? [{ label: "Range", text: REHAB_RANGES[block.range_choice] ?? words(block.range_choice) }] : []),
     ...(!compact && block.frequency === "daily" ? [{ label: "Frequency", text: "Once daily" }] : []),

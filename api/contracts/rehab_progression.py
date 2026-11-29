@@ -16,6 +16,9 @@ Missing evidence or a missing captured input is reported, never assumed.
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+import re
+
+from fightcamp.injury_negation import remove_negated_phrases
 from typing import Any, Mapping, Sequence
 
 from fightcamp.rehab_clinical import ClinicalPolicy
@@ -274,7 +277,18 @@ def evaluate_transition(transition: PathwayTransition, *, policy: ClinicalPolicy
                     results.append(_result(requirement, FAIL, f"{policy.policy_id}_loading_too_early"))
                 else:
                     results.append(_result(requirement, PASS, "reported_permission_and_option_applicable"))
-            elif ((policy.injury_type == "strain" or policy.policy_id in {"shoulder_sprain", "toe_sprain"})
+            elif (policy.policy_id == "knee_pain"
+                    and requirement.checkpoint == "knee_pain_reported_load_permission_v1"
+                    and transition.to_stage == "load"):
+                description = remove_negated_phrases(str(injury.get("description") or "")).lower()
+                if re.search(r"\b(lock\w*|giv(?:es|ing) way|gave way|instabil\w*|unstable|fracture|cannot bear weight|unable to bear weight)\b",
+                             description):
+                    results.append(_result(requirement, FAIL, "knee_loading_concerning_symptoms"))
+                elif permits_rehabilitation_loading(injury):
+                    results.append(_result(requirement, PASS, "reported_permission_and_option_applicable"))
+                else:
+                    results.append(_result(requirement, UNKNOWN, "rehabilitation_loading_not_reported"))
+            elif ((policy.injury_type in {"strain", "pain"} or policy.policy_id in {"shoulder_sprain", "toe_sprain", "hand_sprain"})
                     and requirement.checkpoint == f"{policy.policy_id}_reported_load_permission_v1"
                     and transition.to_stage == "load"):
                 allowed = permits_rehabilitation_loading(injury)

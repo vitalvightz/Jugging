@@ -411,7 +411,10 @@ def filter_rehab_candidates(
         if laterality_reason:
             reasons.append(laterality_reason)
 
-        required = _values(candidate.get("required_equipment") or candidate.get("equipment"))
+        # Household supports belong in the setup cues, not the athlete's inventory.
+        required = _values(candidate.get("required_equipment") or candidate.get("equipment")) - {
+            "table", "chair", "wall", "stable_support", "cloth",
+        }
         if available_equipment is not None and required - equipment:
             reasons.append("REJECT_EQUIPMENT_UNAVAILABLE")
 
