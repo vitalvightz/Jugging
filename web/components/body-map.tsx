@@ -289,16 +289,20 @@ interface BodyMapProps {
   selections: BodyMapSelection[];
   onZoneSelect: (zone: string, label: string) => void;
   onSideChange: (side: BodyMapSide) => void;
+  showRegionList?: boolean;
 }
 
 export function isMuscleBodyMapZone(zone: string): boolean {
   return FRONT_ZONES[zone]?.layer === "muscle" || BACK_ZONES[zone]?.layer === "muscle";
 }
 
-export function BodyMap({ side, selections, onZoneSelect, onSideChange }: BodyMapProps) {
+export function BodyMap({ side, selections, onZoneSelect, onSideChange, showRegionList = false }: BodyMapProps) {
   const [layer, setLayer] = useState<BodyMapLayer>("muscle");
+  const [regionListOpen, setRegionListOpen] = useState(false);
+  const regionListId = useId();
   const zones = side === "front" ? FRONT_ZONES : BACK_ZONES;
-  const visibleZones = Object.entries(zones).filter(([key, zone]) =>
+  const regions = Object.entries(zones);
+  const visibleZones = regions.filter(([key, zone]) =>
     zone.layer === layer || zone.layer === "both" || findSelectionForZone(selections, key, zone.label),
   );
   function choose(key: string, zone: Zone) {
@@ -361,6 +365,17 @@ export function BodyMap({ side, selections, onZoneSelect, onSideChange }: BodyMa
           </svg>
         </div>
       </div>
+      {showRegionList ? <div className="body-map-region-picker" data-expanded={regionListOpen}>
+        <button type="button" className="body-map-region-toggle" aria-expanded={regionListOpen} aria-controls={regionListId}
+          onClick={() => setRegionListOpen(open => !open)}>
+          Choose by name
+        </button>
+        <div id={regionListId} className="body-map-region-list" role="group" aria-label={`${side === "front" ? "Front" : "Back"} body regions`}>
+          {regions.map(([key, zone]) => <button key={key} type="button" aria-label={`Choose ${zone.label}`}
+            data-selected={Boolean(findSelectionForZone(selections, key, zone.label)) || undefined}
+            onClick={() => choose(key, zone)}>{zone.label}</button>)}
+        </div>
+      </div> : null}
       <p className="body-map-hint">Left and right refer to your body.</p>
     </div>
   );

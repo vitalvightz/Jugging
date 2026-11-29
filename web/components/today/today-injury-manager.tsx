@@ -1127,7 +1127,7 @@ export function TodayInjuryManager({
             clearBodyMapSelection(); setEditingFlagId(null);
             setIsAddFormOpen(false);
           }}
-          panelClassName="today-injury-add-sheet"
+          panelClassName={`today-injury-add-sheet${selectingLocation && !manualArea ? " today-injury-map-screen" : ""}`}
         >
         <form
           id={addFormId}
@@ -1143,7 +1143,7 @@ export function TodayInjuryManager({
               : "Choose the type you know, then say how it affects training today."}</p>
           </> : null}
             <div ref={mapRef} hidden={!selectingLocation || manualArea}>
-              <BodyMap side={bodyMapSide} selections={newInjurySelections}
+              <BodyMap side={bodyMapSide} selections={newInjurySelections} showRegionList
                 onZoneSelect={selectBodyMapZone} onSideChange={setBodyMapSide} />
             </div>
           {!selectingLocation ? (
