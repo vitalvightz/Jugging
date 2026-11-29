@@ -5,6 +5,7 @@ import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import {
   BodyMap,
   injuryOpeningView,
+  recognizedBodyMapZone,
   RegionThumbnail,
   type BodyMapSelection,
   type BodyMapSeverity,
@@ -1230,12 +1231,18 @@ export function TodayInjuryManager({
                   setNewOtherType(type as TodayOtherInjuryType);
                 }
               }
-              setNewArea(area[0].toUpperCase() + area.slice(1));
-              setNewZone("");
-              setAreaLimited(false);
-              setManualArea(false);
-              setBodyMapVisible(false);
-              setAddMissing(null);
+              const zone = recognizedBodyMapZone(area);
+              if (zone) {
+                selectBodyMapZone(zone[0], zone[1].label);
+                setBodyMapSide(injuryOpeningView(zone[1].label));
+              } else {
+                setNewArea(area ? area[0].toUpperCase() + area.slice(1) : "");
+                setNewZone("");
+                setAreaLimited(false);
+                setManualArea(false);
+                setBodyMapVisible(!area);
+                setAddMissing(null);
+              }
             }} />
 
           </div> : null}
@@ -1349,7 +1356,9 @@ function TodayOtherTypePicker({ area, value, onChange, onDescribe }: {
   onDescribe: () => void;
 }) {
   const { suggested, skin } = getTodayOtherInjuryTypes(area);
-  if (value && !suggested.includes(value) && !skin.includes(value)) suggested.unshift(value);
+  const remaining = (Object.keys(TODAY_OTHER_INJURY_TYPES) as TodayOtherInjuryType[])
+    .filter(type => !suggested.includes(type) && !skin.includes(type));
+  if (value && remaining.includes(value)) suggested.unshift(value);
   const chip = (type: TodayOtherInjuryType) => (
     <button key={type} type="button" className={`gi-chip${value === type ? " gi-chip-selected" : ""}`}
       aria-pressed={value === type} onClick={() => onChange(value === type ? "" : type)}>
@@ -1363,6 +1372,10 @@ function TodayOtherTypePicker({ area, value, onChange, onDescribe }: {
       <div className="gi-type-grid">{suggested.map(chip)}</div>
       <p className="today-injury-other-label">Skin</p>
       <div className="gi-type-grid">{skin.map(chip)}</div>
+      {remaining.some(type => type !== value) && <details>
+        <summary>More types</summary>
+        <div className="gi-type-grid">{remaining.filter(type => type !== value).map(chip)}</div>
+      </details>}
       <button type="button" className="gi-text-link today-injury-other-describe" onClick={onDescribe}>
         Something else? Describe it in a note
       </button>
