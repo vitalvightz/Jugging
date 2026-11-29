@@ -1,0 +1,934 @@
+[
+  {
+    "id": "chest_strain_recovery_support",
+    "instructions": "Protect the strained area and avoid movements that aggravate it. During the first 2 to 3 days, rest from exercise that loads it. Use comfortable everyday movement; do not force a stretch or add resisted chest work.",
+    "setup": [
+      "For 2–3 days, skip chest loading. Move gently. No forced stretching."
+    ]
+  },
+  {
+    "id": "chest_strain_comfortable_movement",
+    "instructions": "When pain no longer stops movement, gently move your shoulder and arm through a comfortable range. Go at your own pace and stop before pain prevents movement. Avoid forced chest stretches, resisted chest flies and surgical-repair routines.",
+    "setup": [
+      "When movement is comfortable, gently move your shoulder and arm. No forced stretches or resisted flyes."
+    ],
+    "stop": "pain prevents comfortable movement or symptoms worsen.",
+    "warnings": [],
+    "replacedWarnings": []
+  },
+  {
+    "id": "ankle_sprain_gentle_movement",
+    "instructions": "Once the ankle is less painful, sit with the foot supported and gently move it up and down or trace the alphabet. Start with a small comfortable amount and build gradually. Keep within a comfortable range; do not force movement.",
+    "setup": [
+      "Once pain eases, support your foot. Gently move it up and down or trace the alphabet."
+    ]
+  },
+  {
+    "id": "ankle_sprain_supported_balance",
+    "instructions": "When standing and weight bearing are comfortable, practise balancing on the affected leg on firm ground, close to a stable counter for support. Start with a short comfortable attempt and build gradually. Keep support available; do not use a cushion or close your eyes.",
+    "setup": [
+      "Balance on the affected leg by a counter. Firm floor, eyes open. Start only when standing is comfortable."
+    ]
+  },
+  {
+    "id": "ankle_sprain_heel_lowering",
+    "instructions": "When weight bearing and gentle calf movement are comfortable, use a stable support and practise controlled heel lowering as shown in the linked ankle rehabilitation guidance. Work at your own pace, up to 2 sets on alternate days. The source gives no repetition target; stop before symptoms worsen.",
+    "setup": [
+      "When standing and calf movement feel comfortable, lower your heel slowly with support. Up to 2 sets every other day."
+    ]
+  },
+  {
+    "id": "ankle_sprain_seated_bilateral_heel_raise",
+    "instructions": "Sit on a stable chair with both feet flat on the floor. Keeping the front of both feet on the floor, slowly raise both heels within a comfortable range and slowly lower them to the floor. Stay seated; no weights, band, pressure on the knees, step, forced range or automatic increase. Follow clinician restrictions. Stop if pain or symptoms worsen during or after the work.",
+    "setup": [
+      "Sit with both feet flat. Slowly lift and lower both heels. Keep toes down. No step or added load."
+    ],
+    "stop": "pain or symptoms worsen during or after exercise.",
+    "warnings": [],
+    "replacedWarnings": []
+  },
+  {
+    "id": "hamstring_strain_recovery_support",
+    "instructions": "Protect the strained area and avoid activity that aggravates it. During the first 2 to 3 days, rest from exercise that loads it. Use comfortable everyday movement without forcing a stretch. Avoid massage and heat in the early period. Seek assessment for severe or worsening pain, swelling or inability to use the area.",
+    "setup": [
+      "For 2–3 days, skip loading the strain. Move gently. No forced stretching, massage or heat."
+    ]
+  },
+  {
+    "id": "hamstrings_strain_isometric_hamstring_bridge",
+    "instructions": "When comfortable movement is possible, lie on your back with both knees bent and feet supported close to your hips. Gently lift into a double-leg bridge and hold briefly at a comfortable height, then lower. Keep the work pain-free and self-paced. Do not walk the feet out, straighten the knees, add resistance or work to fatigue.",
+    "setup": [
+      "Lie back with knees bent and feet close. Lift both hips, hold briefly, then lower. No added load."
+    ]
+  },
+  {
+    "id": "calf_strain_recovery_support",
+    "instructions": "Protect the strained area and avoid activity that aggravates it. During the first 2 to 3 days, rest from exercise that loads it. Use comfortable everyday movement without forcing a stretch. Avoid massage and heat in the early period. Seek assessment for severe or worsening pain, swelling or inability to use the area.",
+    "setup": [
+      "For 2–3 days, skip loading the strain. Move gently. No forced stretching, massage or heat."
+    ]
+  },
+  {
+    "id": "calf_strain_double_leg_calf_raises",
+    "instructions": "Begin only once pain has settled, you no longer need crutches and you can stand on your toes without pain. Hold a stable chair, share your weight equally over both feet and gently rise onto your toes, then lower slowly. Work at your own pace and stop if painful. Keep both feet on level ground; do not add weight, single-leg work, a step or fatigue progressions.",
+    "setup": [
+      "Start when you can rise pain-free without crutches. Hold a chair and rise and lower on both feet. No step or weights."
+    ]
+  },
+  {
+    "id": "groin_strain_recovery_support",
+    "instructions": "Protect the strained area and avoid activity that aggravates it. During the first 2 to 3 days, rest from exercise that loads it. Use comfortable everyday movement without forcing a stretch. Avoid massage and heat in the early period. Seek assessment for severe or worsening pain, swelling or inability to use the area.",
+    "setup": [
+      "For 2–3 days, skip loading the strain. Move gently. No forced stretching, massage or heat."
+    ]
+  },
+  {
+    "id": "groin_strain_side_lying_hip_adduction",
+    "instructions": "Once symptoms have settled enough for comfortable movement, lie on the affected side with the upper leg supported out of the way. Slowly lift and lower the lower leg through a small comfortable range. Keep the work pain-free and self-paced. Stop if groin pain increases during or after the work. Do not add ankle weights, cables, fast repetitions or fatigue work.",
+    "setup": [
+      "Lie on the affected side with the top leg supported. Slowly lift and lower the bottom leg. No added load."
+    ]
+  },
+  {
+    "id": "quads_strain_recovery_support",
+    "instructions": "Protect the strained area and avoid activity that aggravates it. During the first 2 to 3 days, rest from exercise that loads it. Use comfortable everyday movement without forcing a stretch. Avoid massage and heat in the early period. Seek assessment for severe or worsening pain, swelling or inability to use the area.",
+    "setup": [
+      "For 2–3 days, skip loading the strain. Move gently. No forced stretching, massage or heat."
+    ]
+  },
+  {
+    "id": "quads_strain_reviewed_restore",
+    "instructions": "When pain no longer prevents comfortable movement, sit with your foot supported on a towel on a smooth floor. Gently slide the foot to bend and straighten the affected knee within a pain-free range. Keep the movement slow and self-paced. Do not force knee flexion, add resistance or increase speed. Stop if movement becomes painful or symptoms worsen.",
+    "setup": [
+      "Sit with your foot on a towel. Slide it to bend and straighten your knee. Stay pain-free."
+    ]
+  },
+  {
+    "id": "biceps_strain_recovery_support",
+    "instructions": "Protect the strained area and avoid activity that aggravates it. During the first 2 to 3 days, rest from exercise that loads it. Use comfortable everyday movement without forcing a stretch. Avoid massage and heat in the early period. Seek assessment for severe or worsening pain, swelling or inability to use the area.",
+    "setup": [
+      "For 2–3 days, skip loading the strain. Move gently. No forced stretching, massage or heat."
+    ]
+  },
+  {
+    "id": "biceps_strain_reviewed_restore",
+    "instructions": "Once pain begins to settle, support the affected elbow with your other hand. Slowly bend and straighten the elbow within a comfortable pain-free range. Do not force straightening, carry weights or add curl resistance. Stop if pain or swelling increases. This is gentle movement for an uncomplicated muscle strain, not a tendon tear or repair protocol.",
+    "setup": [
+      "As pain settles, support the elbow. Bend and straighten it gently, with an empty hand."
+    ]
+  },
+  {
+    "id": "triceps_strain_recovery_support",
+    "instructions": "Protect the strained area and avoid activity that aggravates it. During the first 2 to 3 days, rest from exercise that loads it. Use comfortable everyday movement without forcing a stretch. Avoid massage and heat in the early period. Seek assessment for severe or worsening pain, swelling or inability to use the area.",
+    "setup": [
+      "For 2–3 days, skip loading the strain. Move gently. No forced stretching, massage or heat."
+    ]
+  },
+  {
+    "id": "triceps_strain_reviewed_restore",
+    "instructions": "Once pain begins to settle, support the affected elbow with your other hand. Slowly bend and straighten the elbow within a comfortable pain-free range. Do not force the elbow straight, push against a wall or add resistance. Stop if pain or swelling increases. This is gentle movement for an uncomplicated muscle strain, not a tendon tear or repair protocol.",
+    "setup": [
+      "As pain settles, support the elbow and gently bend and straighten it. No pushing or weights."
+    ]
+  },
+  {
+    "id": "shoulder_strain_recovery_support",
+    "instructions": "Protect the strained area and avoid activity that aggravates it. During the first 2 to 3 days, rest from exercise that loads it. Use comfortable everyday movement without forcing a stretch. Avoid massage and heat in the early period. Seek assessment for severe or worsening pain, swelling or inability to use the area.",
+    "setup": [
+      "For 2–3 days, skip loading the strain. Move gently. No forced stretching, massage or heat."
+    ]
+  },
+  {
+    "id": "shoulder_strain_reviewed_restore",
+    "instructions": "Lean forward with your uninjured hand on a stable support and let the affected arm hang relaxed. Gently allow small, comfortable forward-and-back and side-to-side swings. Keep the movement pain-free. Do not add weights, force the range or perform presses. Stop if symptoms worsen. Follow any individual movement restrictions given by your treating clinician.",
+    "setup": [
+      "Support yourself with the other hand. Let the affected arm hang and swing gently. No weights or pressing."
+    ]
+  },
+  {
+    "id": "ankle_instability_recovery_support",
+    "instructions": "Avoid positions or activities in which the joint feels unsafe or gives way. Keep it comfortably supported and follow any clinician-directed restrictions. Arrange assessment for new or repeated giving way. Suspected dislocation, subluxation, severe pain, deformity or loss of sensation needs medical assessment; do not test the joint with hops, end-range stretches or perturbations.",
+    "setup": [
+      "Support the joint. Avoid positions where it gives way. Get it checked if it starts or keeps giving way."
+    ]
+  },
+  {
+    "id": "ankle_instability_reviewed_restore",
+    "instructions": "Only when standing and weight bearing are comfortable, stand beside a stable counter and gently balance on the affected leg on firm, level ground with support available and eyes open. Stop if the ankle gives way or feels unsafe. Do not hop, use a cushion, close your eyes or work to fatigue. Stop if pain, slipping or symptoms worsen during or after the work.",
+    "setup": [
+      "When standing is comfortable, balance on the affected leg by a counter. Firm floor, eyes open."
+    ]
+  },
+  {
+    "id": "knee_instability_recovery_support",
+    "instructions": "Avoid positions or activities in which the joint feels unsafe or gives way. Keep it comfortably supported and follow any clinician-directed restrictions. Arrange assessment for new or repeated giving way. Suspected dislocation, subluxation, severe pain, deformity or loss of sensation needs medical assessment; do not test the joint with hops, end-range stretches or perturbations.",
+    "setup": [
+      "Support the joint. Avoid positions where it gives way. Get it checked if it starts or keeps giving way."
+    ]
+  },
+  {
+    "id": "knee_instability_reviewed_restore",
+    "instructions": "Sit or lie with the affected leg supported on a smooth surface. Gently slide the heel towards you to bend the knee, then slide back to straighten within a comfortable pain-free range. Do not force movement, stand on an unstable surface or add resistance. Stop and seek assessment if the knee locks, repeatedly gives way or cannot bear weight. Stop if pain, slipping or symptoms worsen during or after the work.",
+    "setup": [
+      "With the leg supported, slide the heel in and out. Stay pain-free. No added load."
+    ]
+  },
+  {
+    "id": "toe_sprain_recovery_support",
+    "instructions": "Protect the injured joint and avoid exercise or activity that aggravates it. During the first few days of a new sprain, rest from loading it and avoid massage or forced stretching. Follow any clinician-directed support or movement restrictions. Seek assessment for severe or worsening pain, deformity, inability to use the joint or loss of sensation.",
+    "setup": [
+      "Protect the joint. For the first few days, avoid loading, massage and forced stretching. Follow prescribed support."
+    ]
+  },
+  {
+    "id": "toe_sprain_reviewed_restore",
+    "instructions": "When pain no longer stops comfortable movement, sit with the foot supported and gently bend and straighten the affected toe within a small pain-free range. Do not pull the toe into a stretch, push off through it, hop or add resistance. Follow any clinician-directed protection; a deformed toe or inability to move it needs assessment. Stop if pain, slipping or symptoms worsen during or after the work.",
+    "setup": [
+      "Once movement is comfortable, support the foot and gently bend and straighten the toe. No push-off or pulling."
+    ]
+  },
+  {
+    "id": "wrist_sprain_recovery_support",
+    "instructions": "Protect the injured joint and avoid exercise or activity that aggravates it. During the first few days of a new sprain, rest from loading it and avoid massage or forced stretching. Follow any clinician-directed support or movement restrictions. Seek assessment for severe or worsening pain, deformity, inability to use the joint or loss of sensation.",
+    "setup": [
+      "Protect the joint. For the first few days, avoid loading, massage and forced stretching. Follow prescribed support."
+    ]
+  },
+  {
+    "id": "wrist_sprain_reviewed_restore",
+    "instructions": "Rest the affected forearm on a table with the hand relaxed. Slowly bend and straighten the wrist within a comfortable pain-free range. Do not force end range, grip a weight or push through the hand. Follow any clinician-directed splint or movement restrictions. Stop if pain, slipping or symptoms worsen during or after the work.",
+    "setup": [
+      "Rest your forearm on a table. Gently bend and straighten the empty wrist. No pushing or forced range."
+    ]
+  },
+  {
+    "id": "elbow_sprain_recovery_support",
+    "instructions": "Protect the injured joint and avoid exercise or activity that aggravates it. During the first few days of a new sprain, rest from loading it and avoid massage or forced stretching. Follow any clinician-directed support or movement restrictions. Seek assessment for severe or worsening pain, deformity, inability to use the joint or loss of sensation.",
+    "setup": [
+      "Protect the joint. For the first few days, avoid loading, massage and forced stretching. Follow prescribed support."
+    ]
+  },
+  {
+    "id": "elbow_sprain_reviewed_restore",
+    "instructions": "Once pain begins to settle, support the affected elbow with your other hand and slowly bend and straighten it within a comfortable pain-free range. Do not force straightening, carry weights or push through the arm. Follow any clinician-directed movement restrictions. Stop if pain, slipping or symptoms worsen during or after the work.",
+    "setup": [
+      "As pain settles, support the elbow and gently bend and straighten it. No weights or pushing."
+    ]
+  },
+  {
+    "id": "shoulder_sprain_recovery_support",
+    "instructions": "Protect the injured joint and avoid exercise or activity that aggravates it. During the first few days of a new sprain, rest from loading it and avoid massage or forced stretching. Follow any clinician-directed support or movement restrictions. Seek assessment for severe or worsening pain, deformity, inability to use the joint or loss of sensation.",
+    "setup": [
+      "Protect the joint. For the first few days, avoid loading, massage and forced stretching. Follow prescribed support."
+    ]
+  },
+  {
+    "id": "shoulder_sprain_reviewed_restore",
+    "instructions": "Lean forward with your uninjured hand on a stable support and let the affected arm hang relaxed. Allow small gentle forward-and-back and side-to-side swings within a comfortable pain-free range. Do not force overhead movement, add weights or perform presses. Follow any individual restrictions given by your clinician. Stop if pain, slipping or symptoms worsen during or after the work.",
+    "setup": [
+      "Support yourself with the other hand. Let the affected arm swing gently. No overhead work, weights or pressing."
+    ]
+  },
+  {
+    "id": "shoulder_instability_recovery_support",
+    "instructions": "Avoid positions or activities in which the joint feels unsafe or gives way. Keep it comfortably supported and follow any clinician-directed restrictions. Arrange assessment for new or repeated giving way. Suspected dislocation, subluxation, severe pain, deformity or loss of sensation needs medical assessment; do not test the joint with hops, end-range stretches or perturbations.",
+    "setup": [
+      "Support the joint. Avoid positions where it gives way. Get it checked if it starts or keeps giving way."
+    ]
+  },
+  {
+    "id": "shoulder_instability_reviewed_restore",
+    "instructions": "Sit supported with the affected arm relaxed by your side. Gently draw the shoulder blade back and down without forcing the shoulder into end range, then relax. Keep the movement small and comfortable. Stop if the joint feels as though it is slipping. Do not add weights, overhead work or stretching. Suspected dislocation or subluxation needs medical assessment. Stop if pain, slipping or symptoms worsen during or after the work.",
+    "setup": [
+      "Sit supported, arm relaxed. Gently draw the shoulder blade back and down. No stretching, weights or overhead work."
+    ]
+  },
+  {
+    "id": "hand_sprain_recovery_support",
+    "instructions": "Protect the injured joint and avoid exercise or activity that aggravates it. During the first few days of a new sprain, rest from loading it and avoid massage or forced stretching. Follow any clinician-directed support or movement restrictions. Seek assessment for severe or worsening pain, deformity, inability to use the joint or loss of sensation.",
+    "setup": [
+      "Protect the joint. For the first few days, avoid loading, massage and forced stretching. Follow prescribed support."
+    ]
+  },
+  {
+    "id": "hand_sprain_reviewed_restore",
+    "instructions": "With the forearm supported and wrist comfortable, gently open the affected hand and bend the fingers into a loose fist, then straighten them within a pain-free range. Do not squeeze tightly, use a ball or band, force stiff joints or add impact. Follow any splint or tendon-protection instructions from your clinician. Stop if pain, slipping or symptoms worsen during or after the work.",
+    "setup": [
+      "Support the forearm. Open your hand, make a loose fist, then straighten. No squeezing or resistance."
+    ]
+  },
+  {
+    "id": "fingers_sprain_recovery_support",
+    "instructions": "Protect the injured joint and avoid exercise or activity that aggravates it. During the first few days of a new sprain, rest from loading it and avoid massage or forced stretching. Follow any clinician-directed support or movement restrictions. Seek assessment for severe or worsening pain, deformity, inability to use the joint or loss of sensation.",
+    "setup": [
+      "Protect the joint. For the first few days, avoid loading, massage and forced stretching. Follow prescribed support."
+    ]
+  },
+  {
+    "id": "fingers_sprain_reviewed_restore",
+    "instructions": "Support the affected hand and gently bend and straighten the injured finger within a comfortable pain-free range. Do not push it with the other hand, pull against a band, tap forcefully or add grip resistance. Follow any clinician-directed protection; do not bend a joint that you have been instructed to keep splinted straight. Stop if pain, slipping or symptoms worsen during or after the work.",
+    "setup": [
+      "Support the hand. Gently bend and straighten the finger. Follow splint instructions. No pulling or resistance."
+    ]
+  },
+  {
+    "id": "achilles_tendonitis_recovery_support",
+    "instructions": "Reduce activities that aggravate the affected tendon and keep the area comfortably supported. Avoid heavy lifting, strong gripping or twisting that worsens symptoms; do not repeatedly test the painful tendon. Keep ordinary comfortable movement as symptoms allow rather than applying a universal prolonged-rest timetable. Follow any clinician-directed restrictions. Sudden severe pain, a snap or pop with loss of function, suspected rupture, a hot red swollen area, fever or altered sensation needs medical assessment. Reduce provocative running, hopping and forceful push-off; do not stretch into deep dorsiflexion or use heel drops below floor level when insertional status is unknown.",
+    "setup": [
+      "Keep moving gently. Avoid painful running and push-off. No deep calf stretches or heel drops below floor level if injury site is unclear."
+    ]
+  },
+  {
+    "id": "achilles_tendonitis_reviewed_restore",
+    "instructions": "Sit with the affected foot flat on the floor and the knee bent. Slowly lift the heel within a comfortable pain-free range, then lower it to floor level with the forefoot resting on the floor. Do not add weight, stand on a step, drop below floor level or bounce. This is seated movement, not a strength test or a required isometric-first protocol. Stop if pain or symptoms worsen during or after the movement. This conservative baseline does not establish readiness for resistance or sport.",
+    "setup": [
+      "Sit with your foot flat. Slowly lift and lower the heel. Keep the forefoot down. No step, weight or bounce."
+    ]
+  },
+  {
+    "id": "achilles_tendonitis_eccentric_calf_drops_on_step",
+    "instructions": "Beside stable support on firm level ground, raise both heels, then transfer weight to the affected leg and slowly lower its heel only to the floor. Do not use a step, lower into deep dorsiflexion, increase depth or add speed or weight. Stop if symptoms worsen during or after the work.",
+    "setup": [
+      "Hold support on flat ground. Rise on both feet, then lower on the affected side. No step or added load."
+    ],
+    "stop": "symptoms worsen during or after exercise. Ask your clinician to review it.",
+    "warnings": [],
+    "replacedWarnings": []
+  },
+  {
+    "id": "shoulder_tendonitis_recovery_support",
+    "instructions": "Reduce activities that aggravate the affected tendon and keep the area comfortably supported. Avoid heavy lifting, strong gripping or twisting that worsens symptoms; do not repeatedly test the painful tendon. Keep ordinary comfortable movement as symptoms allow rather than applying a universal prolonged-rest timetable. Follow any clinician-directed restrictions. Sudden severe pain, a snap or pop with loss of function, suspected rupture, a hot red swollen area, fever or altered sensation needs medical assessment. Reduce provocative overhead work and end-range loading; do not force the arm behind the body.",
+    "setup": [
+      "Keep the arm moving comfortably. Ease off overhead work, end-range loading and reaching behind you."
+    ]
+  },
+  {
+    "id": "shoulder_tendonitis_reviewed_restore",
+    "instructions": "Sit upright with the affected elbow comfortably bent and tucked by your side. Gently turn the forearm outwards within a small comfortable pain-free range, then return. Keep the upper arm by your side; do not force rotation, raise the arm overhead or add a weight or band. Stop if pain or symptoms worsen during or after the movement. This conservative baseline does not establish readiness for resistance or sport.",
+    "setup": [
+      "Sit with elbow tucked. Gently turn the forearm out and back. Keep it pain-free. No weights or bands."
+    ]
+  },
+  {
+    "id": "shoulder_tendonitis_wall_push_up",
+    "instructions": "Stand facing a stable wall, close enough to reach it comfortably without leaning. Place both hands on the wall at shoulder height, slightly wider than shoulder width, turned out slightly, with elbows below shoulders. Keep your body tall and feet fixed near the wall. Slowly bend your elbows a small comfortable amount to bring your body towards the wall, then gently push back. Keep within a pain-free range and clinician restrictions. Do not move your feet further back, lower your hands, add resistance or work to fatigue. Stop for pain, worsening symptoms during or after work, weakness or a feeling of instability.",
+    "setup": [
+      "Hands at shoulder height on a wall. Feet close and fixed. Elbows below shoulders. Bend a little, then push back. No added load."
+    ],
+    "stop": "pain, worsening symptoms, weakness or instability during or after exercise.",
+    "warnings": [],
+    "replacedWarnings": []
+  },
+  {
+    "id": "biceps_tendonitis_recovery_support",
+    "instructions": "Reduce activities that aggravate the affected tendon and keep the area comfortably supported. Avoid heavy lifting, strong gripping or twisting that worsens symptoms; do not repeatedly test the painful tendon. Keep ordinary comfortable movement as symptoms allow rather than applying a universal prolonged-rest timetable. Follow any clinician-directed restrictions. Sudden severe pain, a snap or pop with loss of function, suspected rupture, a hot red swollen area, fever or altered sensation needs medical assessment. Reduce provocative overhead work and end-range loading; do not force the arm behind the body.",
+    "setup": [
+      "Keep the arm moving comfortably. Ease off overhead work, end-range loading and reaching behind you."
+    ]
+  },
+  {
+    "id": "biceps_tendonitis_reviewed_restore",
+    "instructions": "With the upper arm comfortably by your side, gently bend and straighten the affected elbow within a pain-free range. Keep the shoulder relaxed and the hand empty. Do not stretch the arm behind the body, force forearm rotation, use an incline bench or add resistance. This maintains comfortable arm movement; it does not select a proximal or distal biceps strengthening protocol. Stop if pain or symptoms worsen during or after the movement. This conservative baseline does not establish readiness for resistance or sport.",
+    "setup": [
+      "Arm by your side, hand empty. Gently bend and straighten the elbow. No forced rotation or reaching behind you."
+    ]
+  },
+  {
+    "id": "forearm_tendonitis_recovery_support",
+    "instructions": "Reduce activities that aggravate the affected tendon and keep the area comfortably supported. Avoid heavy lifting, strong gripping or twisting that worsens symptoms; do not repeatedly test the painful tendon. Keep ordinary comfortable movement as symptoms allow rather than applying a universal prolonged-rest timetable. Follow any clinician-directed restrictions. Sudden severe pain, a snap or pop with loss of function, suspected rupture, a hot red swollen area, fever or altered sensation needs medical assessment. Reduce provocative grip and repetitive hand loading; follow any individual splint advice without changing prescribed protection.",
+    "setup": [
+      "Keep moving gently. Ease off hard grip and repeated hand loading. Follow any splint advice."
+    ]
+  },
+  {
+    "id": "forearm_tendonitis_reviewed_restore",
+    "instructions": "Sit with the affected forearm supported on a table and the hand relaxed. Gently bend and straighten the wrist within a small comfortable pain-free range. Do not grip tightly, force a stretch or add a weight or band. This maintains comfortable movement without choosing a flexor or extensor strengthening protocol. Stop if pain or symptoms worsen during or after the movement. This conservative baseline does not establish readiness for resistance or sport.",
+    "setup": [
+      "Rest your forearm on a table. Gently bend and straighten the wrist. No gripping, forced stretch or weights."
+    ]
+  },
+  {
+    "id": "elbow_tendonitis_recovery_support",
+    "instructions": "Reduce activities that aggravate the affected tendon and keep the area comfortably supported. Avoid heavy lifting, strong gripping or twisting that worsens symptoms; do not repeatedly test the painful tendon. Keep ordinary comfortable movement as symptoms allow rather than applying a universal prolonged-rest timetable. Follow any clinician-directed restrictions. Sudden severe pain, a snap or pop with loss of function, suspected rupture, a hot red swollen area, fever or altered sensation needs medical assessment. Reduce provocative grip and repetitive hand loading; follow any individual splint advice without changing prescribed protection.",
+    "setup": [
+      "Keep moving gently. Ease off hard grip and repeated hand loading. Follow any splint advice."
+    ]
+  },
+  {
+    "id": "elbow_tendonitis_reviewed_restore",
+    "instructions": "Keep the affected upper arm comfortably by your side and slowly bend and straighten the elbow within a pain-free range with the hand empty. Do not force end range, squeeze a ball, perform wrist curls or add resistance. A red, hot or swollen elbow needs assessment before exercise. This baseline does not diagnose lateral, medial or posterior tendon involvement. Stop if pain or symptoms worsen during or after the movement. This conservative baseline does not establish readiness for resistance or sport.",
+    "setup": [
+      "Arm by your side, hand empty. Gently bend and straighten the elbow. No ball, weights or wrist curls."
+    ]
+  },
+  {
+    "id": "elbow_tendonitis_supported_hand_weight_wrist_extension",
+    "instructions": "Support the affected forearm palm-down on a table with the wrist free to move. With the hand empty, raise the wrist in the comfortable range, within any clinician restrictions, then slowly lower over five seconds. Keep the forearm supported. No dumbbell, band, forceful grip, forced end range, speed or automatic increase. Stop if symptoms worsen during or after the work.",
+    "setup": [
+      "Forearm palm-down on a table. Lift the empty hand, then lower over 5 seconds. No forced range."
+    ],
+    "stop": "symptoms worsen during or after exercise. Ask your clinician to review it.",
+    "warnings": [],
+    "replacedWarnings": []
+  },
+  {
+    "id": "wrist_tendonitis_recovery_support",
+    "instructions": "Reduce activities that aggravate the affected tendon and keep the area comfortably supported. Avoid heavy lifting, strong gripping or twisting that worsens symptoms; do not repeatedly test the painful tendon. Keep ordinary comfortable movement as symptoms allow rather than applying a universal prolonged-rest timetable. Follow any clinician-directed restrictions. Sudden severe pain, a snap or pop with loss of function, suspected rupture, a hot red swollen area, fever or altered sensation needs medical assessment. Reduce provocative grip and repetitive hand loading; follow any individual splint advice without changing prescribed protection.",
+    "setup": [
+      "Keep moving gently. Ease off hard grip and repeated hand loading. Follow any splint advice."
+    ]
+  },
+  {
+    "id": "wrist_tendonitis_pronation_supination_twists",
+    "instructions": "Sit with the affected elbow by your side and the forearm comfortably supported. With the hand empty and wrist relaxed, slowly turn the palm upwards and downwards within a small pain-free range. Do not force twisting, hold a weight, add a band or use rapid pulses. Follow any clinician-directed splint or movement restriction. Stop if pain or symptoms worsen during or after the movement. This conservative baseline does not establish readiness for resistance or sport.",
+    "setup": [
+      "Support the forearm with elbow tucked. Turn the empty palm up and down. No weights or forced twisting."
+    ]
+  },
+  {
+    "id": "hand_tendonitis_recovery_support",
+    "instructions": "Reduce activities that aggravate the affected tendon and keep the area comfortably supported. Avoid heavy lifting, strong gripping or twisting that worsens symptoms; do not repeatedly test the painful tendon. Keep ordinary comfortable movement as symptoms allow rather than applying a universal prolonged-rest timetable. Follow any clinician-directed restrictions. Sudden severe pain, a snap or pop with loss of function, suspected rupture, a hot red swollen area, fever or altered sensation needs medical assessment. Reduce provocative grip and repetitive hand loading; follow any individual splint advice without changing prescribed protection.",
+    "setup": [
+      "Keep moving gently. Ease off hard grip and repeated hand loading. Follow any splint advice."
+    ]
+  },
+  {
+    "id": "hand_tendonitis_reviewed_restore",
+    "instructions": "Support the affected hand with the wrist comfortable. Start with the fingers straight, gently bend the middle and end joints into a small hook while keeping the knuckles straight, then return. Stay within a comfortable pain-free range; do not force a fist, squeeze a ball or add putty, bands or grip resistance. Stop if a finger catches or locks; follow any clinician-directed splint restrictions. Stop if pain or symptoms worsen during or after the movement. This conservative baseline does not establish readiness for resistance or sport.",
+    "setup": [
+      "Support your hand. Bend the middle and end finger joints into a hook. Keep knuckles straight. No squeezing."
+    ]
+  },
+  {
+    "id": "fingers_tendonitis_recovery_support",
+    "instructions": "Reduce activities that aggravate the affected tendon and keep the area comfortably supported. Avoid heavy lifting, strong gripping or twisting that worsens symptoms; do not repeatedly test the painful tendon. Keep ordinary comfortable movement as symptoms allow rather than applying a universal prolonged-rest timetable. Follow any clinician-directed restrictions. Sudden severe pain, a snap or pop with loss of function, suspected rupture, a hot red swollen area, fever or altered sensation needs medical assessment. Reduce provocative grip and repetitive hand loading; follow any individual splint advice without changing prescribed protection.",
+    "setup": [
+      "Keep moving gently. Ease off hard grip and repeated hand loading. Follow any splint advice."
+    ]
+  },
+  {
+    "id": "fingers_tendonitis_reviewed_restore",
+    "instructions": "Support the affected hand with the wrist comfortable. Gently bend and straighten the injured finger within a small pain-free range, then relax. Do not force a locked finger, pull it with the other hand, use putty or squeeze a ball. Stop if the finger catches or locks; follow any clinician-directed splint restrictions. Stop if pain or symptoms worsen during or after the movement. This conservative baseline does not establish readiness for resistance or sport.",
+    "setup": [
+      "Support the hand. Gently bend and straighten the finger. Don’t force a locked finger or squeeze a ball."
+    ]
+  },
+  {
+    "id": "shoulder_impingement_recovery_support",
+    "instructions": "Reduce provoking overhead reaching, heavy pressing and movement behind the body. Keep ordinary comfortable activity rather than immobilizing the shoulder routinely. Support the arm comfortably when resting. Follow individual movement restrictions. Stop if symptoms worsen during or after the movement. Seek assessment for catching, locking, loss of function, altered sensation, a hot swollen joint or fever.",
+    "setup": [
+      "Move gently. Ease off overhead reaching, heavy pressing and reaching behind you."
+    ]
+  },
+  {
+    "id": "shoulder_impingement_scapular_wall_slides_with_chin_tuck",
+    "instructions": "Stand facing a smooth wall with a cloth under the affected hand. Gently slide the hand upwards only through a comfortable range no higher than shoulder level, then return. Do not lean body weight heavily into the arm, force a painful arc, add resistance or lift overhead. Keep the neck comfortable; no forced chin tuck or posture correction is required. Stop if symptoms worsen during or after the movement. Seek assessment for catching, locking, loss of function, altered sensation, a hot swollen joint or fever.",
+    "setup": [
+      "With a cloth under your hand, slide it up a wall to shoulder height or lower. No leaning or pushing through pain."
+    ]
+  },
+  {
+    "id": "hip_impingement_recovery_support",
+    "instructions": "Reduce provoking deep squats, twisting, crossing the leg into an uncomfortable position and high-impact activity. Pace everyday activities and avoid prolonged positions that reproduce the pinch. Follow individually advised weight-bearing and movement restrictions; do not use band traction to force range. Stop if symptoms worsen during or after the movement. Seek assessment for catching, locking, loss of function, altered sensation, a hot swollen joint or fever.",
+    "setup": [
+      "Pace everyday movement. Avoid painful deep squats, twisting, crossed legs and impact. Follow weight-bearing limits."
+    ]
+  },
+  {
+    "id": "hip_impingement_90_90_hip_switches",
+    "instructions": "Lie on your back with the affected knee comfortably bent and the foot resting on the surface. Slowly let the knee move a small amount outwards, then return to the starting position within a pain-free range. Keep the pelvis supported. Do not cross the knee inward, pull it towards the chest, force a deep rotation position or add a band. This replaces the extreme seated hip-switch positions with protected rotation. Stop if symptoms worsen during or after the movement. Seek assessment for catching, locking, loss of function, altered sensation, a hot swollen joint or fever.",
+    "setup": [
+      "Lie back, knee bent and foot down. Let the knee move slightly out, then back. No forced rotation or bands."
+    ]
+  },
+  {
+    "id": "ankle_impingement_recovery_support",
+    "instructions": "Reduce provoking impact, hill running, deep loaded ankle bending and forceful tiptoe work. Pace ordinary walking and use individually advised supportive footwear. The app does not distinguish front from back ankle impingement, so do not force either end of ankle range or use band traction to clear a pinch. Stop if symptoms worsen during or after the movement. Seek assessment for catching, locking, loss of function, altered sensation, a hot swollen joint or fever.",
+    "setup": [
+      "Pace walking. Ease off impact, hills, deep ankle bends and hard push-off. Use prescribed footwear."
+    ]
+  },
+  {
+    "id": "ankle_impingement_reviewed_restore",
+    "instructions": "Sit with the affected lower leg supported and the foot free to move. Slowly move the ankle a small amount upwards and downwards around a comfortable middle range. Do not force pointing the toes, deep upward bending, a loaded knee-over-toe lunge or a stretch into a pinch. Keep the movement unweighted and controlled; follow any clinician-directed movement restriction. Stop if symptoms worsen during or after the movement. Seek assessment for catching, locking, loss of function, altered sensation, a hot swollen joint or fever.",
+    "setup": [
+      "Support the lower leg. Gently move your ankle up and down in the middle of its range. No forcing or resistance."
+    ]
+  },
+  {
+    "id": "elbow_impingement_recovery_support",
+    "instructions": "Reduce provoking forceful elbow straightening, repetitive throwing, heavy triceps work and pressing. Rest from activities that reproduce the pinch and follow individual restrictions. Persistent catching, locking or a mechanical block needs assessment rather than repeated attempts to force movement. Stop if symptoms worsen during or after the movement. Seek assessment for catching, locking, loss of function, altered sensation, a hot swollen joint or fever.",
+    "setup": [
+      "Ease off throwing, heavy triceps work, pressing and hard elbow lockout."
+    ]
+  },
+  {
+    "id": "elbow_impingement_elbow_cars",
+    "instructions": "Sit with the affected upper arm by your side and the forearm comfortably supported. With the hand empty, slowly bend and straighten the elbow through a small comfortable range. Stop short of a pinch and do not force full straightening, rotate against resistance, perform a large end-range CAR or add weight. Stop and seek assessment for catching, locking or a blocked movement. Stop if symptoms worsen during or after the movement. Seek assessment for catching, locking, loss of function, altered sensation, a hot swollen joint or fever.",
+    "setup": [
+      "Support your forearm with the arm by your side. Bend and straighten the empty arm gently. No forcing."
+    ]
+  },
+  {
+    "id": "wrist_impingement_recovery_support",
+    "instructions": "Reduce provoking grip, pushing through the hand, loaded wrist extension and repetitive wrist compression. Rest the wrist in a comfortable supported position and follow clinician-directed splint or immobilization advice without changing it. Do not perform band distraction, push-ups, resisted side-to-side holds or force range to clear a pinch. The subtype and safe release from protection are not captured, so automatic wrist movement and loading remain unavailable. Stop if symptoms worsen during or after the movement. Seek assessment for catching, locking, loss of function, altered sensation, a hot swollen joint or fever.",
+    "setup": [
+      "Support the wrist. Ease off heavy grip, pushing and loaded wrist bending."
+    ]
+  },
+  {
+    "id": "toe_hyperextension_recovery_support",
+    "instructions": "Protect the affected toe from being bent backwards again. Pause provoking push-off, tiptoe work, running and jumping. Rest the foot in a comfortable supported position. Follow any individually prescribed footwear, walking support or weight-bearing restriction without changing it. The affected toe, joint stability and injury grade need assessment before toe curls, stretching or loaded forefoot work; this guidance does not diagnose turf toe. Stop automatic rehab and seek assessment for giving way, locking, suspected instability, deformity, major swelling or loss of joint use. Seek urgent help for altered sensation, a cold or blue limb, or symptoms suggesting a fracture, dislocation or tear. Follow clinician restrictions. If symptoms worsen, stop the provoking activity and seek assessment rather than testing the joint.",
+    "setup": [
+      "Support the foot. Avoid bending the toe back, hard push-off, running and jumping."
+    ]
+  },
+  {
+    "id": "fingers_hyperextension_recovery_support",
+    "instructions": "Protect the injured finger from being pulled or bent backwards. Avoid gripping against resistance, catching impacts and contact work. Rest the hand comfortably supported. Follow any hand-therapist splint or strapping instructions exactly; do not change the finger position, undo the splint for app exercises or decide when to stop wearing it. Finger exercises need the assessed injury and individual protection plan; no automatic stretching or finger holds are prescribed. Stop automatic rehab and seek assessment for giving way, locking, suspected instability, deformity, major swelling or loss of joint use. Seek urgent help for altered sensation, a cold or blue limb, or symptoms suggesting a fracture, dislocation or tear. Follow clinician restrictions. If symptoms worsen, stop the provoking activity and seek assessment rather than testing the joint.",
+    "setup": [
+      "Support the hand. Avoid bending the finger back, hard gripping and catching impacts."
+    ]
+  },
+  {
+    "id": "elbow_hyperextension_recovery_support",
+    "instructions": "Protect the elbow from repeat over-straightening. Pause pressing, throwing, forceful lockout and resisted elbow work. Support the arm comfortably at rest and follow any individually prescribed sling or movement restriction. Do not test stability, push into full extension or begin wall presses. The hospital movement advice assumes an assessed soft-tissue injury without broken bones; an app hyperextension label does not establish that assessment. Stop automatic rehab and seek assessment for giving way, locking, suspected instability, deformity, major swelling or loss of joint use. Seek urgent help for altered sensation, a cold or blue limb, or symptoms suggesting a fracture, dislocation or tear. Follow clinician restrictions. If symptoms worsen, stop the provoking activity and seek assessment rather than testing the joint.",
+    "setup": [
+      "Support the arm. Avoid pressing, throwing and hard elbow lockout."
+    ]
+  },
+  {
+    "id": "wrist_hyperextension_recovery_support",
+    "instructions": "Protect the wrist from being bent backwards again and from weight through the palm or knuckles. Pause pushing, loaded wrist extension and heavy grip work. Rest the forearm and hand comfortably supported. Follow any individually prescribed splint and movement restriction; do not remove or taper protection because symptoms improve. Assessment of the injured wrist and its stability is needed before stretching, push-ups or resistance work. Stop automatic rehab and seek assessment for giving way, locking, suspected instability, deformity, major swelling or loss of joint use. Seek urgent help for altered sensation, a cold or blue limb, or symptoms suggesting a fracture, dislocation or tear. Follow clinician restrictions. If symptoms worsen, stop the provoking activity and seek assessment rather than testing the joint.",
+    "setup": [
+      "Support the forearm and hand. Avoid bending the wrist back, pushing through the hand and heavy grip."
+    ]
+  },
+  {
+    "id": "hand_hyperextension_recovery_support",
+    "instructions": "Protect the injured hand from repeated backward bending, forceful gripping and contact impacts. Support the hand comfortably at rest and avoid using it to bear body weight. Follow any individually prescribed hand protection and movement restrictions. The exact injured joint and safe movement range need assessment; do not pull fingers backwards, perform backhand wall crawls or follow a generic wrist or finger exercise protocol. Stop automatic rehab and seek assessment for giving way, locking, suspected instability, deformity, major swelling or loss of joint use. Seek urgent help for altered sensation, a cold or blue limb, or symptoms suggesting a fracture, dislocation or tear. Follow clinician restrictions. If symptoms worsen, stop the provoking activity and seek assessment rather than testing the joint.",
+    "setup": [
+      "Support the hand. Avoid backward bending, hard grip, contact and weight through the hand."
+    ]
+  },
+  {
+    "id": "shoulder_hyperextension_recovery_support",
+    "instructions": "Protect the shoulder from repeat backward overstretching. Pause provoking reaching behind the body, bottom-range pressing, heavy lifting and contact work. Support the arm comfortably at rest and follow any individually prescribed sling or movement restriction without changing it. Do not test shoulder stability, force range or introduce band presses. Movement rehabilitation needs the assessed injury and individual restrictions; this guidance does not establish that the joint is stable. Stop automatic rehab and seek assessment for giving way, locking, suspected instability, deformity, major swelling or loss of joint use. Seek urgent help for altered sensation, a cold or blue limb, or symptoms suggesting a fracture, dislocation or tear. Follow clinician restrictions. If symptoms worsen, stop the provoking activity and seek assessment rather than testing the joint.",
+    "setup": [
+      "Support the arm. Avoid reaching behind you, deep pressing, heavy lifting and contact."
+    ]
+  },
+  {
+    "id": "heel_contusion_recovery_support",
+    "instructions": "Protect the bruised heel from repeated hard landings, running and direct pressure. Rest the foot comfortably supported and reduce provoking standing or walking. Follow any clinician-advised footwear, heel support or weight-bearing restriction. Do not tap or roll the bruised heel to desensitize it, start barefoot loading or assume that heel tenderness rules out a bone injury. The app does not distinguish heel-pad from deeper heel injury, so automatic exercises remain unavailable. Stop if symptoms worsen during or after the activity. Seek assessment for increasing or excessive swelling, an expanding lump or hematoma, inability to use or bear weight on the limb, or major loss of function. Seek urgent help for severe pain with tense swelling, compartment syndrome concern, altered sensation, a cold limb or circulation changes, an open wound, or suspected fracture, dislocation or tear. Follow clinician restrictions; CALM or RESTORE is not return-to-contact clearance.",
+    "setup": [
+      "Support the heel. Ease off painful walking and standing. Avoid running, hard landings and pressure."
+    ]
+  },
+  {
+    "id": "shin_contusion_recovery_support",
+    "instructions": "Protect the bruised shin from kicks, pad contact and kneeling pressure. Rest the leg comfortably supported and reduce provoking prolonged standing or walking. Follow any clinician-prescribed support or weight-bearing restriction. Do not use sticks, percussion devices or rollers over the bruise, or test contact tolerance. The exact depth of the impact injury is not established, so direct shin loading and automatic exercises remain unavailable. Stop if symptoms worsen during or after the activity. Seek assessment for increasing or excessive swelling, an expanding lump or hematoma, inability to use or bear weight on the limb, or major loss of function. Seek urgent help for severe pain with tense swelling, compartment syndrome concern, altered sensation, a cold limb or circulation changes, an open wound, or suspected fracture, dislocation or tear. Follow clinician restrictions; CALM or RESTORE is not return-to-contact clearance.",
+    "setup": [
+      "Support the leg. Ease off painful walking and standing. Avoid kicks, pads and kneeling."
+    ]
+  },
+  {
+    "id": "quads_contusion_recovery_support",
+    "instructions": "Protect the bruised thigh from further blows, deep squatting, kicking and provoking knee loading. Rest the leg comfortably supported and follow any clinician-prescribed position, wrap, walking support or movement restriction. Do not massage, use a percussion gun, force a thigh stretch or deepen a wall sit. Do not set or remove a bent-knee brace yourself; the extent of the contusion and safe knee movement need individual assessment. Stop if symptoms worsen during or after the activity. Seek assessment for increasing or excessive swelling, an expanding lump or hematoma, inability to use or bear weight on the limb, or major loss of function. Seek urgent help for severe pain with tense swelling, compartment syndrome concern, altered sensation, a cold limb or circulation changes, an open wound, or suspected fracture, dislocation or tear. Follow clinician restrictions; CALM or RESTORE is not return-to-contact clearance.",
+    "setup": [
+      "Support the leg. Avoid blows, deep squats, kicking and painful knee loading."
+    ]
+  },
+  {
+    "id": "biceps_contusion_recovery_support",
+    "instructions": "Protect the bruised front of the upper arm from contact, heavy pulling and repeated resisted elbow bending. Support the arm comfortably at rest and follow individual movement/support restrictions. Avoid direct massage or percussion, forceful stretching and faster arm swings to test tolerance. A muscle bruise label does not exclude deeper muscle or tendon injury; automatic resistance or stretching is not prescribed. Stop if symptoms worsen during or after the activity. Seek assessment for increasing or excessive swelling, an expanding lump or hematoma, inability to use or bear weight on the limb, or major loss of function. Seek urgent help for severe pain with tense swelling, compartment syndrome concern, altered sensation, a cold limb or circulation changes, an open wound, or suspected fracture, dislocation or tear. Follow clinician restrictions; CALM or RESTORE is not return-to-contact clearance.",
+    "setup": [
+      "Support the arm. Avoid contact, heavy pulling and resisted curls."
+    ]
+  },
+  {
+    "id": "triceps_contusion_recovery_support",
+    "instructions": "Protect the bruised back of the upper arm from contact, heavy pressing and resisted elbow straightening. Support the arm comfortably at rest and follow individual movement/support restrictions. Do not apply vibration balls, force an overhead stretch or increase arm-circle range to test recovery. Automatic stretching or resistance work needs an assessed injury and is not prescribed here. Stop if symptoms worsen during or after the activity. Seek assessment for increasing or excessive swelling, an expanding lump or hematoma, inability to use or bear weight on the limb, or major loss of function. Seek urgent help for severe pain with tense swelling, compartment syndrome concern, altered sensation, a cold limb or circulation changes, an open wound, or suspected fracture, dislocation or tear. Follow clinician restrictions; CALM or RESTORE is not return-to-contact clearance.",
+    "setup": [
+      "Support the arm. Avoid contact, heavy pressing and resisted elbow straightening."
+    ]
+  },
+  {
+    "id": "forearm_contusion_recovery_support",
+    "instructions": "Protect the bruised forearm from contact, heavy grip work and resisted wrist movement. Support the arm comfortably without pressing on the bruise and follow any prescribed support or movement restriction. Do not roll a ball over the injured tissue or use a band as a recovery flush. Increasing tight swelling, abnormal sensation or circulation needs assessment rather than further loading. Stop if symptoms worsen during or after the activity. Seek assessment for increasing or excessive swelling, an expanding lump or hematoma, inability to use or bear weight on the limb, or major loss of function. Seek urgent help for severe pain with tense swelling, compartment syndrome concern, altered sensation, a cold limb or circulation changes, an open wound, or suspected fracture, dislocation or tear. Follow clinician restrictions; CALM or RESTORE is not return-to-contact clearance.",
+    "setup": [
+      "Support the forearm without pressing on the bruise. Avoid contact, heavy grip and resisted wrist work."
+    ]
+  },
+  {
+    "id": "shoulder_contusion_recovery_support",
+    "instructions": "Protect the bruised shoulder from repeated contact, heavy lifting and provoking reaching. Support the arm comfortably when resting and follow any individual sling or movement restriction. Do not press a ball or percussion device into the bruise, hang from a trap bar or add band resistance. This protection guidance does not establish structural healing or readiness for contact. Stop if symptoms worsen during or after the activity. Seek assessment for increasing or excessive swelling, an expanding lump or hematoma, inability to use or bear weight on the limb, or major loss of function. Seek urgent help for severe pain with tense swelling, compartment syndrome concern, altered sensation, a cold limb or circulation changes, an open wound, or suspected fracture, dislocation or tear. Follow clinician restrictions; CALM or RESTORE is not return-to-contact clearance.",
+    "setup": [
+      "Rest the arm supported. Follow sling limits. Avoid contact, heavy lifting, painful reaches and pressure."
+    ],
+    "stop": "symptoms worsen during or after activity.",
+    "warnings": [
+      "Get urgent help for severe pain with tight swelling, changed feeling or circulation, a cold arm, an open wound, or a suspected break, dislocation, tear or compartment syndrome."
+    ],
+    "replacedWarnings": [
+      "Seek urgent help for severe pain with tense swelling, compartment syndrome concern, altered sensation, a cold limb or circulation changes, an open wound, or suspected fracture, dislocation or tear."
+    ]
+  },
+  {
+    "id": "shoulder_contusion_passive_arm_hang_trap_bar_support",
+    "instructions": "Stand beside a stable support and lean slightly forwards with the uninjured hand supporting you. Let the affected arm hang relaxed, then gently allow a small slow forward-and-back pendulum movement within a comfortable range. Keep the hand empty; do not hang from a bar, pull the shoulder, swing forcefully, add weight or force range. Follow any clinician movement restriction and stop if this provokes the bruised shoulder. Stop if symptoms worsen during or after the activity. Seek assessment for increasing or excessive swelling, an expanding lump or hematoma, inability to use or bear weight on the limb, or major loss of function. Seek urgent help for severe pain with tense swelling, compartment syndrome concern, altered sensation, a cold limb or circulation changes, an open wound, or suspected fracture, dislocation or tear. Follow clinician restrictions; CALM or RESTORE is not return-to-contact clearance.",
+    "setup": [
+      "Support yourself with the other hand. Let the affected arm hang and swing gently. No weights or pressure."
+    ]
+  },
+  {
+    "id": "elbow_contusion_recovery_support",
+    "instructions": "Protect the bruised elbow from contact, leaning on the injured area, heavy carrying and forceful pressing. Support the arm comfortably without pressure on the bruise and follow any individual sling or movement restriction. Do not apply a massage gun or push the elbow against a wall to build contact tolerance. Stop if symptoms worsen during or after the activity. Seek assessment for increasing or excessive swelling, an expanding lump or hematoma, inability to use or bear weight on the limb, or major loss of function. Seek urgent help for severe pain with tense swelling, compartment syndrome concern, altered sensation, a cold limb or circulation changes, an open wound, or suspected fracture, dislocation or tear. Follow clinician restrictions; CALM or RESTORE is not return-to-contact clearance.",
+    "setup": [
+      "Support the elbow without pressure. Avoid contact, leaning, heavy carrying and hard pressing."
+    ]
+  },
+  {
+    "id": "elbow_contusion_gentle_elbow_slides_on_wall",
+    "instructions": "Sit with the upper arm relaxed by your side and the hand empty. Slowly bend and straighten the affected elbow through a small comfortable range, stopping short of pain. Do not press on a wall, lean on the bruise, force straightening or add resistance. Follow any clinician movement restriction; this is movement only, not pushing or contact preparation. Stop if symptoms worsen during or after the activity. Seek assessment for increasing or excessive swelling, an expanding lump or hematoma, inability to use or bear weight on the limb, or major loss of function. Seek urgent help for severe pain with tense swelling, compartment syndrome concern, altered sensation, a cold limb or circulation changes, an open wound, or suspected fracture, dislocation or tear. Follow clinician restrictions; CALM or RESTORE is not return-to-contact clearance.",
+    "setup": [
+      "Arm by your side, hand empty. Slowly bend and straighten the elbow. Stop short of pain."
+    ]
+  },
+  {
+    "id": "wrist_contusion_recovery_support",
+    "instructions": "Protect the bruised wrist from contact, heavy grip, pushing through the hand and repeated provoking wrist loading. Rest the forearm and hand comfortably supported and follow prescribed splint or movement restrictions. Do not roll or tap the bruise, add glove impact or remove protection because its colour fades. Stop if symptoms worsen during or after the activity. Seek assessment for increasing or excessive swelling, an expanding lump or hematoma, inability to use or bear weight on the limb, or major loss of function. Seek urgent help for severe pain with tense swelling, compartment syndrome concern, altered sensation, a cold limb or circulation changes, an open wound, or suspected fracture, dislocation or tear. Follow clinician restrictions; CALM or RESTORE is not return-to-contact clearance.",
+    "setup": [
+      "Support the wrist. Avoid contact, heavy grip, pushing and pressure on the bruise."
+    ]
+  },
+  {
+    "id": "wrist_contusion_wrist_flexion_extension_passes",
+    "instructions": "Support the forearm on a table with the hand relaxed and free to move beyond the edge. Slowly move the wrist a small amount upwards and downwards within a comfortable non-provoking range. Keep the hand empty and do not grip, stretch with the other hand, press on the bruise or add resistance. Follow individual splint and movement restrictions. Stop if symptoms worsen during or after the activity. Seek assessment for increasing or excessive swelling, an expanding lump or hematoma, inability to use or bear weight on the limb, or major loss of function. Seek urgent help for severe pain with tense swelling, compartment syndrome concern, altered sensation, a cold limb or circulation changes, an open wound, or suspected fracture, dislocation or tear. Follow clinician restrictions; CALM or RESTORE is not return-to-contact clearance.",
+    "setup": [
+      "Rest your forearm on a table, hand off the edge. Move the empty wrist gently up and down."
+    ]
+  },
+  {
+    "id": "hand_contusion_recovery_support",
+    "instructions": "Protect the bruised hand from heavy gripping, carrying, punching and direct pressure. Rest it comfortably supported and follow any individually prescribed hand protection. Do not use contrast heat, ball pressure or a resisted grip squeeze as automatic treatment. New loss of movement or grip, excessive or increasing swelling, or altered sensation needs assessment. Stop if symptoms worsen during or after the activity. Seek assessment for increasing or excessive swelling, an expanding lump or hematoma, inability to use or bear weight on the limb, or major loss of function. Seek urgent help for severe pain with tense swelling, compartment syndrome concern, altered sensation, a cold limb or circulation changes, an open wound, or suspected fracture, dislocation or tear. Follow clinician restrictions; CALM or RESTORE is not return-to-contact clearance.",
+    "setup": [
+      "Support the hand. Avoid hard grip, heavy carrying, punching and direct pressure."
+    ]
+  },
+  {
+    "id": "hand_contusion_reviewed_restore",
+    "instructions": "With the forearm comfortably supported without pressure on the bruise, gently open and close the affected hand through a small comfortable range. Keep the hand empty; do not squeeze a ball, clench tightly, push fingers with the other hand or massage the bruised tissue. Stop if movement worsens symptoms and follow individual movement restrictions. Stop if symptoms worsen during or after the activity. Seek assessment for increasing or excessive swelling, an expanding lump or hematoma, inability to use or bear weight on the limb, or major loss of function. Seek urgent help for severe pain with tense swelling, compartment syndrome concern, altered sensation, a cold limb or circulation changes, an open wound, or suspected fracture, dislocation or tear. Follow clinician restrictions; CALM or RESTORE is not return-to-contact clearance.",
+    "setup": [
+      "Support the forearm off the bruise. Gently open and close the empty hand. No squeezing."
+    ]
+  },
+  {
+    "id": "fingers_contusion_recovery_support",
+    "instructions": "Protect the bruised fingers from catching impacts, punching, heavy grip and direct pressure. Rest the hand comfortably supported and follow any prescribed finger protection or movement restriction. Do not tap the fingers on a pad, grip a cold ball or roll the injured tissue to test contact tolerance. Stop if symptoms worsen during or after the activity. Seek assessment for increasing or excessive swelling, an expanding lump or hematoma, inability to use or bear weight on the limb, or major loss of function. Seek urgent help for severe pain with tense swelling, compartment syndrome concern, altered sensation, a cold limb or circulation changes, an open wound, or suspected fracture, dislocation or tear. Follow clinician restrictions; CALM or RESTORE is not return-to-contact clearance.",
+    "setup": [
+      "Support the fingers. Avoid catching impacts, punching, heavy grip and pressure."
+    ]
+  },
+  {
+    "id": "fingers_contusion_reviewed_restore",
+    "instructions": "Keep the hand relaxed and gently bend and straighten the affected fingers through a small comfortable range. Do not make a forceful fist, pull the fingers with the other hand, tap a pad or grip an object. Follow individual protection and movement restrictions and stop if the movement provokes the bruised fingers. Stop if symptoms worsen during or after the activity. Seek assessment for increasing or excessive swelling, an expanding lump or hematoma, inability to use or bear weight on the limb, or major loss of function. Seek urgent help for severe pain with tense swelling, compartment syndrome concern, altered sensation, a cold limb or circulation changes, an open wound, or suspected fracture, dislocation or tear. Follow clinician restrictions; CALM or RESTORE is not return-to-contact clearance.",
+    "setup": [
+      "Relax the hand. Gently bend and straighten the affected fingers. No hard fist, pulling or tapping."
+    ]
+  },
+  {
+    "id": "shoulder_pain_recovery_support",
+    "instructions": "Reduce provoking shoulder activity and heavy gym work. Keep ordinary gentle movement as symptoms allow; support the arm comfortably when resting. Follow clinician restrictions. Stop if activity makes symptoms worse or causes new symptoms. Seek assessment for persistent or worsening symptoms or reduced everyday function. Get urgent help for major trauma, deformity, inability to use or bear weight, marked or increasing swelling, a hot/red joint, fever or feeling unwell, locking/giving way, altered sensation, progressive weakness or circulation changes. This guidance does not identify the cause, establish healing or provide contact clearance.",
+    "setup": [
+      "Move gently. Ease off painful shoulder activity and heavy lifting. Support the arm at rest."
+    ]
+  },
+  {
+    "id": "elbow_pain_recovery_support",
+    "instructions": "Reduce clearly provoking elbow activity and avoid forceful self-testing. Keep comfortable ordinary movement; seek assessment for ongoing pain or reduced function. Follow clinician restrictions. Stop if activity makes symptoms worse or causes new symptoms. Seek assessment for persistent or worsening symptoms or reduced everyday function. Get urgent help for major trauma, deformity, inability to use or bear weight, marked or increasing swelling, a hot/red joint, fever or feeling unwell, locking/giving way, altered sensation, progressive weakness or circulation changes. This guidance does not identify the cause, establish healing or provide contact clearance.",
+    "setup": [
+      "Keep the elbow moving comfortably. Ease off painful work and avoid testing it hard."
+    ]
+  },
+  {
+    "id": "wrist_pain_recovery_support",
+    "instructions": "Reduce provoking wrist tasks, heavy lifting and tight gripping. Rest comfortably between activities while retaining gentle ordinary movement as tolerated. Follow clinician restrictions. Stop if activity makes symptoms worse or causes new symptoms. Seek assessment for persistent or worsening symptoms or reduced everyday function. Get urgent help for major trauma, deformity, inability to use or bear weight, marked or increasing swelling, a hot/red joint, fever or feeling unwell, locking/giving way, altered sensation, progressive weakness or circulation changes. This guidance does not identify the cause, establish healing or provide contact clearance.",
+    "setup": [
+      "Move the wrist gently. Ease off painful tasks, heavy lifting and hard grip."
+    ]
+  },
+  {
+    "id": "hand_pain_recovery_support",
+    "instructions": "Reduce provoking hand tasks, heavy carrying and tight gripping. Rest the hand comfortably and keep ordinary gentle movement as symptoms allow. Follow clinician restrictions. Stop if activity makes symptoms worse or causes new symptoms. Seek assessment for persistent or worsening symptoms or reduced everyday function. Get urgent help for major trauma, deformity, inability to use or bear weight, marked or increasing swelling, a hot/red joint, fever or feeling unwell, locking/giving way, altered sensation, progressive weakness or circulation changes. This guidance does not identify the cause, establish healing or provide contact clearance.",
+    "setup": [
+      "Move the hand gently. Ease off painful tasks, heavy carrying and hard grip."
+    ]
+  },
+  {
+    "id": "fingers_pain_recovery_support",
+    "instructions": "Reduce provoking finger tasks and heavy gripping. Avoid forcing movement or testing grip strength; follow individual support advice without prescribing taping here. Follow clinician restrictions. Stop if activity makes symptoms worse or causes new symptoms. Seek assessment for persistent or worsening symptoms or reduced everyday function. Get urgent help for major trauma, deformity, inability to use or bear weight, marked or increasing swelling, a hot/red joint, fever or feeling unwell, locking/giving way, altered sensation, progressive weakness or circulation changes. This guidance does not identify the cause, establish healing or provide contact clearance.",
+    "setup": [
+      "Ease off painful tasks and hard grip. Don’t force movement or test grip strength."
+    ]
+  },
+  {
+    "id": "knee_pain_recovery_support",
+    "instructions": "Reduce provoking knee weight-bearing and prolonged standing. Avoid loaded self-tests; seek assessment for locking, giving way or difficulty using the leg. Follow clinician restrictions. Stop if activity makes symptoms worse or causes new symptoms. Seek assessment for persistent or worsening symptoms or reduced everyday function. Get urgent help for major trauma, deformity, inability to use or bear weight, marked or increasing swelling, a hot/red joint, fever or feeling unwell, locking/giving way, altered sensation, progressive weakness or circulation changes. This guidance does not identify the cause, establish healing or provide contact clearance.",
+    "setup": [
+      "Ease off painful weight-bearing and long periods standing. Don’t test the knee under load."
+    ]
+  },
+  {
+    "id": "hip_pain_recovery_support",
+    "instructions": "Reduce provoking hip activity and heavy carrying. Keep comfortable ordinary movement without overdoing it; avoid forcing end-range stretches. Follow clinician restrictions. Stop if activity makes symptoms worse or causes new symptoms. Seek assessment for persistent or worsening symptoms or reduced everyday function. Get urgent help for major trauma, deformity, inability to use or bear weight, marked or increasing swelling, a hot/red joint, fever or feeling unwell, locking/giving way, altered sensation, progressive weakness or circulation changes. This guidance does not identify the cause, establish healing or provide contact clearance.",
+    "setup": [
+      "Keep moving comfortably. Ease off painful activity and heavy carrying. Don’t force deep stretches."
+    ]
+  },
+  {
+    "id": "lower_back_pain_recovery_support",
+    "instructions": "Keep comfortable daily activity and change position as needed. Reduce provoking tasks without prolonged bed rest; no cause of the back pain is inferred. Follow clinician restrictions. Stop if activity makes symptoms worse or causes new symptoms. Seek assessment for persistent or worsening symptoms or reduced everyday function. Get urgent help for major trauma, deformity, inability to use or bear weight, marked or increasing swelling, a hot/red joint, fever or feeling unwell, locking/giving way, altered sensation, progressive weakness or circulation changes. This guidance does not identify the cause, establish healing or provide contact clearance.",
+    "setup": [
+      "Keep moving comfortably. Change position often and ease off painful tasks."
+    ]
+  },
+  {
+    "id": "lower_back_pain_supine_pelvic_tilts",
+    "instructions": "Lie on your back with knees bent and feet resting on the floor. Gently tilt the pelvis to flatten the lower back slightly, then return slowly to neutral. Keep movement small and comfortable, breathe normally, and do not force an arch or hold tension. Follow clinician restrictions. Stop if activity makes symptoms worse or causes new symptoms. Seek assessment for persistent or worsening symptoms or reduced everyday function. Get urgent help for major trauma, deformity, inability to use or bear weight, marked or increasing swelling, a hot/red joint, fever or feeling unwell, locking/giving way, altered sensation, progressive weakness or circulation changes. This guidance does not identify the cause, establish healing or provide contact clearance.",
+    "setup": [
+      "Lie back, knees bent. Gently flatten your lower back, then release. Breathe normally. No forced arch."
+    ]
+  },
+  {
+    "id": "neck_stiffness_recovery_support",
+    "instructions": "Change position rather than holding the neck still for long periods. Keep gentle ordinary movement; do not force range or remove prescribed protection. Follow clinician restrictions. Stop if activity makes symptoms worse or causes new symptoms. Seek assessment for persistent or worsening symptoms or reduced everyday function. Get urgent help for major trauma, deformity, inability to use or bear weight, marked or increasing swelling, a hot/red joint, fever or feeling unwell, locking/giving way, altered sensation, progressive weakness or circulation changes. This guidance does not identify the cause, establish healing or provide contact clearance.",
+    "setup": [
+      "Change position often. Move your neck gently. Don’t force range or remove prescribed support."
+    ]
+  },
+  {
+    "id": "neck_stiffness_neck_cars_controlled_articular_rotations",
+    "instructions": "Sit upright with shoulders relaxed. Slowly turn the head a small comfortable amount to one side, then return to the middle. Use unassisted movement only; no neck circles, forced range, resistance, traction or sustained stretch. Follow clinician restrictions. Stop if activity makes symptoms worse or causes new symptoms. Seek assessment for persistent or worsening symptoms or reduced everyday function. Get urgent help for major trauma, deformity, inability to use or bear weight, marked or increasing swelling, a hot/red joint, fever or feeling unwell, locking/giving way, altered sensation, progressive weakness or circulation changes. This guidance does not identify the cause, establish healing or provide contact clearance.",
+    "setup": [
+      "Sit tall with relaxed shoulders. Turn your head a little, then return. No circles, pulling or added load."
+    ]
+  },
+  {
+    "id": "elbow_stiffness_recovery_support",
+    "instructions": "Keep comfortable ordinary elbow movement without forceful end-range work. Stiffness alone does not establish a movement restriction or its cause. Follow clinician restrictions. Stop if activity makes symptoms worse or causes new symptoms. Seek assessment for persistent or worsening symptoms or reduced everyday function. Get urgent help for major trauma, deformity, inability to use or bear weight, marked or increasing swelling, a hot/red joint, fever or feeling unwell, locking/giving way, altered sensation, progressive weakness or circulation changes. This guidance does not identify the cause, establish healing or provide contact clearance.",
+    "setup": [
+      "Keep the elbow moving comfortably. Don’t force the end of the movement."
+    ]
+  },
+  {
+    "id": "wrist_stiffness_recovery_support",
+    "instructions": "Keep gentle ordinary wrist movement and reduce clearly provoking tasks. Do not add resistance or force range merely because the wrist feels stiff. Follow clinician restrictions. Stop if activity makes symptoms worse or causes new symptoms. Seek assessment for persistent or worsening symptoms or reduced everyday function. Get urgent help for major trauma, deformity, inability to use or bear weight, marked or increasing swelling, a hot/red joint, fever or feeling unwell, locking/giving way, altered sensation, progressive weakness or circulation changes. This guidance does not identify the cause, establish healing or provide contact clearance.",
+    "setup": [
+      "Move the wrist gently. Ease off painful tasks. No added resistance or forced range."
+    ]
+  },
+  {
+    "id": "wrist_stiffness_stick_roll_wrist_flex_ext",
+    "instructions": "Support the forearm on a table with the empty relaxed hand free beyond the edge. Gently move the wrist a small comfortable amount upwards and downwards. No stick, grip, weight, resistance, forced stretch or pressure through the hand. Follow clinician restrictions. Stop if activity makes symptoms worse or causes new symptoms. Seek assessment for persistent or worsening symptoms or reduced everyday function. Get urgent help for major trauma, deformity, inability to use or bear weight, marked or increasing swelling, a hot/red joint, fever or feeling unwell, locking/giving way, altered sensation, progressive weakness or circulation changes. This guidance does not identify the cause, establish healing or provide contact clearance.",
+    "setup": [
+      "Rest the forearm on a table with the hand off the edge. Move the empty wrist gently up and down. No stick or weight."
+    ]
+  },
+  {
+    "id": "lower_back_stiffness_recovery_support",
+    "instructions": "Change positions and keep comfortable ordinary activity. Avoid prolonged bed rest and forced range; no diagnosis or measured mobility deficit is inferred. Follow clinician restrictions. Stop if activity makes symptoms worse or causes new symptoms. Seek assessment for persistent or worsening symptoms or reduced everyday function. Get urgent help for major trauma, deformity, inability to use or bear weight, marked or increasing swelling, a hot/red joint, fever or feeling unwell, locking/giving way, altered sensation, progressive weakness or circulation changes. This guidance does not identify the cause, establish healing or provide contact clearance.",
+    "setup": [
+      "Change positions and keep moving comfortably. Avoid prolonged bed rest and forced stretches."
+    ]
+  },
+  {
+    "id": "neck_tightness_recovery_support",
+    "instructions": "Change positions and keep gentle ordinary neck movement. Tightness does not prove shortened tissue; avoid forceful stretching, traction or pressure on the neck. Follow clinician restrictions. Stop if activity makes symptoms worse or causes new symptoms. Seek assessment for persistent or worsening symptoms or reduced everyday function. Get urgent help for major trauma, deformity, inability to use or bear weight, marked or increasing swelling, a hot/red joint, fever or feeling unwell, locking/giving way, altered sensation, progressive weakness or circulation changes. This guidance does not identify the cause, establish healing or provide contact clearance.",
+    "setup": [
+      "Change positions and move your neck gently. No forceful stretch, pulling or pressure."
+    ]
+  },
+  {
+    "id": "shoulder_tightness_recovery_support",
+    "instructions": "Reduce clearly provoking shoulder tasks while retaining gentle ordinary movement. Tightness does not prove tissue shortening; avoid forced stretches or heavy self-tests. Follow clinician restrictions. Stop if activity makes symptoms worse or causes new symptoms. Seek assessment for persistent or worsening symptoms or reduced everyday function. Get urgent help for major trauma, deformity, inability to use or bear weight, marked or increasing swelling, a hot/red joint, fever or feeling unwell, locking/giving way, altered sensation, progressive weakness or circulation changes. This guidance does not identify the cause, establish healing or provide contact clearance.",
+    "setup": [
+      "Keep the shoulder moving gently. Ease off painful tasks. No forced stretches or heavy tests."
+    ]
+  },
+  {
+    "id": "neck_soreness_recovery_support",
+    "instructions": "Adjust provoking activity and avoid staying in one position for long periods. Soreness does not establish DOMS; do not use forceful neck self-testing. Follow clinician restrictions. Stop if activity makes symptoms worse or causes new symptoms. Seek assessment for persistent or worsening symptoms or reduced everyday function. Get urgent help for major trauma, deformity, inability to use or bear weight, marked or increasing swelling, a hot/red joint, fever or feeling unwell, locking/giving way, altered sensation, progressive weakness or circulation changes. This guidance does not identify the cause, establish healing or provide contact clearance.",
+    "setup": [
+      "Change positions often and ease off painful activity. Don’t test your neck forcefully."
+    ]
+  },
+  {
+    "id": "shoulder_soreness_recovery_support",
+    "instructions": "Reduce clearly provoking shoulder activity and heavy gym work. Keep gentle ordinary movement as tolerated. Soreness does not establish DOMS or a specific injury. Follow clinician restrictions. Stop if activity makes symptoms worse or causes new symptoms. Seek assessment for persistent or worsening symptoms or reduced everyday function. Get urgent help for major trauma, deformity, inability to use or bear weight, marked or increasing swelling, a hot/red joint, fever or feeling unwell, locking/giving way, altered sensation, progressive weakness or circulation changes. This guidance does not identify the cause, establish healing or provide contact clearance.",
+    "setup": [
+      "Move the shoulder gently. Ease off painful tasks and heavy gym work."
+    ]
+  },
+  {
+    "id": "knee_pain_heel_slide_knee_bend",
+    "instructions": "Sit or lie with your legs out straight. Slowly bend the knee and hip by sliding the heel of the affected leg towards your bottom only as far as is comfortable, then slide it back until the leg is straight. A smooth floor or a sock makes the slide easier. Do not hold the bend or pull the knee further with your hands. Repeat 10 times. Stop if pain or symptoms increase during or after the exercise. Follow your existing clinician restrictions. Seek assessment if the knee locks, gives way, becomes hot and swollen, or you cannot take weight through the leg.",
+    "setup": [
+      "With the leg supported, slide your heel in and out to bend and straighten the knee. Stay comfortable."
+    ]
+  },
+  {
+    "id": "knee_pain_seated_knee_straightening_hold",
+    "instructions": "Sit on a stable chair with both feet on the floor. Slowly straighten the affected knee from the bent position and hold it out straight for 3 seconds, then lower it slowly. Repeat 10 times. No ankle weight, band or forced straightening; keep the movement comfortable. Stop if pain or symptoms increase during or after the exercise. Follow your existing clinician restrictions. Seek assessment if the knee locks, gives way, becomes hot and swollen, or you cannot take weight through the leg.",
+    "setup": [
+      "Sit on a stable chair. Straighten the affected knee, hold, then lower slowly. No weight or band."
+    ]
+  },
+  {
+    "id": "knee_pain_heel_lift_over_rolled_towel",
+    "instructions": "Sit or lie with a rolled-up towel under the affected knee. Keep the back of the knee on the towel, tighten the thigh and lift the heel until the knee is straight. Hold for 3 seconds, then lower slowly. Repeat 10 times. No ankle weight, band or forced straightening. Stop if pain or symptoms increase during or after the exercise. Follow your existing clinician restrictions. Seek assessment if the knee locks, gives way, becomes hot and swollen, or you cannot take weight through the leg.",
+    "setup": [
+      "Rest the knee on a rolled towel. Tighten your thigh and lift your heel. Hold, then lower slowly."
+    ]
+  },
+  {
+    "id": "hip_pain_double_leg_bridge_hold",
+    "instructions": "Lie on your back with your knees bent and feet flat on the floor. Lift your pelvis and lower back off the floor, hold for 5 seconds, then lower down slowly. Repeat 5 times. No single-leg bridge, band or added weight; keep within your pain limits. Stop if pain or symptoms increase during or after the exercise. Follow your existing clinician restrictions. Seek assessment for hip pain after a fall, inability to take weight through the leg, a hot swollen joint, fever, or numbness or tingling in the leg.",
+    "setup": [
+      "Lie back, knees bent and feet flat. Lift your hips, hold, then lower slowly. No added load."
+    ]
+  },
+  {
+    "id": "hip_pain_supported_standing_hip_abduction",
+    "instructions": "Stand holding a stable support. Lift the affected leg out to the side without turning it outwards, hold for 5 seconds, then bring it back slowly, keeping your body straight throughout. Repeat 5 times. No band or ankle weight; keep within your pain limits. Stop if pain or symptoms increase during or after the exercise. Follow your existing clinician restrictions. Seek assessment for hip pain after a fall, inability to take weight through the leg, a hot swollen joint, fever, or numbness or tingling in the leg.",
+    "setup": [
+      "Hold stable support. Lift the affected leg sideways without turning it out. Hold, then lower slowly."
+    ]
+  },
+  {
+    "id": "quads_pain_isometric_quad_flex_straight_leg",
+    "instructions": "Sit or lie with the affected leg straight out in front of you and supported. Gently tighten the muscles at the front of the thigh, pushing the back of the knee down towards the surface. Hold for 3 seconds, then relax. Repeat 10 times. Do not massage or stretch the bruised muscle, add weight or work through pain. Stop if pain or symptoms increase during or after the exercise. Follow your existing clinician restrictions. Seek urgent assessment for severe or increasing thigh pain or swelling, a tense or very firm thigh, numbness, or pain that keeps worsening when you move the knee.",
+    "setup": [
+      "Support your straight leg. Tighten your thigh to press the back of your knee down. Hold, then relax."
+    ]
+  },
+  {
+    "id": "shoulder_swelling_pendulum_circles",
+    "instructions": "Lean forwards with your good hand on a stable support and let the affected arm hang down relaxed. Gently swing the arm forwards and backwards, side to side and in small circles in both directions, letting the movement come from your body rather than lifting the arm. Continue for about 1 minute. Do not hold a weight, force the swing or move into pain. Stop if pain or symptoms increase during or after the exercise. Follow your existing clinician restrictions. Seek assessment if you cannot lift the arm after an injury, the shoulder looks deformed, or you have pins and needles, numbness, a hot swollen joint or fever.",
+    "setup": [
+      "Hold stable support with your good hand. Let the other arm hang. Swing it gently and make small circles."
+    ]
+  },
+  {
+    "id": "shoulder_unspecified_lying_assisted_arm_raise",
+    "instructions": "Lie on your back. Hold the wrist of the affected arm with your other hand and use it to gently help the affected arm up towards your head, only as far as is comfortable, then slowly lower it. Repeat 5 times. No stick, weight or band, and do not force the arm overhead. Stop if pain or symptoms increase during or after the exercise. Follow your existing clinician restrictions. Seek assessment if you cannot lift the arm after an injury, the shoulder looks deformed, or you have pins and needles, numbness, a hot swollen joint or fever.",
+    "setup": [
+      "Lie back. Hold the affected wrist with your other hand. Help it up comfortably, then lower slowly."
+    ]
+  },
+  {
+    "id": "biceps_contusion_comfortable_elbow_bend",
+    "instructions": "Sit or stand with the arm relaxed by your side. Slowly bend the elbow, then straighten it only as far as is comfortable, without stretching the bruised muscle. Repeat 10 times. No weight, band, massage or forced straightening; stop before pain increases. Stop if pain or symptoms increase during or after the exercise. Follow your existing clinician restrictions. Seek urgent assessment for severe or increasing pain or swelling, a tense or very firm arm, numbness, tingling, or a cold or pale hand.",
+    "setup": [
+      "Arm by your side. Bend, then straighten the elbow gently. No weight, bands, massage or forced stretch."
+    ]
+  },
+  {
+    "id": "triceps_contusion_comfortable_elbow_bend",
+    "instructions": "Sit or stand with the arm relaxed by your side. Slowly straighten the elbow, then bend it only as far as is comfortable, without stretching the bruised muscle at the back of the arm. Repeat 10 times. No weight, band, wall support, arm circles, massage or forced bending; stop before pain increases. Stop if pain or symptoms increase during or after the exercise. Follow your existing clinician restrictions. Seek urgent assessment for severe or increasing pain or swelling, a tense or very firm arm, numbness, tingling, or a cold or pale hand.",
+    "setup": [
+      "Arm by your side. Straighten, then bend the elbow gently. No weight, bands, massage or forced stretch."
+    ]
+  },
+  {
+    "id": "forearm_contusion_elbow_at_side_forearm_turn",
+    "instructions": "Keep the affected elbow bent and tucked into your side. Slowly turn your palm up towards the ceiling and hold for 5 seconds, then turn it down towards the floor and hold for 5 seconds. Repeat 5 times within a comfortable range. No stick, weight or gripping, and do not press on the bruise. Stop if pain or symptoms increase during or after the exercise. Follow your existing clinician restrictions. Seek urgent assessment for severe or increasing pain or swelling, a tense or very firm arm, numbness, tingling, or a cold or pale hand.",
+    "setup": [
+      "Keep your elbow tucked. Turn the palm up and hold, then turn it down and hold."
+    ]
+  },
+  {
+    "id": "forearm_contusion_supported_wrist_bend",
+    "instructions": "Rest the affected forearm on a table with the hand over the edge. Slowly bend the wrist forward and hold for 5 seconds, then bend it backward and hold for 5 seconds, staying within a comfortable range. Repeat 5 times. No weight, circles or gripping, and do not press on the bruise. Stop if pain or symptoms increase during or after the exercise. Follow your existing clinician restrictions. Seek urgent assessment for severe or increasing pain or swelling, a tense or very firm arm, numbness, tingling, or a cold or pale hand.",
+    "setup": [
+      "Rest your forearm on a table, hand off the edge. Bend the wrist forward and back, holding each way."
+    ]
+  },
+  {
+    "id": "elbow_stiffness_elbow_bend_and_straighten",
+    "instructions": "Sit or stand with the arm relaxed. Gently bend and straighten your elbow as far as you can without pain; you should feel no more than a mild to moderate stretch. You can use your other arm to help. Repeat 10 times. No dowel, weight or band, and do not force the elbow straight. Stop if pain or symptoms increase during or after the exercise. Follow your existing clinician restrictions. Seek assessment if the elbow locks or looks deformed, you cannot bend or straighten it after an injury, or you have numbness, tingling or a hot swollen joint.",
+    "setup": [
+      "With your arm relaxed, gently bend and straighten your elbow. Help with your other hand if needed. Stay pain-free."
+    ]
+  },
+  {
+    "id": "wrist_pain_forearm_supination_pronation_paused",
+    "instructions": "Keep the elbow bent and tucked into the side of your body. Slowly turn your wrist so the palm faces up towards the ceiling and hold for 5 seconds, then turn it so the palm faces down and hold for 5 seconds. Repeat 5 times within a comfortable range. No band, weight or gripping. If you feel a sharp pain, reduce the movement or stop. Stop if pain or symptoms increase during or after the exercise. Follow your existing clinician restrictions. Seek assessment for a sharp pain that does not settle, numbness or tingling, a hot swollen joint, or pain after a fall onto the hand.",
+    "setup": [
+      "Keep your elbow tucked. Turn your palm up and hold, then turn it down and hold."
+    ]
+  },
+  {
+    "id": "wrist_pain_side_to_side_wrist_bend",
+    "instructions": "Rest your forearm and hand flat on a table. Slowly bend the wrist in the direction of your thumb and hold for 5 seconds, then bend it towards your little finger and hold for 5 seconds. Repeat 5 times within a comfortable range. No band, weight or pressing down. If you feel a sharp pain, reduce the movement or stop. Stop if pain or symptoms increase during or after the exercise. Follow your existing clinician restrictions. Seek assessment for a sharp pain that does not settle, numbness or tingling, a hot swollen joint, or pain after a fall onto the hand.",
+    "setup": [
+      "Rest your forearm and hand on a table. Bend toward your thumb, then little finger. Hold each way."
+    ]
+  },
+  {
+    "id": "neck_tightness_seated_neck_side_tilt",
+    "instructions": "Sit upright on a stable chair with your shoulders relaxed. Slowly tilt your head towards one shoulder until you feel a gentle stretch on the opposite side. Hold for about 5 seconds, return to the middle and repeat to the other side. Repeat up to 10 times each side. Do not pull your head with your hand or roll your head round; if pain increases, do fewer and use smaller movements. Stop if pain or symptoms increase during or after the exercise. Follow your existing clinician restrictions. Seek assessment for arm pain, pins and needles, numbness or weakness, dizziness, or neck pain after a fall or blow to the head.",
+    "setup": [
+      "Sit tall, shoulders relaxed. Tilt your head sideways to a gentle stretch, hold, then return."
+    ]
+  },
+  {
+    "id": "neck_soreness_seated_forward_neck_bend",
+    "instructions": "Sit upright with your shoulders relaxed. Slowly bend your head forward until you feel a gentle stretch at the back of your neck. Hold for about 5 seconds, then lift your head back to the middle. Repeat up to 10 times. Do not pull your head with your hand or roll your head round; if pain increases, do fewer and use smaller movements. Stop if pain or symptoms increase during or after the exercise. Follow your existing clinician restrictions. Seek assessment for arm pain, pins and needles, numbness or weakness, dizziness, or neck pain after a fall or blow to the head.",
+    "setup": [
+      "Sit tall, shoulders relaxed. Nod forward to a gentle stretch, hold, then return."
+    ]
+  },
+  {
+    "id": "achilles_unspecified_isometric_toe_presses_against_wall",
+    "instructions": "Sit on the floor with your legs comfortably extended and your feet against a wall, supporting yourself with your arms. Gently press your toes into the wall without moving your ankle. Hold for 10 seconds, relax, and repeat 10 times, once daily. Use comfortable low effort; no pushing through pain, step, deep heel drop, added weight or forceful stretching. Stop if symptoms worsen during or after the work. Follow clinician restrictions.",
+    "setup": [
+      "Sit on the floor, feet against a wall. Gently press your toes into it without moving your ankle. No added load."
+    ]
+  },
+  {
+    "id": "ankle_unspecified_ankle_cars_controlled_articular_rotations",
+    "instructions": "Sit with your leg supported and foot free to move. Slowly draw a small comfortable circle with your foot in each direction, keeping the knee still. Use a pain-free range at your own pace; no fixed repetition count or duration is required. No band, standing balance, forced full range, added load or faster movement. Stop if symptoms worsen during or after the movement; follow clinician restrictions.",
+    "setup": [
+      "Support your leg with the foot free. Draw small, pain-free circles both ways. Keep the knee still."
+    ]
+  },
+  {
+    "id": "elbow_unspecified_pronation_supination_with_dowel",
+    "instructions": "Sit with your elbow bent at a right angle beside your body. Hold a lightweight dowel at its centre with a relaxed grip and support its weight with your other hand. Slowly turn the affected palm upwards and downwards through a small comfortable range. Work pain-free at your own pace; no set count or hold is required. Do not use the dowel as a lever, add a band or weights, force the range, grip hard or twist quickly. Stop for increasing pain, swelling, tingling or loss of function; follow clinician restrictions.",
+    "setup": [
+      "Elbow tucked and bent. Hold a light dowel by its centre and support it with your other hand. Slowly turn palm up and down."
+    ]
+  },
+  {
+    "id": "groin_unspecified_isometric_adductor_squeeze_ball_between_knees",
+    "instructions": "Lie on your back with knees bent and feet in line with your knees. Place a soft ball between your knees. Gently squeeze it, hold for up to 5 seconds, then fully relax. Keep the exercise pain-free and self-paced, little and often; stop before fatigue rather than forcing a repetition target. Do not bridge, pulse, use an unstable surface or squeeze maximally. Stop if groin pain increases during or after the exercise. Follow clinician restrictions.",
+    "setup": [
+      "Lie back, knees bent. Gently squeeze a soft ball between your knees for up to 5 seconds, then relax."
+    ]
+  },
+  {
+    "id": "quads_unspecified_sliding_leg_extensions_towel_under_foot",
+    "instructions": "Sit or lie with your legs out straight and a towel under the heel of the affected leg so it slides easily. Slowly bend the knee by sliding the heel towards your bottom only as far as is comfortable, then slide it back until the leg is straight. Do not hold the bend, pull the knee further with your hands or massage the bruised muscle. Repeat 10 times. Stop if pain or symptoms increase during or after the exercise. Follow your existing clinician restrictions. Seek urgent assessment for severe or increasing thigh pain or swelling, a tense or very firm thigh, numbness, or pain that keeps worsening when you move the knee.",
+    "setup": [
+      "Support your leg with a towel under the heel. Slide the heel in to bend the knee, then out to straighten."
+    ]
+  },
+  {
+    "id": "wrist_unspecified_finger_extension_with_wrist_flexion",
+    "instructions": "Begin with your fingers and thumb relaxed. Gently bend your wrist forward and let the fingers straighten naturally, to a comfortable point. Then, keeping the fingers relaxed, gently bring the wrist backwards and let the fingers curl naturally into the palm. Hold each end position for 5 seconds. Repeat 5 times. No band, weight or forced stretch. If you feel a sharp pain, reduce the movement or stop. Stop if pain or symptoms increase during or after the exercise. Follow your existing clinician restrictions. Seek assessment for a sharp pain that does not settle, numbness or tingling, a hot swollen joint, or pain after a fall onto the hand.",
+    "setup": [
+      "Relax your hand. Bend your wrist forward and let your fingers straighten. Then gently bend the wrist back."
+    ]
+  }
+]

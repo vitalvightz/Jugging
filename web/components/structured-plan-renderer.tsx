@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useId, useMemo, useRef, useState,
 import Link from "next/link";
 import type { ShownFocus } from "@/lib/training-focus";
 import { ExerciseGlyphIcon, type ExerciseGlyphName } from "./exercise-glyph";
-import { getRehabExerciseGuide, rehabExerciseTarget } from "@/lib/rehab-exercise-guide";
+import { getRehabExerciseGuide, getRehabQuickGuide, rehabExerciseTarget } from "@/lib/rehab-exercise-guide";
 
 import {
   compactTimeUnits,
@@ -881,8 +881,12 @@ export function ExerciseRow({
     : rawSummary;
   // Stop criteria live in the opened exercise. Active range/contact/clinical
   // restrictions still belong on the plan, independent of the stop disclosure.
+  const bankedRehab = block.block_type === "rehab" && Boolean(block.drill_snapshot);
   const rehabLimits = compact && isRehabBlock(block)
-    ? getRehabExerciseGuide(block).safety.filter(rule => !/^stop\b/i.test(rule)) : [];
+    ? bankedRehab
+      ? getRehabQuickGuide(block).warnings
+      : getRehabExerciseGuide(block).safety.filter(rule => !/^stop\b/i.test(rule))
+    : [];
   const showRationale = useContext(ExerciseRationaleContext);
   const builds = showRationale ? athleteFacingRationale(block.purpose) : null;
   const whyTodayRaw = showRationale ? athleteFacingRationale(block.why_today) : null;
@@ -950,7 +954,7 @@ export function ExerciseRow({
           {/* Stop criteria are safety instructions: never hidden behind the tap.
               Collapsed, the row carries it; open, the full card below does.
               Rows that open a sheet leave it to the sheet, which leads with it. */}
-          {!compact && !open && detail === "inline" && compactStopRule ? <span className="ex-row-stop">
+          {!bankedRehab && !compact && !open && detail === "inline" && compactStopRule ? <span className="ex-row-stop">
             <span className="sp-stat-label">Stop rule</span>{compactStopRule}
           </span> : null}
           {unlxckCue ? (
@@ -1062,7 +1066,7 @@ function RehabDemo({ block, media, title }: { block: StructuredBlock; media: Ret
   if (block.private_media_id || block.community_revision_id) {
     return <PrescribedPrivateVideo id={block.private_media_id || block.community_revision_id!} community={!block.private_media_id} name={title} />;
   }
-  return media ? <ExerciseDemo media={media} exerciseName={title} /> : null;
+  return media ? <ExerciseDemo media={media} exerciseName={title} guidanceAbove /> : null;
 }
 
 /** Exercise detail for Today. Safety remains visible outside disclosures. */

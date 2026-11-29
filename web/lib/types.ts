@@ -501,6 +501,8 @@ export type StructuredBlock = {
   stop_rules?: string[] | null;
   /** Rehab blocks only: server-frozen drill metadata. */
   rehab_drill_id?: string | null;
+  injury_side?: string | null;
+  source_references?: string[] | null;
   injury_id?: string | null;
   is_loading?: boolean | null;
   dose?: { sets?: number | null; reps?: number | null; duration_seconds?: number | null } | null;

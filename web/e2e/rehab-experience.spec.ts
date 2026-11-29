@@ -6,10 +6,13 @@ import bankFixtures from "./fixtures/rehab-bank-publication.json";
 import progressionFixtures from "./fixtures/rehab-progression.json";
 import expansionFixtures from "./fixtures/rehab-restore-expansion.json";
 import { isolateFromNetwork } from "./support";
+import pathways from "../../data/rehab_pathways.json";
 
 // Synthetic payloads exported from GET /api/today, not hand-authored eligibility.
+const bruise = pathways.profiles.find(profile => profile.policy_id === "shoulder_contusion")!.prescriptions
+  .find(prescription => prescription.drill_id === "shoulder_contusion_recovery_support")!;
 const cases = { chest: fixtures.chest, achilles: fixtures.achilles, ...bankFixtures, ...progressionFixtures, ...expansionFixtures };
-async function setup(page: Page, baseURL: string, name: keyof typeof cases, videoId?: string, readinessHold = false) {
+async function setup(page: Page, baseURL: string, name: keyof typeof cases, videoId?: string, readinessHold = false, showBruise = false) {
   await isolateFromNetwork(page, baseURL);
   const { view, profile: sourceProfile } = structuredClone(cases[name]);
   // Presentation regression: change today's schedule only, preserving the
@@ -26,6 +29,11 @@ async function setup(page: Page, baseURL: string, name: keyof typeof cases, vide
     user: { id: profile.profile.athlete_id, email: "fixture@example.com", aud: "authenticated", role: "authenticated", app_metadata: {}, user_metadata: {} },
   })]);
   const block = view.live_prescription.session.blocks[0];
+  if (showBruise) Object.assign(block, {
+    display_name: "Shoulder contusion protection guidance", title: "Shoulder contusion protection guidance",
+    rehab_drill_id: bruise.drill_id, instructions: bruise.instructions, stop_rules: bruise.stop_when,
+    source_references: bruise.sources, frequency: bruise.frequency,
+  });
   if (videoId) Object.assign(view.exercise_media, { [`exercise:${block.exercise_key}`]: {
     provider: "youtube", video_id: videoId, start_s: 0, source: "curated",
   } });
@@ -125,6 +133,24 @@ async function shot(page: Page, filename: string) {
   if (dir) { mkdirSync(dir, { recursive: true }); await page.screenshot({ path: path.join(dir, filename), fullPage: false, animations: "disabled" }); }
 }
 
+test("shoulder bruise keeps the daily guidance short and its urgent warning visible", async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { block, errors } = await setup(page, baseURL!, "chest", undefined, false, true);
+  await page.getByRole("button", { name: block.display_name, exact: false }).first().click();
+  const detail = page.getByRole("dialog");
+  await expect(detail.locator(".rehab-guide-pace")).toContainText("Self-paced");
+  await expect(detail.locator(".rehab-guide-stop")).toBeVisible();
+  await expect(detail.locator(".rehab-guide-warning")).toContainText("Get urgent help");
+  const full = detail.getByText(/expanding lump or hematoma/).first();
+  await expect(full).toBeHidden();
+  await shot(page, "shoulder-bruise-today-390.png");
+  await detail.getByText("Safety details", { exact: true }).click();
+  await expect(full).toBeVisible();
+  await expect(detail.getByRole("list", { name: "Sources" }).getByRole("link")).toHaveCount(bruise.sources.length);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 for (const width of [375, 1280]) {
   test(`chest RESTORE explains unpublished LOAD without impossible unlock instructions at ${width}px`, async ({ page, baseURL }) => {
     await page.setViewportSize({ width, height: 844 });
@@ -133,9 +159,8 @@ for (const width of [375, 1280]) {
     await expect(page.locator(".today-injury-summary-row")).toContainText("LOAD exercises aren’t available for this injury in UNLXCK yet.");
     await page.getByRole("button", { name: block.display_name, exact: false }).first().click();
     const detail = page.getByRole("dialog");
-    await expect(detail).toContainText("Go at your own pace");
-    await expect(detail).toContainText("No equipment needed");
-    await expect(detail).toContainText("How to perform");
+    await expect(detail).toContainText("Self-paced");
+    await expect(detail.getByRole("region", { name: "How to perform" })).toBeVisible();
     await expect(detail).not.toContainText("Demo not assigned");
     await expect(detail.locator("iframe, .sp-block-stats")).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -171,15 +196,15 @@ test("published Achilles LOAD uses the shared embed and completes with the exist
   });
   await page.getByRole("button", { name: block.display_name, exact: false }).first().click();
   const detail = page.getByRole("dialog");
-  // The plan's shared demo leads the same guide used without a video.
-  await expect(detail.locator(".rehab-guide-dose")).toContainText("Reps10");
-  await expect(detail.locator(".rehab-guide-dose")).toContainText("Sets1");
-  await expect(detail.locator(".rehab-guide-how ol li").first()).toBeVisible();
-  expect(await detail.evaluate(element => Boolean(element.querySelector(".rehab-guide-demo")!
-    .compareDocumentPosition(element.querySelector(".rehab-guide-dose")!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+  // The prescription stays above the demo so it is visible at a glance.
+  await expect(detail.locator(".rehab-guide-dose")).toContainText("10 reps");
+  await expect(detail.locator(".rehab-guide-dose")).toContainText("1 set");
+  await expect(detail.locator(".rehab-guide-how p").first()).toBeVisible();
+  expect(await detail.evaluate(element => Boolean(element.querySelector(".rehab-guide-dose")!
+    .compareDocumentPosition(element.querySelector(".rehab-guide-demo")!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
   await expect(detail).toContainText("Bodyweight only");
   await expect(detail).toContainText("Floor level only");
-  await expect(detail).toContainText("does not provide training or contact clearance");
+  await expect(detail).not.toContainText("does not provide training or contact clearance");
   await detail.evaluate(element => { element.scrollTop = 0; });
   await shot(page, "after-achilles-prescription-375.png");
   await detail.getByRole("button", { name: `Play ${block.display_name} demo` }).click();
@@ -188,7 +213,7 @@ test("published Achilles LOAD uses the shared embed and completes with the exist
   await detail.evaluate(element => { element.scrollTop = 0; });
   await shot(page, "after-achilles-demo-375.png");
   await page.evaluate(() => (window as unknown as { rehabDemoError: () => void }).rehabDemoError());
-  await expect(detail).toContainText("Video unavailable here. Use the cues below.");
+  await expect(detail).toContainText("Video unavailable here. Follow the instructions above.");
   await expect(detail.getByRole("link", { name: "Watch on YouTube" })).toHaveAttribute("href", "https://www.youtube.com/watch?v=AAAAAAAAAAA");
   await expect(detail).toContainText("Floor level only");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -206,9 +231,9 @@ test("an invalid demo leaves the actual Today exercise usable", async ({ page, b
   const { block, errors } = await setup(page, baseURL!, "achilles", "invalid");
   await page.getByRole("button", { name: block.display_name, exact: false }).first().click();
   await expect(page.getByRole("dialog")).not.toContainText("Demo not assigned");
-  await expect(page.getByRole("dialog")).toContainText("How to perform");
+  await expect(page.getByRole("dialog").getByRole("region", { name: "How to perform" })).toBeVisible();
   await expect(page.getByRole("dialog").locator("iframe, .ex-demo")).toHaveCount(0);
-  await expect(page.getByRole("dialog").locator(".rehab-guide-dose")).toContainText("Reps10");
+  await expect(page.getByRole("dialog").locator(".rehab-guide-dose")).toContainText("10 reps");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(errors).toEqual([]);
 });
@@ -221,7 +246,7 @@ for (const name of Object.keys(expansionFixtures) as (keyof typeof expansionFixt
     await page.getByRole("button", { name: block.display_name, exact: false }).first().click();
     const detail = page.getByRole("dialog");
     await expect(detail).toContainText(block.display_name);
-    await expect(detail.getByRole("region", { name: "How to perform" }).locator("ol li").first()).toBeVisible();
+    await expect(detail.getByRole("region", { name: "How to perform" }).locator("p").first()).toBeVisible();
     await expect(detail).not.toContainText("Self-paced");
     const dose = block.dose as { reps?: number; duration_seconds?: number };
     if (dose.reps) await expect(detail).toContainText(String(dose.reps));
@@ -247,11 +272,11 @@ for (const name of Object.keys(bankFixtures) as (keyof typeof bankFixtures)[]) {
     const detail = page.getByRole("dialog");
     await expect(detail).toContainText(block.display_name);
     await expect(detail).not.toContainText("Demo not assigned");
-    await expect(detail.getByRole("region", { name: "How to perform" }).locator("ol li").first()).toBeVisible();
+    await expect(detail.getByRole("region", { name: "How to perform" }).locator("p").first()).toBeVisible();
     if (name === "achilles_tendonitis") {
       await expect(detail).toContainText("10");
-      await expect(detail).toContainText("Bodyweight only");
-      await expect(detail).toContainText("10 seconds");
+      await expect(detail.locator(".rehab-guide-how")).toContainText("No added load.");
+      await expect(detail.locator(".rehab-guide-dose")).toContainText("10s hold");
     } else {
       await expect(detail).toContainText("Self-paced");
       await expect(detail.locator(".sp-block-stats")).toHaveCount(0);
@@ -275,8 +300,8 @@ for (const viewport of [{ width: 375, height: 844 }, { width: 668, height: 488 }
     const { block, errors } = await setup(page, baseURL!, "achilles_tendonitis");
     await page.getByRole("button", { name: block.display_name, exact: false }).first().click();
     const detail = page.getByRole("dialog");
-    await expect(detail.locator(".rehab-guide-dose")).toHaveText(["Hold10sReps10FrequencyDaily"]);
-    await expect(detail.locator(".rehab-guide-how ol li")).toHaveCount(3);
+    await expect(detail.locator(".rehab-guide-dose")).toContainText("10s hold · 10 reps · Once daily max");
+    await expect(detail.locator(".rehab-guide-how p")).toHaveCount(1);
     expect(await detail.evaluate(element => {
       const dose = element.querySelector(".rehab-guide-dose")!;
       const steps = element.querySelector(".rehab-guide-how")!;
@@ -286,6 +311,9 @@ for (const viewport of [{ width: 375, height: 844 }, { width: 668, height: 488 }
     })).toBe(true);
     await expect(detail).not.toContainText(/Demo not assigned|Full prescription|Cue/);
     await shot(page, `guide-achilles-${viewport.width}.png`);
+    const disclosure = detail.locator("details.rehab-guide-details");
+    await expect(disclosure).not.toHaveAttribute("open", "");
+    await detail.getByText("Safety details", { exact: true }).click();
     const lastLimit = detail.locator(".rehab-guide-safety li").last();
     await lastLimit.scrollIntoViewIfNeeded();
     await expect(lastLimit).toBeVisible();
@@ -312,9 +340,10 @@ for (const width of [375, 1280]) {
     const row = page.locator(`[id="rehab-exercise-${block.block_id}"]`);
     await expect(row).toBeInViewport();
     await row.getByRole("button", { name: block.display_name, exact: false }).click();
-    for (const sentence of block.instructions.split(/(?<=\.)\s+/)) {
-      await expect(page.getByRole("dialog")).toContainText(sentence);
-    }
+    const detail = page.getByRole("dialog");
+    await expect(detail.locator(".rehab-guide-how")).toContainText("gently move your shoulder and arm");
+    await expect(detail.locator(".rehab-guide-stop")).toBeVisible();
+    await expect(detail).not.toContainText(block.instructions);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(errors).toEqual([]);
   });

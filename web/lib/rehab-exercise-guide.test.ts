@@ -1,8 +1,40 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import pathways from "../../data/rehab_pathways.json";
 import { readFileSync } from "node:fs";
-import { getRehabExerciseGuide } from "./rehab-exercise-guide";
+import { getRehabExerciseGuide, getRehabQuickGuide } from "./rehab-exercise-guide";
 import type { StructuredBlock } from "./types";
+
+const wordCount = (value: string) => value.trim().split(/\s+/).length;
+
+test("every active pathway prescription keeps movement or protection and visible safety guidance", () => {
+  for (const profile of pathways.profiles.filter(profile => profile.status === "active")) {
+    for (const prescription of profile.prescriptions) {
+      const quick = getRehabQuickGuide({
+        block_type: "rehab", rehab_drill_id: prescription.drill_id,
+        instructions: prescription.instructions, stop_rules: prescription.stop_when,
+      });
+      assert.equal(quick.setup.length, 1, prescription.drill_id);
+      assert.ok(wordCount(quick.setup.join(" ")) <= 30, prescription.drill_id);
+      assert.ok(wordCount(quick.setup.join(" ")) < wordCount(prescription.instructions), prescription.drill_id);
+      for (const source of [prescription.instructions, ...prescription.stop_when]) {
+        if (/\burgent help\b/i.test(source)) {
+          assert.match(quick.warnings.join(" "), /urgent help/i, prescription.drill_id);
+        }
+      }
+    }
+  }
+});
+
+test("published rehab bank entries also use one short direction", () => {
+  const bank: { drills: { id: string; notes: string; prescription?: unknown }[] }[] =
+    JSON.parse(readFileSync("../data/rehab_bank.json", "utf8"));
+  for (const drill of bank.flatMap(group => group.drills).filter(drill => drill.prescription)) {
+    const quick = getRehabQuickGuide({ rehab_drill_id: drill.id, instructions: drill.notes });
+    assert.equal(quick.setup.length, 1, drill.id);
+    assert.ok(wordCount(quick.setup[0]) <= 30, drill.id);
+  }
+});
 
 const fixtures = JSON.parse(readFileSync("e2e/fixtures/rehab-bank-publication.json", "utf8"));
 const achilles: StructuredBlock = fixtures.achilles_tendonitis.view.live_prescription.session.blocks[0];
@@ -10,7 +42,7 @@ const achilles: StructuredBlock = fixtures.achilles_tendonitis.view.live_prescri
 test("the actual Achilles prescription becomes three source steps and exact prominent values", () => {
   const before = structuredClone(achilles);
   const guide = getRehabExerciseGuide(achilles);
-  assert.deepEqual(guide.metrics, [{ label: "Hold", value: "10s" }, { label: "Reps", value: "10" }, { label: "Frequency", value: "Daily" }]);
+  assert.deepEqual(guide.metrics, [{ label: "Hold", value: "10s" }, { label: "Reps", value: "10" }, { label: "Frequency", value: "Once daily max" }]);
   assert.equal(guide.steps.length, 3);
   assert.match(guide.steps[0], /^Sit on the floor/);
   assert.match(guide.steps[1], /^Gently press your toes/);
@@ -26,7 +58,7 @@ test("self-paced content never inherits a number from the bank or stale presenta
   const guide = getRehabExerciseGuide({ ...achilles, dose: {}, sets: 20, reps: 50,
     duration: { value: 600, unit: "seconds" }, drill_snapshot: { ...achilles.drill_snapshot, dose: { sets: 30, reps: 100 } } });
   assert.equal(guide.selfPaced, true);
-  assert.deepEqual(guide.metrics, [{ label: "Frequency", value: "Daily" }]);
+  assert.deepEqual(guide.metrics, [{ label: "Frequency", value: "Once daily max" }]);
 });
 
 test("missing information does not create a dose or assume self-paced permission", () => {
