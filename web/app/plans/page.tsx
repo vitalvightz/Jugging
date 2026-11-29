@@ -419,7 +419,12 @@ export default function PlansPage() {
                 ))}
               </ul>
             ) : (
-              <p className="muted">{visiblePlans.length ? "No other saved plans." : "No saved plans yet."}</p>
+              <p className="muted">
+                {visiblePlans.length ? "No other saved plans." : <>
+                  No saved plans yet. Already have a training plan?{" "}
+                  <Link href="/plans/import?from=plans"><u>Import it</u></Link>.
+                </>}
+              </p>
             )}
 
             {customError ? (

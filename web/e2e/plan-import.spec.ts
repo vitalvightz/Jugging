@@ -286,3 +286,52 @@ test(`S&C screenshot import keeps seven exercises through stage editing, save an
 });
 
 }
+
+for (const width of [320, 375, 390]) {
+  for (const theme of ["light", "dark"] as const) {
+    test(`Plans import links fit and return to Plans at ${width}px in ${theme} mode`, async ({ page, baseURL }, info) => {
+      test.skip(Boolean(process.env.CUSTOM_PLAN_TEST_API), "Uses the offline fixture.");
+      await page.setViewportSize({ width, height: 844 });
+      await setup(page, baseURL!);
+      await page.route("**/rest/v1/rpc/coach_chat_inbox", route => route.fulfill({ json: [{ unread: 2 }] }));
+
+      await page.goto("/plans");
+      const importButton = page.getByRole("link", { name: "Import plan", exact: true });
+      const emptyStateLink = page.getByRole("link", { name: "Import it", exact: true });
+      const chat = page.getByRole("link", { name: "Coach chat, 2 unread" });
+      const account = page.locator(".phone-account-button");
+      const create = page.locator(".phone-create-button").filter({ hasText: "Create" });
+      await expect(emptyStateLink).toBeVisible();
+      await expect(chat).toBeVisible();
+      await page.locator("html").evaluate((element, mode) => { element.dataset.theme = mode; }, theme);
+      await expect(importButton).toBeVisible();
+      await expect(importButton).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+
+      const [createBox, importBox, chatBox, accountBox] = await Promise.all(
+        [create, importButton, chat, account].map(control => control.boundingBox()),
+      );
+      expect(createBox!.x).toBeGreaterThanOrEqual(0);
+      expect(createBox!.x + createBox!.width).toBeLessThan(importBox!.x);
+      expect(importBox!.x + importBox!.width).toBeLessThan(chatBox!.x);
+      expect(chatBox!.x + chatBox!.width).toBeLessThan(accountBox!.x);
+      expect(accountBox!.x + accountBox!.width).toBeLessThanOrEqual(width);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      await page.screenshot({ path: info.outputPath("plans-import.png") });
+
+      for (const link of [importButton, emptyStateLink]) {
+        await link.click();
+        await expect(page).toHaveURL(/\/plans\/import\?from=plans$/);
+        await expect(importButton).toHaveCount(0);
+        await page.getByRole("button", { name: "Back", exact: true }).click();
+        await expect(page).toHaveURL(/\/plans$/);
+      }
+
+      await create.click();
+      await expect(page).toHaveURL(/\/create$/);
+      await expect(importButton).toHaveCount(0);
+      await page.getByRole("link", { name: /Import Your Plan/ }).click();
+      await page.getByRole("button", { name: "Back", exact: true }).click();
+      await expect(page).toHaveURL(/\/create$/);
+    });
+  }
+}

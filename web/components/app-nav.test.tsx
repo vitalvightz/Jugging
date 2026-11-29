@@ -62,16 +62,16 @@ test("menu survives same-account session refresh but closes for route, account a
   }
 });
 
-test("phone bar links + Create to /create and the avatar to Settings", async () => {
+test("phone bar links to Create and Settings, with Import plan only on Plans", async () => {
   const host = document.createElement("div");
   document.body.append(host);
   const root = createRoot(host);
   const router = { push() {}, replace() {}, refresh() {}, back() {}, forward() {}, prefetch() {}, bfcacheId: "fixture" };
-  try {
+  const render = async (pathname: string) => {
     await act(async () => root.render(
       <NextIntlClientProvider locale="en" timeZone="Europe/London" messages={messages}>
         <AppRouterContext.Provider value={router}>
-          <PathnameContext.Provider value="/today">
+          <PathnameContext.Provider value={pathname}>
             <AppSessionContext.Provider value={{ isReady: true, isMeHydrated: true, hasTransientMeError: false,
               session: { user_id: "athlete-a", access_token: "token-a" }, me: null,
               previewAppearanceMode() {}, refreshMe: async () => {}, replaceMe() {}, signOut: async () => {} }}>
@@ -81,6 +81,12 @@ test("phone bar links + Create to /create and the avatar to Settings", async () 
         </AppRouterContext.Provider>
       </NextIntlClientProvider>,
     ));
+  };
+  try {
+    await render("/plans");
+    assert.equal(host.querySelector(".phone-import-button")?.getAttribute("href"), "/plans/import?from=plans");
+    await render("/today");
+    assert.equal(host.querySelector(".phone-import-button"), null);
     assert.equal(host.querySelector(".phone-create-button")?.getAttribute("href"), "/create");
     assert.equal(host.querySelector(".phone-account-button")?.getAttribute("href"), "/settings");
   } finally {

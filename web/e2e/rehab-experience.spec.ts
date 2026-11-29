@@ -353,7 +353,10 @@ test("rehab access never offers held exercises", async ({ page, baseURL }) => {
   await expect(page.getByRole("link", { name: /Start rehab|Continue rehab/ })).toHaveCount(0);
 });
 
-for (const [width, appearance] of [[320, "light"], [390, "dark"], [1280, "dark"]] as const) {
+for (const [width, appearance] of [
+  [320, "light"], [320, "dark"], [375, "light"], [375, "dark"],
+  [390, "light"], [390, "dark"], [1280, "dark"],
+] as const) {
   test(`injury details, clearance and editing work at ${width}px in ${appearance} mode`, async ({ page, baseURL }) => {
     await page.setViewportSize({ width, height: 844 });
     const { errors } = await setup(page, baseURL!, "chest", undefined, false, false, appearance);

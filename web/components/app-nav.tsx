@@ -101,13 +101,20 @@ function PhoneWorkspaceBar({ pathname, identity }: { pathname: string; identity:
   const t = useTranslations("Navigation");
   return (
     <>
-      {/* Solid band behind both buttons so page content scrolls under it, not past them. */}
+      {/* Solid band behind the buttons so page content scrolls under it, not past them. */}
       <div className="phone-top-band" aria-hidden="true" />
       {pathname === "/create" ? null : (
-        <Link href="/create" className="phone-create-button">
-          <span aria-hidden="true">+</span>
-          {t("create")}
-        </Link>
+        <div className="phone-workspace-actions">
+          <Link href="/create" className="phone-create-button">
+            <span aria-hidden="true">+</span>
+            {t("create")}
+          </Link>
+          {pathname === "/plans" ? (
+            <Link href="/plans/import?from=plans" className="phone-create-button phone-import-button">
+              Import plan
+            </Link>
+          ) : null}
+        </div>
       )}
       <PhoneChatButton pathname={pathname} />
       <Link href="/settings" className="phone-account-button" aria-label={t("account")}>
