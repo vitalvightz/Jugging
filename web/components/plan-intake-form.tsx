@@ -91,7 +91,7 @@ import { useFadeNavigate } from "@/components/fade-through";
 
 const steps = ["Profile", "Fight Context", "Training", "Restrictions", "Performance", "Review"] as const;
 const PERFORMANCE_STEP_INDEX = 4;
-const GUIDED_INJURY_MISSING_AREA_MESSAGE = "Add where it hurts before choosing how bad it is or how it's changing.";
+const GUIDED_INJURY_MISSING_AREA_MESSAGE = "Choose the affected area before continuing.";
 
 // Each validation field lives on one step. Used as a safety net so any
 // reportInvalidField caller still routes the user to the right step even
@@ -1893,6 +1893,10 @@ export function PlanIntakeForm() {
       setInjuryNoteOpen(true);
       return reportInvalidField({ message: "Finish reviewing your injury note to continue.", fieldId: "onboardingInjuryNote", step: 3 });
     }
+    const missingAreaIndex = (nextForm.guided_injuries ?? []).findIndex(hasGuidedInjuryDescriptorWithoutArea);
+    if (missingAreaIndex >= 0) {
+      return reportInvalidField({ message: GUIDED_INJURY_MISSING_AREA_MESSAGE, fieldId: `guidedInjuryCard-${missingAreaIndex}`, step: 3 });
+    }
     if (!validateCurrentStep(nextForm, "generate")) {
       return false;
     }
@@ -3243,8 +3247,8 @@ export function PlanIntakeForm() {
                         ? "Add the areas that match your note. You can edit them in the injury cards."
                         : "No body area found. You can edit the note or add an injury on the map."}</p>
                       {injuryNotePreview.map(suggestion => (
-                        <div className="injury-note-review-row" key={`${suggestion.location}:${suggestion.side}`}>
-                          <strong>{[suggestion.side, suggestion.location].filter(Boolean).join(" ") || "Choose affected area"}</strong>
+                        <div className="injury-note-review-row" key={`${suggestion.location}:${suggestion.side}:${suggestion.injury_type ?? ""}`}>
+                          <strong>{[suggestion.side, suggestion.location].filter(Boolean).join(" ") || suggestion.injury_type?.replaceAll("_", " ") || "Choose affected area"}</strong>
                           <p className="muted">{suggestion.detail}</p>
                           {suggestion.trigger && <p>Triggered by {suggestion.trigger}</p>}
                           <div className="gi-clear-confirm-actions">
