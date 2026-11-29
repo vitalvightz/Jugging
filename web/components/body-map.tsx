@@ -319,13 +319,13 @@ export function BodyMap({ side, selections, onZoneSelect, onSideChange }: BodyMa
               return (
                 <g key={key} role="button" tabIndex={0} aria-label={zone.label} aria-pressed={used}
                   className="body-map-zone-group" data-existing={selection?.active === false || undefined}
-                  aria-description={selection?.severity ? `${selection.severity} severity` : undefined}
                   onClick={() => choose(key, zone)}
                   onKeyDown={(event) => {
                     if (event.key === "Enter" || event.key === " ") {
                       event.preventDefault(); choose(key, zone);
                     }
                   }}>
+                  {selection?.severity ? <desc>{selection.severity} severity</desc> : null}
                   <ellipse cx={zone.cx} cy={zone.cy} rx={Math.max(rx, zone.r)} ry={Math.max(ry, zone.r)} className="body-map-zone-hit" />
                   <Region name={key} zone={zone} className={`body-map-zone ${joint ? "body-map-zone-joint" : ""} ${used ? "body-map-zone-used" : ""}`} />
                   {key === "head" && !used ? <circle cx={90} cy={21} r={JOINT_POINT_RADIUS}
