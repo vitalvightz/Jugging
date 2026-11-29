@@ -477,7 +477,7 @@
 /* Repeat, Log and Report are short rows; once each can keep its title on one
    line they sit side by side instead of leaving the right of the page bare.
    An open injury list keeps the full width. */
-:global(.today-page) { container-type: inline-size; }
+:global(.today-page) { container: today-page / inline-size; }
 
 .utilities {
   display: grid;
@@ -507,7 +507,7 @@
 .main,
 .rail { display: contents; }
 
-@container (min-width: 900px) {
+@container today-page (min-width: 900px) {
   .columns {
     display: grid;
     grid-template-columns: minmax(0, 65fr) minmax(300px, 35fr);
