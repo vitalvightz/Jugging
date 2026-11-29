@@ -109,7 +109,8 @@ test("every selectable region supplies its own thumbnail highlight with matching
         for (const button of host.querySelectorAll(".body-map-zone-group")) {
           const area = button.getAttribute("aria-label")!;
           const path = button.querySelector("path");
-          assert.ok(path?.getAttribute("d"), area);
+          assert.ok(path, area);
+          assert.ok(path.getAttribute("d"), area);
           const image = document.createElement("div");
           image.innerHTML = renderToStaticMarkup(<RegionThumbnail area={area} />);
           assert.equal(image.querySelector(".anatomy-highlight")?.getAttribute("d"), path.getAttribute("d"), area);
