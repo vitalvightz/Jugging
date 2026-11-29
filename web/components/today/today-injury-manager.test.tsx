@@ -983,7 +983,7 @@ test("successful injury submission refreshes, resets, and collapses the form", a
   });
   try {
     await click(button(container, EMPTY_INJURY_TRIGGER));
-    await click(button(container, "Can’t find the area? Enter it manually"));
+    await click(button(container, "Enter manually"));
     const area = document.querySelector<HTMLInputElement>("#today-injury-area");
     assert.ok(area);
     await setInput(area, "Left ankle");
@@ -1063,7 +1063,7 @@ test("adding a skin injury asks the five surface questions immediately", async (
     });
 
     await click(button(container, EMPTY_INJURY_TRIGGER));
-    await click(button(container, "Can’t find the area? Enter it manually"));
+    await click(button(container, "Enter manually"));
     const area = document.querySelector<HTMLInputElement>("#today-injury-area");
     assert.ok(area);
     await setInput(area, "left hand");
@@ -1154,7 +1154,7 @@ test("adding a non-surface injury does not open the skin follow-up", async () =>
     });
 
     await click(button(container, EMPTY_INJURY_TRIGGER));
-    await click(button(container, "Can’t find the area? Enter it manually"));
+    await click(button(container, "Enter manually"));
     const area = document.querySelector<HTMLInputElement>("#today-injury-area");
     assert.ok(area);
     await setInput(area, "left shoulder");
@@ -1218,7 +1218,7 @@ test("adding a medical-review skin injury skips the questions for its banner", a
     });
 
     await click(button(container, EMPTY_INJURY_TRIGGER));
-    await click(button(container, "Can’t find the area? Enter it manually"));
+    await click(button(container, "Enter manually"));
     const area = document.querySelector<HTMLInputElement>("#today-injury-area");
     assert.ok(area);
     await setInput(area, "right eye");
@@ -1258,7 +1258,7 @@ test("failed injury submission leaves the populated form open", async () => {
   });
   try {
     await click(button(container, EMPTY_INJURY_TRIGGER));
-    await click(button(container, "Can’t find the area? Enter it manually"));
+    await click(button(container, "Enter manually"));
     const area = document.querySelector<HTMLInputElement>("#today-injury-area");
     assert.ok(area);
     await setInput(area, "Right knee");
@@ -1331,7 +1331,7 @@ test("submitting without a type says so instead of refusing silently", async () 
   const { container, root } = mountMain();
   try {
     await click(button(container, EMPTY_INJURY_TRIGGER));
-    await click(button(container, "Can’t find the area? Enter it manually"));
+    await click(button(container, "Enter manually"));
     const area = document.querySelector<HTMLInputElement>("#today-injury-area");
     assert.ok(area);
     await setInput(area, "Left ankle");
@@ -1390,7 +1390,7 @@ test("submitting without an area names the area, not the type", async () => {
     const alert = document.querySelector('[role="alert"]');
     assert.match(alert?.textContent ?? "", /Say where it is/);
 
-    await click(button(container, "Can’t find the area? Enter it manually"));
+    await click(button(container, "Enter manually"));
     const area = document.querySelector<HTMLInputElement>("#today-injury-area");
     assert.ok(area);
     await setInput(area, "Left ankle");
@@ -1484,7 +1484,7 @@ test("Other opens area-specific types that tap in the condition word", async () 
       );
     });
     await click(button(container, EMPTY_INJURY_TRIGGER));
-    await click(button(container, "Can’t find the area? Enter it manually"));
+    await click(button(container, "Enter manually"));
     const area = document.querySelector<HTMLInputElement>("#today-injury-area");
     assert.ok(area);
     await setInput(area, "left knee");
@@ -1537,7 +1537,7 @@ test("switching away from Other drops its specific type", async () => {
       );
     });
     await click(button(container, EMPTY_INJURY_TRIGGER));
-    await click(button(container, "Can’t find the area? Enter it manually"));
+    await click(button(container, "Enter manually"));
     const area = document.querySelector<HTMLInputElement>("#today-injury-area");
     assert.ok(area);
     await setInput(area, "right hamstring");
@@ -1793,7 +1793,7 @@ test("cancelling a draft resets location and answers before another injury", asy
     const trigger = button(container, EMPTY_INJURY_TRIGGER);
     trigger.focus();
     await click(trigger);
-    await click(button(container, "Can’t find the area? Enter it manually"));
+    await click(button(container, "Enter manually"));
     await setInput(document.querySelector<HTMLInputElement>('#today-injury-area')!, "Left shin");
     await setImpact("Can’t train normally");
     await click(button(container, "Bruise"));

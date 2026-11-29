@@ -1141,7 +1141,7 @@ export function TodayInjuryManager({
 
       {isAddFormOpen ? (
         <InjuryDetailSheet
-          title={editingFlagId ? "Edit injury" : openInjuries.length ? "Add another injury" : "Add injury"}
+          title={selectingLocation ? "Where is the injury?" : editingFlagId ? "Edit injury" : openInjuries.length ? "Add another injury" : "Add injury"}
           busy={isAdding}
           onClose={() => {
             // An abandoned edit must not leave its answers behind for the next add.
@@ -1158,21 +1158,21 @@ export function TodayInjuryManager({
           onSubmit={addInjury}
         >
           {selectingLocation || !editingFlagId ? <>
-            <p className="today-injury-step">{selectingLocation ? "1. Where is the injury?" : "2. Describe the injury"}</p>
+            {!selectingLocation && <p className="today-injury-step">2. Describe the injury</p>}
             <p className="injury-entry-help">{selectingLocation
-              ? "Choose where it hurts. Your answers help set today’s rehab and training limits."
+              ? "Select the affected area."
               : "Choose the type you know, then say how it affects training today."}</p>
           </> : null}
-          {selectingLocation && (
-            <button type="button" className="secondary-button injury-area-mode-button" aria-expanded={manualArea}
-              onClick={() => { if (!manualArea) setManualText(newArea); setManualArea(!manualArea); }}>
-              {manualArea ? "Use the body map" : "Can’t find the area? Enter it manually"}
-            </button>
-          )}
             <div ref={mapRef} hidden={!selectingLocation || manualArea}>
               <BodyMap side={bodyMapSide} selections={newInjurySelections} showRegionSearch
                 onZoneSelect={selectBodyMapZone} onSideChange={setBodyMapSide} />
             </div>
+          {selectingLocation && (
+            <button type="button" className="injury-area-mode-button" aria-expanded={manualArea}
+              onClick={() => { if (!manualArea) setManualText(newArea); setManualArea(!manualArea); }}>
+              {manualArea ? "Use the body map" : "Enter manually"}
+            </button>
+          )}
           {!selectingLocation ? (
             <div className="today-injury-selection" aria-live="polite">
               <RegionThumbnail area={newArea} zone={newZone || undefined} location={newRegion || undefined} /><strong>{newArea.trim()}</strong>
