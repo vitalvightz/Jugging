@@ -147,6 +147,11 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [430, 932], [
       const toolbar = (await sheet.locator(".body-map-toolbar").boundingBox())!;
       const anatomy = (await sheet.getByRole("group", { name: "Anatomy layer" }).boundingBox())!;
       expect(toolbar.x + toolbar.width).toBeLessThanOrEqual(anatomy.x);
+      await sheet.getByRole("button", { name: "Right", exact: true }).click();
+      await expect(sheet.getByRole("group", { name: "right body map for injury selection" })).toBeVisible();
+      await shot(page, "right-side-1280");
+      await sheet.getByRole("button", { name: "Front", exact: true }).click();
+      await expect(sheet.getByRole("group", { name: "front body map for injury selection" })).toBeVisible();
       await search.fill("left shoudler");
       await expect(shoulder).toHaveAttribute("aria-pressed", "false");
       expect((await shoulder.boundingBox())!.height).toBeGreaterThanOrEqual(44);

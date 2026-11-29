@@ -1,6 +1,12 @@
 // Left lateral view, facing screen-left. Mirror the entire figure for the right view.
 export const profileOutline = "M92 5C81 4 76 10 77 19L73 25L77 27Q76 34 84 35L83 45Q76 52 75 63C72 75 65 82 69 94Q74 104 74 117Q71 130 75 145C70 159 72 178 77 196L77 211Q73 219 77 228C81 243 83 259 83 277L81 290L66 299Q61 305 69 307L92 307Q99 306 96 296L93 284Q96 264 101 250Q106 237 98 225Q94 219 98 208L108 175Q115 158 106 142Q98 129 102 109C108 92 110 77 106 62Q104 53 96 47L94 38Q103 33 105 22Q107 8 92 5Z";
 
+// The far leg sits off-axis to give the silhouette depth without adding a hit region.
+export const profileFarLeg = "M93 152Q113 159 109 181L104 217Q109 235 102 252L103 280L108 296Q111 302 101 303H81Q76 300 82 297L94 288L91 259Q88 244 93 225L88 198Z";
+
+export const profileContours = "M83 32Q90 30 94 26 M85 43Q91 49 98 52 M78 71Q73 80 72 89 M75 119Q84 121 93 117 M77 144Q85 138 98 141 M77 172Q81 186 82 202 M86 230Q95 232 99 236 M87 257L89 276 M84 289Q88 296 94 298";
+export const profileArmContours = "M88 61Q93 59 97 65 M87 79Q93 88 94 102 M95 126Q95 139 90 150 M87 164L92 165";
+
 export const profileArmPose = "rotate(21 93 66)";
 export const profileArmRegions = new Set(["shoulder", "bicep", "tricep", "elbow", "forearm", "wrist", "hand"]);
 

@@ -3236,7 +3236,7 @@ export function PlanIntakeForm() {
                         ? "Add the areas that match your note. You can edit them in the injury cards."
                         : "No body area found. You can edit the note or add an injury on the map."}</p>
                       {injuryNotePreview.map(suggestion => (
-                        <div className="support-panel compact-gap" key={`${suggestion.location}:${suggestion.side}`}>
+                        <div className="injury-note-review-row" key={`${suggestion.location}:${suggestion.side}`}>
                           <strong>{[suggestion.side, suggestion.location].filter(Boolean).join(" ")}</strong>
                           <p className="muted">{suggestion.detail}</p>
                           {suggestion.trigger && <p>Triggered by {suggestion.trigger}</p>}
@@ -3263,7 +3263,7 @@ export function PlanIntakeForm() {
                 ) : noRestrictions ? (
                   // Empty state — a single inline CTA reveals the body map and a
                   // first card, instead of asking the athlete to untick a box first.
-                  <div className="support-panel gi-empty-state compact-gap">
+                  <div className="gi-empty-state compact-gap">
                     <p className="kicker">Anything to train around?</p>
                     <p className="muted">Add any injuries, pain, or movement limits the planner should respect. Leave this empty if there&apos;s nothing to work around.</p>
                     <button type="button" className="injury-card-add-btn" onClick={() => handleNoRestrictionsChange(false)}>
