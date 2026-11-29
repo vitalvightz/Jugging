@@ -10,6 +10,7 @@ import {
 } from "@/components/body-map";
 import { LevelSlider } from "@/components/rating-controls";
 import { Collapse } from "@/components/today/collapse";
+import { InjuryTypeIcon } from "./injury-type-icon";
 import { InjuryChevron, InjuryDetailSheet } from "@/components/today/injury-detail-sheet";
 import { EffectiveClinicianClearanceStatus, InjuryCareStatus, InjuryClearance, injuryClearanceLabel, formatNextDay, rehabReservedBySession } from "@/components/today/injury-care-status";
 import { RehabProgressStatus, RehabStageMeter, rehabStageLabel, rehabSafetyHold } from "@/components/today/rehab-progress-status";
@@ -253,6 +254,22 @@ function getInjuryType(injury: InjuryFlagRecord): string {
     label: injury.label,
   });
 }
+
+// Resolve the icon for legacy display labels without changing the stored type.
+function displayedInjuryType(injury: InjuryFlagRecord, label: string, detail: string) {
+  const specific = readTodayOtherInjuryType(writeInjuryImpact(injury.description, ""));
+  if (specific) return specific;
+  const labels = [label, detail].map(value => normalizeInjuryLabel(value).toLowerCase());
+  const matches = (word: string) => labels.some(value => value === word || value.endsWith(` ${word}`));
+  const subtype = (Object.keys(TODAY_OTHER_INJURY_TYPES) as TodayOtherInjuryType[]).find(type =>
+    matches(type) || matches(TODAY_OTHER_INJURY_TYPES[type].word) || matches(TODAY_OTHER_INJURY_TYPES[type].label.toLowerCase()));
+  return subtype ?? TODAY_INJURY_TYPE_OPTIONS.find(option => matches(option.value))?.value
+    ?? (detail === "Cut / laceration" ? "cut" : undefined);
+}
+
+const injuryTypeOptions = TODAY_INJURY_TYPE_OPTIONS.map(option => ({
+  ...option, icon: <InjuryTypeIcon type={option.value} />,
+}));
 
 type SurfaceGuidance = {
   label: string;
@@ -732,7 +749,7 @@ export function TodayInjuryManager({
     <SegmentGroup
       label="Type"
       value={newType}
-      options={TODAY_INJURY_TYPE_OPTIONS}
+      options={injuryTypeOptions}
       disclosureValue="other"
       onChange={(value) => {
         if (value === "other" && newType === "other") {
@@ -783,6 +800,9 @@ export function TodayInjuryManager({
             {openInjuries.map((injury) => {
               const injuryLabel = getInjuryLabel(injury);
               const injuryType = getInjuryType(injury);
+              const showType = injuryType && !injuryLabel.toLowerCase().includes(injuryType.toLowerCase());
+              const iconType = detailsId === injury.id ? displayedInjuryType(injury, injuryLabel, injuryType) : undefined;
+              const typeIcon = iconType ? <InjuryTypeIcon type={iconType} /> : null;
               const impact = readInjuryImpact(injury.description ?? "");
               const impactLabel = impact?.label ?? `${injury.severity} symptoms`;
               const surfaceGuidance = getSurfaceGuidance(injury);
@@ -1014,8 +1034,8 @@ export function TodayInjuryManager({
                     busy={isPending} onClose={() => { setDetailsId(null); if (surfaceFollowUp) setSurfaceFollowUpId(null); }}>
                     <div className="injury-sheet-body today-injury-details">
                       <div>
-                        <p className="injury-sheet-lead">{injuryLabel}</p>
-                        <p className="muted">{[injuryType && !injuryLabel.toLowerCase().includes(injuryType.toLowerCase()) ? injuryType : null,
+                        <p className="injury-sheet-lead">{!showType ? typeIcon : null}{injuryLabel}</p>
+                        <p className="muted">{showType ? typeIcon : null}{[showType ? injuryType : null,
                           injury.status === "monitoring" ? "Monitoring" : "Tracking", impactLabel].filter(Boolean).join(" · ")}</p>
                         {!hasAction && nextRehabDay && !showCare
                           ? <p className="muted">Next rehab · {formatNextDay(nextRehabDay)}</p> : null}
@@ -1185,7 +1205,8 @@ export function TodayInjuryManager({
             {editingFlagId ? (
               <details className="today-injury-edit-type" open={addMissing === "type" || undefined}>
                 <summary>
-                  <span>Type · <strong>{selectedTypeLabel}</strong></span>
+                  <span>Type · {newOtherType || newType ? <InjuryTypeIcon type={newOtherType || newType || "other"} /> : null}
+                    <strong>{selectedTypeLabel}</strong></span>
                   <span className="muted">Change</span>
                 </summary>
                 {typePicker}
@@ -1288,6 +1309,7 @@ function TodayOtherTypePicker({ area, value, onChange, onDescribe }: {
   const chip = (type: TodayOtherInjuryType) => (
     <button key={type} type="button" className={`gi-chip${value === type ? " gi-chip-selected" : ""}`}
       aria-pressed={value === type} onClick={() => onChange(value === type ? "" : type)}>
+      <InjuryTypeIcon type={type} />
       {TODAY_OTHER_INJURY_TYPES[type].label}
     </button>
   );

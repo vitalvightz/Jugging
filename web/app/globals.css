@@ -20926,3 +20926,22 @@ a, button, summary, [role="button"] { -webkit-tap-highlight-color: transparent; 
 @media (max-width: 960px) {
   .unlxck-coach-cue { left: 16px; right: 16px; width: auto; bottom: calc(var(--mobile-tab-bar-clearance) + 12px); max-height: calc(100dvh - var(--mobile-tab-bar-clearance) - 40px); padding: 16px; }
 }
+
+.today-injury-type-icon {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  vertical-align: middle;
+  margin-inline-end: 4px;
+  color: var(--brand-red);
+}
+
+.today-injury-add :is(.today-segment, .gi-chip):has(> .today-injury-type-icon) {
+  gap: 4px;
+  padding-inline: 6px;
+}
+
+.today-injury-add :is(.today-segment, .gi-chip) > .today-injury-type-icon {
+  margin-inline-end: 0;
+}
