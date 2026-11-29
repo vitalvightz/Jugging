@@ -262,7 +262,7 @@ function AnatomyLines({ side }: { side: "front" | "back" }) {
 }
 
 function normalizeMapLocation(location: string) {
-  return location.trim().toLowerCase().replaceAll("_", " ").replace(/\bglutes\b/g, "glute");
+  return location.trim().toLowerCase().replaceAll("_", " ").replace(/\b(glute|bicep|quad|tricep)s\b/g, "$1");
 }
 
 export function RegionThumbnail({ area, zone, location, laterality }: { area: string; zone?: string; location?: string | null; laterality?: string | null }) {
