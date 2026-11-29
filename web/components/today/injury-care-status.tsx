@@ -82,10 +82,11 @@ export function InjuryClearance({ injury, token, onRefresh, onOpenChange }: {
   const labels = { gentle_recovery: "Gentle recovery", loading: "Strengthening / loading", sport_specific: "Sport-specific rehab", not_cleared: "Not cleared / unsure" };
   return <div className="injury-clearance">
     <button type="button" className="injury-detail-link" aria-expanded={choosing} aria-haspopup="dialog"
-      aria-label={clearance ? "Change clearance" : "Report clearance"} aria-description={reportedLevel ?? undefined} disabled={busy}
+      aria-label={clearance ? "Change clearance" : "Report clearance"}
+      aria-describedby={reportedLevel ? `${clearanceEditorId}-reported-level` : undefined} disabled={busy}
       onClick={() => { setRehabLevel(clearance?.rehabilitation_permission?.level ?? "not_cleared"); setTrainingLevel(clearance?.scopes.includes("contact") ? "contact" : clearance?.scopes.includes("training") ? "training" : "rehab"); setError(""); changeChoosing(true); }}>
       <span>Clearance</span>
-      {reportedLevel ? <span className="injury-clearance-value">{reportedLevel}</span> : null}
+      {reportedLevel ? <span id={`${clearanceEditorId}-reported-level`} className="injury-clearance-value">{reportedLevel}</span> : null}
       <InjuryChevron />
     </button>
     {choosing ? <InjuryDetailSheet title="Clearance & restrictions" busy={busy} panelClassName="injury-clearance-sheet" onClose={() => changeChoosing(false)}>
