@@ -5,11 +5,14 @@ from fightcamp.injury_location_registry import canonicalize_location_from_regist
 from fightcamp.injury_note_preview import preview_injury_note
 
 
-@pytest.mark.parametrize("disable_spacy", ["0", "1"])
-def test_note_preview_handles_typos_negation_and_multiple_areas(monkeypatch, disable_spacy):
-    monkeypatch.setenv("UNLXCK_DISABLE_SPACY", disable_spacy)
+@pytest.fixture(autouse=True, params=["0", "1"])
+def parser_mode(monkeypatch, request):
+    monkeypatch.setenv("UNLXCK_DISABLE_SPACY", request.param)
     monkeypatch.setattr(injury_synonyms, "_NLP_INITIALIZED", False)
     monkeypatch.setattr(injury_synonyms, "_NLP", None)
+
+
+def test_note_preview_handles_typos_negation_and_multiple_areas():
     assert preview_injury_note("Left shoudler hurts on bench, no swelling. Right ankle hurts on landing.") == [
         {"location": "shoulder", "side": "left", "detail": "left shoudler hurts on bench", "trigger": "bench", "injury_type": "pain"},
         {"location": "ankle", "side": "right", "detail": "right ankle hurts on landing", "trigger": "landing", "injury_type": "pain"},
@@ -41,7 +44,7 @@ def test_every_registered_location_alias(alias, location):
 
 
 @pytest.mark.parametrize("note, location, side, injury_type", [
-    ("left ACL", "knee", "left", "sprain"),
+    ("left ACL", "knee", "left", None),
     ("pulled hammy", "hamstring", "", "strain"),
     ("rolled ankle", "ankle", "", "sprain"),
     ("torn ACL", "knee", "", "acl_tear"),
@@ -68,3 +71,14 @@ def test_untyped_follow_up_does_not_erase_type():
 
 def test_conflicting_types_stay_unset():
     assert preview_injury_note("rolled ankle. tight ankle. rolled ankle")[0]["injury_type"] is None
+
+
+@pytest.mark.parametrize("note", ["without knee injury", "without left knee pain"])
+def test_negated_location_is_not_selected(note):
+    assert preview_injury_note(note) == []
+
+
+def test_type_without_location_requests_area():
+    assert preview_injury_note("sprain") == [
+        {"location": "", "side": "", "detail": "sprain", "trigger": None, "injury_type": "sprain"},
+    ]
