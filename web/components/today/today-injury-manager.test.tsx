@@ -938,7 +938,7 @@ test("add injury form stays off the page and opens in its own sheet from the emp
     const sheet = document.querySelector('[role="dialog"][aria-modal="true"]');
     assert.ok(sheet, "the form opens in a modal sheet");
     assert.ok(!container.contains(sheet), "the sheet is not part of the Today page flow");
-    assert.match(sheet.querySelector("h2")?.textContent ?? "", /^Add injury$/);
+    assert.match(sheet.querySelector("h2")?.textContent ?? "", /^Where is the injury\?$/);
     assert.ok(sheet.querySelector("form.today-injury-add"));
   } finally {
     unmountMain(container, root);
