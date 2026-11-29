@@ -7035,6 +7035,10 @@ button.mobile-step-rail-item {
   pointer-events: auto;
 }
 
+html[data-theme="light"] .fade-through {
+  background: var(--bg-app);
+}
+
 .fade-through[data-phase="covering"] {
   animation: fade-through-cover 120ms cubic-bezier(0.4, 0, 1, 1) forwards;
 }
