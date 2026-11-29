@@ -49,9 +49,9 @@ export function InjuryNoteLookup({ token, text, onArea, onKeep, buttonRef }: {
     {current?.suggestions && (current.suggestions.length ? <ul>
       {current.suggestions.map(match => {
         const { location, side, trigger } = match;
-        const label = [side, location].filter(Boolean).join(" ") || "recognised type";
-        return <li key={label}>{onArea
-          ? <button type="button" className="gi-notes-toggle" onClick={() => apply(match, match.detail)}>{location ? `Use ${label}` : "Use type and choose area"}</button>
+        const label = [side, location].filter(Boolean).join(" ") || match.injury_type?.replaceAll("_", " ") || "recognised type";
+        return <li key={`${location}:${side}:${match.injury_type ?? ""}`}>{onArea
+          ? <button type="button" className="gi-notes-toggle" onClick={() => apply(match, match.detail)}>{location ? `Use ${label}` : `Use ${label} and choose area`}</button>
           : <span>{label}{trigger ? ` · Triggered by ${trigger}` : ""}</span>}</li>;
       })}
     </ul> : <p role="status">No matching body area. You can keep your wording.</p>)}
