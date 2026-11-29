@@ -1515,8 +1515,7 @@ def canonicalize_locations(text: str) -> dict[str, str]:
     Prefer longest non-overlapping spans; do not promote a fuzzy guess to an
     automatically selected card. The original single-location API stays intact.
     """
-    # The note preview already strips negation before matching.
-    text = " ".join(text.lower().split())
+    text = " ".join(remove_negated_phrases(text.lower()).split())
     if not text:
         return {}
     nlp = get_nlp()
