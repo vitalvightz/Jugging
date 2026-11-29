@@ -444,3 +444,16 @@ test("hydratePlanRequest keeps the saved profile timezone over stale intake and 
 
   assert.equal(hydratePlanRequest(me).athlete.athlete_timezone, "Europe/London");
 });
+
+test("injury note review metadata stays out of the hydrated plan request", () => {
+  const me = {
+    profile: { full_name: "Athlete", onboarding_draft: {
+      injury_note: "Left shoulder hurts", injury_note_reviewed: true,
+    } },
+    latest_intake: null,
+  } as unknown as Parameters<typeof hydratePlanRequest>[0];
+  const intake = hydratePlanRequest(me);
+  assert.equal("injury_note" in intake, false);
+  assert.equal("injury_note_reviewed" in intake, false);
+  assert.equal(me?.profile.onboarding_draft?.injury_note, "Left shoulder hurts");
+});

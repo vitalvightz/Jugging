@@ -66,7 +66,7 @@ async function setup(page: Page, baseURL: string, longNames = false) {
   await expect(page).toHaveTitle(/UNLXCK/);
   const trigger = page.getByRole("button", { name: "+ Add another injury", exact: true });
   await trigger.click();
-  const sheet = page.getByRole("dialog", { name: "Add another injury", exact: true });
+  const sheet = page.getByRole("dialog", { name: /^(Where is the injury\?|Add another injury)$/ });
   await expect(sheet).toBeVisible();
   return { sheet, trigger, writes, errors };
 }
@@ -142,9 +142,9 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [430, 932], [
   test(`injury location, impact, retry and dismissal at ${width}px`, async ({ page, baseURL }) => {
     await page.setViewportSize({ width, height });
     const { sheet, trigger, writes, errors } = await setup(page, baseURL!);
-    await expect(sheet.getByText("1. Where is the injury?")).toBeVisible();
-    await expect(sheet.getByRole("button", { name: "Can’t find the area? Enter it manually" })).toBeInViewport({ ratio: 1 });
-    await expect(sheet.getByText("Tap the affected area", { exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(sheet.getByRole("heading", { name: "Where is the injury?" })).toBeVisible();
+    await expect(sheet.getByRole("button", { name: "Enter manually" })).toBeInViewport({ ratio: 1 });
+    await expect(sheet.getByRole("group", { name: "Body view" })).toBeInViewport({ ratio: 1 });
     await expect(sheet.getByRole("group", { name: "Type", exact: true })).toHaveCount(0);
     await expect(sheet.getByRole("slider")).toHaveCount(0);
     await shot(page, `location-${width}`);
@@ -159,9 +159,12 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [430, 932], [
       const figure = (await sheet.getByRole("group", { name: "front body map for injury selection" }).boundingBox())!;
       expect(figure.y).toBeGreaterThanOrEqual(0);
       expect(figure.y + figure.height).toBeLessThanOrEqual(height);
-      const toolbar = (await sheet.locator(".body-map-toolbar").boundingBox())!;
+      const views = (await sheet.getByRole("group", { name: "Body view" }).boundingBox())!;
       const anatomy = (await sheet.getByRole("group", { name: "Anatomy layer" }).boundingBox())!;
-      expect(toolbar.x + toolbar.width).toBeLessThanOrEqual(anatomy.x);
+      const searchBounds = (await search.boundingBox())!;
+      expect([views.x, views.width, views.height]).toEqual([anatomy.x, anatomy.width, anatomy.height]);
+      expect(views.y + views.height).toBeLessThanOrEqual(anatomy.y);
+      expect(figure.y + figure.height).toBeLessThanOrEqual(searchBounds.y);
       await sheet.getByRole("button", { name: "Right", exact: true }).click();
       await expect(sheet.getByRole("group", { name: "right body map for injury selection" })).toBeVisible();
       await shot(page, "right-side-1280");
@@ -209,6 +212,10 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [430, 932], [
     await search.fill("shoulder");
     await expect(shoulder).toHaveAttribute("aria-pressed", "true");
     await expect(sheet.getByRole("button", { name: "Choose Right shoulder", exact: true })).toHaveAttribute("aria-pressed", "false");
+    await expect(sheet.locator(".body-map-selected-area")).toHaveText("Left shoulder");
+    await search.clear();
+    await search.blur();
+    await shot(page, `location-selected-${width}`);
     await sheet.getByRole("button", { name: "Keep Left shoulder", exact: true }).click();
     await expect(slider).toHaveAttribute("aria-valuetext", "Can’t train normally");
     await expect(sheet.getByRole("button", { name: "Soreness", exact: true })).toHaveAttribute("aria-pressed", "true");
@@ -247,7 +254,7 @@ test("iPhone safe areas, scrolling and visual keyboard viewport keep header reac
   await sheet.locator("form").evaluate(el => { el.scrollTop = el.scrollHeight; });
   await expect(close).toBeInViewport({ ratio: 1 });
   await shot(page, "iphone-scrolled-map");
-  await sheet.getByRole("button", { name: "Can’t find the area? Enter it manually", exact: true }).click();
+  await sheet.getByRole("button", { name: "Enter manually", exact: true }).click();
   await sheet.getByRole("textbox", { name: "Affected area" }).fill("my arse");
   await sheet.getByRole("button", { name: "Find matching area" }).click();
   await expect(sheet.locator(".today-injury-selection")).toContainText("Glutes");
@@ -310,7 +317,7 @@ for (const note of ["left ankle sprain", "sprain"]) {
   test(`recognised injury uses existing region and type controls: ${note}`, async ({ page, baseURL }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const { sheet, writes } = await setup(page, baseURL!);
-    await sheet.getByRole("button", { name: "Can’t find the area? Enter it manually", exact: true }).click();
+    await sheet.getByRole("button", { name: "Enter manually", exact: true }).click();
     await sheet.getByRole("textbox", { name: "Affected area" }).fill(note);
     await sheet.getByRole("button", { name: "Find matching area" }).click();
     if (note === "sprain") {
@@ -332,7 +339,7 @@ for (const [note, area] of [["left biceps strain", "Left bicep"], ["right quads 
   test(`recognised canonical alias highlights existing body-map zone: ${note}`, async ({ page, baseURL }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const { sheet } = await setup(page, baseURL!);
-    await sheet.getByRole("button", { name: "Can’t find the area? Enter it manually", exact: true }).click();
+    await sheet.getByRole("button", { name: "Enter manually", exact: true }).click();
     await sheet.getByRole("textbox", { name: "Affected area" }).fill(note);
     await sheet.getByRole("button", { name: "Find matching area" }).click();
     await expect(sheet.locator(".today-injury-selection")).toContainText(area);
@@ -345,7 +352,7 @@ for (const [note, area] of [["left biceps strain", "Left bicep"], ["right quads 
 test("recognised ligament keeps its precise name and highlights its parent region", async ({ page, baseURL }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const { sheet } = await setup(page, baseURL!);
-  await sheet.getByRole("button", { name: "Can’t find the area? Enter it manually", exact: true }).click();
+  await sheet.getByRole("button", { name: "Enter manually", exact: true }).click();
   await sheet.getByRole("textbox", { name: "Affected area" }).fill("left lcl sprain");
   await sheet.getByRole("button", { name: "Find matching area" }).click();
   await expect(sheet.locator(".today-injury-selection")).toContainText("Left LCL");

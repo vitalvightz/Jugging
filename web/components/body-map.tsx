@@ -262,7 +262,7 @@ function AnatomyLines({ side }: { side: "front" | "back" }) {
 }
 
 function normalizeMapLocation(location: string) {
-  return location.trim().toLowerCase().replaceAll("_", " ").replace(/\b(glute|bicep|quad|tricep)s\b/g, "$1");
+  return location.trim().toLowerCase().replaceAll("_", " ").replace(/\b(glute|bicep|quad|tricep)s\b/g, "$1").replace(/ \(both sides\)$/, "");
 }
 
 export function RegionThumbnail({ area, zone, location, laterality }: { area: string; zone?: string; location?: string | null; laterality?: string | null }) {
@@ -382,7 +382,6 @@ export function isMuscleBodyMapZone(zone: string): boolean {
 export function BodyMap({ side, selections, onZoneSelect, onSideChange, showRegionSearch = false }: BodyMapProps) {
   const [layer, setLayer] = useState<BodyMapLayer>("muscle");
   const [regionQuery, setRegionQuery] = useState("");
-  const searchId = useId();
   const matches = findRegions(regionQuery);
   const profile = side === "left" || side === "right";
   const profileShadeId = useId();
@@ -446,6 +445,7 @@ export function BodyMap({ side, selections, onZoneSelect, onSideChange, showRegi
     const step = dx < 0 ? 1 : -1;
     turn(views[(views.indexOf(side) + step + views.length) % views.length], step, dragAngle(dx));
   }
+  const activeSelection = selections.find(selection => selection.active !== false);
   const regions = Object.entries(zones);
   const visibleZones = regions.filter(([key, zone]) =>
     zone.layer === layer || zone.layer === "both" || findSelectionForZone(selections, key, zone.label),
@@ -455,19 +455,15 @@ export function BodyMap({ side, selections, onZoneSelect, onSideChange, showRegi
   }
   return (
     <div className="body-map-panel body-map-tap-first" data-active-side={side} data-active-layer={layer}>
-      <div className="body-map-toolbar">
-        <p className="body-map-title">Tap the affected area</p>
-        <div className="body-map-toggle body-map-side-toggle" role="group" aria-label="Body view">
-          {views.map((view) => (
-            <button key={view} type="button" aria-pressed={side === view}
-              className={`body-map-toggle-btn ${side === view ? "body-map-toggle-btn-active" : ""}`}
-              onClick={() => turn(view, (views.indexOf(view) - views.indexOf(side) + 4) % 4 === 3 ? -1 : 1)}>
-              {viewNames[view]}
-            </button>
-          ))}
-        </div>
+      <div className="body-map-segments body-map-view-segments" role="group" aria-label="Body view">
+        {views.map(view => (
+          <button key={view} type="button" aria-pressed={side === view}
+            onClick={() => turn(view, (views.indexOf(view) - views.indexOf(side) + 4) % 4 === 3 ? -1 : 1)}>
+            {viewNames[view]}
+          </button>
+        ))}
       </div>
-      <div className="body-map-anatomy-switch" role="group" aria-label="Anatomy layer" data-layer={layer}>
+      <div className="body-map-segments" role="group" aria-label="Anatomy layer">
         {(["muscle", "joint"] as const).map((anatomy) => (
           <button key={anatomy} type="button" aria-pressed={layer === anatomy}
             onClick={() => { setLayer(anatomy); }}>
@@ -475,24 +471,6 @@ export function BodyMap({ side, selections, onZoneSelect, onSideChange, showRegi
           </button>
         ))}
       </div>
-      {showRegionSearch && <div className="body-map-region-picker">
-        <label htmlFor={searchId}>Search body area</label>
-        <input id={searchId} type="search" maxLength={40} autoComplete="off" placeholder="e.g. left shoulder"
-          value={regionQuery} onChange={event => setRegionQuery(event.target.value)}
-          onKeyDown={event => {
-            if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
-            event.preventDefault();
-            if (matches.length === 1) choose(matches[0].key, matches[0].zone);
-          }} />
-        <div className="body-map-region-list" role="group" aria-label="Matching body areas">
-          {matches.map(({ key, zone }) => <button key={key} type="button" aria-label={`Choose ${zone.label}`}
-            aria-pressed={Boolean(findSelectionForZone(selections, key, zone.label))}
-            onClick={() => choose(key, zone)}>{zone.label}</button>)}
-        </div>
-        <p className="body-map-search-status" role="status">
-          {regionQuery.trim() && !matches.length ? "No matching area. Try another spelling or enter it manually." : ""}
-        </p>
-      </div>}
       <div className="body-map-svg-stack">
         <div className="body-map-svg-wrap">
           <div className="body-map-laterality" aria-hidden="true" hidden={profile}>
@@ -566,7 +544,29 @@ export function BodyMap({ side, selections, onZoneSelect, onSideChange, showRegi
           </svg>
         </div>
       </div>
-      <p className="body-map-hint">Swipe to turn. Left and right refer to your body.</p>
+      {activeSelection?.label && (
+        <p className="body-map-selected-area">{activeSelection.label}</p>
+      )}
+      {showRegionSearch && <div className="body-map-region-picker">
+        <div className="body-map-search-field">
+          <svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="4.75" /><path d="m12 12 4 4" /></svg>
+          <input aria-label="Search body area" type="search" maxLength={40} autoComplete="off" placeholder="Search body area"
+            value={regionQuery} onChange={event => setRegionQuery(event.target.value)}
+            onKeyDown={event => {
+              if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+              event.preventDefault();
+              if (matches.length === 1) choose(matches[0].key, matches[0].zone);
+            }} />
+        </div>
+        <div className="body-map-region-list" role="group" aria-label="Matching body areas">
+          {matches.map(({ key, zone }) => <button key={key} type="button" aria-label={`Choose ${zone.label}`}
+            aria-pressed={Boolean(findSelectionForZone(selections, key, zone.label))}
+            onClick={() => choose(key, zone)}>{zone.label}</button>)}
+        </div>
+        <p className="body-map-search-status" role="status">
+          {regionQuery.trim() && !matches.length ? "No matching area. Try another spelling or enter it manually." : ""}
+        </p>
+      </div>}
     </div>
   );
 }

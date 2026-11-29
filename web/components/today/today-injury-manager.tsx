@@ -319,6 +319,7 @@ export function TodayInjuryManager({
   effectiveClearance,
   delayedPrompts = [],
   todaySafetyNoticeInjuryId = null,
+  healthConsentGranted = false,
   token,
   onRefresh,
 }: {
@@ -330,6 +331,7 @@ export function TodayInjuryManager({
   /** The injury whose skin instruction Today's main advice already shows. */
   todaySafetyNoticeInjuryId?: string | null;
   token: string;
+  healthConsentGranted?: boolean;
   onRefresh: () => Promise<void>;
 }) {
   const { showToast } = useToast();
@@ -1141,7 +1143,7 @@ export function TodayInjuryManager({
 
       {isAddFormOpen ? (
         <InjuryDetailSheet
-          title={editingFlagId ? "Edit injury" : openInjuries.length ? "Add another injury" : "Add injury"}
+          title={selectingLocation ? "Where is the injury?" : editingFlagId ? "Edit injury" : openInjuries.length ? "Add another injury" : "Add injury"}
           busy={isAdding}
           onClose={() => {
             // An abandoned edit must not leave its answers behind for the next add.
@@ -1158,21 +1160,21 @@ export function TodayInjuryManager({
           onSubmit={addInjury}
         >
           {selectingLocation || !editingFlagId ? <>
-            <p className="today-injury-step">{selectingLocation ? "1. Where is the injury?" : "2. Describe the injury"}</p>
+            {!selectingLocation && <p className="today-injury-step">2. Describe the injury</p>}
             <p className="injury-entry-help">{selectingLocation
-              ? "Choose where it hurts. Your answers help set today’s rehab and training limits."
+              ? "Select the affected area."
               : "Choose the type you know, then say how it affects training today."}</p>
           </> : null}
-          {selectingLocation && (
-            <button type="button" className="secondary-button injury-area-mode-button" aria-expanded={manualArea}
-              onClick={() => { if (!manualArea) setManualText(newArea); setManualArea(!manualArea); }}>
-              {manualArea ? "Use the body map" : "Can’t find the area? Enter it manually"}
-            </button>
-          )}
             <div ref={mapRef} hidden={!selectingLocation || manualArea}>
               <BodyMap side={bodyMapSide} selections={newInjurySelections} showRegionSearch
                 onZoneSelect={selectBodyMapZone} onSideChange={setBodyMapSide} />
             </div>
+          {selectingLocation && (
+            <button type="button" className="injury-area-mode-button" aria-expanded={manualArea}
+              onClick={() => { if (!manualArea) setManualText(newArea); setManualArea(!manualArea); }}>
+              {manualArea ? "Use the body map" : "Enter manually"}
+            </button>
+          )}
           {!selectingLocation ? (
             <div className="today-injury-selection" aria-live="polite">
               <RegionThumbnail area={newArea} zone={newZone || undefined} location={newRegion || undefined} /><strong>{newArea.trim()}</strong>
@@ -1215,7 +1217,7 @@ export function TodayInjuryManager({
                 ? `${TODAY_INJURY_MAX_WORDS}-word limit. Extra removed`
                 : `Up to ${TODAY_INJURY_MAX_WORDS} words`}
             </small>
-            <InjuryNoteLookup token={token} text={manualText} buttonRef={areaLookupRef} onKeep={confirmManualArea} onArea={(area, match, note) => {
+            {healthConsentGranted ? <InjuryNoteLookup token={token} text={manualText} buttonRef={areaLookupRef} onKeep={confirmManualArea} onArea={(area, match, note) => {
               if (note.toLowerCase() !== area.toLowerCase()) {
                 const combined = [note, newDetail].filter(Boolean).join(". ");
                 const limited = limitInjuryEntryText(combined);
@@ -1248,8 +1250,8 @@ export function TodayInjuryManager({
                 setBodyMapVisible(!area);
                 setAddMissing(null);
               }
-            }} />
-
+            }} /> : <button type="button" className="gi-notes-toggle" disabled={!manualText.trim()}
+              onClick={confirmManualArea}>Keep my wording</button>}
           </div> : null}
           {newArea.trim() && !manualArea ? <button type="button" className="today-tool-link"
             onClick={() => { setManualArea(false); setBodyMapVisible(false); }}>Keep {newArea.trim()}</button> : null}
@@ -1328,7 +1330,7 @@ export function TodayInjuryManager({
                 ? `${TODAY_INJURY_MAX_WORDS}-word limit. Extra removed`
                 : `Up to ${TODAY_INJURY_MAX_WORDS} words`}
             </small>
-            <InjuryNoteLookup token={token} text={newDetail} />
+            {healthConsentGranted && <InjuryNoteLookup token={token} text={newDetail} />}
           </div>
           ) : null}
           </> : null}

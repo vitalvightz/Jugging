@@ -4,6 +4,11 @@ import { useLayoutEffect, useRef, useState, type Ref } from "react";
 import { previewInjuryNote, type InjuryNoteSuggestion } from "@/lib/api";
 import { formatInjuryArea } from "@/lib/injury-display";
 
+export function formatRecognizedInjuryArea(area: string, side: string) {
+  if (!area) return "";
+  return formatInjuryArea(side === "both" ? `${area} (both sides)` : [side, area].filter(Boolean).join(" "));
+}
+
 export function InjuryNoteLookup({ token, text, onArea, onKeep, buttonRef }: {
   token: string;
   text: string;
@@ -18,7 +23,7 @@ export function InjuryNoteLookup({ token, text, onArea, onKeep, buttonRef }: {
   useLayoutEffect(() => () => requestRef.current?.abort(), [text, token]);
 
   function apply(match: InjuryNoteSuggestion, note: string) {
-    onArea?.(formatInjuryArea([match.side, match.area || match.location].filter(Boolean).join(" ")), match,
+    onArea?.(formatRecognizedInjuryArea(match.area || match.location, match.side), match,
       note.replace(/\[[a-z_]+:[^\]]*\]/gi, "").trim());
     setLookup(null);
   }
@@ -49,11 +54,11 @@ export function InjuryNoteLookup({ token, text, onArea, onKeep, buttonRef }: {
     {current?.error && <p role="status">Could not check the text. You can keep your wording or try again.</p>}
     {current?.suggestions && (current.suggestions.length ? <ul>
       {current.suggestions.map(match => {
-        const { location, side, trigger } = match;
-        const label = formatInjuryArea([side, match.area || location].filter(Boolean).join(" ")) || match.injury_type?.replaceAll("_", " ") || "recognised type";
+        const { location, side, trigger, detail } = match;
+        const label = formatRecognizedInjuryArea(match.area || location, side) || match.injury_type?.replaceAll("_", " ") || "recognised type";
         return <li key={`${location}:${side}:${match.injury_type ?? ""}`}>{onArea
           ? <button type="button" className="gi-notes-toggle" onClick={() => apply(match, match.detail)}>{location ? `Use ${label}` : `Use ${label} and choose area`}</button>
-          : <span>{label}{trigger ? ` · Triggered by ${trigger}` : ""}</span>}</li>;
+          : <span>{label} · {detail}{trigger ? ` · Triggered by ${trigger}` : ""}</span>}</li>;
       })}
     </ul> : <p role="status">No matching body area. You can keep your wording.</p>)}
     {onKeep && (current?.error || (current?.suggestions && current.suggestions.length !== 1)) &&
