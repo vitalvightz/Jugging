@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState, type Ref } from "react";
 import { previewInjuryNote, type InjuryNoteSuggestion } from "@/lib/api";
+import { formatInjuryArea } from "@/lib/injury-display";
 
 export function InjuryNoteLookup({ token, text, onArea, onKeep, buttonRef }: {
   token: string;
@@ -17,7 +18,7 @@ export function InjuryNoteLookup({ token, text, onArea, onKeep, buttonRef }: {
   useLayoutEffect(() => () => requestRef.current?.abort(), [text, token]);
 
   function apply(match: InjuryNoteSuggestion, note: string) {
-    onArea?.([match.side, match.location].filter(Boolean).join(" "), match,
+    onArea?.(formatInjuryArea([match.side, match.area || match.location].filter(Boolean).join(" ")), match,
       note.replace(/\[[a-z_]+:[^\]]*\]/gi, "").trim());
     setLookup(null);
   }
@@ -49,7 +50,7 @@ export function InjuryNoteLookup({ token, text, onArea, onKeep, buttonRef }: {
     {current?.suggestions && (current.suggestions.length ? <ul>
       {current.suggestions.map(match => {
         const { location, side, trigger } = match;
-        const label = [side, location].filter(Boolean).join(" ") || match.injury_type?.replaceAll("_", " ") || "recognised type";
+        const label = formatInjuryArea([side, match.area || location].filter(Boolean).join(" ")) || match.injury_type?.replaceAll("_", " ") || "recognised type";
         return <li key={`${location}:${side}:${match.injury_type ?? ""}`}>{onArea
           ? <button type="button" className="gi-notes-toggle" onClick={() => apply(match, match.detail)}>{location ? `Use ${label}` : `Use ${label} and choose area`}</button>
           : <span>{label}{trigger ? ` · Triggered by ${trigger}` : ""}</span>}</li>;

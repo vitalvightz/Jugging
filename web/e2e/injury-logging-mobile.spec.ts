@@ -44,7 +44,9 @@ async function setup(page: Page, baseURL: string, longNames = false) {
               ? [{ location: "biceps", side: "left", detail: note, trigger: null, injury_type: "strain" }]
               : note === "right quads strain"
                 ? [{ location: "quads", side: "right", detail: note, trigger: null, injury_type: "strain" }]
-                : [];
+                : note === "left lcl sprain"
+                  ? [{ location: "knee", area: "lcl", side: "left", detail: note, trigger: null, injury_type: "sprain" }]
+                  : [];
       return route.fulfill({ json: suggestions });
     }
     if (path === "/api/today/injury-checkin") {
@@ -338,3 +340,15 @@ for (const [note, area] of [["left biceps strain", "Left bicep"], ["right quads 
     await expect(sheet.getByRole("button", { name: "Strain / pulled", exact: true })).toHaveAttribute("aria-pressed", "true");
   });
 }
+
+
+test("recognised ligament keeps its precise name and highlights its parent region", async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { sheet } = await setup(page, baseURL!);
+  await sheet.getByRole("button", { name: "Can’t find the area? Enter it manually", exact: true }).click();
+  await sheet.getByRole("textbox", { name: "Affected area" }).fill("left lcl sprain");
+  await sheet.getByRole("button", { name: "Find matching area" }).click();
+  await expect(sheet.locator(".today-injury-selection")).toContainText("Left LCL");
+  await expect(sheet.locator(".today-injury-selection .anatomy-highlight")).toHaveCount(1);
+  await expect(sheet.getByRole("button", { name: "Sprain / rolled", exact: true })).toHaveAttribute("aria-pressed", "true");
+});

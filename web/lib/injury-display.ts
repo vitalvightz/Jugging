@@ -69,6 +69,11 @@ function collapseWhitespace(value: string): string {
   return value.replace(/\s+/g, " ").trim();
 }
 
+export function formatInjuryArea(value: string): string {
+  return capitalizeFirst(value.replace(/\b[a-z]+\b/gi, word =>
+    CLINICAL_ACRONYMS.has(word.toUpperCase()) ? word.toUpperCase() : word));
+}
+
 function capitalizeFirst(value: string): string {
   if (!value) {
     return value;

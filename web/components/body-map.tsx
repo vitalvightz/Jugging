@@ -321,6 +321,10 @@ export function injuryOpeningView(area: string, location?: string | null, latera
 
 const searchableRegions = Object.entries({ ...FRONT_ZONES, ...BACK_ZONES });
 
+export function bodyMapZoneLabel(zone: string) {
+  return (FRONT_ZONES[zone] ?? BACK_ZONES[zone])?.label;
+}
+
 // Resolve only an unambiguous existing zone; never guess a missing side.
 export function recognizedBodyMapZone(area: string) {
   const label = normalizeMapLocation(area)

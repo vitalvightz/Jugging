@@ -10,7 +10,7 @@ import {
 
 import { INJURY_IMPACT_OPTIONS, readInjuryImpact, writeInjuryImpact } from "@/lib/injury-impact";
 import { getInjuryRegion, isRibArea } from "@/lib/injury-region";
-import { isMuscleBodyMapZone, recognizedBodyMapZone } from "./body-map";
+import { bodyMapZoneLabel, isMuscleBodyMapZone, recognizedBodyMapZone } from "./body-map";
 
 // ── Injury-type option groups ────────────────────────────────────────
 
@@ -1164,8 +1164,8 @@ export function GuidedInjuryCard({
                   onUpdate("notes", setNotesFreeText(injury.notes, [notesFreeText.trim(), note].filter(Boolean).join(". ")));
                   setNotesOpen(true);
                 }
-                const zone = recognizedBodyMapZone(area);
-                onUpdate("area", zone?.[1].label ?? (area ? area[0].toUpperCase() + area.slice(1) : ""));
+                const zone = recognizedBodyMapZone([match.side, match.location].filter(Boolean).join(" "));
+                onUpdate("area", area);
                 onUpdate("zone", zone?.[0] ?? "");
                 if (!area) {
                   setAreaDraft("");
@@ -1226,7 +1226,7 @@ export function GuidedInjuryCard({
               <div className="gi-suggested-types">
                 <p className="gi-suggested-label">Common for {injury.area.trim().toLowerCase()}</p>
                 <div className="gi-type-grid" role="group" aria-label="Suggested injury types">
-                  {getSuggestedTypeKeys(injury.area).map((key) => findTypeOption(key)).filter((opt): opt is InjuryTypeOption => Boolean(opt))
+                  {getSuggestedTypeKeys(bodyMapZoneLabel(injury.zone) ?? injury.area).map((key) => findTypeOption(key)).filter((opt): opt is InjuryTypeOption => Boolean(opt))
                     .map((opt) => (
                       <button key={getSubtypeKey(opt)} type="button" className="gi-chip" onClick={() => {
                         const family = getFamilyForInjury({ ...injury, injury_type: opt.value });

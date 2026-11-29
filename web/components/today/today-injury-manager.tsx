@@ -365,6 +365,7 @@ export function TodayInjuryManager({
   const [isAdding, setIsAdding] = useState(false);
   const [editingFlagId, setEditingFlagId] = useState<string | null>(null);
   const [newArea, setNewArea] = useState("");
+  const [newRegion, setNewRegion] = useState("");
   const [newImpact, setNewImpact] = useState<InjuryImpact | "">("");
   const newSeverity = INJURY_IMPACT_OPTIONS.find((option) => option.value === newImpact)?.flagSeverity ?? "moderate";
   const [manualArea, setManualArea] = useState(false);
@@ -678,7 +679,7 @@ export function TodayInjuryManager({
       const response = await submit([
         { ...(editingFlagId ? { flag_id: editingFlagId } : {}), body_area: area, description, severity: newSeverity, status: "ongoing" },
       ]);
-      setNewArea("");
+      setNewArea(""); setNewRegion("");
       setNewImpact("");
       setManualArea(false);
       setNotesOpen(false);
@@ -712,23 +713,25 @@ export function TodayInjuryManager({
 
   function confirmManualArea() {
     if (!manualText.trim()) return;
-    setNewArea(manualText.trim());
+    setNewArea(manualText.trim()); setNewRegion("");
     setNewZone("");
     setManualArea(false);
     setBodyMapVisible(false);
     setAddMissing(null);
   }
 
-  function selectBodyMapZone(zone: string, label: string) {
+  function selectBodyMapZone(zone: string, label: string, recognizedArea?: string) {
     const sameZone = newZone === zone;
     setNewZone(zone);
+    setNewRegion(label);
     setAddMissing((current) => (current === "area" ? null : current));
-    if (!sameZone || !newArea.trim()) {
+    if (recognizedArea || !sameZone || !newArea.trim()) {
       // Body-map labels go through the same cap as typed text so an inserted label
       // can never exceed the limit either.
-      const limited = limitInjuryEntryText(label);
+      const area = recognizedArea ?? label;
+      const limited = limitInjuryEntryText(area);
       setNewArea(limited);
-      setAreaLimited(limited !== label);
+      setAreaLimited(limited !== area);
     }
     setManualArea(false);
     setBodyMapVisible(false);
@@ -737,7 +740,7 @@ export function TodayInjuryManager({
   // Start a fresh location draft; Change preserves the entered answers.
   function clearBodyMapSelection() {
     setBodyMapSide("front");
-    setNewArea("");
+    setNewArea(""); setNewRegion("");
     setNewZone("");
     setNewImpact("");
     setManualArea(false);
@@ -786,7 +789,7 @@ export function TodayInjuryManager({
       required={!editingFlagId || !newType}
       invalid={addMissing === "type"}
     />
-    {newType === "other" ? <TodayOtherTypePicker area={newArea.trim()} value={newOtherType}
+    {newType === "other" ? <TodayOtherTypePicker area={newArea.trim()} region={newRegion} value={newOtherType}
       onChange={value => { setNewOtherType(value); if (value) finishTypeChange(); }}
       onDescribe={() => { setNewOtherType(""); setNotesOpen(true); finishTypeChange(); }} /> : null}
   </>;
@@ -1073,6 +1076,7 @@ export function TodayInjuryManager({
                       <button type="button" className="injury-detail-link today-injury-edit" disabled={isLocked}
                         onClick={() => {
                           setEditingFlagId(injury.id); setNewArea(injury.body_area);
+                          setNewRegion(injury.canonical_location ?? injury.body_region ?? "");
                           setBodyMapSide(injuryOpeningView(injury.body_area, injury.canonical_location ?? injury.body_region, injury.side));
                           const impact = readInjuryImpact(injury.description ?? "");
                           setNewImpact(impact?.value ?? "");
@@ -1171,7 +1175,7 @@ export function TodayInjuryManager({
             </div>
           {!selectingLocation ? (
             <div className="today-injury-selection" aria-live="polite">
-              <RegionThumbnail area={newArea} zone={newZone || undefined} /><strong>{newArea.trim()}</strong>
+              <RegionThumbnail area={newArea} zone={newZone || undefined} location={newRegion || undefined} /><strong>{newArea.trim()}</strong>
               <button type="button" onClick={() => setBodyMapVisible(true)} disabled={isAdding}>Change</button>
             </div>
           ) : null}
@@ -1231,12 +1235,13 @@ export function TodayInjuryManager({
                   setNewOtherType(type as TodayOtherInjuryType);
                 }
               }
-              const zone = recognizedBodyMapZone(area);
+              const zone = recognizedBodyMapZone([match.side, match.location].filter(Boolean).join(" "));
               if (zone) {
-                selectBodyMapZone(zone[0], zone[1].label);
+                selectBodyMapZone(zone[0], zone[1].label, area);
                 setBodyMapSide(injuryOpeningView(zone[1].label));
               } else {
-                setNewArea(area ? area[0].toUpperCase() + area.slice(1) : "");
+                setNewArea(area);
+                setNewRegion(match.location);
                 setNewZone("");
                 setAreaLimited(false);
                 setManualArea(false);
@@ -1265,7 +1270,7 @@ export function TodayInjuryManager({
               <p className="today-injury-other-warning" role="status">Get this checked by a clinician before training.</p>
             ) : null}
           </div>
-          {/achilles/i.test(newArea) ? <div className="field">
+          {/achilles/i.test(newRegion || newArea) ? <div className="field">
             <label htmlFor="today-achilles-site">Where is the Achilles problem?</label>
             <select id="today-achilles-site" value={achillesSite} onChange={event => setAchillesSite(event.target.value as AchillesSite)}>
               <option value="unknown">Not sure</option>
@@ -1273,13 +1278,13 @@ export function TodayInjuryManager({
               <option value="insertional">Where the tendon meets the heel</option>
             </select>
           </div> : null}
-          {/elbow/i.test(newArea) && newOtherType === "tendonitis" ? <SegmentGroup
+          {/elbow/i.test(newRegion || newArea) && newOtherType === "tendonitis" ? <SegmentGroup
             label="Where is the elbow problem?"
             value={elbowSite}
             options={[{ value: "lateral", label: "Outside of elbow" }, { value: "other", label: "Elsewhere" }, { value: "unknown", label: "Not sure" }]}
             onChange={value => setElbowSite(value as ElbowSite)}
           /> : null}
-          {/shoulder/i.test(newArea) && newOtherType === "tendonitis" ? <SegmentGroup
+          {/shoulder/i.test(newRegion || newArea) && newOtherType === "tendonitis" ? <SegmentGroup
             label="What did your clinician say about your shoulder?"
             value={shoulderScope}
             options={[{ value: "nontraumatic_cuff", label: "Rotator cuff irritation without a tear or sudden injury" }, { value: "other", label: "Another problem" }, { value: "unknown", label: "Not sure" }]}
@@ -1349,13 +1354,14 @@ export function TodayInjuryManager({
   );
 }
 
-function TodayOtherTypePicker({ area, value, onChange, onDescribe }: {
+function TodayOtherTypePicker({ area, region, value, onChange, onDescribe }: {
   area: string;
+  region: string;
   value: TodayOtherInjuryType | "";
   onChange: (value: TodayOtherInjuryType | "") => void;
   onDescribe: () => void;
 }) {
-  const { suggested, skin } = getTodayOtherInjuryTypes(area);
+  const { suggested, skin } = getTodayOtherInjuryTypes(region || area);
   const remaining = (Object.keys(TODAY_OTHER_INJURY_TYPES) as TodayOtherInjuryType[])
     .filter(type => !suggested.includes(type) && !skin.includes(type));
   if (value && remaining.includes(value)) suggested.unshift(value);

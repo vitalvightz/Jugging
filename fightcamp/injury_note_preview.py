@@ -16,6 +16,7 @@ from .injury_taxonomy import get_injury_rule
 
 class InjuryNoteSuggestion(TypedDict):
     location: str
+    area: str
     side: str
     detail: str
     trigger: str | None
@@ -56,18 +57,22 @@ def preview_injury_note(text: str) -> list[InjuryNoteSuggestion]:
         if not detail:
             continue
         corrected = _correct_location_words(detail)
-        locations = dict.fromkeys(canonicalize_location_from_registry(location)
-                                  for location in canonicalize_locations(detail) + canonicalize_locations(corrected))
+        matches = canonicalize_locations(detail)
+        if corrected != detail:
+            for location, alias in canonicalize_locations(corrected).items():
+                matches.setdefault(location, alias)
+        locations = {canonicalize_location_from_registry(location): alias.replace("_", " ")
+                     for location, alias in matches.items()}
         scored = score_injury_phrase(detail)
         recognized_type = scored["triage_category"] or scored["injury_type"]
         if not locations:
             default_location = get_injury_rule(recognized_type).get("default_location")
             if default_location:
-                locations[default_location] = None
+                locations[default_location] = default_location
         if not locations:
             if recognized_type == "unspecified" or not recognized_type:
                 continue
-            locations[""] = None
+            locations[""] = ""
         # An anatomy-only report (e.g. ACL) is not an affirmative sprain.
         anatomy = " ".join(re.sub(r"\b(?:my|the|left|right|both|bilateral)\b", "", corrected).split())
         injury_type = (recognized_type if recognized_type != "unspecified" and len(locations) == 1
@@ -78,7 +83,7 @@ def preview_injury_note(text: str) -> list[InjuryNoteSuggestion]:
             side = "both"
         trigger_match = _TRIGGER.search(detail)
         trigger = trigger_match[1] if trigger_match else None
-        for location in locations:
+        for location, area in locations.items():
             if location is None or (not location and not injury_type):
                 continue
             key = (location, side, injury_type if not location else None)
@@ -93,7 +98,9 @@ def preview_injury_note(text: str) -> list[InjuryNoteSuggestion]:
                 if not suggestions[key]["trigger"]:
                     suggestions[key]["trigger"] = trigger
                 suggestions[key]["injury_type"] = resolved_type
+                if suggestions[key]["area"] == suggestions[key]["location"] and area:
+                    suggestions[key]["area"] = area
             else:
                 suggestions[key] = {"location": ("glutes" if location == "glute" else location.replace("_", " ")),
-                                    "side": side, "detail": detail, "trigger": trigger, "injury_type": resolved_type}
+                                    "area": area, "side": side, "detail": detail, "trigger": trigger, "injury_type": resolved_type}
     return list(suggestions.values())

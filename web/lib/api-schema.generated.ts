@@ -1520,6 +1520,7 @@ export type InjuryNotePreviewRequest = {
 
 export type InjuryNoteSuggestion = {
   location: string;
+  area: string;
   side: string;
   detail: string;
   trigger: string | null;
