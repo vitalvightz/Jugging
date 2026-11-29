@@ -12618,7 +12618,7 @@ html[data-theme="light"] .injury-card-active {
   }
 
   .today-injury-map-screen .body-map-svg-stack {
-    width: min(100%, clamp(240px, calc((100dvh - 270px) * 0.57), 390px));
+    width: min(100%, clamp(240px, calc((100dvh - 312px) * 0.57), 390px));
   }
 
   .today-injury-map-screen :is(.body-map-svg-stack, .body-map-region-picker) { grid-row: 2; }
