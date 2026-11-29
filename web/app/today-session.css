@@ -1163,7 +1163,3 @@ html .today-page .today-injury-card {
   background: none;
   box-shadow: none;
 }
-
-/* Once the session is logged the acknowledgement above says so; the card's
-   own status line would only repeat it. */
-.today-page:has([aria-labelledby="today-complete-heading"]) .today-session-card .today-terminal-status { display: none; }
