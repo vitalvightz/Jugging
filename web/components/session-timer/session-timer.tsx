@@ -275,19 +275,27 @@ function SetTrack({ item, done, current }: { item: TimerItem; done: number; curr
   );
 }
 
+function inferredCueFor(item: TimerItem, exerciseCues?: ExerciseCues | null) {
+  return !item.cues?.some(Boolean) && item.blockId ? exerciseCues?.cues[item.blockId] : null;
+}
+
+function InferredCue({ cue, onDismiss }: { cue: NonNullable<ReturnType<typeof inferredCueFor>>; onDismiss?: (id: string) => void }) {
+  return <>{cue.text}{cue.id && onDismiss ? (
+    <> <button type="button" className="st-link" aria-label="Dismiss UNLXCK Coach feedback"
+      onClick={() => onDismiss(cue.id!)}>Dismiss</button></>
+  ) : null}</>;
+}
+
 /** Prefer the plan's cue; otherwise use the live, dismissible note-derived cue. */
 function CoachCue({ item, exerciseCues }: { item: TimerItem; exerciseCues?: ExerciseCues | null }) {
   const cues = item.cues?.filter(Boolean).slice(0, 2) ?? [];
-  const fallback = !cues.length && item.blockId ? exerciseCues?.cues[item.blockId] : null;
+  const fallback = inferredCueFor(item, exerciseCues);
   if (!cues.length && !fallback) return null;
   return (
     <div className="st-cue">
       <span className="st-cue-label">Coach&rsquo;s cue</span>
       {cues.map((cue) => <p key={cue}>{cue}</p>)}
-      {fallback ? <p>{fallback.text}{fallback.id && exerciseCues?.onDismiss ? (
-        <> <button type="button" className="st-link" aria-label="Dismiss UNLXCK Coach feedback"
-          onClick={() => exerciseCues.onDismiss?.(fallback.id!)}>Dismiss</button></>
-      ) : null}</p> : null}
+      {fallback ? <p><InferredCue cue={fallback} onDismiss={exerciseCues?.onDismiss} /></p> : null}
     </div>
   );
 }
@@ -297,7 +305,7 @@ function CoachCue({ item, exerciseCues }: { item: TimerItem; exerciseCues?: Exer
  * dose, the current one marked, finished ones ticked. The next exercise moves
  * on to it, like the Next row it replaces there.
  */
-function SessionRail({ state, onNext }: { state: TimerState; onNext: (() => void) | null }) {
+function SessionRail({ state, onNext, exerciseCues }: { state: TimerState; onNext: (() => void) | null; exerciseCues?: ExerciseCues | null }) {
   return (
     <aside className="st-rail" aria-label="This session">
       <p className="st-rail-head">This session</p>
@@ -305,14 +313,16 @@ function SessionRail({ state, onNext }: { state: TimerState; onNext: (() => void
         {state.items.map((entry, index) => {
           const { name, alternative } = splitAlternative(entry.title);
           const status = index < state.index ? "done" : index === state.index ? "current" : undefined;
+          const fallback = inferredCueFor(entry, exerciseCues);
           const body = (
             <>
               <span className="st-rail-n" aria-hidden="true">{status === "done" ? <Icon name="check" /> : index + 1}</span>
               <span className="st-rail-title">{name}</span>
               {alternative ? <span className="st-rail-alt">{alternative}</span> : null}
               <span className="st-rail-plan">{describeItem(entry)}</span>
-              {status === "current" && state.phase !== "ready" && entry.cues?.length ? (
-                <span className="st-rail-cue">{entry.cues[0]}</span>
+              {status === "current" && (state.phase !== "ready" || entry.kind === "interval") ? (
+                fallback ? <span className="st-rail-cue"><InferredCue cue={fallback} onDismiss={exerciseCues?.onDismiss} /></span>
+                  : state.phase !== "ready" && entry.cues?.length ? <span className="st-rail-cue">{entry.cues[0]}</span> : null
               ) : null}
             </>
           );
@@ -1668,6 +1678,7 @@ export function SessionTimer({
       {showsRail ? (
         <SessionRail
           state={state}
+          exerciseCues={exerciseCues}
           onNext={nextInSession && nextItem ? () => timer.run(finishItemWithResults) : null}
         />
       ) : null}
