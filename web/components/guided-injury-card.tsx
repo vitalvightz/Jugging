@@ -1087,11 +1087,11 @@ export function GuidedInjuryCard({
   if (locationOnly) {
     return (
       <div className="injury-location-choice">
-        <button type="button" className="secondary-button injury-manual-entry injury-area-mode-button"
-          onClick={() => { openManualEntry(); onManualEntry?.(); }}>
-          Can’t find the area? Enter it manually
-        </button>
         {locationMap}
+        <button type="button" className="injury-manual-entry injury-area-mode-button"
+          onClick={() => { openManualEntry(); onManualEntry?.(); }}>
+          Enter manually
+        </button>
       </div>
     );
   }

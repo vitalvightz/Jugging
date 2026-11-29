@@ -2324,8 +2324,11 @@ export function PlanIntakeForm() {
   const hasTrainingPreference = Boolean(trainingPreferenceText);
   const injuryLocationMap = isInjuryMapOpen ? (
     <div className="injury-body-map-col" ref={injuryMapRef}>
+      <h3 className="injury-location-title">Where is the injury?</h3>
+      <p className="injury-entry-help">Select the affected area.</p>
       <BodyMap
         side={bodyMapSide}
+        showRegionSearch
         selections={guidedInjuries
           .filter((injury) => injury.area.trim() || injury.zone)
           .map((injury) => ({
