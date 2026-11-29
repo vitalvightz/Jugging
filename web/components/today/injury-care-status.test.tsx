@@ -408,7 +408,11 @@ test("compact clearance shows only the training level; the rest is in its sheet"
   const html = renderToStaticMarkup(<InjuryCareStatus injury={{ ...injury, clinician_clearance: {
     episode_id: "episode-1", scopes: ["rehab", "training"], source: "athlete_reported", externally_verified: false,
   } }} token="token" onRefresh={async () => {}} />);
-  assert.match(html, /<span>Clearance<\/span><span class="injury-clearance-value">Non-contact training<\/span>/);
+  const body = new domWindow.DOMParser().parseFromString(html, "text/html").body;
+  const control = body.querySelector('[aria-label="Change clearance"]');
+  const level = control?.querySelector(".injury-clearance-value");
+  assert.equal(level?.textContent, "Non-contact training");
+  assert.equal(control?.getAttribute("aria-describedby"), level?.id);
   assert.doesNotMatch(html, /Not sure \/ not cleared|Self-reported/);
 });
 

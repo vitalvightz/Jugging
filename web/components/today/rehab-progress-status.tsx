@@ -47,7 +47,7 @@ const REASONS: Record<string, string> = {
   no_reviewed_stage_exposure: "Complete your current rehabilitation exercise in Today.",
   no_defined_dose_completed: "No completed current-stage prescription is recorded yet.",
   no_reviewed_response_group: "An injury response after current-stage rehab is still needed.",
-  during_response_not_reported: "After your rehab, tap how it feels under How’s your injury. Your latest answer that day counts.",
+  during_response_not_reported: "Record how rehab felt on Today. Your latest answer that day counts.",
   next_day_response_not_reported: "Answer the next-day rehab follow-up when it appears in Today.",
   next_day_response_not_yet_known: "Tomorrow, answer the follow-up on Today about this rehab.",
   next_day_response_not_sure: "Your next-day response is unclear. Loading stays on hold. Follow today’s rehab.",
@@ -96,16 +96,16 @@ export function rehabResponseStep(decision: RehabDecision): string | null {
   const nextDay = formatDay(schedule?.next_due_day);
   switch (schedule?.state) {
     case "due":
-      return "Do today’s rehab, then tap how it feels under How’s your injury.";
+      return "Complete rehab on Today, then record how it felt.";
     case "already_completed":
-      if (needsDuring) return "Rehab done. Tap how it feels under How’s your injury.";
-      if (needsNextDay) return "Rehab done. Tomorrow, answer how it felt the day after.";
+      if (needsDuring) return "Record how rehab felt on Today.";
+      if (needsNextDay) return "Answer the follow-up on Today tomorrow.";
       return setback
         ? `Rehab before your last Better doesn’t count. ${nextDay ? `Next rehab ${nextDay}` : "Do your next rehab"}, then say how it felt.`
         : null;
     case "recovery_day":
     case "deferred":
-      if (needsNextDay && !setback) return `Answer the day-after question on Today. Next rehab ${nextDay ?? "soon"}.`;
+      if (needsNextDay && !setback) return `Answer the rehab follow-up on Today. Next rehab ${nextDay ?? "soon"}.`;
       return `Next rehab ${nextDay ?? "soon"}. After it, say how it felt.`;
     default:
       return null;
@@ -239,19 +239,19 @@ export function RehabStageMeter({ decision, compact = false }: { decision: Injur
   const stage = decision?.stage;
   if (!decision || !stage || !STAGES.includes(stage)) return null;
   const current = STAGES.indexOf(stage);
-  const next = decision.progression?.next_transition;
   const entry = compact ? null : rehabEntryExplanation(decision);
   const nextStep = compact ? null : rehabNextStep(decision);
-  return <><span className="injury-stage-meter" data-compact={compact || undefined}>
+  return <><span className="injury-stage-meter">
     <span className="injury-stage-meter-steps" aria-hidden="true">
       {STAGES.map((value, index) => <span key={value} data-complete={index <= current}
         data-current={index === current || undefined} />)}
     </span>
-    <span className="injury-stage-meter-text">
-      <span className="sr-only">Current rehab stage: {LABELS[stage]}. CALM → RESTORE → LOAD → DYNAMIC → RETURN. Future stages depend on published exercises and eligibility. </span>
+    {!compact ? <span className="injury-stage-meter-text">
+      <strong>{rehabStageLabel(decision, true)}</strong>
+      <span className="sr-only">CALM → RESTORE → LOAD → DYNAMIC → RETURN. Future stages depend on published exercises and eligibility.</span>
       {entry ? <span className="injury-stage-entry">{entry}</span> : null}
-      {compact ? `Stage ${current + 1}/${STAGES.length}` : nextStep ?? (next ? null : `Stage ${current + 1} of ${STAGES.length} · Future availability varies by injury`)}
-    </span>
+      {nextStep ? <span>{nextStep}</span> : null}
+    </span> : null}
   </span>
     {!compact ? <details className="injury-stage-guide">
       <summary>What do the stages mean?</summary>
@@ -266,7 +266,8 @@ export function RehabStageMeter({ decision, compact = false }: { decision: Injur
   </>;
 }
 
-export function rehabStageLabel(decision: InjuryFlagRecord["rehab_decision"]): string | null {
+export function rehabStageLabel(decision: InjuryFlagRecord["rehab_decision"], withPosition = false): string | null {
   const stage = decision?.stage;
-  return stage && STAGES.includes(stage) ? LABELS[stage] : null;
+  if (!stage || !STAGES.includes(stage)) return null;
+  return withPosition ? `${LABELS[stage]} · Stage ${STAGES.indexOf(stage) + 1}/${STAGES.length}` : LABELS[stage];
 }

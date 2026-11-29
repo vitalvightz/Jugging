@@ -8398,6 +8398,17 @@ html[data-theme="light"] .today-segment-multi.today-segment-active::before {
   background: rgba(255, 255, 255, 0.02);
 }
 
+.today-injury-add .today-segment[aria-expanded]::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline-start: 8px;
+  border-inline-end: 1px solid currentColor;
+  border-block-end: 1px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+
 .today-injury-other-label {
   margin: 4px 0 0;
   color: var(--text-muted);
@@ -8504,6 +8515,40 @@ html[data-theme="light"] .today-injury-other-warning {
   flex: none;
   padding-bottom: 8px;
   background: var(--bg-panel);
+}
+
+.today-injury-add-sheet .today-injury-add[data-editing] { padding-block-start: 0; }
+.today-injury-add[data-editing] .today-injury-selection,
+.today-injury-edit-type summary {
+  padding: 0 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-btn);
+  background: var(--bg-surface-alt);
+}
+.today-injury-edit-type summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: var(--type-body-sm);
+}
+.today-injury-edit-type summary::-webkit-details-marker { display: none; }
+.today-injury-edit-type summary:focus-visible { outline: 2px solid var(--brand-red); }
+.today-injury-edit-type[open] summary { margin-bottom: 8px; }
+.today-injury-add[data-editing] .today-injury-other {
+  margin-top: 8px;
+  padding: 8px 0 0;
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+  border-radius: 0;
+  background: transparent;
+}
+.today-injury-add[data-editing] .today-injury-other-label {
+  font: 600 var(--type-body-sm)/1.4 var(--font-sans);
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .today-injury-step { margin: 0; color: var(--text-secondary); font-size: var(--type-body-sm); }

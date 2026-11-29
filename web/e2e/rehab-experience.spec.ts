@@ -12,7 +12,7 @@ import pathways from "../../data/rehab_pathways.json";
 const bruise = pathways.profiles.find(profile => profile.policy_id === "shoulder_contusion")!.prescriptions
   .find(prescription => prescription.drill_id === "shoulder_contusion_recovery_support")!;
 const cases = { chest: fixtures.chest, achilles: fixtures.achilles, ...bankFixtures, ...progressionFixtures, ...expansionFixtures };
-async function setup(page: Page, baseURL: string, name: keyof typeof cases, videoId?: string, readinessHold = false, showBruise = false) {
+async function setup(page: Page, baseURL: string, name: keyof typeof cases, videoId?: string, readinessHold = false, showBruise = false, appearance: "light" | "dark" = "dark") {
   await isolateFromNetwork(page, baseURL);
   const { view, profile: sourceProfile } = structuredClone(cases[name]);
   // Presentation regression: change today's schedule only, preserving the
@@ -20,7 +20,7 @@ async function setup(page: Page, baseURL: string, name: keyof typeof cases, vide
   if (readinessHold) Object.assign(view.open_injuries[0].rehab_decision.schedule, {
     state: "held", reason: "Complete today's check-in and follow its training guidance.", next_due_day: null,
   });
-  const profile = { ...sourceProfile, profile: { ...sourceProfile.profile, private_trial_ack_at: "2026-10-05T12:00:00Z" } };
+  const profile = { ...sourceProfile, profile: { ...sourceProfile.profile, appearance_mode: appearance, private_trial_ack_at: "2026-10-05T12:00:00Z" } };
   const now = new Date(`${view.today.training_day}T12:05:00Z`);
   await page.clock.setFixedTime(now);
   const key = `sb-${new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://stub.supabase.co").hostname.split(".")[0]}-auth-token`;
@@ -69,8 +69,8 @@ async function setup(page: Page, baseURL: string, name: keyof typeof cases, vide
 
 for (const [name, message] of [
   ["earned_load", "DYNAMIC exercises aren’t available for this injury in UNLXCK yet."],
-  ["missing_permission", "Do today’s rehab, then tap how it feels"],
-  ["pending_response", "Do today’s rehab, then tap how it feels"],
+  ["missing_permission", "Complete rehab on Today, then record how it felt"],
+  ["pending_response", "Complete rehab on Today, then record how it felt"],
   ["worsening", "Your injury got worse"],
   ["missing_equipment", "This needs equipment you haven’t listed"],
 ] as const) {
@@ -353,17 +353,24 @@ test("rehab access never offers held exercises", async ({ page, baseURL }) => {
   await expect(page.getByRole("link", { name: /Start rehab|Continue rehab/ })).toHaveCount(0);
 });
 
-for (const width of [320, 390, 1280]) {
-  test(`injury details and compact clearance work at ${width}px`, async ({ page, baseURL }) => {
+for (const [width, appearance] of [[320, "light"], [390, "dark"], [1280, "dark"]] as const) {
+  test(`injury details, clearance and editing work at ${width}px in ${appearance} mode`, async ({ page, baseURL }) => {
     await page.setViewportSize({ width, height: 844 });
-    const { errors } = await setup(page, baseURL!, "chest");
+    const { errors } = await setup(page, baseURL!, "chest", undefined, false, false, appearance);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", appearance);
     const injury = page.locator(".today-injury-item").first();
+    await expect(injury).toContainText("Restore · Stage 2/5");
+    const meter = injury.locator(".injury-stage-meter-steps");
+    expect((await meter.boundingBox())!.width).toBeGreaterThan((await injury.boundingBox())!.width * 0.85);
     const trigger = injury.getByRole("button", { name: "Injury details", exact: true });
     await expect(injury.getByRole("button", { name: /^(Change|Report) clearance$/ })).toHaveCount(0);
     await expect(injury.getByText("What do the stages mean?")).toHaveCount(0);
     await trigger.click();
     const details = page.getByRole("dialog", { name: "Injury details", exact: true });
     const clearance = details.getByRole("button", { name: /^(Change|Report) clearance$/ });
+    await expect(clearance).toContainText("Rehab only");
+    await expect(clearance).toHaveAccessibleDescription("Rehab only");
+    await expect(details.getByText("Restore · Stage 2/5", { exact: true })).toBeVisible();
     await clearance.click();
     const sheet = page.getByRole("dialog", { name: "Clearance & restrictions", exact: true });
     await expect(sheet).toBeVisible();
@@ -383,6 +390,23 @@ for (const width of [320, 390, 1280]) {
     await expect(guide).toContainText("Sport-specific rehab.");
     await expect(guide.locator("input, select, button")).toHaveCount(0);
     await shot(page, `injury-stage-guide-${width}.png`);
+    await details.getByRole("button", { name: "Edit injury" }).click();
+    const editor = page.getByRole("dialog", { name: "Edit injury" });
+    const other = editor.getByRole("button", { name: "Other", exact: true });
+    const strain = editor.getByRole("button", { name: "Strain / pulled" });
+    const typePicker = editor.locator(".today-injury-edit-type");
+    await expect(other).toBeHidden();
+    await shot(page, `injury-edit-${width}-${appearance}.png`);
+    await typePicker.locator("summary").click();
+    await other.click();
+    await expect(other).toHaveAttribute("aria-expanded", "true");
+    await expect(other).not.toHaveAttribute("aria-pressed");
+    await strain.click();
+    await expect(typePicker.locator("summary")).toContainText("Strain / pulled");
+    await expect(typePicker.locator("summary")).toBeFocused();
+    await expect(strain).toBeHidden();
+    await page.keyboard.press("Escape");
+    await expect(editor).toHaveCount(0);
     await page.keyboard.press("Escape");
     await expect(details).toHaveCount(0);
     await expect(trigger).toBeFocused();

@@ -717,7 +717,46 @@ export function TodayInjuryManager({
     setAddMissing(null);
   }
 
+  function finishTypeChange() {
+    const picker = typeGroupRef.current?.querySelector("details");
+    if (picker?.open) {
+      picker.open = false;
+      picker.querySelector("summary")?.focus({ preventScroll: true });
+    }
+  }
+
   const nothingFlagged = openInjuries.length === 0 && !effectiveClearance;
+  const selectedTypeLabel = newOtherType ? TODAY_OTHER_INJURY_TYPES[newOtherType].label
+    : TODAY_INJURY_TYPE_OPTIONS.find(option => option.value === newType)?.label ?? "Choose type";
+  const typePicker = <>
+    <SegmentGroup
+      label="Type"
+      value={newType}
+      options={TODAY_INJURY_TYPE_OPTIONS}
+      disclosureValue="other"
+      onChange={(value) => {
+        if (value === "other" && newType === "other") {
+          const picker = typeGroupRef.current?.querySelector(".today-injury-other");
+          (picker?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')
+            ?? picker?.querySelector<HTMLButtonElement>("button"))?.focus();
+          return;
+        }
+        setNewType(value);
+        if (value !== "other") {
+          setNewOtherType("");
+          finishTypeChange();
+        }
+        setAddMissing((current) => (current === "type" ? null : current));
+      }}
+      columns={2}
+      required={!editingFlagId || !newType}
+      invalid={addMissing === "type"}
+    />
+    {newType === "other" ? <TodayOtherTypePicker area={newArea.trim()} value={newOtherType}
+      onChange={value => { setNewOtherType(value); if (value) finishTypeChange(); }}
+      onDescribe={() => { setNewOtherType(""); setNotesOpen(true); finishTypeChange(); }} /> : null}
+  </>;
+
   return (
     <section id="today-injury" className="today-card today-injury-card" data-empty={nothingFlagged || undefined}
       aria-labelledby="today-injury-heading">
@@ -751,7 +790,7 @@ export function TodayInjuryManager({
                 || injury.rehab_decision?.outcome === "wound_care";
               const decision = injury.rehab_decision;
               const schedule = decision?.schedule;
-              const stage = isSurface ? null : rehabStageLabel(decision);
+              const stage = isSurface ? null : rehabStageLabel(decision, true);
               const clearance = injuryClearanceLabel(injury.clinician_clearance);
               const subtitle = [stage, clearance].filter(Boolean).join(" · ");
               const saved = checkins[checkinKey(injury)];
@@ -991,7 +1030,7 @@ export function TodayInjuryManager({
                         <RehabProgressStatus decision={decision} summaryVisible onOpenChange={setDetailsCovered} />
                       </> : null}
                       <InjuryClearance key={injury.episode_id} injury={injury} token={token} onRefresh={onRefresh}
-                        onOpenChange={setDetailsCovered} showValue={false} />
+                        onOpenChange={setDetailsCovered} />
                       {retryResponse}
                       {responseControls}
                       <button type="button" className="injury-detail-link today-injury-edit" disabled={isLocked}
@@ -1073,12 +1112,15 @@ export function TodayInjuryManager({
           id={addFormId}
           ref={addFormRef}
           className="today-injury-add"
+          data-editing={Boolean(editingFlagId) || undefined}
           onSubmit={addInjury}
         >
-          <p className="today-injury-step">{selectingLocation ? "1. Where is the injury?" : "2. Describe the injury"}</p>
-          <p className="injury-entry-help">{selectingLocation
-            ? "Choose where it hurts. Your answers help set today’s rehab and training limits."
-            : "Choose the type you know, then say how it affects training today."}</p>
+          {selectingLocation || !editingFlagId ? <>
+            <p className="today-injury-step">{selectingLocation ? "1. Where is the injury?" : "2. Describe the injury"}</p>
+            <p className="injury-entry-help">{selectingLocation
+              ? "Choose where it hurts. Your answers help set today’s rehab and training limits."
+              : "Choose the type you know, then say how it affects training today."}</p>
+          </> : null}
             <div ref={mapRef} hidden={!selectingLocation || manualArea}>
               <BodyMap side={bodyMapSide} selections={newInjurySelections}
                 onZoneSelect={selectBodyMapZone} onSideChange={setBodyMapSide} />
@@ -1140,21 +1182,18 @@ export function TodayInjuryManager({
           </> : null}
           {!selectingLocation ? <>
           <div ref={typeGroupRef} tabIndex={-1} role="group" aria-label="Describe the injury">
-            <SegmentGroup
-              label="Type"
-              value={newType}
-              options={TODAY_INJURY_TYPE_OPTIONS}
-              onChange={(value) => {
-                setNewType(value);
-                if (value !== "other") setNewOtherType("");
-                setAddMissing((current) => (current === "type" ? null : current));
-              }}
-              columns={2}
-              required
-              invalid={addMissing === "type"}
-            />
-            {newType === "other" ? <TodayOtherTypePicker area={newArea.trim()} value={newOtherType}
-              onChange={setNewOtherType} onDescribe={() => { setNewOtherType(""); setNotesOpen(true); }} /> : null}
+            {editingFlagId ? (
+              <details className="today-injury-edit-type" open={addMissing === "type" || undefined}>
+                <summary>
+                  <span>Type · <strong>{selectedTypeLabel}</strong></span>
+                  <span className="muted">Change</span>
+                </summary>
+                {typePicker}
+              </details>
+            ) : typePicker}
+            {newOtherType && TODAY_OTHER_INJURY_TYPES[newOtherType].serious ? (
+              <p className="today-injury-other-warning" role="status">Get this checked by a clinician before training.</p>
+            ) : null}
           </div>
           {/achilles/i.test(newArea) ? <div className="field">
             <label htmlFor="today-achilles-site">Where is the Achilles problem?</label>
@@ -1177,8 +1216,9 @@ export function TodayInjuryManager({
             onChange={value => setShoulderScope(value as ShoulderScope)}
           /> : null}
           <div ref={impactGroupRef} className="injury-impact-input">
-            <p className="today-field-label">Impact on training<span className="today-field-required">Required</span></p>
-            <p className="injury-entry-help">How much it limits you today, not a medical diagnosis.</p>
+            <p className="today-field-label">Impact on training{!editingFlagId || !newImpact
+              ? <span className="today-field-required">Required</span> : null}</p>
+            {!editingFlagId ? <p className="injury-entry-help">How much it limits you today, not a medical diagnosis.</p> : null}
             <LevelSlider ariaLabel="Impact on training" invalid={addMissing === "impact"}
               labels={["Not limiting me", "Limiting me", "Can’t train normally"]}
               value={INJURY_IMPACT_OPTIONS.find(option => option.value === newImpact)?.guidedSeverity ?? null}
@@ -1255,9 +1295,6 @@ function TodayOtherTypePicker({ area, value, onChange, onDescribe }: {
     <div className="today-injury-other" role="group" aria-label="More specific type">
       <p className="today-injury-other-label">{area ? `Common for ${area.toLowerCase()}` : "More types"}</p>
       <div className="gi-type-grid">{suggested.map(chip)}</div>
-      {value && TODAY_OTHER_INJURY_TYPES[value].serious ? (
-        <p className="today-injury-other-warning" role="status">Get this checked by a clinician before training.</p>
-      ) : null}
       <p className="today-injury-other-label">Skin</p>
       <div className="gi-type-grid">{skin.map(chip)}</div>
       <button type="button" className="gi-text-link today-injury-other-describe" onClick={onDescribe}>
