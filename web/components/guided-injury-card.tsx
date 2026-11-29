@@ -230,6 +230,18 @@ function getSubtypeKey(option: InjuryTypeOption): string {
   return option.surface_type ? `${option.value}:${option.surface_type}` : option.value;
 }
 
+export function recognizedGuidedType(type: string | null) {
+  if (!type || type === "unspecified") return null;
+  const surface = type === "contusion" ? "bruise" : type === "graze" ? "abrasion" : type;
+  const value = type === "concussion" ? "head_impact"
+    : type === "nerve_involvement" || type === "acute_nerve_issue" ? "nerve_symptoms"
+    : /^(acl|mcl|lcl|pcl|ligament)_tear$|^tendon_rupture$/.test(type) ? "tendon_ligament"
+    : ["soreness", "stiffness", "tendonitis", "impingement", "hyperextension"].includes(type) ? "pain"
+    : type;
+  return INJURY_TYPE_GROUPS.flatMap(group => group.options).find(opt =>
+    opt.surface_type === surface || (opt.value === value && !opt.surface_type)) ?? null;
+}
+
 function getFamilyForInjury(injury: GuidedInjuryState): InjuryFamily | "" {
   if (injury.injury_type === "surface_injury") return "surface";
   if (["pain", "tightness", "sprain", "strain", "swelling", "instability"].includes(injury.injury_type)) return "pain_movement";
@@ -963,7 +975,9 @@ export function GuidedInjuryCard({
   const hasExtraDetail = Boolean(notesFreeText.trim());
   const [notesOpen, setNotesOpen] = useState(hasExtraDetail);
   const [manualArea, setManualArea] = useState(false);
+  const [areaDraft, setAreaDraft] = useState(injury.area);
   const areaInputRef = useRef<HTMLInputElement>(null);
+  const areaLookupRef = useRef<HTMLButtonElement>(null);
   const manualFocusRequested = useRef(false);
   useEffect(() => {
     if (manualFocusRequested.current && areaInputRef.current) {
@@ -1003,6 +1017,7 @@ export function GuidedInjuryCard({
   const selectedSubtypeLabels = getInjurySubtypeLabels(injury);
 
   function openManualEntry() {
+    setAreaDraft(injury.area);
     manualFocusRequested.current = !areaInputRef.current;
     areaInputRef.current?.focus();
     setManualArea(true);
@@ -1124,16 +1139,37 @@ export function GuidedInjuryCard({
           {manualArea || !injury.area.trim() ? (
             <div className="gi-field">
               <label htmlFor={`gi-area-${index}`} className="gi-label">Affected area</label>
-              <input ref={areaInputRef} id={`gi-area-${index}`} value={injury.area} maxLength={GUIDED_INJURY_AREA_MAX}
-                onChange={(e) => { onUpdate("area", e.target.value); onUpdate("zone", ""); }}
+              <input ref={areaInputRef} id={`gi-area-${index}`} value={token ? areaDraft : injury.area} maxLength={GUIDED_INJURY_AREA_MAX}
+                onChange={(e) => {
+                  if (token) setAreaDraft(e.target.value);
+                  else { onUpdate("area", e.target.value); onUpdate("zone", ""); }
+                }}
+                onKeyDown={event => {
+                  if (event.key !== "Enter" || event.nativeEvent.isComposing || !token) return;
+                  event.preventDefault();
+                  areaLookupRef.current?.click();
+                }}
                 placeholder="e.g. left shoulder" />
-              {token && <InjuryNoteLookup token={token} text={injury.area} onArea={area => {
+              {token && <InjuryNoteLookup token={token} text={areaDraft} buttonRef={areaLookupRef} onKeep={() => {
+                onUpdate("area", areaDraft.trim());
+                onUpdate("zone", "");
+                setManualArea(false);
+              }} onArea={(area, match, note) => {
+                setManualArea(false);
+                if (!injury.injury_type) {
+                  const option = recognizedGuidedType(match.injury_type);
+                  if (option) handleTypeSelect(option);
+                }
+                if (note.toLowerCase() !== area.toLowerCase()) {
+                  onUpdate("notes", setNotesFreeText(injury.notes, [notesFreeText.trim(), note].filter(Boolean).join(". ")));
+                  setNotesOpen(true);
+                }
                 onUpdate("area", area[0].toUpperCase() + area.slice(1));
                 onUpdate("zone", "");
               }} />}
             </div>
           ) : null}
-          {injury.area.trim() ? <>
+          {injury.area.trim() && !(token && manualArea) ? <>
           {staleNote && hasExtraDetail ? (
             <div className="gi-stale-note gi-stale-note-flash" role="alert">
               <div>

@@ -1,47 +1,61 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type Ref } from "react";
 import { previewInjuryNote, type InjuryNoteSuggestion } from "@/lib/api";
 
-export function InjuryNoteLookup({ token, text, onArea }: {
+export function InjuryNoteLookup({ token, text, onArea, onKeep, buttonRef }: {
   token: string;
   text: string;
-  onArea?: (area: string) => void;
+  onArea?: (area: string, match: InjuryNoteSuggestion, note: string) => void;
+  onKeep?: () => void;
+  buttonRef?: Ref<HTMLButtonElement>;
 }) {
   const requestRef = useRef<AbortController | null>(null);
-  const [lookup, setLookup] = useState<{ text: string; suggestions?: InjuryNoteSuggestion[]; error?: boolean } | null>(null);
-  const current = lookup?.text === text ? lookup : null;
+  const [lookup, setLookup] = useState<{ text: string; token: string; suggestions?: InjuryNoteSuggestion[]; error?: boolean } | null>(null);
+  const current = lookup?.text === text && lookup.token === token ? lookup : null;
   const loading = Boolean(current && !current.suggestions && !current.error);
-  useEffect(() => () => requestRef.current?.abort(), [text, token]);
+  useLayoutEffect(() => () => requestRef.current?.abort(), [text, token]);
+
+  function apply(match: InjuryNoteSuggestion, note: string) {
+    onArea?.([match.side, match.location].filter(Boolean).join(" "), match,
+      note.replace(/\[[a-z_]+:[^\]]*\]/gi, "").trim());
+    setLookup(null);
+  }
 
   async function review() {
     requestRef.current?.abort();
     const controller = new AbortController();
     requestRef.current = controller;
-    setLookup({ text });
+    setLookup({ text, token });
     try {
       const suggestions = await previewInjuryNote(token, text, controller.signal);
-      if (!controller.signal.aborted) setLookup({ text, suggestions });
+      if (!controller.signal.aborted && requestRef.current === controller) {
+        if (onArea && suggestions.length === 1) apply(suggestions[0], text);
+        else setLookup({ text, token, suggestions });
+      }
     } catch {
-      if (!controller.signal.aborted) setLookup({ text, error: true });
+      if (!controller.signal.aborted && requestRef.current === controller) setLookup({ text, token, error: true });
     } finally {
       if (controller.signal.aborted && requestRef.current === controller) setLookup(null);
     }
   }
 
   return <div className="injury-note-lookup">
-    <button type="button" className="gi-notes-toggle" disabled={!text.trim() || loading}
+    <button ref={buttonRef} type="button" className="gi-notes-toggle" disabled={!text.trim() || loading}
       onClick={() => void review()}>
       {loading ? "Checking…" : onArea ? "Find matching area" : "Check what the app picked up"}
     </button>
     {current?.error && <p role="status">Could not check the text. You can keep your wording or try again.</p>}
     {current?.suggestions && (current.suggestions.length ? <ul>
-      {current.suggestions.map(({ location, side, trigger }) => {
+      {current.suggestions.map(match => {
+        const { location, side, trigger } = match;
         const label = [side, location].filter(Boolean).join(" ");
         return <li key={label}>{onArea
-          ? <button type="button" className="gi-notes-toggle" onClick={() => onArea(label)}>Use {label}</button>
+          ? <button type="button" className="gi-notes-toggle" onClick={() => apply(match, match.detail)}>Use {label}</button>
           : <span>{label}{trigger ? ` · Triggered by ${trigger}` : ""}</span>}</li>;
       })}
     </ul> : <p role="status">No matching body area. You can keep your wording.</p>)}
+    {onKeep && (current?.error || (current?.suggestions && current.suggestions.length !== 1)) &&
+      <button type="button" className="gi-notes-toggle injury-manual-entry" onClick={onKeep}>Keep my wording</button>}
   </div>;
 }

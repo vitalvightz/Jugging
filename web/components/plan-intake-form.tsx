@@ -44,7 +44,7 @@ import {
   type GuidedInjuryState,
 } from "@/lib/guided-injury";
 import { StepValidationPanel, type StepValidationCheck } from "@/components/onboarding-step-validation";
-import { GuidedInjuryCard } from "@/components/guided-injury-card";
+import { GuidedInjuryCard, recognizedGuidedType } from "@/components/guided-injury-card";
 import { formatInjuryDetail, stripInternalMarkers } from "@/lib/injury-display";
 import { OnboardingTrustNote } from "@/components/onboarding-trust-note";
 import { SafetyNote } from "@/components/safety-note";
@@ -2094,7 +2094,11 @@ export function PlanIntakeForm() {
       return;
     }
     const area = label[0].toUpperCase() + label.slice(1);
-    syncGuidedInjuryFields([...injuries, { ...EMPTY_GUIDED_INJURY, area, notes: suggestion.detail }], false);
+    const type = recognizedGuidedType(suggestion.injury_type);
+    syncGuidedInjuryFields([...injuries, { ...EMPTY_GUIDED_INJURY, area, notes: suggestion.detail,
+      ...(type ? { injury_type: type.value, surface_type: type.surface_type ?? "",
+        injury_subtypes: [type.surface_type ? `${type.value}:${type.surface_type}` : type.value] } : {})
+    }], false);
     setActiveGuidedInjuryIndex(injuries.length);
     setIsInjuryMapOpen(false);
   }
