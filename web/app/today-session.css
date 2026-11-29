@@ -575,13 +575,18 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
   font-size: var(--type-body-sm);
 }
 
+.injury-stage-meter {
+  display: grid;
+  gap: 6px;
+}
+
 .injury-stage-meter-steps {
   display: flex;
   gap: 3px;
 }
 
 .injury-stage-meter-steps > span {
-  width: 12px;
+  flex: 1;
   height: 4px;
   border-radius: 2px;
   background: var(--border-strong);
@@ -598,8 +603,12 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
   line-height: 1.5;
 }
 
-.injury-stage-entry {
+.injury-stage-meter-text > :not(.sr-only) {
   display: block;
+}
+
+.injury-stage-meter-text > strong {
+  color: var(--text-primary);
 }
 
 .today-injury-summary-row > .injury-chevron {
@@ -610,20 +619,6 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
   display: grid;
   gap: 8px;
   padding: 0 12px 4px;
-}
-
-.today-injury-controls .injury-stage-meter {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.injury-stage-meter[data-compact] .injury-stage-meter-steps {
-  flex: 1;
-}
-
-.injury-stage-meter[data-compact] .injury-stage-meter-steps > span {
-  flex: 1;
 }
 
 .today-injury-item > .today-injury-care,

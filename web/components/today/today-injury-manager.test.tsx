@@ -1502,6 +1502,10 @@ test("Other opens area-specific types that tap in the condition word", async () 
     await click(button(container, "Sprain / rolled"));
     assert.doesNotMatch(document.body.textContent ?? "", /Get this checked by a clinician/);
     assert.equal(button(container, "Sprain / rolled").getAttribute("aria-pressed"), "true");
+    const other = button(container, "Other");
+    assert.equal(other.getAttribute("aria-expanded"), "true");
+    assert.equal(other.hasAttribute("aria-pressed"), false);
+    assert.equal(other.classList.contains("today-segment-active"), false);
     await setImpact("Limiting me");
 
     const form = document.querySelector<HTMLFormElement>("form.today-injury-add");
@@ -1700,7 +1704,7 @@ test("completed rehab needs its own check-in and each injury collapses independe
     assert.match(firstCard.textContent ?? "", /Stage 2\/5/);
     await click(statusButton(firstCard, "Better"));
     assert.deepEqual(calls, [{ injuries: [{ flag_id: injury.id, status: "improving" }] }]);
-    assert.match(firstCard.textContent ?? "", /Restore · Non-contact training/);
+    assert.match(firstCard.textContent ?? "", /Restore · Stage 2\/5 · Non-contact training/);
     assert.match(firstCard.textContent ?? "", /Check-in saved · Better/);
     assert.equal(firstCard.querySelector(".today-injury-controls"), null);
     assert.ok(statusButton(secondCard, "Better"));

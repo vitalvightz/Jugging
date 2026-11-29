@@ -16,6 +16,7 @@ export function SegmentGroup<T extends string>({
   columns = 3,
   required = false,
   invalid = false,
+  disclosureValue,
 }: {
   label: string;
   value: T;
@@ -24,6 +25,7 @@ export function SegmentGroup<T extends string>({
   columns?: 2 | 3;
   required?: boolean;
   invalid?: boolean;
+  disclosureValue?: T;
 }) {
   return (
     <div className="today-field-group">
@@ -41,9 +43,10 @@ export function SegmentGroup<T extends string>({
           <button
             key={option.value}
             type="button"
-            className={option.value === value ? "today-segment today-segment-active" : "today-segment"}
+            className={option.value === value && option.value !== disclosureValue ? "today-segment today-segment-active" : "today-segment"}
             aria-invalid={invalid || undefined}
-            aria-pressed={option.value === value}
+            aria-pressed={option.value === disclosureValue ? undefined : option.value === value}
+            aria-expanded={option.value === disclosureValue ? option.value === value : undefined}
             onClick={() => onChange(option.value)}
           >
             {option.label}

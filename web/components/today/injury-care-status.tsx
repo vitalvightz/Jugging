@@ -44,10 +44,9 @@ export function EffectiveClinicianClearanceStatus({ clearance }: {
   </div>;
 }
 
-export function InjuryClearance({ injury, token, onRefresh, onOpenChange, showValue = true }: {
+export function InjuryClearance({ injury, token, onRefresh, onOpenChange }: {
   injury: InjuryFlagRecord; token: string; onRefresh: () => Promise<void>;
   onOpenChange?: (open: boolean) => void;
-  showValue?: boolean;
 }) {
   const [choosing, setChoosing] = useState(false);
   const [rehabLevel, setRehabLevel] = useState<"gentle_recovery" | "loading" | "sport_specific" | "not_cleared">("not_cleared");
@@ -77,15 +76,16 @@ export function InjuryClearance({ injury, token, onRefresh, onOpenChange, showVa
     finally { setBusy(false); }
   }
   const clearance = injury.clinician_clearance;
+  const reportedLevel = injuryClearanceLabel(clearance);
   const surface = injury.rehab_decision?.outcome === "wound_care" || Boolean(injury.surface_class && injury.surface_class !== "non_surface");
   if (!clearance && (!injury.episode_id || surface)) return null;
   const labels = { gentle_recovery: "Gentle recovery", loading: "Strengthening / loading", sport_specific: "Sport-specific rehab", not_cleared: "Not cleared / unsure" };
   return <div className="injury-clearance">
     <button type="button" className="injury-detail-link" aria-expanded={choosing} aria-haspopup="dialog"
-      aria-label={clearance ? "Change clearance" : "Report clearance"} disabled={busy}
+      aria-label={clearance ? "Change clearance" : "Report clearance"} aria-description={reportedLevel ?? undefined} disabled={busy}
       onClick={() => { setRehabLevel(clearance?.rehabilitation_permission?.level ?? "not_cleared"); setTrainingLevel(clearance?.scopes.includes("contact") ? "contact" : clearance?.scopes.includes("training") ? "training" : "rehab"); setError(""); changeChoosing(true); }}>
       <span>Clearance</span>
-      {clearance && showValue ? <span className="injury-clearance-value">{injuryClearanceLabel(clearance)}</span> : null}
+      {reportedLevel ? <span className="injury-clearance-value">{reportedLevel}</span> : null}
       <InjuryChevron />
     </button>
     {choosing ? <InjuryDetailSheet title="Clearance & restrictions" busy={busy} panelClassName="injury-clearance-sheet" onClose={() => changeChoosing(false)}>

@@ -23,7 +23,7 @@ test("the collapsed injury summary distinguishes current stage from unpublished 
     reason_codes: ["no_reviewed_stage_exposure", "rehabilitation_loading_not_reported"],
   } } };
   const html = renderToStaticMarkup(<RehabStageMeter decision={current} />);
-  assert.match(html, /Current rehab stage: Restore/);
+  assert.match(html, /Restore · Stage 2\/5/);
   assert.match(html, /CALM → RESTORE → LOAD → DYNAMIC → RETURN/);
   assert.match(html, /LOAD exercises aren’t available for this injury in UNLXCK yet/);
   assert.doesNotMatch(html, /Complete your|Confirm what|unlock|Closed/);
@@ -129,7 +129,7 @@ test("a held schedule does not remove stage eligibility or create a progression 
   assert.equal(rehabNextStep(current), null);
   assert.match(rehabEntryExplanation(current)!, /LOAD follows your reported clinician advice/);
   const html = renderToStaticMarkup(<RehabStageMeter decision={current} />);
-  assert.match(html, /Current rehab stage: Load/);
+  assert.match(html, /Load · Stage 3\/5/);
   assert.doesNotMatch(html, /Progression is on hold|check-in/);
   assert.match(rehabEntryExplanation({ ...current, progression: {
     reason_codes: ["transition_met:restore->load"],
@@ -242,7 +242,7 @@ for (const closed of [false, true]) {
 }
 
 
-test("missing rehab responses direct athletes to rehab records, not the daily check-in", async () => {
+test("a missing rehab response points to Today", async () => {
   const container = document.createElement("div"); document.body.appendChild(container);
   const root = createRoot(container);
   try {
@@ -252,7 +252,7 @@ test("missing rehab responses direct athletes to rehab records, not the daily ch
     await act(async () => container.querySelector("button")!.click());
     const text = document.querySelector('[role="dialog"]')!.textContent ?? "";
     // One next action: answer how the rehab felt today; the next-day check waits.
-    assert.match(text, /Next: After your rehab, tap how it feels under How’s your injury/);
+    assert.match(text, /Next: Record how rehab felt on Today/);
     assert.doesNotMatch(text, /next-day rehab follow-up/);
     assert.doesNotMatch(text, /Better, Same or Worse/);
   } finally { act(() => root.unmount()); container.remove(); }
@@ -280,9 +280,9 @@ test("missing elbow suitability shows the actual blocker once without another qu
 });
 
 for (const [state, codes, expected] of [
-  ["due", ["unresolved_injury_checkin_setback"], /^Progression is on hold\. Do today’s rehab, then tap how it feels/],
-  ["already_completed", ["during_response_not_reported"], /^Rehab done\. Tap how it feels/],
-  ["already_completed", ["next_day_response_not_yet_known"], /^Rehab done\. Tomorrow, answer how it felt the day after/],
+  ["due", ["unresolved_injury_checkin_setback"], /^Progression is on hold\. Complete rehab on Today, then record how it felt/],
+  ["already_completed", ["during_response_not_reported"], /^Record how rehab felt on Today/],
+  ["already_completed", ["next_day_response_not_yet_known"], /^Answer the follow-up on Today tomorrow/],
   ["already_completed", ["unresolved_injury_checkin_setback"], /Rehab before your last Better doesn’t count\. Next rehab Sat 24 Oct/],
   ["recovery_day", ["unresolved_injury_checkin_setback"], /Next rehab Sat 24 Oct\. After it, say how it felt/],
 ] as const) {
