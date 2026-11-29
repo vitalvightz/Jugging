@@ -34,7 +34,9 @@ def test_note_preview_normalizes_colloquial_body_area():
 @pytest.mark.parametrize("alias, location", injury_synonyms.LOCATION_MAP.items())
 def test_every_registered_location_alias(alias, location):
     expected = canonicalize_location_from_registry(location)
-    if location != "unspecified":
+    if location == "unspecified":
+        assert preview_injury_note(alias) == []
+    else:
         assert expected in [canonicalize_location_from_registry(item["location"]) for item in preview_injury_note(alias)]
 
 
