@@ -3229,7 +3229,7 @@ html:root .weigh-in-surface::after {
   pointer-events: none;
   background: linear-gradient(105deg, transparent 35%, #ad93e510 50%, transparent 65%);
   transform: translateX(-120%);
-  animation: sp-optional-sweep 10s ease-in-out infinite;
+  animation: sp-optional-sweep 6s ease-in-out infinite;
 }
 
 html:root a.weigh-in-surface:hover,
@@ -20684,8 +20684,8 @@ a, button, summary, [role="button"] { -webkit-tap-highlight-color: transparent; 
 .sp-optional-chevron { font-size: 1.2rem; line-height: 1; transition: transform .2s ease; }
 .sp-optional-disclosure[open] .sp-optional-chevron { transform: rotate(180deg); }
 .sp-optional-content { padding: 0 16px 16px; }
-.sp-optional-disclosure:not([open]) .sp-optional-summary::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, #ad93e510 50%, transparent 65%); transform: translateX(-120%); animation: sp-optional-sweep 10s ease-in-out infinite; }
-@keyframes sp-optional-sweep { 0%, 83% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+.sp-optional-disclosure:not([open]) .sp-optional-summary::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, #ad93e510 50%, transparent 65%); transform: translateX(-120%); animation: sp-optional-sweep 6s ease-in-out infinite; }
+@keyframes sp-optional-sweep { 0%, 72% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
 @media (prefers-reduced-motion: reduce) { .sp-optional-disclosure:not([open]) .sp-optional-summary::after { animation: none; } .sp-optional-chevron { transition: none; } }
 
 .sp-optional-main { display: flex; align-items: center; gap: 12px; min-width: 0; }
