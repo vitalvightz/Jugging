@@ -116,14 +116,86 @@
     },
     {
       "checkpoint_id": "ankle_lateral_reported_seated_load_v1",
-      "description": "Eligibility for the seated no-added-resistance lateral-sprain starter, not a function assessment or medical verification.",
-      "required_input": "Current episode loading permission and one clinician-described sprain type answer in existing injury details.",
+      "description": "Eligibility for the seated ankle starter.",
+      "required_input": "Current episode loading permission for the seated ankle starter.",
       "basis": "clinical"
     },
     {
       "checkpoint_id": "shoulder_cuff_reported_wall_load_v1",
       "description": "Reported non-traumatic cuff tendinopathy without tear and loading permission for bounded wall push-ups; no capacity assessment or verification.",
       "required_input": "One occasional clinician-described shoulder presentation in existing injury editor and current episode rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "calf_strain_reported_load_permission_v1",
+      "description": "Reported loading permission for the calf strain episode.",
+      "required_input": "Current episode clinician rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "biceps_strain_reported_load_permission_v1",
+      "description": "Reported loading permission for the biceps strain episode.",
+      "required_input": "Current episode clinician rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "triceps_strain_reported_load_permission_v1",
+      "description": "Reported loading permission for the triceps strain episode.",
+      "required_input": "Current episode clinician rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "wrist_sprain_reported_load_permission_v1",
+      "description": "Reported loading permission and a 28-day minimum after wrist sprain.",
+      "required_input": "Current episode clinician rehabilitation loading permission and reported injury date.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "shoulder_sprain_reported_load_permission_v1",
+      "description": "Reported loading permission for the shoulder sprain episode.",
+      "required_input": "Current episode clinician rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "shoulder_strain_reported_load_permission_v1",
+      "description": "Reported loading permission for shoulder strain.",
+      "required_input": "Current episode clinician rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "groin_strain_reported_load_permission_v1",
+      "description": "Reported loading permission for groin strain.",
+      "required_input": "Current episode clinician rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "quads_strain_reported_load_permission_v1",
+      "description": "Reported loading permission for quads strain.",
+      "required_input": "Current episode clinician rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "hamstring_strain_reported_load_permission_v1",
+      "description": "Reported loading permission for hamstring strain.",
+      "required_input": "Current episode clinician rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "chest_strain_reported_load_permission_v1",
+      "description": "Reported loading permission for chest strain.",
+      "required_input": "Current episode clinician rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "fingers_sprain_reported_load_permission_v1",
+      "description": "Reported finger sprain loading permission and a 28-day minimum.",
+      "required_input": "Current episode rehabilitation loading permission and recorded episode start.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "toe_sprain_reported_load_permission_v1",
+      "description": "Reported loading permission for toe sprain.",
+      "required_input": "Current episode clinician rehabilitation loading permission.",
       "basis": "clinical"
     }
   ],
@@ -186,16 +258,17 @@
   "profiles": [
     {
       "policy_id": "chest_strain",
-      "version": 3,
+      "version": 4,
       "pathway_family": "muscle_strain",
       "region": "chest",
       "injury_type": "strain",
       "status": "active",
       "activation": "live",
       "evidence_sources": [
-        "https://www.nhs.uk/conditions/sprains-and-strains/"
+        "https://www.nhs.uk/conditions/sprains-and-strains/",
+        "https://injuryatlas.ca/encyclopedia/chest-pecs/exercises/pec-isometric-press/"
       ],
-      "content_hash": "bcb04950b08fa56d411e0117010d9dcc47c6057bc8fc84c2304fb746e20ba8d9",
+      "content_hash": "63b3df658a6e23f41ffdf6ce3fb76743baf1d98961a7236b2ba8d8e3a213348d",
       "prescriptions": [
         {
           "drill_id": "chest_strain_recovery_support",
@@ -242,6 +315,40 @@
           "sources": [
             "https://www.nhs.uk/conditions/sprains-and-strains/"
           ]
+        },
+        {
+          "drill_id": "chest_strain_gentle_palm_press",
+          "bank_hash": "eba517b5233f2557606d607cf422056485305de8bf6154b5bc2b860efde16ac5",
+          "stage": "load",
+          "instructions": "Begin once gentle movement is comfortable and your clinician has cleared this exercise. Use only for a clinician-confirmed pec muscle strain. Place your palms together in front of your chest, with elbows comfortably bent. Press the palms together gently for five seconds, then relax.",
+          "dose": {
+            "sets": 1,
+            "reps": 3,
+            "duration_seconds": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop for pain, sudden weakness or worsening symptoms during or after the exercise.",
+            "Seek assessment for new bruising, a change in chest shape or sudden weakness. Seek urgent help for unexplained chest pressure or trouble breathing."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://injuryatlas.ca/encyclopedia/chest-pecs/exercises/pec-isometric-press/"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "gentle_effort_no_added_weight_or_automatic_progression",
+            "stop_for_worsening_during_or_delayed_symptoms"
+          ]
         }
       ],
       "blocked_regions": [
@@ -251,9 +358,26 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {}
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Reported current episode loading permission for uncomplicated muscle strain.",
+          "add_requirements": [
+            {
+              "requirement_id": "chest_strain_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "chest_strain_reported_load_permission_v1",
+              "description": "Current episode rehabilitation loading permission.",
+              "sources": [
+                "https://injuryatlas.ca/encyclopedia/chest-pecs/exercises/pec-isometric-press/"
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "policy_id": "ankle_sprain",
@@ -272,7 +396,7 @@
         "https://msk-bexley.nhs.uk/conditions/foot-and-ankle-pain/ankle-sprain",
         "https://pmc.ncbi.nlm.nih.gov/articles/PMC8824326/"
       ],
-      "content_hash": "b55912df50371707007e3e43db614a20caa8d52d982fdeec609d413df8eb583b",
+      "content_hash": "5526efbdea7c4c0438e9e0c9f79715214dd30c214dc309b37ae8cf6540a764ce",
       "prescriptions": [
         {
           "drill_id": "ankle_sprain_gentle_movement",
@@ -404,14 +528,14 @@
       },
       "transition_overrides": {
         "restore->load": {
-          "reason": "Only the seated no-added-resistance starter for a reported clinician-described uncomplicated lateral sprain, with loading permission and all shared RESTORE exposure/response and safety gates. No grade, fracture exclusion or capacity measurements are inferred.",
+          "reason": "Seated ankle starter with current episode loading permission and shared safety checks.",
           "add_requirements": [
             {
               "requirement_id": "ankle_lateral_reported_seated_load_v1",
               "kind": "functional_checkpoint",
               "basis": "clinical",
               "checkpoint": "ankle_lateral_reported_seated_load_v1",
-              "description": "Reported clinician-described uncomplicated lateral applicability and loading permission for the seated starter; unsupported or conflicting presentations remain blocked.",
+              "description": "Current episode loading permission for the seated ankle starter.",
               "sources": [
                 "https://www.jospt.org/doi/10.2519/jospt.2021.0302",
                 "https://www.ouh.nhs.uk/media/i0ldiecy/116454sprain.pdf",
@@ -425,13 +549,14 @@
     },
     {
       "policy_id": "hamstring_strain",
-      "version": 1,
+      "version": 2,
       "pathway_family": "muscle_strain",
       "region": "hamstring",
       "injury_type": "strain",
       "evidence_sources": [
         "https://www.nhs.uk/conditions/sprains-and-strains/",
-        "https://pmc.ncbi.nlm.nih.gov/articles/PMC2867336/"
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC2867336/",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC8876884/"
       ],
       "prescriptions": [
         {
@@ -480,6 +605,38 @@
             "https://www.nhs.uk/conditions/sprains-and-strains/",
             "https://pmc.ncbi.nlm.nih.gov/articles/PMC2867336/"
           ]
+        },
+        {
+          "drill_id": "hamstring_strain_double_leg_bridge_reps",
+          "bank_hash": "309d2b57ca617e601fb67feed407ce27c4730132d7145dc0a8f5423796a113ce",
+          "stage": "load",
+          "instructions": "Begin once gentle movement is comfortable and your clinician has cleared this exercise. Lie on your back with both knees bent and heels on the floor. Press through both heels to lift your hips a short, comfortable distance, then lower slowly between repetitions.",
+          "dose": {
+            "sets": 1,
+            "reps": 8
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop for pain, sudden weakness or worsening symptoms during or after the exercise."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 0,
+          "sources": [
+            "https://pmc.ncbi.nlm.nih.gov/articles/PMC8876884/"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "gentle_effort_no_added_weight_or_automatic_progression",
+            "stop_for_worsening_during_or_delayed_symptoms"
+          ]
         }
       ],
       "blocked_regions": [
@@ -490,16 +647,33 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Reported current episode loading permission for uncomplicated muscle strain.",
+          "add_requirements": [
+            {
+              "requirement_id": "hamstring_strain_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "hamstring_strain_reported_load_permission_v1",
+              "description": "Current episode rehabilitation loading permission.",
+              "sources": [
+                "https://pmc.ncbi.nlm.nih.gov/articles/PMC8876884/"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "b77a350ef36978b9e148c1e58ecda355f13cb607ef3a722d6a3b627bb2cec95b"
+      "content_hash": "e2674d164039a074a6111103608769b94faf25e52cf664f634caced85f36497b"
     },
     {
       "policy_id": "calf_strain",
-      "version": 1,
+      "version": 2,
       "pathway_family": "muscle_strain",
       "region": "calf",
       "injury_type": "strain",
@@ -554,6 +728,42 @@
             "https://www.nhs.uk/conditions/sprains-and-strains/",
             "https://www.hey.nhs.uk/patient-leaflet/soft-tissue-injury-calf-strain/"
           ]
+        },
+        {
+          "drill_id": "calf_strain_supported_single_leg_heel_raise",
+          "bank_hash": "dcb5562b4a8f71d0ade8b656101be44947c8a0524bf6b4d33854e702bf6461ce",
+          "stage": "load",
+          "instructions": "Begin once double-leg heel raises are easy and pain-free and your clinician allows single-leg loading. Hold a stable chair for balance. On level ground, raise the heel of the injured leg within a comfortable range, hold for five seconds and lower slowly. Follow clinician restrictions.",
+          "dose": {
+            "sets": 1,
+            "reps": 10
+          },
+          "camp_doses": {},
+          "readiness_doses": {},
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop for pain or worsening symptoms during or after the exercise.",
+            "Seek assessment for sudden loss of push-off, inability to bear weight or increasing calf swelling, redness or warmth."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 0,
+          "sources": [
+            "https://www.hey.nhs.uk/patient-leaflet/soft-tissue-injury-calf-strain/"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "supported_single_leg_on_level_ground",
+            "no_added_resistance_or_automatic_increase",
+            "stop_for_worsening_during_or_delayed_symptoms"
+          ]
         }
       ],
       "blocked_regions": [
@@ -563,22 +773,40 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Episode loading permission for supported calf strain loading.",
+          "add_requirements": [
+            {
+              "requirement_id": "calf_strain_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "calf_strain_reported_load_permission_v1",
+              "description": "The current episode has reported rehabilitation loading permission.",
+              "sources": [
+                "https://www.hey.nhs.uk/patient-leaflet/soft-tissue-injury-calf-strain/"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "6cd45672bd20b2182b8531d969f022ecc9cfe3b39d59fd12d664fcf50eb5a71a"
+      "content_hash": "086a2c5b72aaaa8437675aa44280f224224dd8c91e5b3666aa9e868e4fed7937"
     },
     {
       "policy_id": "groin_strain",
-      "version": 1,
+      "version": 2,
       "pathway_family": "muscle_strain",
       "region": "groin",
       "injury_type": "strain",
       "evidence_sources": [
         "https://www.nhs.uk/conditions/sprains-and-strains/",
-        "https://pmc.ncbi.nlm.nih.gov/articles/PMC10569248/"
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC10569248/",
+        "https://www.berkshirehealthcare.nhs.uk/advice/groin-strain"
       ],
       "prescriptions": [
         {
@@ -627,6 +855,39 @@
             "https://www.nhs.uk/conditions/sprains-and-strains/",
             "https://pmc.ncbi.nlm.nih.gov/articles/PMC10569248/"
           ]
+        },
+        {
+          "drill_id": "groin_strain_supine_ball_squeeze",
+          "bank_hash": "2b71e2169008ac27e3c2b5a8d6d2b6e5cdd47fe942f28617cdbce7aa556f9777",
+          "stage": "load",
+          "instructions": "Begin once gentle movement is comfortable and your clinician has cleared this exercise. Lie on your back with knees bent and feet on the floor. Place a soft ball between your knees. Squeeze gently without lifting your hips, hold five seconds and release.",
+          "dose": {
+            "sets": 1,
+            "reps": 10,
+            "duration_seconds": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop for pain, sudden weakness or worsening symptoms during or after the exercise."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 0,
+          "sources": [
+            "https://www.berkshirehealthcare.nhs.uk/advice/groin-strain"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "gentle_effort_no_added_weight_or_automatic_progression",
+            "stop_for_worsening_during_or_delayed_symptoms"
+          ]
         }
       ],
       "blocked_regions": [
@@ -636,22 +897,40 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Reported current episode loading permission for uncomplicated muscle strain.",
+          "add_requirements": [
+            {
+              "requirement_id": "groin_strain_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "groin_strain_reported_load_permission_v1",
+              "description": "Current episode rehabilitation loading permission.",
+              "sources": [
+                "https://www.berkshirehealthcare.nhs.uk/advice/groin-strain"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "675ee38ef63600efb128b52661e9aaf268ad50a0406d9723c8a2153b8d652216"
+      "content_hash": "5fa2e439333442dfd4b4d57ded1b76b1314cdfd9a9ed2d1f2989e1cca775d605"
     },
     {
       "policy_id": "quads_strain",
-      "version": 1,
+      "version": 2,
       "pathway_family": "muscle_strain",
       "region": "quads",
       "injury_type": "strain",
       "evidence_sources": [
         "https://www.nhs.uk/conditions/sprains-and-strains/",
-        "https://pmc.ncbi.nlm.nih.gov/articles/PMC2941577/"
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC2941577/",
+        "https://www.kentcht.nhs.uk/leaflet/lower-limb-strengthening-activities/"
       ],
       "prescriptions": [
         {
@@ -700,6 +979,39 @@
             "https://www.nhs.uk/conditions/sprains-and-strains/",
             "https://pmc.ncbi.nlm.nih.gov/articles/PMC2941577/"
           ]
+        },
+        {
+          "drill_id": "quads_strain_seated_straight_leg_raise",
+          "bank_hash": "e03c333c6c955494784ea450e0ad3e445bfb6fc95482ad4d8eb5eb1541dd044f",
+          "stage": "load",
+          "instructions": "Begin once gentle movement is comfortable and your clinician has cleared this exercise. Sit upright with both legs out straight. Tighten the front of the affected thigh and lift the heel about 10 cm with the knee straight. Hold five seconds and lower slowly.",
+          "dose": {
+            "sets": 1,
+            "reps": 10,
+            "duration_seconds": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop for pain, sudden weakness or worsening symptoms during or after the exercise."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 0,
+          "sources": [
+            "https://www.kentcht.nhs.uk/leaflet/lower-limb-strengthening-activities/"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "gentle_effort_no_added_weight_or_automatic_progression",
+            "stop_for_worsening_during_or_delayed_symptoms"
+          ]
         }
       ],
       "blocked_regions": [
@@ -711,22 +1023,40 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Reported current episode loading permission for uncomplicated muscle strain.",
+          "add_requirements": [
+            {
+              "requirement_id": "quads_strain_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "quads_strain_reported_load_permission_v1",
+              "description": "Current episode rehabilitation loading permission.",
+              "sources": [
+                "https://www.kentcht.nhs.uk/leaflet/lower-limb-strengthening-activities/"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "afead377947a2879a2d0e8edc6f14e8bfc53c787173f05c71c53e00a9c8369c5"
+      "content_hash": "d2da9486316248b801a17c2b92877b71a2852d0cada13e2199a3fbf1647ffed0"
     },
     {
       "policy_id": "biceps_strain",
-      "version": 1,
+      "version": 2,
       "pathway_family": "muscle_strain",
       "region": "biceps",
       "injury_type": "strain",
       "evidence_sources": [
         "https://www.nhs.uk/conditions/sprains-and-strains/",
-        "https://www.nbt.nhs.uk/our-services/a-z-services/emergency-department/ed-miu-patient-information/elbow-injuries"
+        "https://www.nbt.nhs.uk/our-services/a-z-services/emergency-department/ed-miu-patient-information/elbow-injuries",
+        "https://elht.nhs.uk/download_file/view/22625"
       ],
       "prescriptions": [
         {
@@ -775,6 +1105,42 @@
             "https://www.nhs.uk/conditions/sprains-and-strains/",
             "https://www.nbt.nhs.uk/our-services/a-z-services/emergency-department/ed-miu-patient-information/elbow-injuries"
           ]
+        },
+        {
+          "drill_id": "biceps_strain_light_water_bottle_curl",
+          "bank_hash": "3ea0b0ce59b053e7205de2725cac7110886722f11788fc63b5a4ad153d9e4768",
+          "stage": "load",
+          "instructions": "Start when unweighted elbow bends are comfortable and your clinician has allowed light curls for this muscle strain. Stand with your elbow close to your side. Hold a small water bottle weighing about 250 g in the affected hand, palm up. Slowly bend and straighten your elbow within a pain-free range.",
+          "dose": {
+            "sets": 1,
+            "reps": 10
+          },
+          "camp_doses": {},
+          "readiness_doses": {},
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop for pain or worsening symptoms during or after the exercise.",
+            "Seek assessment for a sudden pop, new bruising or a change in arm shape, or sudden weakness bending the elbow or turning your palm up."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 0,
+          "sources": [
+            "https://elht.nhs.uk/download_file/view/22625"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "external_kg",
+            "kg": 0.25
+          },
+          "mandatory_restrictions": [
+            "light_bottle_only_no_automatic_increase",
+            "comfortable_range_within_clinician_restrictions",
+            "stop_for_worsening_during_or_delayed_symptoms"
+          ]
         }
       ],
       "blocked_regions": [
@@ -787,22 +1153,40 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Current episode loading permission for an uncomplicated biceps muscle strain.",
+          "add_requirements": [
+            {
+              "requirement_id": "biceps_strain_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "biceps_strain_reported_load_permission_v1",
+              "description": "The current episode has reported rehabilitation loading permission.",
+              "sources": [
+                "https://elht.nhs.uk/download_file/view/22625"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "2d95244933247f93a8c1f6e52dfb394d5fc0c61760b451cb13ba3e695716a816"
+      "content_hash": "253c2faff532d8465c9581bbd6fd45c2d4434eaee5876edc89531b34bc801ccb"
     },
     {
       "policy_id": "triceps_strain",
-      "version": 1,
+      "version": 2,
       "pathway_family": "muscle_strain",
       "region": "triceps",
       "injury_type": "strain",
       "evidence_sources": [
         "https://www.nhs.uk/conditions/sprains-and-strains/",
-        "https://www.nbt.nhs.uk/our-services/a-z-services/emergency-department/ed-miu-patient-information/elbow-injuries"
+        "https://www.nbt.nhs.uk/our-services/a-z-services/emergency-department/ed-miu-patient-information/elbow-injuries",
+        "https://www.mskdorset.nhs.uk/elbow-pain/elbow-pain-osteoarthritis-of-the-elbow/"
       ],
       "prescriptions": [
         {
@@ -851,6 +1235,42 @@
             "https://www.nhs.uk/conditions/sprains-and-strains/",
             "https://www.nbt.nhs.uk/our-services/a-z-services/emergency-department/ed-miu-patient-information/elbow-injuries"
           ]
+        },
+        {
+          "drill_id": "triceps_strain_wall_press_up",
+          "bank_hash": "e8d33c1fe4022d4cfc1717bb02b181f1fa18ea015d6de0fe4a835cd6552a0dcf",
+          "stage": "load",
+          "instructions": "Start when unweighted elbow bends are comfortable and your clinician has allowed wall press-ups for this muscle strain. Face a wall with both palms flat and a little wider than your shoulders. Keep your feet planted and your body straight. Slowly bend your elbows within a pain-free range, then press back to the start.",
+          "dose": {
+            "sets": 1,
+            "reps": 10
+          },
+          "camp_doses": {},
+          "readiness_doses": {},
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop for pain or worsening symptoms during or after the exercise.",
+            "Seek assessment for a sudden pop, new bruising or swelling, or sudden weakness straightening the elbow."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 0,
+          "sources": [
+            "https://www.mskdorset.nhs.uk/elbow-pain/elbow-pain-osteoarthritis-of-the-elbow/"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "two_hands_wall_only_no_added_resistance",
+            "comfortable_range_within_clinician_restrictions",
+            "stop_for_worsening_during_or_delayed_symptoms"
+          ]
         }
       ],
       "blocked_regions": [
@@ -860,22 +1280,40 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Current episode loading permission for an uncomplicated triceps muscle strain.",
+          "add_requirements": [
+            {
+              "requirement_id": "triceps_strain_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "triceps_strain_reported_load_permission_v1",
+              "description": "The current episode has reported rehabilitation loading permission.",
+              "sources": [
+                "https://www.mskdorset.nhs.uk/elbow-pain/elbow-pain-osteoarthritis-of-the-elbow/"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "8230d77e0639c20c46c4ec49bb41c3218a8840ed6b87bd54f895876cb573ef13"
+      "content_hash": "e018e7b2947258b6c68f0b63b12e316a30ad90889330fa3c6670ed2c2fea68df"
     },
     {
       "policy_id": "shoulder_strain",
-      "version": 1,
+      "version": 2,
       "pathway_family": "muscle_strain",
       "region": "shoulder",
       "injury_type": "strain",
       "evidence_sources": [
         "https://www.nhs.uk/conditions/sprains-and-strains/",
-        "https://www.leedsth.nhs.uk/patients/resources/early-advice-and-exercises-for-soft-tissue-injuries-of-the-shoulder/"
+        "https://www.leedsth.nhs.uk/patients/resources/early-advice-and-exercises-for-soft-tissue-injuries-of-the-shoulder/",
+        "https://www.mskdorset.nhs.uk/shoulder-pain/shoulder-pain-early-management/"
       ],
       "prescriptions": [
         {
@@ -924,6 +1362,42 @@
             "https://www.nhs.uk/conditions/sprains-and-strains/",
             "https://www.leedsth.nhs.uk/patients/resources/early-advice-and-exercises-for-soft-tissue-injuries-of-the-shoulder/"
           ]
+        },
+        {
+          "drill_id": "shoulder_strain_isometric_external_rotation",
+          "bank_hash": "2f329556c5c0e73311036292a156e65db351f327647a0f8b83cc59260bab851e",
+          "stage": "load",
+          "instructions": "Begin once gentle shoulder movement is comfortable and your clinician allows this exercise. Sit or stand with your upper arm against your side and elbow bent to 90 degrees. Gently press the back of your affected hand outward against your other hand without letting either arm move. Hold for 10 seconds, then relax.",
+          "dose": {
+            "sets": 1,
+            "reps": 3,
+            "duration_seconds": 10
+          },
+          "camp_doses": {},
+          "readiness_doses": {},
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop for pain, slipping, giving way or worsening symptoms during or after the exercise.",
+            "Seek assessment for deformity, loss of sensation, new weakness or inability to use the arm."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 0,
+          "sources": [
+            "https://www.mskdorset.nhs.uk/shoulder-pain/shoulder-pain-early-management/"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "gentle_self_resistance_with_elbow_at_side",
+            "stop_for_instability_or_worsening"
+          ]
         }
       ],
       "blocked_regions": [
@@ -933,12 +1407,29 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Current episode loading permission for shoulder strain.",
+          "add_requirements": [
+            {
+              "requirement_id": "shoulder_strain_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "shoulder_strain_reported_load_permission_v1",
+              "description": "Current episode rehabilitation loading permission.",
+              "sources": [
+                "https://www.mskdorset.nhs.uk/shoulder-pain/shoulder-pain-early-management/"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "825aedd333419899de0b448e584e0ad638dd3361ac8e4887b3d9a10c62c6394e"
+      "content_hash": "c3c86a443923be706b1fa94f2730759faba50ad1f90ae8442d2dee1bca856cee"
     },
     {
       "policy_id": "ankle_instability",
@@ -1093,12 +1584,13 @@
     },
     {
       "policy_id": "toe_sprain",
-      "version": 1,
+      "version": 2,
       "pathway_family": "ligament_sprain_or_instability",
       "region": "toe",
       "injury_type": "sprain",
       "evidence_sources": [
-        "https://www.nhs.uk/conditions/sprains-and-strains/"
+        "https://www.nhs.uk/conditions/sprains-and-strains/",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC11053215/"
       ],
       "prescriptions": [
         {
@@ -1146,6 +1638,40 @@
           "sources": [
             "https://www.nhs.uk/conditions/sprains-and-strains/"
           ]
+        },
+        {
+          "drill_id": "toe_sprain_seated_towel_scrunch",
+          "bank_hash": "21db7dce7a543edbfbd36161076ff416a5b09c923b14967f398a630d7c67d2e8",
+          "stage": "load",
+          "instructions": "Use only when a clinician has assessed an uncomplicated big-toe sprain and cleared gentle resisted toe movement. Sit with your foot on a light towel and keep your heel down. Gently gather a small fold of the towel with your toes, then release. Stay in a comfortable range and keep the towel unweighted.",
+          "dose": {
+            "sets": 1,
+            "reps": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop for pain, increasing swelling, slipping or worsening symptoms.",
+            "Seek assessment for new deformity, loss of sensation or inability to bear weight."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://pmc.ncbi.nlm.nih.gov/articles/PMC11053215/"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "clinician_cleared_uncomplicated_big_toe_sprain",
+            "seated_unweighted_towel_only",
+            "stop_for_worsening_or_instability"
+          ]
         }
       ],
       "blocked_regions": [
@@ -1155,22 +1681,40 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Reported loading permission for the current episode.",
+          "add_requirements": [
+            {
+              "requirement_id": "toe_sprain_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "toe_sprain_reported_load_permission_v1",
+              "description": "Current episode rehabilitation loading permission.",
+              "sources": [
+                "https://pmc.ncbi.nlm.nih.gov/articles/PMC11053215/"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "fa30519e58c278b67f6fbc373e7de2df4df63dae59903a8f4090f5afc9eae093"
+      "content_hash": "8d8ee6b12dfe5141962827e70a18fe31f844ba2a1e5dbae0282e0015fbc235f3"
     },
     {
       "policy_id": "wrist_sprain",
-      "version": 1,
+      "version": 2,
       "pathway_family": "ligament_sprain_or_instability",
       "region": "wrist",
       "injury_type": "sprain",
       "evidence_sources": [
         "https://www.nhs.uk/conditions/sprains-and-strains/",
-        "https://www.cuh.nhs.uk/patient-information/hand-therapy-active-wrist-exercises/"
+        "https://www.cuh.nhs.uk/patient-information/hand-therapy-active-wrist-exercises/",
+        "https://www.mtw.nhs.uk/wp-content/uploads/2025/09/Wrist-soft-tissue-injury.pdf"
       ],
       "prescriptions": [
         {
@@ -1220,6 +1764,42 @@
             "https://www.nhs.uk/conditions/sprains-and-strains/",
             "https://www.cuh.nhs.uk/patient-information/hand-therapy-active-wrist-exercises/"
           ]
+        },
+        {
+          "drill_id": "wrist_sprain_supported_light_wrist_extension",
+          "bank_hash": "08917a69869387e87c317b0e76dca37218ffdbc9d57c630a474adc086085a5eb",
+          "stage": "load",
+          "instructions": "Start at least 28 days after the injury was recorded, once unweighted wrist movement is comfortable and your clinician has cleared this exercise. Sit with your forearm on a table, palm down and hand just past the edge. Hold a 250 g hand weight. Lift your hand a short, pain-free distance, pause briefly, then lower to level. Keep your forearm on the table.",
+          "dose": {
+            "sets": 1,
+            "reps": 8
+          },
+          "camp_doses": {},
+          "readiness_doses": {},
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop for pain, giving way or worsening symptoms during or after the exercise.",
+            "Seek assessment for persistent thumb-side wrist tenderness, new numbness, deformity or loss of hand function."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 0,
+          "sources": [
+            "https://www.mtw.nhs.uk/wp-content/uploads/2025/09/Wrist-soft-tissue-injury.pdf"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "external_kg",
+            "kg": 0.25
+          },
+          "mandatory_restrictions": [
+            "at_least_28_days_after_episode_start",
+            "table_supported_no_added_weight_progression",
+            "stop_for_instability_or_worsening"
+          ]
         }
       ],
       "blocked_regions": [
@@ -1229,12 +1809,29 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Episode loading permission for an uncomplicated wrist sprain. The exercise requires at least 28 days since episode start and clearance for resisted wrist extension.",
+          "add_requirements": [
+            {
+              "requirement_id": "wrist_sprain_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "wrist_sprain_reported_load_permission_v1",
+              "description": "Current episode loading permission and at least 28 days since episode start.",
+              "sources": [
+                "https://www.mtw.nhs.uk/wp-content/uploads/2025/09/Wrist-soft-tissue-injury.pdf"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "e1c8152f1929394cf78f328e3a39c7258f60bb6c9b5341dc5431893350c47ff8"
+      "content_hash": "3133ddc63cbdb75b52ae2a435622cb348c829dff1e8688fa50bffeaf055cc91b"
     },
     {
       "policy_id": "elbow_sprain",
@@ -1312,13 +1909,14 @@
     },
     {
       "policy_id": "shoulder_sprain",
-      "version": 1,
+      "version": 2,
       "pathway_family": "ligament_sprain_or_instability",
       "region": "shoulder",
       "injury_type": "sprain",
       "evidence_sources": [
         "https://www.nhs.uk/conditions/sprains-and-strains/",
-        "https://www.leedsth.nhs.uk/patients/resources/early-advice-and-exercises-for-soft-tissue-injuries-of-the-shoulder/"
+        "https://www.leedsth.nhs.uk/patients/resources/early-advice-and-exercises-for-soft-tissue-injuries-of-the-shoulder/",
+        "https://www.mskdorset.nhs.uk/shoulder-pain/shoulder-pain-early-management/"
       ],
       "prescriptions": [
         {
@@ -1368,6 +1966,42 @@
             "https://www.nhs.uk/conditions/sprains-and-strains/",
             "https://www.leedsth.nhs.uk/patients/resources/early-advice-and-exercises-for-soft-tissue-injuries-of-the-shoulder/"
           ]
+        },
+        {
+          "drill_id": "shoulder_sprain_isometric_external_rotation",
+          "bank_hash": "dc08b41cca7ee1888dd5bbce10700f59d37bda7a3865988dfaa379b052d76d24",
+          "stage": "load",
+          "instructions": "Begin once gentle shoulder movement is comfortable and your clinician allows this exercise. Sit or stand with your upper arm against your side and elbow bent to 90 degrees. Gently press the back of your affected hand outward against your other hand without letting either arm move. Hold for 10 seconds, then relax.",
+          "dose": {
+            "sets": 1,
+            "reps": 3,
+            "duration_seconds": 10
+          },
+          "camp_doses": {},
+          "readiness_doses": {},
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop for pain, slipping, giving way or worsening symptoms during or after the exercise.",
+            "Seek assessment for deformity, loss of sensation, new weakness or inability to use the arm."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 0,
+          "sources": [
+            "https://www.mskdorset.nhs.uk/shoulder-pain/shoulder-pain-early-management/"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "gentle_self_resistance_with_elbow_at_side",
+            "stop_for_instability_or_worsening"
+          ]
         }
       ],
       "blocked_regions": [
@@ -1377,12 +2011,29 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Current episode loading permission for shoulder sprain.",
+          "add_requirements": [
+            {
+              "requirement_id": "shoulder_sprain_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "shoulder_sprain_reported_load_permission_v1",
+              "description": "The current episode has reported rehabilitation loading permission.",
+              "sources": [
+                "https://www.mskdorset.nhs.uk/shoulder-pain/shoulder-pain-early-management/"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "059dd858d4217f962378293c3c5e69a960ac6e9e9db7db73def55ca2b4b92bd9"
+      "content_hash": "ac1d31e5121ed5ba04faae05d277e4350b90dfd76a19f99226c322afee680aa8"
     },
     {
       "policy_id": "shoulder_instability",
@@ -1534,13 +2185,14 @@
     },
     {
       "policy_id": "fingers_sprain",
-      "version": 1,
+      "version": 2,
       "pathway_family": "ligament_sprain_or_instability",
       "region": "fingers",
       "injury_type": "sprain",
       "evidence_sources": [
         "https://www.nhs.uk/conditions/sprains-and-strains/",
-        "https://www.leedsth.nhs.uk/patients/resources/the-hand-and-wrist/"
+        "https://www.leedsth.nhs.uk/patients/resources/the-hand-and-wrist/",
+        "https://www.gatesheadhealth.nhs.uk/resources/simple-volar-plate-injury/"
       ],
       "prescriptions": [
         {
@@ -1590,6 +2242,42 @@
             "https://www.nhs.uk/conditions/sprains-and-strains/",
             "https://www.leedsth.nhs.uk/patients/resources/the-hand-and-wrist/"
           ]
+        },
+        {
+          "drill_id": "fingers_sprain_soft_sponge_squeeze",
+          "bank_hash": "f64ca16e29755c51e6ff4e24558f338e93db8d0af6ac0a6cab6e22f8d087671f",
+          "stage": "load",
+          "instructions": "Use only for a clinician-confirmed simple volar plate sprain after clearance for light gripping. Rest your forearm on a table and gently squeeze a soft sponge with the affected hand. Release slowly. Use only a comfortable range and follow any splint or taping instructions.",
+          "dose": {
+            "sets": 1,
+            "reps": 5
+          },
+          "camp_doses": {},
+          "readiness_doses": {},
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop for pain, renewed swelling, giving way or worsening symptoms.",
+            "Seek assessment for new deformity, numbness or loss of active finger movement."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 0,
+          "sources": [
+            "https://www.gatesheadhealth.nhs.uk/resources/simple-volar-plate-injury/"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "clinician_confirmed_simple_volar_plate_sprain",
+            "soft_sponge_only",
+            "no_forceful_gripping_or_progression"
+          ]
         }
       ],
       "blocked_regions": [
@@ -1599,12 +2287,29 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Reported episode loading permission and 28-day minimum for the light sponge exercise.",
+          "add_requirements": [
+            {
+              "requirement_id": "fingers_sprain_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "fingers_sprain_reported_load_permission_v1",
+              "description": "Current episode rehabilitation loading permission and at least 28 days since episode start.",
+              "sources": [
+                "https://www.gatesheadhealth.nhs.uk/resources/simple-volar-plate-injury/"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "ec7195f3006f3e988f9018c5ea1d34dabae15082362c4aef1113c3b038131113"
+      "content_hash": "c5d41ab82f2385d57794d9300385f8fd0fce3fc9d56d14897b40b92c366bc442"
     },
     {
       "policy_id": "achilles_tendonitis",

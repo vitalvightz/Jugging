@@ -395,6 +395,45 @@
         "evidence_notes": "Sources: https://www.nhs.uk/conditions/sprains-and-strains/. Fixed protective baseline only; no numeric dose or return clearance. Low/moderate eligibility and session allocation cadence are existing product safety/scheduling rules, not a clinical diagnosis or exercise dose."
       },
       {
+        "id": "toe_sprain_seated_towel_scrunch",
+        "name": "Seated light towel scrunch",
+        "notes": "Use only when a clinician has assessed an uncomplicated big-toe sprain and cleared gentle resisted toe movement. Sit with your foot on a light towel and keep your heel down. Gently gather a small fold of the towel with your toes, then release. Stay in a comfortable range and keep the towel unweighted.",
+        "rehab_stage": "load",
+        "function": "activation",
+        "equipment": [
+          "chair",
+          "towel"
+        ],
+        "dose": {
+          "sets": 1,
+          "reps": 5
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop for pain, increasing swelling, slipping or worsening symptoms.",
+          "Seek assessment for new deformity, loss of sensation or inability to bear weight."
+        ],
+        "target_regions": [
+          "toe"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [
+          "toe joint supporting soft tissues"
+        ],
+        "contraction_type": "mixed",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11053215/ includes towel curls during strengthening for first MTP sprain. One set of five is the fixed app starter cap."
+      },
+      {
         "id": "toe_sprain_reviewed_restore",
         "name": "Comfortable seated toe movement",
         "notes": "When pain no longer stops comfortable movement, sit with the foot supported and gently bend and straighten the affected toe within a small pain-free range. Do not pull the toe into a stretch, push off through it, hop or add resistance. Follow any clinician-directed protection; a deformed toe or inability to move it needs assessment. Stop if pain, slipping or symptoms worsen during or after the work.",
@@ -1903,6 +1942,44 @@
     "type": "strain",
     "phase_progression": "GPP → SPP",
     "drills": [
+      {
+        "id": "calf_strain_supported_single_leg_heel_raise",
+        "name": "Supported single-leg heel raise",
+        "notes": "Begin once double-leg heel raises are easy and pain-free and your clinician allows single-leg loading. Hold a stable chair for balance. On level ground, raise the heel of the injured leg within a comfortable range, hold for five seconds and lower slowly. Follow clinician restrictions.",
+        "rehab_stage": "load",
+        "function": "activation",
+        "equipment": [
+          "chair"
+        ],
+        "dose": {
+          "sets": 1,
+          "reps": 10
+        },
+        "impact": "none",
+        "load": "moderate",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop for pain or worsening symptoms during or after the exercise.",
+          "Seek assessment for sudden loss of push-off, inability to bear weight or increasing calf swelling, redness or warmth."
+        ],
+        "target_regions": [
+          "calf"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [
+          "gastrocnemius and soleus muscles"
+        ],
+        "contraction_type": "mixed",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Source: https://www.hey.nhs.uk/patient-leaflet/soft-tissue-injury-calf-strain/ The single-leg progression repeats the supported heel raise. The app caps the dose at one set per scheduled session."
+      },
       {
         "id": "calf_strain_double_leg_calf_raises",
         "name": "Supported double-leg calf raise",
@@ -4362,6 +4439,42 @@
         "evidence_notes": "Sources: https://www.nhs.uk/conditions/sprains-and-strains/. Fixed baseline variant; no numeric dose. Low/moderate eligibility is the existing product safety gate, not a diagnosed clinical grade. Scheduling is product allocation cadence, not a clinical dose."
       },
       {
+        "id": "quads_strain_seated_straight_leg_raise",
+        "name": "Seated straight leg raise",
+        "notes": "Begin once gentle movement is comfortable and your clinician has cleared this exercise. Sit upright with both legs out straight. Tighten the front of the affected thigh and lift the heel about 10 cm with the knee straight. Hold five seconds and lower slowly.",
+        "rehab_stage": "load",
+        "function": "activation",
+        "equipment": [],
+        "dose": {
+          "sets": 1,
+          "reps": 10,
+          "duration_seconds": 5
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop for pain, sudden weakness or worsening symptoms during or after the exercise."
+        ],
+        "target_regions": [
+          "quads"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [
+          "quadriceps muscles"
+        ],
+        "contraction_type": "mixed",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Movement source: https://www.kentcht.nhs.uk/leaflet/lower-limb-strengthening-activities/. The app uses a fixed starter dose and schedules one set per session."
+      },
+      {
         "id": "quads_strain_reviewed_restore",
         "name": "Supported knee movement with towel",
         "notes": "When pain no longer prevents comfortable movement, sit with your foot supported on a towel on a smooth floor. Gently slide the foot to bend and straighten the affected knee within a pain-free range. Keep the movement slow and self-paced. Do not force knee flexion, add resistance or increase speed. Stop if movement becomes painful or symptoms worsen.",
@@ -4628,6 +4741,42 @@
     "type": "strain",
     "phase_progression": "GPP → SPP",
     "drills": [
+      {
+        "id": "hamstring_strain_double_leg_bridge_reps",
+        "name": "Double-leg hamstring bridge",
+        "notes": "Begin once gentle movement is comfortable and your clinician has cleared this exercise. Lie on your back with both knees bent and heels on the floor. Press through both heels to lift your hips a short, comfortable distance, then lower slowly between repetitions.",
+        "rehab_stage": "load",
+        "function": "activation",
+        "equipment": [],
+        "dose": {
+          "sets": 1,
+          "reps": 8
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop for pain, sudden weakness or worsening symptoms during or after the exercise."
+        ],
+        "target_regions": [
+          "hamstrings",
+          "hamstring"
+        ],
+        "laterality_applicability": "bilateral_only",
+        "target_tissues": [
+          "hamstring muscles"
+        ],
+        "contraction_type": "mixed",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Movement source: https://pmc.ncbi.nlm.nih.gov/articles/PMC8876884/. The app uses a fixed starter dose and schedules one set per session."
+      },
       {
         "id": "hamstrings_strain_isometric_hamstring_bridge",
         "name": "Bent-knee double-leg hamstring bridge",
@@ -4959,6 +5108,44 @@
     "type": "strain",
     "phase_progression": "GPP → SPP",
     "drills": [
+      {
+        "id": "groin_strain_supine_ball_squeeze",
+        "name": "Gentle adductor ball squeeze",
+        "notes": "Begin once gentle movement is comfortable and your clinician has cleared this exercise. Lie on your back with knees bent and feet on the floor. Place a soft ball between your knees. Squeeze gently without lifting your hips, hold five seconds and release.",
+        "rehab_stage": "load",
+        "function": "activation",
+        "equipment": [
+          "ball"
+        ],
+        "dose": {
+          "sets": 1,
+          "reps": 10,
+          "duration_seconds": 5
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop for pain, sudden weakness or worsening symptoms during or after the exercise."
+        ],
+        "target_regions": [
+          "groin"
+        ],
+        "laterality_applicability": "bilateral_only",
+        "target_tissues": [
+          "hip adductor muscles"
+        ],
+        "contraction_type": "isometric",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Movement source: https://www.berkshirehealthcare.nhs.uk/advice/groin-strain. The app uses a fixed starter dose and schedules one set per session."
+      },
       {
         "id": "groin_strain_side_lying_hip_adduction",
         "name": "Unresisted side-lying hip adduction",
@@ -10696,6 +10883,45 @@
         "evidence_notes": "Sources: https://www.nhs.uk/conditions/sprains-and-strains/. Self-paced; no starting numerical dose is prescribed."
       },
       {
+        "id": "chest_strain_gentle_palm_press",
+        "name": "Gentle pec palm press",
+        "notes": "Begin once gentle movement is comfortable and your clinician has cleared this exercise. Use only for a clinician-confirmed pec muscle strain. Place your palms together in front of your chest, with elbows comfortably bent. Press the palms together gently for five seconds, then relax.",
+        "rehab_stage": "load",
+        "function": "activation",
+        "equipment": [],
+        "dose": {
+          "sets": 1,
+          "reps": 3,
+          "duration_seconds": 5
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": "unrestricted",
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": [],
+        "regress_when": [
+          "Symptoms worsen: return to comfortable movement and recovery support."
+        ],
+        "stop_when": [
+          "Stop for pain, sudden weakness or worsening symptoms during or after the exercise.",
+          "Seek assessment for new bruising, a change in chest shape or sudden weakness. Seek urgent help for unexplained chest pressure or trouble breathing."
+        ],
+        "target_regions": [
+          "chest"
+        ],
+        "laterality_applicability": "bilateral_only",
+        "target_tissues": [
+          "chest region soft tissues"
+        ],
+        "contraction_type": "isometric",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Movement source: https://injuryatlas.ca/encyclopedia/chest-pecs/exercises/pec-isometric-press/. The app uses a fixed starter dose and schedules one set per session."
+      },
+      {
         "id": "chest_strain_comfortable_movement",
         "name": "Comfortable chest-region movement",
         "notes": "When pain no longer stops movement, gently move your shoulder and arm through a comfortable range. Go at your own pace and stop before pain prevents movement. Avoid forced chest stretches, resisted chest flies and surgical-repair routines.",
@@ -11537,6 +11763,43 @@
         "evidence_notes": "Sources: https://www.nhs.uk/conditions/sprains-and-strains/. Fixed baseline variant; no numeric dose. Low/moderate eligibility is the existing product safety gate, not a diagnosed clinical grade. Scheduling is product allocation cadence, not a clinical dose."
       },
       {
+        "id": "shoulder_strain_isometric_external_rotation",
+        "name": "Isometric shoulder outward press",
+        "notes": "Begin once gentle shoulder movement is comfortable and your clinician allows this exercise. Sit or stand with your upper arm against your side and elbow bent to 90 degrees. Gently press the back of your affected hand outward against your other hand without letting either arm move. Hold for 10 seconds, then relax.",
+        "rehab_stage": "load",
+        "function": "activation",
+        "equipment": [],
+        "dose": {
+          "sets": 1,
+          "reps": 3,
+          "duration_seconds": 10
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop for pain, slipping, giving way or worsening symptoms during or after the exercise.",
+          "Seek assessment for deformity, loss of sensation, new weakness or inability to use the arm."
+        ],
+        "target_regions": [
+          "shoulder"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [
+          "shoulder joint supporting soft tissues"
+        ],
+        "contraction_type": "isometric",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Source: https://www.mskdorset.nhs.uk/shoulder-pain/shoulder-pain-early-management/ recommends three ten-second isometric holds for early shoulder strengthening. UNLXCK schedules one set per session."
+      },
+      {
         "id": "shoulder_strain_reviewed_restore",
         "name": "Supported shoulder pendulum",
         "notes": "Lean forward with your uninjured hand on a stable support and let the affected arm hang relaxed. Gently allow small, comfortable forward-and-back and side-to-side swings. Keep the movement pain-free. Do not add weights, force the range or perform presses. Stop if symptoms worsen. Follow any individual movement restrictions given by your treating clinician.",
@@ -12301,6 +12564,43 @@
         "sport_specificity": "general_rehab",
         "contact_level": "none",
         "evidence_notes": "Sources: https://www.nhs.uk/conditions/sprains-and-strains/, https://www.leedsth.nhs.uk/patients/resources/early-advice-and-exercises-for-soft-tissue-injuries-of-the-shoulder/. Fixed protective baseline only; no numeric dose or return clearance. Low/moderate eligibility and session allocation cadence are existing product safety/scheduling rules, not a clinical diagnosis or exercise dose."
+      },
+      {
+        "id": "shoulder_sprain_isometric_external_rotation",
+        "name": "Isometric shoulder outward press",
+        "notes": "Begin once gentle shoulder movement is comfortable and your clinician allows this exercise. Sit or stand with your upper arm against your side and elbow bent to 90 degrees. Gently press the back of your affected hand outward against your other hand without letting either arm move. Hold for 10 seconds, then relax.",
+        "rehab_stage": "load",
+        "function": "activation",
+        "equipment": [],
+        "dose": {
+          "sets": 1,
+          "reps": 3,
+          "duration_seconds": 10
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop for pain, slipping, giving way or worsening symptoms during or after the exercise.",
+          "Seek assessment for deformity, loss of sensation, new weakness or inability to use the arm."
+        ],
+        "target_regions": [
+          "shoulder"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [
+          "shoulder joint supporting soft tissues"
+        ],
+        "contraction_type": "isometric",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Source: https://www.mskdorset.nhs.uk/shoulder-pain/shoulder-pain-early-management/ recommends three ten-second isometric holds for early shoulder strengthening. UNLXCK schedules one set per session."
       },
       {
         "id": "shoulder_sprain_reviewed_restore",
@@ -13560,19 +13860,29 @@
       {
         "id": "bicep_strain_isometric_bicep_curl_hold_mid_range",
         "name": "Isometric Bicep Curl Hold (Mid-Range)",
-        "notes": "Support the upper arm and hold the elbow in comfortable mid-flexion against gentle resistance from the other hand, then relax. Keep pressure fixed. No weights, dynamic curls or fatigue progression within this drill. Stop if pain or symptoms worsen during or after the work.",
+        "notes": "Start only when your clinician has cleared gentle isometric elbow flexion for this muscle strain. Sit with the upper arm supported on a table and elbow comfortably bent. Use your other hand to resist a gentle attempt to bend the elbow further. Keep the elbow still for five seconds, then relax.",
         "rehab_stage": "load",
         "function": "activation",
-        "equipment": [],
-        "dose": null,
+        "equipment": [
+          "table"
+        ],
+        "dose": {
+          "sets": 1,
+          "reps": 3,
+          "duration_seconds": 5
+        },
         "impact": "none",
         "load": "low",
         "velocity": "low",
         "pain_ceiling": null,
-        "allowed_severities": null,
+        "allowed_severities": [
+          "low"
+        ],
         "progress_when": null,
         "regress_when": null,
-        "stop_when": null,
+        "stop_when": [
+          "Stop for pain, sudden weakness or symptoms that worsen during or after the hold."
+        ],
         "target_regions": [
           "bicep"
         ],
@@ -13583,7 +13893,28 @@
         "contraction_type": "isometric",
         "sport_specificity": "general_rehab",
         "contact_level": "none",
-        "evidence_notes": "Manual review of fixed exercise mechanics. General injury guidance: https://www.nbt.nhs.uk/our-services/a-z-services/emergency-department/ed-miu-patient-information/elbow-injuries. This source does not establish a dose or efficacy for this exact equipment variant. Not an active prescription; LOAD requires separately sourced and evaluable pathway transitions. Unknown load remains unknown when external weight or manual pressure is not specified."
+        "evidence_notes": "https://leedscommunityhealthcare.nhs.uk/our-services/a-z-services/musculoskeletal-msk/elbow-problems/known-diagnosed-elbow-problems/elbow-osteoarthritis/ describes self-resisted elbow flexion mechanics. Gentle effort and three five-second holds are UNLXCK limits for the clinician-cleared strain variant.",
+        "compatible_injury_types": [
+          "strain"
+        ],
+        "prescription": {
+          "sources": [
+            "https://leedscommunityhealthcare.nhs.uk/our-services/a-z-services/musculoskeletal-msk/elbow-problems/known-diagnosed-elbow-problems/elbow-osteoarthritis/"
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "supported_mid_range_gentle_self_resistance_only",
+            "stop_for_worsening_or_sudden_weakness"
+          ]
+        }
       },
       {
         "id": "bicep_strain_band_resisted_eccentric_curl",
@@ -13643,6 +13974,43 @@
         "sport_specificity": "general_rehab",
         "contact_level": "none",
         "evidence_notes": "Sources: https://www.nhs.uk/conditions/sprains-and-strains/. Fixed baseline variant; no numeric dose. Low/moderate eligibility is the existing product safety gate, not a diagnosed clinical grade. Scheduling is product allocation cadence, not a clinical dose."
+      },
+      {
+        "id": "biceps_strain_light_water_bottle_curl",
+        "name": "Light water-bottle biceps curl",
+        "notes": "Start when unweighted elbow bends are comfortable and your clinician has allowed light curls for this muscle strain. Stand with your elbow close to your side. Hold a small water bottle weighing about 250 g in the affected hand, palm up. Slowly bend and straighten your elbow within a pain-free range.",
+        "rehab_stage": "load",
+        "function": "activation",
+        "equipment": [],
+        "dose": {
+          "sets": 1,
+          "reps": 10
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop for pain or worsening symptoms during or after the exercise.",
+          "Seek assessment for a sudden pop, new bruising or a change in arm shape, or sudden weakness bending the elbow or turning your palm up."
+        ],
+        "target_regions": [
+          "bicep",
+          "biceps"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [
+          "biceps muscle"
+        ],
+        "contraction_type": "mixed",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Source: https://elht.nhs.uk/download_file/view/22625 describes a light bottle curl for elbow soft-tissue strengthening after comfortable movement. The fixed 0.25 kg and one set per scheduled session are app limits."
       },
       {
         "id": "biceps_strain_reviewed_restore",
@@ -14738,6 +15106,44 @@
         "sport_specificity": "general_rehab",
         "contact_level": "none",
         "evidence_notes": "Sources: https://www.nhs.uk/conditions/sprains-and-strains/. Fixed baseline variant; no numeric dose. Low/moderate eligibility is the existing product safety gate, not a diagnosed clinical grade. Scheduling is product allocation cadence, not a clinical dose."
+      },
+      {
+        "id": "triceps_strain_wall_press_up",
+        "name": "Wall press-up for triceps strain",
+        "notes": "Start when unweighted elbow bends are comfortable and your clinician has allowed wall press-ups for this muscle strain. Face a wall with both palms flat and a little wider than your shoulders. Keep your feet planted and your body straight. Slowly bend your elbows within a pain-free range, then press back to the start.",
+        "rehab_stage": "load",
+        "function": "activation",
+        "equipment": [
+          "wall"
+        ],
+        "dose": {
+          "sets": 1,
+          "reps": 10
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop for pain or worsening symptoms during or after the exercise.",
+          "Seek assessment for a sudden pop, new bruising or swelling, or sudden weakness straightening the elbow."
+        ],
+        "target_regions": [
+          "triceps"
+        ],
+        "laterality_applicability": "bilateral_only",
+        "target_tissues": [
+          "triceps muscle"
+        ],
+        "contraction_type": "mixed",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Source: https://www.mskdorset.nhs.uk/elbow-pain/elbow-pain-osteoarthritis-of-the-elbow/ describes the wall press-up and a ten-rep set for adult elbow strengthening. UNLXCK limits this adaptation to one set per session and requires clinician permission for the muscle strain."
       },
       {
         "id": "triceps_strain_reviewed_restore",
@@ -17968,6 +18374,44 @@
         "sport_specificity": "general_rehab",
         "contact_level": "none",
         "evidence_notes": "Sources: https://www.nhs.uk/conditions/sprains-and-strains/, https://www.cuh.nhs.uk/patient-information/hand-therapy-active-wrist-exercises/. Fixed protective baseline only; no numeric dose or return clearance. Low/moderate eligibility and session allocation cadence are existing product safety/scheduling rules, not a clinical diagnosis or exercise dose."
+      },
+      {
+        "id": "wrist_sprain_supported_light_wrist_extension",
+        "name": "Supported light wrist extension",
+        "notes": "Start at least 28 days after the injury was recorded, once unweighted wrist movement is comfortable and your clinician has cleared this exercise. Sit with your forearm on a table, palm down and hand just past the edge. Hold a 250 g hand weight. Lift your hand a short, pain-free distance, pause briefly, then lower to level. Keep your forearm on the table.",
+        "rehab_stage": "load",
+        "function": "activation",
+        "equipment": [
+          "table"
+        ],
+        "dose": {
+          "sets": 1,
+          "reps": 8
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop for pain, giving way or worsening symptoms during or after the exercise.",
+          "Seek assessment for persistent thumb-side wrist tenderness, new numbness, deformity or loss of hand function."
+        ],
+        "target_regions": [
+          "wrist"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [
+          "wrist joint supporting soft tissues"
+        ],
+        "contraction_type": "mixed",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Source: https://www.mtw.nhs.uk/wp-content/uploads/2025/09/Wrist-soft-tissue-injury.pdf describes supported light wrist extension from six weeks, at 8 to 12 reps. UNLXCK caps the option at 250 g and one set per scheduled session. UNLXCK uses a 28-day entry threshold with clinician loading permission."
       },
       {
         "id": "wrist_sprain_reviewed_restore",
@@ -21534,6 +21978,44 @@
         "sport_specificity": "general_rehab",
         "contact_level": "none",
         "evidence_notes": "Sources: https://www.nhs.uk/conditions/sprains-and-strains/, https://www.leedsth.nhs.uk/patients/resources/the-hand-and-wrist/. Fixed protective baseline only; no numeric dose or return clearance. Low/moderate eligibility and session allocation cadence are existing product safety/scheduling rules, not a clinical diagnosis or exercise dose."
+      },
+      {
+        "id": "fingers_sprain_soft_sponge_squeeze",
+        "name": "Gentle soft sponge squeeze",
+        "notes": "Use only for a clinician-confirmed simple volar plate sprain after clearance for light gripping. Rest your forearm on a table and gently squeeze a soft sponge with the affected hand. Release slowly. Use only a comfortable range and follow any splint or taping instructions.",
+        "rehab_stage": "load",
+        "function": "activation",
+        "equipment": [
+          "table"
+        ],
+        "dose": {
+          "sets": 1,
+          "reps": 5
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop for pain, renewed swelling, giving way or worsening symptoms.",
+          "Seek assessment for new deformity, numbness or loss of active finger movement."
+        ],
+        "target_regions": [
+          "fingers"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [
+          "fingers joint supporting soft tissues"
+        ],
+        "contraction_type": "mixed",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "https://www.gatesheadhealth.nhs.uk/resources/simple-volar-plate-injury/ allows very mild sponge resistance from four to six weeks for a simple volar plate injury. UNLXCK uses a 28-day minimum and one set of five as a starter cap."
       },
       {
         "id": "fingers_sprain_reviewed_restore",

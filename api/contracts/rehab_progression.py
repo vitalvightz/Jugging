@@ -15,7 +15,7 @@ Missing evidence or a missing captured input is reported, never assumed.
 """
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Mapping, Sequence
 
 from fightcamp.rehab_clinical import ClinicalPolicy
@@ -32,7 +32,7 @@ from .rehab_assessment import AssessmentContext, input_definitions, read_assessm
 from .achilles_restore_load import CRITERION_ID, review_achilles_restore_load
 from .clinical_review_validity import ClinicalReviewInput, ReviewReason, evaluate_clinical_review
 from .clinical_progression_review import CLINICAL_REVIEW_REGISTRY
-from .clinician_clearance import LOAD_PERMISSION_CHECKPOINT, achilles_load_permission_reason
+from .clinician_clearance import LOAD_PERMISSION_CHECKPOINT, achilles_load_permission_reason, permits_rehabilitation_loading
 from .lateral_elbow_progression import CRITERION as ELBOW_CRITERION, PERMISSION_CRITERION, evaluate_elbow_entry, evaluate_elbow_permission
 from .ankle_restore_load import CRITERION as ANKLE_CRITERION, evaluate_ankle_permission
 
@@ -262,6 +262,25 @@ def evaluate_transition(transition: PathwayTransition, *, policy: ClinicalPolicy
                 entry = evaluate_elbow_entry(context)
                 results.append({**_result(requirement, entry["status"], entry["reason_code"]),
                                 "assessment_observation_id": entry.get("observation_id")})
+            elif (policy.policy_id in {"wrist_sprain", "fingers_sprain"}
+                    and requirement.checkpoint == f"{policy.policy_id}_reported_load_permission_v1"
+                    and transition.to_stage == "load"):
+                episode_start = _instant(injury.get("assessment_episode_started_at"))
+                if not permits_rehabilitation_loading(injury):
+                    results.append(_result(requirement, UNKNOWN, "rehabilitation_loading_not_reported"))
+                elif episode_start is None:
+                    results.append(_result(requirement, UNKNOWN, "injury_onset_unknown"))
+                elif as_of - episode_start < timedelta(days=28):
+                    results.append(_result(requirement, FAIL, f"{policy.policy_id}_loading_too_early"))
+                else:
+                    results.append(_result(requirement, PASS, "reported_permission_and_option_applicable"))
+            elif ((policy.injury_type == "strain" or policy.policy_id in {"shoulder_sprain", "toe_sprain"})
+                    and requirement.checkpoint == f"{policy.policy_id}_reported_load_permission_v1"
+                    and transition.to_stage == "load"):
+                allowed = permits_rehabilitation_loading(injury)
+                results.append(_result(requirement, PASS if allowed else UNKNOWN,
+                                       "reported_permission_and_option_applicable" if allowed
+                                       else "rehabilitation_loading_not_reported"))
             elif (requirement.checkpoint == LOAD_PERMISSION_CHECKPOINT and policy.policy_id == "achilles_tendonitis"
                     and (transition.from_stage, transition.to_stage) == ("restore", "load")):
                 reason = achilles_load_permission_reason(injury)

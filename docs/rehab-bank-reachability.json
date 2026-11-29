@@ -1,8 +1,8 @@
 {
   "input_sha256": {
-    "data/rehab_bank.json": "f9de2e77a83b6dfe77f7932ab1c38dbf22788919db209b6e31a8d1467bbe6200",
-    "data/rehab_metadata_review.json": "61a0ce8baee1ffdc100d87953d7324db7a0e68bc64e6b898a520ad77b80b5614",
-    "data/rehab_pathways.json": "02c1cc0b89e9f72d8bc1651d46391f63c745f02bd743b1b80fefbdf1a72e6cac",
+    "data/rehab_bank.json": "bf7da2c8847262bff48230c7acd954715866c32809f3872478e4e55f2a954085",
+    "data/rehab_metadata_review.json": "06500c4058b840d4abcaed27fce4328e899ca78cf67b8f254ede462a688f887a",
+    "data/rehab_pathways.json": "4cf5b806e8b135155c504877cdb05261933a56a2e2d1939fe8701460d5590032",
     "docs/rehab-advanced-candidate-review.json": "cfd575d558de8a062d080e5404822a131dddba06491fa4ec07769dde7b585618"
   },
   "outside_active_profile_ids": {
@@ -3338,7 +3338,7 @@
               "allowed_responses": [],
               "basis": "clinical",
               "checkpoint": "ankle_lateral_reported_seated_load_v1",
-              "description": "Reported clinician-described uncomplicated lateral applicability and loading permission for the seated starter; unsupported or conflicting presentations remain blocked.",
+              "description": "Current episode loading permission for the seated ankle starter.",
               "kind": "functional_checkpoint",
               "requirement_id": "ankle_lateral_reported_seated_load_v1",
               "requires_defined_dose": false,
@@ -4185,7 +4185,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "bicep_strain_band_resisted_eccentric_curl",
@@ -4202,7 +4201,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval",
             "individual_resistance_or_demand_not_defined"
           ],
@@ -4221,22 +4219,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
-            "dose_or_self_paced_prescription_needs_approval"
-          ],
-          "drill_id": "bicep_strain_isometric_bicep_curl_hold_mid_range",
-          "equipment": [],
-          "missing_metadata": [],
-          "prior_review_disposition": "READY_FOR_CLINICAL_GATE_REVIEW",
-          "prior_review_next_action": "Review regional prescription evidence, clinical transitions and actually captured functional inputs before any stage activation.",
-          "prior_review_reason": "One supported mid-range self-resisted elbow-flexion hold is mechanically fixed and plausible strain loading; force and clinical gate remain unmeasured.",
-          "reviewed": true,
-          "stored_stage": "load"
-        },
-        {
-          "blockers": [
-            "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "bicep_strain_supinated_isometric_elbow_hold",
@@ -4249,13 +4231,14 @@
           "stored_stage": "load"
         }
       ],
-      "dormant_count": 4,
-      "exact_bank_count": 6,
+      "dormant_count": 3,
+      "exact_bank_count": 7,
       "injury_type": "strain",
-      "live_prescription_count": 2,
+      "live_prescription_count": 4,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "biceps_strain",
       "region": "biceps",
@@ -4297,11 +4280,31 @@
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
+            },
+            {
+              "drill_id": "biceps_strain_light_water_bottle_curl",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "bicep_strain_isometric_bicep_curl_hold_mid_range",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
             }
           ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": [
+                "biceps_strain_recovery_support"
+              ]
+            },
+            {
+              "equipment": [
+                "table"
+              ],
               "surfaced_ids": [
                 "biceps_strain_recovery_support"
               ]
@@ -4403,11 +4406,29 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "biceps_strain_light_water_bottle_curl",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "bicep_strain_isometric_bicep_curl_hold_mid_range",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": []
+            },
+            {
+              "equipment": [
+                "table"
+              ],
               "surfaced_ids": []
             }
           ],
@@ -4418,9 +4439,12 @@
           "unknown_side_ids": []
         },
         "load": {
-          "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "alternative_exact_count": 1,
+          "approved_exact_ids": [
+            "bicep_strain_isometric_bicep_curl_hold_mid_range",
+            "biceps_strain_light_water_bottle_curl"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -4473,47 +4497,80 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "biceps_strain_reported_load_permission_v1",
+              "description": "The current episode has reported rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "biceps_strain_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://elht.nhs.uk/download_file/view/22625"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "bicep_strain_isometric_bicep_curl_hold_mid_range",
+              "biceps_strain_light_water_bottle_curl",
+              "biceps_strain_recovery_support",
+              "biceps_strain_reviewed_restore"
+            ],
+            "moderate": [
+              "biceps_strain_recovery_support",
+              "biceps_strain_reviewed_restore"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "bicep_strain_isometric_bicep_curl_hold_mid_range",
+            "biceps_strain_light_water_bottle_curl"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "biceps_strain_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "biceps_strain_reviewed_restore",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "bicep_strain_isometric_bicep_curl_hold_mid_range",
+            "biceps_strain_light_water_bottle_curl",
+            "biceps_strain_recovery_support",
+            "biceps_strain_reviewed_restore"
           ],
+          "empty_equipment_ids": [
+            "biceps_strain_light_water_bottle_curl",
+            "biceps_strain_recovery_support",
+            "biceps_strain_reviewed_restore"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "biceps_strain_light_water_bottle_curl"
+              ]
+            },
+            {
+              "equipment": [
+                "table"
+              ],
+              "surfaced_ids": [
+                "bicep_strain_isometric_bicep_curl_hold_mid_range"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "bicep_strain_isometric_bicep_curl_hold_mid_range"
+            ],
+            "moderate": [
+              "biceps_strain_reviewed_restore"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "biceps_strain_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -4549,10 +4606,31 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "biceps_strain_light_water_bottle_curl",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "bicep_strain_isometric_bicep_curl_hold_mid_range",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": [
+                "biceps_strain_reviewed_restore"
+              ]
+            },
+            {
+              "equipment": [
+                "table"
+              ],
               "surfaced_ids": [
                 "biceps_strain_reviewed_restore"
               ]
@@ -4654,11 +4732,29 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "biceps_strain_light_water_bottle_curl",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "bicep_strain_isometric_bicep_curl_hold_mid_range",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": []
+            },
+            {
+              "equipment": [
+                "table"
+              ],
               "surfaced_ids": []
             }
           ],
@@ -5209,7 +5305,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "calf_strain_active_band_calf_pumps",
@@ -5226,7 +5321,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "calf_strain_isometric_tip_toe_wall_press",
@@ -5243,7 +5337,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "calf_strain_isometric_wall_push_hold",
@@ -5259,12 +5352,13 @@
         }
       ],
       "dormant_count": 3,
-      "exact_bank_count": 5,
+      "exact_bank_count": 6,
       "injury_type": "strain",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "calf_strain",
       "region": "calf",
@@ -5303,6 +5397,12 @@
           "rejections": [
             {
               "drill_id": "calf_strain_double_leg_calf_raises",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "calf_strain_supported_single_leg_heel_raise",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
@@ -5420,6 +5520,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "calf_strain_supported_single_leg_heel_raise",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -5442,8 +5548,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "calf_strain_supported_single_leg_heel_raise"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -5496,53 +5604,76 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "calf_strain_reported_load_permission_v1",
+              "description": "The current episode has reported rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "calf_strain_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://www.hey.nhs.uk/patient-leaflet/soft-tissue-injury-calf-strain/"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "calf_strain_double_leg_calf_raises",
+              "calf_strain_recovery_support",
+              "calf_strain_supported_single_leg_heel_raise"
+            ],
+            "moderate": [
+              "calf_strain_double_leg_calf_raises",
+              "calf_strain_recovery_support"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "calf_strain_supported_single_leg_heel_raise"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "calf_strain_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "calf_strain_double_leg_calf_raises",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "calf_strain_double_leg_calf_raises",
+            "calf_strain_recovery_support",
+            "calf_strain_supported_single_leg_heel_raise"
           ],
+          "empty_equipment_ids": [
+            "calf_strain_recovery_support"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "calf_strain_recovery_support"
+              ]
             },
             {
               "equipment": [
                 "chair"
               ],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "calf_strain_supported_single_leg_heel_raise"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "calf_strain_supported_single_leg_heel_raise"
+            ],
+            "moderate": [
+              "calf_strain_double_leg_calf_raises"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "calf_strain_double_leg_calf_raises",
+            "calf_strain_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -5577,7 +5708,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "calf_strain_supported_single_leg_heel_raise",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -5691,6 +5829,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "calf_strain_supported_single_leg_heel_raise",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -5750,7 +5894,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "chest_strain_isometric_wall_push_chest_height",
@@ -5767,7 +5910,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "chest_strain_resistance_band_chest_fly",
@@ -5783,12 +5925,13 @@
         }
       ],
       "dormant_count": 2,
-      "exact_bank_count": 4,
+      "exact_bank_count": 5,
       "injury_type": "strain",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "chest_strain",
       "region": "chest",
@@ -5827,6 +5970,12 @@
           "rejections": [
             {
               "drill_id": "chest_strain_comfortable_movement",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "chest_strain_gentle_palm_press",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
@@ -5936,6 +6085,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "chest_strain_gentle_palm_press",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -5952,8 +6107,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "chest_strain_gentle_palm_press"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -6006,47 +6163,71 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "chest_strain_reported_load_permission_v1",
+              "description": "Current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "chest_strain_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://injuryatlas.ca/encyclopedia/chest-pecs/exercises/pec-isometric-press/"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "chest_strain_comfortable_movement",
+              "chest_strain_gentle_palm_press",
+              "chest_strain_recovery_support"
+            ],
+            "moderate": [
+              "chest_strain_comfortable_movement",
+              "chest_strain_recovery_support"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "chest_strain_gentle_palm_press"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "chest_strain_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "chest_strain_comfortable_movement",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "chest_strain_comfortable_movement",
+            "chest_strain_gentle_palm_press",
+            "chest_strain_recovery_support"
           ],
+          "empty_equipment_ids": [
+            "chest_strain_comfortable_movement",
+            "chest_strain_gentle_palm_press",
+            "chest_strain_recovery_support"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "chest_strain_gentle_palm_press"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "chest_strain_gentle_palm_press"
+            ],
+            "moderate": [
+              "chest_strain_comfortable_movement"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "chest_strain_comfortable_movement",
+            "chest_strain_gentle_palm_press",
+            "chest_strain_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -6082,7 +6263,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "chest_strain_gentle_palm_press",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -6185,6 +6373,12 @@
             },
             {
               "drill_id": "chest_strain_comfortable_movement",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "chest_strain_gentle_palm_press",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -11075,7 +11269,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "fingers_sprain_finger_band_expansions",
@@ -11110,7 +11303,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "fingers_sprain_mini_band_finger_spread_hold",
@@ -11145,12 +11337,13 @@
         }
       ],
       "dormant_count": 4,
-      "exact_bank_count": 6,
+      "exact_bank_count": 7,
       "injury_type": "sprain",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "fingers_sprain",
       "region": "fingers",
@@ -11192,11 +11385,25 @@
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
+            },
+            {
+              "drill_id": "fingers_sprain_soft_sponge_squeeze",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
             }
           ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": [
+                "fingers_sprain_recovery_support"
+              ]
+            },
+            {
+              "equipment": [
+                "table"
+              ],
               "surfaced_ids": [
                 "fingers_sprain_recovery_support"
               ]
@@ -11298,11 +11505,23 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "fingers_sprain_soft_sponge_squeeze",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": []
+            },
+            {
+              "equipment": [
+                "table"
+              ],
               "surfaced_ids": []
             }
           ],
@@ -11314,8 +11533,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "fingers_sprain_soft_sponge_squeeze"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -11368,47 +11589,76 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "fingers_sprain_reported_load_permission_v1",
+              "description": "Current episode rehabilitation loading permission and at least 28 days since episode start.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "fingers_sprain_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://www.gatesheadhealth.nhs.uk/resources/simple-volar-plate-injury/"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "fingers_sprain_recovery_support",
+              "fingers_sprain_reviewed_restore",
+              "fingers_sprain_soft_sponge_squeeze"
+            ],
+            "moderate": [
+              "fingers_sprain_recovery_support",
+              "fingers_sprain_reviewed_restore"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "fingers_sprain_soft_sponge_squeeze"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "fingers_sprain_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "fingers_sprain_reviewed_restore",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "fingers_sprain_recovery_support",
+            "fingers_sprain_reviewed_restore",
+            "fingers_sprain_soft_sponge_squeeze"
           ],
+          "empty_equipment_ids": [
+            "fingers_sprain_recovery_support",
+            "fingers_sprain_reviewed_restore"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "fingers_sprain_reviewed_restore"
+              ]
+            },
+            {
+              "equipment": [
+                "table"
+              ],
+              "surfaced_ids": [
+                "fingers_sprain_soft_sponge_squeeze"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "fingers_sprain_soft_sponge_squeeze"
+            ],
+            "moderate": [
+              "fingers_sprain_reviewed_restore"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "fingers_sprain_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -11444,10 +11694,25 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "fingers_sprain_soft_sponge_squeeze",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": [
+                "fingers_sprain_reviewed_restore"
+              ]
+            },
+            {
+              "equipment": [
+                "table"
+              ],
               "surfaced_ids": [
                 "fingers_sprain_reviewed_restore"
               ]
@@ -11549,11 +11814,23 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "fingers_sprain_soft_sponge_squeeze",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": []
+            },
+            {
+              "equipment": [
+                "table"
+              ],
               "surfaced_ids": []
             }
           ],
@@ -13134,7 +13411,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "groin_strain_standing_cable_adduction",
@@ -13150,12 +13426,13 @@
         }
       ],
       "dormant_count": 1,
-      "exact_bank_count": 3,
+      "exact_bank_count": 4,
       "injury_type": "strain",
-      "live_prescription_count": 3,
+      "live_prescription_count": 4,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "groin_strain",
       "region": "groin",
@@ -13199,6 +13476,12 @@
               ]
             },
             {
+              "drill_id": "groin_strain_supine_ball_squeeze",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
               "drill_id": "groin_unspecified_isometric_adductor_squeeze_ball_between_knees",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
@@ -13208,6 +13491,14 @@
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": [
+                "groin_strain_recovery_support"
+              ]
+            },
+            {
+              "equipment": [
+                "ball"
+              ],
               "surfaced_ids": [
                 "groin_strain_recovery_support"
               ]
@@ -13319,6 +13610,12 @@
               ]
             },
             {
+              "drill_id": "groin_strain_supine_ball_squeeze",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
               "drill_id": "groin_unspecified_isometric_adductor_squeeze_ball_between_knees",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
@@ -13328,6 +13625,12 @@
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": []
+            },
+            {
+              "equipment": [
+                "ball"
+              ],
               "surfaced_ids": []
             },
             {
@@ -13345,8 +13648,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "groin_strain_supine_ball_squeeze"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -13399,59 +13704,88 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "groin_strain_reported_load_permission_v1",
+              "description": "Current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "groin_strain_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://www.berkshirehealthcare.nhs.uk/advice/groin-strain"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "groin_strain_recovery_support",
+              "groin_strain_side_lying_hip_adduction",
+              "groin_strain_supine_ball_squeeze",
+              "groin_unspecified_isometric_adductor_squeeze_ball_between_knees"
+            ],
+            "moderate": [
+              "groin_strain_recovery_support",
+              "groin_strain_side_lying_hip_adduction",
+              "groin_unspecified_isometric_adductor_squeeze_ball_between_knees"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "groin_strain_supine_ball_squeeze"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "groin_strain_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "groin_strain_side_lying_hip_adduction",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "groin_unspecified_isometric_adductor_squeeze_ball_between_knees",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "groin_strain_recovery_support",
+            "groin_strain_side_lying_hip_adduction",
+            "groin_strain_supine_ball_squeeze",
+            "groin_unspecified_isometric_adductor_squeeze_ball_between_knees"
           ],
+          "empty_equipment_ids": [
+            "groin_strain_recovery_support",
+            "groin_strain_side_lying_hip_adduction"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "groin_strain_side_lying_hip_adduction"
+              ]
+            },
+            {
+              "equipment": [
+                "ball"
+              ],
+              "surfaced_ids": [
+                "groin_strain_supine_ball_squeeze"
+              ]
             },
             {
               "equipment": [
                 "soft_ball"
               ],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "groin_unspecified_isometric_adductor_squeeze_ball_between_knees"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "groin_unspecified_isometric_adductor_squeeze_ball_between_knees"
+            ],
+            "moderate": [
+              "groin_unspecified_isometric_adductor_squeeze_ball_between_knees"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "groin_strain_recovery_support",
+            "groin_strain_supine_ball_squeeze"
+          ]
         },
         "restore": {
           "alternative_exact_count": 1,
@@ -13492,10 +13826,25 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "groin_strain_supine_ball_squeeze",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": [
+                "groin_strain_side_lying_hip_adduction"
+              ]
+            },
+            {
+              "equipment": [
+                "ball"
+              ],
               "surfaced_ids": [
                 "groin_strain_side_lying_hip_adduction"
               ]
@@ -13607,6 +13956,12 @@
               ]
             },
             {
+              "drill_id": "groin_strain_supine_ball_squeeze",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
               "drill_id": "groin_unspecified_isometric_adductor_squeeze_ball_between_knees",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
@@ -13616,6 +13971,12 @@
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": []
+            },
+            {
+              "equipment": [
+                "ball"
+              ],
               "surfaced_ids": []
             },
             {
@@ -13658,7 +14019,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "hamstrings_strain_massage_gun_biceps_femoris_sweep",
@@ -13674,12 +14034,13 @@
         }
       ],
       "dormant_count": 1,
-      "exact_bank_count": 3,
+      "exact_bank_count": 4,
       "injury_type": "strain",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "hamstring_strain",
       "region": "hamstring",
@@ -13718,6 +14079,12 @@
           "rejections": [
             {
               "drill_id": "hamstrings_strain_isometric_hamstring_bridge",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "hamstring_strain_double_leg_bridge_reps",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
@@ -13827,6 +14194,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "hamstring_strain_double_leg_bridge_reps",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -13843,8 +14216,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "hamstring_strain_double_leg_bridge_reps"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -13897,47 +14272,71 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "hamstring_strain_reported_load_permission_v1",
+              "description": "Current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "hamstring_strain_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://pmc.ncbi.nlm.nih.gov/articles/PMC8876884/"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "hamstring_strain_double_leg_bridge_reps",
+              "hamstring_strain_recovery_support",
+              "hamstrings_strain_isometric_hamstring_bridge"
+            ],
+            "moderate": [
+              "hamstring_strain_recovery_support",
+              "hamstrings_strain_isometric_hamstring_bridge"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "hamstring_strain_double_leg_bridge_reps"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "hamstring_strain_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "hamstrings_strain_isometric_hamstring_bridge",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "hamstring_strain_double_leg_bridge_reps",
+            "hamstring_strain_recovery_support",
+            "hamstrings_strain_isometric_hamstring_bridge"
           ],
+          "empty_equipment_ids": [
+            "hamstring_strain_double_leg_bridge_reps",
+            "hamstring_strain_recovery_support",
+            "hamstrings_strain_isometric_hamstring_bridge"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "hamstring_strain_double_leg_bridge_reps"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "hamstring_strain_double_leg_bridge_reps"
+            ],
+            "moderate": [
+              "hamstring_strain_recovery_support"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "hamstring_strain_double_leg_bridge_reps",
+            "hamstring_strain_recovery_support",
+            "hamstrings_strain_isometric_hamstring_bridge"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -13973,7 +14372,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "hamstring_strain_double_leg_bridge_reps",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -14076,6 +14482,12 @@
             },
             {
               "drill_id": "hamstrings_strain_isometric_hamstring_bridge",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "hamstring_strain_double_leg_bridge_reps",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -22599,7 +23011,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "quads_strain_foam_roller_quad_sweep",
@@ -22616,7 +23027,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "quads_strain_isometric_wall_sit_mid_range",
@@ -22632,12 +23042,13 @@
         }
       ],
       "dormant_count": 2,
-      "exact_bank_count": 4,
+      "exact_bank_count": 5,
       "injury_type": "strain",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "quads_strain",
       "region": "quads",
@@ -22676,6 +23087,12 @@
           "rejections": [
             {
               "drill_id": "quads_strain_reviewed_restore",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "quads_strain_seated_straight_leg_raise",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
@@ -22793,6 +23210,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "quads_strain_seated_straight_leg_raise",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -22815,8 +23238,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "quads_strain_seated_straight_leg_raise"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -22869,53 +23294,76 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "quads_strain_reported_load_permission_v1",
+              "description": "Current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "quads_strain_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://www.kentcht.nhs.uk/leaflet/lower-limb-strengthening-activities/"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "quads_strain_recovery_support",
+              "quads_strain_reviewed_restore",
+              "quads_strain_seated_straight_leg_raise"
+            ],
+            "moderate": [
+              "quads_strain_recovery_support",
+              "quads_strain_reviewed_restore"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "quads_strain_seated_straight_leg_raise"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "quads_strain_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "quads_strain_reviewed_restore",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "quads_strain_recovery_support",
+            "quads_strain_reviewed_restore",
+            "quads_strain_seated_straight_leg_raise"
           ],
+          "empty_equipment_ids": [
+            "quads_strain_recovery_support",
+            "quads_strain_seated_straight_leg_raise"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "quads_strain_seated_straight_leg_raise"
+              ]
             },
             {
               "equipment": [
                 "towel"
               ],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "quads_strain_seated_straight_leg_raise"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "quads_strain_seated_straight_leg_raise"
+            ],
+            "moderate": [
+              "quads_strain_reviewed_restore"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "quads_strain_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -22950,7 +23398,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "quads_strain_seated_straight_leg_raise",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -23060,6 +23515,12 @@
             },
             {
               "drill_id": "quads_strain_reviewed_restore",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "quads_strain_seated_straight_leg_raise",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -27059,7 +27520,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "shoulder_sprain_90_90_external_rotation_holds",
@@ -27074,7 +27534,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "shoulder_sprain_isometric_banded_row",
@@ -27091,7 +27550,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "shoulder_sprain_overhead_scapular_pull_aparts",
@@ -27108,7 +27566,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "shoulder_sprain_wall_supported_external_rotation",
@@ -27125,12 +27582,13 @@
         }
       ],
       "dormant_count": 4,
-      "exact_bank_count": 6,
+      "exact_bank_count": 7,
       "injury_type": "sprain",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "shoulder_sprain",
       "region": "shoulder",
@@ -27169,6 +27627,12 @@
           "rejections": [
             {
               "drill_id": "shoulder_sprain_reviewed_restore",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "shoulder_sprain_isometric_external_rotation",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
@@ -27286,6 +27750,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "shoulder_sprain_isometric_external_rotation",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -27308,8 +27778,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "shoulder_sprain_isometric_external_rotation"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -27362,53 +27834,76 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "shoulder_sprain_reported_load_permission_v1",
+              "description": "The current episode has reported rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "shoulder_sprain_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://www.mskdorset.nhs.uk/shoulder-pain/shoulder-pain-early-management/"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "shoulder_sprain_isometric_external_rotation",
+              "shoulder_sprain_recovery_support",
+              "shoulder_sprain_reviewed_restore"
+            ],
+            "moderate": [
+              "shoulder_sprain_recovery_support",
+              "shoulder_sprain_reviewed_restore"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "shoulder_sprain_isometric_external_rotation"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "shoulder_sprain_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "shoulder_sprain_reviewed_restore",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "shoulder_sprain_isometric_external_rotation",
+            "shoulder_sprain_recovery_support",
+            "shoulder_sprain_reviewed_restore"
           ],
+          "empty_equipment_ids": [
+            "shoulder_sprain_isometric_external_rotation",
+            "shoulder_sprain_recovery_support"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "shoulder_sprain_isometric_external_rotation"
+              ]
             },
             {
               "equipment": [
                 "stable_support"
               ],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "shoulder_sprain_isometric_external_rotation"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "shoulder_sprain_isometric_external_rotation"
+            ],
+            "moderate": [
+              "shoulder_sprain_reviewed_restore"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "shoulder_sprain_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -27443,7 +27938,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "shoulder_sprain_isometric_external_rotation",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -27556,6 +28058,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "shoulder_sprain_isometric_external_rotation",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -27623,7 +28131,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "shoulder_strain_banded_y_raise",
@@ -27640,7 +28147,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "shoulder_strain_isometric_wall_press_90_abduction",
@@ -27657,7 +28163,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval",
             "individual_resistance_or_demand_not_defined"
           ],
@@ -27676,7 +28181,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "shoulder_strain_wall_slides_with_foam_roller",
@@ -27693,12 +28197,13 @@
         }
       ],
       "dormant_count": 4,
-      "exact_bank_count": 6,
+      "exact_bank_count": 7,
       "injury_type": "strain",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "shoulder_strain",
       "region": "shoulder",
@@ -27737,6 +28242,12 @@
           "rejections": [
             {
               "drill_id": "shoulder_strain_reviewed_restore",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "shoulder_strain_isometric_external_rotation",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
@@ -27846,6 +28357,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "shoulder_strain_isometric_external_rotation",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -27862,8 +28379,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "shoulder_strain_isometric_external_rotation"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -27916,47 +28435,69 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "shoulder_strain_reported_load_permission_v1",
+              "description": "Current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "shoulder_strain_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://www.mskdorset.nhs.uk/shoulder-pain/shoulder-pain-early-management/"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "shoulder_strain_isometric_external_rotation",
+              "shoulder_strain_recovery_support",
+              "shoulder_strain_reviewed_restore"
+            ],
+            "moderate": [
+              "shoulder_strain_recovery_support",
+              "shoulder_strain_reviewed_restore"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "shoulder_strain_isometric_external_rotation"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "shoulder_strain_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "shoulder_strain_reviewed_restore",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "shoulder_strain_isometric_external_rotation",
+            "shoulder_strain_recovery_support",
+            "shoulder_strain_reviewed_restore"
           ],
+          "empty_equipment_ids": [
+            "shoulder_strain_isometric_external_rotation",
+            "shoulder_strain_recovery_support",
+            "shoulder_strain_reviewed_restore"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "shoulder_strain_isometric_external_rotation"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "shoulder_strain_isometric_external_rotation"
+            ],
+            "moderate": [
+              "shoulder_strain_reviewed_restore"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "shoulder_strain_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -27992,7 +28533,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "shoulder_strain_isometric_external_rotation",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -28094,6 +28642,12 @@
             },
             {
               "drill_id": "shoulder_strain_reviewed_restore",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "shoulder_strain_isometric_external_rotation",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -29959,7 +30513,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "toe_sprain_toe_off_isometric_presses",
@@ -29973,12 +30526,13 @@
         }
       ],
       "dormant_count": 2,
-      "exact_bank_count": 4,
+      "exact_bank_count": 5,
       "injury_type": "sprain",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "toe_sprain",
       "region": "toe",
@@ -30020,11 +30574,26 @@
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
+            },
+            {
+              "drill_id": "toe_sprain_seated_towel_scrunch",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
             }
           ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": [
+                "toe_sprain_recovery_support"
+              ]
+            },
+            {
+              "equipment": [
+                "chair",
+                "towel"
+              ],
               "surfaced_ids": [
                 "toe_sprain_recovery_support"
               ]
@@ -30126,11 +30695,24 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "toe_sprain_seated_towel_scrunch",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": []
+            },
+            {
+              "equipment": [
+                "chair",
+                "towel"
+              ],
               "surfaced_ids": []
             }
           ],
@@ -30142,8 +30724,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "toe_sprain_seated_towel_scrunch"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -30196,47 +30780,77 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "toe_sprain_reported_load_permission_v1",
+              "description": "Current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "toe_sprain_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://pmc.ncbi.nlm.nih.gov/articles/PMC11053215/"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "toe_sprain_recovery_support",
+              "toe_sprain_reviewed_restore",
+              "toe_sprain_seated_towel_scrunch"
+            ],
+            "moderate": [
+              "toe_sprain_recovery_support",
+              "toe_sprain_reviewed_restore"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "toe_sprain_seated_towel_scrunch"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "toe_sprain_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "toe_sprain_reviewed_restore",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "toe_sprain_recovery_support",
+            "toe_sprain_reviewed_restore",
+            "toe_sprain_seated_towel_scrunch"
           ],
+          "empty_equipment_ids": [
+            "toe_sprain_recovery_support",
+            "toe_sprain_reviewed_restore"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "toe_sprain_reviewed_restore"
+              ]
+            },
+            {
+              "equipment": [
+                "chair",
+                "towel"
+              ],
+              "surfaced_ids": [
+                "toe_sprain_seated_towel_scrunch"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "toe_sprain_seated_towel_scrunch"
+            ],
+            "moderate": [
+              "toe_sprain_reviewed_restore"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "toe_sprain_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -30272,10 +30886,26 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "toe_sprain_seated_towel_scrunch",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": [
+                "toe_sprain_reviewed_restore"
+              ]
+            },
+            {
+              "equipment": [
+                "chair",
+                "towel"
+              ],
               "surfaced_ids": [
                 "toe_sprain_reviewed_restore"
               ]
@@ -30377,11 +31007,24 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "toe_sprain_seated_towel_scrunch",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": []
+            },
+            {
+              "equipment": [
+                "chair",
+                "towel"
+              ],
               "surfaced_ids": []
             }
           ],
@@ -30917,7 +31560,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "triceps_strain_isometric_wall_triceps_press",
@@ -30934,7 +31576,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval",
             "individual_resistance_or_demand_not_defined"
           ],
@@ -30952,7 +31593,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "triceps_strain_overhead_band_triceps_extensions",
@@ -30969,7 +31609,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "triceps_strain_push_up_to_tabletop_flow",
@@ -30985,12 +31624,13 @@
         }
       ],
       "dormant_count": 4,
-      "exact_bank_count": 6,
+      "exact_bank_count": 7,
       "injury_type": "strain",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "triceps_strain",
       "region": "triceps",
@@ -31032,11 +31672,25 @@
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
+            },
+            {
+              "drill_id": "triceps_strain_wall_press_up",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
             }
           ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": [
+                "triceps_strain_recovery_support"
+              ]
+            },
+            {
+              "equipment": [
+                "wall"
+              ],
               "surfaced_ids": [
                 "triceps_strain_recovery_support"
               ]
@@ -31138,11 +31792,23 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "triceps_strain_wall_press_up",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": []
+            },
+            {
+              "equipment": [
+                "wall"
+              ],
               "surfaced_ids": []
             }
           ],
@@ -31154,8 +31820,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "triceps_strain_wall_press_up"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -31208,47 +31876,77 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "triceps_strain_reported_load_permission_v1",
+              "description": "The current episode has reported rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "triceps_strain_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://www.mskdorset.nhs.uk/elbow-pain/elbow-pain-osteoarthritis-of-the-elbow/"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "triceps_strain_recovery_support",
+              "triceps_strain_reviewed_restore",
+              "triceps_strain_wall_press_up"
+            ],
+            "moderate": [
+              "triceps_strain_recovery_support",
+              "triceps_strain_reviewed_restore"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "triceps_strain_wall_press_up"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "triceps_strain_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "triceps_strain_reviewed_restore",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "triceps_strain_recovery_support",
+            "triceps_strain_reviewed_restore",
+            "triceps_strain_wall_press_up"
           ],
+          "empty_equipment_ids": [
+            "triceps_strain_recovery_support",
+            "triceps_strain_reviewed_restore"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "triceps_strain_reviewed_restore"
+              ]
+            },
+            {
+              "equipment": [
+                "wall"
+              ],
+              "surfaced_ids": [
+                "triceps_strain_wall_press_up"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "triceps_strain_wall_press_up"
+            ],
+            "moderate": [
+              "triceps_strain_reviewed_restore"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "triceps_strain_recovery_support",
+            "triceps_strain_wall_press_up"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -31284,10 +31982,25 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "triceps_strain_wall_press_up",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": [
+                "triceps_strain_reviewed_restore"
+              ]
+            },
+            {
+              "equipment": [
+                "wall"
+              ],
               "surfaced_ids": [
                 "triceps_strain_reviewed_restore"
               ]
@@ -31389,11 +32102,23 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "triceps_strain_wall_press_up",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": []
+            },
+            {
+              "equipment": [
+                "wall"
+              ],
               "surfaced_ids": []
             }
           ],
@@ -33744,7 +34469,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "wrist_sprain_band_assisted_wrist_flexion_hold",
@@ -33761,7 +34485,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "wrist_sprain_band_stabilization_circles",
@@ -33778,7 +34501,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "wrist_sprain_isometric_wall_wrist_press",
@@ -33795,7 +34517,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "wrist_sprain_isometric_wrist_holds_various_angles",
@@ -33810,7 +34531,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "wrist_sprain_plank_to_palm_rockbacks",
@@ -33825,7 +34545,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval",
             "individual_resistance_or_demand_not_defined"
           ],
@@ -33842,12 +34561,13 @@
         }
       ],
       "dormant_count": 6,
-      "exact_bank_count": 8,
+      "exact_bank_count": 9,
       "injury_type": "sprain",
-      "live_prescription_count": 3,
+      "live_prescription_count": 4,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "wrist_sprain",
       "region": "wrist",
@@ -33886,6 +34606,12 @@
           "rejections": [
             {
               "drill_id": "wrist_sprain_reviewed_restore",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "wrist_sprain_supported_light_wrist_extension",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
@@ -34011,6 +34737,12 @@
               ]
             },
             {
+              "drill_id": "wrist_sprain_supported_light_wrist_extension",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
               "drill_id": "wrist_unspecified_finger_extension_with_wrist_flexion",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
@@ -34037,8 +34769,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "wrist_sprain_supported_light_wrist_extension"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -34091,59 +34825,79 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "wrist_sprain_reported_load_permission_v1",
+              "description": "Current episode loading permission and at least 28 days since episode start.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "wrist_sprain_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://www.mtw.nhs.uk/wp-content/uploads/2025/09/Wrist-soft-tissue-injury.pdf"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "wrist_sprain_recovery_support",
+              "wrist_sprain_reviewed_restore",
+              "wrist_sprain_supported_light_wrist_extension",
+              "wrist_unspecified_finger_extension_with_wrist_flexion"
+            ],
+            "moderate": [
+              "wrist_sprain_recovery_support",
+              "wrist_sprain_reviewed_restore",
+              "wrist_unspecified_finger_extension_with_wrist_flexion"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "wrist_sprain_supported_light_wrist_extension"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "wrist_sprain_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "wrist_sprain_reviewed_restore",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "wrist_unspecified_finger_extension_with_wrist_flexion",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "wrist_sprain_recovery_support",
+            "wrist_sprain_reviewed_restore",
+            "wrist_sprain_supported_light_wrist_extension",
+            "wrist_unspecified_finger_extension_with_wrist_flexion"
           ],
+          "empty_equipment_ids": [
+            "wrist_sprain_recovery_support",
+            "wrist_unspecified_finger_extension_with_wrist_flexion"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "wrist_unspecified_finger_extension_with_wrist_flexion"
+              ]
             },
             {
               "equipment": [
                 "table"
               ],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "wrist_sprain_supported_light_wrist_extension"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "wrist_sprain_supported_light_wrist_extension"
+            ],
+            "moderate": [
+              "wrist_sprain_reviewed_restore"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "wrist_sprain_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 1,
@@ -34184,7 +34938,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "wrist_sprain_supported_light_wrist_extension",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -34294,6 +35055,12 @@
             },
             {
               "drill_id": "wrist_sprain_reviewed_restore",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "wrist_sprain_supported_light_wrist_extension",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -35677,29 +36444,29 @@
     "approved_never_surfaced_ids": [],
     "dormant_blocker_counts": {
       "clinical_metadata_not_reviewed": 122,
-      "dose_or_self_paced_prescription_needs_approval": 180,
+      "dose_or_self_paced_prescription_needs_approval": 179,
       "equipment_not_defined": 122,
       "individual_resistance_or_demand_not_defined": 17,
       "missing_mechanical_metadata": 122,
-      "no_approved_live_prescription": 180,
-      "stage_not_authorised": 176
+      "no_approved_live_prescription": 179,
+      "stage_not_authorised": 142
     },
-    "dormant_exact_active_profile_count": 180,
-    "dormant_unique_identities": 1488,
+    "dormant_exact_active_profile_count": 179,
+    "dormant_unique_identities": 1487,
     "live_by_stage": {
       "calm": 64,
-      "load": 5,
+      "load": 18,
       "restore": 70
     },
-    "live_unique_identities": 130,
+    "live_unique_identities": 143,
     "outside_active_profile_counts": {
       "legacy_surface_inventory": 104,
       "no_active_exact_profile": 548,
       "unassigned_regional_type": 665
     },
     "reviewed": 188,
-    "reviewed_dormant": 58,
-    "surfaced_unique_identities": 130,
-    "total_drills": 1618
+    "reviewed_dormant": 57,
+    "surfaced_unique_identities": 143,
+    "total_drills": 1630
   }
 }
