@@ -4,12 +4,12 @@ import { window } from "./test-dom";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
-import { BodyMap, RegionThumbnail } from "./body-map";
+import { BodyMap, RegionThumbnail, injuryOpeningView, type BodyMapSide } from "./body-map";
 
 test("head has a visible selectable target in both views and anatomy layers", async () => {
   const host = document.createElement("div"); document.body.appendChild(host);
   const root = createRoot(host); const chosen: string[] = [];
-  const render = (side: "front" | "back") => root.render(<BodyMap side={side} selections={[]}
+  const render = (side: BodyMapSide) => root.render(<BodyMap side={side} selections={[]}
     onSideChange={render} onZoneSelect={(zone) => chosen.push(zone)} />);
   try {
     for (const side of ["front", "back"] as const) {
@@ -31,7 +31,7 @@ test("thigh taps select the precise side even with an existing knee injury", asy
   document.body.appendChild(host);
   const root = createRoot(host);
   const chosen: string[] = [];
-  const render = (side: "front" | "back") => root.render(
+  const render = (side: BodyMapSide) => root.render(
     <BodyMap side={side} selections={[{ zone: "r_knee", label: "Right knee", severity: "low" }]}
       onZoneSelect={(zone) => chosen.push(zone)} onSideChange={render} />,
   );
@@ -120,4 +120,12 @@ test("every selectable region supplies its own thumbnail highlight with matching
       }
     }
   } finally { await act(async () => root.unmount()); }
+});
+
+test("editing opens on the recorded anatomical aspect", () => {
+  assert.equal(injuryOpeningView("Left shoulder"), "left");
+  assert.equal(injuryOpeningView("Right hip"), "right");
+  assert.equal(injuryOpeningView("Left Achilles"), "back");
+  assert.equal(injuryOpeningView("Original note", "hamstring", "right"), "back");
+  assert.equal(injuryOpeningView("Chest"), "front");
 });

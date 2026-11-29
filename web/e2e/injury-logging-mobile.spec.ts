@@ -234,3 +234,33 @@ test("iPhone safe areas, scrolling and visual keyboard viewport keep header reac
   await expect(sheet).toHaveCount(0);
   expect(await page.locator("body").evaluate(el => el.style.position)).not.toBe("fixed");
 });
+
+test("swiping through anatomical views preserves the selected side and a tap confirms the region", async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { sheet } = await setup(page, baseURL!);
+  const map = sheet.locator(".body-map-svg-wrap > svg");
+  await map.scrollIntoViewIfNeeded();
+  const touch = await page.context().newCDPSession(page);
+  for (const view of ["Left", "Back", "Right", "Front"]) {
+    const box = (await map.boundingBox())!;
+    const x = box.x + box.width / 2, y = box.y + box.height / 2;
+    if (view === "Left") {
+      await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+      await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x - 70, y }] });
+      await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    } else {
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x - 70, y, { steps: 8 });
+      await page.mouse.up();
+    }
+    await expect(sheet.getByRole("button", { name: view, exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expect(map).toBeVisible();
+  }
+  await sheet.getByRole("button", { name: "Right", exact: true }).click();
+  await sheet.getByRole("button", { name: "Joints & bones" }).click();
+  await shot(page, "right-side-390");
+  await map.getByRole("button", { name: "Right hip", exact: true }).tap();
+  await expect(sheet.locator(".today-injury-selection")).toContainText("Right hip");
+  await expect(sheet.locator(".today-injury-selection .anatomy-highlight")).toHaveCount(1);
+});

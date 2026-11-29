@@ -21063,3 +21063,8 @@ a, button, summary, [role="button"] { -webkit-tap-highlight-color: transparent; 
   fill: color-mix(in srgb, var(--brand-red) 16%, var(--bg-app));
   stroke-dasharray: 2 1;
 }
+
+.body-map-svg-wrap > svg { touch-action: pan-y pinch-zoom; user-select: none; }
+.body-map-laterality[hidden] { display: none; }
+.body-map-tap-first .body-map-toolbar { flex-wrap: wrap; }
+.body-map-side-toggle .body-map-toggle-btn { min-width: 44px; }

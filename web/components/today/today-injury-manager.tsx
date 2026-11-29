@@ -4,6 +4,7 @@ import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 
 import {
   BodyMap,
+  injuryOpeningView,
   RegionThumbnail,
   type BodyMapSelection,
   type BodyMapSeverity,
@@ -721,6 +722,7 @@ export function TodayInjuryManager({
 
   // Start a fresh location draft; Change preserves the entered answers.
   function clearBodyMapSelection() {
+    setBodyMapSide("front");
     setNewArea("");
     setNewZone("");
     setNewImpact("");
@@ -1057,6 +1059,7 @@ export function TodayInjuryManager({
                       <button type="button" className="injury-detail-link today-injury-edit" disabled={isLocked}
                         onClick={() => {
                           setEditingFlagId(injury.id); setNewArea(injury.body_area);
+                          setBodyMapSide(injuryOpeningView(injury.body_area, injury.canonical_location ?? injury.body_region, injury.side));
                           const impact = readInjuryImpact(injury.description ?? "");
                           setNewImpact(impact?.value ?? "");
                           setAchillesSite(readAchillesSite(injury.description ?? ""));

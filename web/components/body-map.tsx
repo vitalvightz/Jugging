@@ -1,8 +1,12 @@
 "use client";
 
-import { useId, useState } from "react";
+import { type PointerEvent, useId, useRef, useState } from "react";
 
-export type BodyMapSide = "front" | "back";
+import { profileArm, profileArmPose, profileArmRegions, profileOutline, profileRegions } from "./body-map-profile";
+
+const views = ["front", "left", "back", "right"] as const;
+export type BodyMapSide = typeof views[number];
+const viewNames = { front: "Front", left: "Left", back: "Back", right: "Right" };
 export type BodyMapLayer = "muscle" | "joint";
 export type BodyMapSeverity = "low" | "moderate" | "high";
 
@@ -246,9 +250,9 @@ const anatomyLines = {
     "M71 182Q74 196 72 205 M68 219Q75 215 82 219",
     "M70 239Q69 248 72 254 M77 266L75 280",
   ],
-} satisfies Record<BodyMapSide, string[]>;
+} satisfies Record<"front" | "back", string[]>;
 
-function AnatomyLines({ side }: { side: BodyMapSide }) {
+function AnatomyLines({ side }: { side: "front" | "back" }) {
   const outline = anatomyLines[side].join(" ");
   return <g className="body-map-contours" aria-hidden="true">
     <path d={outline} />
@@ -284,6 +288,33 @@ export function RegionThumbnail({ area, zone, location, laterality }: { area: st
   return <svg className="injury-anatomy" viewBox="35 0 110 140" aria-hidden="true"><Figure /><AnatomyLines side="front" /></svg>;
 }
 
+function profileZones(side: "left" | "right") {
+  const zones: Record<string, Zone> = {};
+  for (const [region, [cx, cy]] of Object.entries(profileRegions)) {
+    const key = region === "ribs" ? region : (side === "left" ? "l_" : "r_") + region;
+    zones[key] = { ...(FRONT_ZONES[key] ?? BACK_ZONES[key]), cx, cy, rx: 5, ry: 6 };
+  }
+  return zones;
+}
+
+const zonesByView = { front: FRONT_ZONES, back: BACK_ZONES, left: profileZones("left"), right: profileZones("right") };
+
+export function injuryOpeningView(area: string, location?: string | null, laterality?: string | null): BodyMapSide {
+  const labels = [area, [laterality, location].filter(Boolean).join(" "), location ?? ""]
+    .map(label => label.trim().toLowerCase().replaceAll("_", " "));
+  for (const label of labels) {
+    for (const view of ["front", "back"] as const) {
+      const match = Object.entries(zonesByView[view]).find(([, zone]) =>
+        zone.label.toLowerCase() === label || zone.label.toLowerCase().replace(/^(left|right) /, "") === label);
+      if (match) {
+        if (/^(left|right) (hip|shoulder)$/.test(label)) return label.startsWith("left") ? "left" : "right";
+        return view;
+      }
+    }
+  }
+  return "front";
+}
+
 interface BodyMapProps {
   side: BodyMapSide;
   selections: BodyMapSelection[];
@@ -300,7 +331,43 @@ export function BodyMap({ side, selections, onZoneSelect, onSideChange, showRegi
   const [layer, setLayer] = useState<BodyMapLayer>("muscle");
   const [regionListOpen, setRegionListOpen] = useState(false);
   const regionListId = useId();
-  const zones = side === "front" ? FRONT_ZONES : BACK_ZONES;
+  const profile = side === "left" || side === "right";
+  const zones = zonesByView[side];
+  const figure = useRef<SVGSVGElement>(null);
+  const drag = useRef<{ id: number; x: number; y: number } | null>(null);
+  const suppressClick = useRef(false);
+
+  function turn(next: BodyMapSide, direction: number) {
+    if (side === next) return;
+    onSideChange(next);
+    if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      figure.current?.animate?.([
+        { transform: `perspective(700px) rotateY(${direction * 65}deg)` },
+        { transform: "perspective(700px) rotateY(0deg)" },
+      ], { duration: 180, easing: "ease-out" });
+    }
+  }
+
+  function endDrag(event: PointerEvent<SVGSVGElement>) {
+    if (drag.current?.id !== event.pointerId) return;
+    const dx = event.clientX - drag.current.x;
+    const dy = event.clientY - drag.current.y;
+    drag.current = null;
+    event.currentTarget.style.removeProperty("transform");
+    if (event.type === "pointercancel") return;
+    if (event.pointerType === "touch" && !suppressClick.current && Math.hypot(dx, dy) < 8) {
+      const key = (event.target as Element).closest<SVGGElement>("[data-zone]")?.dataset.zone;
+      if (key && zones[key]) {
+        suppressClick.current = true;
+        choose(key, zones[key]);
+      }
+      return;
+    }
+    if (Math.abs(dx) < 32 || Math.abs(dx) <= Math.abs(dy)) return;
+    suppressClick.current = true;
+    const step = dx < 0 ? 1 : -1;
+    turn(views[(views.indexOf(side) + step + views.length) % views.length], step);
+  }
   const regions = Object.entries(zones);
   const visibleZones = regions.filter(([key, zone]) =>
     zone.layer === layer || zone.layer === "both" || findSelectionForZone(selections, key, zone.label),
@@ -313,11 +380,11 @@ export function BodyMap({ side, selections, onZoneSelect, onSideChange, showRegi
       <div className="body-map-toolbar">
         <p className="body-map-title">Tap the affected area</p>
         <div className="body-map-toggle body-map-side-toggle" role="group" aria-label="Body view">
-          {(["front", "back"] as const).map((view) => (
+          {views.map((view) => (
             <button key={view} type="button" aria-pressed={side === view}
               className={`body-map-toggle-btn ${side === view ? "body-map-toggle-btn-active" : ""}`}
-              onClick={() => { onSideChange(view); }}>
-              {view === "front" ? "Front" : "Back"}
+              onClick={() => turn(view, (views.indexOf(view) - views.indexOf(side) + 4) % 4 === 3 ? -1 : 1)}>
+              {viewNames[view]}
             </button>
           ))}
         </div>
@@ -332,36 +399,56 @@ export function BodyMap({ side, selections, onZoneSelect, onSideChange, showRegi
       </div>
       <div className="body-map-svg-stack">
         <div className="body-map-svg-wrap">
-          <div className="body-map-laterality" aria-hidden="true">
+          <div className="body-map-laterality" aria-hidden="true" hidden={profile}>
             <span>{side === "front" ? "R" : "L"}</span><span>{side === "front" ? "L" : "R"}</span>
           </div>
-          <svg viewBox="0 0 180 316" role="group" aria-label={`${side} body map for injury selection`}>
-            <Figure />
-            {layer === "joint" ? <g className="body-map-contours body-map-joint-guides" aria-hidden="true">
-              <path d="M56 68L39 118L29 156 M124 68L141 118L151 156 M70 155L75 220L75 282 M110 155L105 220L105 282" />
-            </g> : null}
-            {visibleZones.map(([key, zone]) => {
-              const selection = findSelectionForZone(selections, key, zone.label);
-              const used = Boolean(selection);
-              const joint = zone.layer === "joint" || (layer === "joint" && zone.layer === "both" && key !== "head" && key !== "upper_back" && key !== "lower_back");
-              const rx = zone.rx ?? 7; const ry = zone.ry ?? 7;
-              return (
-                <g key={key} role="button" tabIndex={0} aria-label={zone.label} aria-pressed={used}
-                  className="body-map-zone-group" data-existing={selection?.active === false || undefined}
-                  onClick={() => choose(key, zone)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault(); choose(key, zone);
-                    }
-                  }}>
-                  {selection?.severity ? <desc>{selection.severity} severity</desc> : null}
-                  <ellipse cx={zone.cx} cy={zone.cy} rx={Math.max(rx, zone.r)} ry={Math.max(ry, zone.r)} className="body-map-zone-hit" />
-                  <Region name={key} zone={zone} className={`body-map-zone ${joint ? "body-map-zone-joint" : ""} ${used ? "body-map-zone-used" : ""}`} />
-                  {used ? <circle cx={zone.cx} cy={zone.cy} r={2.3} className="body-map-zone-dot" /> : null}
-                </g>
-              );
-            })}
-            <AnatomyLines side={side} />
+          <svg ref={figure} viewBox="0 0 180 316" role="group"
+            onPointerDown={event => {
+              if (!event.isPrimary || event.button !== 0) return;
+              suppressClick.current = false;
+              drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+            }}
+            onPointerMove={event => {
+              if (drag.current?.id !== event.pointerId) return;
+              const dx = event.clientX - drag.current.x;
+              if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(event.clientY - drag.current.y)) return;
+              event.currentTarget.setPointerCapture(event.pointerId);
+              suppressClick.current = true;
+              if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+                event.currentTarget.style.transform = `perspective(700px) rotateY(${Math.max(-65, Math.min(65, dx / 2))}deg)`;
+            }}
+            onPointerUp={endDrag} onPointerCancel={endDrag}
+            onClickCapture={event => { if (suppressClick.current && event.detail) event.stopPropagation(); }} aria-label={`${side} body map for injury selection`}>
+            <g transform={side === "right" ? "translate(180 0) scale(-1 1)" : undefined}>
+              {profile ? <g className="body-map-silhouette"><path d={profileOutline} /><path d={profileArm} transform={profileArmPose} /></g> : <Figure />}
+              {!profile && layer === "joint" ? <g className="body-map-contours body-map-joint-guides" aria-hidden="true">
+                <path d="M56 68L39 118L29 156 M124 68L141 118L151 156 M70 155L75 220L75 282 M110 155L105 220L105 282" />
+              </g> : null}
+              {visibleZones.map(([key, zone]) => {
+                const region = key.replace(/^[lr]_/, "");
+                const selection = findSelectionForZone(selections, key, zone.label);
+                const used = Boolean(selection);
+                const joint = zone.layer === "joint" || (layer === "joint" && zone.layer === "both" && key !== "head" && key !== "upper_back" && key !== "lower_back");
+                const rx = zone.rx ?? 7; const ry = zone.ry ?? 7;
+                return (
+                  <g key={key} data-zone={key} transform={profile && profileArmRegions.has(region) ? profileArmPose : undefined}
+                    role="button" tabIndex={0} aria-label={zone.label} aria-pressed={used}
+                    className="body-map-zone-group" data-existing={selection?.active === false || undefined}
+                    onClick={() => choose(key, zone)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault(); choose(key, zone);
+                      }
+                    }}>
+                    {selection?.severity ? <desc>{selection.severity} severity</desc> : null}
+                    <ellipse cx={zone.cx} cy={zone.cy} rx={Math.max(rx, zone.r)} ry={Math.max(ry, zone.r)} className="body-map-zone-hit" />
+                    {profile ? <path d={profileRegions[region][2]} className={`body-map-zone ${used ? "body-map-zone-used" : ""}`} /> : <Region name={key} zone={zone} className={`body-map-zone ${joint ? "body-map-zone-joint" : ""} ${used ? "body-map-zone-used" : ""}`} />}
+                    {used ? <circle cx={zone.cx} cy={zone.cy} r={2.3} className="body-map-zone-dot" /> : null}
+                  </g>
+                );
+              })}
+              {!profile && <AnatomyLines side={side} />}
+            </g>
           </svg>
         </div>
       </div>
@@ -370,13 +457,13 @@ export function BodyMap({ side, selections, onZoneSelect, onSideChange, showRegi
           onClick={() => setRegionListOpen(open => !open)}>
           Choose by name
         </button>
-        <div id={regionListId} className="body-map-region-list" role="group" aria-label={`${side === "front" ? "Front" : "Back"} body regions`}>
+        <div id={regionListId} className="body-map-region-list" role="group" aria-label={`${viewNames[side]} body regions`}>
           {regions.map(([key, zone]) => <button key={key} type="button" aria-label={`Choose ${zone.label}`}
             data-selected={Boolean(findSelectionForZone(selections, key, zone.label)) || undefined}
             onClick={() => choose(key, zone)}>{zone.label}</button>)}
         </div>
       </div> : null}
-      <p className="body-map-hint">Left and right refer to your body.</p>
+      <p className="body-map-hint">Swipe to turn. Left and right refer to your body.</p>
     </div>
   );
 }
