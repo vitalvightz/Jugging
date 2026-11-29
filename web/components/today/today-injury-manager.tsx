@@ -670,9 +670,9 @@ export function TodayInjuryManager({
     setIsAdding(true);
     try {
       let description = writeInjuryImpact(composeTodayInjuryDescription({ injuryType: newType, otherType: newOtherType, detail: newDetail }), newImpact);
-      if (/achilles/i.test(area)) description = writeAchillesSite(description, achillesSite);
-      if (/elbow/i.test(area) && newOtherType === "tendonitis") description = writeElbowSite(description, elbowSite);
-      if (/shoulder/i.test(area) && newOtherType === "tendonitis") description = writeShoulderScope(description, shoulderScope);
+      if (/achilles/i.test(newRegion || area)) description = writeAchillesSite(description, achillesSite);
+      if (/elbow/i.test(newRegion || area) && newOtherType === "tendonitis") description = writeElbowSite(description, elbowSite);
+      if (/shoulder/i.test(newRegion || area) && newOtherType === "tendonitis") description = writeShoulderScope(description, shoulderScope);
       // Whatever open injury the reconcile returns that was not here before this
       // add is the flag it just created — that is how we find it to route on.
       const previousIds = new Set(openInjuries.map((injury) => injury.id));
