@@ -32,7 +32,7 @@ async function setup(page: Page, baseURL: string, longNames = false) {
     if (path === "/api/today") return route.fulfill({ json: view });
     if (path === "/api/injury-note/preview") {
       expect(route.request().postDataJSON()).toEqual({ note: "my arse" });
-      return route.fulfill({ json: [{ location: "glutes", side: "", detail: "my arse", trigger: null }] });
+      return route.fulfill({ json: [{ location: "glutes", side: "", detail: "my arse", trigger: null, injury_type: null }] });
     }
     if (path === "/api/today/injury-checkin") {
       writes.push(route.request().postDataJSON());
@@ -235,7 +235,7 @@ test("iPhone safe areas, scrolling and visual keyboard viewport keep header reac
   await sheet.getByRole("button", { name: "Can’t find the area? Enter it manually", exact: true }).click();
   await sheet.getByRole("textbox", { name: "Affected area" }).fill("my arse");
   await sheet.getByRole("button", { name: "Find matching area" }).click();
-  await sheet.getByRole("button", { name: "Use glutes" }).click();
+  await expect(sheet.getByRole("button", { name: "Use glutes" })).toHaveCount(0);
   await expect(sheet.locator(".today-injury-selection")).toContainText("Glutes");
   await sheet.getByRole("button", { name: "+ Add note (optional)", exact: true }).click();
   await sheet.getByRole("textbox", { name: "Note (optional)" }).fill("Only after running");

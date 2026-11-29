@@ -8,7 +8,8 @@ from rapidfuzz.distance import DamerauLevenshtein
 from typing_extensions import TypedDict
 
 from .injury_negation import remove_negated_phrases
-from .injury_synonyms import LOCATION_MAP, canonicalize_location, split_injury_text
+from .injury_scoring import score_injury_phrase
+from .injury_synonyms import LOCATION_MAP, split_injury_text
 
 
 class InjuryNoteSuggestion(TypedDict):
@@ -16,6 +17,7 @@ class InjuryNoteSuggestion(TypedDict):
     side: str
     detail: str
     trigger: str | None
+    injury_type: str | None
 
 
 _TRIGGER = re.compile(
@@ -42,6 +44,20 @@ def _correct_location_words(text: str) -> str:
     return re.sub(r"\b[a-z]{5,}\b", correct, text)
 
 
+@lru_cache(maxsize=1)
+def _location_pattern() -> re.Pattern[str]:
+    # Longest registered phrase wins at each position.
+    aliases = sorted(LOCATION_MAP, key=len, reverse=True)
+    return re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, aliases)) + r")(?!\w)")
+
+
+def _matched_locations(text: str) -> list[str]:
+    return list(dict.fromkeys(
+        LOCATION_MAP[match[0]] for match in _location_pattern().finditer(" ".join(text.lower().split()))
+        if LOCATION_MAP[match[0]] != "unspecified"
+    ))
+
+
 def preview_injury_note(text: str) -> list[InjuryNoteSuggestion]:
     suggestions: dict[tuple[str, str], InjuryNoteSuggestion] = {}
     # A raw note cannot supply internal guided-card flags such as [red_flags:none].
@@ -50,27 +66,31 @@ def preview_injury_note(text: str) -> list[InjuryNoteSuggestion]:
         detail = remove_negated_phrases(phrase).strip()
         if not detail:
             continue
-        location = canonicalize_location(detail)
-        if not location or location == "unspecified":
-            corrected = _correct_location_words(detail)
-            if corrected == detail:
-                continue
-            location = canonicalize_location(corrected)
-        if not location or location == "unspecified":
+        locations = _matched_locations(detail)
+        if not locations:
+            locations = _matched_locations(_correct_location_words(detail))
+        if not locations:
             continue
+        scored = score_injury_phrase(detail)
+        recognized_type = scored["triage_category"] or scored["injury_type"]
+        injury_type = recognized_type if recognized_type != "unspecified" and len(locations) == 1 else None
         sides = set(re.findall(r"\b(left|right|both|bilateral)\b", detail))
         side = next(iter(sides)) if len(sides) == 1 else ""
         if side == "bilateral":
             side = "both"
         trigger_match = _TRIGGER.search(detail)
         trigger = trigger_match[1] if trigger_match else None
-        key = (location, side)
-        if key in suggestions:
-            previous = suggestions[key]["detail"]
-            if detail not in previous:
-                suggestions[key]["detail"] = f"{previous}; {detail}"
-            if not suggestions[key]["trigger"]:
-                suggestions[key]["trigger"] = trigger
-        else:
-            suggestions[key] = {"location": location.replace("_", " "), "side": side, "detail": detail, "trigger": trigger}
+        for location in locations:
+            key = (location, side)
+            if key in suggestions:
+                previous = suggestions[key]["detail"]
+                if detail not in previous:
+                    suggestions[key]["detail"] = f"{previous}; {detail}"
+                if not suggestions[key]["trigger"]:
+                    suggestions[key]["trigger"] = trigger
+                if suggestions[key]["injury_type"] != injury_type:
+                    suggestions[key]["injury_type"] = None
+            else:
+                suggestions[key] = {"location": location.replace("_", " "), "side": side, "detail": detail,
+                                    "trigger": trigger, "injury_type": injury_type}
     return list(suggestions.values())

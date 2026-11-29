@@ -367,6 +367,7 @@ export function TodayInjuryManager({
   const [newImpact, setNewImpact] = useState<InjuryImpact | "">("");
   const newSeverity = INJURY_IMPACT_OPTIONS.find((option) => option.value === newImpact)?.flagSeverity ?? "moderate";
   const [manualArea, setManualArea] = useState(false);
+  const areaLookupRef = useRef<HTMLButtonElement>(null);
   const [notesOpen, setNotesOpen] = useState(false);
   const [newType, setNewType] = useState<TodayInjuryTypeSelection>(NO_TODAY_INJURY_TYPE);
   // The more specific type picked under "Other" ("" = something else, described in the note).
@@ -1186,7 +1187,7 @@ export function TodayInjuryManager({
               onKeyDown={event => {
                 if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
                 event.preventDefault();
-                confirmManualArea();
+                areaLookupRef.current?.click();
               }}
               onChange={(event) => {
                 const raw = event.target.value;
@@ -1210,7 +1211,19 @@ export function TodayInjuryManager({
                 ? `${TODAY_INJURY_MAX_WORDS}-word limit. Extra removed`
                 : `Up to ${TODAY_INJURY_MAX_WORDS} words`}
             </small>
-            <InjuryNoteLookup token={token} text={newArea} onArea={area => {
+            <InjuryNoteLookup token={token} text={newArea} buttonRef={areaLookupRef} onArea={(area, match, note) => {
+              if (note.toLowerCase() !== area.toLowerCase()) {
+                setNewDetail(current => limitInjuryEntryText([note, current].filter(Boolean).join(". ")));
+                if (match.injury_type) setNotesOpen(true);
+              }
+              if (!newType && match.injury_type) {
+                const type = match.injury_type === "contusion" ? "bruise"
+                  : match.injury_type === "graze" ? "abrasion"
+                  : match.injury_type === "nerve_involvement" ? "nerve" : match.injury_type;
+                const primary = TODAY_INJURY_TYPE_OPTIONS.find(option => option.value === type);
+                setNewType(primary?.value ?? "other");
+                setNewOtherType(Object.prototype.hasOwnProperty.call(TODAY_OTHER_INJURY_TYPES, type) ? type as TodayOtherInjuryType : "");
+              }
               setNewArea(area[0].toUpperCase() + area.slice(1));
               setNewZone("");
               setAreaLimited(false);
@@ -1331,6 +1344,7 @@ function TodayOtherTypePicker({ area, value, onChange, onDescribe }: {
   onDescribe: () => void;
 }) {
   const { suggested, skin } = getTodayOtherInjuryTypes(area);
+  if (value && !suggested.includes(value) && !skin.includes(value)) suggested.unshift(value);
   const chip = (type: TodayOtherInjuryType) => (
     <button key={type} type="button" className={`gi-chip${value === type ? " gi-chip-selected" : ""}`}
       aria-pressed={value === type} onClick={() => onChange(value === type ? "" : type)}>

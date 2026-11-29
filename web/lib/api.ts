@@ -914,7 +914,7 @@ export function changeUsername(token: string, payload: UsernameChangeRequest): P
   return request;
 }
 
-export type InjuryNoteSuggestion = { location: string; side: string; detail: string; trigger: string | null };
+export type InjuryNoteSuggestion = { location: string; side: string; detail: string; trigger: string | null; injury_type: string | null };
 
 export function previewInjuryNote(token: string, note: string, signal?: AbortSignal) {
   return readJson<InjuryNoteSuggestion[]>("/api/injury-note/preview", {

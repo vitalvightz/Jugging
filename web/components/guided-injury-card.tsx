@@ -964,6 +964,7 @@ export function GuidedInjuryCard({
   const [notesOpen, setNotesOpen] = useState(hasExtraDetail);
   const [manualArea, setManualArea] = useState(false);
   const areaInputRef = useRef<HTMLInputElement>(null);
+  const areaLookupRef = useRef<HTMLButtonElement>(null);
   const manualFocusRequested = useRef(false);
   useEffect(() => {
     if (manualFocusRequested.current && areaInputRef.current) {
@@ -1126,8 +1127,33 @@ export function GuidedInjuryCard({
               <label htmlFor={`gi-area-${index}`} className="gi-label">Affected area</label>
               <input ref={areaInputRef} id={`gi-area-${index}`} value={injury.area} maxLength={GUIDED_INJURY_AREA_MAX}
                 onChange={(e) => { onUpdate("area", e.target.value); onUpdate("zone", ""); }}
+                onKeyDown={event => {
+                  if (event.key !== "Enter" || event.nativeEvent.isComposing || !token) return;
+                  event.preventDefault();
+                  areaLookupRef.current?.click();
+                }}
                 placeholder="e.g. left shoulder" />
-              {token && <InjuryNoteLookup token={token} text={injury.area} onArea={area => {
+              {token && <InjuryNoteLookup token={token} text={injury.area} buttonRef={areaLookupRef} onArea={(area, match, note) => {
+                setManualArea(false);
+                if (!injury.injury_type && match.injury_type) {
+                  const type = match.injury_type;
+                  const surface = type === "contusion" ? "bruise" : type === "graze" ? "abrasion" : type;
+                  const options = INJURY_TYPE_GROUPS.flatMap(group => group.options);
+                  const option = options.find(opt => opt.surface_type === surface)
+                    ?? options.find(opt => opt.value === type)
+                    ?? options.find(opt => opt.value === (
+                      type === "concussion" ? "head_impact"
+                      : type === "nerve_involvement" ? "nerve_symptoms"
+                      : /^(acl|mcl|lcl|pcl|ligament)_tear$|^tendon_rupture$/.test(type) ? "tendon_ligament"
+                      : ["soreness", "stiffness", "tendonitis", "impingement", "hyperextension"].includes(type) ? "pain"
+                      : "unspecified"
+                    ));
+                  if (option) handleTypeSelect(option);
+                }
+                if (note.toLowerCase() !== area.toLowerCase()) {
+                  onUpdate("notes", setNotesFreeText(injury.notes, [notesFreeText.trim(), note].filter(Boolean).join(". ")));
+                  setNotesOpen(true);
+                }
                 onUpdate("area", area[0].toUpperCase() + area.slice(1));
                 onUpdate("zone", "");
               }} />}
