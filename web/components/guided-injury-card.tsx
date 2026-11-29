@@ -1164,8 +1164,8 @@ export function GuidedInjuryCard({
                   onUpdate("notes", setNotesFreeText(injury.notes, [notesFreeText.trim(), note].filter(Boolean).join(". ")));
                   setNotesOpen(true);
                 }
-                const zone = recognizedBodyMapZone(area);
-                onUpdate("area", zone?.[1].label ?? (area ? area[0].toUpperCase() + area.slice(1) : ""));
+                const zone = recognizedBodyMapZone([match.side, match.location].filter(Boolean).join(" "));
+                onUpdate("area", area);
                 onUpdate("zone", zone?.[0] ?? "");
                 if (!area) {
                   setAreaDraft("");
