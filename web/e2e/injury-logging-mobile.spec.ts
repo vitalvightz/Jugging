@@ -134,8 +134,13 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [430, 932], [
       const bounds = (await sheet.boundingBox())!;
       expect(bounds).toEqual({ x: 0, y: 0, width, height });
       const figure = (await sheet.getByRole("group", { name: "front body map for injury selection" }).boundingBox())!;
-      expect(figure.y + figure.height).toBeLessThan(height);
+      expect(figure.y).toBeGreaterThanOrEqual(0);
+      expect(figure.y + figure.height).toBeLessThanOrEqual(height);
+      const toolbar = (await sheet.locator(".body-map-toolbar").boundingBox())!;
+      const anatomy = (await sheet.getByRole("group", { name: "Anatomy layer" }).boundingBox())!;
+      expect(toolbar.x + toolbar.width).toBeLessThanOrEqual(anatomy.x);
       await search.fill("left shoudler");
+      await expect(shoulder).toHaveAttribute("aria-pressed", "false");
       expect((await shoulder.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       await shoulder.tap();
       expect((await sheet.boundingBox())!.width).toBeLessThan(width);
@@ -173,6 +178,9 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [430, 932], [
     await expect(slider).toHaveAttribute("aria-valuetext", "Can’t train normally");
     await sheet.getByRole("button", { name: "Change", exact: true }).click();
     await expect(sheet.getByRole("slider")).toHaveCount(0);
+    await search.fill("shoulder");
+    await expect(shoulder).toHaveAttribute("aria-pressed", "true");
+    await expect(sheet.getByRole("button", { name: "Choose Right shoulder", exact: true })).toHaveAttribute("aria-pressed", "false");
     await sheet.getByRole("button", { name: "Keep Left shoulder", exact: true }).click();
     await expect(slider).toHaveAttribute("aria-valuetext", "Can’t train normally");
     await expect(sheet.getByRole("button", { name: "Soreness", exact: true })).toHaveAttribute("aria-pressed", "true");

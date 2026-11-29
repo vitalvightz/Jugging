@@ -12571,7 +12571,7 @@ html[data-theme="light"] .injury-card-active {
   cursor: pointer;
 }
 
-.body-map-region-list button:hover { border-color: var(--danger-ink); }
+.body-map-region-list button:is(:hover, [aria-pressed="true"]) { border-color: var(--danger-ink); }
 .body-map-search-status { margin: 0; }
 .body-map-search-status:empty, .body-map-region-list:empty { display: none; }
 
@@ -12599,7 +12599,7 @@ html[data-theme="light"] .injury-card-active {
     align-items: start;
   }
 
-  .today-injury-map-screen :is(.body-map-toolbar, .body-map-anatomy-switch, .body-map-hint) {
+  .today-injury-map-screen .body-map-hint {
     grid-column: 1 / -1;
   }
 
@@ -12613,8 +12613,8 @@ html[data-theme="light"] .injury-card-active {
   }
 
   .today-injury-map-screen :is(.body-map-svg-stack, .body-map-region-picker) { grid-row: 2; }
-  .today-injury-map-screen .body-map-svg-stack { grid-column: 1; }
-  .today-injury-map-screen .body-map-region-picker { grid-column: 2; }
+  .today-injury-map-screen :is(.body-map-toolbar, .body-map-svg-stack) { grid-column: 1; }
+  .today-injury-map-screen :is(.body-map-anatomy-switch, .body-map-region-picker) { grid-column: 2; }
 }
 
 .body-map-laterality {

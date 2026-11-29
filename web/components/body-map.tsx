@@ -436,6 +436,7 @@ export function BodyMap({ side, selections, onZoneSelect, onSideChange, showRegi
           }} />
         <div className="body-map-region-list" role="group" aria-label="Matching body areas">
           {matches.map(({ key, zone }) => <button key={key} type="button" aria-label={`Choose ${zone.label}`}
+            aria-pressed={Boolean(findSelectionForZone(selections, key, zone.label))}
             onClick={() => choose(key, zone)}>{zone.label}</button>)}
         </div>
         <p className="body-map-search-status" role="status">
