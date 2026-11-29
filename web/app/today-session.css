@@ -1180,4 +1180,19 @@ html .today-page .today-injury-card {
   }
   .today-session-card .today-action-tray > .cta { flex: 1 1 260px; max-width: 360px; }
   .today-session-card .today-action-tray > :not(.cta):not(.today-action-tools) { flex: 1 1 100%; }
+  /* A second start action sits beside the first, equal height, label
+     wrapping rather than truncating; the tools then take their own row. */
+  .today-session-card .today-action-tray > .cta,
+  .today-session-card .today-action-tray > .secondary-button { align-self: stretch; }
+  .today-session-card .today-action-tray > .secondary-button {
+    flex: 1 1 200px;
+    width: auto;
+    max-width: 360px;
+    padding: 8px 16px;
+    white-space: normal;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .today-session-card .today-action-tray:has(> .secondary-button) > .today-action-tools { flex: 1 1 100%; }
+  .today-session-card .today-action-tray:has(> .secondary-button) > :is(.cta, .secondary-button) { flex: 1 1 200px; }
 }
