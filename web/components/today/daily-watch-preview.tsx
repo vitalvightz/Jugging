@@ -69,7 +69,7 @@ export function DailyWatchPreview({ watch, day, athleteId, locked, saving, revea
           <a href={locked ? "#today-checkin" : undefined} className={styles.unlock}>
             <UnlxckMark className={styles.mark} data-watch-mark size={38} duration={UNLOCK_TIMELINE.durationMs}
               unlocked={!locked} animate={reveal} haptics />
-            {reveal ? "Unlxcked" : "Check in to unlxck"}
+            {reveal ? "Unlxcked" : "Lxcked · Check in to unlxck"}
           </a>
         </div>
       </div>

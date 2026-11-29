@@ -214,7 +214,7 @@ test("waking within a round does not synthesise an old warning over the media tr
     await cdp.send("Debugger.resume");
     await cdp.send("Debugger.disable");
   }
-  await expect(page.locator(".st-phase")).toContainText("Work");
+  await expect(page.locator(".st-phase")).toContainText("Wxrk");
   expect(await page.evaluate(() => (window as unknown as { __liveTimerOscillators: number }).__liveTimerOscillators)).toBe(before);
 });
 
@@ -351,7 +351,7 @@ for (const viewport of [{ width: 320, height: 640 }, { width: 844, height: 390 }
     await expect(page.locator(".st-audio-status")).toContainText("Round audio playing");
     expect(await geometry()).toEqual(initial);
     await page.getByRole("button", { name: "Start now", exact: true }).click();
-    await expect(page.locator(".st-board-header")).toContainText("Work");
+    await expect(page.locator(".st-board-header")).toContainText("Wxrk");
     expect(await geometry()).toEqual(initial);
     const slice = await page.locator(".st-work-slice").elementHandle();
     await page.screenshot({ path: info.outputPath("ringside.png") });
