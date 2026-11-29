@@ -4,6 +4,7 @@ import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 
 import {
   BodyMap,
+  injuryOpeningView,
   RegionThumbnail,
   type BodyMapSelection,
   type BodyMapSeverity,
@@ -721,6 +722,7 @@ export function TodayInjuryManager({
 
   // Start a fresh location draft; Change preserves the entered answers.
   function clearBodyMapSelection() {
+    setBodyMapSide("front");
     setNewArea("");
     setNewZone("");
     setNewImpact("");
@@ -1057,6 +1059,7 @@ export function TodayInjuryManager({
                       <button type="button" className="injury-detail-link today-injury-edit" disabled={isLocked}
                         onClick={() => {
                           setEditingFlagId(injury.id); setNewArea(injury.body_area);
+                          setBodyMapSide(injuryOpeningView(injury.body_area, injury.canonical_location ?? injury.body_region, injury.side));
                           const impact = readInjuryImpact(injury.description ?? "");
                           setNewImpact(impact?.value ?? "");
                           setAchillesSite(readAchillesSite(injury.description ?? ""));
@@ -1127,7 +1130,7 @@ export function TodayInjuryManager({
             clearBodyMapSelection(); setEditingFlagId(null);
             setIsAddFormOpen(false);
           }}
-          panelClassName="today-injury-add-sheet"
+          panelClassName={`today-injury-add-sheet${selectingLocation && !manualArea ? " today-injury-map-screen" : ""}`}
         >
         <form
           id={addFormId}
@@ -1143,7 +1146,7 @@ export function TodayInjuryManager({
               : "Choose the type you know, then say how it affects training today."}</p>
           </> : null}
             <div ref={mapRef} hidden={!selectingLocation || manualArea}>
-              <BodyMap side={bodyMapSide} selections={newInjurySelections}
+              <BodyMap side={bodyMapSide} selections={newInjurySelections} showRegionSearch
                 onZoneSelect={selectBodyMapZone} onSideChange={setBodyMapSide} />
             </div>
           {!selectingLocation ? (

@@ -127,7 +127,35 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [430, 932], [
     await expect(sheet.getByRole("group", { name: "Type", exact: true })).toHaveCount(0);
     await expect(sheet.getByRole("slider")).toHaveCount(0);
     await shot(page, `location-${width}`);
-    await sheet.locator('[aria-label="Left shoulder"]:visible').first().tap();
+    const search = sheet.getByRole("searchbox", { name: "Search body area" });
+    const shoulder = sheet.getByRole("button", { name: "Choose Left shoulder", exact: true });
+    if (width === 1280) {
+      await expect(shoulder).toHaveCount(0);
+      const bounds = (await sheet.boundingBox())!;
+      expect(bounds).toEqual({ x: 0, y: 0, width, height });
+      const figure = (await sheet.getByRole("group", { name: "front body map for injury selection" }).boundingBox())!;
+      expect(figure.y).toBeGreaterThanOrEqual(0);
+      expect(figure.y + figure.height).toBeLessThanOrEqual(height);
+      const toolbar = (await sheet.locator(".body-map-toolbar").boundingBox())!;
+      const anatomy = (await sheet.getByRole("group", { name: "Anatomy layer" }).boundingBox())!;
+      expect(toolbar.x + toolbar.width).toBeLessThanOrEqual(anatomy.x);
+      await search.fill("left shoudler");
+      await expect(shoulder).toHaveAttribute("aria-pressed", "false");
+      expect((await shoulder.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      await shoulder.tap();
+      expect((await sheet.boundingBox())!.width).toBeLessThan(width);
+    } else if (width === 390) {
+      await expect(shoulder).toBeHidden();
+      await search.fill("shoulder");
+      await expect(sheet.getByRole("button", { name: "Choose Right shoulder", exact: true })).toBeVisible();
+      await search.press("Enter");
+      await expect(search).toBeVisible();
+      await search.fill("left shoudler");
+      expect((await shoulder.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      await search.press("Enter");
+    } else {
+      await sheet.locator('[aria-label="Left shoulder"]:visible').first().tap();
+    }
     await expect(sheet.locator(".body-map-panel")).toBeHidden();
     await expect(sheet.getByText("2. Describe the injury")).toBeVisible();
     const slider = sheet.getByRole("slider", { name: "Impact on training" });
@@ -150,6 +178,9 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [430, 932], [
     await expect(slider).toHaveAttribute("aria-valuetext", "Can’t train normally");
     await sheet.getByRole("button", { name: "Change", exact: true }).click();
     await expect(sheet.getByRole("slider")).toHaveCount(0);
+    await search.fill("shoulder");
+    await expect(shoulder).toHaveAttribute("aria-pressed", "true");
+    await expect(sheet.getByRole("button", { name: "Choose Right shoulder", exact: true })).toHaveAttribute("aria-pressed", "false");
     await sheet.getByRole("button", { name: "Keep Left shoulder", exact: true }).click();
     await expect(slider).toHaveAttribute("aria-valuetext", "Can’t train normally");
     await expect(sheet.getByRole("button", { name: "Soreness", exact: true })).toHaveAttribute("aria-pressed", "true");
@@ -212,4 +243,34 @@ test("iPhone safe areas, scrolling and visual keyboard viewport keep header reac
   await close.click();
   await expect(sheet).toHaveCount(0);
   expect(await page.locator("body").evaluate(el => el.style.position)).not.toBe("fixed");
+});
+
+test("swiping through anatomical views preserves the selected side and a tap confirms the region", async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { sheet } = await setup(page, baseURL!);
+  const map = sheet.locator(".body-map-svg-wrap > svg");
+  await map.scrollIntoViewIfNeeded();
+  const touch = await page.context().newCDPSession(page);
+  for (const view of ["Left", "Back", "Right", "Front"]) {
+    const box = (await map.boundingBox())!;
+    const x = box.x + box.width / 2, y = box.y + box.height / 2;
+    if (view === "Left") {
+      await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+      await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x - 70, y }] });
+      await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    } else {
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x - 70, y, { steps: 8 });
+      await page.mouse.up();
+    }
+    await expect(sheet.getByRole("button", { name: view, exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expect(map).toBeVisible();
+  }
+  await sheet.getByRole("button", { name: "Right", exact: true }).click();
+  await sheet.getByRole("button", { name: "Joints & bones" }).click();
+  await shot(page, "right-side-390");
+  await map.getByRole("button", { name: "Right hip", exact: true }).tap();
+  await expect(sheet.locator(".today-injury-selection")).toContainText("Right hip");
+  await expect(sheet.locator(".today-injury-selection .anatomy-highlight")).toHaveCount(1);
 });
