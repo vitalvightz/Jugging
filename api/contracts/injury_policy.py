@@ -20,6 +20,7 @@ from fightcamp.surface_wound_safety import sanitize_surface_guidance
 
 from .rehab_stage import resolve_rehab_stage
 from .rehab_progression import resolve_reviewed_progression, episode_setback_at, _instant
+from .rehab_evidence import read_exact_events
 from .clinician_clearance import effective_clinician_clearance, clinician_clears_baseline, permits_rehabilitation_stage, STAGE_REHABILITATION_PERMISSION
 from .rehab_assessment import AssessmentContext, input_definitions, read_assessment_input
 from .achilles_restore_load import review_achilles_restore_load
@@ -158,6 +159,63 @@ def resolve_injury_policy(
     if validate_clinical_bank((policy,), bank):
         result["reason_codes"] = ["rehab_policy_stale_or_incomplete"]
         return result
+    unmet_option_ids = ()
+    option_steps = {
+        "ankle_sprain": ("ankle_sprain_supported_balance",
+                        "ankle_sprain_single_leg_balance_on_foam_pad", "ankle_sprain_banded_ankle_circles",
+                        "ankle_sprain_supported_single_leg_calf_raise"),
+        "elbow_tendonitis": ("elbow_tendonitis_supported_hand_weight_wrist_extension",
+                             "elbow_tendonitis_eccentric_reverse_wrist_curls"),
+        "shoulder_tendonitis": ("shoulder_tendonitis_wall_push_up",
+                                "shoulder_tendonitis_light_dumbbell_scaption",
+                                "shoulder_tendonitis_banded_scaption_holds"),
+        "wrist_sprain": ("wrist_sprain_supported_light_wrist_extension",
+                        "wrist_sprain_isometric_wrist_holds_various_angles",
+                        "wrist_sprain_band_assisted_wrist_flexion_hold"),
+        "triceps_strain": ("triceps_strain_wall_press_up", "triceps_strain_push_up_to_tabletop_flow",
+                           "triceps_strain_isometric_wall_triceps_press", "triceps_strain_overhead_band_triceps_extensions"),
+        "biceps_strain": ("biceps_strain_light_water_bottle_curl", "bicep_strain_band_resisted_eccentric_curl"),
+        "fingers_sprain": ("fingers_sprain_soft_sponge_squeeze", "fingers_sprain_finger_band_expansions"),
+        "shoulder_sprain": ("shoulder_sprain_isometric_external_rotation", "shoulder_sprain_isometric_banded_row",
+                            "shoulder_sprain_wall_supported_external_rotation"),
+        "shoulder_strain": ("shoulder_strain_isometric_external_rotation", "shoulder_strain_banded_y_raise"),
+        "toe_sprain": ("toe_sprain_seated_towel_scrunch", "toe_sprain_toe_off_isometric_presses"),
+        "quads_strain": ("quads_strain_seated_straight_leg_raise", "quads_strain_isometric_wall_sit_mid_range"),
+        "knee_pain": ("knee_pain_counter_supported_mini_squat", "knee_pain_supported_low_step_up"),
+        "calf_strain": ("calf_strain_double_leg_calf_raises", "calf_strain_seated_bent_knee_band_press"),
+        "groin_strain": ("groin_strain_supine_ball_squeeze", "groin_strain_standing_cable_adduction"),
+    }
+    if policy.policy_id in option_steps:
+        starter_id, *next_option_ids = option_steps[policy.policy_id]
+        starter_ids = {starter_id}
+        if policy.policy_id == "biceps_strain":
+            starter_ids.add("bicep_strain_isometric_bicep_curl_hold_mid_range")
+        if policy.policy_id == "wrist_sprain":
+            starter_ids.add("wrist_sprain_band_assisted_wrist_flexion_hold")
+        starters = {p.drill_id: p for p in policy.prescriptions if p.drill_id in starter_ids}
+        events, _ = read_exact_events(athlete_id=str(injury.get("athlete_id") or ""),
+                                     injury={**injury, "body_region": region}, exposure_rows=exposures)
+        setback = episode_setback_at({**injury, "body_region": region}, exposures)
+        tolerated_starters = {
+            event.drill_id for event in events
+            if not history_truncated
+            and (starter := starters.get(event.drill_id))
+            and event.provenance.bank_hash == starter.bank_hash
+            and event.provenance.policy_id == policy.policy_id
+            and event.provenance.rehab_stage == starter.stage
+            and (performed_at := _instant(event.provenance.recorded_at))
+            and performed_at <= (as_of or datetime.now(timezone.utc))
+            and (setback is None or performed_at > setback)
+            and event.dose_completed.completion_state in {"quantified", "performed_amount_unknown"}
+            and event.response.during_response in {"better", "same"}
+            and event.response.next_day_response in {"better", "same"}
+            and not event.response.stopped_due_to_symptoms
+        }
+        if not tolerated_starters:
+            unmet_option_ids = tuple(next_option_ids)
+        if (policy.policy_id == "wrist_sprain"
+                and "wrist_sprain_band_assisted_wrist_flexion_hold" not in tolerated_starters):
+            unmet_option_ids = (*unmet_option_ids, "wrist_sprain_band_stabilization_circles")
     target_content = None
     target_rejections = {}
     selection_exposures = exposures
@@ -166,7 +224,7 @@ def resolve_injury_policy(
         bank_index = {d["id"]:d for group in bank for d in group.get("drills",[])}
         for target in policy.live_stages:
             options = [{**bank_index[p.drill_id], "injury_type":kind, "allowed_severities":p.allowed_severities}
-                       for p in policy.prescriptions if p.stage == target]
+                       for p in policy.prescriptions if p.stage == target and p.drill_id not in unmet_option_ids]
             if options:
                 eligible, rejected = filter_rehab_candidates(injury={**injury,"body_region":region,"injury_type":kind,
                     "body_region_aliases":get_rehab_location_candidates(region)}, rehab_stage=target,
@@ -189,7 +247,7 @@ def resolve_injury_policy(
             not (observed := episode_setback_at({**injury, "body_region": region}, [row])) or observed >= cutoff]
         target = blocked["to_stage"]
         options = [{**bank_index[p.drill_id], "injury_type": kind, "allowed_severities": p.allowed_severities}
-                   for p in policy.prescriptions if p.stage == target]
+                   for p in policy.prescriptions if p.stage == target and p.drill_id not in unmet_option_ids]
         eligible, rejected = filter_rehab_candidates(injury={**injury, "body_region": region, "injury_type": kind,
             "body_region_aliases": get_rehab_location_candidates(region)}, rehab_stage=target,
             candidates=options, available_equipment=equipment, exposures=selection_exposures, activated_stages=policy.live_stages)
@@ -217,7 +275,8 @@ def resolve_injury_policy(
     candidates, prescriptions = [], {}
     severity = normalize_severity_bucket(injury.get("severity") or "moderate")
     for prescription in policy.prescriptions:
-        if severity not in prescription.allowed_severities or prescription.drill_id in excluded_drill_ids:
+        if (severity not in prescription.allowed_severities or prescription.drill_id in excluded_drill_ids
+                or prescription.drill_id in unmet_option_ids):
             continue
         drill = {**drill_by_id[prescription.drill_id], "injury_type": kind, "allowed_severities": prescription.allowed_severities}
         candidates.append(drill)

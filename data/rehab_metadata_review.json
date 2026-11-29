@@ -1,11 +1,11 @@
 [
   {
     "drill_id": "ankle_sprain_single_leg_balance_on_foam_pad",
-    "source_hash": "891fb9212a11b38420d083f9973b1e2c9b9d16614551e2279d22fac6c0d23dff",
+    "source_hash": "17f4ddc444670b63a470dfa5660c5acf369112365f3cf178e60a2f571fdf782f",
     "location": "ankle",
     "injury_type": "sprain",
     "name": "Single-Leg Balance on Foam Pad",
-    "notes": "Balance on the affected leg on a fixed foam pad beside stable support with eyes open. Keep the surface and position fixed; do not add perturbations or fatigue work. Stop if pain, giving way or symptoms worsen during or after the work.",
+    "notes": "Use only once your clinician has cleared single-leg balance on foam and firm-ground balance is comfortable. Put a fixed foam pad beside a stable counter. With eyes open and your hand on the counter, stand on the affected leg for ten seconds. Step down slowly between holds.",
     "movement_archetype": "balance_control",
     "proposed": {
       "rehab_stage": "load",
@@ -27,7 +27,7 @@
       "contraction_type": "isometric",
       "sport_specificity": "general_rehab",
       "contact_level": "none",
-      "evidence_notes": "Reviewed fixed exercise mechanics. Regional guidance: https://www.nhs.uk/conditions/sprains-and-strains/, https://www.rightdecisions.scot.nhs.uk/patient-information-leaflets/primary-community-services/physiotherapy/ankle-injuries/. This does not establish dose, efficacy or eligibility for the exact equipment variant. Not an active prescription. LOAD/DYNAMIC/RETURN require separately sourced, evaluable transitions. Unknown demand remains unknown."
+      "evidence_notes": "https://msk-bexley.nhs.uk/conditions/foot-and-ankle-pain/ankle-sprain describes progression to single-leg balance on a cushion. UNLXCK caps the starting work at three supported ten-second holds."
     },
     "flags": [],
     "review_state": "reviewed",
@@ -37,16 +37,21 @@
         "source_hash": "9eef9342e2eb3abe154bd6d6b8797285e2e0417f04ccee48c2f526e71c084e37",
         "name": "Single-Leg Balance on Foam Pad",
         "notes": "GPP: Rebuild proprioception → SPP: Progress to dynamic balance under fatigue"
+      },
+      {
+        "source_hash": "891fb9212a11b38420d083f9973b1e2c9b9d16614551e2279d22fac6c0d23dff",
+        "name": "Single-Leg Balance on Foam Pad",
+        "notes": "Balance on the affected leg on a fixed foam pad beside stable support with eyes open. Keep the surface and position fixed; do not add perturbations or fatigue work. Stop if pain, giving way or symptoms worsen during or after the work."
       }
     ]
   },
   {
     "drill_id": "ankle_sprain_banded_ankle_circles",
-    "source_hash": "da4f64c1163ab5d6fed1885bf6fc90d9a1c8fd183c69fca8965693a892d06dc6",
+    "source_hash": "50b47854339872180a39855747511feaf7d3d048794281745a0ebfdf653fa248",
     "location": "ankle",
     "injury_type": "sprain",
-    "name": "Banded Ankle Circles",
-    "notes": "Sit with the leg supported. Move the ankle slowly in a small comfortable circle against one fixed light resistance band; do not increase tension or speed. Stop if pain, giving way or symptoms worsen during or after the work.",
+    "name": "Banded ankle circles",
+    "notes": "Start only once your clinician has cleared this specific movement. Sit with the leg supported. Move the ankle slowly in a small comfortable circle against one fixed light resistance band; do not increase tension or speed. Stop if pain, giving way or symptoms worsen during or after the work. Use the light band and setup your clinician showed you. Keep the band and anchor position the same throughout the exercise.",
     "movement_archetype": "banded_resistance",
     "proposed": {
       "rehab_stage": "load",
@@ -67,7 +72,7 @@
       "contraction_type": "mixed",
       "sport_specificity": "general_rehab",
       "contact_level": "none",
-      "evidence_notes": "Reviewed fixed exercise mechanics. Regional guidance: https://www.nhs.uk/conditions/sprains-and-strains/, https://www.rightdecisions.scot.nhs.uk/patient-information-leaflets/primary-community-services/physiotherapy/ankle-injuries/. This does not establish dose, efficacy or eligibility for the exact equipment variant. Not an active prescription. LOAD/DYNAMIC/RETURN require separately sourced, evaluable transitions. Unknown demand remains unknown."
+      "evidence_notes": "Movement or progression reference: https://msk-bexley.nhs.uk/conditions/foot-and-ankle-pain/ankle-sprain. The set and repetitions are UNLXCK starter limits. Follow the clinician-cleared setup."
     },
     "flags": [],
     "review_state": "reviewed",
@@ -77,6 +82,16 @@
         "source_hash": "1d1c5a730e54374ecfd6fb708adc0f3b99e0f78bd8310fa605ae26e9710e08c2",
         "name": "Banded Ankle Circles",
         "notes": "GPP: Restore multi-directional control → SPP: Add resistance for joint reactivity"
+      },
+      {
+        "source_hash": "da4f64c1163ab5d6fed1885bf6fc90d9a1c8fd183c69fca8965693a892d06dc6",
+        "name": "Banded Ankle Circles",
+        "notes": "Sit with the leg supported. Move the ankle slowly in a small comfortable circle against one fixed light resistance band; do not increase tension or speed. Stop if pain, giving way or symptoms worsen during or after the work."
+      },
+      {
+        "source_hash": "30d96d97a9bfbd35362a1d0ae0bb45fafcab5785723942f4646bd18c987d45fe",
+        "name": "Banded Ankle Circles",
+        "notes": "Sit with the leg supported. Move the ankle slowly in a small comfortable circle against one fixed light resistance band; do not increase tension or speed. Stop if pain, giving way or symptoms worsen during or after the work. Use the light band and setup your clinician showed you. Keep the band and anchor position the same throughout the exercise."
       }
     ]
   },
@@ -109,6 +124,35 @@
     },
     "flags": [],
     "review_state": "reviewed",
+    "review_version": 1
+  },
+  {
+    "drill_id": "ankle_sprain_supported_single_leg_calf_raise",
+    "source_hash": "907dbe9229f4d43c6b9c20ed2ee7c77556e9b2c0d8db3fdd680399ad8bba221f",
+    "location": "ankle",
+    "injury_type": "sprain",
+    "name": "Supported single-leg calf raise",
+    "notes": "Start only when your clinician has cleared this specific exercise and setup. Hold a stable counter and stand on the affected leg on level ground. Slowly raise your heel a comfortable amount and lower it to the floor. Keep the movement slow and the other foot clear.",
+    "movement_archetype": "isometric",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "control",
+      "equipment": null,
+      "impact": "none",
+      "load": null,
+      "velocity": "low",
+      "target_regions": [
+        "ankle"
+      ],
+      "laterality_applicability": "side_specific",
+      "target_tissues": null,
+      "contraction_type": "isometric",
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
     "review_version": 1
   },
   {
@@ -343,11 +387,11 @@
   },
   {
     "drill_id": "toe_sprain_toe_off_isometric_presses",
-    "source_hash": "b125058f71c091ceface849542d6c4d3c371baa1af3538b2fdd4b1f8e9da3aac",
+    "source_hash": "78c0c9ea4a4541500a2d6395140d6d1cb0ae94a28d0afc1ae964a7d5658f2d65",
     "location": "toe",
     "injury_type": "sprain",
-    "name": "Toe Off Isometric Presses",
-    "notes": "With the foot supported on level ground, gently press through the affected forefoot without movement, then relax. Keep pressure fixed; no forced toe extension or explosive push-off. Stop if pain, giving way or symptoms worsen during or after the work.",
+    "name": "Supported isometric forefoot press",
+    "notes": "Start only after your clinician has cleared this specific movement for the injured site. With the foot supported on level ground, gently press through the affected forefoot without movement, then relax. Keep pressure fixed; no forced toe extension or explosive push-off. Stop if pain, giving way or symptoms worsen during or after the work. Hold each repetition for 5 seconds. This is for a clinician-assessed uncomplicated big-toe sprain cleared for gentle forefoot pressure.",
     "movement_archetype": "isometric",
     "proposed": {
       "rehab_stage": "load",
@@ -366,7 +410,7 @@
       "contraction_type": "isometric",
       "sport_specificity": "general_rehab",
       "contact_level": "none",
-      "evidence_notes": "Reviewed fixed exercise mechanics. Regional guidance: https://www.nhs.uk/conditions/sprains-and-strains/. This does not establish dose, efficacy or eligibility for the exact equipment variant. Not an active prescription. LOAD/DYNAMIC/RETURN require separately sourced, evaluable transitions. Unknown demand remains unknown."
+      "evidence_notes": "Regional movement guidance: https://pmc.ncbi.nlm.nih.gov/articles/PMC11053215/. Exact exercise and setup require clinician clearance. The app limits the starter dose."
     },
     "flags": [],
     "review_state": "reviewed",
@@ -376,6 +420,11 @@
         "source_hash": "9f7de1bb627e46274e23e3fac251ab8ef46c1158163c57aabc00dc0b15e83f77",
         "name": "Toe Off Isometric Presses",
         "notes": "SPP: Load toe under static extension → TAPER: Use short bursts pre-fight"
+      },
+      {
+        "source_hash": "b125058f71c091ceface849542d6c4d3c371baa1af3538b2fdd4b1f8e9da3aac",
+        "name": "Toe Off Isometric Presses",
+        "notes": "With the foot supported on level ground, gently press through the affected forefoot without movement, then relax. Keep pressure fixed; no forced toe extension or explosive push-off. Stop if pain, giving way or symptoms worsen during or after the work."
       }
     ]
   },
@@ -2216,6 +2265,35 @@
     ]
   },
   {
+    "drill_id": "calf_strain_seated_bent_knee_band_press",
+    "source_hash": "f145ca95e26c504b057d2d05443f2929583e79053fa780aa92a5853fcc95fb23",
+    "location": "calf",
+    "injury_type": "strain",
+    "name": "Seated bent-knee light band calf press",
+    "notes": "Start only when your clinician has cleared this specific exercise and setup. Sit with the affected knee comfortably bent and the lower leg supported. Loop the light band around the forefoot in the setup your clinician showed you. Keep the knee still and slowly point the foot and return.",
+    "movement_archetype": "banded_resistance",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "activation",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "calf"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
     "drill_id": "calf_strain_active_band_calf_pumps",
     "source_hash": "076f0b9f76b89258c63f72eea8c9d7be8cbeef7e8b7a8e901c3f2eeefc5e2137",
     "location": "calf",
@@ -2490,6 +2568,64 @@
     "proposed": {
       "rehab_stage": null,
       "function": null,
+      "equipment": null,
+      "impact": "none",
+      "load": null,
+      "velocity": "low",
+      "target_regions": [
+        "knee"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
+    "drill_id": "knee_pain_supported_low_step_up",
+    "source_hash": "9965a9dc34967253c6f1d106d154f721116bf8eb040ae937196933eec9b90b6f",
+    "location": "knee",
+    "injury_type": "pain",
+    "name": "Supported low step-up",
+    "notes": "Start only when your clinician has cleared this specific exercise and setup. Hold a secure rail and place the affected foot on a low, stable bottom step. Step up slowly, then lower the other foot to the floor. Keep the step height fixed and stop if the knee locks or gives way.",
+    "movement_archetype": "isometric",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "control",
+      "equipment": null,
+      "impact": "none",
+      "load": null,
+      "velocity": "low",
+      "target_regions": [
+        "knee"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": "isometric",
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
+    "drill_id": "knee_pain_counter_supported_mini_squat",
+    "source_hash": "d1c7429e6e570a34d0a0702d261f13e7c036de5d77c3f69413cb6e0167de5ef2",
+    "location": "knee",
+    "injury_type": "pain",
+    "name": "Counter-supported mini squat",
+    "notes": "Start only when your clinician has cleared mini squats and you can stand comfortably without the knee giving way. Face a stable counter with both hands on it. Keep your feet flat and slowly bend both knees a small, comfortable amount. Return to standing with control.",
+    "movement_archetype": "balance_control",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "control",
       "equipment": null,
       "impact": "none",
       "load": null,
@@ -3851,6 +3987,35 @@
     "review_version": 1
   },
   {
+    "drill_id": "hip_pain_bridge_repetitions",
+    "source_hash": "cbc3473b6e7fe7c572e783eb86629eed3ae799ea1a198009cecdb14101cc8a3a",
+    "location": "hip",
+    "injury_type": "pain",
+    "name": "Controlled double-leg bridge",
+    "notes": "Start only after your clinician has assessed the cause of the pain and cleared this exercise. Lie on your back with knees bent and feet flat. Lift your hips a comfortable distance and lower slowly.",
+    "movement_archetype": "balance_control",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "activation",
+      "equipment": null,
+      "impact": "none",
+      "load": null,
+      "velocity": "low",
+      "target_regions": [
+        "hip"
+      ],
+      "laterality_applicability": "bilateral_only",
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
     "drill_id": "hip_pain_recovery_support",
     "source_hash": "8bb45a664ee3c5d2cf4dcf641147d4a3ed55c55ea87cf35f65970412081622e4",
     "location": "hip",
@@ -4357,18 +4522,16 @@
   },
   {
     "drill_id": "quads_strain_isometric_wall_sit_mid_range",
-    "source_hash": "c7ff4c08ffb1b55fa4874a2978487b70a21205a6496c3b1f386b00e2ac39f8a0",
+    "source_hash": "f8e489fae5865f4605d8b96cdfe92e946fbf047ba50fe5e15aa28884663c9008",
     "location": "quads",
     "injury_type": "strain",
-    "name": "Isometric Wall Sit (Mid-Range)",
-    "notes": "With your back supported against a stable wall and both feet planted, lower only into a comfortable partial squat and hold, then stand. Keep the knee angle and bodyweight demand fixed. No deeper squat, ball squeeze, added load or fatigue work. Stop if pain or symptoms worsen during or after the work.",
+    "name": "Shallow wall sit",
+    "notes": "Start only when your clinician has cleared this specific movement for your injury. With your back supported against a stable wall and both feet planted, lower only into a comfortable partial squat and hold, then stand. Keep the knee angle and bodyweight demand fixed. No deeper squat, ball squeeze, added load or fatigue work. Stop if pain or symptoms worsen during or after the work. Hold each repetition for 5 seconds.",
     "movement_archetype": "isometric",
     "proposed": {
       "rehab_stage": "load",
       "function": "activation",
-      "equipment": [
-        "wall"
-      ],
+      "equipment": [],
       "impact": "none",
       "load": "moderate",
       "velocity": "low",
@@ -4382,7 +4545,7 @@
       "contraction_type": "isometric",
       "sport_specificity": "general_rehab",
       "contact_level": "none",
-      "evidence_notes": "Manual review of fixed exercise mechanics. General injury guidance: https://pmc.ncbi.nlm.nih.gov/articles/PMC2941577/. This source does not establish a dose or efficacy for this exact equipment variant. Not an active prescription; LOAD requires separately sourced and evaluable pathway transitions. Unknown load remains unknown when external weight or manual pressure is not specified."
+      "evidence_notes": "Movement or regional reference: https://www.berkshirehealthcare.nhs.uk/advice/knee-injuries. Exact setup and suitability require clinician clearance. The starter dose is an app limit."
     },
     "flags": [],
     "review_state": "reviewed",
@@ -4392,6 +4555,11 @@
         "source_hash": "240bd163470c343d54bcfbde03b28c966831d66c12734938027132d384be629a",
         "name": "Isometric Wall Sit (Mid-Range)",
         "notes": "GPP: Safe tension under no movement → SPP: Add reps or instability (ball squeeze)"
+      },
+      {
+        "source_hash": "c7ff4c08ffb1b55fa4874a2978487b70a21205a6496c3b1f386b00e2ac39f8a0",
+        "name": "Isometric Wall Sit (Mid-Range)",
+        "notes": "With your back supported against a stable wall and both feet planted, lower only into a comfortable partial squat and hold, then stand. Keep the knee angle and bodyweight demand fixed. No deeper squat, ball squeeze, added load or fatigue work. Stop if pain or symptoms worsen during or after the work."
       }
     ]
   },
@@ -5190,11 +5358,11 @@
   },
   {
     "drill_id": "groin_strain_standing_cable_adduction",
-    "source_hash": "cae9369c747316f1e65113b40848e638941ff57122098e903a801c99bb566266",
+    "source_hash": "1fe135ef0b54e8501ccae6c39a3ff99a253b2fb41df873d3f8cba8c8804088f9",
     "location": "groin",
     "injury_type": "strain",
-    "name": "Standing Cable Adduction",
-    "notes": "Hold stable support and move the affected leg slowly inward against a fixed light cable resistance through a comfortable range. Keep the trunk still. No speed, resistance increase or fatigue progression within this drill. Stop if pain or symptoms worsen during or after the work.",
+    "name": "Supported light cable hip adduction",
+    "notes": "Start only when your clinician has cleared this specific exercise and setup. Use only for a clinician-assessed adductor muscle strain. Hold a stable support and set the cable with an ankle cuff to 1 kg. Move the affected leg slowly inward to neutral, then return without crossing the midline. Use only a machine that can provide the cleared starting resistance.",
     "movement_archetype": "locomotion",
     "proposed": {
       "rehab_stage": "load",
@@ -5215,7 +5383,7 @@
       "contraction_type": "mixed",
       "sport_specificity": "general_rehab",
       "contact_level": "none",
-      "evidence_notes": "Manual review of fixed exercise mechanics. General injury guidance: https://pmc.ncbi.nlm.nih.gov/articles/PMC10569248/. This source does not establish a dose or efficacy for this exact equipment variant. Not an active prescription; LOAD requires separately sourced and evaluable pathway transitions. Unknown load remains unknown when external weight or manual pressure is not specified."
+      "evidence_notes": "Movement or regional reference: https://pmc.ncbi.nlm.nih.gov/articles/PMC6990618/. The exercise requires clinician clearance for the exact setup. Starting dose and any fixed weight are UNLXCK limits."
     },
     "flags": [],
     "review_state": "reviewed",
@@ -5225,6 +5393,11 @@
         "source_hash": "9ff79a39ba24837f1cb795e85aa173363953e9dd8a72c1ebba6c6ca28648270a",
         "name": "Standing Cable Adduction",
         "notes": "GPP: Controlled linear tension → SPP: Add tempo or resistance"
+      },
+      {
+        "source_hash": "cae9369c747316f1e65113b40848e638941ff57122098e903a801c99bb566266",
+        "name": "Standing Cable Adduction",
+        "notes": "Hold stable support and move the affected leg slowly inward against a fixed light cable resistance through a comfortable range. Keep the trunk still. No speed, resistance increase or fatigue progression within this drill. Stop if pain or symptoms worsen during or after the work."
       }
     ]
   },
@@ -7642,6 +7815,35 @@
         "lower_back"
       ],
       "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
+    "drill_id": "lower_back_pain_double_leg_bridge",
+    "source_hash": "9fb858f734ec22f98ec50041e55f81564cfe40fe25bb51d76185f558063cc335",
+    "location": "lower_back",
+    "injury_type": "pain",
+    "name": "Controlled double-leg bridge",
+    "notes": "Start only after your clinician has assessed the cause of the pain and cleared this exercise. Lie on your back with knees bent and feet flat. Gently lift your hips a comfortable distance, then lower slowly.",
+    "movement_archetype": "balance_control",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "activation",
+      "equipment": null,
+      "impact": "none",
+      "load": null,
+      "velocity": "low",
+      "target_regions": [
+        "lower back"
+      ],
+      "laterality_applicability": "bilateral_only",
       "target_tissues": null,
       "contraction_type": null,
       "sport_specificity": "general_rehab",
@@ -11960,6 +12162,35 @@
     "review_version": 1
   },
   {
+    "drill_id": "shoulder_pain_wall_push_up",
+    "source_hash": "095ae1b859d5d49080d284a0dfa912b2b8ef50753bca9dde84b08462c2363cf5",
+    "location": "shoulder",
+    "injury_type": "pain",
+    "name": "Supported wall push-up",
+    "notes": "Start only after your clinician has assessed the cause of the pain and cleared this exercise. Stand facing a wall with both hands on it and elbows below shoulder height. Slowly bend the elbows a little and press back, staying comfortable.",
+    "movement_archetype": "unknown",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "activation",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "shoulder"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": null,
+      "contact_level": null,
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
     "drill_id": "shoulder_pain_recovery_support",
     "source_hash": "33cff4d69ee7eb0c71411d84339b7d84b6eea4be5cf44380abdabb0f9c9649cd",
     "location": "shoulder",
@@ -12493,11 +12724,11 @@
   },
   {
     "drill_id": "shoulder_sprain_isometric_banded_row",
-    "source_hash": "2b91d0efe15c42c40f037dc318cfabcb8565029099c9e144f3f52a64d8a5c52e",
+    "source_hash": "aa243e0c4342e2ead25a07e716c209bf98465f3507d3a4b2e80b527639a8520a",
     "location": "shoulder",
     "injury_type": "sprain",
-    "name": "Isometric Banded Row",
-    "notes": "With the affected arm close to the side, gently draw back against a fixed light band and hold without moving, then relax. No eccentric row, increased tension or fatigue hold. Stop if pain, giving way or symptoms worsen during or after the work.",
+    "name": "Isometric light band row",
+    "notes": "Start only after your clinician has cleared this specific movement for the injured site. With the affected arm close to the side, gently draw back against a fixed light band and hold without moving, then relax. No eccentric row, increased tension or fatigue hold. Stop if pain, giving way or symptoms worsen during or after the work. Use the light band and fixed setup shown by your clinician. Hold each repetition for 5 seconds.",
     "movement_archetype": "eccentric_loading",
     "proposed": {
       "rehab_stage": "load",
@@ -12518,7 +12749,7 @@
       "contraction_type": "isometric",
       "sport_specificity": "general_rehab",
       "contact_level": "none",
-      "evidence_notes": "Reviewed fixed exercise mechanics. Regional guidance: https://www.leedsth.nhs.uk/patients/resources/early-advice-and-exercises-for-soft-tissue-injuries-of-the-shoulder/. This does not establish dose, efficacy or eligibility for the exact equipment variant. Not an active prescription. LOAD/DYNAMIC/RETURN require separately sourced, evaluable transitions. Unknown demand remains unknown."
+      "evidence_notes": "Regional movement guidance: https://www.cuh.nhs.uk/patient-information/discharge-advice-following-attendance-with-a-shoulder-acromio-clavicular-joint-sprain/. Exact exercise and setup require clinician clearance. The app limits the starter dose."
     },
     "flags": [],
     "review_state": "reviewed",
@@ -12528,24 +12759,26 @@
         "source_hash": "c4ba4c34d3de9455c47cbe794822eb97cd95b39295b4f8715bb82c90408f793a",
         "name": "Isometric Banded Row",
         "notes": "GPP: Reintroduce posterior drive → SPP: Add eccentric pull"
+      },
+      {
+        "source_hash": "2b91d0efe15c42c40f037dc318cfabcb8565029099c9e144f3f52a64d8a5c52e",
+        "name": "Isometric Banded Row",
+        "notes": "With the affected arm close to the side, gently draw back against a fixed light band and hold without moving, then relax. No eccentric row, increased tension or fatigue hold. Stop if pain, giving way or symptoms worsen during or after the work."
       }
     ]
   },
   {
     "drill_id": "shoulder_sprain_wall_supported_external_rotation",
-    "source_hash": "db662a20f334302db69ad6a622f524fa554be10d142e68daa109451953b28531",
+    "source_hash": "e9ab8ba773eef86194062c0fc2d79e6d707f9316d522795c8dc5ab7ed014635d",
     "location": "shoulder",
     "injury_type": "sprain",
-    "name": "Wall-Supported External Rotation",
-    "notes": "Keep the elbow comfortably bent by the side and gently press the back of the hand into a towel against a stable wall without movement, then relax. No forced range or added resistance. Stop if pain, giving way or symptoms worsen during or after the work.",
+    "name": "Wall-supported outward shoulder press",
+    "notes": "Start only when your clinician has cleared this specific exercise and setup. Keep the elbow bent comfortably at your side. Put a folded towel between the back of your hand and a stable wall. Gently press outward into the towel without moving your arm, then relax. Hold each repetition for 5 seconds.",
     "movement_archetype": "mobility_rom",
     "proposed": {
       "rehab_stage": "load",
       "function": "control",
-      "equipment": [
-        "wall",
-        "towel"
-      ],
+      "equipment": [],
       "impact": "none",
       "load": "low",
       "velocity": "low",
@@ -12559,7 +12792,7 @@
       "contraction_type": "isometric",
       "sport_specificity": "general_rehab",
       "contact_level": "none",
-      "evidence_notes": "Reviewed fixed exercise mechanics. Regional guidance: https://www.leedsth.nhs.uk/patients/resources/early-advice-and-exercises-for-soft-tissue-injuries-of-the-shoulder/. This does not establish dose, efficacy or eligibility for the exact equipment variant. Not an active prescription. LOAD/DYNAMIC/RETURN require separately sourced, evaluable transitions. Unknown demand remains unknown."
+      "evidence_notes": "Movement or regional reference: https://www.dgft.nhs.uk/wp-content/uploads/2022/03/Shoulder-injury-soft-tissue-and-fracture-V5.pdf. The exercise requires clinician clearance for the exact setup. Starting dose and any fixed weight are UNLXCK limits."
     },
     "flags": [],
     "review_state": "reviewed",
@@ -12569,6 +12802,11 @@
         "source_hash": "ee6a0097e2589333ef24401eaf6249c40af3291106769a6bf25e0583d80a4fc7",
         "name": "Wall-Supported External Rotation",
         "notes": "GPP: Low-friction cuff loading → SPP: Load tempo work"
+      },
+      {
+        "source_hash": "db662a20f334302db69ad6a622f524fa554be10d142e68daa109451953b28531",
+        "name": "Wall-Supported External Rotation",
+        "notes": "Keep the elbow comfortably bent by the side and gently press the back of the hand into a towel against a stable wall without movement, then relax. No forced range or added resistance. Stop if pain, giving way or symptoms worsen during or after the work."
       }
     ]
   },
@@ -12766,12 +13004,41 @@
     "review_version": 1
   },
   {
-    "drill_id": "shoulder_tendonitis_banded_scaption_holds",
-    "source_hash": "ddc40c10696b5b7ee094afe2f9b8951c7fd472ad85f9185ffd4596928131a1d6",
+    "drill_id": "shoulder_tendonitis_light_dumbbell_scaption",
+    "source_hash": "b3f8d8c92bbaf70cd4fe600c6086d8c8ba23e7c076ef03de1da8035cec4f6338",
     "location": "shoulder",
     "injury_type": "tendonitis",
-    "name": "Fixed-range banded scaption hold",
-    "notes": "With one fixed clinician-selected band, raise the affected arm in the scapular plane only to an individually advised comfortable height below shoulder level and hold without movement, then lower. Do not increase height, band tension or hold to fatigue. This does not isolate one tendon. Stop if symptoms worsen during or after the work.",
+    "name": "Light dumbbell scaption",
+    "notes": "Use only if your clinician has cleared this specific movement and the starting weight. Stand with a 250 g dumbbell in your affected hand, thumb up. Slowly lift the arm slightly forward of your side to an individually cleared height below shoulder level, then lower it. Keep the motion comfortable.",
+    "movement_archetype": "external_load_strength",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "control",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "shoulder"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
+    "drill_id": "shoulder_tendonitis_banded_scaption_holds",
+    "source_hash": "23a28f759b93638ae17aa29b82e77aff2ef8be090fe74f1e281418a9b9517b65",
+    "location": "shoulder",
+    "injury_type": "tendonitis",
+    "name": "Banded scaption hold",
+    "notes": "Start only once your clinician has cleared this specific movement. With one fixed clinician-selected band, raise the affected arm in the scapular plane only to an individually advised comfortable height below shoulder level and hold without movement, then lower. Do not increase height, band tension or hold to fatigue. This does not isolate one tendon. Stop if symptoms worsen during or after the work. Use the light band and setup your clinician showed you. Keep the band and starting tension the same throughout the exercise. Hold each repetition for five seconds.",
     "movement_archetype": "isometric",
     "proposed": {
       "rehab_stage": "load",
@@ -12780,7 +13047,7 @@
         "resistance_band"
       ],
       "impact": "none",
-      "load": "unknown",
+      "load": "moderate",
       "velocity": "low",
       "target_regions": [
         "shoulder"
@@ -12792,7 +13059,7 @@
       "contraction_type": "isometric",
       "sport_specificity": "general_rehab",
       "contact_level": "none",
-      "evidence_notes": "Fixed mechanics reviewed; sources: https://www.nhs.uk/conditions/tendonitis/, https://www.rjah.nhs.uk/our-services/therapy/supported-self-care/rotator-cuff-related-shoulder-pain/. Dormant LOAD content, not an active prescription. External load remains unknown where not measured. Tendon site, individual resistance, functional tolerance and a sourced evaluable transition are required before activation. Eccentrics are not assumed superior."
+      "evidence_notes": "Movement or progression reference: https://doi.org/10.2519/jospt.2025.13182. The set and repetitions are UNLXCK starter limits. Follow the clinician-cleared setup."
     },
     "flags": [],
     "review_state": "reviewed",
@@ -12802,6 +13069,16 @@
         "source_hash": "f9f99ffec2bb797ff811dbf3d4a6289bedec0bc7fcbdc574ac4d87560866f122",
         "name": "Banded Scaption Holds",
         "notes": "GPP: Isolate supraspinatus → SPP: Add resistance → TAPER: Short holds for priming"
+      },
+      {
+        "source_hash": "ddc40c10696b5b7ee094afe2f9b8951c7fd472ad85f9185ffd4596928131a1d6",
+        "name": "Fixed-range banded scaption hold",
+        "notes": "With one fixed clinician-selected band, raise the affected arm in the scapular plane only to an individually advised comfortable height below shoulder level and hold without movement, then lower. Do not increase height, band tension or hold to fatigue. This does not isolate one tendon. Stop if symptoms worsen during or after the work."
+      },
+      {
+        "source_hash": "882ee05d14e7be462c6142c8f1591de96ebfe5c36d92d9d31bd26a4ca98ba1fc",
+        "name": "Fixed-range banded scaption hold",
+        "notes": "With one fixed clinician-selected band, raise the affected arm in the scapular plane only to an individually advised comfortable height below shoulder level and hold without movement, then lower. Do not increase height, band tension or hold to fatigue. This does not isolate one tendon. Stop if symptoms worsen during or after the work. Use the light band and setup your clinician showed you. Keep the band and starting tension the same throughout the exercise."
       }
     ]
   },
@@ -13211,11 +13488,11 @@
   },
   {
     "drill_id": "shoulder_strain_banded_y_raise",
-    "source_hash": "b33927039b1b4f12c69bb8889efe0459b8d331b30cd63543971192b9f759a62c",
+    "source_hash": "025dac56b447872373e1dc06b5300ae3ee7e628b1abab9e2ce208b7a504ef9cd",
     "location": "shoulder",
     "injury_type": "strain",
-    "name": "Banded Y-Raise",
-    "notes": "Using a fixed light resistance band, slowly raise the arms into a comfortable Y position and lower under control. Do not force overhead range, increase band tension or work to fatigue. Stop if pain or symptoms worsen during or after the work.",
+    "name": "Light band Y-raise",
+    "notes": "Start only after your clinician has cleared this specific movement for the injured site. Using a fixed light resistance band, slowly raise the arms into a comfortable Y position and lower under control. Do not force overhead range, increase band tension or work to fatigue. Stop if pain or symptoms worsen during or after the work. Use the light band and fixed setup shown by your clinician.",
     "movement_archetype": "banded_resistance",
     "proposed": {
       "rehab_stage": "load",
@@ -13236,7 +13513,7 @@
       "contraction_type": "mixed",
       "sport_specificity": "general_rehab",
       "contact_level": "none",
-      "evidence_notes": "Manual review of fixed exercise mechanics. General injury guidance: https://www.leedsth.nhs.uk/patients/resources/early-advice-and-exercises-for-soft-tissue-injuries-of-the-shoulder/. This source does not establish a dose or efficacy for this exact equipment variant. Not an active prescription; LOAD requires separately sourced and evaluable pathway transitions. Unknown load remains unknown when external weight or manual pressure is not specified."
+      "evidence_notes": "Regional movement guidance: https://services.eastcheshire.nhs.uk/physiotherapy/self-help/shoulder-pain-physiotherapy. Exact exercise and setup require clinician clearance. The app limits the starter dose."
     },
     "flags": [],
     "review_state": "reviewed",
@@ -13246,6 +13523,11 @@
         "source_hash": "4f074cf1499963c851d440995000d8eb9b591465377a3f5d64cc0f1ba8910e6c",
         "name": "Banded Y-Raise",
         "notes": "SPP: Target overhead tissue resilience (posterior & lateral)"
+      },
+      {
+        "source_hash": "b33927039b1b4f12c69bb8889efe0459b8d331b30cd63543971192b9f759a62c",
+        "name": "Banded Y-Raise",
+        "notes": "Using a fixed light resistance band, slowly raise the arms into a comfortable Y position and lower under control. Do not force overhead range, increase band tension or work to fatigue. Stop if pain or symptoms worsen during or after the work."
       }
     ]
   },
@@ -13918,17 +14200,18 @@
   },
   {
     "drill_id": "bicep_strain_band_resisted_eccentric_curl",
-    "source_hash": "7d2e05674076888a6b92707920e5c48be4c42911e41ff7e7ac6569ace62f6a4e",
+    "source_hash": "15491a480c1d594af1a3457b374642752537db37a51334e8b9fc8ef4f197c31d",
     "location": "bicep",
     "injury_type": "strain",
-    "name": "Band-Resisted Eccentric Curl",
-    "notes": "With the upper arm supported and a fixed light band, use the other hand to help bend the elbow, then slowly lower against the band through a comfortable range. Keep band tension fixed. No extra repetitions to fatigue or speed work. Stop if pain or symptoms worsen during or after the work.",
+    "name": "Supported band eccentric biceps curl",
+    "notes": "Start only once your clinician has cleared this specific movement. With the upper arm supported and a fixed light band, use the other hand to help bend the elbow, then slowly lower against the band through a comfortable range. Keep band tension fixed. No extra repetitions to fatigue or speed work. Stop if pain or symptoms worsen during or after the work. Use the light band and fixed setup your clinician showed you.",
     "movement_archetype": "eccentric_loading",
     "proposed": {
       "rehab_stage": "load",
       "function": "activation",
       "equipment": [
-        "resistance_band"
+        "resistance_band",
+        "table"
       ],
       "impact": "none",
       "load": "low",
@@ -13943,7 +14226,7 @@
       "contraction_type": "eccentric",
       "sport_specificity": "general_rehab",
       "contact_level": "none",
-      "evidence_notes": "Manual review of fixed exercise mechanics. General injury guidance: https://www.nbt.nhs.uk/our-services/a-z-services/emergency-department/ed-miu-patient-information/elbow-injuries. This source does not establish a dose or efficacy for this exact equipment variant. Not an active prescription; LOAD requires separately sourced and evaluable pathway transitions. Unknown load remains unknown when external weight or manual pressure is not specified."
+      "evidence_notes": "Movement or progression reference: https://msk-bexley.nhs.uk/conditions/shoulder-pain/biceps-tendinopathy. The set and repetitions are UNLXCK starter limits. Follow the clinician-cleared setup."
     },
     "flags": [],
     "review_state": "reviewed",
@@ -13953,6 +14236,11 @@
         "source_hash": "4e02ac257b914fbebb91a2a270a221fbe9ff683fcf732cb3708dd0e444a8d46d",
         "name": "Band-Resisted Eccentric Curl",
         "notes": "GPP: Control elongation under low load → SPP: Add reps or tempo drag"
+      },
+      {
+        "source_hash": "7d2e05674076888a6b92707920e5c48be4c42911e41ff7e7ac6569ace62f6a4e",
+        "name": "Band-Resisted Eccentric Curl",
+        "notes": "With the upper arm supported and a fixed light band, use the other hand to help bend the elbow, then slowly lower against the band through a comfortable range. Keep band tension fixed. No extra repetitions to fatigue or speed work. Stop if pain or symptoms worsen during or after the work."
       }
     ]
   },
@@ -15028,18 +15316,16 @@
   },
   {
     "drill_id": "triceps_strain_isometric_wall_triceps_press",
-    "source_hash": "559794275d4fe2af6df3ae7e98836a8cc54aea0a0d895f1849906f34810e5d03",
+    "source_hash": "5bdc3988b912ccb174dc0e73d9473d83c55640d2f6a6ccbd04b6591c0e0d7673",
     "location": "triceps",
     "injury_type": "strain",
-    "name": "Isometric Wall Triceps Press",
-    "notes": "With the elbow comfortably bent and hand against a stable wall, gently try to straighten the elbow without movement, then relax. Keep pressure fixed. No longer fatigue holds or punching progression within this drill. Stop if pain or symptoms worsen during or after the work.",
+    "name": "Gentle isometric wall triceps press",
+    "notes": "Start only after your clinician has cleared this specific movement for the injured site. With the elbow comfortably bent and hand against a stable wall, gently try to straighten the elbow without movement, then relax. Keep pressure fixed. No longer fatigue holds or punching progression within this drill. Stop if pain or symptoms worsen during or after the work. Hold each repetition for 5 seconds.",
     "movement_archetype": "isometric",
     "proposed": {
       "rehab_stage": "load",
       "function": "activation",
-      "equipment": [
-        "wall"
-      ],
+      "equipment": [],
       "impact": "none",
       "load": "low",
       "velocity": "low",
@@ -15053,7 +15339,7 @@
       "contraction_type": "isometric",
       "sport_specificity": "general_rehab",
       "contact_level": "none",
-      "evidence_notes": "Manual review of fixed exercise mechanics. General injury guidance: https://www.nbt.nhs.uk/our-services/a-z-services/emergency-department/ed-miu-patient-information/elbow-injuries. This source does not establish a dose or efficacy for this exact equipment variant. Not an active prescription; LOAD requires separately sourced and evaluable pathway transitions. Unknown load remains unknown when external weight or manual pressure is not specified."
+      "evidence_notes": "Regional movement guidance: https://leedscommunityhealthcare.nhs.uk/our-services/a-z-services/musculoskeletal-msk/elbow-problems/known-diagnosed-elbow-problems/elbow-osteoarthritis/. Exact exercise and setup require clinician clearance. The app limits the starter dose."
     },
     "flags": [],
     "review_state": "reviewed",
@@ -15063,16 +15349,21 @@
         "source_hash": "9a912a1f4eca86ed2411f26b0ed2c07682b2dfc5c474782835bc8915c328ad67",
         "name": "Isometric Wall Triceps Press",
         "notes": "GPP: Rebuild base triceps tension → SPP: Increase time under tension to restore punch extension"
+      },
+      {
+        "source_hash": "559794275d4fe2af6df3ae7e98836a8cc54aea0a0d895f1849906f34810e5d03",
+        "name": "Isometric Wall Triceps Press",
+        "notes": "With the elbow comfortably bent and hand against a stable wall, gently try to straighten the elbow without movement, then relax. Keep pressure fixed. No longer fatigue holds or punching progression within this drill. Stop if pain or symptoms worsen during or after the work."
       }
     ]
   },
   {
     "drill_id": "triceps_strain_overhead_band_triceps_extensions",
-    "source_hash": "1dda19f9474c479ebfb25f9aee805ceb3a5c0b02b2fee592b6fdabd6e93a1d80",
+    "source_hash": "3e4b17ee731071755fe91f34881d1c1f5c6813501629b6232567db0f50e9a730",
     "location": "triceps",
     "injury_type": "strain",
-    "name": "Overhead Band Triceps Extensions",
-    "notes": "Only if the overhead position is comfortable, slowly straighten and bend the elbow against a fixed light resistance band. Do not force end range, increase band resistance or work to fatigue. This is resisted loading, not early movement. Stop if pain or symptoms worsen during or after the work.",
+    "name": "Light overhead band triceps extension",
+    "notes": "Start only when your clinician has cleared this specific movement for your injury. Only if the overhead position is comfortable, slowly straighten and bend the elbow against a fixed light resistance band. Do not force end range, increase band resistance or work to fatigue. This is resisted loading, not early movement. Stop if pain or symptoms worsen during or after the work. Use the light band and fixed setup shown by your clinician.",
     "movement_archetype": "banded_resistance",
     "proposed": {
       "rehab_stage": "load",
@@ -15093,7 +15384,7 @@
       "contraction_type": "mixed",
       "sport_specificity": "general_rehab",
       "contact_level": "none",
-      "evidence_notes": "Manual review of fixed exercise mechanics. General injury guidance: https://www.nbt.nhs.uk/our-services/a-z-services/emergency-department/ed-miu-patient-information/elbow-injuries. This source does not establish a dose or efficacy for this exact equipment variant. Not an active prescription; LOAD requires separately sourced and evaluable pathway transitions. Unknown load remains unknown when external weight or manual pressure is not specified."
+      "evidence_notes": "Movement or regional reference: https://www.youtube.com/watch?v=p6IBvjZ15tU. Exact setup and suitability require clinician clearance. The starter dose is an app limit."
     },
     "flags": [],
     "review_state": "reviewed",
@@ -15103,6 +15394,11 @@
         "source_hash": "ba0a536a772751e7d307d5c323a8787df4e0437fd4cd841b174af9de49d98dd5",
         "name": "Overhead Band Triceps Extensions",
         "notes": "GPP: Light end-range loading → SPP: Progress to controlled eccentric"
+      },
+      {
+        "source_hash": "1dda19f9474c479ebfb25f9aee805ceb3a5c0b02b2fee592b6fdabd6e93a1d80",
+        "name": "Overhead Band Triceps Extensions",
+        "notes": "Only if the overhead position is comfortable, slowly straighten and bend the elbow against a fixed light resistance band. Do not force end range, increase band resistance or work to fatigue. This is resisted loading, not early movement. Stop if pain or symptoms worsen during or after the work."
       }
     ]
   },
@@ -15959,11 +16255,11 @@
   },
   {
     "drill_id": "triceps_strain_push_up_to_tabletop_flow",
-    "source_hash": "0c470686109e035aaff32ea10b9ddcd42c4432398734ceaf2996ccd9a671f2ec",
+    "source_hash": "62a80d78606245ea9917626348be49fe55e365076cd04dcb4bc5ff48aa5f3a58",
     "location": "triceps",
     "injury_type": "strain",
-    "name": "Supported incline push-up",
-    "notes": "Place both hands on a stable raised table and perform a slow supported incline push-up through a comfortable elbow range, then return. Keep the support height fixed. Do not transition to floor work, a reverse tabletop or speed work. Stop if pain or symptoms worsen during or after the work.",
+    "name": "Table-supported incline push-up",
+    "notes": "Start only once your clinician has cleared this specific movement. Place both hands on a stable raised table and perform a slow supported incline push-up through a comfortable elbow range, then return. Keep the support height fixed. Do not transition to floor work, a reverse tabletop or speed work. Stop if pain or symptoms worsen during or after the work.",
     "movement_archetype": "unknown",
     "proposed": {
       "rehab_stage": "load",
@@ -15984,7 +16280,7 @@
       "contraction_type": "mixed",
       "sport_specificity": "general_rehab",
       "contact_level": "none",
-      "evidence_notes": "Manual review of fixed exercise mechanics. General injury guidance: https://www.nbt.nhs.uk/our-services/a-z-services/emergency-department/ed-miu-patient-information/elbow-injuries. This source does not establish a dose or efficacy for this exact equipment variant. Not an active prescription; LOAD requires separately sourced and evaluable pathway transitions. Unknown load remains unknown when external weight or manual pressure is not specified."
+      "evidence_notes": "Movement or progression reference: https://www.youtube.com/watch?v=wFUOloRcHwQ. The set and repetitions are UNLXCK starter limits. Follow the clinician-cleared setup."
     },
     "flags": [],
     "review_state": "reviewed",
@@ -15994,6 +16290,11 @@
         "source_hash": "16ec370fd5d5793f8d925a93c4f6720a49140f695e7dd9d2f86fd8fc508d605c",
         "name": "Push-Up to Tabletop Flow",
         "notes": "SPP: Blend flexion-extension under rhythm → TAPER: Reduce to tension resets"
+      },
+      {
+        "source_hash": "0c470686109e035aaff32ea10b9ddcd42c4432398734ceaf2996ccd9a671f2ec",
+        "name": "Supported incline push-up",
+        "notes": "Place both hands on a stable raised table and perform a slow supported incline push-up through a comfortable elbow range, then return. Keep the support height fixed. Do not transition to floor work, a reverse tabletop or speed work. Stop if pain or symptoms worsen during or after the work."
       }
     ]
   },
@@ -17460,6 +17761,35 @@
     "review_version": 1
   },
   {
+    "drill_id": "elbow_pain_light_biceps_curl",
+    "source_hash": "4b3b9fb6fcb64419d2de44137087da9449d79156e6a4ba74f6010010185b488f",
+    "location": "elbow",
+    "injury_type": "pain",
+    "name": "https://leedscommunityhealthcare.nhs.uk/our-services/a-z-services/musculoskeletal-msk/elbow-problems/known-diagnosed-elbow-problems/elbow-osteoarthritis/",
+    "notes": "Start only after your clinician has assessed the cause of the pain and cleared this exercise. Hold a small 250 g water bottle with the elbow by your side. Slowly bend and straighten the elbow within a comfortable range.",
+    "movement_archetype": "isometric",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "activation",
+      "equipment": null,
+      "impact": "none",
+      "load": null,
+      "velocity": "low",
+      "target_regions": [
+        "elbow"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": "isometric",
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
     "drill_id": "elbow_pain_recovery_support",
     "source_hash": "e9b18c9cc1ce136f662680b7bfe2d2301ce256a4cd15b4037363bb704b081c09",
     "location": "elbow",
@@ -17492,11 +17822,11 @@
   },
   {
     "drill_id": "elbow_tendonitis_eccentric_reverse_wrist_curls",
-    "source_hash": "0ce711541f67a38335c7f0430b8e3379c043f9c44893cf7c74686897d3472d03",
+    "source_hash": "bf772e2fee39305aac65c91a5628d8b62fef2e66e24985ee5fafd49a7ecb7c11",
     "location": "elbow",
     "injury_type": "tendonitis",
     "name": "Supported eccentric wrist extension",
-    "notes": "Support the affected forearm palm-down on a table with the wrist over the edge and one fixed clinician-selected dumbbell in the hand. Assist the lift with the other hand, then slowly lower within the individually advised range. Do not increase speed or load. This extensor exercise does not apply automatically to medial or posterior elbow pain. Stop if symptoms worsen during or after the work.",
+    "notes": "Use only if your clinician has cleared this specific movement and the starting weight. Rest your forearm palm down on a table with your wrist just past the edge. Hold a 250 g dumbbell. Use your other hand to lift the weight, then slowly lower it with the affected wrist through a comfortable range.",
     "movement_archetype": "eccentric_loading",
     "proposed": {
       "rehab_stage": "load",
@@ -17506,7 +17836,7 @@
         "dumbbell"
       ],
       "impact": "none",
-      "load": "unknown",
+      "load": "low",
       "velocity": "low",
       "target_regions": [
         "elbow"
@@ -17518,11 +17848,9 @@
       "contraction_type": "eccentric",
       "sport_specificity": "general_rehab",
       "contact_level": "none",
-      "evidence_notes": "Fixed mechanics reviewed; sources: https://www.nhs.uk/conditions/tendonitis/, https://msk-bexley.nhs.uk/conditions/elbow-pain/tennis-elbow. Dormant LOAD content, not an active prescription. External load remains unknown where not measured. Tendon site, individual resistance, functional tolerance and a sourced evaluable transition are required before activation. Eccentrics are not assumed superior."
+      "evidence_notes": "Movement reference: https://www.leicspart.nhs.uk/wp-content/uploads/2026/06/LPT-CHSMSK17-Tennis-Elbow.pdf. The app caps starter work at 250 g and one set of five."
     },
-    "flags": [
-      "SPEED_PROGRESSION_IN_NOTES"
-    ],
+    "flags": [],
     "review_state": "reviewed",
     "review_version": 1,
     "source_history": [
@@ -17530,6 +17858,11 @@
         "source_hash": "b0e95f27567979f984c63a5b4d9966d22df32133679196213a423c88c6e57977",
         "name": "Eccentric Reverse Wrist Curls",
         "notes": "GPP: Load tendon with slow eccentrics → SPP: Increase load and speed → TAPER: Drop volume, retain range"
+      },
+      {
+        "source_hash": "0ce711541f67a38335c7f0430b8e3379c043f9c44893cf7c74686897d3472d03",
+        "name": "Supported eccentric wrist extension",
+        "notes": "Support the affected forearm palm-down on a table with the wrist over the edge and one fixed clinician-selected dumbbell in the hand. Assist the lift with the other hand, then slowly lower within the individually advised range. Do not increase speed or load. This extensor exercise does not apply automatically to medial or posterior elbow pain. Stop if symptoms worsen during or after the work."
       }
     ]
   },
@@ -18342,11 +18675,11 @@
   },
   {
     "drill_id": "wrist_sprain_band_assisted_wrist_flexion_hold",
-    "source_hash": "cda435e4130e2cf3458eba67563c1142942262b45f53783d15e3a3fd48c58f65",
+    "source_hash": "4d0e6b988dd38a4e49c52319c2d1ac51c39f904120934e4941cdf3f7249ad0e0",
     "location": "wrist",
     "injury_type": "sprain",
-    "name": "Band-Assisted Wrist Flexion Hold",
-    "notes": "Support the forearm and hold the wrist in comfortable mid-range flexion against a fixed light band, then relax. Do not force end range or lengthen the hold to fatigue. Stop if pain, giving way or symptoms worsen during or after the work.",
+    "name": "Light band wrist flexion hold",
+    "notes": "Start only when your clinician has cleared this specific movement for your injury. Support the forearm and hold the wrist in comfortable mid-range flexion against a fixed light band, then relax. Do not force end range or lengthen the hold to fatigue. Stop if pain, giving way or symptoms worsen during or after the work. Use the light band and fixed setup shown by your clinician. Hold each repetition for 5 seconds.",
     "movement_archetype": "banded_resistance",
     "proposed": {
       "rehab_stage": "load",
@@ -18367,7 +18700,7 @@
       "contraction_type": "isometric",
       "sport_specificity": "general_rehab",
       "contact_level": "none",
-      "evidence_notes": "Reviewed fixed exercise mechanics. Regional guidance: https://www.cuh.nhs.uk/patient-information/hand-therapy-active-wrist-exercises/. This does not establish dose, efficacy or eligibility for the exact equipment variant. Not an active prescription. LOAD/DYNAMIC/RETURN require separately sourced, evaluable transitions. Unknown demand remains unknown."
+      "evidence_notes": "Movement or regional reference: https://www.royalberkshire.nhs.uk/media/2nlmnkdu/wrist-strengthening-exercises_mar23.pdf. Exact setup and suitability require clinician clearance. The starter dose is an app limit."
     },
     "flags": [],
     "review_state": "reviewed",
@@ -18377,6 +18710,11 @@
         "source_hash": "12540e3a270116206a9d4b160ab55a525f2943fddb94e4e052cb64bdd577e782",
         "name": "Band-Assisted Wrist Flexion Hold",
         "notes": "GPP: Safe end-range control → SPP: Add time-under-tension for guard resilience"
+      },
+      {
+        "source_hash": "cda435e4130e2cf3458eba67563c1142942262b45f53783d15e3a3fd48c58f65",
+        "name": "Band-Assisted Wrist Flexion Hold",
+        "notes": "Support the forearm and hold the wrist in comfortable mid-range flexion against a fixed light band, then relax. Do not force end range or lengthen the hold to fatigue. Stop if pain, giving way or symptoms worsen during or after the work."
       }
     ]
   },
@@ -19394,6 +19732,35 @@
     ]
   },
   {
+    "drill_id": "wrist_pain_light_wrist_extension",
+    "source_hash": "b29249df1ac0fed7817c2aad50e910bf8a6a0541134cbf111f31fc85fa8bb959",
+    "location": "wrist",
+    "injury_type": "pain",
+    "name": "Supported light wrist extension",
+    "notes": "Start only after your clinician has assessed the cause of the pain and cleared this exercise. Rest your forearm on a table, palm down, with the wrist free. Hold a 250 g hand weight and slowly lift and lower the hand through a comfortable range.",
+    "movement_archetype": "isometric",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "activation",
+      "equipment": null,
+      "impact": "none",
+      "load": null,
+      "velocity": "low",
+      "target_regions": [
+        "wrist"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": "isometric",
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
     "drill_id": "wrist_pain_recovery_support",
     "source_hash": "508d2d7a468eda064b9dceb12346134c9b751ef54c4fb998175696bc7961a2b1",
     "location": "wrist",
@@ -19562,11 +19929,11 @@
   },
   {
     "drill_id": "wrist_sprain_band_stabilization_circles",
-    "source_hash": "40dea80908837152ebcc7b270bce7b0b145d42a1261e4a8dd06b85d7158e39da",
+    "source_hash": "b74261b5e54288f3ced3c0642cea0bef68ff9c6e1e84bdbcac547a5775953ff6",
     "location": "wrist",
     "injury_type": "sprain",
-    "name": "Band Stabilization Circles",
-    "notes": "With the forearm supported, slowly move the wrist in a small comfortable circle against one fixed light band. No forced end range, faster movement or resistance increase. Stop if pain, giving way or symptoms worsen during or after the work.",
+    "name": "Small band-resisted wrist circles",
+    "notes": "Start only when your clinician has cleared this specific movement for your injury. With the forearm supported, slowly move the wrist in a small comfortable circle against one fixed light band. No forced end range, faster movement or resistance increase. Stop if pain, giving way or symptoms worsen during or after the work. Use the light band and fixed setup shown by your clinician.",
     "movement_archetype": "banded_resistance",
     "proposed": {
       "rehab_stage": "load",
@@ -19587,7 +19954,7 @@
       "contraction_type": "mixed",
       "sport_specificity": "general_rehab",
       "contact_level": "none",
-      "evidence_notes": "Reviewed fixed exercise mechanics. Regional guidance: https://www.cuh.nhs.uk/patient-information/hand-therapy-active-wrist-exercises/. This does not establish dose, efficacy or eligibility for the exact equipment variant. Not an active prescription. LOAD/DYNAMIC/RETURN require separately sourced, evaluable transitions. Unknown demand remains unknown."
+      "evidence_notes": "Movement or regional reference: https://ruh.nhs.uk/patients/patient_information/Wrist_Stability.pdf. Exact setup and suitability require clinician clearance. The starter dose is an app limit."
     },
     "flags": [
       "SPEED_PROGRESSION_IN_NOTES"
@@ -19599,6 +19966,11 @@
         "source_hash": "f6c7d21c146a53299844580ec44a48f7ff27da6632f1fc66147fa7c8a23a949c",
         "name": "Band Stabilization Circles",
         "notes": "SPP: Load end-range tension → TAPER: Flash mobility without overdrive"
+      },
+      {
+        "source_hash": "40dea80908837152ebcc7b270bce7b0b145d42a1261e4a8dd06b85d7158e39da",
+        "name": "Band Stabilization Circles",
+        "notes": "With the forearm supported, slowly move the wrist in a small comfortable circle against one fixed light band. No forced end range, faster movement or resistance increase. Stop if pain, giving way or symptoms worsen during or after the work."
       }
     ]
   },
@@ -20439,16 +20811,18 @@
   },
   {
     "drill_id": "wrist_sprain_isometric_wrist_holds_various_angles",
-    "source_hash": "b42a8c39d35132ea99108ef244b5981b3a04ea93f973e3e108fcbee03cc508e8",
+    "source_hash": "37c50c01996badd808d59c400d459a576ded0a35ce1f23102155b5ed02bbe1a8",
     "location": "wrist",
     "injury_type": "sprain",
-    "name": "Neutral isometric wrist hold",
-    "notes": "Support the forearm with the wrist neutral. Gently resist the other hand without movement, then relax. Use only this fixed neutral position; do not add angles, weight or fatigue holds. Stop if pain, giving way or symptoms worsen during or after the work.",
+    "name": "Neutral wrist extension hold",
+    "notes": "Start only once your clinician has cleared this exercise. Rest your forearm palm down on a table. With your wrist straight, gently try to lift the back of the affected hand against your other hand. Keep the wrist still and release after five seconds.",
     "movement_archetype": "isometric",
     "proposed": {
       "rehab_stage": "load",
       "function": "control",
-      "equipment": [],
+      "equipment": [
+        "table"
+      ],
       "impact": "none",
       "load": "low",
       "velocity": "low",
@@ -20462,7 +20836,7 @@
       "contraction_type": "isometric",
       "sport_specificity": "general_rehab",
       "contact_level": "none",
-      "evidence_notes": "Reviewed fixed exercise mechanics. Regional guidance: https://www.cuh.nhs.uk/patient-information/hand-therapy-active-wrist-exercises/. This does not establish dose, efficacy or eligibility for the exact equipment variant. Not an active prescription. LOAD/DYNAMIC/RETURN require separately sourced, evaluable transitions. Unknown demand remains unknown."
+      "evidence_notes": "Movement or progression reference: https://www.cuh.nhs.uk/patient-information/hand-therapy-isometric-wrist-exercises/. The set and repetitions are UNLXCK starter limits. Follow the clinician-cleared setup."
     },
     "flags": [],
     "review_state": "reviewed",
@@ -20472,6 +20846,11 @@
         "source_hash": "5406367b6f2aa89677e605057853cf1b6e2c6afd3f0ec226e252d3e5fed5bd2f",
         "name": "Isometric Wrist Holds (Various Angles)",
         "notes": "GPP: Build foundational load tolerance → SPP: Expand angle range with resistance"
+      },
+      {
+        "source_hash": "b42a8c39d35132ea99108ef244b5981b3a04ea93f973e3e108fcbee03cc508e8",
+        "name": "Neutral isometric wrist hold",
+        "notes": "Support the forearm with the wrist neutral. Gently resist the other hand without movement, then relax. Use only this fixed neutral position; do not add angles, weight or fatigue holds. Stop if pain, giving way or symptoms worsen during or after the work."
       }
     ]
   },
@@ -20555,11 +20934,11 @@
   },
   {
     "drill_id": "hand_sprain_palm_squeeze_with_soft_ball",
-    "source_hash": "6e98b2dd8bce7e4cf5dbfae48ff24e50f97648040e98d15058b98afcb9da95f3",
+    "source_hash": "ece785fbe661c38883ca2fd1097c8faffdc605e8f44cb2e622a8f88ef9d26732",
     "location": "hand",
     "injury_type": "sprain",
-    "name": "Palm Squeeze with Soft Ball",
-    "notes": "Support the forearm and gently squeeze one soft ball with the wrist comfortable, then relax. Keep pressure fixed; no harder ball or fatigue holds. Stop if pain, giving way or symptoms worsen during or after the work.",
+    "name": "Gentle soft-ball grip",
+    "notes": "Start only when your clinician has cleared this specific movement for your injury. Support the forearm and gently squeeze one soft ball with the wrist comfortable, then relax. Keep pressure fixed; no harder ball or fatigue holds. Stop if pain, giving way or symptoms worsen during or after the work. Use only for an assessed uncomplicated sprain cleared for light gripping. Follow any splint or taping instructions.",
     "movement_archetype": "isometric",
     "proposed": {
       "rehab_stage": "load",
@@ -20580,7 +20959,7 @@
       "contraction_type": "isometric",
       "sport_specificity": "general_rehab",
       "contact_level": "none",
-      "evidence_notes": "Reviewed fixed exercise mechanics. Regional guidance: https://www.leedsth.nhs.uk/patients/resources/the-hand-and-wrist/. This does not establish dose, efficacy or eligibility for the exact equipment variant. Not an active prescription. LOAD/DYNAMIC/RETURN require separately sourced, evaluable transitions. Unknown demand remains unknown."
+      "evidence_notes": "Movement or regional reference: https://www.uhsussex.nhs.uk/wp-content/uploads/2025/12/2685-Soft-tissue-injury-to-your-hand-2025.pdf. Exact setup and suitability require clinician clearance. The starter dose is an app limit."
     },
     "flags": [],
     "review_state": "reviewed",
@@ -20590,6 +20969,11 @@
         "source_hash": "af060843a130de7e0ed61cdd1c8cec864e0e5338f06ea1b56c8b53ebae7a1d3f",
         "name": "Palm Squeeze with Soft Ball",
         "notes": "GPP: Gentle reactivation → SPP: Increase duration for deep tissue loading"
+      },
+      {
+        "source_hash": "6e98b2dd8bce7e4cf5dbfae48ff24e50f97648040e98d15058b98afcb9da95f3",
+        "name": "Palm Squeeze with Soft Ball",
+        "notes": "Support the forearm and gently squeeze one soft ball with the wrist comfortable, then relax. Keep pressure fixed; no harder ball or fatigue holds. Stop if pain, giving way or symptoms worsen during or after the work."
       }
     ]
   },
@@ -21976,11 +22360,11 @@
   },
   {
     "drill_id": "fingers_sprain_finger_band_expansions",
-    "source_hash": "7043723222b512b6520cbb0bfc1ac17dcb77a83b459e45100f633683bc04eacd",
+    "source_hash": "ed1451928159a3d1e97f0836b220561776b1c0ecd043b7fbbb85e241a44e2756",
     "location": "fingers",
     "injury_type": "sprain",
-    "name": "Finger Band Expansions",
-    "notes": "Support the hand and slowly spread the fingers against one fixed light band, then release. Do not force the injured joint, increase resistance or work to fatigue. Stop if pain, giving way or symptoms worsen during or after the work.",
+    "name": "Light band finger spreads",
+    "notes": "Start only after your clinician has cleared this specific movement for the injured site. Support the hand and slowly spread the fingers against one fixed light band, then release. Do not force the injured joint, increase resistance or work to fatigue. Stop if pain, giving way or symptoms worsen during or after the work. Use the light band and fixed setup shown by your clinician. Follow any splint or taping instructions for the affected finger.",
     "movement_archetype": "banded_resistance",
     "proposed": {
       "rehab_stage": "load",
@@ -22001,7 +22385,7 @@
       "contraction_type": "mixed",
       "sport_specificity": "general_rehab",
       "contact_level": "none",
-      "evidence_notes": "Reviewed fixed exercise mechanics. Regional guidance: https://www.leedsth.nhs.uk/patients/resources/the-hand-and-wrist/. This does not establish dose, efficacy or eligibility for the exact equipment variant. Not an active prescription. LOAD/DYNAMIC/RETURN require separately sourced, evaluable transitions. Unknown demand remains unknown."
+      "evidence_notes": "Regional movement guidance: https://msk-bexley.nhs.uk/conditions/hand-pain/strengthening-finger-exercises. Exact exercise and setup require clinician clearance. The app limits the starter dose."
     },
     "flags": [
       "LOAD_PROGRESSION_IN_NOTES"
@@ -22013,6 +22397,11 @@
         "source_hash": "ecce4b88b79fef3a0c06852f01d86263379d36269809be25aa1385b4fe9401b2",
         "name": "Finger Band Expansions",
         "notes": "GPP: Rebuild extensor activation → SPP: Increase tension and hold duration"
+      },
+      {
+        "source_hash": "7043723222b512b6520cbb0bfc1ac17dcb77a83b459e45100f633683bc04eacd",
+        "name": "Finger Band Expansions",
+        "notes": "Support the hand and slowly spread the fingers against one fixed light band, then release. Do not force the injured joint, increase resistance or work to fatigue. Stop if pain, giving way or symptoms worsen during or after the work."
       }
     ]
   },

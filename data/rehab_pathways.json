@@ -197,6 +197,48 @@
       "description": "Reported loading permission for toe sprain.",
       "required_input": "Current episode clinician rehabilitation loading permission.",
       "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "knee_pain_reported_load_permission_v1",
+      "description": "Reported loading permission for knee pain.",
+      "required_input": "Current episode clinician rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "hand_sprain_reported_load_permission_v1",
+      "description": "Reported loading permission for hand sprain.",
+      "required_input": "Current episode clinician rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "shoulder_pain_reported_load_permission_v1",
+      "description": "Reported loading permission for shoulder pain.",
+      "required_input": "Current episode rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "hip_pain_reported_load_permission_v1",
+      "description": "Reported loading permission for hip pain.",
+      "required_input": "Current episode rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "lower_back_pain_reported_load_permission_v1",
+      "description": "Reported loading permission for lower back pain.",
+      "required_input": "Current episode rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "elbow_pain_reported_load_permission_v1",
+      "description": "Reported loading permission for elbow pain.",
+      "required_input": "Current episode rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "wrist_pain_reported_load_permission_v1",
+      "description": "Reported loading permission for wrist pain.",
+      "required_input": "Current episode rehabilitation loading permission.",
+      "basis": "clinical"
     }
   ],
   "families": [
@@ -2111,13 +2153,14 @@
     },
     {
       "policy_id": "hand_sprain",
-      "version": 1,
+      "version": 2,
       "pathway_family": "ligament_sprain_or_instability",
       "region": "hand",
       "injury_type": "sprain",
       "evidence_sources": [
         "https://www.nhs.uk/conditions/sprains-and-strains/",
-        "https://www.leedsth.nhs.uk/patients/resources/the-hand-and-wrist/"
+        "https://www.leedsth.nhs.uk/patients/resources/the-hand-and-wrist/",
+        "https://www.uhsussex.nhs.uk/wp-content/uploads/2025/12/2685-Soft-tissue-injury-to-your-hand-2025.pdf"
       ],
       "prescriptions": [
         {
@@ -2167,6 +2210,42 @@
             "https://www.nhs.uk/conditions/sprains-and-strains/",
             "https://www.leedsth.nhs.uk/patients/resources/the-hand-and-wrist/"
           ]
+        },
+        {
+          "drill_id": "hand_sprain_palm_squeeze_with_soft_ball",
+          "bank_hash": "7af1f3f43006878ae7777cd5ec70a57c7b1535918ceaf7e5882517b7b629fde7",
+          "stage": "load",
+          "instructions": "Start only when your clinician has cleared this specific movement for your injury. Support the forearm and gently squeeze one soft ball with the wrist comfortable, then relax. Keep pressure fixed; no harder ball or fatigue holds. Stop if pain, giving way or symptoms worsen during or after the work. Use only for an assessed uncomplicated sprain cleared for light gripping. Follow any splint or taping instructions.",
+          "dose": {
+            "sets": 1,
+            "reps": 5,
+            "duration_seconds": null
+          },
+          "camp_doses": {},
+          "readiness_doses": {},
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop for pain, giving way, renewed swelling or symptoms that worsen during or after the exercise."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 25,
+          "sources": [
+            "https://www.uhsussex.nhs.uk/wp-content/uploads/2025/12/2685-Soft-tissue-injury-to-your-hand-2025.pdf"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "clinician_cleared_exact_movement_and_setup",
+            "fixed_setup_no_automatic_progression",
+            "stop_for_instability_or_worsening"
+          ]
         }
       ],
       "blocked_regions": [
@@ -2176,12 +2255,29 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Current episode loading permission for clinician-cleared light gripping.",
+          "add_requirements": [
+            {
+              "requirement_id": "hand_sprain_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "hand_sprain_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "sources": [
+                "https://www.uhsussex.nhs.uk/wp-content/uploads/2025/12/2685-Soft-tissue-injury-to-your-hand-2025.pdf"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "b91a23de35db58c602fa86e5e024a2eafeca0f04c4a39485322ce244b94d81ac"
+      "content_hash": "4e83e0907cf2f4304b3a7b8add082260ce284098fb5005e331638903f3cac511"
     },
     {
       "policy_id": "fingers_sprain",
@@ -4391,12 +4487,13 @@
     },
     {
       "policy_id": "shoulder_pain",
-      "version": 2,
+      "version": 3,
       "region": "shoulder",
       "injury_type": "pain",
       "pathway_family": "nonspecific_msk_symptoms",
       "evidence_sources": [
-        "https://www.nhs.uk/symptoms/shoulder-pain/"
+        "https://www.nhs.uk/symptoms/shoulder-pain/",
+        "https://www.berkshirehealthcare.nhs.uk/advice/subacromial-pain-syndrome"
       ],
       "prescriptions": [
         {
@@ -4420,6 +4517,39 @@
           "sources": [
             "https://www.nhs.uk/symptoms/shoulder-pain/"
           ]
+        },
+        {
+          "drill_id": "shoulder_pain_wall_push_up",
+          "bank_hash": "a45a96faecede5b899e8ca822f886069b0824dc8a4b58151f4329d69db2b54d3",
+          "stage": "load",
+          "instructions": "Start only after your clinician has assessed the cause of the pain and cleared this exercise. Stand facing a wall with both hands on it and elbows below shoulder height. Slowly bend the elbows a little and press back, staying comfortable.",
+          "dose": {
+            "sets": 1,
+            "reps": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain or symptoms worsen, or if the joint gives way."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://www.berkshirehealthcare.nhs.uk/advice/subacromial-pain-syndrome"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "clinician_assessed_cause_and_cleared_movement",
+            "comfortable_range_no_automatic_progression",
+            "stop_for_worsening_or_instability"
+          ]
         }
       ],
       "blocked_regions": [
@@ -4429,22 +4559,40 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Current episode loading permission for an assessed presentation.",
+          "add_requirements": [
+            {
+              "requirement_id": "shoulder_pain_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "shoulder_pain_reported_load_permission_v1",
+              "description": "Current episode rehabilitation loading permission.",
+              "sources": [
+                "https://www.berkshirehealthcare.nhs.uk/advice/subacromial-pain-syndrome"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "b522fc18fdf4c1b3715f0b5f22261297ecafd40e6c57aff3d979e4e47f2ab257"
+      "content_hash": "2f99f795d65d211fa4701c8f78493e383ebe71faca03845d92a859051703088d"
     },
     {
       "policy_id": "elbow_pain",
-      "version": 2,
+      "version": 3,
       "region": "elbow",
       "injury_type": "pain",
       "pathway_family": "nonspecific_msk_symptoms",
       "evidence_sources": [
         "https://www.nhs.uk/symptoms/elbow-and-arm-pain/",
-        "https://www.nhs.uk/symptoms/joint-pain/"
+        "https://www.nhs.uk/symptoms/joint-pain/",
+        "https://www.berkshirehealthcare.nhs.uk/advice/knee-injuries"
       ],
       "prescriptions": [
         {
@@ -4469,6 +4617,39 @@
             "https://www.nhs.uk/symptoms/elbow-and-arm-pain/",
             "https://www.nhs.uk/symptoms/joint-pain/"
           ]
+        },
+        {
+          "drill_id": "elbow_pain_light_biceps_curl",
+          "bank_hash": "aaafe47f39329075f6072eaad202132f03871b3a3bc14713689d988bd17a3693",
+          "stage": "load",
+          "instructions": "Start only after your clinician has assessed the cause of the pain and cleared this exercise. Hold a small 250 g water bottle with the elbow by your side. Slowly bend and straighten the elbow within a comfortable range.",
+          "dose": {
+            "sets": 1,
+            "reps": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain or symptoms worsen, or if the joint gives way."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://www.berkshirehealthcare.nhs.uk/advice/knee-injuries"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "external_kg",
+            "kg": 0.25
+          },
+          "mandatory_restrictions": [
+            "clinician_assessed_cause_and_cleared_movement",
+            "comfortable_range_no_automatic_progression",
+            "stop_for_worsening_or_instability"
+          ]
         }
       ],
       "blocked_regions": [
@@ -4478,21 +4659,39 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Current episode loading permission for an assessed presentation.",
+          "add_requirements": [
+            {
+              "requirement_id": "elbow_pain_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "elbow_pain_reported_load_permission_v1",
+              "description": "Current episode rehabilitation loading permission.",
+              "sources": [
+                "https://www.berkshirehealthcare.nhs.uk/advice/knee-injuries"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "bf6eedffee03bdbe14c68f163bf6b6f12042806061bd57376144f50bfb7aaa21"
+      "content_hash": "52ad04cf60fdad377f2ee4ac18feca8298c38faf6dd143244323816663eae89c"
     },
     {
       "policy_id": "wrist_pain",
-      "version": 2,
+      "version": 3,
       "region": "wrist",
       "injury_type": "pain",
       "pathway_family": "nonspecific_msk_symptoms",
       "evidence_sources": [
-        "https://www.nhs.uk/symptoms/hand-pain/wrist-pain/"
+        "https://www.nhs.uk/symptoms/hand-pain/wrist-pain/",
+        "https://www.kentcht.nhs.uk/leaflet/wrist-strength/"
       ],
       "prescriptions": [
         {
@@ -4516,6 +4715,39 @@
           "sources": [
             "https://www.nhs.uk/symptoms/hand-pain/wrist-pain/"
           ]
+        },
+        {
+          "drill_id": "wrist_pain_light_wrist_extension",
+          "bank_hash": "efe74b82ece023c0ab0e72f7c88883578194649c0df9d36b5650e59e79668dcc",
+          "stage": "load",
+          "instructions": "Start only after your clinician has assessed the cause of the pain and cleared this exercise. Rest your forearm on a table, palm down, with the wrist free. Hold a 250 g hand weight and slowly lift and lower the hand through a comfortable range.",
+          "dose": {
+            "sets": 1,
+            "reps": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain or symptoms worsen, or if the joint gives way."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://www.kentcht.nhs.uk/leaflet/wrist-strength/"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "external_kg",
+            "kg": 0.25
+          },
+          "mandatory_restrictions": [
+            "clinician_assessed_cause_and_cleared_movement",
+            "comfortable_range_no_automatic_progression",
+            "stop_for_worsening_or_instability"
+          ]
         }
       ],
       "blocked_regions": [
@@ -4525,12 +4757,29 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Current episode loading permission for an assessed presentation.",
+          "add_requirements": [
+            {
+              "requirement_id": "wrist_pain_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "wrist_pain_reported_load_permission_v1",
+              "description": "Current episode rehabilitation loading permission.",
+              "sources": [
+                "https://www.kentcht.nhs.uk/leaflet/wrist-strength/"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "5fd270b6a0906843f99d3f609da68e7240c2548f79956ff75f7b98da95879967"
+      "content_hash": "c1b5486b495a44628b700f0c456acf9f58f909c761192bcfc60a0934ff2c4a5e"
     },
     {
       "policy_id": "hand_pain",
@@ -4626,12 +4875,13 @@
     },
     {
       "policy_id": "knee_pain",
-      "version": 2,
+      "version": 3,
       "region": "knee",
       "injury_type": "pain",
       "pathway_family": "nonspecific_msk_symptoms",
       "evidence_sources": [
-        "https://www.nhs.uk/symptoms/knee-pain/"
+        "https://www.nhs.uk/symptoms/knee-pain/",
+        "https://www.berkshirehealthcare.nhs.uk/advice/knee-injuries"
       ],
       "prescriptions": [
         {
@@ -4655,6 +4905,39 @@
           "sources": [
             "https://www.nhs.uk/symptoms/knee-pain/"
           ]
+        },
+        {
+          "drill_id": "knee_pain_counter_supported_mini_squat",
+          "bank_hash": "3c370ce8f21e50a38e50674ec5297c765cc649baa9579835149a6cfc8a1a63e2",
+          "stage": "load",
+          "instructions": "Start only when your clinician has cleared mini squats and you can stand comfortably without the knee giving way. Face a stable counter with both hands on it. Keep your feet flat and slowly bend both knees a small, comfortable amount. Return to standing with control.",
+          "dose": {
+            "sets": 1,
+            "reps": 10
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop for pain, swelling, locking, giving way or worsening symptoms during or after the exercise."
+          ],
+          "sources": [
+            "https://www.berkshirehealthcare.nhs.uk/advice/knee-injuries"
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "two_hand_counter_support_on_firm_ground",
+            "shallow_bilateral_bend_no_added_weight_or_automatic_increase",
+            "stop_for_locking_giving_way_or_worsening"
+          ]
         }
       ],
       "blocked_regions": [
@@ -4664,21 +4947,39 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Reported current episode loading permission for supported mini squats.",
+          "add_requirements": [
+            {
+              "requirement_id": "knee_pain_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "knee_pain_reported_load_permission_v1",
+              "description": "Current episode loading permission with no concerning knee symptoms reported.",
+              "sources": [
+                "https://www.berkshirehealthcare.nhs.uk/advice/knee-injuries"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "386ae73d5fed3760c0523f2da59af2939a032d33bc9ec4ba7278d52ed27cb15a"
+      "content_hash": "a3127db782dbbaae16e3cee1338875f6c57fdefd152c4a89aaa7a6cb122e6cd6"
     },
     {
       "policy_id": "hip_pain",
-      "version": 2,
+      "version": 3,
       "region": "hip",
       "injury_type": "pain",
       "pathway_family": "nonspecific_msk_symptoms",
       "evidence_sources": [
-        "https://www.nhs.uk/symptoms/hip-pain/"
+        "https://www.nhs.uk/symptoms/hip-pain/",
+        "https://www.uhleicester.nhs.uk/wp-content/uploads/2025/06/1103_052024-Strengthening-exercises-and-advice-for-hip-pain.pdf"
       ],
       "prescriptions": [
         {
@@ -4702,6 +5003,39 @@
           "sources": [
             "https://www.nhs.uk/symptoms/hip-pain/"
           ]
+        },
+        {
+          "drill_id": "hip_pain_bridge_repetitions",
+          "bank_hash": "0a967fcc16b361c87df86110995b91a93256d59627229c13fdbdbd4cc30109e0",
+          "stage": "load",
+          "instructions": "Start only after your clinician has assessed the cause of the pain and cleared this exercise. Lie on your back with knees bent and feet flat. Lift your hips a comfortable distance and lower slowly.",
+          "dose": {
+            "sets": 1,
+            "reps": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain or symptoms worsen, or if the joint gives way."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://www.uhleicester.nhs.uk/wp-content/uploads/2025/06/1103_052024-Strengthening-exercises-and-advice-for-hip-pain.pdf"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "clinician_assessed_cause_and_cleared_movement",
+            "comfortable_range_no_automatic_progression",
+            "stop_for_worsening_or_instability"
+          ]
         }
       ],
       "blocked_regions": [
@@ -4711,22 +5045,40 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Current episode loading permission for an assessed presentation.",
+          "add_requirements": [
+            {
+              "requirement_id": "hip_pain_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "hip_pain_reported_load_permission_v1",
+              "description": "Current episode rehabilitation loading permission.",
+              "sources": [
+                "https://www.uhleicester.nhs.uk/wp-content/uploads/2025/06/1103_052024-Strengthening-exercises-and-advice-for-hip-pain.pdf"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "8f13ce60486c7c96679c0f09257304d35267341d12c815dade30c40009ae2d40"
+      "content_hash": "5198b1ffd1f2fbcbab0499956e27a1fe56feddd3ec38c528237f8fc3c47c6dd5"
     },
     {
       "policy_id": "lower_back_pain",
-      "version": 1,
+      "version": 2,
       "region": "lower back",
       "injury_type": "pain",
       "pathway_family": "nonspecific_msk_symptoms",
       "evidence_sources": [
         "https://www.nhs.uk/conditions/back-pain/",
-        "https://www.csp.org.uk/conditions/back-pain/video-exercises-back-pain"
+        "https://www.csp.org.uk/conditions/back-pain/video-exercises-back-pain",
+        "https://www.worcsacute.nhs.uk/leaflets/lower-back-pain-a-self-management-guide/"
       ],
       "prescriptions": [
         {
@@ -4774,6 +5126,39 @@
             "https://www.nhs.uk/conditions/back-pain/",
             "https://www.csp.org.uk/conditions/back-pain/video-exercises-back-pain"
           ]
+        },
+        {
+          "drill_id": "lower_back_pain_double_leg_bridge",
+          "bank_hash": "199ee303bb9c32dba64ad74ad7a86846cdf05e2f68c1af0062d92ac8cbe8f153",
+          "stage": "load",
+          "instructions": "Start only after your clinician has assessed the cause of the pain and cleared this exercise. Lie on your back with knees bent and feet flat. Gently lift your hips a comfortable distance, then lower slowly.",
+          "dose": {
+            "sets": 1,
+            "reps": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain or symptoms worsen, or if the joint gives way."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://www.worcsacute.nhs.uk/leaflets/lower-back-pain-a-self-management-guide/"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "clinician_assessed_cause_and_cleared_movement",
+            "comfortable_range_no_automatic_progression",
+            "stop_for_worsening_or_instability"
+          ]
         }
       ],
       "blocked_regions": [
@@ -4783,12 +5168,29 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Current episode loading permission for an assessed presentation.",
+          "add_requirements": [
+            {
+              "requirement_id": "lower_back_pain_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "lower_back_pain_reported_load_permission_v1",
+              "description": "Current episode rehabilitation loading permission.",
+              "sources": [
+                "https://www.worcsacute.nhs.uk/leaflets/lower-back-pain-a-self-management-guide/"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "16af4c0988832fe81c911d06449227a538012f5dd57e500c3eecfd9e1b0634af"
+      "content_hash": "8fa6b9ab671192160dec467a6e7e5e24b3b29d00b73bb44081d4fe58e3967591"
     },
     {
       "policy_id": "neck_stiffness",

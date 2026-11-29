@@ -154,12 +154,7 @@ export const EQUIPMENT_ACCESS_GROUPS: EquipmentAccessGroup[] = [
     options: [
       { label: "Foam Roller", value: "foam_roller" },
       { label: "Towel", value: "towel" },
-      { label: "Stable support for rehab", value: "stable_support" },
-      { label: "Table for supported rehab", value: "table" },
-      { label: "Stable chair for seated rehab", value: "chair" },
-      { label: "Stable wall for rehab", value: "wall" },
       { label: "Lightweight dowel for rehab", value: "dowel" },
-      { label: "Sliding cloth for rehab", value: "cloth" },
       { label: "Soft ball for rehab", value: "soft_ball" },
     ],
   },
