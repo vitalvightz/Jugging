@@ -302,7 +302,7 @@ def evaluate_transition(transition: PathwayTransition, *, policy: ClinicalPolicy
                     results.append(_result(requirement, PASS, "reported_permission_and_option_applicable"))
                 else:
                     results.append(_result(requirement, UNKNOWN, "rehabilitation_loading_not_reported"))
-            elif ((policy.injury_type == "strain" or policy.pathway_family == "nonspecific_msk_symptoms"
+            elif ((policy.injury_type in {"strain", "contusion"} or policy.pathway_family == "nonspecific_msk_symptoms"
                    or policy.policy_id in {"shoulder_sprain", "toe_sprain", "hand_sprain"})
                     and requirement.checkpoint == f"{policy.policy_id}_reported_load_permission_v1"
                     and transition.to_stage == "load"):

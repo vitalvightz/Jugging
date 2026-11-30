@@ -1,8 +1,8 @@
 {
   "input_sha256": {
-    "data/rehab_bank.json": "04c0d5d3ae8982f33d274da80816635a1d877f3e9a0ace57f886c11d2cbefd5b",
-    "data/rehab_metadata_review.json": "fc37f3b3bb0b380b26a439ca86fecbd2645fb7387d8363438e517b4daf30880c",
-    "data/rehab_pathways.json": "1d0c5cc471aa6a887a100dee37070f538b8dfd303d4b09c855d0ac0b9309ed87",
+    "data/rehab_bank.json": "59b0538b78a3ad655b168e99c0bb4f9b1a399bb6ee40a2ef22059804925b1038",
+    "data/rehab_metadata_review.json": "cc63babbf40d9ee10b3c25329842a07a9e38b15a3d6dae927eb37f4b3026a4c1",
+    "data/rehab_pathways.json": "325ae2351e48d6efe4f764c318b4818bc52d3ac9b28aa0752fa57699b384cefe",
     "docs/rehab-advanced-candidate-review.json": "cfd575d558de8a062d080e5404822a131dddba06491fa4ec07769dde7b585618"
   },
   "outside_active_profile_ids": {
@@ -3870,12 +3870,13 @@
         }
       ],
       "dormant_count": 2,
-      "exact_bank_count": 4,
+      "exact_bank_count": 5,
       "injury_type": "contusion",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "biceps_contusion",
       "region": "biceps",
@@ -3912,6 +3913,12 @@
           "permission_entry_supported": false,
           "recovery_rule": "hold",
           "rejections": [
+            {
+              "drill_id": "biceps_contusion_light_elbow_curl",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
             {
               "drill_id": "biceps_contusion_comfortable_elbow_bend",
               "reasons": [
@@ -4019,6 +4026,12 @@
               ]
             },
             {
+              "drill_id": "biceps_contusion_light_elbow_curl",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
               "drill_id": "biceps_contusion_comfortable_elbow_bend",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
@@ -4039,8 +4052,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "biceps_contusion_light_elbow_curl"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -4093,47 +4108,70 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "biceps_contusion_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "biceps_contusion_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://orthoinfo.aaos.org/diseases--conditions/sports-injuries/muscle-contusion-bruise/",
+                "https://leedscommunityhealthcare.nhs.uk/our-services/a-z-services/musculoskeletal-msk/elbow-problems/known-diagnosed-elbow-problems/elbow-osteoarthritis/"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "biceps_contusion_comfortable_elbow_bend",
+              "biceps_contusion_light_elbow_curl",
+              "biceps_contusion_recovery_support"
+            ],
+            "moderate": [
+              "biceps_contusion_comfortable_elbow_bend",
+              "biceps_contusion_recovery_support"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "biceps_contusion_light_elbow_curl"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "biceps_contusion_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "biceps_contusion_comfortable_elbow_bend",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "biceps_contusion_comfortable_elbow_bend",
+            "biceps_contusion_light_elbow_curl",
+            "biceps_contusion_recovery_support"
           ],
+          "empty_equipment_ids": [
+            "biceps_contusion_comfortable_elbow_bend",
+            "biceps_contusion_light_elbow_curl",
+            "biceps_contusion_recovery_support"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "biceps_contusion_light_elbow_curl"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "biceps_contusion_light_elbow_curl"
+            ],
+            "moderate": [
+              "biceps_contusion_comfortable_elbow_bend"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "biceps_contusion_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -4169,7 +4207,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "biceps_contusion_light_elbow_curl",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -4265,6 +4310,12 @@
           "rejections": [
             {
               "drill_id": "biceps_contusion_recovery_support",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "biceps_contusion_light_elbow_curl",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -6695,12 +6746,13 @@
         }
       ],
       "dormant_count": 1,
-      "exact_bank_count": 3,
+      "exact_bank_count": 4,
       "injury_type": "contusion",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "elbow_contusion",
       "region": "elbow",
@@ -6739,6 +6791,12 @@
           "rejections": [
             {
               "drill_id": "elbow_contusion_gentle_elbow_slides_on_wall",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "elbow_contusion_gentle_isometric_elbow_bend",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
@@ -6848,6 +6906,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "elbow_contusion_gentle_isometric_elbow_bend",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -6864,8 +6928,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "elbow_contusion_gentle_isometric_elbow_bend"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -6918,47 +6984,70 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "elbow_contusion_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "elbow_contusion_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://orthoinfo.aaos.org/diseases--conditions/sports-injuries/muscle-contusion-bruise/",
+                "https://leedscommunityhealthcare.nhs.uk/our-services/a-z-services/musculoskeletal-msk/elbow-problems/known-diagnosed-elbow-problems/elbow-osteoarthritis/"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "elbow_contusion_gentle_elbow_slides_on_wall",
+              "elbow_contusion_gentle_isometric_elbow_bend",
+              "elbow_contusion_recovery_support"
+            ],
+            "moderate": [
+              "elbow_contusion_gentle_elbow_slides_on_wall",
+              "elbow_contusion_recovery_support"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "elbow_contusion_gentle_isometric_elbow_bend"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "elbow_contusion_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "elbow_contusion_gentle_elbow_slides_on_wall",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "elbow_contusion_gentle_elbow_slides_on_wall",
+            "elbow_contusion_gentle_isometric_elbow_bend",
+            "elbow_contusion_recovery_support"
           ],
+          "empty_equipment_ids": [
+            "elbow_contusion_gentle_elbow_slides_on_wall",
+            "elbow_contusion_gentle_isometric_elbow_bend",
+            "elbow_contusion_recovery_support"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "elbow_contusion_gentle_isometric_elbow_bend"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "elbow_contusion_gentle_isometric_elbow_bend"
+            ],
+            "moderate": [
+              "elbow_contusion_gentle_elbow_slides_on_wall"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "elbow_contusion_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -6994,7 +7083,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "elbow_contusion_gentle_isometric_elbow_bend",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -7096,6 +7192,12 @@
             },
             {
               "drill_id": "elbow_contusion_gentle_elbow_slides_on_wall",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "elbow_contusion_gentle_isometric_elbow_bend",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -10427,12 +10529,13 @@
         }
       ],
       "dormant_count": 2,
-      "exact_bank_count": 4,
+      "exact_bank_count": 5,
       "injury_type": "contusion",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "fingers_contusion",
       "region": "fingers",
@@ -10474,11 +10577,25 @@
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
+            },
+            {
+              "drill_id": "fingers_contusion_light_band_finger_spreads",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
             }
           ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": [
+                "fingers_contusion_recovery_support"
+              ]
+            },
+            {
+              "equipment": [
+                "resistance_band"
+              ],
               "surfaced_ids": [
                 "fingers_contusion_recovery_support"
               ]
@@ -10580,11 +10697,23 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "fingers_contusion_light_band_finger_spreads",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": []
+            },
+            {
+              "equipment": [
+                "resistance_band"
+              ],
               "surfaced_ids": []
             }
           ],
@@ -10596,8 +10725,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "fingers_contusion_light_band_finger_spreads"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -10650,47 +10781,77 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "fingers_contusion_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "fingers_contusion_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://orthoinfo.aaos.org/diseases--conditions/sports-injuries/muscle-contusion-bruise/",
+                "https://msk-bexley.nhs.uk/conditions/hand-pain/strengthening-finger-exercises"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "fingers_contusion_light_band_finger_spreads",
+              "fingers_contusion_recovery_support",
+              "fingers_contusion_reviewed_restore"
+            ],
+            "moderate": [
+              "fingers_contusion_recovery_support",
+              "fingers_contusion_reviewed_restore"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "fingers_contusion_light_band_finger_spreads"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "fingers_contusion_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "fingers_contusion_reviewed_restore",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "fingers_contusion_light_band_finger_spreads",
+            "fingers_contusion_recovery_support",
+            "fingers_contusion_reviewed_restore"
           ],
+          "empty_equipment_ids": [
+            "fingers_contusion_recovery_support",
+            "fingers_contusion_reviewed_restore"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "fingers_contusion_reviewed_restore"
+              ]
+            },
+            {
+              "equipment": [
+                "resistance_band"
+              ],
+              "surfaced_ids": [
+                "fingers_contusion_light_band_finger_spreads"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "fingers_contusion_light_band_finger_spreads"
+            ],
+            "moderate": [
+              "fingers_contusion_reviewed_restore"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "fingers_contusion_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -10726,10 +10887,25 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "fingers_contusion_light_band_finger_spreads",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": [
+                "fingers_contusion_reviewed_restore"
+              ]
+            },
+            {
+              "equipment": [
+                "resistance_band"
+              ],
               "surfaced_ids": [
                 "fingers_contusion_reviewed_restore"
               ]
@@ -10831,11 +11007,23 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "fingers_contusion_light_band_finger_spreads",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": []
+            },
+            {
+              "equipment": [
+                "resistance_band"
+              ],
               "surfaced_ids": []
             }
           ],
@@ -13044,12 +13232,13 @@
         }
       ],
       "dormant_count": 2,
-      "exact_bank_count": 5,
+      "exact_bank_count": 6,
       "injury_type": "contusion",
-      "live_prescription_count": 3,
+      "live_prescription_count": 4,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "forearm_contusion",
       "region": "forearm",
@@ -13087,6 +13276,12 @@
           "recovery_rule": "hold",
           "rejections": [
             {
+              "drill_id": "forearm_contusion_supported_forearm_rotation",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
               "drill_id": "forearm_contusion_elbow_at_side_forearm_turn",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
@@ -13102,6 +13297,14 @@
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": [
+                "forearm_contusion_recovery_support"
+              ]
+            },
+            {
+              "equipment": [
+                "dumbbell"
+              ],
               "surfaced_ids": [
                 "forearm_contusion_recovery_support"
               ]
@@ -13207,6 +13410,12 @@
               ]
             },
             {
+              "drill_id": "forearm_contusion_supported_forearm_rotation",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
               "drill_id": "forearm_contusion_elbow_at_side_forearm_turn",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
@@ -13226,6 +13435,12 @@
             },
             {
               "equipment": [
+                "dumbbell"
+              ],
+              "surfaced_ids": []
+            },
+            {
+              "equipment": [
                 "table"
               ],
               "surfaced_ids": []
@@ -13239,8 +13454,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "forearm_contusion_supported_forearm_rotation"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -13293,59 +13510,89 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "forearm_contusion_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "forearm_contusion_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://orthoinfo.aaos.org/diseases--conditions/sports-injuries/muscle-contusion-bruise/",
+                "https://www.mskdorset.nhs.uk/elbow-pain/elbow-pain-osteoarthritis-of-the-elbow/"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "forearm_contusion_elbow_at_side_forearm_turn",
+              "forearm_contusion_recovery_support",
+              "forearm_contusion_supported_forearm_rotation",
+              "forearm_contusion_supported_wrist_bend"
+            ],
+            "moderate": [
+              "forearm_contusion_elbow_at_side_forearm_turn",
+              "forearm_contusion_recovery_support",
+              "forearm_contusion_supported_wrist_bend"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "forearm_contusion_supported_forearm_rotation"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "forearm_contusion_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "forearm_contusion_elbow_at_side_forearm_turn",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "forearm_contusion_supported_wrist_bend",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "forearm_contusion_elbow_at_side_forearm_turn",
+            "forearm_contusion_recovery_support",
+            "forearm_contusion_supported_forearm_rotation",
+            "forearm_contusion_supported_wrist_bend"
           ],
+          "empty_equipment_ids": [
+            "forearm_contusion_elbow_at_side_forearm_turn",
+            "forearm_contusion_recovery_support",
+            "forearm_contusion_supported_wrist_bend"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "forearm_contusion_supported_wrist_bend"
+              ]
+            },
+            {
+              "equipment": [
+                "dumbbell"
+              ],
+              "surfaced_ids": [
+                "forearm_contusion_supported_forearm_rotation"
+              ]
             },
             {
               "equipment": [
                 "table"
               ],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "forearm_contusion_supported_wrist_bend"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "forearm_contusion_supported_forearm_rotation"
+            ],
+            "moderate": [
+              "forearm_contusion_supported_wrist_bend"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "forearm_contusion_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 1,
@@ -13387,10 +13634,25 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "forearm_contusion_supported_forearm_rotation",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": [
+                "forearm_contusion_supported_wrist_bend"
+              ]
+            },
+            {
+              "equipment": [
+                "dumbbell"
+              ],
               "surfaced_ids": [
                 "forearm_contusion_supported_wrist_bend"
               ]
@@ -13496,6 +13758,12 @@
               ]
             },
             {
+              "drill_id": "forearm_contusion_supported_forearm_rotation",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
               "drill_id": "forearm_contusion_elbow_at_side_forearm_turn",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
@@ -13511,6 +13779,12 @@
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": []
+            },
+            {
+              "equipment": [
+                "dumbbell"
+              ],
               "surfaced_ids": []
             },
             {
@@ -15302,12 +15576,13 @@
         }
       ],
       "dormant_count": 2,
-      "exact_bank_count": 4,
+      "exact_bank_count": 5,
       "injury_type": "contusion",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "hand_contusion",
       "region": "hand",
@@ -15349,11 +15624,25 @@
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
+            },
+            {
+              "drill_id": "hand_contusion_gentle_soft_ball_grip",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
             }
           ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": [
+                "hand_contusion_recovery_support"
+              ]
+            },
+            {
+              "equipment": [
+                "soft_ball"
+              ],
               "surfaced_ids": [
                 "hand_contusion_recovery_support"
               ]
@@ -15455,11 +15744,23 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "hand_contusion_gentle_soft_ball_grip",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": []
+            },
+            {
+              "equipment": [
+                "soft_ball"
+              ],
               "surfaced_ids": []
             }
           ],
@@ -15471,8 +15772,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "hand_contusion_gentle_soft_ball_grip"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -15525,47 +15828,77 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "hand_contusion_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "hand_contusion_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://orthoinfo.aaos.org/diseases--conditions/sports-injuries/muscle-contusion-bruise/",
+                "https://www.uhsussex.nhs.uk/resources/hand-exercises/"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "hand_contusion_gentle_soft_ball_grip",
+              "hand_contusion_recovery_support",
+              "hand_contusion_reviewed_restore"
+            ],
+            "moderate": [
+              "hand_contusion_recovery_support",
+              "hand_contusion_reviewed_restore"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "hand_contusion_gentle_soft_ball_grip"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "hand_contusion_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "hand_contusion_reviewed_restore",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "hand_contusion_gentle_soft_ball_grip",
+            "hand_contusion_recovery_support",
+            "hand_contusion_reviewed_restore"
           ],
+          "empty_equipment_ids": [
+            "hand_contusion_recovery_support",
+            "hand_contusion_reviewed_restore"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "hand_contusion_reviewed_restore"
+              ]
+            },
+            {
+              "equipment": [
+                "soft_ball"
+              ],
+              "surfaced_ids": [
+                "hand_contusion_gentle_soft_ball_grip"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "hand_contusion_gentle_soft_ball_grip"
+            ],
+            "moderate": [
+              "hand_contusion_reviewed_restore"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "hand_contusion_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -15601,10 +15934,25 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "hand_contusion_gentle_soft_ball_grip",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": [
+                "hand_contusion_reviewed_restore"
+              ]
+            },
+            {
+              "equipment": [
+                "soft_ball"
+              ],
               "surfaced_ids": [
                 "hand_contusion_reviewed_restore"
               ]
@@ -15706,11 +16054,23 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "hand_contusion_gentle_soft_ball_grip",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": []
+            },
+            {
+              "equipment": [
+                "soft_ball"
+              ],
               "surfaced_ids": []
             }
           ],
@@ -18082,12 +18442,13 @@
         }
       ],
       "dormant_count": 2,
-      "exact_bank_count": 4,
+      "exact_bank_count": 5,
       "injury_type": "contusion",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "heel_contusion",
       "region": "heel",
@@ -18126,6 +18487,12 @@
           "rejections": [
             {
               "drill_id": "heel_contusion_gentle_restore",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "heel_contusion_supported_weight_shift",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
@@ -18235,6 +18602,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "heel_contusion_supported_weight_shift",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -18251,8 +18624,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "heel_contusion_supported_weight_shift"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -18305,47 +18680,69 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "heel_contusion_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "heel_contusion_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://orthoinfo.aaos.org/diseases--conditions/sports-injuries/muscle-contusion-bruise/",
+                "https://www.cuh.nhs.uk/patient-information/caring-for-your-ankle-injury/"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "heel_contusion_gentle_restore",
+              "heel_contusion_recovery_support",
+              "heel_contusion_supported_weight_shift"
+            ],
+            "moderate": [
+              "heel_contusion_recovery_support"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "heel_contusion_supported_weight_shift"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "heel_contusion_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "heel_contusion_gentle_restore",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "heel_contusion_gentle_restore",
+            "heel_contusion_recovery_support",
+            "heel_contusion_supported_weight_shift"
           ],
+          "empty_equipment_ids": [
+            "heel_contusion_gentle_restore",
+            "heel_contusion_recovery_support",
+            "heel_contusion_supported_weight_shift"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "heel_contusion_supported_weight_shift"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "heel_contusion_supported_weight_shift"
+            ],
+            "moderate": [
+              "heel_contusion_recovery_support"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "heel_contusion_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -18380,7 +18777,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "heel_contusion_supported_weight_shift",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -18482,6 +18886,12 @@
             },
             {
               "drill_id": "heel_contusion_gentle_restore",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "heel_contusion_supported_weight_shift",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -23953,12 +24363,13 @@
         }
       ],
       "dormant_count": 2,
-      "exact_bank_count": 3,
+      "exact_bank_count": 4,
       "injury_type": "contusion",
-      "live_prescription_count": 3,
+      "live_prescription_count": 4,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "quads_contusion",
       "region": "quads",
@@ -23995,6 +24406,12 @@
           "permission_entry_supported": false,
           "recovery_rule": "hold",
           "rejections": [
+            {
+              "drill_id": "quads_contusion_supported_shallow_squat",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
             {
               "drill_id": "quads_pain_isometric_quad_flex_straight_leg",
               "reasons": [
@@ -24116,6 +24533,12 @@
               ]
             },
             {
+              "drill_id": "quads_contusion_supported_shallow_squat",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
               "drill_id": "quads_pain_isometric_quad_flex_straight_leg",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
@@ -24148,8 +24571,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "quads_contusion_supported_shallow_squat"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -24202,59 +24627,82 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "quads_contusion_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "quads_contusion_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://orthoinfo.aaos.org/diseases--conditions/sports-injuries/muscle-contusion-bruise/",
+                "https://www.berkshirehealthcare.nhs.uk/advice/knee-injuries"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "quads_contusion_recovery_support",
+              "quads_contusion_supported_shallow_squat",
+              "quads_pain_isometric_quad_flex_straight_leg",
+              "quads_unspecified_sliding_leg_extensions_towel_under_foot"
+            ],
+            "moderate": [
+              "quads_contusion_recovery_support",
+              "quads_pain_isometric_quad_flex_straight_leg",
+              "quads_unspecified_sliding_leg_extensions_towel_under_foot"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "quads_contusion_supported_shallow_squat"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "quads_contusion_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "quads_pain_isometric_quad_flex_straight_leg",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "quads_unspecified_sliding_leg_extensions_towel_under_foot",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "quads_contusion_recovery_support",
+            "quads_contusion_supported_shallow_squat",
+            "quads_pain_isometric_quad_flex_straight_leg",
+            "quads_unspecified_sliding_leg_extensions_towel_under_foot"
           ],
+          "empty_equipment_ids": [
+            "quads_contusion_recovery_support",
+            "quads_contusion_supported_shallow_squat",
+            "quads_pain_isometric_quad_flex_straight_leg"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "quads_contusion_supported_shallow_squat"
+              ]
             },
             {
               "equipment": [
                 "towel"
               ],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "quads_contusion_supported_shallow_squat"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "quads_contusion_supported_shallow_squat"
+            ],
+            "moderate": [
+              "quads_unspecified_sliding_leg_extensions_towel_under_foot"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "quads_contusion_recovery_support",
+            "quads_contusion_supported_shallow_squat"
+          ]
         },
         "restore": {
           "alternative_exact_count": 1,
@@ -24295,7 +24743,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "quads_contusion_supported_shallow_squat",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -24399,6 +24854,12 @@
           "rejections": [
             {
               "drill_id": "quads_contusion_recovery_support",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "quads_contusion_supported_shallow_squat",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -25136,12 +25597,13 @@
         }
       ],
       "dormant_count": 4,
-      "exact_bank_count": 6,
+      "exact_bank_count": 7,
       "injury_type": "contusion",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "shin_contusion",
       "region": "shin",
@@ -25183,11 +25645,25 @@
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
+            },
+            {
+              "drill_id": "shin_contusion_light_band_ankle_press",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
             }
           ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": [
+                "shin_contusion_recovery_support"
+              ]
+            },
+            {
+              "equipment": [
+                "resistance_band"
+              ],
               "surfaced_ids": [
                 "shin_contusion_recovery_support"
               ]
@@ -25289,11 +25765,23 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "shin_contusion_light_band_ankle_press",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": []
+            },
+            {
+              "equipment": [
+                "resistance_band"
+              ],
               "surfaced_ids": []
             }
           ],
@@ -25305,8 +25793,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "shin_contusion_light_band_ankle_press"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -25359,47 +25849,76 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "shin_contusion_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "shin_contusion_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://orthoinfo.aaos.org/diseases--conditions/sports-injuries/muscle-contusion-bruise/",
+                "https://northcheshireandmersey.nhs.uk/media/r0qhyaba/ankle-strengthening-exercises-patient-advice-sheet.pdf"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "shin_contusion_gentle_restore",
+              "shin_contusion_light_band_ankle_press",
+              "shin_contusion_recovery_support"
+            ],
+            "moderate": [
+              "shin_contusion_recovery_support"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "shin_contusion_light_band_ankle_press"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "shin_contusion_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "shin_contusion_gentle_restore",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "shin_contusion_gentle_restore",
+            "shin_contusion_light_band_ankle_press",
+            "shin_contusion_recovery_support"
           ],
+          "empty_equipment_ids": [
+            "shin_contusion_gentle_restore",
+            "shin_contusion_recovery_support"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "shin_contusion_gentle_restore"
+              ]
+            },
+            {
+              "equipment": [
+                "resistance_band"
+              ],
+              "surfaced_ids": [
+                "shin_contusion_light_band_ankle_press"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "shin_contusion_light_band_ankle_press"
+            ],
+            "moderate": [
+              "shin_contusion_recovery_support"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "shin_contusion_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -25434,10 +25953,25 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "shin_contusion_light_band_ankle_press",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": [
+                "shin_contusion_gentle_restore"
+              ]
+            },
+            {
+              "equipment": [
+                "resistance_band"
+              ],
               "surfaced_ids": [
                 "shin_contusion_gentle_restore"
               ]
@@ -25539,11 +26073,23 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "shin_contusion_light_band_ankle_press",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": []
+            },
+            {
+              "equipment": [
+                "resistance_band"
+              ],
               "surfaced_ids": []
             }
           ],
@@ -25653,12 +26199,13 @@
         }
       ],
       "dormant_count": 3,
-      "exact_bank_count": 5,
+      "exact_bank_count": 6,
       "injury_type": "contusion",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "shoulder_contusion",
       "region": "shoulder",
@@ -25697,6 +26244,12 @@
           "rejections": [
             {
               "drill_id": "shoulder_contusion_passive_arm_hang_trap_bar_support",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "shoulder_contusion_isometric_outward_press",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
@@ -25814,6 +26367,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "shoulder_contusion_isometric_outward_press",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -25836,8 +26395,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "shoulder_contusion_isometric_outward_press"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -25890,53 +26451,78 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "shoulder_contusion_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "shoulder_contusion_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://orthoinfo.aaos.org/diseases--conditions/sports-injuries/muscle-contusion-bruise/",
+                "https://www.mskdorset.nhs.uk/shoulder-pain/shoulder-pain-early-management/"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "shoulder_contusion_isometric_outward_press",
+              "shoulder_contusion_passive_arm_hang_trap_bar_support",
+              "shoulder_contusion_recovery_support"
+            ],
+            "moderate": [
+              "shoulder_contusion_passive_arm_hang_trap_bar_support",
+              "shoulder_contusion_recovery_support"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "shoulder_contusion_isometric_outward_press"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "shoulder_contusion_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "shoulder_contusion_passive_arm_hang_trap_bar_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "shoulder_contusion_isometric_outward_press",
+            "shoulder_contusion_passive_arm_hang_trap_bar_support",
+            "shoulder_contusion_recovery_support"
           ],
+          "empty_equipment_ids": [
+            "shoulder_contusion_isometric_outward_press",
+            "shoulder_contusion_passive_arm_hang_trap_bar_support",
+            "shoulder_contusion_recovery_support"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "shoulder_contusion_isometric_outward_press"
+              ]
             },
             {
               "equipment": [
                 "stable_support"
               ],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "shoulder_contusion_isometric_outward_press"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "shoulder_contusion_isometric_outward_press"
+            ],
+            "moderate": [
+              "shoulder_contusion_passive_arm_hang_trap_bar_support"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "shoulder_contusion_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -25972,7 +26558,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "shoulder_contusion_isometric_outward_press",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -26082,6 +26675,12 @@
             },
             {
               "drill_id": "shoulder_contusion_passive_arm_hang_trap_bar_support",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "shoulder_contusion_isometric_outward_press",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -33094,12 +33693,13 @@
         }
       ],
       "dormant_count": 2,
-      "exact_bank_count": 4,
+      "exact_bank_count": 5,
       "injury_type": "contusion",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "triceps_contusion",
       "region": "triceps",
@@ -33136,6 +33736,12 @@
           "permission_entry_supported": false,
           "recovery_rule": "hold",
           "rejections": [
+            {
+              "drill_id": "triceps_contusion_isometric_elbow_extension",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
             {
               "drill_id": "triceps_contusion_comfortable_elbow_bend",
               "reasons": [
@@ -33243,6 +33849,12 @@
               ]
             },
             {
+              "drill_id": "triceps_contusion_isometric_elbow_extension",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
               "drill_id": "triceps_contusion_comfortable_elbow_bend",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
@@ -33263,8 +33875,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "triceps_contusion_isometric_elbow_extension"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -33317,47 +33931,70 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "triceps_contusion_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "triceps_contusion_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://orthoinfo.aaos.org/diseases--conditions/sports-injuries/muscle-contusion-bruise/",
+                "https://leedscommunityhealthcare.nhs.uk/our-services/a-z-services/musculoskeletal-msk/elbow-problems/known-diagnosed-elbow-problems/elbow-osteoarthritis/"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "triceps_contusion_comfortable_elbow_bend",
+              "triceps_contusion_isometric_elbow_extension",
+              "triceps_contusion_recovery_support"
+            ],
+            "moderate": [
+              "triceps_contusion_comfortable_elbow_bend",
+              "triceps_contusion_recovery_support"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "triceps_contusion_isometric_elbow_extension"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "triceps_contusion_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "triceps_contusion_comfortable_elbow_bend",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "triceps_contusion_comfortable_elbow_bend",
+            "triceps_contusion_isometric_elbow_extension",
+            "triceps_contusion_recovery_support"
           ],
+          "empty_equipment_ids": [
+            "triceps_contusion_comfortable_elbow_bend",
+            "triceps_contusion_isometric_elbow_extension",
+            "triceps_contusion_recovery_support"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "triceps_contusion_isometric_elbow_extension"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "triceps_contusion_isometric_elbow_extension"
+            ],
+            "moderate": [
+              "triceps_contusion_comfortable_elbow_bend"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "triceps_contusion_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -33393,7 +34030,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "triceps_contusion_isometric_elbow_extension",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -33489,6 +34133,12 @@
           "rejections": [
             {
               "drill_id": "triceps_contusion_recovery_support",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "triceps_contusion_isometric_elbow_extension",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -34327,12 +34977,13 @@
         }
       ],
       "dormant_count": 3,
-      "exact_bank_count": 5,
+      "exact_bank_count": 6,
       "injury_type": "contusion",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "wrist_contusion",
       "region": "wrist",
@@ -34371,6 +35022,12 @@
           "rejections": [
             {
               "drill_id": "wrist_contusion_wrist_flexion_extension_passes",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "wrist_contusion_neutral_wrist_hold",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
@@ -34488,6 +35145,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "wrist_contusion_neutral_wrist_hold",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -34510,8 +35173,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "wrist_contusion_neutral_wrist_hold"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -34564,53 +35229,78 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "wrist_contusion_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "wrist_contusion_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://orthoinfo.aaos.org/diseases--conditions/sports-injuries/muscle-contusion-bruise/",
+                "https://www.cuh.nhs.uk/patient-information/hand-therapy-isometric-wrist-exercises/"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "wrist_contusion_neutral_wrist_hold",
+              "wrist_contusion_recovery_support",
+              "wrist_contusion_wrist_flexion_extension_passes"
+            ],
+            "moderate": [
+              "wrist_contusion_recovery_support",
+              "wrist_contusion_wrist_flexion_extension_passes"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "wrist_contusion_neutral_wrist_hold"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "wrist_contusion_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "wrist_contusion_wrist_flexion_extension_passes",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "wrist_contusion_neutral_wrist_hold",
+            "wrist_contusion_recovery_support",
+            "wrist_contusion_wrist_flexion_extension_passes"
           ],
+          "empty_equipment_ids": [
+            "wrist_contusion_neutral_wrist_hold",
+            "wrist_contusion_recovery_support",
+            "wrist_contusion_wrist_flexion_extension_passes"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "wrist_contusion_neutral_wrist_hold"
+              ]
             },
             {
               "equipment": [
                 "table"
               ],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "wrist_contusion_neutral_wrist_hold"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "wrist_contusion_neutral_wrist_hold"
+            ],
+            "moderate": [
+              "wrist_contusion_wrist_flexion_extension_passes"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "wrist_contusion_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -34646,7 +35336,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "wrist_contusion_neutral_wrist_hold",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -34756,6 +35453,12 @@
             },
             {
               "drill_id": "wrist_contusion_wrist_flexion_extension_passes",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "wrist_contusion_neutral_wrist_hold",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -38832,10 +39535,10 @@
     "dormant_unique_identities": 1468,
     "live_by_stage": {
       "calm": 64,
-      "load": 57,
+      "load": 68,
       "restore": 82
     },
-    "live_unique_identities": 187,
+    "live_unique_identities": 198,
     "outside_active_profile_counts": {
       "legacy_surface_inventory": 104,
       "no_active_exact_profile": 548,
@@ -38843,7 +39546,7 @@
     },
     "reviewed": 188,
     "reviewed_dormant": 38,
-    "surfaced_unique_identities": 167,
-    "total_drills": 1655
+    "surfaced_unique_identities": 178,
+    "total_drills": 1666
   }
 }
