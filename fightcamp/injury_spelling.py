@@ -388,28 +388,5 @@ def correct_injury_spelling(text: str) -> str:
         following = words[index + 1] if index + 1 < len(words) else ""
         return correct_word(match[0], previous, following)
 
-    corrected = _rewrite_adjective_bum(_WORD.sub(replace, lowered))
+    corrected = _WORD.sub(replace, lowered)
     return text if corrected == lowered else corrected
-
-
-# "Bum" is slang for the buttocks, but "bum knee" / "bum shoulder" means a bad
-# knee or shoulder. Rewrite the adjective use so it never adds a glute injury.
-_BUM_ADJECTIVE = re.compile(r"\bbum(?=\s+(?:(?:left|right|lead|rear)\s+)?([a-z]+))")
-_GLUTE_COMPANIONS = frozenset({"cheek", "cheeks", "crack", "area", "region", "muscle", "muscles"})
-
-
-def _rewrite_adjective_bum(text: str) -> str:
-    if "bum" not in text:
-        return text
-    vocabulary = _vocabulary()
-
-    def replace(match: re.Match[str]) -> str:
-        following = match[1]
-        meanings = vocabulary.get(following, frozenset())
-        is_other_body_part = following not in _GLUTE_COMPANIONS and any(
-            meaning.startswith("location:") and meaning != "location:glutes"
-            for meaning in meanings
-        )
-        return "bad" if is_other_body_part else match[0]
-
-    return _BUM_ADJECTIVE.sub(replace, text)

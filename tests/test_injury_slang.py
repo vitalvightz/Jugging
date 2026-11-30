@@ -35,6 +35,8 @@ def test_slang_body_areas_resolve(text, location):
     ("got whacked on the shin", ("contusion", "shin")),
     ("crick in my neck", ("stiffness", "neck")),
     ("wonky ankle", ("instability", "ankle")),
+    ("knee is sore as hell", ("soreness", "knee")),
+    ("knee is sore as fuck", ("soreness", "knee")),
 ])
 def test_slang_injury_types_resolve(text, expected):
     assert parse_injury_phrase(text) == expected
@@ -43,6 +45,7 @@ def test_slang_injury_types_resolve(text, expected):
 @pytest.mark.parametrize("text, location", [
     ("bum knee is sore", "knee"),
     ("my bum shoulder is clicking", "shoulder"),
+    ("bum lower back is sore", "lower back"),
 ])
 def test_bum_as_adjective_is_not_a_glute_injury(text, location):
     assert canonicalize_locations(text) == {location: location}
@@ -52,9 +55,21 @@ def test_bum_as_adjective_is_not_a_glute_injury(text, location):
     "balls of my feet are sore",
     "junk volume too high",
     "drives me nuts",
+    "cock back my wrist",
+    "door knob",
 ])
 def test_ambiguous_slang_does_not_add_groin(text):
     assert "groin" not in canonicalize_locations(text)
+
+
+@pytest.mark.parametrize("text, location", [
+    ("gut feeling", "core"),
+    ("gut check", "core"),
+    ("tit for tat", "chest"),
+    ("saw some pythons", "biceps"),
+])
+def test_ambiguous_slang_does_not_add_locations(text, location):
+    assert location not in canonicalize_locations(text)
 
 
 def test_negated_slang_is_ignored():

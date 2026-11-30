@@ -956,7 +956,7 @@ SLANG_INJURY_SYNONYMS: dict[str, list[str]] = {
     "pain": [
         "killing me", "fucked", "fucked up", "effed up", "screwed up", "messed up",
         "jacked up", "banjaxed", "buggered", "gammy", "hurts like hell",
-        "hurts like fuck", "sore as hell", "sore as fuck", "giving me gyp",
+        "hurts like fuck", "giving me gyp",
         "giving me gip", "giving me grief",
     ],
 }
@@ -1791,13 +1791,11 @@ SLANG_LOCATION_MAP: dict[str, str] = {
     "dick": "groin",
     "dicks": "groin",
     "penis": "groin",
-    "cock": "groin",
-    "willy": "groin",
-    "willie": "groin",
     "todger": "groin",
-    "knob": "groin",
+    "my cock": "groin",
+    "my knob": "groin",
+    "my willy": "groin",
     "schlong": "groin",
-    "wang": "groin",
     "privates": "groin",
     "private parts": "groin",
     "genitals": "groin",
@@ -1840,12 +1838,12 @@ SLANG_LOCATION_MAP: dict[str, str] = {
     "pubic area": "groin",
     "nether regions": "groin",
     "bikini line": "groin",
-    "bum": "glutes",
-    "bums": "glutes",
     "booty": "glutes",
+    "bruised my bum": "glutes",
+    "pain in my bum": "glutes",
+    "on my bum": "glutes",
     "tush": "glutes",
     "tushy": "glutes",
-    "buns": "glutes",
     "rump": "glutes",
     "derriere": "glutes",
     "keister": "glutes",
@@ -1866,7 +1864,6 @@ SLANG_LOCATION_MAP: dict[str, str] = {
     "boobs": "chest",
     "breast": "chest",
     "breasts": "chest",
-    "tit": "chest",
     "tits": "chest",
     "titty": "chest",
     "titties": "chest",
@@ -1874,10 +1871,9 @@ SLANG_LOCATION_MAP: dict[str, str] = {
     "man boobs": "chest",
     "nipple": "chest",
     "nipples": "chest",
-    "knockers": "chest",
-    "gut": "core",
-    "guts": "core",
     "tum": "core",
+    "pain in my gut": "core",
+    "hit in the gut": "core",
     "midriff": "core",
     "breadbasket": "core",
     "bread basket": "core",
@@ -1892,7 +1888,6 @@ SLANG_LOCATION_MAP: dict[str, str] = {
     "schnozzle": "face",
     "honker": "face",
     "snout": "face",
-    "conk": "face",
     "gob": "face",
     "kisser": "face",
     "cakehole": "face",
@@ -1913,14 +1908,10 @@ SLANG_LOCATION_MAP: dict[str, str] = {
     "adams apple": "neck",
     "scruff of neck": "neck",
     "scruff of the neck": "neck",
-    "pythons": "biceps",
     "bingo wings": "triceps",
     "bingo wing": "triceps",
     "fist": "hand",
     "fists": "hand",
-    "paw": "hand",
-    "paws": "hand",
-    "dukes": "hand",
     "piggies": "toe",
     "little piggies": "toe",
     "tootsies": "foot",
@@ -2022,7 +2013,7 @@ def canonicalize_injury_type(text: str, threshold: int = 85) -> str | None:
             if fuzz.partial_ratio(canonical, cleaned) >= thr:
                 candidates[canonical] = candidates.get(canonical, 0.0) + 0.9
             for phrase in synonyms:
-                if fuzz.partial_ratio(phrase, cleaned) >= thr:
+                if phrase not in SLANG_INJURY_SYNONYMS.get(canonical, ()) and fuzz.partial_ratio(phrase, cleaned) >= thr:
                     candidates[canonical] = candidates.get(canonical, 0.0) + 0.8
 
     if not candidates:
@@ -2100,7 +2091,7 @@ def canonicalize_location(text: str, threshold: int = 85) -> str | None:
     best = None
     best_score = 0
     for key, canonical in LOCATION_MAP.items():
-        if len(key) <= 4:
+        if len(key) <= 4 or key in SLANG_LOCATION_MAP:
             continue
         score = fuzz.partial_ratio(key, cleaned)
         if score >= threshold and score > best_score:
