@@ -46,7 +46,7 @@ import {
   withoutInjuryTrackingReminder,
   type TodayDecisionTone,
 } from "@/lib/today-authoritative";
-import type { NutritionWorkspaceState, TodayCommandView } from "@/lib/types";
+import type { NutritionWorkspaceState } from "@/lib/types";
 
 // Same window Plan Detail allows a just-saved plan (5 reads, 1.5s apart).
 const ARRIVAL_MAX_REREADS = 4;
@@ -128,24 +128,6 @@ function TodayVerdict({ tone, kicker, title, line, compact = false }: {
   );
 }
 
-// One object per loaded Today state: an injury save compares the one it
-// started with against the refreshed one to say what changed, if anything.
-const trainingSummaries = new WeakMap<TodayCommandView, TrainingSummary>();
-function trainingSummaryFor(state: TodayCommandView, decision: ReturnType<typeof resolveTodayDecision>): TrainingSummary {
-  let summary = trainingSummaries.get(state);
-  if (!summary) {
-    const prescription = state.live_prescription;
-    summary = {
-      tier: decision.authoritativeTier,
-      held: decision.blocksCurrentSession,
-      prescription: JSON.stringify(prescription
-        ? [prescription.safety_hold ?? false, prescription.rehab_only ?? false, prescription.changes ?? []] : null),
-    };
-    trainingSummaries.set(state, summary);
-  }
-  return summary;
-}
-
 export function TodayScreen() {
   const [, dismissPlanHint] = useSeenOnce("discovery-full-plan-seen");
   const { session, me } = useAppSession();
@@ -206,6 +188,19 @@ export function TodayScreen() {
     [state?.today.training_day],
   );
 
+  // One object per loaded Today state: an injury save compares the one it
+  // started with against the refreshed one to say what changed, if anything.
+  const trainingSummary = useMemo((): TrainingSummary | null => {
+    if (!state) return null;
+    const decision = resolveTodayDecision(state);
+    const prescription = state.live_prescription;
+    return {
+      tier: decision.authoritativeTier,
+      held: decision.blocksCurrentSession,
+      prescription: JSON.stringify(prescription
+        ? [prescription.safety_hold ?? false, prescription.rehab_only ?? false, prescription.changes ?? []] : null),
+    };
+  }, [state]);
   const mergedExerciseMedia = useMemo(
     () => ({ ...exerciseMedia, ...state?.exercise_media }),
     [exerciseMedia, state?.exercise_media],
@@ -323,7 +318,6 @@ export function TodayScreen() {
     return <TodayLoadingState />;
   }
   const resolvedDecision = resolveTodayDecision(state);
-  const trainingSummary = trainingSummaryFor(state, resolvedDecision);
   // D-0 is a state, not a session: no session card, no log or repeat actions.
   const fightDay = hasPlan && Boolean(state.today.fight_day);
   const availableRehabInjuries = new Set((state.open_injuries ?? []).filter(injury => {

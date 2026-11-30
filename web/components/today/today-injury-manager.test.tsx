@@ -395,10 +395,12 @@ test("marking a skin injury worse asks the surface follow-up before saving anyth
     // With nothing recorded, infection signs fold to one row reading "None".
     const signs = details.querySelector<HTMLDetailsElement>(".today-injury-signs")!;
     assert.equal(signs.open, false);
-    assert.equal(signs.querySelector("summary")?.textContent, "Any infection signs?None");
+    // Read as one answered question; the native disclosure announces collapsed/expanded.
+    assert.equal(signs.querySelector("summary")?.textContent, "Any infection signs? None");
 
     await click(buttonNamed(details, "Open or burst"));
     await click(buttonNamed(details, "Pus"));
+    assert.equal(signs.querySelector("summary")?.textContent, "Any infection signs? 1 selected");
     await click(buttonNamed(details, "Save update"));
 
     assert.equal(calls.length, 1);

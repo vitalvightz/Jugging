@@ -979,7 +979,7 @@ export function TodayInjuryManager({
                           opens on load when a sign is already recorded. */}
                       <details key={injury.id} className="today-field-group today-injury-signs" open={surfaceSignsOpen}>
                         <summary className="today-field-label">
-                          Any infection signs?
+                          Any infection signs?{" "}
                           <span className="today-field-hint" aria-live="polite">
                             {surfaceAnswers.infection_signs.length
                               ? `${surfaceAnswers.infection_signs.length} selected`
