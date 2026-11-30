@@ -269,6 +269,24 @@ def test_operational_gemini_http_failures_are_batch_stop_errors(response, messag
         _reviewer({URL_A: response}).review(URL_A, _row())
 
 
+def test_gemini_403_reports_redacted_provider_detail():
+    response = httpx.Response(403, json={
+        "error": {
+            "status": "PERMISSION_DENIED",
+            "message": "Video access refused for test-key",
+            "details": [{"reason": "VIDEO_ACCESS_DENIED"}],
+        },
+    })
+    with pytest.raises(review.GeminiProviderUnavailable) as raised:
+        _reviewer({URL_A: response}).review(URL_A, _row())
+    message = str(raised.value)
+    assert "HTTP 403" in message
+    assert "Video access refused" in message
+    assert "VIDEO_ACCESS_DENIED" in message
+    assert "test-key" not in message
+    assert "[REDACTED]" in message
+
+
 def test_gemini_transport_retries_before_batch_stop(monkeypatch):
     calls, waits = [], []
     monkeypatch.setattr(review.time, "sleep", waits.append)
