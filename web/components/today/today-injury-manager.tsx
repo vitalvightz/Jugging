@@ -16,7 +16,7 @@ import { LevelSlider } from "@/components/rating-controls";
 import { Collapse } from "@/components/today/collapse";
 import { InjuryTypeIcon, type InjuryIconType } from "./injury-type-icon";
 import { InjuryChevron, InjuryDetailSheet } from "@/components/today/injury-detail-sheet";
-import { EffectiveClinicianClearanceStatus, InjuryCareStatus, InjuryClearance, injuryClearanceLabel, formatNextDay, rehabReservedBySession } from "@/components/today/injury-care-status";
+import { EffectiveClinicianClearanceStatus, InjuryCareStatus, InjuryClearance, injuryClearanceLabel, formatNextDay, openPrescribedRehab, rehabReservedBySession } from "@/components/today/injury-care-status";
 import { RehabProgressStatus, RehabStageMeter, rehabStageLabel, rehabSafetyHold } from "@/components/today/rehab-progress-status";
 import { SegmentGroup } from "@/components/today/segment-group";
 import { useToast } from "@/components/toast-provider";
@@ -872,8 +872,8 @@ export function TodayInjuryManager({
                 && latestRehab?.date === trainingDay && latestRehab.felt === latestEntry.label ? latestEntry.label : null;
               const selectedLabel = INJURY_STATUS_ACTIONS.find(action => action.value === saved?.status)?.label ?? persistedLabel;
               const nextRehabDay = schedule?.next_due_day && schedule.next_due_day > trainingDay ? schedule.next_due_day : null;
-              const rehabHref = rehabTargets[injury.id];
-              const rehabAction = !isSurface && decision?.outcome === "prescribed_rehab" && rehabHref
+              const rehabTarget = rehabTargets[injury.id];
+              const rehabAction = !isSurface && decision?.outcome === "prescribed_rehab" && rehabTarget
                 ? schedule?.state === "due" ? "Start rehab" : rehabReserved ? "Continue rehab" : null
                 : null;
               const showDailyResponse = !retryExposures.length &&
@@ -881,7 +881,7 @@ export function TodayInjuryManager({
               const hasAction = Boolean(rehabAction || showDailyResponse || retryExposures.length);
               const showCare = !isSurface && decision && (decision.outcome !== "prescribed_rehab"
                 || schedule?.state === "held" || schedule?.state === "deferred" || schedule?.state === "unsupported"
-                || (schedule?.state === "due" && !rehabHref) || (rehabReserved && !rehabHref));
+                || (schedule?.state === "due" && !rehabTarget) || (rehabReserved && !rehabTarget));
               const safetyHold = !isSurface && decision ? rehabSafetyHold(decision) : null;
               const detailsLabel = `Injury details for ${injuryLabel}`;
               const savedStatus = selectedLabel ? `Check-in saved · ${selectedLabel}` : null;
@@ -1050,14 +1050,13 @@ export function TodayInjuryManager({
                       <span>{surfaceGuidance.label}</span><p>{surfaceGuidance.message}</p>
                     </div>
                   ) : null}
-                  {showCare ? <InjuryCareStatus rehabHref={rehabHref} injury={injury} token={token} onRefresh={onRefresh}
+                  {showCare ? <InjuryCareStatus rehabTarget={rehabTarget} injury={injury} token={token} onRefresh={onRefresh}
                     compact /> : null}
                   {safetyHold ? <p className="today-injury-hold injury-safety-reason" role="note">{safetyHold}</p> : null}
                   {hasAction ? <div className="today-injury-controls">
                     {stage ? <RehabStageMeter decision={decision} compact /> : null}
                     {rehabAction ? <button type="button" className="injury-rehab-action" aria-haspopup="dialog"
-                      onClick={() => document.getElementById(decodeURIComponent(rehabHref.slice(1)))
-                        ?.querySelector<HTMLButtonElement>(".ex-row-toggle")?.click()}>
+                      onClick={() => openPrescribedRehab(rehabTarget)}>
                       <strong>{rehabAction}</strong><InjuryChevron />
                     </button> : null}
                     {rehabCompleted ? <p className="today-injury-rehab-completed"><span aria-hidden="true">✓ </span>Rehab completed</p> : null}

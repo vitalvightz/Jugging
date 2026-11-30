@@ -326,17 +326,26 @@ for (const viewport of [{ width: 375, height: 844 }, { width: 668, height: 488 }
 
 
 for (const width of [375, 1280]) {
-  test(`rehab access links straight to the prescribed exercise at ${width}px`, async ({ page, baseURL }) => {
+  test(`rehab access opens the prescribed exercise at ${width}px`, async ({ page, baseURL }) => {
     await page.setViewportSize({ width, height: 844 });
-    const { block, errors } = await setup(page, baseURL!, "chest");
+    const hasDemo = width === 375;
+    const { block, errors } = await setup(page, baseURL!, "chest", hasDemo ? "AAAAAAAAAAA" : undefined);
     await page.evaluate(() => window.scrollTo(0, 0));
     await shot(page, `${process.env.REHAB_QA_LABEL ?? "after"}-rehab-access-${width}.png`);
     const injury = page.locator(".today-injury-item").first();
     const access = injury.getByRole("button", { name: "Start rehab", exact: true });
+    await access.scrollIntoViewIfNeeded();
+    const scrollY = await page.evaluate(() => window.scrollY);
     await access.click();
     const detail = page.getByRole("dialog", { name: block.display_name, exact: true });
     await expect(detail).toBeVisible();
     await expect(page).toHaveURL(/\/today$/);
+    await expect(detail.getByRole("button", { name: `Play ${block.display_name} demo` })).toHaveCount(hasDemo ? 1 : 0);
+    await page.keyboard.press("Escape");
+    await expect(detail).toHaveCount(0);
+    await expect(access).toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
+    await access.click();
     await expect(detail.locator(".rehab-guide-how")).toContainText("gently move your shoulder and arm");
     await expect(detail.locator(".rehab-guide-stop")).toBeVisible();
     await expect(detail).not.toContainText(block.instructions);

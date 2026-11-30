@@ -133,8 +133,14 @@ export function InjuryClearance({ injury, token, onRefresh, onOpenChange }: {
   </div>;
 }
 
-export function InjuryCareStatus({ injury, token, onRefresh, showClearance = true, summaryVisible = false, rehabHref, compact = false }: {
-  injury: InjuryFlagRecord; token: string; onRefresh: () => Promise<void>; showClearance?: boolean; summaryVisible?: boolean; rehabHref?: string; compact?: boolean;
+export function openPrescribedRehab(targetId: string) {
+  const trigger = document.getElementById(targetId)
+    ?.querySelector<HTMLButtonElement>('.ex-row-toggle[aria-haspopup="dialog"]');
+  if (trigger?.getAttribute("aria-expanded") === "false") trigger.click();
+}
+
+export function InjuryCareStatus({ injury, token, onRefresh, showClearance = true, summaryVisible = false, rehabTarget, compact = false }: {
+  injury: InjuryFlagRecord; token: string; onRefresh: () => Promise<void>; showClearance?: boolean; summaryVisible?: boolean; rehabTarget?: string; compact?: boolean;
 }) {
   const schedule = injury.rehab_decision?.schedule;
   const outcome = injury.rehab_decision?.outcome;
@@ -157,7 +163,7 @@ export function InjuryCareStatus({ injury, token, onRefresh, showClearance = tru
   const scheduleLabel = schedule
     ? rehabReservedBySession(injury)
       ? "In today's session"
-      : schedule.state === "due" && !rehabHref ? "Rehab unavailable" : SCHEDULE_LABELS[schedule.state]
+      : schedule.state === "due" && !rehabTarget ? "Rehab unavailable" : SCHEDULE_LABELS[schedule.state]
     : "";
   const scheduleReason = !schedule || routine ? ""
     : schedule.reason === injury.rehab_decision?.summary ? summary ?? "" : schedule.reason;
@@ -188,7 +194,8 @@ export function InjuryCareStatus({ injury, token, onRefresh, showClearance = tru
           : resolved ? <p className="injury-rehab-label"><strong>Recovered</strong></p>
           : showSummary ? <p>{summary}</p> : null}
         {showScheduleRow && schedule ? <>
-          {schedule.state === "due" && rehabHref ? <a className="injury-rehab-action" href={rehabHref}><span><strong>{scheduleLabel}</strong><small>View rehab</small></span><InjuryChevron /></a>
+          {schedule.state === "due" && rehabTarget ? <button type="button" className="injury-rehab-action" aria-haspopup="dialog"
+            onClick={() => openPrescribedRehab(rehabTarget)}><span><strong>{scheduleLabel}</strong><small>Go to rehab</small></span><InjuryChevron /></button>
             : <p className="injury-rehab-label"><strong>{scheduleLabel}</strong>{schedule.next_due_day ? <small>Next {formatNextDay(schedule.next_due_day)}</small> : null}</p>}
         </> : null}
         {showTrackingSchedule ? <p className="injury-rehab-label"><strong>{scheduleLabel}</strong></p> : null}
