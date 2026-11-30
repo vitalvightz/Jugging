@@ -40,6 +40,8 @@ import {
 } from "@/lib/api";
 import type { CoachFighterInjuryRehab, CoachFighterWeight, CoachPlannedSession } from "@/lib/api-schema.generated";
 import { RehabStageMeter, rehabStageLabel } from "@/components/today/rehab-progress-status";
+import { InjuryTypeIcon, displayedInjuryType } from "@/components/today/injury-type-icon";
+import { RegionThumbnail } from "@/components/body-map";
 import { injuryImpactRiseText } from "@/lib/injury-impact";
 import { isSafeAvatarImageUrl } from "@/lib/avatar-image-url";
 import {
@@ -279,6 +281,8 @@ function CoachAccess({ token, coach }: { token: string; coach: boolean }) {
             : "No coach invitations yet."}
         </p>
       ) : null}
+      {/* Coach desktop: invitations sit two across instead of stretching. */}
+      <div className={coach ? styles.connectionGrid : styles.connectionList}>
       {connections?.map((c) => {
         const pending = c.status === "pending";
         const name = c.coach_name || "Your coach";
@@ -377,6 +381,7 @@ function CoachAccess({ token, coach }: { token: string; coach: boolean }) {
           </article>
         );
       })}
+      </div>
     </>
   );
 }
@@ -1102,36 +1107,39 @@ function FighterOverview({
         </div>
       </section>
       <DiscoveryHint id="coach-fighter-sections" text="Tap a section to open it." />
-      {concerns.length ? <section className={`${styles.panel} ${styles.attentionPanel}`} aria-label="Needs attention">
-        <h2>Needs attention</h2>
-        <ul>{(allConcerns ? concerns : concerns.slice(0, 3)).map(concern => <li key={concern.id} data-recovery-tone={concern.tone}>
-          <a href={`#${concern.section}`} onClick={() => {
-            if (concern.section === "sparring") {
-              const report = f.sparring_reports?.find(report => `contact:${report.id}` === concern.id);
-              if (report) { setWeek(weekStart(report.day)); setAllSparring(true); }
-            }
-            if (concern.section === "recovery") setAllCheckIns(true);
-            const target = document.getElementById(concern.section);
-            const details = target?.querySelector("details");
-            if (details) details.open = true;
-          }}><span>{concern.reason}</span><span aria-hidden="true">›</span></a>
-        </li>)}</ul>
-        {concerns.length > 3 ? <button type="button" className="ghost-button" aria-expanded={allConcerns} onClick={() => setAllConcerns(!allConcerns)}>{allConcerns ? "Show fewer" : "View all"}</button> : null}
-      </section> : null}
-      <section className={styles.panel} aria-label="Coaching highlight">
-        {coachMode === "technical" ? <>
-          <h2>Latest sparring report</h2>
-          <p>{recentReport ? reportSummary(recentReport) : "No sparring report available"}</p>
-          <h2>Latest coach feedback</h2>
-          {f.can_leave_feedback === false ? <p>No feedback available to you</p> :
-            <LatestCoachFeedback key={`${f.connection_id}:${feedbackRevision}`} token={token} athleteId={f.id} onReview={openFeedbackRecord} />}
-          {reviewMissing ? <p role="status">That record is no longer available.</p> : null}
-        </> : <>
-          <h2>This fighter’s S&amp;C this week</h2>
-          <p>{physicalSummary(physicalWeek(f))}</p>
-          {f.share_recovery && <p>{readiness ? `Readiness · ${readiness.readiness}/5 · ${formatAppDate(readiness.day)}${readiness.day < dayOffset(f.today, -6) ? " · Older check-in" : ""}` : "No readiness recorded"}</p>}
-        </>}
-      </section>
+      {/* Side by side on desktop, so the two short summaries don't each take a full row. */}
+      <div className={styles.overviewPair}>
+        {concerns.length ? <section className={`${styles.panel} ${styles.attentionPanel}`} aria-label="Needs attention">
+          <h2>Needs attention</h2>
+          <ul>{(allConcerns ? concerns : concerns.slice(0, 3)).map(concern => <li key={concern.id} data-recovery-tone={concern.tone}>
+            <a href={`#${concern.section}`} onClick={() => {
+              if (concern.section === "sparring") {
+                const report = f.sparring_reports?.find(report => `contact:${report.id}` === concern.id);
+                if (report) { setWeek(weekStart(report.day)); setAllSparring(true); }
+              }
+              if (concern.section === "recovery") setAllCheckIns(true);
+              const target = document.getElementById(concern.section);
+              const details = target?.querySelector("details");
+              if (details) details.open = true;
+            }}><span>{concern.reason}</span><span aria-hidden="true">›</span></a>
+          </li>)}</ul>
+          {concerns.length > 3 ? <button type="button" className="ghost-button" aria-expanded={allConcerns} onClick={() => setAllConcerns(!allConcerns)}>{allConcerns ? "Show fewer" : "View all"}</button> : null}
+        </section> : null}
+        <section className={styles.panel} aria-label="Coaching highlight">
+          {coachMode === "technical" ? <>
+            <h2>Latest sparring report</h2>
+            <p>{recentReport ? reportSummary(recentReport) : "No sparring report available"}</p>
+            <h2>Latest coach feedback</h2>
+            {f.can_leave_feedback === false ? <p>No feedback available to you</p> :
+              <LatestCoachFeedback key={`${f.connection_id}:${feedbackRevision}`} token={token} athleteId={f.id} onReview={openFeedbackRecord} />}
+            {reviewMissing ? <p role="status">That record is no longer available.</p> : null}
+          </> : <>
+            <h2>This fighter’s S&amp;C this week</h2>
+            <p>{physicalSummary(physicalWeek(f))}</p>
+            {f.share_recovery && <p>{readiness ? `Readiness · ${readiness.readiness}/5 · ${formatAppDate(readiness.day)}${readiness.day < dayOffset(f.today, -6) ? " · Older check-in" : ""}` : "No readiness recorded"}</p>}
+          </>}
+        </section>
+      </div>
       <FoldableSection scope={f.id} id="weekly" autoOpen={focus === "weekly"} title="Weekly performance" summary={weeklySummary}><section aria-label="Weekly performance">
         <DiscoveryHint id="coach-week-arrows" text="Use the arrows to see other weeks." />
         <div className={styles.sectionHeading}>
@@ -1233,19 +1241,31 @@ function FighterOverview({
       /></FoldableSection>
       <FoldableSection scope={f.id} id="recovery" autoOpen={focus === "recovery"} title="Recovery" summary={recoverySummary} tone={recoveryTone === "unknown" ? undefined : recoveryTone}><section className={styles.panel}>
         <div className={styles.sectionHeading}><h2>Recovery</h2>{latest ? <small className={styles.muted}>Latest check-in · {formatAppDate(latest.day)}</small> : null}</div>
+        <div className={styles.recoveryTop}>
         {injuries.length ? <div className={styles.recoveryPriority}>
           <h3>Open injuries · {injuries.length}</h3>
-          <ul className={styles.activity}>{injuries.map(injury => {
+          <ul className={`${styles.activity} ${styles.injuryList}`}>{injuries.map(injury => {
             const rehab = rehabStages.find(row => row.injury_id === injury.id);
             const decision = rehab?.stage ? { outcome: "", summary: "", reason_codes: [], stage: rehab.stage, live_stages: rehab.live_stages } : null;
+            const area = humanize(injury.body_area);
             return <li key={injury.id}>
-            <strong>{humanize(injury.body_area)}</strong>
-            <span data-recovery-tone={coachRecoveryTone("injury", injury.severity)}>{humanize(injury.severity)} · {humanize(injury.status)}</span>
-            {decision ? <span className={styles.injuryStage}><RehabStageMeter decision={decision} compact />
-              <small>Rehab · {rehabStageLabel(decision, true)}</small></span> : null}
-            {rehab?.impact_rise ? <small className={styles.injuryImpactRise} data-recovery-tone="caution">⚠ {injuryImpactRiseText(rehab.impact_rise)}</small> : null}
+            {/* The same body-map thumbnail and type badge the athlete sees on Today. */}
+            <span className="today-injury-summary-icon" aria-hidden="true">
+              <RegionThumbnail area={injury.body_area} location={rehab?.canonical_location} laterality={rehab?.side} />
+              {rehab ? <InjuryTypeIcon type={displayedInjuryType({ display_injury_type: rehab.display_injury_type }, area, "")} /> : null}
+            </span>
+            <div className={styles.injuryBody}>
+              <div className={styles.injuryHead}>
+                <strong>{area}</strong>
+                <span data-recovery-tone={coachRecoveryTone("injury", injury.severity)}>{humanize(injury.severity)} · {humanize(injury.status)}</span>
+              </div>
+              {decision ? <span className={styles.injuryStage}><RehabStageMeter decision={decision} compact />
+                <small>Rehab · {rehabStageLabel(decision, true)}</small></span> : null}
+              {rehab?.impact_rise ? <small className={styles.injuryImpactRise} data-recovery-tone="caution">⚠ {injuryImpactRiseText(rehab.impact_rise)}</small> : null}
+            </div>
           </li>; })}</ul>
         </div> : !f.share_injuries ? <p className={styles.muted}>Injuries: Not shared</p> : null}
+        <div className={styles.recoveryNow}>
         {f.share_recovery && warnings.length ? <div className={styles.recoveryPriority}>
           <strong>Recovery concerns</strong>
           {warnings.map(value => <p key={value.label} data-recovery-tone={value.tone}>{value.label}</p>)}
@@ -1253,6 +1273,8 @@ function FighterOverview({
         <div className={`${styles.tiles} ${styles.recoveryTiles}`}>
           <div><span>Sleep</span><strong data-recovery-tone={sleepTone}>{latest && !recoveryRecent ? "Unknown · Older check-in" : latestSleep?.sleep ? humanize(latestSleep.sleep) : latestSleep?.sleep_quality != null ? `${latestSleep.sleep_quality}/5` : unknown}</strong></div>
           <div><span>Readiness</span><strong data-recovery-tone={bodyTone}>{latest && !recoveryRecent ? "Unknown · Older check-in" : latestBody?.body ? humanize(latestBody.body) : latestBody?.readiness != null ? `${latestBody.readiness}/5` : unknown}</strong></div>
+        </div>
+        </div>
         </div>
         {f.share_recovery ? <>
           <h3>Recent check-ins</h3>
@@ -1270,7 +1292,7 @@ function FighterOverview({
 }
 
 function CheckIns({ rows }: { rows: ReturnType<typeof groupCoachCheckIns> }) {
-  return <ul className={`${styles.activity} ${styles.checkInList}`}>{rows.map(row => <li key={row.day}>
+  return <ul className={styles.checkInList}>{rows.map(row => <li key={row.day}>
     <strong>{formatAppDate(row.day)}</strong>
     <span className={styles.checkInReadings}>{coachCheckInValues(row.readings).map(value => <span key={value.label} data-recovery-tone={value.tone}>{value.label}</span>)}</span>
   </li>)}</ul>;
@@ -1428,64 +1450,7 @@ function TrainingHistory({
     const nextMonth = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + delta, 1)).toISOString().slice(0, 7);
     setMonth(nextMonth); setDay(`${nextMonth}-01`);
   }
-  return (
-    <section className={styles.panel}>
-      <div className={styles.sectionHeading}><h2>Training history</h2>
-        <div className={styles.actions} aria-label="History view">{(["calendar", "list"] as const).map(mode => <button key={mode} type="button" className={styles.pill} aria-pressed={view === mode} onClick={() => setView(mode)}>{mode === "calendar" ? "Calendar" : "List"}</button>)}</div>
-      </div>
-      {view === "calendar" && rows && !error ? <>
-        <div className={styles.sectionHeading}>
-          <strong>{first.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })}</strong>
-          <div className={styles.actions}><button type="button" className={styles.pill} aria-label="Previous month" onClick={() => changeMonth(-1)}>‹</button>
-            <button type="button" className={styles.pill} onClick={() => { setMonth(today.slice(0, 7)); setDay(today); }}>Today</button>
-            <button type="button" className={styles.pill} aria-label="Next month" onClick={() => changeMonth(1)}>›</button></div>
-        </div>
-        <DiscoveryHint id="coach-calendar-day" text="Tap a day to see what they did." />
-        <div className={styles.trainingCalendar} role="group" aria-label="Training calendar">
-          {CALENDAR_WEEKDAYS.map(label => <small key={label}>{label.slice(0, 1)}</small>)}
-          {Array.from({ length: offset }, (_, index) => <span key={`gap-${index}`} />)}
-          {Array.from({ length: count }, (_, index) => {
-            const iso = `${month}-${String(index + 1).padStart(2, "0")}`;
-            const sessions = completedRows.filter(row => row.training_day === iso);
-            const plans = futureRows.filter(row => row.day === iso);
-            const fight = iso === fightDate;
-            return <button type="button" key={iso} aria-label={`${formatAppDate(iso)}: ${sessions.length} completed sessions${plans.length ? `, ${plans.length} planned` : ""}${fight ? ", Fight day" : ""}`} aria-pressed={day === iso} aria-current={iso === today ? "date" : undefined} onClick={() => setDay(iso)}>
-              {index + 1}<span className={styles.calendarDots}>{sessions.map(row => <i key={`${row.source}:${row.id}`} data-training-tone={trainingTone(row)} aria-label={trainingTone(row)} />)}{plans.map(row => <i key={`plan:${row.id}`} data-training-tone="planned" aria-label="Planned" />)}{fight ? <b className={styles.fightMarker} aria-label="Fight day">◆</b> : null}</span>
-            </button>;
-          })}
-        </div>
-        <div className={styles.calendarLegend}>{["strength", "sparring", "rehab", "modified", "training", "planned"].map(tone => <span key={tone}><i data-training-tone={tone} />{humanize(tone)}</span>)}</div>
-        <small className={styles.muted}>◆ Fight day</small>
-        {planError ? <p role="status" className={styles.muted}>Upcoming plan unavailable.</p> : null}
-        {busy ? <p role="status" className={styles.muted}>Loading earlier sessions…</p> : null}
-        <h3>{formatAppDate(day)}</h3>
-        {day === fightDate ? <div className={styles.plannedSession}><strong>◆ Fight day</strong><p>{[sport ? humanize(sport) : null, formatAppDate(fightDate)].filter(Boolean).join(" · ")}</p></div> : null}
-        {dayPlans.map(session => <article key={`${session.plan_id}:${session.id}`} className={styles.plannedSession}>
-          <button type="button" className={styles.plannedToggle} aria-expanded={openPlan === session.id} onClick={() => { setOpenPlan(openPlan === session.id ? null : session.id); setOpenBlock(null); }}><strong>{session.title}</strong><span>Planned ⌄</span></button>
-          {openPlan === session.id ? session.blocks.length ? <ol>{session.blocks.map((block, index) => <TrainingBlock key={index} block={block} index={index} open={openBlock === index} onToggle={() => setOpenBlock(openBlock === index ? null : index)} compact numbered={false} viewer="coach" planned />)}</ol> : <p className={styles.muted}>Exercise details unavailable.</p> : null}
-        </article>)}
-        {!busy && !shown.length && !dayPlans.length && day !== fightDate ? <p className={styles.empty}>No sessions recorded or planned for this day.</p> : null}
-      </> : null}
-      {error ? (
-        <div className={styles.error} role="alert">
-          Unable to load training history.
-          <button
-            className="ghost-button"
-            type="button"
-            onClick={() => {
-              setError(false);
-              setVisible(HISTORY_STEP);
-              setAttempt(attempt + 1);
-            }}
-          >
-            Retry
-          </button>
-        </div>
-      ) : !rows ? (
-        <Loading />
-      ) : view === "list" && !completedRows.length ? (
-        <p className={styles.empty}>No completed sessions recorded yet.</p>
-      ) : null}
+  const historyList = (
       <div className={styles.history}>
         {[...new Set(shown.map((row) => row.training_day))].map((day) => (
           <section
@@ -1508,6 +1473,72 @@ function TrainingHistory({
           </section>
         ))}
       </div>
+  );
+  return (
+    <section className={styles.panel}>
+      <div className={styles.sectionHeading}><h2>Training history</h2>
+        <div className={styles.actions} aria-label="History view">{(["calendar", "list"] as const).map(mode => <button key={mode} type="button" className={styles.pill} aria-pressed={view === mode} onClick={() => setView(mode)}>{mode === "calendar" ? "Calendar" : "List"}</button>)}</div>
+      </div>
+      {view === "calendar" && rows && !error ? <div className={styles.calendarLayout}>
+        {/* Desktop: the month on the left, the chosen day beside it. */}
+        <div className={styles.calendarPane}>
+        <div className={styles.sectionHeading}>
+          <strong>{first.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })}</strong>
+          <div className={styles.actions}><button type="button" className={styles.pill} aria-label="Previous month" onClick={() => changeMonth(-1)}>‹</button>
+            <button type="button" className={styles.pill} onClick={() => { setMonth(today.slice(0, 7)); setDay(today); }}>Today</button>
+            <button type="button" className={styles.pill} aria-label="Next month" onClick={() => changeMonth(1)}>›</button></div>
+        </div>
+        <DiscoveryHint id="coach-calendar-day" text="Tap a day to see what they did." />
+        <div className={styles.trainingCalendar} role="group" aria-label="Training calendar">
+          {CALENDAR_WEEKDAYS.map(label => <small key={label}>{label.slice(0, 1)}</small>)}
+          {Array.from({ length: offset }, (_, index) => <span key={`gap-${index}`} />)}
+          {Array.from({ length: count }, (_, index) => {
+            const iso = `${month}-${String(index + 1).padStart(2, "0")}`;
+            const sessions = completedRows.filter(row => row.training_day === iso);
+            const plans = futureRows.filter(row => row.day === iso);
+            const fight = iso === fightDate;
+            return <button type="button" key={iso} aria-label={`${formatAppDate(iso)}: ${sessions.length} completed sessions${plans.length ? `, ${plans.length} planned` : ""}${fight ? ", Fight day" : ""}`} aria-pressed={day === iso} aria-current={iso === today ? "date" : undefined} onClick={() => setDay(iso)}>
+              {index + 1}<span className={styles.calendarDots}>{sessions.map(row => <i key={`${row.source}:${row.id}`} data-training-tone={trainingTone(row)} aria-label={trainingTone(row)} />)}{plans.map(row => <i key={`plan:${row.id}`} data-training-tone="planned" aria-label="Planned" />)}{fight ? <b className={styles.fightMarker} aria-label="Fight day">◆</b> : null}</span>
+            </button>;
+          })}
+        </div>
+        <div className={styles.calendarLegend}>{["strength", "sparring", "rehab", "modified", "training", "planned"].map(tone => <span key={tone}><i data-training-tone={tone} />{humanize(tone)}</span>)}</div>
+        <small className={styles.muted}>◆ Fight day</small>
+        </div>
+        <div className={styles.dayPane}>
+        {planError ? <p role="status" className={styles.muted}>Upcoming plan unavailable.</p> : null}
+        {busy ? <p role="status" className={styles.muted}>Loading earlier sessions…</p> : null}
+        <h3>{formatAppDate(day)}</h3>
+        {day === fightDate ? <div className={styles.plannedSession}><strong>◆ Fight day</strong><p>{[sport ? humanize(sport) : null, formatAppDate(fightDate)].filter(Boolean).join(" · ")}</p></div> : null}
+        {dayPlans.map(session => <article key={`${session.plan_id}:${session.id}`} className={styles.plannedSession}>
+          <button type="button" className={styles.plannedToggle} aria-expanded={openPlan === session.id} onClick={() => { setOpenPlan(openPlan === session.id ? null : session.id); setOpenBlock(null); }}><strong>{session.title}</strong><span>Planned ⌄</span></button>
+          {openPlan === session.id ? session.blocks.length ? <ol>{session.blocks.map((block, index) => <TrainingBlock key={index} block={block} index={index} open={openBlock === index} onToggle={() => setOpenBlock(openBlock === index ? null : index)} compact numbered={false} viewer="coach" planned />)}</ol> : <p className={styles.muted}>Exercise details unavailable.</p> : null}
+        </article>)}
+        {!busy && !shown.length && !dayPlans.length && day !== fightDate ? <p className={styles.empty}>No sessions recorded or planned for this day.</p> : null}
+        {historyList}
+        </div>
+      </div> : null}
+      {error ? (
+        <div className={styles.error} role="alert">
+          Unable to load training history.
+          <button
+            className="ghost-button"
+            type="button"
+            onClick={() => {
+              setError(false);
+              setVisible(HISTORY_STEP);
+              setAttempt(attempt + 1);
+            }}
+          >
+            Retry
+          </button>
+        </div>
+      ) : !rows ? (
+        <Loading />
+      ) : view === "list" && !completedRows.length ? (
+        <p className={styles.empty}>No completed sessions recorded yet.</p>
+      ) : null}
+      {view === "calendar" && rows && !error ? null : historyList}
       {view === "list" && rows && !error && (visible < completedRows.length || next) ? (
         <button
           className={`ghost-button ${styles.showMore}`}
@@ -1596,6 +1627,7 @@ function FightWeight({ fighter: f, weight, failed }: { fighter: Fighter; weight:
         <p className={styles.empty}>No weight logged yet.</p>
       ) : (
         <>
+          <div className={styles.weightSummary}>
           {cut ? <div className={styles.cutStatus} data-recovery-tone={cut.tone === "red" ? "concern" : cut.tone === "amber" ? "caution" : cut.tone === "green" ? "good" : "unknown"}>
             <small>Weight-cut safety</small><strong>{cut.label}</strong><p>{cut.detail}</p>{weight.current_weight_recorded_at ? <small>Weight recorded · {formatAppDate(weight.current_weight_recorded_at.slice(0, 10))}</small> : null}
           </div> : null}
@@ -1635,6 +1667,7 @@ function FightWeight({ fighter: f, weight, failed }: { fighter: Fighter; weight:
                 <strong>{value}</strong>
               </div>
             ))}
+          </div>
           </div>
           {logged.length ? (
             <div className={`${weightStyles.trendCard} ${styles.compactWeight}`}>

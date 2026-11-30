@@ -1,6 +1,6 @@
 "use client";
 import { DiscoveryHint } from "@/components/once-hint";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { notifyFighterOfFeedback } from "@/lib/api";
 import { coachRpc } from "@/lib/coach";
 import { formatAppDate } from "@/lib/date-format";
@@ -43,6 +43,7 @@ export function CoachFeedback({ token, athleteId, source, targetId, exerciseRef 
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const fieldId = useId();
   useEffect(() => {
     let active = true;
     setNotes([]);
@@ -69,9 +70,17 @@ export function CoachFeedback({ token, athleteId, source, targetId, exerciseRef 
     {notes.map(note => <div key={note.id}><small>Coach {note.coach_name} · {formatAppDate(note.updated_at.slice(0, 10))}</small><p>{note.note}</p></div>)}
     {editable && !editing ? <button type="button" className="ghost-button" onClick={() => { setDraft(notes[0]?.note ?? ""); setEditing(true); }}><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>{notes.length ? "Edit feedback" : "Add feedback"}</button> : null}
     {editing ? <form onSubmit={event => { event.preventDefault(); void save(); }}>
-      <label>Feedback<textarea required maxLength={1500} value={draft} onChange={event => setDraft(event.target.value)} /></label>
-      <button type="submit" className="cta" disabled={busy || !draft.trim()}>{busy ? "Saving…" : "Save feedback"}</button>
-      <button type="button" className="ghost-button" disabled={busy} onClick={() => setEditing(false)}>Cancel</button>
+      {/* The app's own field style, not the browser's grey box. */}
+      <div className={`field ${styles.field}`}>
+        <label htmlFor={fieldId}>Feedback</label>
+        <textarea id={fieldId} required maxLength={1500} rows={3} value={draft} placeholder="What should they keep or change?"
+          aria-describedby={draft.length > 1200 ? `${fieldId}-count` : undefined} onChange={event => setDraft(event.target.value)} />
+        {draft.length > 1200 ? <small id={`${fieldId}-count`} className={styles.count}>{draft.length}/1500</small> : null}
+      </div>
+      <div className={styles.formActions}>
+        <button type="submit" className="cta" disabled={busy || !draft.trim()}>{busy ? "Saving…" : "Save feedback"}</button>
+        <button type="button" className="ghost-button" disabled={busy} onClick={() => setEditing(false)}>Cancel</button>
+      </div>
     </form> : null}
     {error ? <p role="alert">Coach feedback unavailable. <button type="button" className="ghost-button" onClick={() => { forgetRecordNotes(token, athleteId, source, targetId); setAttempt(value => value + 1); }}>Retry</button></p> : null}
   </div>;

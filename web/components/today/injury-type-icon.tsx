@@ -1,5 +1,10 @@
 import type { ReactNode } from "react";
-import type { TodayInjuryType, TodayOtherInjuryType } from "@/lib/today-injury-input";
+import { normalizeInjuryLabel } from "@/lib/injury-display";
+import { writeInjuryImpact } from "@/lib/injury-impact";
+import {
+  readTodayOtherInjuryType, recognizedTodayInjuryType, TODAY_INJURY_TYPE_OPTIONS, TODAY_OTHER_INJURY_TYPES,
+  type TodayInjuryType, type TodayOtherInjuryType,
+} from "@/lib/today-injury-input";
 
 type DisplayOnlyInjuryType = "infection" | "hernia" | "post_surgery";
 export type InjuryIconType = TodayInjuryType | TodayOtherInjuryType | DisplayOnlyInjuryType;
@@ -54,4 +59,28 @@ export function InjuryTypeIcon({ type }: { type: InjuryIconType }) {
     viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     {shape}
   </svg>;
+}
+
+// Resolve the icon for legacy display labels without changing the stored type.
+export function displayedInjuryType(injury: { display_injury_type?: string | null; description?: string | null },
+  label: string, detail: string): InjuryIconType {
+  const canonical = injury.display_injury_type;
+  if (canonical === "infection" || canonical === "hernia" || canonical === "post_surgery") return canonical;
+  const recognized = recognizedTodayInjuryType(canonical);
+  if (recognized && TODAY_OTHER_INJURY_TYPES[recognized as TodayOtherInjuryType]?.serious) return recognized;
+
+  const description = writeInjuryImpact(injury.description ?? "", "");
+  const specific = readTodayOtherInjuryType(description);
+  if (specific) return specific;
+  const firstSegment = description.split(". ", 1)[0].trim().toLowerCase();
+  if (firstSegment === "soreness" || firstSegment === "tightness" || firstSegment === "bruise") return firstSegment;
+
+  if (recognized) return recognized;
+  if (canonical === null) return "other";
+  const labels = [label, detail].map(value => normalizeInjuryLabel(value).toLowerCase());
+  const matches = (word: string) => labels.some(value => value === word || value.endsWith(` ${word}`));
+  const subtype = (Object.keys(TODAY_OTHER_INJURY_TYPES) as TodayOtherInjuryType[]).find(type =>
+    matches(type) || matches(TODAY_OTHER_INJURY_TYPES[type].word) || matches(TODAY_OTHER_INJURY_TYPES[type].label.toLowerCase()));
+  return subtype ?? TODAY_INJURY_TYPE_OPTIONS.find(option => option.value !== "other" && matches(option.value))?.value
+    ?? (detail === "Cut / laceration" ? "cut" : "other");
 }

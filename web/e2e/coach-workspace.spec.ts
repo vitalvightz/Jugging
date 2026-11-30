@@ -1957,7 +1957,8 @@ test("on a phone the fighter profile is a short list: sections start closed with
   // The coach's own choice wins, and is remembered for this fighter.
   await sparring.locator("summary").click();
   await expect.poll(open).toEqual([]);
-  expect(await page.evaluate(id => window.localStorage.getItem(`coach-fold:${id}:sparring`), fighterId)).toBe("closed");
+  // The fold saves on its toggle event, which lands after the click resolves.
+  await expect.poll(() => page.evaluate(id => window.localStorage.getItem(`coach-fold:${id}:sparring`), fighterId)).toBe("closed");
   await page.reload();
   await expect(page.locator("#training-history summary")).toBeVisible();
   await expect.poll(open).toEqual([]);
@@ -2064,7 +2065,10 @@ test("open injuries show the fighter's rehab stage", async ({ page, baseURL }) =
   await fixture(page, baseURL!, "coach", false, {}, [injured]);
   await page.route("**/api/coach/fighters/*/injuries/rehab", route => route.fulfill({ json: { shared: true, injuries: [
     { injury_id: "injury-1", stage: "restore", live_stages: ["calm", "restore"],
-      impact_rise: { from_impact: "not_limiting", to_impact: "limiting", changed_at: "2026-11-13T09:00:00+00:00" } },
+      impact_rise: { from_impact: "not_limiting", to_impact: "limiting", changed_at: "2026-11-13T09:00:00+00:00" },
+      display_injury_type: "strain", canonical_location: "hamstring", side: "left" },
+    { injury_id: "injury-2", stage: null, live_stages: [], impact_rise: null,
+      display_injury_type: "sprain", canonical_location: "ankle", side: "right" },
   ] } }));
   await page.goto(`/coach/fighters/${fighterId}`);
   const recovery = page.locator("section").filter({ has: page.getByRole("heading", { name: "Recovery", exact: true }) });
@@ -2073,5 +2077,25 @@ test("open injuries show the fighter's rehab stage", async ({ page, baseURL }) =
   await expect(hamstring.locator(".injury-stage-meter-steps > span")).toHaveCount(2);
   await expect(hamstring).toContainText("⚠ Impact up since Fri 13 Nov: Not limiting me → Limiting me");
   // An injury without a resolved stage keeps its plain row.
-  await expect(recovery.locator("li").filter({ hasText: "Right ankle" })).not.toContainText(/Rehab|Impact up/);
+  const ankle = recovery.locator("li").filter({ hasText: "Right ankle" });
+  await expect(ankle).not.toContainText(/Rehab|Impact up/);
+  // The same type badge the athlete sees on Today.
+  await expect(hamstring.locator('.today-injury-type-icon[data-icon="zap"]')).toBeVisible();
+  await expect(ankle.locator('.today-injury-type-icon[data-icon="rotate-ccw"]')).toBeVisible();
+});
+
+test("on desktop recent check-ins sit three across and sparring reports two across", async ({ page, baseURL }) => {
+  const days = ["2026-11-15", "2026-11-14", "2026-11-13"];
+  await fixture(page, baseURL!, "coach", false, {}, [{ ...fighter,
+    recovery: days.map(day => ({ day, sleep: "good", body: "normal", source: "today" })),
+    sparring_reports: days.slice(0, 2).map(day => ({ id: `report-${day}`, day, intensity: "light", rounds: 2, round_seconds: 180, head_contact: "none", rocked: false })),
+  }]);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`/coach/fighters/${fighterId}`);
+  const tops = async (selector: string) => Promise.all((await page.locator(selector).all()).map(async item => Math.round((await item.boundingBox())!.y)));
+  await expect(page.locator("#recovery li").filter({ hasText: "Sleep: Good" })).toHaveCount(3);
+  expect(new Set(await tops("#recovery ul:last-of-type > li")).size).toBe(1);
+  await expect(page.locator("#sparring li")).toHaveCount(2);
+  expect(new Set(await tops("#sparring li")).size).toBe(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
