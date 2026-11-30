@@ -1850,3 +1850,51 @@ test("a medical hold stays visible when collapsed even beside permissive reporte
     assert.match(ui.container.querySelector(".today-injury-summary-row")?.textContent ?? "", /Full training \/ contact/);
   } finally { ui.cleanup(); }
 });
+
+test("saved injuries show the canonical type icon and normalized highlight", () => {
+  const { container, root } = mountMain([
+    { ...BLISTER, id: "oblique", body_area: "Internal obliques", label: "Internal obliques",
+      description: "pulled it", canonical_location: "obliques", display_injury_type: "strain" },
+    { ...BLISTER, id: "unknown", body_area: "Unrecognised", label: "Unrecognised",
+      description: "", display_injury_type: null },
+  ]);
+  try {
+    const icons = [...container.querySelectorAll(".today-injury-summary-icon")];
+    assert.ok(icons[0]?.querySelector(".anatomy-highlight"));
+    assert.ok(icons[0]?.querySelector('[data-icon="zap"]'));
+    assert.equal(icons[1]?.querySelector(".anatomy-highlight"), null);
+    assert.ok(icons[1]?.querySelector('[data-icon="ellipsis"]'));
+  } finally {
+    unmountMain(container, root);
+  }
+});
+
+test("Add injury highlights Core when the matched area is internal obliques", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => Response.json([{
+    location: "obliques", area: "internal obliques", side: "", detail: "internal obliques strain",
+    trigger: null, injury_type: "strain",
+  }]);
+  const { container, root } = mountMain();
+  try {
+    await click(button(container, EMPTY_INJURY_TRIGGER));
+    await click(button(container, "Enter manually"));
+    const area = document.querySelector<HTMLInputElement>("#today-injury-area");
+    assert.ok(area);
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value")?.set;
+    assert.ok(setter);
+    await act(async () => {
+      setter.call(area, "internal obliques strain");
+      area.dispatchEvent(new window.Event("input", { bubbles: true }));
+    });
+    await click(button(container, "Find matching area"));
+    const selection = document.querySelector(".today-injury-selection");
+    assert.equal(selection?.querySelector("strong")?.textContent, "Internal obliques");
+    assert.ok(selection?.querySelector(".anatomy-highlight"));
+    assert.equal(document.querySelector('[aria-label="Core"]')?.getAttribute("aria-pressed"), "true");
+    assert.ok(document.querySelector('[data-icon="zap"]'));
+  } finally {
+    unmountMain(container, root);
+    globalThis.fetch = originalFetch;
+  }
+});

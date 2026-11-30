@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import pytest
 
 from fightcamp import injury_synonyms
@@ -54,6 +57,7 @@ def test_every_registered_location_alias(alias, location):
     ("left ACL", "knee", "left", None),
     ("pulled hammy", "hamstring", "", "strain"),
     ("rolled ankle", "ankle", "", "sprain"),
+    ("left internal obliques strain", "obliques", "left", "strain"),
     ("torn ACL", "knee", "", "acl_tear"),
     ("concussion", "head", "", "concussion"),
     ("tennis elbow", "elbow", "", "tendonitis"),
@@ -124,3 +128,11 @@ def test_location_matching_runs_once_when_spelling_is_unchanged(monkeypatch):
 @pytest.mark.parametrize("note", ["pain landing at an angle", "feels sore when running"])
 def test_typo_recovery_does_not_invent_anatomy(note):
     assert all(not suggestion["location"] for suggestion in preview_injury_note(note))
+
+
+def test_body_map_uses_current_location_vocabulary():
+    artifact = Path(__file__).resolve().parents[1] / "web/lib/body-map-aliases.generated.json"
+    groups = json.loads(artifact.read_text(encoding="utf-8"))
+    assert {alias: location for location, aliases in groups.items() for alias in aliases} == {
+        alias: location for alias, location in injury_synonyms.LOCATION_MAP.items() if location != "unspecified"
+    }

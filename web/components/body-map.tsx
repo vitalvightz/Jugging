@@ -2,6 +2,8 @@
 
 import { type PointerEvent, useEffect, useId, useRef, useState } from "react";
 
+import anatomyAliases from "@/lib/body-map-aliases.generated.json";
+
 import { profileArm, profileArmContours, profileArmPose, profileArmRegions, profileContours, profileFarLeg, profileOutline, profileRegions } from "./body-map-profile";
 
 const views = ["front", "left", "back", "right"] as const;
@@ -16,6 +18,8 @@ export type BodyMapSelection = {
   // still match by label.
   zone?: string;
   label: string;
+  location?: string;
+  laterality?: string | null;
   active?: boolean;
   severity?: BodyMapSeverity | "";
 };
@@ -170,7 +174,6 @@ const SILHOUETTE_HALF = [
 function findSelectionForZone(
   selections: BodyMapSelection[],
   zoneKey: string,
-  zoneLabel: string,
 ): BodyMapSelection | undefined {
   // Prefer the stable zone key so the zone stays lit even after the athlete
   // rewrites the free-text area. Fall back to a label match for legacy or
@@ -179,8 +182,8 @@ function findSelectionForZone(
   if (byZone) {
     return byZone;
   }
-  const target = zoneLabel.toLowerCase();
-  return selections.find((entry) => !entry.zone && entry.label.trim().toLowerCase() === target);
+  return selections.find(entry => !entry.zone &&
+    bodyMapSectionCandidates(entry.label, entry.location, entry.laterality).includes(zoneKey));
 }
 
 // Original contours use the viewer-left half of the existing 180 × 316 figure.
@@ -261,26 +264,74 @@ function AnatomyLines({ side }: { side: "front" | "back" }) {
   </g>;
 }
 
+// Map canonical anatomy onto the sections the figure actually draws. Some
+// specific areas (e.g. fingers) share a highlight while keeping their own label.
+const sectionsByLocation: Record<keyof typeof anatomyAliases, string> = {
+  achilles: "achilles", ankle: "ankle", biceps: "bicep", calf: "calf",
+  chest: "chest", core: "core", elbow: "elbow", eye: "head", face: "head",
+  fingers: "hand", foot: "foot", forearm: "forearm", glute: "glute", glutes: "glute",
+  groin: "groin", hamstring: "ham", hand: "hand", head: "head", heel: "foot",
+  hip: "hip", "hip flexor": "hip", jaw: "head", knee: "knee",
+  "lower back": "lower_back", neck: "head", obliques: "core", quads: "quad",
+  shin: "shin", shoulder: "shoulder", "si joint": "lower_back", toe: "foot",
+  triceps: "tricep", "upper back": "upper_back", wrist: "wrist",
+};
+
+const sectionsByAlias = new Map<string, string>();
+for (const [location, aliases] of Object.entries(anatomyAliases)) {
+  const section = sectionsByLocation[location as keyof typeof anatomyAliases];
+  for (const alias of aliases) sectionsByAlias.set(normalizeMapLocation(alias), section);
+  sectionsByAlias.set(location, section);
+}
+// Keep drawn sections and landmarks more specific than the training taxonomy.
+for (const [alias, section] of Object.entries({
+  "head / neck": "head", rib: "ribs", ribs: "ribs", ribcage: "ribs",
+  "rib cage": "ribs", traps: "traps", trapezius: "traps", sternum: "chest",
+  pelvis: "hip", pelvic: "hip", coccyx: "lower_back", tailbone: "lower_back",
+})) sectionsByAlias.set(alias, section);
+
 function normalizeMapLocation(location: string) {
-  return location.trim().toLowerCase().replaceAll("_", " ").replace(/\b(glute|bicep|quad|tricep)s\b/g, "$1").replace(/ \(both sides\)$/, "");
+  return location.trim().toLowerCase().replaceAll("_", " ").replace(/\s+/g, " ");
+}
+
+const broadSections = new Map<string, string[]>([
+  ["arm", ["bicep", "elbow", "forearm"]], ["upper arm", ["bicep"]],
+  ["leg", ["quad", "knee", "shin"]], ["lower leg", ["shin"]], ["thigh", ["quad"]],
+  ["torso", ["chest", "core"]], ["trunk", ["chest", "core"]],
+  ["back", ["upper_back", "lower_back"]], ["spine", ["upper_back", "lower_back"]],
+]);
+for (const name of ["arm", "upper arm", "leg", "lower leg", "thigh"] as const) {
+  broadSections.set(`${name}s`, broadSections.get(name)!);
+}
+
+function bodyMapSectionCandidates(area: string, location?: string | null, laterality?: string | null) {
+  const normalizedArea = normalizeMapLocation(area);
+  const side = normalizedArea.endsWith(" (both sides)") ? "both"
+    : /^(left|right|both|bilateral) /.exec(normalizedArea)?.[1] ?? laterality;
+  const unqualified = normalizedArea.replace(/^(left|right|both|bilateral) /, "").replace(/ \(both sides\)$/, "");
+  const section = sectionsByAlias.get(unqualified) ?? sectionsByAlias.get(normalizeMapLocation(location ?? ""));
+  const sections = section ? [section] : broadSections.get(unqualified) ?? [];
+  return sections.flatMap(key => {
+    if (FRONT_ZONES[key] || BACK_ZONES[key]) return [key];
+    if (side === "left" || side === "right") return [`${side[0]}_${key}`];
+    return [`l_${key}`, `r_${key}`];
+  });
 }
 
 export function RegionThumbnail({ area, zone, location, laterality }: { area: string; zone?: string; location?: string | null; laterality?: string | null }) {
-  const canonical = location ? normalizeMapLocation(location) : undefined;
-  const sidePrefix = laterality === "left" || laterality === "right" ? laterality + " " : "";
-  const labels = [sidePrefix && canonical ? sidePrefix + canonical : undefined, normalizeMapLocation(area), canonical];
+  const keys = zone && (FRONT_ZONES[zone] || BACK_ZONES[zone])
+    ? [zone] : bodyMapSectionCandidates(area, location, laterality);
   for (const side of ["front", "back"] as const) {
     const zones = side === "front" ? FRONT_ZONES : BACK_ZONES;
-    const entries = Object.entries(zones);
-    const matches = zone ? entries.filter(([key]) => key === zone) : labels.map(label =>
-      entries.filter(([, region]) => label === region.label.toLowerCase() ||
-        label === region.label.toLowerCase().replace(/^(left|right) /, ""))).find(group => group.length) ?? [];
+    const matches = Object.entries(zones).filter(([key]) => keys.includes(key));
     if (!matches.length) continue;
     const centerX = matches.reduce((sum, [, region]) => sum + region.cx, 0) / matches.length;
     const shoulder = matches.some(([key]) => key.endsWith("_shoulder"));
     const x = shoulder ? (centerX + 90) / 2 : centerX;
-    const y = matches[0][1].cy - (shoulder ? 8 : 0);
-    const size = Math.max(shoulder ? 76 : 64, ...matches.map(([, region]) => 2 * Math.abs(region.cx - x) + 34));
+    const heights = matches.map(([, region]) => region.cy);
+    const y = (Math.min(...heights) + Math.max(...heights)) / 2 - (shoulder ? 8 : 0);
+    const size = Math.max(shoulder ? 76 : 64, ...matches.map(([, region]) =>
+      2 * Math.max(Math.abs(region.cx - x), Math.abs(region.cy - y)) + 34));
     return <svg className="injury-anatomy" aria-hidden="true" viewBox={`${x - size / 2} ${y - size / 2} ${size} ${size}`}>
       <Figure />
       {Object.entries(zones).filter(([, region]) => region.layer !== "joint").map(([key, region]) =>
@@ -304,19 +355,11 @@ function profileZones(side: "left" | "right") {
 const zonesByView = { front: FRONT_ZONES, back: BACK_ZONES, left: profileZones("left"), right: profileZones("right") };
 
 export function injuryOpeningView(area: string, location?: string | null, laterality?: string | null): BodyMapSide {
-  const labels = [area, [laterality, location].filter(Boolean).join(" "), location ?? ""]
-    .map(normalizeMapLocation);
-  for (const label of labels) {
-    for (const view of ["front", "back"] as const) {
-      const match = Object.entries(zonesByView[view]).find(([, zone]) =>
-        zone.label.toLowerCase() === label || zone.label.toLowerCase().replace(/^(left|right) /, "") === label);
-      if (match) {
-        if (/^(left|right) (hip|shoulder)$/.test(label)) return label.startsWith("left") ? "left" : "right";
-        return view;
-      }
-    }
+  const keys = bodyMapSectionCandidates(area, location, laterality);
+  if (keys.length === 1 && /^[lr]_(hip|shoulder)$/.test(keys[0])) {
+    return keys[0].startsWith("l_") ? "left" : "right";
   }
-  return "front";
+  return keys.some(key => BACK_ZONES[key] && !FRONT_ZONES[key]) ? "back" : "front";
 }
 
 const searchableRegions = Object.entries({ ...FRONT_ZONES, ...BACK_ZONES });
@@ -326,20 +369,13 @@ export function bodyMapZoneLabel(zone: string) {
 }
 
 // Resolve only an unambiguous existing zone; never guess a missing side.
-export function recognizedBodyMapZone(area: string) {
-  const label = normalizeMapLocation(area)
-    .replace(/\bbiceps\b/g, "bicep")
-    .replace(/\bquads\b/g, "quad")
-    .replace(/\btriceps\b/g, "tricep");
-  const unqualified = label.replace(/^(left|right) /, "");
-  return searchableRegions.find(([, zone]) =>
-    normalizeMapLocation(zone.label) === label
-    || ((unqualified === "head" || unqualified === "neck") && zone.label === "Head / Neck"));
+export function recognizedBodyMapZone(area: string, location?: string | null, laterality?: string | null) {
+  const keys = bodyMapSectionCandidates(area, location, laterality);
+  return keys.length === 1 ? searchableRegions.find(([key]) => key === keys[0]) : undefined;
 }
 
 export function bodyMapLocationHasSides(location: string) {
-  return searchableRegions.some(([key, zone]) =>
-    key.startsWith("l_") && zone.label.toLowerCase() === `left ${normalizeMapLocation(location)}`);
+  return bodyMapSectionCandidates(location).some(key => key.startsWith("l_"));
 }
 
 function isOneEditAway(query: string, word: string) {
@@ -356,6 +392,11 @@ function isOneEditAway(query: string, word: string) {
 function findRegions(query: string) {
   const tokens = query.toLowerCase().match(/[a-z]+/g) ?? [];
   if (!tokens.length) return [];
+  const exactKeys = bodyMapSectionCandidates(query);
+  if (exactKeys.length) {
+    return searchableRegions.filter(([key]) => exactKeys.includes(key))
+      .map(([key, zone]) => ({ key, zone, score: 0 }));
+  }
   return searchableRegions.flatMap(([key, zone]) => {
     const words = zone.label.toLowerCase().match(/[a-z]+/g) ?? [];
     const scores = tokens.map(token => Math.min(...words.map(word =>
@@ -448,7 +489,7 @@ export function BodyMap({ side, selections, onZoneSelect, onSideChange, showRegi
   const activeSelection = selections.find(selection => selection.active !== false);
   const regions = Object.entries(zones);
   const visibleZones = regions.filter(([key, zone]) =>
-    zone.layer === layer || zone.layer === "both" || findSelectionForZone(selections, key, zone.label),
+    zone.layer === layer || zone.layer === "both" || findSelectionForZone(selections, key),
   );
   function choose(key: string, zone: Zone) {
     onZoneSelect(key, zone.label);
@@ -518,7 +559,7 @@ export function BodyMap({ side, selections, onZoneSelect, onSideChange, showRegi
               </g> : null}
               {visibleZones.map(([key, zone]) => {
                 const region = key.replace(/^[lr]_/, "");
-                const selection = findSelectionForZone(selections, key, zone.label);
+                const selection = findSelectionForZone(selections, key);
                 const used = Boolean(selection);
                 const joint = zone.layer === "joint" || (layer === "joint" && zone.layer === "both" && key !== "head" && key !== "upper_back" && key !== "lower_back");
                 const rx = zone.rx ?? 7; const ry = zone.ry ?? 7;
@@ -560,7 +601,7 @@ export function BodyMap({ side, selections, onZoneSelect, onSideChange, showRegi
         </div>
         <div className="body-map-region-list" role="group" aria-label="Matching body areas">
           {matches.map(({ key, zone }) => <button key={key} type="button" aria-label={`Choose ${zone.label}`}
-            aria-pressed={Boolean(findSelectionForZone(selections, key, zone.label))}
+            aria-pressed={Boolean(findSelectionForZone(selections, key))}
             onClick={() => choose(key, zone)}>{zone.label}</button>)}
         </div>
         <p className="body-map-search-status" role="status">

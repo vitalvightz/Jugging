@@ -1145,6 +1145,8 @@ export type InjuryFlagRecord = {
   // Clean, athlete-facing label derived server-side from the injury synonym
   // logic (e.g. "Left wrist tightness"). Present on Today's open_injuries.
   label?: string;
+  /** Today only: canonical injury type from the backend injury vocabulary. */
+  display_injury_type?: string | null;
   /** Backend-owned normalized anatomy. The client must not parse injury text. */
   canonical_location?: string | null;
   region_group?:

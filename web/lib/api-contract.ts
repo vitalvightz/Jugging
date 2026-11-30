@@ -41,7 +41,7 @@ type Declared<WebType, Served, Unsent extends PropertyKey = never> = [
 //
 // Fields the web reads that the API's schema does not declare:
 // - InjuryFlagRecord label / canonical_location / region_group / load_region /
-//   consequence: added to Today's injury rows, which the API sends untyped
+//   consequence / display_injury_type: added to Today's injury rows, which the API sends untyped
 //   (CommandView.open_injuries), not as InjuryFlagRecord.
 
 export type ReadActiveInjuryRegion = Reads<Api.ActiveInjuryRegion, Web.ActiveInjuryRegion>;
@@ -171,7 +171,7 @@ export type DeclaredFeedbackRecord = Expect<Declared<Web.FeedbackRecord, Api.Fee
 export type DeclaredGenerationJobResponse = Expect<Declared<Web.GenerationJobResponse, Api.GenerationJobResponse>>;
 export type DeclaredGenerationRequestPayloadSummary = Expect<Declared<Web.GenerationRequestPayloadSummary, Api.GenerationRequestPayloadSummary>>;
 export type DeclaredGuidedInjuryInput = Expect<Declared<Web.GuidedInjuryInput, Api.GuidedInjuryInput>>;
-export type DeclaredInjuryFlagRecord = Expect<Declared<Web.InjuryFlagRecord, Api.InjuryFlagRecord, "label" | "canonical_location" | "region_group" | "load_region" | "consequence">>;
+export type DeclaredInjuryFlagRecord = Expect<Declared<Web.InjuryFlagRecord, Api.InjuryFlagRecord, "label" | "canonical_location" | "region_group" | "load_region" | "consequence" | "display_injury_type">>;
 export type DeclaredLoadPrescription = Expect<Declared<Web.LoadPrescription, Api.LoadPrescription>>;
 export type DeclaredMeResponse = Expect<Declared<Web.MeResponse, Api.MeResponse>>;
 export type DeclaredMeasuredValue = Expect<Declared<Web.MeasuredValue, Api.MeasuredValue>>;

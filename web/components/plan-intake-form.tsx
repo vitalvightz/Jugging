@@ -2090,14 +2090,19 @@ export function PlanIntakeForm() {
     }
   }
 
+  function hasAddedInjuryNoteSuggestion(suggestion: InjuryNoteSuggestion, side: string, area: string) {
+    const canonical = formatRecognizedInjuryArea(suggestion.location, side).toLowerCase();
+    return guidedInjuries.some(injury => {
+      if (!area) return injury.notes === suggestion.detail;
+      const existing = injury.area.trim().toLowerCase();
+      return existing === area.toLowerCase() || existing === canonical;
+    });
+  }
+
   function addInjuryNoteSuggestion(suggestion: InjuryNoteSuggestion, side: string) {
-    const label = [side, suggestion.location].filter(Boolean).join(" ");
-    const zone = recognizedBodyMapZone(label);
     const area = formatRecognizedInjuryArea(suggestion.area || suggestion.location, side);
-    if (guidedInjuries.some(injury => area
-      ? (zone && (injury.zone === zone[0] || injury.area.trim().toLowerCase() === zone[1].label.toLowerCase()))
-        || injury.area.trim().toLowerCase() === area.toLowerCase()
-      : injury.notes === suggestion.detail)) return;
+    if (hasAddedInjuryNoteSuggestion(suggestion, side, area)) return;
+    const zone = recognizedBodyMapZone(area, suggestion.location, side);
     const injuries = guidedInjuries.filter(hasGuidedInjuryContent);
     if (injuries.length >= 64) {
       setInjuryNoteError("The injury list is full. Edit an existing injury card to add more detail.");
@@ -3260,11 +3265,7 @@ export function PlanIntakeForm() {
                           <div className="gi-clear-confirm-actions">
                             {(!suggestion.side && bodyMapLocationHasSides(suggestion.location) ? ["left", "right", ""] : [suggestion.side]).map(side => {
                               const area = formatRecognizedInjuryArea(suggestion.area || suggestion.location, side);
-                              const zone = recognizedBodyMapZone([side, suggestion.location].filter(Boolean).join(" "));
-                              const added = guidedInjuries.some(injury => area
-                                ? (zone && (injury.zone === zone[0] || injury.area.trim().toLowerCase() === zone[1].label.toLowerCase()))
-                                  || injury.area.trim().toLowerCase() === area.toLowerCase()
-                                : injury.notes === suggestion.detail);
+                              const added = hasAddedInjuryNoteSuggestion(suggestion, side, area);
                               return <button key={side} type="button" className="secondary-button" disabled={added}
                                 onClick={() => addInjuryNoteSuggestion(suggestion, side)}>
                                 {area ? (added ? `Added ${area}` : `Add ${area}`) : added ? "Added" : "Choose area"}

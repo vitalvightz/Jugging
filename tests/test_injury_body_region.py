@@ -142,3 +142,15 @@ def test_safe_session_enrichment_failure_fails_closed(monkeypatch: pytest.Monkey
     )
     assert row["load_region"] == "unknown"
     assert row["consequence"] == "structural"
+
+
+def test_today_payload_classifies_display_type_from_shared_synonyms() -> None:
+    rows = _with_safe_session_context([
+        {"body_area": "ankle", "description": "rolled it"},
+        {"body_area": "internal obliques", "description": "pulled"},
+        {"body_area": "knee", "description": "ACL tear"},
+        {"body_area": "shoulder", "description": "no fracture"},
+        {"body_area": "hip", "description": "post-surgery"},
+    ])
+    assert [row["display_injury_type"] for row in rows] == ["sprain", "strain", "acl_tear", None, "post_surgery"]
+    assert rows[1]["canonical_location"] == "obliques"

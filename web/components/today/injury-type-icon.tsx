@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import type { TodayInjuryType, TodayOtherInjuryType } from "@/lib/today-injury-input";
 
+type DisplayOnlyInjuryType = "infection" | "hernia" | "post_surgery";
+export type InjuryIconType = TodayInjuryType | TodayOtherInjuryType | DisplayOnlyInjuryType;
+
 /* Lucide 0.468.0
 ISC License
 
@@ -38,10 +41,13 @@ const icons = {
   laceration: { name: "scissors", shape: <><circle cx="6" cy="6" r="3" /><path d="M8.12 8.12 12 12" /><path d="M20 4 8.12 15.88" /><circle cx="6" cy="18" r="3" /><path d="M14.8 14.8 20 20" /></> },
   abrasion: { name: "grip", shape: <><circle cx="12" cy="5" r="1" /><circle cx="19" cy="5" r="1" /><circle cx="5" cy="5" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" /><circle cx="12" cy="19" r="1" /><circle cx="19" cy="19" r="1" /><circle cx="5" cy="19" r="1" /></> },
   blister: { name: "circle", shape: <><circle cx="12" cy="12" r="10" fill="currentColor" /></> },
+  infection: { name: "infection", shape: <><circle cx="12" cy="12" r="5" /><path d="M12 2v5m0 10v5M2 12h5m10 0h5M5 5l3.5 3.5m7 7L19 19M5 19l3.5-3.5m7-7L19 5" /><circle cx="12" cy="12" r="1" /></> },
+  hernia: { name: "hernia", shape: <><path d="M5 5v14m14-14v14M5 12h3a4 4 0 0 1 8 0h3" /><path d="M9 19h6" /></> },
+  post_surgery: { name: "post-surgery", shape: <><path d="M3 12h18M6 8v8m6-8v8m6-8v8" /></> },
   other: { name: "ellipsis", shape: <><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" /></> },
-} satisfies Record<Exclude<TodayInjuryType | TodayOtherInjuryType, "pain" | "ligament_tear" | "tendon_rupture" | "muscle_rupture">, { name: string; shape: ReactNode }>;
+} satisfies Record<Exclude<InjuryIconType, "pain" | "ligament_tear" | "tendon_rupture" | "muscle_rupture">, { name: string; shape: ReactNode }>;
 
-export function InjuryTypeIcon({ type }: { type: TodayInjuryType | TodayOtherInjuryType }) {
+export function InjuryTypeIcon({ type }: { type: InjuryIconType }) {
   const { name, shape } = icons[type === "pain" ? "soreness" : type === "muscle_rupture" ? "strain"
     : type === "ligament_tear" || type === "tendon_rupture" ? "dislocation" : type];
   return <svg className="today-injury-type-icon" data-icon={name} aria-hidden="true" focusable="false"
