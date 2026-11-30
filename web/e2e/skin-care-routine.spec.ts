@@ -35,8 +35,8 @@ async function open(page: Page, baseURL: string, mode: "multiple" | "rest" | "re
         : ["Cover it before every session."],
       contact_rule: "Covering it doesn't clear contact. Clinician and contact restrictions still apply.",
       watch_for: ["Spreading redness", "Heat or swelling", "Pus or fever", "Worsening pain"],
-      get_help: ["If any of these appear, or pain or swelling keeps increasing.", "If dirt stays in it after rinsing."],
-      urgent_help: "Get urgent help for uncontrolled bleeding, a deep or gaping wound, an embedded object (leave it in place), or changes in feeling, movement or circulation." };
+      get_help: ["Seek medical help for signs of infection, worsening pain or swelling.", "If dirt stays in it after rinsing."],
+      urgent_help: "Get urgent help for uncontrolled bleeding, deep or gaping wounds, embedded objects or changes in sensation, movement or circulation. Never remove embedded objects." };
     view.today.primary_safety_notice = mode === "multiple"
       ? notice("skin_local_protection", "cut-1", "Protect the area", "Protect the left eyebrow cut from rubbing or contact.")
       : notice("skin_care", "graze-1", "Skin care active", "Keep the left elbow graze clean and covered.");
