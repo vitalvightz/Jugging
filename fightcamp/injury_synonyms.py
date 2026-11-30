@@ -13,6 +13,7 @@ from .injury_negation import (
 from .regex_config import compile_regex
 from .injury_taxonomy import get_required_flags
 from .injury_location_registry import build_location_synonym_map
+from .injury_spelling import correct_injury_spelling
 
 _SPACY_AVAILABLE = importlib.util.find_spec("spacy") is not None
 _RAPIDFUZZ_AVAILABLE = importlib.util.find_spec("rapidfuzz") is not None
@@ -1774,7 +1775,8 @@ def canonicalize_injury_type(text: str, threshold: int = 85) -> str | None:
     """
     from .injury_scoring import score_injury_phrase
 
-    scored = score_injury_phrase(text or "")
+    text = correct_injury_spelling(text or "")
+    scored = score_injury_phrase(text)
     scored_type = scored.get("injury_type")
     if scored_type and scored_type != "unspecified":
         return scored_type
@@ -1878,6 +1880,7 @@ def canonicalize_location(text: str, threshold: int = 85) -> str | None:
     2) Context routing for 'spine/back' mentions into neck / upper_back / lower_back,
     3) Fuzzy fallback (partial-ratio).
     """
+    text = correct_injury_spelling(text or "")
     nlp = get_nlp()
     if not nlp:
         lowered = text.lower()
@@ -1950,7 +1953,8 @@ def canonicalize_locations(text: str) -> dict[str, str]:
     Prefer longest non-overlapping spans; do not promote a fuzzy guess to an
     automatically selected card. The original single-location API stays intact.
     """
-    text = " ".join(remove_negated_phrases(text.lower()).split())
+    # Repair typos before negation so "no shoudler pain" stays negated.
+    text = " ".join(remove_negated_phrases(correct_injury_spelling(text.lower())).split())
     if not text:
         return {}
     nlp = get_nlp()
@@ -1990,7 +1994,8 @@ def canonicalize_locations(text: str) -> dict[str, str]:
 
 def parse_injury_phrase(phrase: str) -> tuple[str | None, str | None]:
     """Extract canonical injury type and location from an injury phrase."""
-    cleaned = remove_negated_phrases(phrase.lower())
+    # Repair typos before negation so "no shoudler pain" stays negated.
+    cleaned = remove_negated_phrases(correct_injury_spelling(phrase.lower()))
     cleaned = _strip_surrounding_punct(cleaned)
     if not cleaned:
         return None, None
