@@ -142,3 +142,24 @@ test("a reopened injury note preserves the wording and adds suggestions to exist
     await ui.cleanup();
   }
 });
+
+test("injury note suggestions deduplicate synonyms without merging opposite sides", async () => {
+  const previousFetch = globalThis.fetch;
+  globalThis.fetch = async (input) => {
+    if (String(input).endsWith("/onboarding/draft")) return Response.json({ ok: true, updated_at: "" });
+    return Response.json([{ location: "knee", area: "knee", side: "", detail: "knee pain" }]);
+  };
+  const ui = await mountInjuries([{ ...EMPTY_GUIDED_INJURY, area: "Left kneecap", zone: "l_knee", severity: "moderate" }], "knee pain");
+  try {
+    await ui.press("Review note");
+    const buttons = [...ui.host.querySelectorAll("button")];
+    const left = buttons.find(button => /^added left knee$/i.test(button.textContent?.trim() ?? ""));
+    const right = buttons.find(button => /^add right knee$/i.test(button.textContent?.trim() ?? ""));
+    assert.ok(left?.disabled);
+    assert.ok(right && !right.disabled);
+    assert.equal(ui.host.querySelectorAll(".injury-card-streamlined").length, 1);
+  } finally {
+    globalThis.fetch = previousFetch;
+    await ui.cleanup();
+  }
+});

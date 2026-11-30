@@ -113,6 +113,16 @@ export const TODAY_OTHER_INJURY_TYPES: Record<TodayOtherInjuryType, { label: str
   blister: { label: "Blister", word: "blister" },
 };
 
+/** Convert the backend's canonical type to an option in the Today picker. */
+export function recognizedTodayInjuryType(type: string | null | undefined): Exclude<TodayInjuryType, "other"> | TodayOtherInjuryType | undefined {
+  const option = type === "contusion" ? "bruise"
+    : type === "graze" ? "abrasion"
+    : type === "nerve_involvement" || type === "acute_nerve_issue" ? "nerve"
+    : /^(acl|mcl|lcl|pcl)_tear$/.test(type ?? "") ? "ligament_tear" : type;
+  if (option === "soreness" || option === "tightness" || option === "bruise") return option;
+  return option && Object.hasOwn(TODAY_OTHER_INJURY_TYPES, option) ? option as TodayOtherInjuryType : undefined;
+}
+
 const TODAY_SKIN_TYPES: TodayOtherInjuryType[] = ["cut", "laceration", "abrasion", "blister"];
 
 /**

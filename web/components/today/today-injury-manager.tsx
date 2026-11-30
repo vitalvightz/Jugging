@@ -14,7 +14,7 @@ import {
 import { InjuryNoteLookup } from "@/components/injury-note-lookup";
 import { LevelSlider } from "@/components/rating-controls";
 import { Collapse } from "@/components/today/collapse";
-import { InjuryTypeIcon } from "./injury-type-icon";
+import { InjuryTypeIcon, type InjuryIconType } from "./injury-type-icon";
 import { InjuryChevron, InjuryDetailSheet } from "@/components/today/injury-detail-sheet";
 import { EffectiveClinicianClearanceStatus, InjuryCareStatus, InjuryClearance, injuryClearanceLabel, formatNextDay, rehabReservedBySession } from "@/components/today/injury-care-status";
 import { RehabProgressStatus, RehabStageMeter, rehabStageLabel, rehabSafetyHold } from "@/components/today/rehab-progress-status";
@@ -37,6 +37,7 @@ import {
   readShoulderScope, stripShoulderScope, writeShoulderScope, type ShoulderScope,
   getTodayOtherInjuryTypes,
   readTodayOtherInjuryType,
+  recognizedTodayInjuryType,
   isInjuryEntryLimited,
   limitInjuryEntryText,
 } from "@/lib/today-injury-input";
@@ -260,15 +261,26 @@ function getInjuryType(injury: InjuryFlagRecord): string {
 }
 
 // Resolve the icon for legacy display labels without changing the stored type.
-function displayedInjuryType(injury: InjuryFlagRecord, label: string, detail: string) {
-  const specific = readTodayOtherInjuryType(writeInjuryImpact(injury.description, ""));
+function displayedInjuryType(injury: InjuryFlagRecord, label: string, detail: string): InjuryIconType {
+  const canonical = injury.display_injury_type;
+  if (canonical === "infection" || canonical === "hernia" || canonical === "post_surgery") return canonical;
+  const recognized = recognizedTodayInjuryType(canonical);
+  if (recognized && TODAY_OTHER_INJURY_TYPES[recognized as TodayOtherInjuryType]?.serious) return recognized;
+
+  const description = writeInjuryImpact(injury.description, "");
+  const specific = readTodayOtherInjuryType(description);
   if (specific) return specific;
+  const firstSegment = description.split(". ", 1)[0].trim().toLowerCase();
+  if (firstSegment === "soreness" || firstSegment === "tightness" || firstSegment === "bruise") return firstSegment;
+
+  if (recognized) return recognized;
+  if (canonical === null) return "other";
   const labels = [label, detail].map(value => normalizeInjuryLabel(value).toLowerCase());
   const matches = (word: string) => labels.some(value => value === word || value.endsWith(` ${word}`));
   const subtype = (Object.keys(TODAY_OTHER_INJURY_TYPES) as TodayOtherInjuryType[]).find(type =>
     matches(type) || matches(TODAY_OTHER_INJURY_TYPES[type].word) || matches(TODAY_OTHER_INJURY_TYPES[type].label.toLowerCase()));
-  return subtype ?? TODAY_INJURY_TYPE_OPTIONS.find(option => matches(option.value))?.value
-    ?? (detail === "Cut / laceration" ? "cut" : undefined);
+  return subtype ?? TODAY_INJURY_TYPE_OPTIONS.find(option => option.value !== "other" && matches(option.value))?.value
+    ?? (detail === "Cut / laceration" ? "cut" : "other");
 }
 
 const injuryTypeOptions = TODAY_INJURY_TYPE_OPTIONS.map(option => ({
@@ -368,6 +380,7 @@ export function TodayInjuryManager({
   const [editingFlagId, setEditingFlagId] = useState<string | null>(null);
   const [newArea, setNewArea] = useState("");
   const [newRegion, setNewRegion] = useState("");
+  const [newLaterality, setNewLaterality] = useState<string | null>(null);
   const [newImpact, setNewImpact] = useState<InjuryImpact | "">("");
   const newSeverity = INJURY_IMPACT_OPTIONS.find((option) => option.value === newImpact)?.flagSeverity ?? "moderate";
   const [manualArea, setManualArea] = useState(false);
@@ -409,11 +422,14 @@ export function TodayInjuryManager({
     }
   }, [isAddFormOpen, selectingLocation]);
   const mapRef = useRef<HTMLDivElement>(null);
+
   const newInjurySelections: BodyMapSelection[] = newArea.trim()
     ? [
         {
           zone: newZone || undefined,
           label: newArea.trim(),
+          location: newRegion || undefined,
+          laterality: newLaterality,
           severity: BODY_MAP_SEVERITY_BY_FLAG[newSeverity],
         },
       ]
@@ -681,7 +697,7 @@ export function TodayInjuryManager({
       const response = await submit([
         { ...(editingFlagId ? { flag_id: editingFlagId } : {}), body_area: area, description, severity: newSeverity, status: "ongoing" },
       ]);
-      setNewArea(""); setNewRegion("");
+      setNewArea(""); setNewRegion(""); setNewLaterality(null);
       setNewImpact("");
       setManualArea(false);
       setNotesOpen(false);
@@ -715,7 +731,8 @@ export function TodayInjuryManager({
 
   function confirmManualArea() {
     if (!manualText.trim()) return;
-    setNewArea(manualText.trim()); setNewRegion("");
+    setNewArea(manualText.trim()); setNewRegion(""); setNewLaterality(null);
+    setBodyMapSide(injuryOpeningView(manualText));
     setNewZone("");
     setManualArea(false);
     setBodyMapVisible(false);
@@ -725,6 +742,7 @@ export function TodayInjuryManager({
   function selectBodyMapZone(zone: string, label: string, recognizedArea?: string) {
     const sameZone = newZone === zone;
     setNewZone(zone);
+    setNewLaterality(null);
     setNewRegion(label);
     setAddMissing((current) => (current === "area" ? null : current));
     if (recognizedArea || !sameZone || !newArea.trim()) {
@@ -742,7 +760,7 @@ export function TodayInjuryManager({
   // Start a fresh location draft; Change preserves the entered answers.
   function clearBodyMapSelection() {
     setBodyMapSide("front");
-    setNewArea(""); setNewRegion("");
+    setNewArea(""); setNewRegion(""); setNewLaterality(null);
     setNewZone("");
     setNewImpact("");
     setManualArea(false);
@@ -824,7 +842,7 @@ export function TodayInjuryManager({
               const injuryType = getInjuryType(injury);
               const showType = injuryType && !injuryLabel.toLowerCase().includes(injuryType.toLowerCase());
               const iconType = displayedInjuryType(injury, injuryLabel, injuryType);
-              const typeIcon = iconType ? <InjuryTypeIcon type={iconType} /> : null;
+              const typeIcon = <InjuryTypeIcon type={iconType} />;
               const impact = readInjuryImpact(injury.description ?? "");
               const impactLabel = impact?.label ?? `${injury.severity} symptoms`;
               const surfaceGuidance = getSurfaceGuidance(injury);
@@ -1079,6 +1097,7 @@ export function TodayInjuryManager({
                         onClick={() => {
                           setEditingFlagId(injury.id); setNewArea(injury.body_area);
                           setNewRegion(injury.canonical_location ?? injury.body_region ?? "");
+                          setNewLaterality(injury.side ?? null);
                           setBodyMapSide(injuryOpeningView(injury.body_area, injury.canonical_location ?? injury.body_region, injury.side));
                           const impact = readInjuryImpact(injury.description ?? "");
                           setNewImpact(impact?.value ?? "");
@@ -1177,7 +1196,7 @@ export function TodayInjuryManager({
           )}
           {!selectingLocation ? (
             <div className="today-injury-selection" aria-live="polite">
-              <RegionThumbnail area={newArea} zone={newZone || undefined} location={newRegion || undefined} /><strong>{newArea.trim()}</strong>
+              <RegionThumbnail area={newArea} zone={newZone || undefined} location={newRegion || undefined} laterality={newLaterality} /><strong>{newArea.trim()}</strong>
               <button type="button" onClick={() => setBodyMapVisible(true)} disabled={isAdding}>Change</button>
             </div>
           ) : null}
@@ -1226,24 +1245,24 @@ export function TodayInjuryManager({
                 if (match.injury_type || limited !== combined) setNotesOpen(true);
               }
               if (!newType && match.injury_type) {
-                const type = match.injury_type === "contusion" ? "bruise"
-                  : match.injury_type === "graze" ? "abrasion"
-                  : ["nerve_involvement", "acute_nerve_issue"].includes(match.injury_type) ? "nerve"
-                  : /^(acl|mcl|lcl|pcl)_tear$/.test(match.injury_type) ? "ligament_tear" : match.injury_type;
-                const primary = TODAY_INJURY_TYPE_OPTIONS.find(option => option.value === type && type !== "other");
+                const type = recognizedTodayInjuryType(match.injury_type);
+                const primary = TODAY_INJURY_TYPE_OPTIONS.find(option => option.value === type);
                 if (primary) setNewType(primary.value);
-                else if (Object.prototype.hasOwnProperty.call(TODAY_OTHER_INJURY_TYPES, type)) {
+                else if (type && Object.hasOwn(TODAY_OTHER_INJURY_TYPES, type)) {
                   setNewType("other");
                   setNewOtherType(type as TodayOtherInjuryType);
                 }
               }
-              const zone = recognizedBodyMapZone([match.side, match.location].filter(Boolean).join(" "));
+              const zone = recognizedBodyMapZone(area, match.location, match.side);
               if (zone) {
                 selectBodyMapZone(zone[0], zone[1].label, area);
+                setNewRegion(match.location);
                 setBodyMapSide(injuryOpeningView(zone[1].label));
               } else {
                 setNewArea(area);
                 setNewRegion(match.location);
+                setNewLaterality(match.side);
+                setBodyMapSide(injuryOpeningView(area, match.location, match.side));
                 setNewZone("");
                 setAreaLimited(false);
                 setManualArea(false);
@@ -1257,7 +1276,7 @@ export function TodayInjuryManager({
             onClick={() => { setManualArea(false); setBodyMapVisible(false); }}>Keep {newArea.trim()}</button> : null}
           </> : null}
           {!selectingLocation ? <>
-          <div ref={typeGroupRef} tabIndex={-1} role="group" aria-label="Describe the injury">
+          <div ref={typeGroupRef} className="today-injury-type-group" tabIndex={-1} role="group" aria-label="Describe the injury">
             {editingFlagId ? (
               <details className="today-injury-edit-type" open={addMissing === "type" || undefined}>
                 <summary>

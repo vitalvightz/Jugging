@@ -1486,6 +1486,7 @@ LEGACY_LOCATION_MAP = {
     "abdominal wall": "core",
     # Additional obliques anatomy
     "internal oblique": "obliques",
+    "internal obliques": "obliques",
     "external oblique": "obliques",
     # Additional upper back anatomy
     "latissimus dorsi": "upper back",

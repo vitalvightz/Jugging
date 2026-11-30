@@ -54,11 +54,12 @@ export function InjuryNoteLookup({ token, text, onArea, onKeep, buttonRef }: {
     {current?.error && <p role="status">Could not check the text. You can keep your wording or try again.</p>}
     {current?.suggestions && (current.suggestions.length ? <ul>
       {current.suggestions.map(match => {
-        const { location, side, trigger, detail } = match;
-        const label = formatRecognizedInjuryArea(match.area || location, side) || match.injury_type?.replaceAll("_", " ") || "recognised type";
+        const { location, side, trigger, detail, injury_type } = match;
+        const typeLabel = injury_type?.replaceAll("_", " ");
+        const label = formatRecognizedInjuryArea(match.area || location, side) || typeLabel || "recognised type";
         return <li key={`${location}:${side}:${match.injury_type ?? ""}`}>{onArea
           ? <button type="button" className="gi-notes-toggle" onClick={() => apply(match, match.detail)}>{location ? `Use ${label}` : `Use ${label} and choose area`}</button>
-          : <span>{label} · {detail}{trigger ? ` · Triggered by ${trigger}` : ""}</span>}</li>;
+          : <span>{label}{location && typeLabel ? ` · ${typeLabel}` : ""} · {detail}{trigger ? ` · Triggered by ${trigger}` : ""}</span>}</li>;
       })}
     </ul> : <p role="status">No matching body area. You can keep your wording.</p>)}
     {onKeep && (current?.error || (current?.suggestions && current.suggestions.length !== 1)) &&

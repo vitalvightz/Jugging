@@ -4,6 +4,7 @@ import { window } from "./test-dom";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
+import anatomyAliases from "@/lib/body-map-aliases.generated.json";
 import { BodyMap, RegionThumbnail, injuryOpeningView, type BodyMapSide } from "./body-map";
 
 test("head has a visible selectable target in both views and anatomy layers", async () => {
@@ -128,4 +129,23 @@ test("editing opens on the recorded anatomical aspect", () => {
   assert.equal(injuryOpeningView("Left Achilles"), "back");
   assert.equal(injuryOpeningView("Original note", "hamstring", "right"), "back");
   assert.equal(injuryOpeningView("Chest"), "front");
+});
+
+test("injury aliases highlight drawn sections while preserving laterality", () => {
+  const host = document.createElement("div");
+  const paths = (area: string, location?: string, laterality?: string) => {
+    host.innerHTML = renderToStaticMarkup(<RegionThumbnail area={area} location={location} laterality={laterality} />);
+    return [...host.querySelectorAll(".anatomy-highlight")].map(path => [
+      path.getAttribute("d"), path.getAttribute("transform"),
+    ]);
+  };
+  assert.deepEqual(paths("Internal obliques"), paths("Core"));
+  assert.deepEqual(paths("Left thumb"), paths("Left hand"));
+  assert.deepEqual(paths("Old note", "quads", "right"), paths("Right quad"));
+  assert.deepEqual(paths("hammy"), [...paths("Left hamstring"), ...paths("Right hamstring")]);
+  assert.equal(paths("Left arm").length, 3);
+  assert.deepEqual(paths("Unrecognised wording"), []);
+  for (const location of Object.keys(anatomyAliases)) {
+    assert.ok(paths("", location).length, location);
+  }
 });
