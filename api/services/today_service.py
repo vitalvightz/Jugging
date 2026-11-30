@@ -3993,8 +3993,11 @@ def _build_today_command_view(
         from api.plan_mappers import _decode_structured_text
         custom = _decode_structured_text(plan_row.get("planning_brief"))
         if custom and custom.get("custom_plan"):
-            view.exercise_media = with_athlete_change_media(
-                custom["custom_plan"].get("exercise_media"), (live.get("session") or {}).get("blocks") or [], store)
+            blocks = (live.get("session") or {}).get("blocks") or []
+            view.exercise_media = with_athlete_change_media(custom["custom_plan"].get("exercise_media"), blocks, store)
+            rehab_blocks = [block for block in blocks if block.get("block_type") == "rehab" and block.get("rehab_drill_id")]
+            if rehab_blocks:
+                view.exercise_media.update(resolve_session_exercise_media({"blocks": rehab_blocks}, load_media_index(store)))
         else:
             view.exercise_media = resolve_session_exercise_media(live.get("session") or {}, load_media_index(store))
     view.effective_clinician_clearance = effective_clinician_clearance(open_injuries)
