@@ -1124,7 +1124,7 @@ export type InjuryFlagRecord = {
   athlete_id: string;
   episode_id?: string | null;
   side?: import("./api-schema.generated").InjuryFlagRecord["side"];
-  rehab_decision?: { outcome: string; summary: string; reason_codes: string[];
+  rehab_decision?: { load_clearance_options?: { id: string; instructions: string }[]; outcome: string; summary: string; reason_codes: string[];
     policy_id?: string;
     stage?: "calm" | "restore" | "load" | "dynamic" | "return";
     progression?: { reason_codes?: string[]; entry_basis?: "reported_clinician_permission"; authority_event_id?: string;
@@ -1137,7 +1137,7 @@ export type InjuryFlagRecord = {
       counts?: boolean | null }>;
     schedule?: { state: "due" | "recovery_day" | "already_completed" | "held" | "deferred" | "unsupported";
       reason: string; next_due_day?: string | null } | null } | null;
-  clinician_clearance?: { episode_id: string; scopes: string[]; source: "athlete_reported"; externally_verified: false; rehabilitation_permission?: { schema_version: 1; level: "gentle_recovery" | "loading" | "sport_specific" | "not_cleared" } | null } | null;
+  clinician_clearance?: { episode_id: string; scopes: string[]; source: "athlete_reported"; externally_verified: false; rehabilitation_permission?: { approved_load_option?: string | null; schema_version: 1; level: "gentle_recovery" | "loading" | "sport_specific" | "not_cleared" } | null } | null;
   plan_id?: string | null;
   source: string;
   body_area: string;

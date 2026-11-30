@@ -2618,6 +2618,7 @@ export type RehabScheduleRecord = {
 };
 
 export type RehabilitationPermission = {
+  approved_load_option?: string | null;
   schema_version?: 1;
   level: "gentle_recovery" | "loading" | "not_cleared" | "sport_specific";
 };

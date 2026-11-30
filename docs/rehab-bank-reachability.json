@@ -1,8 +1,8 @@
 {
   "input_sha256": {
-    "data/rehab_bank.json": "59b0538b78a3ad655b168e99c0bb4f9b1a399bb6ee40a2ef22059804925b1038",
-    "data/rehab_metadata_review.json": "cc63babbf40d9ee10b3c25329842a07a9e38b15a3d6dae927eb37f4b3026a4c1",
-    "data/rehab_pathways.json": "325ae2351e48d6efe4f764c318b4818bc52d3ac9b28aa0752fa57699b384cefe",
+    "data/rehab_bank.json": "1b1341db8b7b318bb25ed28577ffba9e7efc767df4bcdfd2f64c21ac233a26a1",
+    "data/rehab_metadata_review.json": "c805474ca3ffc3c62521b18a573f91412182fa31916c0c4a12946c1f79480763",
+    "data/rehab_pathways.json": "4f2bec1126b8275c108b70a606ec6126e7302cd4e862fb7aa4819bd73a7fa1e1",
     "docs/rehab-advanced-candidate-review.json": "cfd575d558de8a062d080e5404822a131dddba06491fa4ec07769dde7b585618"
   },
   "outside_active_profile_ids": {
@@ -2033,12 +2033,13 @@
         }
       ],
       "dormant_count": 2,
-      "exact_bank_count": 4,
+      "exact_bank_count": 5,
       "injury_type": "impingement",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "ankle_impingement",
       "region": "ankle",
@@ -2080,11 +2081,25 @@
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
+            },
+            {
+              "drill_id": "ankle_impingement_seated_light_band_press",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
             }
           ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": [
+                "ankle_impingement_recovery_support"
+              ]
+            },
+            {
+              "equipment": [
+                "resistance_band"
+              ],
               "surfaced_ids": [
                 "ankle_impingement_recovery_support"
               ]
@@ -2186,11 +2201,23 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "ankle_impingement_seated_light_band_press",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": []
+            },
+            {
+              "equipment": [
+                "resistance_band"
+              ],
               "surfaced_ids": []
             }
           ],
@@ -2202,8 +2229,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "ankle_impingement_seated_light_band_press"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -2256,47 +2285,77 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "ankle_impingement_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "ankle_impingement_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://msk-bexley.nhs.uk/conditions/foot-and-ankle-pain/anterior-front-ankle-impingement",
+                "https://msk-bexley.nhs.uk/conditions/foot-and-ankle-pain/posterior-back-ankle-impingement"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "ankle_impingement_recovery_support",
+              "ankle_impingement_reviewed_restore",
+              "ankle_impingement_seated_light_band_press"
+            ],
+            "moderate": [
+              "ankle_impingement_recovery_support",
+              "ankle_impingement_reviewed_restore"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "ankle_impingement_seated_light_band_press"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "ankle_impingement_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "ankle_impingement_reviewed_restore",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "ankle_impingement_recovery_support",
+            "ankle_impingement_reviewed_restore",
+            "ankle_impingement_seated_light_band_press"
           ],
+          "empty_equipment_ids": [
+            "ankle_impingement_recovery_support",
+            "ankle_impingement_reviewed_restore"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "ankle_impingement_reviewed_restore"
+              ]
+            },
+            {
+              "equipment": [
+                "resistance_band"
+              ],
+              "surfaced_ids": [
+                "ankle_impingement_seated_light_band_press"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "ankle_impingement_seated_light_band_press"
+            ],
+            "moderate": [
+              "ankle_impingement_reviewed_restore"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "ankle_impingement_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -2332,10 +2391,25 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "ankle_impingement_seated_light_band_press",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": [
+                "ankle_impingement_reviewed_restore"
+              ]
+            },
+            {
+              "equipment": [
+                "resistance_band"
+              ],
               "surfaced_ids": [
                 "ankle_impingement_reviewed_restore"
               ]
@@ -2437,11 +2511,23 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "ankle_impingement_seated_light_band_press",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": []
+            },
+            {
+              "equipment": [
+                "resistance_band"
+              ],
               "surfaced_ids": []
             }
           ],
@@ -2523,12 +2609,13 @@
         }
       ],
       "dormant_count": 2,
-      "exact_bank_count": 4,
+      "exact_bank_count": 5,
       "injury_type": "instability",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "ankle_instability",
       "region": "ankle",
@@ -2567,6 +2654,12 @@
           "rejections": [
             {
               "drill_id": "ankle_instability_reviewed_restore",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "ankle_instability_supported_double_leg_heel_raise",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
@@ -2684,6 +2777,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "ankle_instability_supported_double_leg_heel_raise",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -2706,8 +2805,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "ankle_instability_supported_double_leg_heel_raise"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -2760,53 +2861,81 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "reported_exercise_load_clearance_v1",
+              "description": "Reported clinician approval for the exact LOAD exercise and setup.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "reported_exercise_load_clearance_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://www.berkshirehealthcare.nhs.uk/advice/ankle-sprains",
+                "https://www.nhs.uk/conditions/sprains-and-strains/",
+                "https://doi.org/10.2519/jospt.2021.0302",
+                "https://www.rightdecisions.scot.nhs.uk/patient-information-leaflets/primary-community-services/physiotherapy/ankle-injuries/"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "ankle_instability_recovery_support",
+              "ankle_instability_reviewed_restore",
+              "ankle_instability_supported_double_leg_heel_raise"
+            ],
+            "moderate": [
+              "ankle_instability_recovery_support",
+              "ankle_instability_reviewed_restore"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "ankle_instability_supported_double_leg_heel_raise"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "ankle_instability_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "ankle_instability_reviewed_restore",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "ankle_instability_recovery_support",
+            "ankle_instability_reviewed_restore",
+            "ankle_instability_supported_double_leg_heel_raise"
           ],
+          "empty_equipment_ids": [
+            "ankle_instability_recovery_support",
+            "ankle_instability_reviewed_restore",
+            "ankle_instability_supported_double_leg_heel_raise"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "ankle_instability_supported_double_leg_heel_raise"
+              ]
             },
             {
               "equipment": [
                 "stable_support"
               ],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "ankle_instability_supported_double_leg_heel_raise"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "ankle_instability_supported_double_leg_heel_raise"
+            ],
+            "moderate": [
+              "ankle_instability_reviewed_restore"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "ankle_instability_recovery_support",
+            "ankle_instability_supported_double_leg_heel_raise"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -2842,7 +2971,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "ankle_instability_supported_double_leg_heel_raise",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -2952,6 +3088,12 @@
             },
             {
               "drill_id": "ankle_instability_reviewed_restore",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "ankle_instability_supported_double_leg_heel_raise",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -5078,7 +5220,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval",
             "individual_resistance_or_demand_not_defined"
           ],
@@ -5095,12 +5236,13 @@
         }
       ],
       "dormant_count": 2,
-      "exact_bank_count": 4,
+      "exact_bank_count": 5,
       "injury_type": "tendonitis",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "biceps_tendonitis",
       "region": "biceps",
@@ -5139,6 +5281,12 @@
           "rejections": [
             {
               "drill_id": "biceps_tendonitis_reviewed_restore",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "biceps_tendonitis_proximal_light_curl",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
@@ -5248,6 +5396,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "biceps_tendonitis_proximal_light_curl",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -5264,8 +5418,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "biceps_tendonitis_proximal_light_curl"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -5318,47 +5474,70 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "biceps_tendonitis_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "biceps_tendonitis_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://www.nhs.uk/conditions/tendonitis/",
+                "https://msk-bexley.nhs.uk/conditions/shoulder-pain/biceps-tendinopathy"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "biceps_tendonitis_proximal_light_curl",
+              "biceps_tendonitis_recovery_support",
+              "biceps_tendonitis_reviewed_restore"
+            ],
+            "moderate": [
+              "biceps_tendonitis_recovery_support",
+              "biceps_tendonitis_reviewed_restore"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "biceps_tendonitis_proximal_light_curl"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "biceps_tendonitis_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "biceps_tendonitis_reviewed_restore",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "biceps_tendonitis_proximal_light_curl",
+            "biceps_tendonitis_recovery_support",
+            "biceps_tendonitis_reviewed_restore"
           ],
+          "empty_equipment_ids": [
+            "biceps_tendonitis_proximal_light_curl",
+            "biceps_tendonitis_recovery_support",
+            "biceps_tendonitis_reviewed_restore"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "biceps_tendonitis_proximal_light_curl"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "biceps_tendonitis_proximal_light_curl"
+            ],
+            "moderate": [
+              "biceps_tendonitis_reviewed_restore"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "biceps_tendonitis_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -5394,7 +5573,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "biceps_tendonitis_proximal_light_curl",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -5496,6 +5682,12 @@
             },
             {
               "drill_id": "biceps_tendonitis_reviewed_restore",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "biceps_tendonitis_proximal_light_curl",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -7293,12 +7485,13 @@
         }
       ],
       "dormant_count": 2,
-      "exact_bank_count": 4,
+      "exact_bank_count": 5,
       "injury_type": "hyperextension",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "elbow_hyperextension",
       "region": "elbow",
@@ -7337,6 +7530,12 @@
           "rejections": [
             {
               "drill_id": "elbow_hyperextension_gentle_restore",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "elbow_hyperextension_supported_sponge_grip",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
@@ -7446,6 +7645,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "elbow_hyperextension_supported_sponge_grip",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -7462,8 +7667,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "elbow_hyperextension_supported_sponge_grip"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -7516,47 +7723,70 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "reported_exercise_load_clearance_v1",
+              "description": "Reported clinician approval for the exact LOAD exercise and setup.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "reported_exercise_load_clearance_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://www.uhsussex.nhs.uk/resources/elbow-soft-tissue-injury-sprain/",
+                "https://ruh.nhs.uk/patients/patient_information/ORT047_Advice_after_a_soft_tissue_injury_of_the_elbow.pdf",
+                "https://www.nhs.uk/conditions/sprains-and-strains/"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "elbow_hyperextension_gentle_restore",
+              "elbow_hyperextension_recovery_support",
+              "elbow_hyperextension_supported_sponge_grip"
+            ],
+            "moderate": [
+              "elbow_hyperextension_recovery_support"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "elbow_hyperextension_supported_sponge_grip"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "elbow_hyperextension_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "elbow_hyperextension_gentle_restore",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "elbow_hyperextension_gentle_restore",
+            "elbow_hyperextension_recovery_support",
+            "elbow_hyperextension_supported_sponge_grip"
           ],
+          "empty_equipment_ids": [
+            "elbow_hyperextension_gentle_restore",
+            "elbow_hyperextension_recovery_support",
+            "elbow_hyperextension_supported_sponge_grip"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "elbow_hyperextension_supported_sponge_grip"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "elbow_hyperextension_supported_sponge_grip"
+            ],
+            "moderate": [
+              "elbow_hyperextension_recovery_support"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "elbow_hyperextension_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -7591,7 +7821,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "elbow_hyperextension_supported_sponge_grip",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -7696,6 +7933,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "elbow_hyperextension_supported_sponge_grip",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -7764,12 +8007,13 @@
         }
       ],
       "dormant_count": 1,
-      "exact_bank_count": 3,
+      "exact_bank_count": 4,
       "injury_type": "impingement",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "elbow_impingement",
       "region": "elbow",
@@ -7808,6 +8052,12 @@
           "rejections": [
             {
               "drill_id": "elbow_impingement_elbow_cars",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "elbow_impingement_gentle_midrange_hold",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
@@ -7917,6 +8167,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "elbow_impingement_gentle_midrange_hold",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -7933,8 +8189,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "elbow_impingement_gentle_midrange_hold"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -7987,47 +8245,70 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "elbow_impingement_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "elbow_impingement_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://med.uth.edu/ortho/posterior-impingement-of-the-elbow/",
+                "https://leedscommunityhealthcare.nhs.uk/our-services/a-z-services/musculoskeletal-msk/elbow-problems/known-diagnosed-elbow-problems/elbow-osteoarthritis/"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "elbow_impingement_elbow_cars",
+              "elbow_impingement_gentle_midrange_hold",
+              "elbow_impingement_recovery_support"
+            ],
+            "moderate": [
+              "elbow_impingement_elbow_cars",
+              "elbow_impingement_recovery_support"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "elbow_impingement_gentle_midrange_hold"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "elbow_impingement_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "elbow_impingement_elbow_cars",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "elbow_impingement_elbow_cars",
+            "elbow_impingement_gentle_midrange_hold",
+            "elbow_impingement_recovery_support"
           ],
+          "empty_equipment_ids": [
+            "elbow_impingement_elbow_cars",
+            "elbow_impingement_gentle_midrange_hold",
+            "elbow_impingement_recovery_support"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "elbow_impingement_gentle_midrange_hold"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "elbow_impingement_gentle_midrange_hold"
+            ],
+            "moderate": [
+              "elbow_impingement_elbow_cars"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "elbow_impingement_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -8063,7 +8344,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "elbow_impingement_gentle_midrange_hold",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -8165,6 +8453,12 @@
             },
             {
               "drill_id": "elbow_impingement_elbow_cars",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "elbow_impingement_gentle_midrange_hold",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -8760,7 +9054,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "elbow_sprain_overhead_band_triceps_extension",
@@ -8777,7 +9070,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "elbow_sprain_wrist_wall_slides_elbow_straight",
@@ -8793,12 +9085,13 @@
         }
       ],
       "dormant_count": 2,
-      "exact_bank_count": 4,
+      "exact_bank_count": 5,
       "injury_type": "sprain",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "elbow_sprain",
       "region": "elbow",
@@ -8837,6 +9130,12 @@
           "rejections": [
             {
               "drill_id": "elbow_sprain_reviewed_restore",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "elbow_sprain_supported_sponge_grip",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
@@ -8946,6 +9245,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "elbow_sprain_supported_sponge_grip",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -8962,8 +9267,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "elbow_sprain_supported_sponge_grip"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -9016,47 +9323,71 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "reported_exercise_load_clearance_v1",
+              "description": "Reported clinician approval for the exact LOAD exercise and setup.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "reported_exercise_load_clearance_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://www.uhsussex.nhs.uk/resources/elbow-soft-tissue-injury-sprain/",
+                "https://www.nhs.uk/conditions/sprains-and-strains/",
+                "https://www.nbt.nhs.uk/our-services/a-z-services/emergency-department/ed-miu-patient-information/elbow-injuries"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "elbow_sprain_recovery_support",
+              "elbow_sprain_reviewed_restore",
+              "elbow_sprain_supported_sponge_grip"
+            ],
+            "moderate": [
+              "elbow_sprain_recovery_support",
+              "elbow_sprain_reviewed_restore"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "elbow_sprain_supported_sponge_grip"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "elbow_sprain_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "elbow_sprain_reviewed_restore",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "elbow_sprain_recovery_support",
+            "elbow_sprain_reviewed_restore",
+            "elbow_sprain_supported_sponge_grip"
           ],
+          "empty_equipment_ids": [
+            "elbow_sprain_recovery_support",
+            "elbow_sprain_reviewed_restore",
+            "elbow_sprain_supported_sponge_grip"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "elbow_sprain_supported_sponge_grip"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "elbow_sprain_supported_sponge_grip"
+            ],
+            "moderate": [
+              "elbow_sprain_reviewed_restore"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "elbow_sprain_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -9092,7 +9423,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "elbow_sprain_supported_sponge_grip",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -9194,6 +9532,12 @@
             },
             {
               "drill_id": "elbow_sprain_reviewed_restore",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "elbow_sprain_supported_sponge_grip",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -11091,12 +11435,13 @@
         }
       ],
       "dormant_count": 2,
-      "exact_bank_count": 4,
+      "exact_bank_count": 5,
       "injury_type": "hyperextension",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "fingers_hyperextension",
       "region": "fingers",
@@ -11135,6 +11480,12 @@
           "rejections": [
             {
               "drill_id": "fingers_hyperextension_gentle_restore",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "fingers_hyperextension_supported_sponge_grip",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
@@ -11244,6 +11595,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "fingers_hyperextension_supported_sponge_grip",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -11260,8 +11617,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "fingers_hyperextension_supported_sponge_grip"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -11314,47 +11673,70 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "reported_exercise_load_clearance_v1",
+              "description": "Reported clinician approval for the exact LOAD exercise and setup.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "reported_exercise_load_clearance_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://www.gatesheadhealth.nhs.uk/resources/simple-volar-plate-injury/",
+                "https://www.guysandstthomas.nhs.uk/health-information/volar-plate-injuries-finger",
+                "https://www.nhs.uk/conditions/sprains-and-strains/"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "fingers_hyperextension_gentle_restore",
+              "fingers_hyperextension_recovery_support",
+              "fingers_hyperextension_supported_sponge_grip"
+            ],
+            "moderate": [
+              "fingers_hyperextension_recovery_support"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "fingers_hyperextension_supported_sponge_grip"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "fingers_hyperextension_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "fingers_hyperextension_gentle_restore",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "fingers_hyperextension_gentle_restore",
+            "fingers_hyperextension_recovery_support",
+            "fingers_hyperextension_supported_sponge_grip"
           ],
+          "empty_equipment_ids": [
+            "fingers_hyperextension_gentle_restore",
+            "fingers_hyperextension_recovery_support",
+            "fingers_hyperextension_supported_sponge_grip"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "fingers_hyperextension_supported_sponge_grip"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "fingers_hyperextension_supported_sponge_grip"
+            ],
+            "moderate": [
+              "fingers_hyperextension_recovery_support"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "fingers_hyperextension_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -11389,7 +11771,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "fingers_hyperextension_supported_sponge_grip",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -11491,6 +11880,12 @@
             },
             {
               "drill_id": "fingers_hyperextension_gentle_restore",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "fingers_hyperextension_supported_sponge_grip",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -12756,12 +13151,13 @@
         }
       ],
       "dormant_count": 2,
-      "exact_bank_count": 4,
+      "exact_bank_count": 5,
       "injury_type": "tendonitis",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "fingers_tendonitis",
       "region": "fingers",
@@ -12803,11 +13199,25 @@
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
+            },
+            {
+              "drill_id": "fingers_tendonitis_gentle_band_spreads",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
             }
           ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": [
+                "fingers_tendonitis_recovery_support"
+              ]
+            },
+            {
+              "equipment": [
+                "resistance_band"
+              ],
               "surfaced_ids": [
                 "fingers_tendonitis_recovery_support"
               ]
@@ -12909,11 +13319,23 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "fingers_tendonitis_gentle_band_spreads",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": []
+            },
+            {
+              "equipment": [
+                "resistance_band"
+              ],
               "surfaced_ids": []
             }
           ],
@@ -12925,8 +13347,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "fingers_tendonitis_gentle_band_spreads"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -12979,47 +13403,79 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "fingers_tendonitis_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "fingers_tendonitis_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://www.nhs.uk/conditions/tendonitis/",
+                "https://www.nth.nhs.uk/resources/hand-therapy-trigger-finger/",
+                "https://www.nth.nhs.uk/resources/hand-therapy-tendon-gliding-exercises/",
+                "https://msk-bexley.nhs.uk/conditions/hand-pain/strengthening-finger-exercises"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "fingers_tendonitis_gentle_band_spreads",
+              "fingers_tendonitis_recovery_support",
+              "fingers_tendonitis_reviewed_restore"
+            ],
+            "moderate": [
+              "fingers_tendonitis_recovery_support",
+              "fingers_tendonitis_reviewed_restore"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "fingers_tendonitis_gentle_band_spreads"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "fingers_tendonitis_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "fingers_tendonitis_reviewed_restore",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "fingers_tendonitis_gentle_band_spreads",
+            "fingers_tendonitis_recovery_support",
+            "fingers_tendonitis_reviewed_restore"
           ],
+          "empty_equipment_ids": [
+            "fingers_tendonitis_recovery_support",
+            "fingers_tendonitis_reviewed_restore"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "fingers_tendonitis_reviewed_restore"
+              ]
+            },
+            {
+              "equipment": [
+                "resistance_band"
+              ],
+              "surfaced_ids": [
+                "fingers_tendonitis_gentle_band_spreads"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "fingers_tendonitis_gentle_band_spreads"
+            ],
+            "moderate": [
+              "fingers_tendonitis_reviewed_restore"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "fingers_tendonitis_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -13055,10 +13511,25 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "fingers_tendonitis_gentle_band_spreads",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": [
+                "fingers_tendonitis_reviewed_restore"
+              ]
+            },
+            {
+              "equipment": [
+                "resistance_band"
+              ],
               "surfaced_ids": [
                 "fingers_tendonitis_reviewed_restore"
               ]
@@ -13160,11 +13631,23 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "fingers_tendonitis_gentle_band_spreads",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": []
+            },
+            {
+              "equipment": [
+                "resistance_band"
+              ],
               "surfaced_ids": []
             }
           ],
@@ -13831,7 +14314,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval",
             "individual_resistance_or_demand_not_defined"
           ],
@@ -13874,12 +14356,13 @@
         }
       ],
       "dormant_count": 2,
-      "exact_bank_count": 4,
+      "exact_bank_count": 5,
       "injury_type": "tendonitis",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "forearm_tendonitis",
       "region": "forearm",
@@ -13918,6 +14401,12 @@
           "rejections": [
             {
               "drill_id": "forearm_tendonitis_reviewed_restore",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "forearm_tendonitis_extensor_neutral_hold",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
@@ -14035,6 +14524,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "forearm_tendonitis_extensor_neutral_hold",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -14057,8 +14552,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "forearm_tendonitis_extensor_neutral_hold"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -14111,53 +14608,80 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "forearm_tendonitis_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "forearm_tendonitis_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://www.nhs.uk/conditions/tendonitis/",
+                "https://msk-bexley.nhs.uk/conditions/elbow-pain/tennis-elbow",
+                "https://www.cuh.nhs.uk/patient-information/hand-therapy-active-wrist-exercises/",
+                "https://www.cuh.nhs.uk/patient-information/hand-therapy-isometric-wrist-exercises/"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "forearm_tendonitis_extensor_neutral_hold",
+              "forearm_tendonitis_recovery_support",
+              "forearm_tendonitis_reviewed_restore"
+            ],
+            "moderate": [
+              "forearm_tendonitis_recovery_support",
+              "forearm_tendonitis_reviewed_restore"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "forearm_tendonitis_extensor_neutral_hold"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "forearm_tendonitis_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "forearm_tendonitis_reviewed_restore",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "forearm_tendonitis_extensor_neutral_hold",
+            "forearm_tendonitis_recovery_support",
+            "forearm_tendonitis_reviewed_restore"
           ],
+          "empty_equipment_ids": [
+            "forearm_tendonitis_extensor_neutral_hold",
+            "forearm_tendonitis_recovery_support",
+            "forearm_tendonitis_reviewed_restore"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "forearm_tendonitis_extensor_neutral_hold"
+              ]
             },
             {
               "equipment": [
                 "table"
               ],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "forearm_tendonitis_extensor_neutral_hold"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "forearm_tendonitis_extensor_neutral_hold"
+            ],
+            "moderate": [
+              "forearm_tendonitis_reviewed_restore"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "forearm_tendonitis_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -14193,7 +14717,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "forearm_tendonitis_extensor_neutral_hold",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -14303,6 +14834,12 @@
             },
             {
               "drill_id": "forearm_tendonitis_reviewed_restore",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "forearm_tendonitis_extensor_neutral_hold",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -16165,12 +16702,13 @@
         }
       ],
       "dormant_count": 2,
-      "exact_bank_count": 4,
+      "exact_bank_count": 5,
       "injury_type": "hyperextension",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "hand_hyperextension",
       "region": "hand",
@@ -16209,6 +16747,12 @@
           "rejections": [
             {
               "drill_id": "hand_hyperextension_gentle_restore",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "hand_hyperextension_supported_sponge_grip",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
@@ -16318,6 +16862,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "hand_hyperextension_supported_sponge_grip",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -16334,8 +16884,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "hand_hyperextension_supported_sponge_grip"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -16388,47 +16940,70 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "reported_exercise_load_clearance_v1",
+              "description": "Reported clinician approval for the exact LOAD exercise and setup.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "reported_exercise_load_clearance_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://www.uhsussex.nhs.uk/resources/hand-exercises/",
+                "https://www.hey.nhs.uk/patient-leaflet/soft-tissue-injury-wrist-hand/",
+                "https://www.nhs.uk/conditions/sprains-and-strains/"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "hand_hyperextension_gentle_restore",
+              "hand_hyperextension_recovery_support",
+              "hand_hyperextension_supported_sponge_grip"
+            ],
+            "moderate": [
+              "hand_hyperextension_recovery_support"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "hand_hyperextension_supported_sponge_grip"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "hand_hyperextension_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "hand_hyperextension_gentle_restore",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "hand_hyperextension_gentle_restore",
+            "hand_hyperextension_recovery_support",
+            "hand_hyperextension_supported_sponge_grip"
           ],
+          "empty_equipment_ids": [
+            "hand_hyperextension_gentle_restore",
+            "hand_hyperextension_recovery_support",
+            "hand_hyperextension_supported_sponge_grip"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "hand_hyperextension_supported_sponge_grip"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "hand_hyperextension_supported_sponge_grip"
+            ],
+            "moderate": [
+              "hand_hyperextension_recovery_support"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "hand_hyperextension_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -16463,7 +17038,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "hand_hyperextension_supported_sponge_grip",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -16565,6 +17147,12 @@
             },
             {
               "drill_id": "hand_hyperextension_gentle_restore",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "hand_hyperextension_supported_sponge_grip",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -17938,12 +18526,13 @@
         }
       ],
       "dormant_count": 4,
-      "exact_bank_count": 6,
+      "exact_bank_count": 7,
       "injury_type": "tendonitis",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "hand_tendonitis",
       "region": "hand",
@@ -17985,11 +18574,25 @@
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
+            },
+            {
+              "drill_id": "hand_tendonitis_gentle_flexor_grip",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
             }
           ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": [
+                "hand_tendonitis_recovery_support"
+              ]
+            },
+            {
+              "equipment": [
+                "soft_ball"
+              ],
               "surfaced_ids": [
                 "hand_tendonitis_recovery_support"
               ]
@@ -18091,11 +18694,23 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "hand_tendonitis_gentle_flexor_grip",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": []
+            },
+            {
+              "equipment": [
+                "soft_ball"
+              ],
               "surfaced_ids": []
             }
           ],
@@ -18107,8 +18722,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "hand_tendonitis_gentle_flexor_grip"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -18161,47 +18778,79 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "hand_tendonitis_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "hand_tendonitis_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://www.nhs.uk/conditions/tendonitis/",
+                "https://www.nth.nhs.uk/resources/hand-therapy-trigger-finger/",
+                "https://www.nth.nhs.uk/resources/hand-therapy-tendon-gliding-exercises/",
+                "https://www.uhsussex.nhs.uk/resources/hand-exercises/"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "hand_tendonitis_gentle_flexor_grip",
+              "hand_tendonitis_recovery_support",
+              "hand_tendonitis_reviewed_restore"
+            ],
+            "moderate": [
+              "hand_tendonitis_recovery_support",
+              "hand_tendonitis_reviewed_restore"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "hand_tendonitis_gentle_flexor_grip"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "hand_tendonitis_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "hand_tendonitis_reviewed_restore",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "hand_tendonitis_gentle_flexor_grip",
+            "hand_tendonitis_recovery_support",
+            "hand_tendonitis_reviewed_restore"
           ],
+          "empty_equipment_ids": [
+            "hand_tendonitis_recovery_support",
+            "hand_tendonitis_reviewed_restore"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "hand_tendonitis_reviewed_restore"
+              ]
+            },
+            {
+              "equipment": [
+                "soft_ball"
+              ],
+              "surfaced_ids": [
+                "hand_tendonitis_gentle_flexor_grip"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "hand_tendonitis_gentle_flexor_grip"
+            ],
+            "moderate": [
+              "hand_tendonitis_reviewed_restore"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "hand_tendonitis_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -18237,10 +18886,25 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "hand_tendonitis_gentle_flexor_grip",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": [
+                "hand_tendonitis_reviewed_restore"
+              ]
+            },
+            {
+              "equipment": [
+                "soft_ball"
+              ],
               "surfaced_ids": [
                 "hand_tendonitis_reviewed_restore"
               ]
@@ -18342,11 +19006,23 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "hand_tendonitis_gentle_flexor_grip",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
+              "surfaced_ids": []
+            },
+            {
+              "equipment": [
+                "soft_ball"
+              ],
               "surfaced_ids": []
             }
           ],
@@ -18951,12 +19627,13 @@
         }
       ],
       "dormant_count": 1,
-      "exact_bank_count": 3,
+      "exact_bank_count": 4,
       "injury_type": "impingement",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "hip_impingement",
       "region": "hip",
@@ -18995,6 +19672,12 @@
           "rejections": [
             {
               "drill_id": "hip_impingement_90_90_hip_switches",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "hip_impingement_small_range_bridge",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
@@ -19104,6 +19787,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "hip_impingement_small_range_bridge",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -19120,8 +19809,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "hip_impingement_small_range_bridge"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -19174,47 +19865,72 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "hip_impingement_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "hip_impingement_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://leedscommunityhealthcare.nhs.uk/our-services-a-z/musculoskeletal-msk/hip-problems/known-diagnosed-hip-problems/hip-femoroacetabular-impingement-fai/",
+                "https://pmc.ncbi.nlm.nih.gov/articles/PMC8349584/",
+                "https://s40764.pcdn.co/wp-content/uploads/sites/132/2023/04/Non-Operative-Hip-FAI-Protocol.pdf"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "hip_impingement_90_90_hip_switches",
+              "hip_impingement_recovery_support",
+              "hip_impingement_small_range_bridge"
+            ],
+            "moderate": [
+              "hip_impingement_90_90_hip_switches",
+              "hip_impingement_recovery_support"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "hip_impingement_small_range_bridge"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "hip_impingement_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "hip_impingement_90_90_hip_switches",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "hip_impingement_90_90_hip_switches",
+            "hip_impingement_recovery_support",
+            "hip_impingement_small_range_bridge"
           ],
+          "empty_equipment_ids": [
+            "hip_impingement_90_90_hip_switches",
+            "hip_impingement_recovery_support",
+            "hip_impingement_small_range_bridge"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "hip_impingement_small_range_bridge"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "hip_impingement_small_range_bridge"
+            ],
+            "moderate": [
+              "hip_impingement_90_90_hip_switches"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "hip_impingement_recovery_support",
+            "hip_impingement_small_range_bridge"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -19250,7 +19966,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "hip_impingement_small_range_bridge",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -19352,6 +20075,12 @@
             },
             {
               "drill_id": "hip_impingement_90_90_hip_switches",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "hip_impingement_small_range_bridge",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -20008,7 +20737,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "knee_instability_mini_band_lateral_walks",
@@ -20025,7 +20753,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "knee_instability_reactive_knee_bounces_foam_pad",
@@ -20042,12 +20769,13 @@
         }
       ],
       "dormant_count": 2,
-      "exact_bank_count": 4,
+      "exact_bank_count": 5,
       "injury_type": "instability",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "knee_instability",
       "region": "knee",
@@ -20086,6 +20814,12 @@
           "rejections": [
             {
               "drill_id": "knee_instability_reviewed_restore",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "knee_instability_supported_mini_squat",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
@@ -20195,6 +20929,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "knee_instability_supported_mini_squat",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -20211,8 +20951,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "knee_instability_supported_mini_squat"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -20265,47 +21007,72 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "reported_exercise_load_clearance_v1",
+              "description": "Reported clinician approval for the exact LOAD exercise and setup.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "reported_exercise_load_clearance_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://www.cuh.nhs.uk/patient-information/knee-exercises/",
+                "https://www.nhs.uk/conditions/sprains-and-strains/",
+                "https://www.hey.nhs.uk/patient-leaflet/soft-tissue-injury-knee/"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "knee_instability_recovery_support",
+              "knee_instability_reviewed_restore",
+              "knee_instability_supported_mini_squat"
+            ],
+            "moderate": [
+              "knee_instability_recovery_support",
+              "knee_instability_reviewed_restore"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "knee_instability_supported_mini_squat"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "knee_instability_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "knee_instability_reviewed_restore",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "knee_instability_recovery_support",
+            "knee_instability_reviewed_restore",
+            "knee_instability_supported_mini_squat"
           ],
+          "empty_equipment_ids": [
+            "knee_instability_recovery_support",
+            "knee_instability_reviewed_restore",
+            "knee_instability_supported_mini_squat"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "knee_instability_supported_mini_squat"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "knee_instability_supported_mini_squat"
+            ],
+            "moderate": [
+              "knee_instability_reviewed_restore"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "knee_instability_recovery_support",
+            "knee_instability_supported_mini_squat"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -20341,7 +21108,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "knee_instability_supported_mini_squat",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -20443,6 +21217,12 @@
             },
             {
               "drill_id": "knee_instability_reviewed_restore",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "knee_instability_supported_mini_squat",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -26847,12 +27627,13 @@
         }
       ],
       "dormant_count": 4,
-      "exact_bank_count": 6,
+      "exact_bank_count": 7,
       "injury_type": "hyperextension",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "shoulder_hyperextension",
       "region": "shoulder",
@@ -26891,6 +27672,12 @@
           "rejections": [
             {
               "drill_id": "shoulder_hyperextension_gentle_restore",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "shoulder_hyperextension_near_side_isometric_outward_press",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
@@ -27000,6 +27787,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "shoulder_hyperextension_near_side_isometric_outward_press",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -27016,8 +27809,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "shoulder_hyperextension_near_side_isometric_outward_press"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -27070,47 +27865,70 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "reported_exercise_load_clearance_v1",
+              "description": "Reported clinician approval for the exact LOAD exercise and setup.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "reported_exercise_load_clearance_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://www.uhdb.nhs.uk/shoulder-instabilitydislocation/",
+                "https://www.gatesheadhealth.nhs.uk/resources/shoulder-injury/",
+                "https://www.nhs.uk/conditions/sprains-and-strains/"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "shoulder_hyperextension_gentle_restore",
+              "shoulder_hyperextension_near_side_isometric_outward_press",
+              "shoulder_hyperextension_recovery_support"
+            ],
+            "moderate": [
+              "shoulder_hyperextension_recovery_support"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "shoulder_hyperextension_near_side_isometric_outward_press"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "shoulder_hyperextension_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "shoulder_hyperextension_gentle_restore",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "shoulder_hyperextension_gentle_restore",
+            "shoulder_hyperextension_near_side_isometric_outward_press",
+            "shoulder_hyperextension_recovery_support"
           ],
+          "empty_equipment_ids": [
+            "shoulder_hyperextension_gentle_restore",
+            "shoulder_hyperextension_near_side_isometric_outward_press",
+            "shoulder_hyperextension_recovery_support"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "shoulder_hyperextension_near_side_isometric_outward_press"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "shoulder_hyperextension_near_side_isometric_outward_press"
+            ],
+            "moderate": [
+              "shoulder_hyperextension_recovery_support"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "shoulder_hyperextension_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -27145,7 +27963,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "shoulder_hyperextension_near_side_isometric_outward_press",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -27247,6 +28072,12 @@
             },
             {
               "drill_id": "shoulder_hyperextension_gentle_restore",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "shoulder_hyperextension_near_side_isometric_outward_press",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -27383,12 +28214,13 @@
         }
       ],
       "dormant_count": 3,
-      "exact_bank_count": 5,
+      "exact_bank_count": 6,
       "injury_type": "impingement",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "shoulder_impingement",
       "region": "shoulder",
@@ -27427,6 +28259,12 @@
           "rejections": [
             {
               "drill_id": "shoulder_impingement_scapular_wall_slides_with_chin_tuck",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "shoulder_impingement_gentle_outward_hold",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
@@ -27545,6 +28383,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "shoulder_impingement_gentle_outward_hold",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -27568,8 +28412,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "shoulder_impingement_gentle_outward_hold"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -27622,54 +28468,79 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "shoulder_impingement_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "shoulder_impingement_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://www.rjah.nhs.uk/our-services/therapy/supported-self-care/rotator-cuff-related-shoulder-pain/",
+                "https://www.cht.nhs.uk/services/clinical-services/physiotherapy-outpatients/shoulder/subacromial-pain"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "shoulder_impingement_gentle_outward_hold",
+              "shoulder_impingement_recovery_support",
+              "shoulder_impingement_scapular_wall_slides_with_chin_tuck"
+            ],
+            "moderate": [
+              "shoulder_impingement_recovery_support",
+              "shoulder_impingement_scapular_wall_slides_with_chin_tuck"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "shoulder_impingement_gentle_outward_hold"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "shoulder_impingement_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "shoulder_impingement_scapular_wall_slides_with_chin_tuck",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "shoulder_impingement_gentle_outward_hold",
+            "shoulder_impingement_recovery_support",
+            "shoulder_impingement_scapular_wall_slides_with_chin_tuck"
           ],
+          "empty_equipment_ids": [
+            "shoulder_impingement_gentle_outward_hold",
+            "shoulder_impingement_recovery_support",
+            "shoulder_impingement_scapular_wall_slides_with_chin_tuck"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "shoulder_impingement_gentle_outward_hold"
+              ]
             },
             {
               "equipment": [
                 "cloth",
                 "wall"
               ],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "shoulder_impingement_gentle_outward_hold"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "shoulder_impingement_gentle_outward_hold"
+            ],
+            "moderate": [
+              "shoulder_impingement_scapular_wall_slides_with_chin_tuck"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "shoulder_impingement_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -27705,7 +28576,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "shoulder_impingement_gentle_outward_hold",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -27819,6 +28697,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "shoulder_impingement_gentle_outward_hold",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -27887,7 +28771,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval",
             "individual_resistance_or_demand_not_defined"
           ],
@@ -27905,7 +28788,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval",
             "individual_resistance_or_demand_not_defined"
           ],
@@ -27923,7 +28805,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "shoulder_instability_quadruped_weight_shifts_arm_reaches",
@@ -27938,7 +28819,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval"
           ],
           "drill_id": "shoulder_instability_wall_walks_isometric",
@@ -27954,12 +28834,13 @@
         }
       ],
       "dormant_count": 4,
-      "exact_bank_count": 6,
+      "exact_bank_count": 7,
       "injury_type": "instability",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "shoulder_instability",
       "region": "shoulder",
@@ -27998,6 +28879,12 @@
           "rejections": [
             {
               "drill_id": "shoulder_instability_reviewed_restore",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "shoulder_instability_near_side_isometric_outward_press",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
@@ -28107,6 +28994,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "shoulder_instability_near_side_isometric_outward_press",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -28123,8 +29016,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "shoulder_instability_near_side_isometric_outward_press"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -28177,47 +29072,71 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "reported_exercise_load_clearance_v1",
+              "description": "Reported clinician approval for the exact LOAD exercise and setup.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "reported_exercise_load_clearance_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://www.uhdb.nhs.uk/shoulder-instabilitydislocation/",
+                "https://www.nhs.uk/conditions/sprains-and-strains/",
+                "https://msk-bexley.nhs.uk/conditions/shoulder-pain/shoulder-instability"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "shoulder_instability_near_side_isometric_outward_press",
+              "shoulder_instability_recovery_support",
+              "shoulder_instability_reviewed_restore"
+            ],
+            "moderate": [
+              "shoulder_instability_recovery_support",
+              "shoulder_instability_reviewed_restore"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "shoulder_instability_near_side_isometric_outward_press"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "shoulder_instability_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "shoulder_instability_reviewed_restore",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "shoulder_instability_near_side_isometric_outward_press",
+            "shoulder_instability_recovery_support",
+            "shoulder_instability_reviewed_restore"
           ],
+          "empty_equipment_ids": [
+            "shoulder_instability_near_side_isometric_outward_press",
+            "shoulder_instability_recovery_support",
+            "shoulder_instability_reviewed_restore"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "shoulder_instability_near_side_isometric_outward_press"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "shoulder_instability_near_side_isometric_outward_press"
+            ],
+            "moderate": [
+              "shoulder_instability_reviewed_restore"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "shoulder_instability_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -28253,7 +29172,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "shoulder_instability_near_side_isometric_outward_press",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -28355,6 +29281,12 @@
             },
             {
               "drill_id": "shoulder_instability_reviewed_restore",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "shoulder_instability_near_side_isometric_outward_press",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -32591,39 +33523,16 @@
           "prior_review_reason": null,
           "reviewed": false,
           "stored_stage": null
-        },
-        {
-          "blockers": [
-            "no_approved_live_prescription",
-            "clinical_metadata_not_reviewed",
-            "stage_not_authorised",
-            "missing_mechanical_metadata",
-            "dose_or_self_paced_prescription_needs_approval",
-            "equipment_not_defined"
-          ],
-          "drill_id": "toe_hyperextension_towel_scrunches_toe_curls",
-          "equipment": null,
-          "missing_metadata": [
-            "rehab_stage",
-            "equipment",
-            "load",
-            "impact",
-            "velocity"
-          ],
-          "prior_review_disposition": null,
-          "prior_review_next_action": null,
-          "prior_review_reason": null,
-          "reviewed": false,
-          "stored_stage": null
         }
       ],
-      "dormant_count": 2,
+      "dormant_count": 1,
       "exact_bank_count": 4,
       "injury_type": "hyperextension",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "toe_hyperextension",
       "region": "toe",
@@ -32662,6 +33571,12 @@
           "rejections": [
             {
               "drill_id": "toe_hyperextension_gentle_restore",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "toe_hyperextension_towel_scrunches_toe_curls",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
@@ -32771,6 +33686,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "toe_hyperextension_towel_scrunches_toe_curls",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -32787,8 +33708,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "toe_hyperextension_towel_scrunches_toe_curls"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -32841,47 +33764,70 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "reported_exercise_load_clearance_v1",
+              "description": "Reported clinician approval for the exact LOAD exercise and setup.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "reported_exercise_load_clearance_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://www.ortho.wustl.edu/content/Education/3691/Patient-Education/Educational-Materials/Plantar-Fasciitis-Exercises.aspx",
+                "https://www.orthoinfo.org/diseases--conditions/turf-toe/",
+                "https://www.nhs.uk/conditions/sprains-and-strains/"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "toe_hyperextension_gentle_restore",
+              "toe_hyperextension_recovery_support",
+              "toe_hyperextension_towel_scrunches_toe_curls"
+            ],
+            "moderate": [
+              "toe_hyperextension_recovery_support"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "toe_hyperextension_towel_scrunches_toe_curls"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "toe_hyperextension_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "toe_hyperextension_gentle_restore",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "toe_hyperextension_gentle_restore",
+            "toe_hyperextension_recovery_support",
+            "toe_hyperextension_towel_scrunches_toe_curls"
           ],
+          "empty_equipment_ids": [
+            "toe_hyperextension_gentle_restore",
+            "toe_hyperextension_recovery_support",
+            "toe_hyperextension_towel_scrunches_toe_curls"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "toe_hyperextension_towel_scrunches_toe_curls"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "toe_hyperextension_towel_scrunches_toe_curls"
+            ],
+            "moderate": [
+              "toe_hyperextension_recovery_support"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "toe_hyperextension_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -32916,7 +33862,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "toe_hyperextension_towel_scrunches_toe_curls",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -33018,6 +33971,12 @@
             },
             {
               "drill_id": "toe_hyperextension_gentle_restore",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "toe_hyperextension_towel_scrunches_toe_curls",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -35651,12 +36610,13 @@
         }
       ],
       "dormant_count": 4,
-      "exact_bank_count": 6,
+      "exact_bank_count": 7,
       "injury_type": "hyperextension",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "wrist_hyperextension",
       "region": "wrist",
@@ -35695,6 +36655,12 @@
           "rejections": [
             {
               "drill_id": "wrist_hyperextension_gentle_restore",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "wrist_hyperextension_neutral_wrist_extension_hold",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
@@ -35804,6 +36770,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "wrist_hyperextension_neutral_wrist_extension_hold",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -35820,8 +36792,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "wrist_hyperextension_neutral_wrist_extension_hold"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -35874,47 +36848,70 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "reported_exercise_load_clearance_v1",
+              "description": "Reported clinician approval for the exact LOAD exercise and setup.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "reported_exercise_load_clearance_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://www.cuh.nhs.uk/patient-information/hand-therapy-isometric-wrist-exercises/",
+                "https://www.hey.nhs.uk/patient-leaflet/soft-tissue-injury-wrist-hand/",
+                "https://www.nhs.uk/conditions/sprains-and-strains/"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "wrist_hyperextension_gentle_restore",
+              "wrist_hyperextension_neutral_wrist_extension_hold",
+              "wrist_hyperextension_recovery_support"
+            ],
+            "moderate": [
+              "wrist_hyperextension_recovery_support"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "wrist_hyperextension_neutral_wrist_extension_hold"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "wrist_hyperextension_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "wrist_hyperextension_gentle_restore",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "wrist_hyperextension_gentle_restore",
+            "wrist_hyperextension_neutral_wrist_extension_hold",
+            "wrist_hyperextension_recovery_support"
           ],
+          "empty_equipment_ids": [
+            "wrist_hyperextension_gentle_restore",
+            "wrist_hyperextension_neutral_wrist_extension_hold",
+            "wrist_hyperextension_recovery_support"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "wrist_hyperextension_neutral_wrist_extension_hold"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "wrist_hyperextension_neutral_wrist_extension_hold"
+            ],
+            "moderate": [
+              "wrist_hyperextension_recovery_support"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "wrist_hyperextension_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -35949,7 +36946,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "wrist_hyperextension_neutral_wrist_extension_hold",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -36051,6 +37055,12 @@
             },
             {
               "drill_id": "wrist_hyperextension_gentle_restore",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "wrist_hyperextension_neutral_wrist_extension_hold",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -36235,12 +37245,13 @@
         }
       ],
       "dormant_count": 4,
-      "exact_bank_count": 6,
+      "exact_bank_count": 7,
       "injury_type": "impingement",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "wrist_impingement",
       "region": "wrist",
@@ -36279,6 +37290,12 @@
           "rejections": [
             {
               "drill_id": "wrist_impingement_gentle_restore",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "wrist_impingement_neutral_isometric_hold",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
@@ -36388,6 +37405,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "wrist_impingement_neutral_isometric_hold",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -36404,8 +37427,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "wrist_impingement_neutral_isometric_hold"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -36458,47 +37483,70 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "wrist_impingement_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "wrist_impingement_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://pmc.ncbi.nlm.nih.gov/articles/PMC9036339/",
+                "https://www.cuh.nhs.uk/patient-information/hand-therapy-active-wrist-exercises/",
+                "https://www.cuh.nhs.uk/patient-information/hand-therapy-isometric-wrist-exercises/"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "wrist_impingement_gentle_restore",
+              "wrist_impingement_neutral_isometric_hold",
+              "wrist_impingement_recovery_support"
+            ],
+            "moderate": [
+              "wrist_impingement_recovery_support"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "wrist_impingement_neutral_isometric_hold"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "wrist_impingement_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "wrist_impingement_gentle_restore",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "wrist_impingement_gentle_restore",
+            "wrist_impingement_neutral_isometric_hold",
+            "wrist_impingement_recovery_support"
           ],
+          "empty_equipment_ids": [
+            "wrist_impingement_gentle_restore",
+            "wrist_impingement_neutral_isometric_hold",
+            "wrist_impingement_recovery_support"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "wrist_impingement_neutral_isometric_hold"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "wrist_impingement_neutral_isometric_hold"
+            ],
+            "moderate": [
+              "wrist_impingement_recovery_support"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "wrist_impingement_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -36533,7 +37581,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "wrist_impingement_neutral_isometric_hold",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -36635,6 +37690,12 @@
             },
             {
               "drill_id": "wrist_impingement_gentle_restore",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "wrist_impingement_neutral_isometric_hold",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -38919,7 +39980,6 @@
         {
           "blockers": [
             "no_approved_live_prescription",
-            "stage_not_authorised",
             "dose_or_self_paced_prescription_needs_approval",
             "individual_resistance_or_demand_not_defined"
           ],
@@ -39010,12 +40070,13 @@
         }
       ],
       "dormant_count": 5,
-      "exact_bank_count": 7,
+      "exact_bank_count": 8,
       "injury_type": "tendonitis",
-      "live_prescription_count": 2,
+      "live_prescription_count": 3,
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
       "policy_id": "wrist_tendonitis",
       "region": "wrist",
@@ -39054,6 +40115,12 @@
           "rejections": [
             {
               "drill_id": "wrist_tendonitis_pronation_supination_twists",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            },
+            {
+              "drill_id": "wrist_tendonitis_flexor_neutral_hold",
               "reasons": [
                 "REJECT_STAGE_TOO_ADVANCED"
               ]
@@ -39163,6 +40230,12 @@
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
+            },
+            {
+              "drill_id": "wrist_tendonitis_flexor_neutral_hold",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
             }
           ],
           "surfaced_by_equipment": [
@@ -39179,8 +40252,10 @@
         },
         "load": {
           "alternative_exact_count": 0,
-          "approved_exact_ids": [],
-          "availability": "closed",
+          "approved_exact_ids": [
+            "wrist_tendonitis_flexor_neutral_hold"
+          ],
+          "availability": "conditional_on_episode_requirements",
           "bundle_ids": [],
           "declared_requirements": [
             {
@@ -39233,47 +40308,72 @@
               "requirement_id": "next_day_response_not_worse",
               "requires_defined_dose": false,
               "sources": []
+            },
+            {
+              "allowed_responses": [],
+              "basis": "clinical",
+              "checkpoint": "wrist_tendonitis_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "kind": "functional_checkpoint",
+              "requirement_id": "wrist_tendonitis_reported_load_permission_v1",
+              "requires_defined_dose": false,
+              "sources": [
+                "https://www.nhs.uk/conditions/tendonitis/",
+                "https://www.cuh.nhs.uk/patient-information/hand-therapy-active-wrist-exercises/",
+                "https://www.mskdorset.nhs.uk/hand-and-wrist-pain/hand-and-wrist-pain-de-quervains-tenosynovitis/",
+                "https://www.cuh.nhs.uk/patient-information/hand-therapy-isometric-wrist-exercises/"
+              ]
             }
           ],
           "eligible_by_severity": {
             "high": [],
-            "low": [],
-            "moderate": [],
+            "low": [
+              "wrist_tendonitis_flexor_neutral_hold",
+              "wrist_tendonitis_pronation_supination_twists",
+              "wrist_tendonitis_recovery_support"
+            ],
+            "moderate": [
+              "wrist_tendonitis_pronation_supination_twists",
+              "wrist_tendonitis_recovery_support"
+            ],
             "unknown": []
           },
-          "eligible_exact_ids": [],
-          "eligible_including_protective_fallback_ids": [],
-          "empty_equipment_ids": [],
-          "gate_reasons": [
-            "target_stage_not_activated"
+          "eligible_exact_ids": [
+            "wrist_tendonitis_flexor_neutral_hold"
           ],
-          "permission_entry_supported": false,
-          "recovery_rule": "hold",
-          "rejections": [
-            {
-              "drill_id": "wrist_tendonitis_recovery_support",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            },
-            {
-              "drill_id": "wrist_tendonitis_pronation_supination_twists",
-              "reasons": [
-                "REJECT_STAGE_NOT_LIVE"
-              ]
-            }
+          "eligible_including_protective_fallback_ids": [
+            "wrist_tendonitis_flexor_neutral_hold",
+            "wrist_tendonitis_pronation_supination_twists",
+            "wrist_tendonitis_recovery_support"
           ],
+          "empty_equipment_ids": [
+            "wrist_tendonitis_flexor_neutral_hold",
+            "wrist_tendonitis_pronation_supination_twists",
+            "wrist_tendonitis_recovery_support"
+          ],
+          "gate_reasons": [],
+          "permission_entry_supported": true,
+          "recovery_rule": "improvement_then_reviewed_response",
+          "rejections": [],
           "surfaced_by_equipment": [
             {
               "equipment": [],
-              "surfaced_ids": []
+              "surfaced_ids": [
+                "wrist_tendonitis_flexor_neutral_hold"
+              ]
             }
           ],
           "surfaced_by_severity": {
-            "low": [],
-            "moderate": []
+            "low": [
+              "wrist_tendonitis_flexor_neutral_hold"
+            ],
+            "moderate": [
+              "wrist_tendonitis_pronation_supination_twists"
+            ]
           },
-          "unknown_side_ids": []
+          "unknown_side_ids": [
+            "wrist_tendonitis_recovery_support"
+          ]
         },
         "restore": {
           "alternative_exact_count": 0,
@@ -39309,7 +40409,14 @@
           "gate_reasons": [],
           "permission_entry_supported": false,
           "recovery_rule": "hold",
-          "rejections": [],
+          "rejections": [
+            {
+              "drill_id": "wrist_tendonitis_flexor_neutral_hold",
+              "reasons": [
+                "REJECT_STAGE_TOO_ADVANCED"
+              ]
+            }
+          ],
           "surfaced_by_equipment": [
             {
               "equipment": [],
@@ -39411,6 +40518,12 @@
             },
             {
               "drill_id": "wrist_tendonitis_pronation_supination_twists",
+              "reasons": [
+                "REJECT_STAGE_NOT_LIVE"
+              ]
+            },
+            {
+              "drill_id": "wrist_tendonitis_flexor_neutral_hold",
               "reasons": [
                 "REJECT_STAGE_NOT_LIVE"
               ]
@@ -39523,22 +40636,22 @@
       "wrist_unspecified_finger_extension_with_wrist_flexion"
     ],
     "dormant_blocker_counts": {
-      "clinical_metadata_not_reviewed": 122,
-      "dose_or_self_paced_prescription_needs_approval": 160,
-      "equipment_not_defined": 122,
+      "clinical_metadata_not_reviewed": 121,
+      "dose_or_self_paced_prescription_needs_approval": 159,
+      "equipment_not_defined": 121,
       "individual_resistance_or_demand_not_defined": 15,
-      "missing_mechanical_metadata": 122,
-      "no_approved_live_prescription": 160,
-      "stage_not_authorised": 138
+      "missing_mechanical_metadata": 121,
+      "no_approved_live_prescription": 159,
+      "stage_not_authorised": 126
     },
-    "dormant_exact_active_profile_count": 160,
-    "dormant_unique_identities": 1468,
+    "dormant_exact_active_profile_count": 159,
+    "dormant_unique_identities": 1467,
     "live_by_stage": {
       "calm": 64,
-      "load": 68,
+      "load": 88,
       "restore": 82
     },
-    "live_unique_identities": 198,
+    "live_unique_identities": 218,
     "outside_active_profile_counts": {
       "legacy_surface_inventory": 104,
       "no_active_exact_profile": 548,
@@ -39546,7 +40659,7 @@
     },
     "reviewed": 188,
     "reviewed_dormant": 38,
-    "surfaced_unique_identities": 178,
-    "total_drills": 1666
+    "surfaced_unique_identities": 198,
+    "total_drills": 1685
   }
 }

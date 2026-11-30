@@ -239,3 +239,42 @@ def test_only_profiles_are_policies_and_families_carry_no_content():
     assert {p.region for p in policies.values() if p.injury_type == "instability"} == {"ankle", "knee", "shoulder"}
     assert not ({p.drill_id for p in policies["ankle_instability"].prescriptions}
                 & {p.drill_id for p in policies["ankle_sprain"].prescriptions})
+
+
+@pytest.mark.parametrize("profile_id", [
+    "ankle_instability", "knee_instability", "shoulder_instability", "elbow_sprain",
+    "elbow_hyperextension", "fingers_hyperextension", "hand_hyperextension",
+    "shoulder_hyperextension", "toe_hyperextension", "wrist_hyperextension",
+])
+def test_exact_load_clearance_requires_owned_permission_and_restore_evidence(profile_id):
+    shipped = next(p for p in load_clinical_policies() if p.policy_id == profile_id)
+    region = shipped.region
+    row = injury(body_area=f"Left {region}", body_region=region, canonical_location=region,
+                 injury_type=shipped.injury_type, description=f"Left {region} {shipped.injury_type}")
+    bank = get_rehab_bank()
+    restore_id = next(p.drill_id for p in shipped.prescriptions if p.stage == "restore")
+    drill = next(d for group in bank for d in group["drills"] if d["id"] == restore_id)
+    evidence = [event(n, drill=drill, policy_id=profile_id, completion="quantified") for n in range(1, 6)]
+    for entry in evidence:
+        entry["event_json"]["body_region"] = region
+        entry["event_json"]["demand"]["target_regions"] = [region]
+
+    def decide(exposures=evidence):
+        return resolve_injury_policy(row, policies=(shipped,), bank=bank, exposures=exposures)
+
+    initial = decide()
+    assert initial["stage"] == "restore"
+    permission = {"schema_version": 1, "level": "loading"}
+    clearance = {"episode_id": row["episode_id"], "rehabilitation_permission": permission}
+    row["clinician_clearance"] = clearance
+    assert decide()["stage"] == "restore"
+    permission["approved_load_option"] = "0" * 64
+    assert decide()["stage"] == "restore"
+    permission["approved_load_option"] = initial["load_clearance_options"][0]["id"]
+    clearance["episode_id"] = str(uuid4())
+    assert decide()["stage"] == "restore"
+    clearance["episode_id"] = row["episode_id"]
+    assert decide(())["stage"] == "restore"
+    result = decide()
+    assert result["stage"] == "load", result["progression"]
+    assert result["prescription"]["drill_id"] == next(p.drill_id for p in shipped.prescriptions if p.requires_exercise_clearance)

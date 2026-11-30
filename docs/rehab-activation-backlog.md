@@ -29,3 +29,18 @@ The next five audited LOAD follow-ons are light band finger spreads, isometric l
 All future work should use the existing shared progression engine, source-bound prescription contract, injury editor and response workflow. Availability and stage authorisation must be reviewed separately. Keep athlete interaction focused on training and the existing responses, with no new daily assessment worksheet.
 
 **LOAD audit closeout.** 42 LOAD exercises are active locally and each has a YouTube candidate in the CSV. Every audited A-rated LOAD candidate is active. The 29 remaining audited LOAD entries retain their individual dispositions in the [candidate review](rehab-advanced-candidate-review.md): 5 need mechanics or identity review, 12 need injury-specific assessment, 3 overlap existing options, and 9 offer lower priority or foundational loading. Gemini still needs to check the candidate clips and replace the mismatches flagged in the CSV.
+
+## Final LOAD batch
+
+All ten profiles have a bounded LOAD prescription. Today exposes the option in the clearance sheet. Progression requires qualifying RESTORE exposure and a current episode report for the exact exercise. The option is tied to the current policy and bank entry.
+
+| Profiles | LOAD option |
+| --- | --- |
+| Elbow sprain and elbow, hand and fingers hyperextension | Supported sponge grip |
+| Wrist hyperextension | Neutral wrist extension hold |
+| Shoulder instability and shoulder hyperextension | Near-side isometric outward press |
+| Ankle instability | Supported double-leg heel raise |
+| Knee instability | Counter-supported mini squat |
+| Toe hyperextension | Seated light towel scrunch |
+
+Candidate demo URLs are in the [video curation CSV](rehab-video-curation.csv) for Gemini to review.
