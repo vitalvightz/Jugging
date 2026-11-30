@@ -1077,8 +1077,7 @@ export function TodayInjuryManager({
                     <div className="injury-sheet-body today-injury-details">
                       <div>
                         <p className="injury-sheet-lead"><RegionThumbnail area={injury.body_area} location={injury.canonical_location ?? injury.body_region} laterality={injury.side} />{!showType ? typeIcon : null}{injuryLabel}</p>
-                        <p className="muted">{showType ? typeIcon : null}{[showType ? injuryType : null,
-                          injury.status === "monitoring" ? "Monitoring" : "Tracking", impactLabel].filter(Boolean).join(" · ")}</p>
+                        <p className="muted">{[injury.status === "monitoring" ? "Monitoring" : "Tracking", impactLabel].filter(Boolean).join(" · ")}</p>
                         {!hasAction && nextRehabDay && !showCare
                           ? <p className="muted">Next rehab · {formatNextDay(nextRehabDay)}</p> : null}
                       </div>
