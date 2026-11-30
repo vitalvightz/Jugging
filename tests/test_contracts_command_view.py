@@ -193,6 +193,44 @@ class TestPrimarySafetyNotice:
             ],
         )
         assert view.today.primary_safety_notice is None
+        assert view.today.surface_care == []
+        assert view.today.surface_care_note == ""
+
+
+class TestSurfaceCare:
+    def test_lists_every_active_skin_injury_strongest_first(self):
+        view = build_command_view(
+            current_training_day=TODAY,
+            plan=PLAN,
+            open_injuries=[
+                {"id": "graze-1", "status": "open", "label": "Left elbow graze",
+                 "surface_class": "stable_surface"},
+                {"id": "ankle-1", "status": "open", "label": "Left ankle sprain",
+                 "surface_class": "non_surface"},
+                {"id": "cut-1", "status": "monitoring", "label": "Left eyebrow cut",
+                 "surface_class": "surface_no_contact"},
+                {"id": "old-cut", "status": "resolved", "label": "Old cut",
+                 "surface_class": "stable_surface"},
+            ],
+        )
+        care = view.today.surface_care
+        assert [item.injury_id for item in care] == ["cut-1", "graze-1"]
+        assert [item.code for item in care] == ["skin_no_contact", "skin_care"]
+        assert care[1].action == "Keep the left elbow graze clean and covered."
+        # The primary notice is the strongest entry, so the two never disagree.
+        assert view.today.primary_safety_notice == care[0]
+        assert "Keep it clean and covered" in view.today.surface_care_note
+
+    def test_head_impact_leads_without_hiding_skin_care(self):
+        view = build_command_view(
+            current_training_day=TODAY,
+            plan=PLAN,
+            head_impact_today=True,
+            open_injuries=[{"id": "graze-1", "status": "open", "label": "Left elbow graze",
+                            "surface_class": "stable_surface"}],
+        )
+        assert view.today.primary_safety_notice.code == "head_impact_no_contact"
+        assert [item.injury_id for item in view.today.surface_care] == ["graze-1"]
 
 
 class TestRiskWatch:
@@ -275,6 +313,8 @@ class TestShape:
             "recommendation_confidence",
             "recommendation_confidence_note",
             "primary_safety_notice",
+            "surface_care",
+            "surface_care_note",
             "warnings",
             "next_session",
             "session_scope",

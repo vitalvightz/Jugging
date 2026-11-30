@@ -522,6 +522,8 @@ export type CommandViewToday = {
   recommendation_confidence: "high" | "low" | "moderate" | null;
   recommendation_confidence_note: string;
   primary_safety_notice: PrimarySafetyNotice | null;
+  surface_care: PrimarySafetyNotice[];
+  surface_care_note: string;
   warnings: string[];
   next_session: Record<string, unknown>;
   session_scope: "next" | "none" | "today";

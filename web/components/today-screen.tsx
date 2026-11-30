@@ -24,6 +24,7 @@ import { DailyWatchPreview } from "@/components/today/daily-watch-preview";
 import { TodayReadinessForm } from "@/components/today/today-readiness-form";
 import { TodayRiskWatch } from "@/components/today/today-risk-watch";
 import { StandaloneRehab } from "@/components/today/standalone-rehab";
+import { SkinCareRoutine } from "@/components/today/skin-care-routine";
 import { TodaySessionPanel } from "@/components/today/today-session-panel";
 import { TodayWeighInCard } from "@/components/today/today-weigh-in-card";
 import { useTodayCommand } from "@/components/today/use-today-command";
@@ -540,6 +541,9 @@ export function TodayScreen() {
       {/* The session keeps one slot, so a change of order never remounts it
           (and loses a running timer); only the check-in moves around it. */}
       {watchAfterSession ? null : readinessForm}
+      {/* Skin care sits beside rehab, before the session, on every day type. */}
+      <SkinCareRoutine care={state.today.surface_care} note={state.today.surface_care_note}
+        injuries={state.open_injuries ?? []} />
       {sessionPanel}
       </div>
       <div className={styles.rail}>

@@ -1158,3 +1158,12 @@ html .today-page .today-injury-card {
   .today-session-card .today-action-tray:has(> .secondary-button) > .today-action-tools { flex: 1 1 100%; }
   .today-session-card .today-action-tray:has(> .secondary-button) > :is(.cta, .secondary-button) { flex: 1 1 200px; }
 }
+
+/* Skin Care Routine: one exercise row beside rehab, before the session. */
+.skin-care-routine { margin-bottom: 12px; }
+.skin-care-routine-icon { flex: 0 0 auto; width: 20px; height: 20px; color: var(--text-secondary); pointer-events: none; }
+.skin-care-screen > section { display: grid; gap: 6px; padding-top: 16px; border-top: 1px solid var(--border-subtle); }
+.skin-care-screen > section:first-child { padding-top: 0; border-top: 0; }
+.skin-care-screen h2 { margin: 0; font-size: var(--type-body); font-weight: 600; color: var(--text-primary); }
+.skin-care-screen p { margin: 0; line-height: 1.55; }
+.skin-care-routine .injury-chevron { pointer-events: none; }

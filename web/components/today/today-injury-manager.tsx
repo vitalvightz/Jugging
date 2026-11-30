@@ -237,7 +237,7 @@ const BODY_MAP_SEVERITY_BY_FLAG: Record<InjuryFlagSeverity, BodyMapSeverity> = {
   severe: "high",
 };
 
-function getInjuryLabel(injury: InjuryFlagRecord): string {
+export function getInjuryLabel(injury: InjuryFlagRecord): string {
   // Prefer the server-computed label (built from the shared injury synonym
   // logic) so the card matches the reminder and never re-parses raw words.
   const serverLabel = injury.label?.trim();

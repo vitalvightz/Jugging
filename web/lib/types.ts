@@ -1333,6 +1333,10 @@ export type TodayCommandView = {
     recommendation_confidence_note?: string;
     /** Current safety guidance that outranks planning-only preview copy. */
     primary_safety_notice?: TodayPrimarySafetyNotice | null;
+    /** Every active skin injury's care, strongest first: Today's Skin Care Routine. */
+    surface_care?: TodayPrimarySafetyNotice[];
+    /** Reviewed wound-care precautions, sent only with `surface_care`. */
+    surface_care_note?: string;
     warnings?: string[];
     next_session: TodaySession;
     session_scope: "today" | "next" | "none";

@@ -17,6 +17,8 @@ from typing import Any, Literal, Mapping, Sequence
 
 from pydantic import BaseModel, Field, PrivateAttr
 
+from fightcamp.surface_wound_safety import SURFACE_WOUND_CARE_NOTE
+
 from .completion import CompletionStatus, completion_status_of
 from .readiness_message import (
     ConfidenceBand,
@@ -331,6 +333,14 @@ class CommandViewToday(BaseModel):
     # session. It may lead the UI while ``session_scope == "next"`` without
     # implying that the future session has been blocked or modified.
     primary_safety_notice: PrimarySafetyNotice | None = None
+    # Every active skin injury's care instruction, strongest first, for the
+    # persistent Skin Care Routine. Independent of which decision leads the
+    # page, so a modify or stop day never hides routine wound care. Empty once
+    # every skin injury is resolved.
+    surface_care: list[PrimarySafetyNotice] = Field(default_factory=list)
+    # The reviewed general wound-care precautions, sent only alongside
+    # ``surface_care``.
+    surface_care_note: str = ""
     warnings: list[str] = Field(default_factory=list)
     next_session: dict[str, Any] = Field(default_factory=dict)
     session_scope: Literal["today", "next", "none"] = "none"
@@ -491,20 +501,31 @@ def _primary_safety_notice(
             ),
             tone="red",
         )
+    surface = _surface_care_notices(open_injuries)
+    return surface[0] if surface else None
+
+
+def _surface_care_notices(
+    open_injuries: Sequence[Mapping[str, Any]] | None,
+) -> list[PrimarySafetyNotice]:
+    """One notice per active skin injury, strongest first.
+
+    The same classification and copy as the primary notice, kept per injury so
+    Today's Skin Care Routine can list every wound regardless of which
+    readiness decision leads the page. Stable order within a priority.
+    """
     surface_injuries = [
         injury
         for injury in _active_injury_rows(open_injuries)
         if str(injury.get("surface_class") or "") in _SURFACE_NOTICE_PRIORITY
     ]
-    if not surface_injuries:
-        return None
-
-    injury = max(
-        surface_injuries,
-        key=lambda item: _SURFACE_NOTICE_PRIORITY[
-            str(item.get("surface_class") or "stable_surface")
-        ],
+    surface_injuries.sort(
+        key=lambda item: -_SURFACE_NOTICE_PRIORITY[str(item.get("surface_class"))]
     )
+    return [_surface_notice(injury) for injury in surface_injuries]
+
+
+def _surface_notice(injury: Mapping[str, Any]) -> PrimarySafetyNotice:
     surface_class = str(injury.get("surface_class") or "stable_surface")
     injury_id = str(injury.get("id") or "").strip()
     label = _injury_name(injury)
@@ -721,6 +742,8 @@ def build_command_view(
         ),
         recommendation_confidence_note=confidence_note(rec_view.triggers),
         primary_safety_notice=_primary_safety_notice(open_injuries, head_impact_today=head_impact_today),
+        surface_care=(surface_care := _surface_care_notices(open_injuries)),
+        surface_care_note=SURFACE_WOUND_CARE_NOTE if surface_care else "",
         warnings=[str(warning) for warning in (warnings or []) if str(warning).strip()],
         next_session=dict(next_session) if next_session else {},
         session_scope=resolved_session_scope,

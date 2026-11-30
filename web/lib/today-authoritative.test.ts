@@ -592,6 +592,38 @@ test("skin care leads a green current session and a no-check-in state", () => {
   }
 });
 
+test("routine skin care leaves the lead to readiness once its own row shows it", () => {
+  const graze = { ...SKIN_CARE_NOTICE, injury_id: "graze-1" };
+  const resolved = resolveTodayDecision({
+    ...BASE_STATE,
+    today: {
+      ...BASE_STATE.today,
+      recommendation_state: "train_as_planned",
+      decision_tier: "green",
+      primary_safety_notice: SKIN_CARE_NOTICE,
+      surface_care: [SKIN_CARE_NOTICE, graze],
+    },
+  });
+  assert.notEqual(resolved.primaryMessageKind, "safety_notice");
+  assert.notEqual(resolved.banner?.action, SKIN_CARE_NOTICE.action);
+
+  // A contact restriction is not routine: it keeps leading beside the row.
+  const restriction = { ...SKIN_CARE_NOTICE, code: "skin_no_contact" as const, title: "Contact restriction",
+    action: "Keep contact off the left eyebrow cut until the skin is closed and coverable." };
+  const restricted = resolveTodayDecision({
+    ...BASE_STATE,
+    today: {
+      ...BASE_STATE.today,
+      recommendation_state: "train_as_planned",
+      decision_tier: "green",
+      primary_safety_notice: restriction,
+      surface_care: [restriction, graze],
+    },
+  });
+  assert.equal(restricted.primaryMessageKind, "safety_notice");
+  assert.equal(restricted.banner?.action, restriction.action);
+});
+
 test("future previews cover every canonical session type with short specific copy", () => {
   const expectedActions: Record<string, string> = {
     strength_power: "Review the lifts and loading before it opens.",
@@ -925,8 +957,8 @@ test("the open-injury tracking reminder is dropped only while the injury is show
   };
   const contextHold = { ...tracking, text: "Safety context is unavailable, so hard training is not cleared." };
 
+  // The skin reminder is the Skin Care Routine row's job now.
   assert.deepEqual(withoutInjuryTrackingReminder([tracking, skin, worsening, contextHold], 1), [
-    skin,
     worsening,
     contextHold,
   ]);

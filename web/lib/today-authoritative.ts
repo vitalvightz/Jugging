@@ -514,7 +514,12 @@ export function resolveTodayDecision(state: TodayCommandView): ResolvedTodayDeci
   // replaces a green/no-check-in lead because those carry no more restrictive
   // session command. Modify/pull-back/stop still lead for today's session, with
   // the backend recommendation retaining any additive wound restriction.
-  const safetyNoticeLeads = Boolean(state.today.primary_safety_notice) &&
+  // Routine skin care has its own persistent row (Skin Care Routine), so it
+  // only leads when an older response carries no `surface_care` list.
+  // Restrictions and a medical check keep leading.
+  const routineSkinCareRow = state.today.primary_safety_notice?.code === "skin_care"
+    && Boolean(state.today.surface_care?.length);
+  const safetyNoticeLeads = Boolean(state.today.primary_safety_notice) && !routineSkinCareRow &&
     (isPreview || authoritativeTier === "green" || authoritativeTier === "not_checked_in");
   const banner = safetyNoticeLeads && state.today.primary_safety_notice
     ? getPrimarySafetyNoticeBanner(recommendationState, state.today.primary_safety_notice)
@@ -656,9 +661,9 @@ export function getDistinctTodayRiskWatch(
 /**
  * The standing "Tracking 1 open injury: …" reminder repeats what the Injuries
  * tile and the injury card below already say, so Today drops it whenever those
- * are on screen. Only that soft reminder goes: a worsening or severe injury
- * (`active_injury_worse`), the skin-care reminder ("keep it clean and
- * covered") and every other reminder stay.
+ * are on screen. Its skin variant ("Tracking 1 skin injury: … Keep it clean
+ * and covered") goes too: the Skin Care Routine row carries it. A worsening or
+ * severe injury (`active_injury_worse`) and every other reminder stay.
  */
 export function withoutInjuryTrackingReminder(
   risks: TodayCommandView["risk_watch"] | null | undefined,
@@ -672,7 +677,7 @@ export function withoutInjuryTrackingReminder(
       !(
         risk.category === "reminder" &&
         risk.timeframe === "active" &&
-        /^tracking \d+ open injur/i.test(risk.text?.trim() ?? "")
+        /^tracking \d+ (open|skin) injur/i.test(risk.text?.trim() ?? "")
       ),
   );
 }
