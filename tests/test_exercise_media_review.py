@@ -170,6 +170,60 @@ def test_generic_strength_demo_does_not_require_combat_context():
     assert result.context_matches is True
 
 
+def _rehab_row(**overrides):
+    return _row(
+        **{
+            "block_type": "rehab",
+            "review_sport": "rehabilitation",
+            "review_context": "Seated, supported, no weight, comfortable range.",
+            "review_context_required": "true",
+            **overrides,
+        }
+    )
+
+
+def test_rehab_prompt_checks_prescription_instead_of_combat_context():
+    prompt = review.build_prompt(_rehab_row())
+    assert "Quick rehab demo check" in prompt
+    assert "Seated, supported, no weight, comfortable range." in prompt
+    assert "first 30 seconds" in prompt
+    assert "one clear complete rep or hold" in prompt
+    assert "No clinical analysis or dosage assessment" in prompt
+    assert "REQUIRED SPORT CONTEXT" not in prompt
+    assert "two clean, complete reps" not in prompt
+
+
+@pytest.mark.parametrize(
+    ("start", "end", "context_matches", "verdict", "segment"),
+    [
+        ("00:00", "00:30", True, "match", (0, 30)),
+        ("00:12", "00:31", True, "partial", (None, None)),
+        ("00:42", "00:54", True, "partial", (None, None)),
+        ("00:00", "00:00", True, "partial", (None, None)),
+        ("00:04", "00:14", False, "partial", (4, 14)),
+    ],
+)
+def test_rehab_review_requires_exact_context_and_first_30_seconds(
+    start, end, context_matches, verdict, segment
+):
+    answer = _answer(segment_start=start, segment_end=end, context_matches=context_matches)
+    result = _reviewer({URL_A: answer}).review(URL_A, _rehab_row())
+    assert result.verdict == verdict
+    assert (result.start_s, result.end_s) == segment
+    assert review.is_strong_match(result) is (verdict == "match")
+
+
+def test_rehab_review_does_not_publish_candidate_or_segment():
+    row = _rehab_row()
+    result = _reviewer({URL_A: _answer(segment_start="00:04", segment_end="00:14")}).review(URL_A, row)
+    updated = review.apply_outcome(row, review.RowOutcome(best=result), model="test")
+    assert updated["ai_verdict"] == "match"
+    assert updated["ai_start_s"] == "4"
+    assert updated["ai_end_s"] == "14"
+    assert updated["suggested_url"] == URL_A
+    assert updated["youtube_url"] == updated["start_s"] == updated["end_s"] == ""
+
+
 # -- API calls -----------------------------------------------------------------
 
 
@@ -206,13 +260,32 @@ def test_review_retries_without_schema_on_400():
     [
         (httpx.Response(401, json={"error": {"message": "bad key"}}), "authentication failed"),
         (httpx.Response(402, json={"error": {"message": "credits depleted"}}), "billing/credits unavailable"),
-        (httpx.Response(403, json={"error": {"message": "forbidden"}}), "permission denied"),
+        (httpx.Response(403, json={"error": {"details": [{"reason": "API_KEY_SERVICE_BLOCKED"}]}}), "permission denied"),
         (httpx.Response(503, json={"error": {"message": "unavailable"}}), "service unavailable"),
     ],
 )
 def test_operational_gemini_http_failures_are_batch_stop_errors(response, message):
     with pytest.raises(review.GeminiProviderUnavailable, match=message):
         _reviewer({URL_A: response}).review(URL_A, _row())
+
+
+def test_gemini_403_reports_redacted_provider_detail():
+    response = httpx.Response(403, json={
+        "error": {
+            "status": "PERMISSION_DENIED",
+            "message": "Video access refused for test-key",
+            "details": [{"reason": "VIDEO_ACCESS_DENIED"}],
+        },
+    })
+    with pytest.raises(review.GeminiError) as raised:
+        _reviewer({URL_A: response}).review(URL_A, _row())
+    assert not isinstance(raised.value, review.GeminiProviderUnavailable)
+    message = str(raised.value)
+    assert "HTTP 403" in message
+    assert "Video access refused" in message
+    assert "VIDEO_ACCESS_DENIED" in message
+    assert "test-key" not in message
+    assert "[REDACTED]" in message
 
 
 def test_gemini_transport_retries_before_batch_stop(monkeypatch):
@@ -1235,6 +1308,63 @@ def test_pending_discovered_candidate_resumes_without_search(tmp_path):
                                 delay_s=0, log=lambda _: None)
     assert resumed["reviewed"] == 1
     assert len(calls) == 1
+
+
+def test_resumed_403_searches_replacement_and_stops_on_match(tmp_path):
+    src = tmp_path / "reviewed.csv"
+    _write_csv(src, [_rehab_row()])
+    stopped = review.run_review(
+        str(src), str(src), reviewer=_reviewer({URL_A: httpx.Response(503)}),
+        delay_s=0, log=lambda _: None,
+    )
+    assert stopped["gemini_stopped"] == 1
+    forbidden = httpx.Response(403, json={
+        "error": {"message": "The caller does not have permission", "code": "permission_denied"},
+    })
+    calls = []
+
+    def search(row, exclude, *args):
+        assert "AAAAAAAAAAA" in exclude
+        return iter([URL_B, URL_C])
+
+    resumed = review.run_review(
+        str(src), str(src),
+        reviewer=_reviewer({
+            URL_A: forbidden,
+            URL_B: _answer(segment_start="00:03", segment_end="00:10"),
+        }, calls),
+        search=search, max_candidates=3, delay_s=0, log=lambda _: None,
+    )
+    assert resumed["reviewed"] == 1
+    assert len(calls) == 2
+    saved = _read_csv(src)[0]
+    assert saved["ai_verdict"] == "match"
+    assert saved["suggested_url"] == URL_B
+    assert saved["ai_candidates_tried"] == "2"
+
+
+def test_three_403_candidates_flag_row_and_continue_batch(tmp_path):
+    src = tmp_path / "reviewed.csv"
+    next_url = "https://www.youtube.com/watch?v=DDDDDDDDDDD"
+    _write_csv(src, [
+        _rehab_row(candidate_urls=f"{URL_B}|{URL_C}"),
+        _rehab_row(exercise_key="next-rehab-exercise", suggested_url=next_url),
+    ])
+    forbidden = httpx.Response(403, json={"error": {"code": "permission_denied"}})
+    counts = review.run_review(
+        str(src), str(src),
+        reviewer=_reviewer({
+            URL_A: forbidden, URL_B: forbidden, URL_C: forbidden,
+            next_url: _answer(segment_start="00:03", segment_end="00:10"),
+        }),
+        max_candidates=3, delay_s=0, log=lambda _: None,
+    )
+    assert counts["errors"] == 1
+    assert counts["reviewed"] == 1
+    first, second = _read_csv(src)
+    assert first["needs_manual_video"] == "true"
+    assert first["ai_candidates_tried"] == "3"
+    assert second["ai_verdict"] == "match"
 
 
 @pytest.mark.parametrize("keys", [["a", "a"], ["a", ""]])

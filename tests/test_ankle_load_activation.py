@@ -20,7 +20,7 @@ from tests.test_rehab_transition_engine import event
 def bundle(*, scope="uncomplicated_lateral", permission="loading", severity="mild"):
     store, athlete, plan = FakeStore(), str(uuid4()), str(uuid4())
     store.intakes[athlete] = [dict(id=str(uuid4()), athlete_id=athlete, equipment_access=["chair", "stable_support"])]
-    injury = store.create_injury_flag(athlete, dict(body_area="Left ankle", description=f"sprain [ankle_scope:{scope}]",
+    injury = store.create_injury_flag(athlete, dict(body_area="Left ankle", description=f"sprain [ankle_scope:{scope}]" if scope else "sprain",
         severity=severity, status="monitoring", latest_reported_status="improving"))
     injury.update(side="left", canonical_location="ankle", body_region="ankle", injury_type="sprain",
                   created_at="2026-09-01T00:00:00Z", updated_at="2026-09-01T00:00:00Z")
@@ -49,17 +49,10 @@ def bundle(*, scope="uncomplicated_lateral", permission="loading", severity="mil
     return result
 
 
-@pytest.mark.parametrize("scope", ["unknown", "", "uncomplicated_lateral] [ankle_scope:unknown"])
-def test_unknown_or_conflicting_scope_does_not_qualify(scope):
+@pytest.mark.parametrize("scope", ["unknown", "", "uncomplicated_lateral] [ankle_scope:unknown", "other"])
+def test_legacy_scope_does_not_gate_seated_loading(scope):
     decision = view(bundle(scope=scope)).open_injuries[0]["rehab_decision"]
-    assert decision["stage"] == "restore"
-    assert "ankle_uncomplicated_lateral_not_reported" in decision["progression"]["next_transition"]["reason_codes"]
-
-
-def test_other_sprain_type_uses_existing_recovery_monitoring():
-    decision = view(bundle(scope="other")).open_injuries[0]["rehab_decision"]
-    assert decision["outcome"] == "unsupported_prescription"
-    assert not decision["prescription"] and "progression" not in decision
+    assert decision["stage"] == "load"
 
 
 def test_other_lower_limb_episode_cannot_borrow_bilateral_loading_permission():
@@ -369,13 +362,17 @@ def test_full_guided_intake_generation(scope, severity, permission, eligible):
         assert "1 x 10 reps" in block and OPTION.instructions in block
 
 
-def test_no_dynamic_return_and_missing_reviewed_content_or_chair_cannot_schedule():
+def test_no_dynamic_return_and_missing_reviewed_content_cannot_schedule():
     b = bundle(permission="sport_specific")
     row = apply_episode_observations(b[0].injury_flags[b[3]][0], list(b[0].injury_episode_events.values()), as_of=NOW)
     policy = next(p for p in load_clinical_policies() if p.policy_id == "ankle_sprain")
     assert policy.live_stages == ["calm", "restore", "load"]
     assert not any(t.promotable for t in policy.transitions[1:])
-    for equipment, bank in [([], get_rehab_bank()), (["chair"], [{**g, "drills": [d for d in g["drills"] if d["id"] != OPTION.drill_id]} for g in get_rehab_bank()])]:
-        decision = resolve_injury_policy(row, policies=[policy], bank=bank, equipment=equipment,
-            exposures=list(b[0].rehab_exposures.values()), as_of=NOW)
-        assert not decision["prescription"] or decision["prescription"]["drill_id"] != OPTION.drill_id
+    exposures = list(b[0].rehab_exposures.values())
+    bank = get_rehab_bank()
+    decision = resolve_injury_policy(row, policies=[policy], bank=bank, equipment=[], exposures=exposures, as_of=NOW)
+    assert decision["prescription"]["drill_id"] == OPTION.drill_id
+    missing_starter = [{**group, "drills": [drill for drill in group["drills"] if drill["id"] != OPTION.drill_id]}
+                       for group in bank]
+    decision = resolve_injury_policy(row, policies=[policy], bank=missing_starter, equipment=[], exposures=exposures, as_of=NOW)
+    assert not decision["prescription"] or decision["prescription"]["drill_id"] != OPTION.drill_id

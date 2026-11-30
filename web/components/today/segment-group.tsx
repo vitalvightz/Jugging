@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 /** Shared segmented control used by the readiness and injury check-in forms.
  * `columns` sets the grid width: 3-up by default; pass 2 for a 2-column (e.g.
  * 2×2) layout so a control with an even option count has no trailing empty cell.
@@ -16,14 +18,16 @@ export function SegmentGroup<T extends string>({
   columns = 3,
   required = false,
   invalid = false,
+  disclosureValue,
 }: {
   label: string;
   value: T;
-  options: Array<{ value: T; label: string }>;
+  options: Array<{ value: T; label: string; icon?: ReactNode }>;
   onChange: (value: T) => void;
   columns?: 2 | 3;
   required?: boolean;
   invalid?: boolean;
+  disclosureValue?: T;
 }) {
   return (
     <div className="today-field-group">
@@ -41,11 +45,13 @@ export function SegmentGroup<T extends string>({
           <button
             key={option.value}
             type="button"
-            className={option.value === value ? "today-segment today-segment-active" : "today-segment"}
+            className={option.value === value && option.value !== disclosureValue ? "today-segment today-segment-active" : "today-segment"}
             aria-invalid={invalid || undefined}
-            aria-pressed={option.value === value}
+            aria-pressed={option.value === disclosureValue ? undefined : option.value === value}
+            aria-expanded={option.value === disclosureValue ? option.value === value : undefined}
             onClick={() => onChange(option.value)}
           >
+            {option.icon}
             {option.label}
           </button>
         ))}

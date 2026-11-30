@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { InjuryNoteLookup } from "@/components/injury-note-lookup";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { GUIDED_INJURY_AREA_MAX, GUIDED_INJURY_NOTES_MAX } from "@/lib/input-limits";
 import { hasGuidedInjuryReviewRisk, type GuidedInjuryState } from "@/lib/guided-injury";
 import {
@@ -9,7 +10,7 @@ import {
 
 import { INJURY_IMPACT_OPTIONS, readInjuryImpact, writeInjuryImpact } from "@/lib/injury-impact";
 import { getInjuryRegion, isRibArea } from "@/lib/injury-region";
-import { isMuscleBodyMapZone } from "./body-map";
+import { bodyMapZoneLabel, isMuscleBodyMapZone, recognizedBodyMapZone } from "./body-map";
 
 // ── Injury-type option groups ────────────────────────────────────────
 
@@ -227,6 +228,18 @@ function getInjurySubtypeLabels(injury: GuidedInjuryState): string[] {
 
 function getSubtypeKey(option: InjuryTypeOption): string {
   return option.surface_type ? `${option.value}:${option.surface_type}` : option.value;
+}
+
+export function recognizedGuidedType(type: string | null) {
+  if (!type || type === "unspecified") return null;
+  const surface = type === "contusion" ? "bruise" : type === "graze" ? "abrasion" : type;
+  const value = type === "concussion" ? "head_impact"
+    : type === "nerve_involvement" || type === "acute_nerve_issue" ? "nerve_symptoms"
+    : /^(acl|mcl|lcl|pcl|ligament)_tear$|^tendon_rupture$/.test(type) ? "tendon_ligament"
+    : ["soreness", "stiffness", "tendonitis", "impingement", "hyperextension"].includes(type) ? "pain"
+    : type;
+  return INJURY_TYPE_GROUPS.flatMap(group => group.options).find(opt =>
+    opt.surface_type === surface || (opt.value === value && !opt.surface_type)) ?? null;
 }
 
 function getFamilyForInjury(injury: GuidedInjuryState): InjuryFamily | "" {
@@ -933,6 +946,7 @@ function AvoidChips({
 
 interface GuidedInjuryCardProps {
   injury: GuidedInjuryState;
+  token?: string;
   index: number;
   isActive: boolean;
   onToggleActive: () => void;
@@ -940,11 +954,13 @@ interface GuidedInjuryCardProps {
   onRemove: () => void;
   onChangeArea?: () => void;
   locationOnly?: boolean;
+  locationMap?: ReactNode;
   onManualEntry?: () => void;
 }
 
 export function GuidedInjuryCard({
   injury,
+  token,
   index,
   isActive,
   onToggleActive,
@@ -952,13 +968,16 @@ export function GuidedInjuryCard({
   onRemove,
   onChangeArea,
   locationOnly = false,
+  locationMap,
   onManualEntry,
 }: GuidedInjuryCardProps) {
   const notesFreeText = getNotesFreeText(injury.notes);
   const hasExtraDetail = Boolean(notesFreeText.trim());
   const [notesOpen, setNotesOpen] = useState(hasExtraDetail);
   const [manualArea, setManualArea] = useState(false);
+  const [areaDraft, setAreaDraft] = useState(injury.area);
   const areaInputRef = useRef<HTMLInputElement>(null);
+  const areaLookupRef = useRef<HTMLButtonElement>(null);
   const manualFocusRequested = useRef(false);
   useEffect(() => {
     if (manualFocusRequested.current && areaInputRef.current) {
@@ -998,6 +1017,7 @@ export function GuidedInjuryCard({
   const selectedSubtypeLabels = getInjurySubtypeLabels(injury);
 
   function openManualEntry() {
+    setAreaDraft(injury.area);
     manualFocusRequested.current = !areaInputRef.current;
     areaInputRef.current?.focus();
     setManualArea(true);
@@ -1082,9 +1102,10 @@ export function GuidedInjuryCard({
   if (locationOnly) {
     return (
       <div className="injury-location-choice">
-        <button type="button" className="gi-notes-toggle injury-manual-entry"
+        {locationMap}
+        <button type="button" className="injury-manual-entry injury-area-mode-button"
           onClick={() => { openManualEntry(); onManualEntry?.(); }}>
-          Can’t find the area? Enter it manually
+          Enter manually
         </button>
       </div>
     );
@@ -1118,12 +1139,42 @@ export function GuidedInjuryCard({
           {manualArea || !injury.area.trim() ? (
             <div className="gi-field">
               <label htmlFor={`gi-area-${index}`} className="gi-label">Affected area</label>
-              <input ref={areaInputRef} id={`gi-area-${index}`} value={injury.area} maxLength={GUIDED_INJURY_AREA_MAX}
-                onChange={(e) => { onUpdate("area", e.target.value); onUpdate("zone", ""); }}
+              <input ref={areaInputRef} id={`gi-area-${index}`} value={token ? areaDraft : injury.area} maxLength={GUIDED_INJURY_AREA_MAX}
+                onChange={(e) => {
+                  if (token) setAreaDraft(e.target.value);
+                  else { onUpdate("area", e.target.value); onUpdate("zone", ""); }
+                }}
+                onKeyDown={event => {
+                  if (event.key !== "Enter" || event.nativeEvent.isComposing || !token) return;
+                  event.preventDefault();
+                  areaLookupRef.current?.click();
+                }}
                 placeholder="e.g. left shoulder" />
+              {token && <InjuryNoteLookup token={token} text={areaDraft} buttonRef={areaLookupRef} onKeep={() => {
+                onUpdate("area", areaDraft.trim());
+                onUpdate("zone", "");
+                setManualArea(false);
+              }} onArea={(area, match, note) => {
+                setManualArea(false);
+                if (!injury.injury_type) {
+                  const option = recognizedGuidedType(match.injury_type);
+                  if (option) handleTypeSelect(option);
+                }
+                if (note.toLowerCase() !== area.toLowerCase()) {
+                  onUpdate("notes", setNotesFreeText(injury.notes, [notesFreeText.trim(), note].filter(Boolean).join(". ")));
+                  setNotesOpen(true);
+                }
+                const zone = recognizedBodyMapZone(area, match.location, match.side);
+                onUpdate("area", area);
+                onUpdate("zone", zone?.[0] ?? "");
+                if (!area) {
+                  setAreaDraft("");
+                  onChangeArea?.();
+                }
+              }} />}
             </div>
           ) : null}
-          {injury.area.trim() ? <>
+          {injury.area.trim() && !(token && manualArea) ? <>
           {staleNote && hasExtraDetail ? (
             <div className="gi-stale-note gi-stale-note-flash" role="alert">
               <div>
@@ -1175,7 +1226,7 @@ export function GuidedInjuryCard({
               <div className="gi-suggested-types">
                 <p className="gi-suggested-label">Common for {injury.area.trim().toLowerCase()}</p>
                 <div className="gi-type-grid" role="group" aria-label="Suggested injury types">
-                  {getSuggestedTypeKeys(injury.area).map((key) => findTypeOption(key)).filter((opt): opt is InjuryTypeOption => Boolean(opt))
+                  {getSuggestedTypeKeys(bodyMapZoneLabel(injury.zone) ?? injury.area).map((key) => findTypeOption(key)).filter((opt): opt is InjuryTypeOption => Boolean(opt))
                     .map((opt) => (
                       <button key={getSubtypeKey(opt)} type="button" className="gi-chip" onClick={() => {
                         const family = getFamilyForInjury({ ...injury, injury_type: opt.value });
@@ -1328,6 +1379,7 @@ export function GuidedInjuryCard({
                 placeholder="What happened, what irritates it, anything else relevant"
                 rows={2}
               />
+              {token && <InjuryNoteLookup token={token} text={notesFreeText} />}
             </div>
           ) : (
             <button

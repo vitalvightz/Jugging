@@ -5,6 +5,7 @@ from functools import lru_cache
 from typing import Dict, List, TypedDict
 
 from .injury_negation import remove_negated_phrases
+from .injury_spelling import correct_injury_spelling
 from .injury_synonyms import (
     EXCLUSIVE_HINTS,
     IMPINGEMENT_GATE_HINTS,
@@ -140,7 +141,8 @@ def score_injury_phrase(t_clean: str, synonym_map: Dict[str, List[str]] | None =
     Expected `synonym_map` format:
       { canonical_type: ["syn1", "syn2", ...], ... }
     """
-    t_clean = _normalize(remove_negated_phrases(t_clean or ""))
+    # Typos are repaired before negation so "not sprianed" stays negated.
+    t_clean = _normalize(remove_negated_phrases(correct_injury_spelling(t_clean or "")))
     if synonym_map is None:
         # The default maps are module constants, so the score is a pure
         # function of the negation-stripped text. Today scores the same few

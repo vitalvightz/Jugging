@@ -1,19 +1,23 @@
 "use client";
 
-import { OnceHint, useSeenOnce } from "@/components/once-hint";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 
 import {
   BodyMap,
+  injuryOpeningView,
+  recognizedBodyMapZone,
+  RegionThumbnail,
   type BodyMapSelection,
   type BodyMapSeverity,
   type BodyMapSide,
 } from "@/components/body-map";
+import { InjuryNoteLookup } from "@/components/injury-note-lookup";
 import { LevelSlider } from "@/components/rating-controls";
 import { Collapse } from "@/components/today/collapse";
-import { InjuryDetailSheet } from "@/components/today/injury-detail-sheet";
-import { EffectiveClinicianClearanceStatus, InjuryCareStatus, InjuryClearance } from "@/components/today/injury-care-status";
-import { RehabStageMeter, rehabStageLabel, rehabNextStep } from "@/components/today/rehab-progress-status";
+import { InjuryTypeIcon, type InjuryIconType } from "./injury-type-icon";
+import { InjuryChevron, InjuryDetailSheet } from "@/components/today/injury-detail-sheet";
+import { EffectiveClinicianClearanceStatus, InjuryCareStatus, InjuryClearance, injuryClearanceLabel, formatNextDay, rehabReservedBySession } from "@/components/today/injury-care-status";
+import { RehabProgressStatus, RehabStageMeter, rehabStageLabel, rehabSafetyHold } from "@/components/today/rehab-progress-status";
 import { SegmentGroup } from "@/components/today/segment-group";
 import { useToast } from "@/components/toast-provider";
 import { submitTodayInjuryCheckin, submitInjuryEpisodeObservation } from "@/lib/api";
@@ -29,10 +33,11 @@ import {
   composeTodayInjuryDescription,
   readAchillesSite, stripAchillesSite, writeAchillesSite, type AchillesSite,
   readElbowSite, stripElbowSite, writeElbowSite, type ElbowSite,
-  readAnkleScope, stripAnkleScope, writeAnkleScope, type AnkleScope,
+  stripAnkleScope,
   readShoulderScope, stripShoulderScope, writeShoulderScope, type ShoulderScope,
   getTodayOtherInjuryTypes,
   readTodayOtherInjuryType,
+  recognizedTodayInjuryType,
   isInjuryEntryLimited,
   limitInjuryEntryText,
 } from "@/lib/today-injury-input";
@@ -255,6 +260,33 @@ function getInjuryType(injury: InjuryFlagRecord): string {
   });
 }
 
+// Resolve the icon for legacy display labels without changing the stored type.
+function displayedInjuryType(injury: InjuryFlagRecord, label: string, detail: string): InjuryIconType {
+  const canonical = injury.display_injury_type;
+  if (canonical === "infection" || canonical === "hernia" || canonical === "post_surgery") return canonical;
+  const recognized = recognizedTodayInjuryType(canonical);
+  if (recognized && TODAY_OTHER_INJURY_TYPES[recognized as TodayOtherInjuryType]?.serious) return recognized;
+
+  const description = writeInjuryImpact(injury.description, "");
+  const specific = readTodayOtherInjuryType(description);
+  if (specific) return specific;
+  const firstSegment = description.split(". ", 1)[0].trim().toLowerCase();
+  if (firstSegment === "soreness" || firstSegment === "tightness" || firstSegment === "bruise") return firstSegment;
+
+  if (recognized) return recognized;
+  if (canonical === null) return "other";
+  const labels = [label, detail].map(value => normalizeInjuryLabel(value).toLowerCase());
+  const matches = (word: string) => labels.some(value => value === word || value.endsWith(` ${word}`));
+  const subtype = (Object.keys(TODAY_OTHER_INJURY_TYPES) as TodayOtherInjuryType[]).find(type =>
+    matches(type) || matches(TODAY_OTHER_INJURY_TYPES[type].word) || matches(TODAY_OTHER_INJURY_TYPES[type].label.toLowerCase()));
+  return subtype ?? TODAY_INJURY_TYPE_OPTIONS.find(option => option.value !== "other" && matches(option.value))?.value
+    ?? (detail === "Cut / laceration" ? "cut" : "other");
+}
+
+const injuryTypeOptions = TODAY_INJURY_TYPE_OPTIONS.map(option => ({
+  ...option, icon: <InjuryTypeIcon type={option.value} />,
+}));
+
 type SurfaceGuidance = {
   label: string;
   message: string;
@@ -294,32 +326,42 @@ function getSurfaceGuidance(injury: InjuryFlagRecord): SurfaceGuidance | null {
  */
 export function TodayInjuryManager({
   openInjuries,
+  trainingDay,
   rehabTargets = {},
   effectiveClearance,
   delayedPrompts = [],
   todaySafetyNoticeInjuryId = null,
+  healthConsentGranted = false,
   token,
   onRefresh,
 }: {
   openInjuries: InjuryFlagRecord[];
+  trainingDay: string;
   rehabTargets?: Record<string, string>;
   effectiveClearance?: TodayCommandView["effective_clinician_clearance"];
   delayedPrompts?: TodayCommandView["delayed_rehab_prompts"];
   /** The injury whose skin instruction Today's main advice already shows. */
   todaySafetyNoticeInjuryId?: string | null;
   token: string;
+  healthConsentGranted?: boolean;
   onRefresh: () => Promise<void>;
 }) {
   const { showToast } = useToast();
   const [pendingFlagId, setPendingFlagId] = useState<string | null>(null);
-  const [selectedStatusByFlagId, setSelectedStatusByFlagId] = useState<
-    Partial<Record<string, TodayInjuryCheckinStatus>>
-  >({});
-  // Clearing an injury removes it from tracking, so it asks for an explicit
-  // confirmation first; this holds the flag id awaiting that "are you sure?".
+  const writeInFlight = useRef(false);
+  const [checkins, setCheckins] = useState<Record<string, {
+    status: TodayInjuryCheckinStatus;
+    rehabCompleted: boolean;
+    // The value is the response still to send. Null means it was accepted.
+    rehabResponses: Record<string, TodayInjuryCheckinStatus | null>;
+  }>>({});
   const [confirmingClearId, setConfirmingClearId] = useState<string | null>(null);
-  // Which injuries have their full check-in controls open under the summary row.
-  const [openInjuryIds, setOpenInjuryIds] = useState<Record<string, boolean>>({});
+  const [detailsId, setDetailsId] = useState<string | null>(null);
+  const [detailsCovered, setDetailsCovered] = useState(false);
+  const addTriggerRef = useRef<HTMLButtonElement>(null);
+  function checkinKey(injury: InjuryFlagRecord) {
+    return `${trainingDay}:${injury.id}:${injury.episode_id ?? ""}`;
+  }
   // A skin injury needs its skin state before a report can be routed — on the
   // way up (worse) and on the way back down (a restricted wound reported easing
   // or the same). This holds the flag id, which report it belongs to, and the
@@ -333,14 +375,17 @@ export function TodayInjuryManager({
   const surfaceFollowUpStatus = SURFACE_FOLLOW_UP_STATUS[surfaceFollowUpMode];
   const isSurfaceRecheck = surfaceFollowUpMode === "recheck";
   const isSurfaceInitial = surfaceFollowUpMode === "initial";
-  const [clearanceHint, dismissClearanceHint] = useSeenOnce("discovery-injury-clearance-seen");
   const [isAddFormOpen, setIsAddFormOpen] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
   const [editingFlagId, setEditingFlagId] = useState<string | null>(null);
   const [newArea, setNewArea] = useState("");
+  const [newRegion, setNewRegion] = useState("");
+  const [newLaterality, setNewLaterality] = useState<string | null>(null);
   const [newImpact, setNewImpact] = useState<InjuryImpact | "">("");
   const newSeverity = INJURY_IMPACT_OPTIONS.find((option) => option.value === newImpact)?.flagSeverity ?? "moderate";
   const [manualArea, setManualArea] = useState(false);
+  const [manualText, setManualText] = useState("");
+  const areaLookupRef = useRef<HTMLButtonElement>(null);
   const [notesOpen, setNotesOpen] = useState(false);
   const [newType, setNewType] = useState<TodayInjuryTypeSelection>(NO_TODAY_INJURY_TYPE);
   // The more specific type picked under "Other" ("" = something else, described in the note).
@@ -349,7 +394,6 @@ export function TodayInjuryManager({
   const [achillesSite, setAchillesSite] = useState<AchillesSite>("unknown");
   const [elbowSite, setElbowSite] = useState<ElbowSite>("unknown");
   const [shoulderScope, setShoulderScope] = useState<ShoulderScope>("unknown");
-  const [ankleScope, setAnkleScope] = useState<AnkleScope>("unknown");
   // Whether the last edit hit the word/character cap, so the hint can explain the
   // trim instead of a word silently vanishing.
   const [areaLimited, setAreaLimited] = useState(false);
@@ -378,11 +422,14 @@ export function TodayInjuryManager({
     }
   }, [isAddFormOpen, selectingLocation]);
   const mapRef = useRef<HTMLDivElement>(null);
+
   const newInjurySelections: BodyMapSelection[] = newArea.trim()
     ? [
         {
           zone: newZone || undefined,
           label: newArea.trim(),
+          location: newRegion || undefined,
+          laterality: newLaterality,
           severity: BODY_MAP_SEVERITY_BY_FLAG[newSeverity],
         },
       ]
@@ -398,42 +445,99 @@ export function TodayInjuryManager({
    * backend confirms it: an optimistic tick on a request that then fails told
    * the athlete their injury was logged when nothing was saved. Returns whether
    * the write succeeded so callers can keep a follow-up open on failure. */
+  async function saveRehabResponses(
+    injury: InjuryFlagRecord,
+    responses: ReadonlyArray<readonly [string, TodayInjuryCheckinStatus]>,
+  ) {
+    const results: Record<string, TodayInjuryCheckinStatus | null> = {};
+    if (!injury.episode_id) return results;
+    for (const [exposureId, status] of responses) {
+      try {
+        await submitInjuryEpisodeObservation(token, {
+          injury_id: injury.id, injury_episode_id: injury.episode_id, exposure_id: exposureId,
+          event_type: "delayed_rehab_response",
+          response: status === "improving" ? "better" : status === "worse" ? "worse" : "same",
+        });
+        results[exposureId] = null;
+      } catch {
+        results[exposureId] = status;
+      }
+    }
+    return results;
+  }
+
+  async function refreshInjury() {
+    try {
+      await onRefresh();
+    } catch {
+      showToast("Injury saved. Could not refresh Today.", { tone: "error" });
+    } finally {
+      // Release the guard even if the Today refresh fails.
+      writeInFlight.current = false;
+      setPendingFlagId(null);
+    }
+  }
+
+  async function retryRehabResponses(injury: InjuryFlagRecord, exposureIds: string[]) {
+    const key = checkinKey(injury);
+    const saved = checkins[key];
+    if (!saved || writeInFlight.current) return;
+    const responses = exposureIds.flatMap(exposureId => {
+      const status = saved.rehabResponses[exposureId];
+      return status ? [[exposureId, status] as const] : [];
+    });
+    if (!responses.length) return;
+    writeInFlight.current = true;
+    setPendingFlagId(injury.id);
+    try {
+      const results = await saveRehabResponses(injury, responses);
+      setCheckins(current => ({ ...current, [key]: { ...saved, rehabResponses: { ...saved.rehabResponses, ...results } } }));
+      const stillPending = Object.values(results).some(Boolean);
+      showToast(stillPending ? "Could not save your rehab response. Try again." : "Rehab response saved.",
+        { tone: stillPending ? "error" : "success" });
+    } finally {
+      await refreshInjury();
+    }
+  }
+
   async function updateInjury(
     flagId: string,
     status: TodayInjuryCheckinStatus,
     declaration?: TodayInjuryDeclaration,
   ): Promise<boolean> {
-    if (pendingFlagId) {
-      return false;
-    }
+    const injury = openInjuries.find(item => item.id === flagId);
+    if (writeInFlight.current || !injury) return false;
+    writeInFlight.current = true;
     setPendingFlagId(flagId);
     let injurySaved = false;
     try {
-      // Save the current safety report even if a delayed response fails.
       const response = await submit([declaration ?? { flag_id: flagId, status }], false);
       injurySaved = true;
-      setSelectedStatusByFlagId((current) => ({ ...current, [flagId]: status }));
-      // The same three-button response answers yesterday's rehab question.
-      // Match the exact episode; never attach an answer after an injury changes.
-      const currentInjury = response.open_injuries.find(injury => injury.id === flagId);
-      const matchingPrompts = (delayedPrompts ?? []).filter(prompt => prompt.injury_id === flagId
-        && prompt.injury_episode_id === currentInjury?.episode_id && status !== "resolved");
-      try {
-        for (const prompt of matchingPrompts) {
-          await submitInjuryEpisodeObservation(token, { injury_id: flagId, injury_episode_id: prompt.injury_episode_id,
-            event_type: "delayed_rehab_response", exposure_id: prompt.exposure_id,
-            response: status === "improving" ? "better" : status === "worse" ? "worse" : "same" });
-        }
-      } catch {
-        showToast("Injury updated. Your rehab response could not be saved; try the same response again.", { tone: "error" });
-        return true;
+      const updated = response.open_injuries.find(item => item.id === flagId);
+      let responseNeedsRetry = false;
+      // A changed episode cannot inherit this answer or yesterday's response.
+      if (status !== "resolved" && updated && (updated.episode_id ?? null) === (injury.episode_id ?? null)) {
+        const key = checkinKey(injury);
+        const previousResponses = checkins[key]?.rehabResponses ?? {};
+        const responses = delayedPrompts.filter(prompt => prompt.injury_id === flagId
+          && prompt.injury_episode_id === updated.episode_id && !Object.hasOwn(previousResponses, prompt.exposure_id))
+          .map(prompt => [prompt.exposure_id, status] as const);
+        const results = await saveRehabResponses(updated, responses);
+        setCheckins(current => ({
+          ...current,
+          [key]: {
+            status,
+            rehabCompleted: injury.rehab_decision?.schedule?.state === "already_completed"
+              && !rehabReservedBySession(injury),
+            rehabResponses: { ...previousResponses, ...results },
+          },
+        }));
+        responseNeedsRetry = Object.values(results).some(Boolean);
       }
-      const previous = openInjuries.find((injury) => injury.id === flagId);
-      const updated = response.open_injuries.find((injury) => injury.id === flagId);
       const severityRaised =
-        previous && updated
+        updated
           ? ["mild", "moderate", "severe"].indexOf(updated.severity) >
-            ["mild", "moderate", "severe"].indexOf(previous.severity)
+            ["mild", "moderate", "severe"].indexOf(injury.severity)
           : false;
       if (status !== "resolved" && updated?.surface_class === "surface_medical_review") {
         showToast(
@@ -451,10 +555,13 @@ export function TodayInjuryManager({
         updated?.surface_class === "surface_local_restriction"
       ) {
         showToast("Injury updated. Protect it from rubbing or contact.", { tone: "info" });
-      } else {
+      } else if (!responseNeedsRetry) {
         showToast(status === "resolved" ? "Injury resolved." : "Injury updated.", {
           tone: "success",
         });
+      }
+      if (responseNeedsRetry) {
+        showToast("Injury updated. Retry the rehab response to finish your check-in.", { tone: "error" });
       }
       return true;
     } catch (error) {
@@ -463,15 +570,16 @@ export function TodayInjuryManager({
     } finally {
       // One fresh command after both writes, including a failed delayed answer.
       // Do not spend a full Today build between two parts of the same tap.
-      try {
-        if (injurySaved) await onRefresh();
-      } finally {
+      if (injurySaved) {
+        await refreshInjury();
+      } else {
+        writeInFlight.current = false;
         setPendingFlagId(null);
       }
     }
   }
 
-  // Better/Same apply straight away. "Resolved" routes through an inline
+  // Better/Same apply straight away. "Resolved" routes through a
   // confirmation because it removes the injury from tracking, and "Worse" on a
   // known skin injury routes through the surface follow-up, because how a wound
   // is worse (open? bleeding? coverable?) is what decides whether anything about
@@ -491,9 +599,7 @@ export function TodayInjuryManager({
     // but the handler would first tear down whatever follow-up or confirmation
     // is open — so a click on a second row silently discarded the surface
     // answers being filled in on the first. Refuse before touching any state.
-    if (pendingFlagId) {
-      return;
-    }
+    if (writeInFlight.current) return;
     if (status === "resolved") {
       setSurfaceFollowUpId(null);
       setConfirmingClearId(injury.id);
@@ -520,6 +626,8 @@ export function TodayInjuryManager({
     const saved = await updateInjury(flagId, "resolved");
     if (saved) {
       setConfirmingClearId(null);
+      setDetailsId(null);
+      queueMicrotask(() => addTriggerRef.current?.focus({ preventScroll: true }));
     }
   }
 
@@ -549,6 +657,7 @@ export function TodayInjuryManager({
     if (isAdding) {
       return;
     }
+    if (selectingLocation && manualArea) { areaLookupRef.current?.click(); return; }
     const area = newArea.trim();
     // A type is a required, explicit choice — an area alone cannot submit a blank
     // report. ("Other" is a valid choice; it just carries no condition word.)
@@ -579,24 +688,23 @@ export function TodayInjuryManager({
     setIsAdding(true);
     try {
       let description = writeInjuryImpact(composeTodayInjuryDescription({ injuryType: newType, otherType: newOtherType, detail: newDetail }), newImpact);
-      if (/achilles/i.test(area)) description = writeAchillesSite(description, achillesSite);
-      if (/elbow/i.test(area) && newOtherType === "tendonitis") description = writeElbowSite(description, elbowSite);
-      if (/shoulder/i.test(area) && newOtherType === "tendonitis") description = writeShoulderScope(description, shoulderScope);
-      if (/ankle/i.test(area) && newOtherType === "sprain") description = writeAnkleScope(description, ankleScope);
+      if (/achilles/i.test(newRegion || area)) description = writeAchillesSite(description, achillesSite);
+      if (/elbow/i.test(newRegion || area) && newOtherType === "tendonitis") description = writeElbowSite(description, elbowSite);
+      if (/shoulder/i.test(newRegion || area) && newOtherType === "tendonitis") description = writeShoulderScope(description, shoulderScope);
       // Whatever open injury the reconcile returns that was not here before this
       // add is the flag it just created — that is how we find it to route on.
       const previousIds = new Set(openInjuries.map((injury) => injury.id));
       const response = await submit([
         { ...(editingFlagId ? { flag_id: editingFlagId } : {}), body_area: area, description, severity: newSeverity, status: "ongoing" },
       ]);
-      setNewArea("");
+      setNewArea(""); setNewRegion(""); setNewLaterality(null);
       setNewImpact("");
       setManualArea(false);
       setNotesOpen(false);
       setBodyMapVisible(true);
       setNewType(NO_TODAY_INJURY_TYPE);
       setNewOtherType("");
-      setNewDetail(""); setAchillesSite("unknown"); setElbowSite("unknown"); setAnkleScope("unknown"); setShoulderScope("unknown");
+      setNewDetail(""); setAchillesSite("unknown"); setElbowSite("unknown"); setShoulderScope("unknown");
       setAreaLimited(false);
       setDetailLimited(false);
       setNewZone("");
@@ -621,16 +729,29 @@ export function TodayInjuryManager({
     }
   }
 
-  function selectBodyMapZone(zone: string, label: string) {
+  function confirmManualArea() {
+    if (!manualText.trim()) return;
+    setNewArea(manualText.trim()); setNewRegion(""); setNewLaterality(null);
+    setBodyMapSide(injuryOpeningView(manualText));
+    setNewZone("");
+    setManualArea(false);
+    setBodyMapVisible(false);
+    setAddMissing(null);
+  }
+
+  function selectBodyMapZone(zone: string, label: string, recognizedArea?: string) {
     const sameZone = newZone === zone;
     setNewZone(zone);
+    setNewLaterality(null);
+    setNewRegion(label);
     setAddMissing((current) => (current === "area" ? null : current));
-    if (!sameZone || !newArea.trim()) {
+    if (recognizedArea || !sameZone || !newArea.trim()) {
       // Body-map labels go through the same cap as typed text so an inserted label
       // can never exceed the limit either.
-      const limited = limitInjuryEntryText(label);
+      const area = recognizedArea ?? label;
+      const limited = limitInjuryEntryText(area);
       setNewArea(limited);
-      setAreaLimited(limited !== label);
+      setAreaLimited(limited !== area);
     }
     setManualArea(false);
     setBodyMapVisible(false);
@@ -638,7 +759,8 @@ export function TodayInjuryManager({
 
   // Start a fresh location draft; Change preserves the entered answers.
   function clearBodyMapSelection() {
-    setNewArea("");
+    setBodyMapSide("front");
+    setNewArea(""); setNewRegion(""); setNewLaterality(null);
     setNewZone("");
     setNewImpact("");
     setManualArea(false);
@@ -646,13 +768,52 @@ export function TodayInjuryManager({
     setBodyMapVisible(true);
     setNewType(NO_TODAY_INJURY_TYPE);
     setNewOtherType("");
-    setNewDetail(""); setAchillesSite("unknown"); setElbowSite("unknown"); setAnkleScope("unknown"); setShoulderScope("unknown");
+    setNewDetail(""); setAchillesSite("unknown"); setElbowSite("unknown"); setShoulderScope("unknown");
     setAreaLimited(false);
     setDetailLimited(false);
     setAddMissing(null);
   }
 
+  function finishTypeChange() {
+    const picker = typeGroupRef.current?.querySelector("details");
+    if (picker?.open) {
+      picker.open = false;
+      picker.querySelector("summary")?.focus({ preventScroll: true });
+    }
+  }
+
   const nothingFlagged = openInjuries.length === 0 && !effectiveClearance;
+  const selectedTypeLabel = newOtherType ? TODAY_OTHER_INJURY_TYPES[newOtherType].label
+    : TODAY_INJURY_TYPE_OPTIONS.find(option => option.value === newType)?.label ?? "Choose type";
+  const typePicker = <>
+    <SegmentGroup
+      label="Type"
+      value={newType}
+      options={injuryTypeOptions}
+      disclosureValue="other"
+      onChange={(value) => {
+        if (value === "other" && newType === "other") {
+          const picker = typeGroupRef.current?.querySelector(".today-injury-other");
+          (picker?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')
+            ?? picker?.querySelector<HTMLButtonElement>("button"))?.focus();
+          return;
+        }
+        setNewType(value);
+        if (value !== "other") {
+          setNewOtherType("");
+          finishTypeChange();
+        }
+        setAddMissing((current) => (current === "type" ? null : current));
+      }}
+      columns={2}
+      required={!editingFlagId || !newType}
+      invalid={addMissing === "type"}
+    />
+    {newType === "other" ? <TodayOtherTypePicker area={newArea.trim()} region={newRegion} value={newOtherType}
+      onChange={value => { setNewOtherType(value); if (value) finishTypeChange(); }}
+      onDescribe={() => { setNewOtherType(""); setNotesOpen(true); finishTypeChange(); }} /> : null}
+  </>;
+
   return (
     <section id="today-injury" className="today-card today-injury-card" data-empty={nothingFlagged || undefined}
       aria-labelledby="today-injury-heading">
@@ -675,326 +836,302 @@ export function TodayInjuryManager({
         <EffectiveClinicianClearanceStatus clearance={effectiveClearance} /> : null}
       {openInjuries.length ? (
         <>
-          {clearanceHint && openInjuries.some(injury => (injury.clinician_clearance || injury.episode_id)
-            && !getSurfaceGuidance(injury) && injury.rehab_decision?.outcome !== "wound_care"
-            && (!injury.surface_class || injury.surface_class === "non_surface")) ? (
-            <OnceHint className="injury-discovery-hint" onDismiss={dismissClearanceHint}
-              label="Tap Clearance to record what your clinician says you can do." />
-          ) : null}
           <ul className="today-injury-list">
             {openInjuries.map((injury) => {
-              const selectedStatus = selectedStatusByFlagId[injury.id];
-              const injuryType = getInjuryType(injury);
               const injuryLabel = getInjuryLabel(injury);
+              const injuryType = getInjuryType(injury);
+              const showType = injuryType && !injuryLabel.toLowerCase().includes(injuryType.toLowerCase());
+              const iconType = displayedInjuryType(injury, injuryLabel, injuryType);
+              const typeIcon = <InjuryTypeIcon type={iconType} />;
               const impact = readInjuryImpact(injury.description ?? "");
-              const impactLabel = impact?.value === "not_limiting" ? "Low impact today" : impact?.label ?? `${injury.severity} symptoms`;
-              const showInjuryType = injuryType && !injuryLabel.toLowerCase().includes(injuryType.toLowerCase());
+              const impactLabel = impact?.label ?? `${injury.severity} symptoms`;
               const surfaceGuidance = getSurfaceGuidance(injury);
+              const isSurface = Boolean(injury.surface_class && injury.surface_class !== "non_surface")
+                || injury.rehab_decision?.outcome === "wound_care";
+              const decision = injury.rehab_decision;
+              const schedule = decision?.schedule;
+              const stage = isSurface ? null : rehabStageLabel(decision, true);
+              const clearance = injuryClearanceLabel(injury.clinician_clearance);
+              const subtitle = [stage, clearance].filter(Boolean).join(" · ");
+              const saved = checkins[checkinKey(injury)];
               const isPending = pendingFlagId === injury.id;
-              // Any in-flight write locks every row's status actions, not just its
-              // own. The store refuses concurrent writes, so leaving other rows
-              // clickable only offered an action that could not succeed — and that
-              // discarded a follow-up in progress on its way to failing.
-              const isLockedByOtherWrite = pendingFlagId !== null && !isPending;
-
-              // A skin injury shows only its skin-care guidance; nothing is staged.
-              const isSurface = Boolean(surfaceGuidance) || injury.rehab_decision?.outcome === "wound_care";
-              // Only an injury with a guided pathway has a stage to show.
-              const hasPathway = !isSurface && Boolean(rehabStageLabel(injury.rehab_decision));
-              const stageLabel = hasPathway ? rehabStageLabel(injury.rehab_decision) : null;
-              // Today's main advice already shows this injury's skin instruction.
-              const showSurfaceGuidance = Boolean(surfaceGuidance) && todaySafetyNoticeInjuryId !== injury.id;
-              const restriction = injury.clinician_clearance?.scopes.includes("contact")
-                ? "Contact training"
-                : injury.clinician_clearance?.scopes.includes("training")
-                  ? "Non-contact training"
-                  : injury.clinician_clearance?.scopes.includes("rehab")
-                    ? "Rehab only"
-                    : null;
-              // A confirmation or follow-up in progress keeps the controls open.
-              const isOpen = Boolean(openInjuryIds[injury.id]) ||
-                confirmingClearId === injury.id || surfaceFollowUpId === injury.id;
-              // A medical or scheduling hold must stay readable when the row is closed.
-              const showHoldGuidance = !isSurface && (injury.rehab_decision?.outcome === "medical_review"
-                || injury.rehab_decision?.schedule?.state === "held");
-              const bodyId = `${injury.id}-controls`;
-
-              return (
-                <li key={injury.id} className="today-injury-item" data-severity={injury.severity} data-open={isOpen || undefined}>
-                  <button
-                    type="button"
-                    className="today-injury-summary-row"
-                    aria-expanded={isOpen}
-                    aria-controls={bodyId}
-                    onClick={() => setOpenInjuryIds((current) => ({ ...current, [injury.id]: !isOpen }))}
-                  >
-                    <span className="today-injury-summary-icon" data-region={injury.region_group ?? undefined} aria-hidden="true" />
-                    <span className="today-injury-summary-text">
-                      <strong>{injuryLabel}</strong>
-                      {stageLabel ? <span>Stage: <em>{stageLabel}</em></span> : <span>{impactLabel}</span>}
-                      {hasPathway && injury.rehab_decision && rehabNextStep(injury.rehab_decision) ? <span>{rehabNextStep(injury.rehab_decision)}</span> : null}
-                    </span>
-                    <span className="today-injury-summary-chevron" aria-hidden="true" />
-                  </button>
-                  {restriction || stageLabel || isOpen ? (
-                    <p className="today-injury-chips">
-                      <span className="today-injury-chip-list">
-                        {restriction ? <span data-kind="clearance">{restriction}</span> : null}
-                        {stageLabel && isOpen ? <span data-kind="impact">{impactLabel.charAt(0).toUpperCase() + impactLabel.slice(1)}</span> : null}
-                      </span>
-                      {/* Open, a pencil (Edit) rides this line instead of taking a row of its own. */}
-                      {isOpen ? <button type="button" className="today-injury-edit" title="Edit injury" disabled={isAdding || pendingFlagId !== null}
-                      onClick={() => {
-                        setEditingFlagId(injury.id); setNewArea(injury.body_area);
-                        const impact = readInjuryImpact(injury.description ?? "");
-                        setNewImpact(impact?.value ?? "");
-                        setAchillesSite(readAchillesSite(injury.description ?? ""));
-                        setElbowSite(readElbowSite(injury.description ?? ""));
-                        setShoulderScope(readShoulderScope(injury.description ?? ""));
-                        setAnkleScope(readAnkleScope(injury.description ?? ""));
-                        const description = stripShoulderScope(stripAnkleScope(stripElbowSite(stripAchillesSite(writeInjuryImpact(injury.description ?? "", "")))));
-                        const otherType = readTodayOtherInjuryType(description);
-                        const type = otherType ? undefined : TODAY_INJURY_TYPE_OPTIONS.find((option) => option.value !== "other" && new RegExp(`\\b${option.value}\\b`, "i").test(description));
-                        const typeWord = otherType ? TODAY_OTHER_INJURY_TYPES[otherType].word : type?.value;
-                        setNewType(type?.value ?? "other");
-                        setNewOtherType(otherType);
-                        setNewDetail(typeWord ? description.replace(new RegExp(`^${typeWord}\\.?\\s*`, "i"), "") : description);
-                        setNewZone(""); setBodyMapVisible(false); setManualArea(false); setNotesOpen(false); setAddMissing(null);
-                        setIsAddFormOpen(true);
-                      }}>
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
-                        <span className="sr-only">Edit</span>
-                      </button> : null}
-                    </p>
-                  ) : null}
-                  {surfaceGuidance && showSurfaceGuidance ? (
+              const isLocked = isAdding || pendingFlagId !== null;
+              const detailsOpen = detailsId === injury.id;
+              const surfaceFollowUp = surfaceFollowUpId === injury.id;
+              const delayed = delayedPrompts.filter(prompt => prompt.injury_id === injury.id
+                && prompt.injury_episode_id === injury.episode_id);
+              const rehabResponses = saved?.rehabResponses ?? {};
+              const retryExposures = delayed.filter(prompt => rehabResponses[prompt.exposure_id]).map(prompt => prompt.exposure_id);
+              const newDelayedPrompt = delayed.some(prompt => !Object.hasOwn(rehabResponses, prompt.exposure_id));
+              const rehabReserved = rehabReservedBySession(injury);
+              const rehabCompleted = schedule?.state === "already_completed" && !rehabReserved;
+              // Only restore completion from history when the logged rehab has
+              // a matching explicit response. A check-in before rehab can’t close it.
+              const latestEntry = decision?.recent_log?.[0];
+              const latestRehab = decision?.recent_log?.find(entry => entry.kind === "rehab");
+              const persistedLabel = rehabCompleted && latestEntry?.kind === "checkin" && latestEntry.date === trainingDay
+                && latestRehab?.date === trainingDay && latestRehab.felt === latestEntry.label ? latestEntry.label : null;
+              const selectedLabel = INJURY_STATUS_ACTIONS.find(action => action.value === saved?.status)?.label ?? persistedLabel;
+              const nextRehabDay = schedule?.next_due_day && schedule.next_due_day > trainingDay ? schedule.next_due_day : null;
+              const rehabHref = rehabTargets[injury.id];
+              const rehabAction = !isSurface && decision?.outcome === "prescribed_rehab" && rehabHref
+                ? schedule?.state === "due" ? "Start rehab" : rehabReserved ? "Continue rehab" : null
+                : null;
+              const showDailyResponse = !retryExposures.length &&
+                (surfaceFollowUp || newDelayedPrompt || (rehabCompleted && !saved?.rehabCompleted && !persistedLabel));
+              const hasAction = Boolean(rehabAction || showDailyResponse || retryExposures.length);
+              const showCare = !isSurface && decision && (decision.outcome !== "prescribed_rehab"
+                || schedule?.state === "held" || schedule?.state === "deferred" || schedule?.state === "unsupported"
+                || (schedule?.state === "due" && !rehabHref) || (rehabReserved && !rehabHref));
+              const safetyHold = !isSurface && decision ? rehabSafetyHold(decision) : null;
+              const detailsLabel = `Injury details for ${injuryLabel}`;
+              const savedStatus = selectedLabel ? `Check-in saved · ${selectedLabel}` : null;
+              const summaryDescriptionId = `${injury.id}-summary-description`;
+              const responseControls = <>
+                <div className="today-injury-update-head">
+                  <p className="today-field-label today-injury-status-label">{newDelayedPrompt
+                    ? "How’s your injury after yesterday’s rehab?" : detailsOpen ? "Update injury" : "How’s your injury?"}</p>
+                </div>
+                <div className="today-segment-row today-injury-status-row" role="group" aria-label={`Update ${injuryLabel}`}>
+                  {INJURY_STATUS_ACTIONS.map(action => {
+                    const awaiting = surfaceFollowUp && action.value === surfaceFollowUpStatus;
+                    const selected = saved?.status === action.value;
+                    return <button key={action.value} type="button"
+                      className={`today-segment${selected ? " today-segment-active" : ""}${awaiting ? " today-segment-pending" : ""}`}
+                      disabled={isLocked} aria-pressed={selected}
+                      aria-describedby={awaiting ? `${injury.id}-pending-hint` : undefined}
+                      data-awaiting-confirmation={awaiting || undefined}
+                      onClick={() => handleInjuryAction(injury, action.value)}>{action.label}</button>;
+                  })}
+                </div>
+                {surfaceFollowUp ? <p id={`${injury.id}-pending-hint`} className="today-injury-pending-hint">
+                  Not saved yet. Confirm below.
+                </p> : null}
+                <Collapse show={surfaceFollowUpId === injury.id}>
+                  {surfaceFollowUpId === injury.id ? (
                     <div
-                      className="today-injury-guidance"
-                      data-tone={surfaceGuidance.tone}
-                      role="note"
+                      className="today-injury-surface-followup"
+                      data-mode={surfaceFollowUpMode}
+                      role="group"
+                      aria-label={
+                        isSurfaceRecheck
+                          ? `Recheck the ${getInjuryLabel(injury)}`
+                          : isSurfaceInitial
+                            ? `Skin check for the ${getInjuryLabel(injury)}`
+                            : `How is the ${getInjuryLabel(injury)} worse?`
+                      }
                     >
-                      <span>{surfaceGuidance.label}</span>
-                      <p>{surfaceGuidance.message}</p>
+                      <div className="today-injury-followup-head">
+                        <p className="today-injury-followup-eyebrow">
+                          {isSurfaceRecheck ? "Skin recheck" : "Skin check"}
+                          <span aria-hidden="true"> · 5 quick questions</span>
+                        </p>
+                        <p className="today-injury-confirm-text">
+                          {isSurfaceRecheck
+                            ? "Quick recheck so we can lift what no longer applies."
+                            : isSurfaceInitial
+                              ? "Quick check so we protect the right thing from the start."
+                              : "Quick check so we only change what we need to."}
+                        </p>
+                      </div>
+                      <SegmentGroup
+                        label={isSurfaceRecheck ? "Is the skin closed now?" : "Is it open or burst?"}
+                        value={surfaceAnswers.skin_integrity}
+                        options={SKIN_INTEGRITY_OPTIONS}
+                        onChange={(value) =>
+                          setSurfaceAnswers((current) => ({ ...current, skin_integrity: value }))
+                        }
+                      />
+                      <SegmentGroup
+                        label="Bleeding or weeping?"
+                        value={surfaceAnswers.bleed}
+                        options={BLEED_OPTIONS}
+                        onChange={(value) => setSurfaceAnswers((current) => ({ ...current, bleed: value }))}
+                        columns={2}
+                      />
+                      <div className="today-field-group">
+                        <p className="today-field-label">Any infection signs?</p>
+                        {/* Multi-select, unlike every other control in this panel — say
+                            so and keep a live count, so "none picked" reads as an
+                            answered question rather than a skipped one. */}
+                        <p className="today-field-hint" aria-live="polite">
+                          {surfaceAnswers.infection_signs.length
+                            ? `${surfaceAnswers.infection_signs.length} selected`
+                            : "Tap any that apply. None is fine."}
+                        </p>
+                        {/* One per row: these labels are the longest in the panel
+                            and will not share a line on a phone without being
+                            broken across two. */}
+                        <div className="today-segment-row today-segment-row-list">
+                          {INFECTION_SIGN_OPTIONS.map((option) => {
+                            const checked = surfaceAnswers.infection_signs.includes(option.value);
+                            return (
+                              <button
+                                key={option.value}
+                                type="button"
+                                className={`today-segment today-segment-multi${
+                                  checked ? " today-segment-active" : ""
+                                }`}
+                                aria-pressed={checked}
+                                onClick={() => toggleInfectionSign(option.value)}
+                              >
+                                {option.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                      <SegmentGroup
+                        label="Can it stay covered?"
+                        value={surfaceAnswers.coverable}
+                        options={COVERABLE_OPTIONS}
+                        onChange={(value) =>
+                          setSurfaceAnswers((current) => ({ ...current, coverable: value }))
+                        }
+                      />
+                      <SegmentGroup
+                        label={
+                          isSurfaceRecheck
+                            ? "Is rubbing or contact still the problem?"
+                            : "Is rubbing or contact the problem?"
+                        }
+                        value={surfaceAnswers.friction_or_contact_problem}
+                        options={FRICTION_OPTIONS}
+                        onChange={(value) =>
+                          setSurfaceAnswers((current) => ({
+                            ...current,
+                            friction_or_contact_problem: value,
+                          }))
+                        }
+                      />
+                      <div className="today-injury-confirm-actions today-injury-followup-actions">
+                        <button
+                          type="button"
+                          className="today-injury-confirm-yes"
+                          disabled={pendingFlagId !== null}
+                          onClick={() => void submitSurfaceFollowUp(injury.id)}
+                        >
+                          {isPending ? "Saving..." : "Save update"}
+                        </button>
+                        <button
+                          type="button"
+                          className="today-injury-confirm-cancel"
+                          disabled={pendingFlagId !== null}
+                          onClick={() => setSurfaceFollowUpId(null)}
+                        >
+                          Cancel
+                        </button>
+                      </div>
                     </div>
                   ) : null}
-                  {showHoldGuidance ? <InjuryCareStatus rehabHref={rehabTargets[injury.id]} injury={injury} token={token} onRefresh={onRefresh} showClearance={false} summaryVisible /> : null}
-                  <InjuryClearance key={`${injury.id}:${injury.episode_id}`} injury={injury} token={token} onRefresh={onRefresh} />
-                  <div id={bodyId} className="today-injury-controls" hidden={!isOpen}>
-                  {hasPathway ? <RehabStageMeter decision={injury.rehab_decision} /> : null}
-                  <div className="today-injury-meta">
-                    <span className="today-injury-name">
-                      <strong>{injuryLabel}</strong>
-                      {showInjuryType ? <small>{injuryType}</small> : null}
-                      <small className="today-injury-summary">
-                        {injury.status === "monitoring" ? "Monitoring" : "Tracking"} · {impactLabel}
-                      </small>
-                    </span>
-                  </div>
-                  {!isSurface && !showHoldGuidance && (injury.rehab_decision || injury.episode_id) ? <InjuryCareStatus rehabHref={rehabTargets[injury.id]} injury={injury} token={token} onRefresh={onRefresh} showClearance={false} summaryVisible /> : null}
-                  <div className="today-injury-update-head">
-                    <p className="today-field-label today-injury-status-label">{delayedPrompts.some(prompt =>
-                      prompt.injury_id === injury.id && prompt.injury_episode_id === injury.episode_id)
-                      ? "How’s your injury after yesterday’s rehab?" : "Anything changed?"}</p>
-                  </div>
-                  <div
-                    className="today-segment-row today-injury-status-row"
-                    role="group"
-                    aria-label={`Update ${getInjuryLabel(injury)}`}
-                  >
-                    {INJURY_STATUS_ACTIONS.map((action) => {
-                      // Selected styling means SAVED, and a confirmed backend
-                      // write is the only thing that produces it. An answer that
-                      // is still waiting on a confirmation or a follow-up gets a
-                      // neutral "pending" outline instead, so nothing ever looks
-                      // logged before it is.
-                      const isSelected = action.value === selectedStatus;
-                      const isAwaitingConfirmation =
-                        (confirmingClearId === injury.id && action.value === "resolved") ||
-                        (surfaceFollowUpId === injury.id && action.value === surfaceFollowUpStatus);
+                </Collapse>
+              </>;
+              const retryResponse = retryExposures.length ? <button type="button" className="injury-detail-link injury-rehab-retry"
+                disabled={isLocked} onClick={() => void retryRehabResponses(injury, retryExposures)}>
+                {isPending ? "Saving…" : "Retry rehab response"} <InjuryChevron />
+              </button> : null;
 
-                      return (
-                        <button
-                          key={action.value}
-                          type="button"
-                          className={`today-segment${isSelected ? " today-segment-active" : ""}${
-                            isAwaitingConfirmation ? " today-segment-pending" : ""
-                          }`}
-                          disabled={isPending || isLockedByOtherWrite}
-                          // aria-pressed stays false until the backend confirms:
-                          // pressed means SAVED. The pending state is announced
-                          // separately so a screen-reader user still knows the
-                          // answer is captured but not yet written.
-                          aria-pressed={isSelected}
-                          aria-describedby={
-                            isAwaitingConfirmation ? `${injury.id}-pending-hint` : undefined
-                          }
-                          data-awaiting-confirmation={isAwaitingConfirmation || undefined}
-                          onClick={() => handleInjuryAction(injury, action.value)}
-                        >
-                          {action.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <button type="button" className={`today-tool-link injury-resolve-link${confirmingClearId === injury.id ? " today-segment-pending" : ""}${selectedStatus === "resolved" ? " today-segment-active" : ""}`} aria-pressed={selectedStatus === "resolved"} aria-describedby={confirmingClearId === injury.id ? `${injury.id}-pending-hint` : undefined}
-                    disabled={isAdding || pendingFlagId !== null} onClick={() => handleInjuryAction(injury, "resolved")}>Mark resolved</button>
-                  <Collapse show={confirmingClearId === injury.id || surfaceFollowUpId === injury.id}>
-                    {confirmingClearId === injury.id || surfaceFollowUpId === injury.id ? (
-                      <p id={`${injury.id}-pending-hint`} className="today-injury-pending-hint">
-                        Not saved yet. Confirm below.
-                      </p>
-                    ) : null}
-                  </Collapse>
-                  <Collapse show={surfaceFollowUpId === injury.id}>
-                    {surfaceFollowUpId === injury.id ? (
-                      <div
-                        className="today-injury-surface-followup"
-                        data-mode={surfaceFollowUpMode}
-                        role="group"
-                        aria-label={
-                          isSurfaceRecheck
-                            ? `Recheck the ${getInjuryLabel(injury)}`
-                            : isSurfaceInitial
-                              ? `Skin check for the ${getInjuryLabel(injury)}`
-                              : `How is the ${getInjuryLabel(injury)} worse?`
-                        }
-                      >
-                        <div className="today-injury-followup-head">
-                          <p className="today-injury-followup-eyebrow">
-                            {isSurfaceRecheck ? "Skin recheck" : "Skin check"}
-                            <span aria-hidden="true"> · 5 quick questions</span>
-                          </p>
-                          <p className="today-injury-confirm-text">
-                            {isSurfaceRecheck
-                              ? "Quick recheck so we can lift what no longer applies."
-                              : isSurfaceInitial
-                                ? "Quick check so we protect the right thing from the start."
-                                : "Quick check so we only change what we need to."}
-                          </p>
-                        </div>
-                        <SegmentGroup
-                          label={isSurfaceRecheck ? "Is the skin closed now?" : "Is it open or burst?"}
-                          value={surfaceAnswers.skin_integrity}
-                          options={SKIN_INTEGRITY_OPTIONS}
-                          onChange={(value) =>
-                            setSurfaceAnswers((current) => ({ ...current, skin_integrity: value }))
-                          }
-                        />
-                        <SegmentGroup
-                          label="Bleeding or weeping?"
-                          value={surfaceAnswers.bleed}
-                          options={BLEED_OPTIONS}
-                          onChange={(value) => setSurfaceAnswers((current) => ({ ...current, bleed: value }))}
-                          columns={2}
-                        />
-                        <div className="today-field-group">
-                          <p className="today-field-label">Any infection signs?</p>
-                          {/* Multi-select, unlike every other control in this panel — say
-                              so and keep a live count, so "none picked" reads as an
-                              answered question rather than a skipped one. */}
-                          <p className="today-field-hint" aria-live="polite">
-                            {surfaceAnswers.infection_signs.length
-                              ? `${surfaceAnswers.infection_signs.length} selected`
-                              : "Tap any that apply. None is fine."}
-                          </p>
-                          {/* One per row: these labels are the longest in the panel
-                              and will not share a line on a phone without being
-                              broken across two. */}
-                          <div className="today-segment-row today-segment-row-list">
-                            {INFECTION_SIGN_OPTIONS.map((option) => {
-                              const checked = surfaceAnswers.infection_signs.includes(option.value);
-                              return (
-                                <button
-                                  key={option.value}
-                                  type="button"
-                                  className={`today-segment today-segment-multi${
-                                    checked ? " today-segment-active" : ""
-                                  }`}
-                                  aria-pressed={checked}
-                                  onClick={() => toggleInfectionSign(option.value)}
-                                >
-                                  {option.label}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                        <SegmentGroup
-                          label="Can it stay covered?"
-                          value={surfaceAnswers.coverable}
-                          options={COVERABLE_OPTIONS}
-                          onChange={(value) =>
-                            setSurfaceAnswers((current) => ({ ...current, coverable: value }))
-                          }
-                        />
-                        <SegmentGroup
-                          label={
-                            isSurfaceRecheck
-                              ? "Is rubbing or contact still the problem?"
-                              : "Is rubbing or contact the problem?"
-                          }
-                          value={surfaceAnswers.friction_or_contact_problem}
-                          options={FRICTION_OPTIONS}
-                          onChange={(value) =>
-                            setSurfaceAnswers((current) => ({
-                              ...current,
-                              friction_or_contact_problem: value,
-                            }))
-                          }
-                        />
-                        <div className="today-injury-confirm-actions today-injury-followup-actions">
-                          <button
-                            type="button"
-                            className="today-injury-confirm-yes"
-                            disabled={pendingFlagId !== null}
-                            onClick={() => void submitSurfaceFollowUp(injury.id)}
-                          >
-                            {isPending ? "Saving..." : "Save update"}
-                          </button>
-                          <button
-                            type="button"
-                            className="today-injury-confirm-cancel"
-                            disabled={pendingFlagId !== null}
-                            onClick={() => setSurfaceFollowUpId(null)}
-                          >
-                            Cancel
-                          </button>
-                        </div>
+              return (
+                <li key={injury.id} className="today-injury-item" data-severity={injury.severity}>
+                  <button type="button" className="today-injury-summary-row" aria-label={detailsLabel}
+                    aria-describedby={subtitle || savedStatus ? summaryDescriptionId : undefined}
+                    aria-haspopup="dialog" onClick={() => { setDetailsCovered(false); setDetailsId(injury.id); }}>
+                    <span className="today-injury-summary-icon" aria-hidden="true"><RegionThumbnail area={injury.body_area} location={injury.canonical_location ?? injury.body_region} laterality={injury.side} />{typeIcon}</span>
+                    <span className="today-injury-summary-text">
+                      <strong>{injuryLabel}</strong>
+                      <span className="today-injury-summary-description" id={summaryDescriptionId}>
+                        {subtitle ? <span>{subtitle}</span> : null}
+                        {savedStatus ? <span role="status">{savedStatus}</span> : null}
+                      </span>
+                    </span>
+                    <InjuryChevron />
+                  </button>
+                  {surfaceGuidance && todaySafetyNoticeInjuryId !== injury.id ? (
+                    <div className="today-injury-guidance" data-tone={surfaceGuidance.tone} role="note">
+                      <span>{surfaceGuidance.label}</span><p>{surfaceGuidance.message}</p>
+                    </div>
+                  ) : null}
+                  {showCare ? <InjuryCareStatus rehabHref={rehabHref} injury={injury} token={token} onRefresh={onRefresh}
+                    compact /> : null}
+                  {safetyHold ? <p className="today-injury-hold injury-safety-reason" role="note">{safetyHold}</p> : null}
+                  {hasAction ? <div className="today-injury-controls">
+                    {stage ? <RehabStageMeter decision={decision} compact /> : null}
+                    {rehabAction ? <a className="injury-rehab-action" href={rehabHref}>
+                      <strong>{rehabAction}</strong><InjuryChevron />
+                    </a> : null}
+                    {rehabCompleted ? <p className="today-injury-rehab-completed"><span aria-hidden="true">✓ </span>Rehab completed</p> : null}
+                    {showDailyResponse && !detailsOpen ? responseControls : null}
+                    {!detailsOpen ? retryResponse : null}
+                    <button type="button" className="injury-detail-link today-injury-detail-trigger" aria-haspopup="dialog" aria-label="Injury details"
+                      aria-describedby={nextRehabDay ? `${injury.id}-next-rehab` : undefined}
+                      onClick={() => { setDetailsCovered(false); setDetailsId(injury.id); }}>
+                      <span>Injury details
+                        {nextRehabDay ? <small id={`${injury.id}-next-rehab`}>Next rehab · {formatNextDay(nextRehabDay)}</small> : null}
+                      </span><InjuryChevron />
+                    </button>
+                  </div> : null}
+                  {detailsOpen ? <InjuryDetailSheet title="Injury details" inactive={detailsCovered || isAddFormOpen || confirmingClearId === injury.id}
+                    busy={isPending} onClose={() => { setDetailsId(null); if (surfaceFollowUp) setSurfaceFollowUpId(null); }}>
+                    <div className="injury-sheet-body today-injury-details">
+                      <div>
+                        <p className="injury-sheet-lead"><RegionThumbnail area={injury.body_area} location={injury.canonical_location ?? injury.body_region} laterality={injury.side} />{!showType ? typeIcon : null}{injuryLabel}</p>
+                        <p className="muted">{showType ? typeIcon : null}{[showType ? injuryType : null,
+                          injury.status === "monitoring" ? "Monitoring" : "Tracking", impactLabel].filter(Boolean).join(" · ")}</p>
+                        {!hasAction && nextRehabDay && !showCare
+                          ? <p className="muted">Next rehab · {formatNextDay(nextRehabDay)}</p> : null}
                       </div>
-                    ) : null}
-                  </Collapse>
-                  <Collapse show={confirmingClearId === injury.id}>
-                    {confirmingClearId === injury.id ? (
-                      <div
-                        className="today-injury-confirm"
-                        role="alertdialog"
-                        aria-label={`Resolve ${getInjuryLabel(injury)}?`}
-                      >
-                        <span className="today-injury-confirm-text">
-                          Resolve this injury? It will be removed from today&apos;s tracking.
-                        </span>
+                      {decision?.prescription?.sources?.length ? <details className="injury-guidance-sources">
+                        <summary>Guidance sources</summary>
+                        {decision.prescription.sources.map((source, index) => <a key={source} href={source}
+                          target="_blank" rel="noopener noreferrer">Routine guidance{index ? ` ${index + 1}` : ""}</a>)}
+                      </details> : null}
+                      {stage && decision ? <>
+                        <RehabStageMeter decision={decision} />
+                        <RehabProgressStatus decision={decision} summaryVisible onOpenChange={setDetailsCovered} />
+                      </> : null}
+                      <InjuryClearance key={injury.episode_id} injury={injury} token={token} onRefresh={onRefresh}
+                        onOpenChange={setDetailsCovered} />
+                      {retryResponse}
+                      {responseControls}
+                      <button type="button" className="injury-detail-link today-injury-edit" disabled={isLocked}
+                        onClick={() => {
+                          setEditingFlagId(injury.id); setNewArea(injury.body_area);
+                          setNewRegion(injury.canonical_location ?? injury.body_region ?? "");
+                          setNewLaterality(injury.side ?? null);
+                          setBodyMapSide(injuryOpeningView(injury.body_area, injury.canonical_location ?? injury.body_region, injury.side));
+                          const impact = readInjuryImpact(injury.description ?? "");
+                          setNewImpact(impact?.value ?? "");
+                          setAchillesSite(readAchillesSite(injury.description ?? ""));
+                          setElbowSite(readElbowSite(injury.description ?? ""));
+                          setShoulderScope(readShoulderScope(injury.description ?? ""));
+                          const description = stripShoulderScope(stripAnkleScope(stripElbowSite(stripAchillesSite(writeInjuryImpact(injury.description ?? "", "")))));
+                          const otherType = readTodayOtherInjuryType(description);
+                          const type = otherType ? undefined : TODAY_INJURY_TYPE_OPTIONS.find((option) => option.value !== "other" && new RegExp(`\\b${option.value}\\b`, "i").test(description));
+                          const typeWord = otherType ? TODAY_OTHER_INJURY_TYPES[otherType].word : type?.value;
+                          setNewType(type?.value ?? "other");
+                          setNewOtherType(otherType);
+                          setNewDetail(typeWord ? description.replace(new RegExp(`^${typeWord}\\.?\\s*`, "i"), "") : description);
+                          setNewZone(""); setBodyMapVisible(false); setManualArea(false); setNotesOpen(false); setAddMissing(null);
+                          setIsAddFormOpen(true);
+                        }}>Edit injury <InjuryChevron /></button>
+                      <button type="button" className="injury-detail-link injury-resolve-link" disabled={isLocked}
+                        aria-haspopup="dialog" onClick={() => handleInjuryAction(injury, "resolved")}>Mark resolved</button>
+                    </div>
+                  </InjuryDetailSheet> : null}
+                  {detailsOpen && confirmingClearId === injury.id ? (
+                    <InjuryDetailSheet title={`Resolve ${injuryLabel}?`} busy={isPending} confirmation
+                      onClose={() => setConfirmingClearId(null)}>
+                      <div className="injury-sheet-body">
+                        <p>This injury will be removed from today’s tracking.</p>
                         <div className="today-injury-confirm-actions">
-                          <button
-                            type="button"
-                            className="today-injury-confirm-yes"
-                            disabled={pendingFlagId !== null}
-                            onClick={() => void confirmClear(injury.id)}
-                          >
-                            {pendingFlagId === injury.id ? "Resolving..." : "Yes, resolve"}
-                          </button>
-                          <button
-                            type="button"
-                            className="today-injury-confirm-cancel"
-                            disabled={pendingFlagId !== null}
-                            onClick={() => setConfirmingClearId(null)}
-                          >
-                            Cancel
-                          </button>
+                          <button type="button" className="today-injury-confirm-cancel" disabled={isLocked}
+                            onClick={() => setConfirmingClearId(null)}>Cancel</button>
+                          <button type="button" className="today-injury-confirm-yes" disabled={isLocked}
+                            onClick={() => void confirmClear(injury.id)}>{isPending ? "Resolving…" : "Yes, resolve"}</button>
                         </div>
                       </div>
-                    ) : null}
-                  </Collapse>
-                  </div>
+                    </InjuryDetailSheet>
+                  ) : null}
                 </li>
               );
             })}
@@ -1008,6 +1145,7 @@ export function TodayInjuryManager({
         type="button"
         className={nothingFlagged ? "today-injury-add-trigger" : "today-risk-more today-injury-add-trigger"}
         aria-haspopup="dialog"
+        ref={addTriggerRef}
         onClick={() => {
           if (editingFlagId) { clearBodyMapSelection(); setEditingFlagId(null); }
           setIsAddFormOpen(true);
@@ -1024,40 +1162,45 @@ export function TodayInjuryManager({
 
       {isAddFormOpen ? (
         <InjuryDetailSheet
-          title={editingFlagId ? "Edit injury" : openInjuries.length ? "Add another injury" : "Add injury"}
+          title={selectingLocation ? "Where is the injury?" : editingFlagId ? "Edit injury" : openInjuries.length ? "Add another injury" : "Add injury"}
           busy={isAdding}
           onClose={() => {
             // An abandoned edit must not leave its answers behind for the next add.
             clearBodyMapSelection(); setEditingFlagId(null);
             setIsAddFormOpen(false);
           }}
-          panelClassName="today-injury-add-sheet"
+          panelClassName={`today-injury-add-sheet${selectingLocation && !manualArea ? " today-injury-map-screen" : ""}`}
         >
         <form
           id={addFormId}
           ref={addFormRef}
           className="today-injury-add"
+          data-editing={Boolean(editingFlagId) || undefined}
           onSubmit={addInjury}
         >
-          <p className="today-injury-step">{selectingLocation ? "1. Where is the injury?" : "2. Describe the injury"}</p>
-          <p className="injury-entry-help">{selectingLocation
-            ? "Choose where it hurts. Your answers help set today’s rehab and training limits."
-            : "Choose the type you know, then say how it affects training today."}</p>
+          {selectingLocation || !editingFlagId ? <>
+            {!selectingLocation && <p className="today-injury-step">2. Describe the injury</p>}
+            <p className="injury-entry-help">{selectingLocation
+              ? "Select the affected area."
+              : "Choose the type you know, then say how it affects training today."}</p>
+          </> : null}
             <div ref={mapRef} hidden={!selectingLocation || manualArea}>
-              <BodyMap side={bodyMapSide} selections={newInjurySelections}
+              <BodyMap side={bodyMapSide} selections={newInjurySelections} showRegionSearch
                 onZoneSelect={selectBodyMapZone} onSideChange={setBodyMapSide} />
             </div>
+          {selectingLocation && (
+            <button type="button" className="injury-area-mode-button" aria-expanded={manualArea}
+              onClick={() => { if (!manualArea) setManualText(newArea); setManualArea(!manualArea); }}>
+              {manualArea ? "Use the body map" : "Enter manually"}
+            </button>
+          )}
           {!selectingLocation ? (
             <div className="today-injury-selection" aria-live="polite">
-              <span aria-hidden="true">✓</span><strong>{newArea.trim()}</strong>
+              <RegionThumbnail area={newArea} zone={newZone || undefined} location={newRegion || undefined} laterality={newLaterality} /><strong>{newArea.trim()}</strong>
               <button type="button" onClick={() => setBodyMapVisible(true)} disabled={isAdding}>Change</button>
             </div>
           ) : null}
           {selectingLocation ? <>
-          <button type="button" className="gi-notes-toggle injury-manual-entry" aria-expanded={manualArea}
-            onClick={() => setManualArea((current) => !current)}>
-            {manualArea ? "Use the body map" : "Can’t find the area? Enter it manually"}
-          </button>
           {manualArea ? <div className="field">
             <label htmlFor="today-injury-area">
               Affected area
@@ -1066,27 +1209,22 @@ export function TodayInjuryManager({
             <input
               id="today-injury-area"
               ref={areaInputRef}
-              value={newArea}
+              value={manualText}
               spellCheck
               placeholder="e.g. left shoulder"
               aria-invalid={addMissing === "area" || undefined}
               aria-describedby={addMissing === "area" ? addErrorId : undefined}
-              onBlur={(event) => {
-                if (event.currentTarget.value.trim() && !(event.relatedTarget as HTMLElement | null)?.closest(".injury-manual-entry")) {
-                  setManualArea(false); setBodyMapVisible(false); setAddMissing(null);
-                }
+              onKeyDown={event => {
+                if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+                event.preventDefault();
+                areaLookupRef.current?.click();
               }}
               onChange={(event) => {
                 const raw = event.target.value;
                 const value = limitInjuryEntryText(raw);
                 setAreaLimited(value !== raw);
-                setNewArea(value);
-                setNewZone("");
-                if (value.trim()) {
-                  setAddMissing((current) => (current === "area" ? null : current));
-                } else {
-                  setNewZone("");
-                }
+                setManualText(value);
+                if (value.trim()) setAddMissing((current) => (current === "area" ? null : current));
               }}
             />
             <small
@@ -1098,29 +1236,62 @@ export function TodayInjuryManager({
                 ? `${TODAY_INJURY_MAX_WORDS}-word limit. Extra removed`
                 : `Up to ${TODAY_INJURY_MAX_WORDS} words`}
             </small>
+            {healthConsentGranted ? <InjuryNoteLookup token={token} text={manualText} buttonRef={areaLookupRef} onKeep={confirmManualArea} onArea={(area, match, note) => {
+              if (note.toLowerCase() !== area.toLowerCase()) {
+                const combined = [note, newDetail].filter(Boolean).join(". ");
+                const limited = limitInjuryEntryText(combined);
+                setNewDetail(limited);
+                setDetailLimited(limited !== combined);
+                if (match.injury_type || limited !== combined) setNotesOpen(true);
+              }
+              if (!newType && match.injury_type) {
+                const type = recognizedTodayInjuryType(match.injury_type);
+                const primary = TODAY_INJURY_TYPE_OPTIONS.find(option => option.value === type);
+                if (primary) setNewType(primary.value);
+                else if (type && Object.hasOwn(TODAY_OTHER_INJURY_TYPES, type)) {
+                  setNewType("other");
+                  setNewOtherType(type as TodayOtherInjuryType);
+                }
+              }
+              const zone = recognizedBodyMapZone(area, match.location, match.side);
+              if (zone) {
+                selectBodyMapZone(zone[0], zone[1].label, area);
+                setNewRegion(match.location);
+                setBodyMapSide(injuryOpeningView(zone[1].label));
+              } else {
+                setNewArea(area);
+                setNewRegion(match.location);
+                setNewLaterality(match.side);
+                setBodyMapSide(injuryOpeningView(area, match.location, match.side));
+                setNewZone("");
+                setAreaLimited(false);
+                setManualArea(false);
+                setBodyMapVisible(!area);
+                setAddMissing(null);
+              }
+            }} /> : <button type="button" className="gi-notes-toggle" disabled={!manualText.trim()}
+              onClick={confirmManualArea}>Keep my wording</button>}
           </div> : null}
           {newArea.trim() && !manualArea ? <button type="button" className="today-tool-link"
             onClick={() => { setManualArea(false); setBodyMapVisible(false); }}>Keep {newArea.trim()}</button> : null}
           </> : null}
           {!selectingLocation ? <>
-          <div ref={typeGroupRef} tabIndex={-1} role="group" aria-label="Describe the injury">
-            <SegmentGroup
-              label="Type"
-              value={newType}
-              options={TODAY_INJURY_TYPE_OPTIONS}
-              onChange={(value) => {
-                setNewType(value);
-                if (value !== "other") setNewOtherType("");
-                setAddMissing((current) => (current === "type" ? null : current));
-              }}
-              columns={2}
-              required
-              invalid={addMissing === "type"}
-            />
-            {newType === "other" ? <TodayOtherTypePicker area={newArea.trim()} value={newOtherType}
-              onChange={setNewOtherType} onDescribe={() => { setNewOtherType(""); setNotesOpen(true); }} /> : null}
+          <div ref={typeGroupRef} className="today-injury-type-group" tabIndex={-1} role="group" aria-label="Describe the injury">
+            {editingFlagId ? (
+              <details className="today-injury-edit-type" open={addMissing === "type" || undefined}>
+                <summary>
+                  <span>Type · {newOtherType || newType ? <InjuryTypeIcon type={newOtherType || newType || "other"} /> : null}
+                    <strong>{selectedTypeLabel}</strong></span>
+                  <span className="muted">Change</span>
+                </summary>
+                {typePicker}
+              </details>
+            ) : typePicker}
+            {newOtherType && TODAY_OTHER_INJURY_TYPES[newOtherType].serious ? (
+              <p className="today-injury-other-warning" role="status">Get this checked by a clinician before training.</p>
+            ) : null}
           </div>
-          {/achilles/i.test(newArea) ? <div className="field">
+          {/achilles/i.test(newRegion || newArea) ? <div className="field">
             <label htmlFor="today-achilles-site">Where is the Achilles problem?</label>
             <select id="today-achilles-site" value={achillesSite} onChange={event => setAchillesSite(event.target.value as AchillesSite)}>
               <option value="unknown">Not sure</option>
@@ -1128,27 +1299,22 @@ export function TodayInjuryManager({
               <option value="insertional">Where the tendon meets the heel</option>
             </select>
           </div> : null}
-          {/elbow/i.test(newArea) && newOtherType === "tendonitis" ? <SegmentGroup
+          {/elbow/i.test(newRegion || newArea) && newOtherType === "tendonitis" ? <SegmentGroup
             label="Where is the elbow problem?"
             value={elbowSite}
             options={[{ value: "lateral", label: "Outside of elbow" }, { value: "other", label: "Elsewhere" }, { value: "unknown", label: "Not sure" }]}
             onChange={value => setElbowSite(value as ElbowSite)}
           /> : null}
-          {/shoulder/i.test(newArea) && newOtherType === "tendonitis" ? <SegmentGroup
-            label="What shoulder problem did your clinician describe?"
+          {/shoulder/i.test(newRegion || newArea) && newOtherType === "tendonitis" ? <SegmentGroup
+            label="What did your clinician say about your shoulder?"
             value={shoulderScope}
-            options={[{ value: "nontraumatic_cuff", label: "Rotator cuff tendinopathy, no injury accident or tear" }, { value: "other", label: "Another problem" }, { value: "unknown", label: "Not sure" }]}
+            options={[{ value: "nontraumatic_cuff", label: "Rotator cuff irritation without a tear or sudden injury" }, { value: "other", label: "Another problem" }, { value: "unknown", label: "Not sure" }]}
             onChange={value => setShoulderScope(value as ShoulderScope)}
           /> : null}
-          {/ankle/i.test(newArea) && newOtherType === "sprain" ? <SegmentGroup
-            label="What type of sprain did your clinician describe?"
-            value={ankleScope}
-            options={[{ value: "uncomplicated_lateral", label: "Uncomplicated outer ankle sprain" }, { value: "other", label: "Another type" }, { value: "unknown", label: "Not sure" }]}
-            onChange={value => setAnkleScope(value as AnkleScope)}
-          /> : null}
           <div ref={impactGroupRef} className="injury-impact-input">
-            <p className="today-field-label">Impact on training<span className="today-field-required">Required</span></p>
-            <p className="injury-entry-help">How much it limits you today, not a medical diagnosis.</p>
+            <p className="today-field-label">Impact on training{!editingFlagId || !newImpact
+              ? <span className="today-field-required">Required</span> : null}</p>
+            {!editingFlagId ? <p className="injury-entry-help">How much it limits you today, not a medical diagnosis.</p> : null}
             <LevelSlider ariaLabel="Impact on training" invalid={addMissing === "impact"}
               labels={["Not limiting me", "Limiting me", "Can’t train normally"]}
               value={INJURY_IMPACT_OPTIONS.find(option => option.value === newImpact)?.guidedSeverity ?? null}
@@ -1183,6 +1349,7 @@ export function TodayInjuryManager({
                 ? `${TODAY_INJURY_MAX_WORDS}-word limit. Extra removed`
                 : `Up to ${TODAY_INJURY_MAX_WORDS} words`}
             </small>
+            {healthConsentGranted && <InjuryNoteLookup token={token} text={newDetail} />}
           </div>
           ) : null}
           </> : null}
@@ -1208,16 +1375,21 @@ export function TodayInjuryManager({
   );
 }
 
-function TodayOtherTypePicker({ area, value, onChange, onDescribe }: {
+function TodayOtherTypePicker({ area, region, value, onChange, onDescribe }: {
   area: string;
+  region: string;
   value: TodayOtherInjuryType | "";
   onChange: (value: TodayOtherInjuryType | "") => void;
   onDescribe: () => void;
 }) {
-  const { suggested, skin } = getTodayOtherInjuryTypes(area);
+  const { suggested, skin } = getTodayOtherInjuryTypes(region || area);
+  const remaining = (Object.keys(TODAY_OTHER_INJURY_TYPES) as TodayOtherInjuryType[])
+    .filter(type => !suggested.includes(type) && !skin.includes(type));
+  if (value && remaining.includes(value)) suggested.unshift(value);
   const chip = (type: TodayOtherInjuryType) => (
     <button key={type} type="button" className={`gi-chip${value === type ? " gi-chip-selected" : ""}`}
       aria-pressed={value === type} onClick={() => onChange(value === type ? "" : type)}>
+      <InjuryTypeIcon type={type} />
       {TODAY_OTHER_INJURY_TYPES[type].label}
     </button>
   );
@@ -1225,11 +1397,12 @@ function TodayOtherTypePicker({ area, value, onChange, onDescribe }: {
     <div className="today-injury-other" role="group" aria-label="More specific type">
       <p className="today-injury-other-label">{area ? `Common for ${area.toLowerCase()}` : "More types"}</p>
       <div className="gi-type-grid">{suggested.map(chip)}</div>
-      {value && TODAY_OTHER_INJURY_TYPES[value].serious ? (
-        <p className="today-injury-other-warning" role="status">Get this checked by a clinician before training.</p>
-      ) : null}
       <p className="today-injury-other-label">Skin</p>
       <div className="gi-type-grid">{skin.map(chip)}</div>
+      {remaining.some(type => type !== value) && <details>
+        <summary>More types</summary>
+        <div className="gi-type-grid">{remaining.filter(type => type !== value).map(chip)}</div>
+      </details>}
       <button type="button" className="gi-text-link today-injury-other-describe" onClick={onDescribe}>
         Something else? Describe it in a note
       </button>

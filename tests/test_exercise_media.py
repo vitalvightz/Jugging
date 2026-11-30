@@ -609,6 +609,34 @@ def test_parse_import_row_validates_and_collects_aliases():
     assert media_tool.parse_import_row({"exercise_key": "x" * 121, "youtube_url": "dQw4w9WgXcQ"})[1]
 
 
+def test_rehab_import_requires_approved_segment_and_exact_identity():
+    row = {
+        "block_type": "rehab",
+        "exercise_key": "ankle-sprain-seated-bilateral-heel-raise",
+        "example_name": "Seated controlled ankle heel raises",
+        "suggested_url": "AAAAAAAAAAA",
+        "youtube_url": "",
+        "start_s": "0",
+        "end_s": "30",
+    }
+    assert media_tool.parse_import_row(row) == (None, None)
+    row["youtube_url"] = row["suggested_url"]
+    payload, error = media_tool.parse_import_row(row)
+    assert error is None
+    assert payload["exercise_key"] == row["exercise_key"]
+    assert payload["aliases"] == []
+    assert (payload["start_s"], payload["end_s"]) == (0, 30)
+    for invalid in (
+        {"exercise_key": ""},
+        {"start_s": ""},
+        {"end_s": ""},
+        {"end_s": "31"},
+        {"start_s": "-1"},
+        {"aliases": "heel raises"},
+    ):
+        assert media_tool.parse_import_row({**row, **invalid})[1]
+
+
 def _write_import_csv(tmp_path, rows):
     path = tmp_path / "media.csv"
     with path.open("w", newline="", encoding="utf-8") as handle:

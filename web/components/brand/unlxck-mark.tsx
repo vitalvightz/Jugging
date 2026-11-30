@@ -18,13 +18,15 @@ type UnlxckMarkProps = Omit<SVGProps<SVGSVGElement>, "children" | "viewBox" | "w
   size?: number | string;
   /** Length of the unlock in ms; every step scales with it. */
   duration?: number;
+  /** Extra time in the locked pose before starting the unlock, in ms. */
+  delayMs?: number;
   /** Draw the shackle open. */
   unlocked?: boolean;
   /** When `unlocked` turns on, play the unlock instead of jumping to it. */
   animate?: boolean;
   /** Vibrate once on release (supported devices only). */
   haptics?: boolean;
-  /** Fires when the shackle releases, 20% into the unlock. */
+  /** Fires when the shackle releases, 20% into the unlock after any delay. */
   onRelease?: () => void;
   /** Accessible name. Without one the mark is decorative and hidden from assistive tech. */
   title?: string;
@@ -40,7 +42,7 @@ const prefersReducedMotion = () =>
  */
 export function UnlxckMark({
   unlocked = false, animate = false, haptics = false, size = "1em",
-  duration = UNLOCK_TIMELINE.durationMs, onRelease, title, ...svg
+  duration = UNLOCK_TIMELINE.durationMs, delayMs = 0, onRelease, title, ...svg
 }: UnlxckMarkProps) {
   const shackle = useRef<SVGPathElement>(null);
   const callbacks = useRef({ onRelease, haptics });
@@ -66,7 +68,7 @@ export function UnlxckMark({
     let start: number | null = null;
     let frame = 0;
     const tick = (now: number) => {
-      start ??= now;
+      start ??= now + delayMs;
       const elapsed = now - start;
       setPose(unlockPose(elapsed, duration));
       if (!released && elapsed >= releaseAt) {
@@ -79,7 +81,7 @@ export function UnlxckMark({
     setPose(LOCKED_POSE);
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [playing, duration]);
+  }, [playing, duration, delayMs]);
 
   const staticTransform = shackleTransform(unlocked && !animate ? UNLOCKED_POSE : LOCKED_POSE);
   return (

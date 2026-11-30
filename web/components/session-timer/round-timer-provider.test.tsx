@@ -166,7 +166,7 @@ test("the timer page opens on the athlete's last round setup", async () => {
   });
   const summary = document.querySelector(".st-plan-summary");
   assert.equal(document.querySelector(".st-board-format")?.textContent, "6 rounds");
-  assert.equal(summary?.textContent, "2:00 work · 0:30 rest");
+  assert.equal(summary?.textContent, "2:00 wxrk · 0:30 rest");
 
   await act(async () => root.unmount());
   container.remove();
@@ -209,7 +209,7 @@ test("Start counts down to round 1, remembers the setup, and gives −10s / +10s
   assert.ok(timerButton("Add 10 seconds"));
 
   await act(async () => timerButton("Start now")?.click());
-  assert.match(document.querySelector(".st-phase")?.textContent ?? "", /Work/);
+  assert.match(document.querySelector(".st-phase")?.textContent ?? "", /Wxrk/);
   assert.equal(document.querySelector(".st-clock-digits")?.textContent, "2:00");
 
   await act(async () => timerButton("Add 10 seconds")?.click());
@@ -250,7 +250,7 @@ test("the settings sheet, behind the gear, sets the round warnings and the get-r
   // With the countdown off, Start rings round 1 straight away.
   await act(async () => timerButton("Close settings")?.click());
   await act(async () => timerButton("Start round 1")?.click());
-  assert.match(document.querySelector(".st-phase")?.textContent ?? "", /Work/);
+  assert.match(document.querySelector(".st-phase")?.textContent ?? "", /Wxrk/);
 
   await act(async () => root.unmount());
   container.remove();

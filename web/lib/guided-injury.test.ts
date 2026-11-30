@@ -9,6 +9,7 @@ import {
   coerceGuidedInjuryEditState,
   EMPTY_GUIDED_INJURY,
   getInjuryMismatchContextKey,
+  hasGuidedInjuryDescriptorWithoutArea,
   hasGuidedInjuryReviewRisk,
   hasMeaningfulInjuryMismatch,
   hydrateGuidedInjuryStates,
@@ -545,4 +546,11 @@ test("normalizeGuidedInjuryState keeps skin_irritation subtype key for backend m
   });
   assert.equal(normalized.injury_type, "surface_injury");
   assert.equal(normalized.surface_type, "skin_irritation");
+});
+
+
+test("a selected injury type requires an affected area but a free-text note does not", () => {
+  assert.equal(hasGuidedInjuryDescriptorWithoutArea({ injury_type: "sprain" }), true);
+  assert.equal(hasGuidedInjuryDescriptorWithoutArea({ injury_type: "sprain", area: "Left ankle" }), false);
+  assert.equal(hasGuidedInjuryDescriptorWithoutArea({ notes: "General restriction" }), false);
 });

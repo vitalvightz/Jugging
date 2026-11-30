@@ -74,7 +74,7 @@ for (const policyId of ["achilles_tendonitis", "elbow_tendonitis"]) {
 for (const [label, scopes] of [
   ["Rehab only", ["rehab"]],
   ["Non-contact training", ["rehab", "training"]],
-  ["Contact training", ["rehab", "training", "contact"]],
+  ["Full training / contact", ["rehab", "training", "contact"]],
 ] as const) {
   test(`clinician clearance submits unchanged scopes for ${label}`, async () => {
     const container = document.createElement("div"); document.body.appendChild(container);
@@ -95,8 +95,8 @@ for (const [label, scopes] of [
       assert.equal(document.querySelector('[role="dialog"]'), null);
       assert.equal(container.querySelector('a[href*="nhs"]'), null);
       await click(container, "Report clearance");
-      assert.ok(document.querySelector('[role="dialog"] details a[href*="nhs"]'));
-      assert.match(document.querySelector('[role="dialog"]')?.textContent ?? "", /Restrictions and safety holds still apply./);
+      assert.equal(document.querySelector('[role="dialog"] details a[href*="nhs"]'), null);
+      assert.match(document.querySelector('[role="dialog"]')?.textContent ?? "", /Injury restrictions and safety checks still apply/);
       assert.equal(document.querySelector('[role="dialog"]')?.querySelectorAll("select").length, 0);
       assert.equal(document.querySelector('[role="dialog"]')?.querySelectorAll('input[type="radio"]').length, 7);
       await click(container, label);
@@ -278,7 +278,7 @@ for (const [level, scopes, label] of [
 for (const [scopes, label] of [
   [["rehab"], "Rehab only"],
   [["rehab", "training"], "Non-contact training"],
-  [["rehab", "training", "contact"], "Contact training"],
+  [["rehab", "training", "contact"], "Full training / contact"],
 ] as const) {
   test(`current clearance shows ${label} and an update action`, () => {
     const html = renderToStaticMarkup(<InjuryCareStatus injury={{ ...injury, clinician_clearance: {
@@ -310,12 +310,12 @@ test("updating clearance displays the refreshed scope, and worsening removes cur
     await act(async () => { render(); });
     assert.match(container.textContent ?? "", /Non-contact training/);
     await click(container, "Change clearance");
-    await click(container, "Contact training");
+    await click(container, "Full training / contact");
     assert.deepEqual(calls[0].scopes, ["rehab", "training", "contact"]);
     assert.equal(calls[0].event_type, "clinician_clearance_report");
     assert.ok(!("status" in calls[0]));
     assert.equal(current.status, "open");
-    assert.match(container.textContent ?? "", /Contact training/);
+    assert.match(container.textContent ?? "", /Full training \/ contact/);
     assert.doesNotMatch(container.textContent ?? "", /Non-contact training/);
     current = { ...current, clinician_clearance: null, latest_reported_status: "worse" };
     await act(async () => { render(); });
@@ -351,7 +351,7 @@ test("effective clearance remains authoritative above a permissive individual re
   </>);
   assert.match(html, /<strong>Reported clearance: Rehab only<\/strong>/);
   assert.match(html, /limited by Chest strain/);
-  assert.match(html, /Contact training/);
+  assert.match(html, /Full training \/ contact/);
   assert.doesNotMatch(html, /Reported clearance: Train/);
 });
 
@@ -388,8 +388,8 @@ test("Clinical Clearance has two simple selectors and sends versioned self-repor
     assert.doesNotMatch(container.textContent ?? "", /does not issue or verify/);
     await click(container, "Report clearance");
     const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!;
-    assert.match(dialog.textContent ?? "", /Clinical Clearance · Self-reported/);
-    assert.match(dialog.textContent ?? "", /does not issue or verify medical clearance/);
+    assert.match(dialog.textContent ?? "", /Self-reported clearance/);
+    assert.match(dialog.textContent ?? "", /Injury restrictions and safety checks still apply/);
     assert.equal(dialog.querySelectorAll('input[type="radio"]').length, 7);
     assert.equal(dialog.querySelectorAll("textarea, input[type=text]").length, 0);
     await act(async () => { dialog.querySelector<HTMLInputElement>('input[value="loading"]')!.click(); });
@@ -408,7 +408,11 @@ test("compact clearance shows only the training level; the rest is in its sheet"
   const html = renderToStaticMarkup(<InjuryCareStatus injury={{ ...injury, clinician_clearance: {
     episode_id: "episode-1", scopes: ["rehab", "training"], source: "athlete_reported", externally_verified: false,
   } }} token="token" onRefresh={async () => {}} />);
-  assert.match(html, /<span>Clearance<\/span><span class="injury-clearance-value">Non-contact training<\/span>/);
+  const body = new domWindow.DOMParser().parseFromString(html, "text/html").body;
+  const control = body.querySelector('[aria-label="Change clearance"]');
+  const level = control?.querySelector(".injury-clearance-value");
+  assert.equal(level?.textContent, "Non-contact training");
+  assert.equal(control?.getAttribute("aria-describedby"), level?.id);
   assert.doesNotMatch(html, /Not sure \/ not cleared|Self-reported/);
 });
 
@@ -458,7 +462,7 @@ test("unsupported elbow monitoring does not imply a route to Load, even with per
       progression: { next_transition: { to_stage: "load", status: "closed", target_stage_live: false, reason_codes: [] } }, schedule: { state: "unsupported", reason: "No matching exercise." },
     } }} token="token" onRefresh={async () => {}} />);
     assert.match(html, outcome === "unsupported_prescription" ? /No rehab exercises available for this stage yet\./ : /Review your injury details/);
-    assert.match(html, /injury-clearance-value">Contact training</);
+    assert.match(html, /injury-clearance-value">Full training \/ contact</);
     assert.doesNotMatch(html, /Rehabilitation stages|Next:|Progression requirements|unlock rehab|Add injury area/);
   }
 });

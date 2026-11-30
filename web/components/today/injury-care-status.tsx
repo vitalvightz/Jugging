@@ -1,6 +1,5 @@
 "use client";
 
-import { useSeenOnce } from "@/components/once-hint";
 import { useId, useRef, useState } from "react";
 import { ApiError, submitInjuryEpisodeObservation } from "@/lib/api";
 import type { InjuryFlagRecord, TodayCommandView } from "@/lib/types";
@@ -13,9 +12,25 @@ const ROUTINE_SCHEDULE_STATES = new Set<string>(["due", "recovery_day", "already
 const NEXT_DAY_FORMAT = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 
 /** "Sat 10 Oct" for an ISO training day; the raw value if it does not parse. */
-function formatNextDay(day: string): string {
+export function formatNextDay(day: string): string {
   const date = new Date(`${day}T12:00:00Z`);
   return Number.isNaN(date.getTime()) ? day : NEXT_DAY_FORMAT.format(date).replace(",", "");
+}
+
+export function rehabReservedBySession(injury: InjuryFlagRecord): boolean {
+  const schedule = injury.rehab_decision?.schedule;
+  return schedule?.state === "already_completed" && /started session/i.test(schedule.reason);
+}
+
+export function injuryClearanceLabel(clearance: InjuryFlagRecord["clinician_clearance"]): string | null {
+  if (!clearance) return null;
+  const scope = [...clearance.scopes].sort().join(",");
+  switch (scope) {
+    case "rehab": return "Rehab only";
+    case "rehab,training": return "Non-contact training";
+    case "contact,rehab,training": return "Full training / contact";
+    default: return "Scope unclear";
+  }
 }
 
 export function EffectiveClinicianClearanceStatus({ clearance }: {
@@ -29,10 +44,10 @@ export function EffectiveClinicianClearanceStatus({ clearance }: {
   </div>;
 }
 
-export function InjuryClearance({ injury, token, onRefresh }: {
+export function InjuryClearance({ injury, token, onRefresh, onOpenChange }: {
   injury: InjuryFlagRecord; token: string; onRefresh: () => Promise<void>;
+  onOpenChange?: (open: boolean) => void;
 }) {
-  const [, dismissClearanceHint] = useSeenOnce("discovery-injury-clearance-seen");
   const [choosing, setChoosing] = useState(false);
   const [rehabLevel, setRehabLevel] = useState<"gentle_recovery" | "loading" | "sport_specific" | "not_cleared">("not_cleared");
   const [trainingLevel, setTrainingLevel] = useState("rehab");
@@ -40,6 +55,11 @@ export function InjuryClearance({ injury, token, onRefresh }: {
   const [error, setError] = useState("");
   const clearanceEditorId = useId();
   const pendingReport = useRef<{ key: string; id: string } | null>(null);
+  function changeChoosing(open: boolean) {
+    setChoosing(open);
+    onOpenChange?.(open);
+  }
+
   async function report() {
     const scopes: Array<"rehab" | "training" | "contact"> = trainingLevel === "contact" ? ["rehab", "training", "contact"] : trainingLevel === "training" ? ["rehab", "training"] : ["rehab"];
     if (!injury.episode_id || busy) return;
@@ -51,39 +71,30 @@ export function InjuryClearance({ injury, token, onRefresh }: {
         event_type: "clinician_clearance_report", scopes, rehabilitation_permission: { schema_version: 1, level: rehabLevel }, report_id: pendingReport.current.id });
       await onRefresh();
       pendingReport.current = null;
-      setChoosing(false);
+      changeChoosing(false);
     } catch (e) { setError(e instanceof Error ? e.message : "Could not save your report."); }
     finally { setBusy(false); }
   }
   const clearance = injury.clinician_clearance;
-  const scopeLabels: Record<string, string> = {
-    rehab: "Rehab only",
-    "rehab,training": "Non-contact training",
-    "contact,rehab,training": "Contact training",
-  };
-  const scopeLabel = scopeLabels[[...(clearance?.scopes ?? [])].sort().join(",")]
-    ?? "Scope unclear — update required";
+  const reportedLevel = injuryClearanceLabel(clearance);
   const surface = injury.rehab_decision?.outcome === "wound_care" || Boolean(injury.surface_class && injury.surface_class !== "non_surface");
   if (!clearance && (!injury.episode_id || surface)) return null;
-  const labels = { gentle_recovery: "Gentle recovery", loading: "Strengthening / loading", sport_specific: "Sport-specific rehab", not_cleared: "Not sure / not cleared" };
+  const labels = { gentle_recovery: "Gentle recovery", loading: "Strengthening / loading", sport_specific: "Sport-specific rehab", not_cleared: "Not cleared / unsure" };
   return <div className="injury-clearance">
     <button type="button" className="injury-detail-link" aria-expanded={choosing} aria-haspopup="dialog"
-      aria-label={clearance ? "Change clearance" : "Report clearance"} disabled={busy}
-      onClick={() => { dismissClearanceHint(); setRehabLevel(clearance?.rehabilitation_permission?.level ?? "not_cleared"); setTrainingLevel(clearance?.scopes.includes("contact") ? "contact" : clearance?.scopes.includes("training") ? "training" : "rehab"); setError(""); setChoosing(true); }}>
+      aria-label={clearance ? "Change clearance" : "Report clearance"}
+      aria-describedby={reportedLevel ? `${clearanceEditorId}-reported-level` : undefined} disabled={busy}
+      onClick={() => { setRehabLevel(clearance?.rehabilitation_permission?.level ?? "not_cleared"); setTrainingLevel(clearance?.scopes.includes("contact") ? "contact" : clearance?.scopes.includes("training") ? "training" : "rehab"); setError(""); changeChoosing(true); }}>
       <span>Clearance</span>
-      {/* Just the training level, on the same line; the rehab level and its
-          self-reported source are in the "Clearance & restrictions" sheet. */}
-      {clearance ? <span className="injury-clearance-value">{scopeLabel}</span> : null}
+      {reportedLevel ? <span id={`${clearanceEditorId}-reported-level`} className="injury-clearance-value">{reportedLevel}</span> : null}
       <InjuryChevron />
     </button>
-    {choosing ? <InjuryDetailSheet title="Clearance & restrictions" busy={busy} onClose={() => setChoosing(false)}>
+    {choosing ? <InjuryDetailSheet title="Clearance & restrictions" busy={busy} panelClassName="injury-clearance-sheet" onClose={() => changeChoosing(false)}>
       <form onSubmit={event => { event.preventDefault(); void report(); }}>
         <div className="injury-sheet-body">
-          <p className="injury-sheet-caption">Clinical Clearance · Self-reported</p>
-          <p className="muted">Record your clinician’s advice. Rehab follows the level you report, with injury restrictions and response holds. Stages without published rehab stay unavailable.</p>
+          <p className="muted">Record what your clinician has approved.</p>
           <fieldset className="injury-permission-options" disabled={busy || !injury.episode_id || surface}>
-            <legend>Rehabilitation level</legend>
-            <p className="injury-entry-help">The rehab exercises your clinician allows.</p>
+            <legend>Rehabilitation</legend>
             {(["not_cleared", "gentle_recovery", "loading", "sport_specific"] as const).map(value => <label key={value} data-selected={rehabLevel === value}>
               <input type="radio" name={`${clearanceEditorId}-rehab`} value={value} checked={rehabLevel === value} onChange={() => setRehabLevel(value)} />
               <span>{labels[value]}</span>
@@ -91,19 +102,14 @@ export function InjuryClearance({ injury, token, onRefresh }: {
             </label>)}
           </fieldset>
           <fieldset className="injury-permission-options" disabled={busy || !injury.episode_id || surface}>
-            <legend>Training level</legend>
-            <p className="injury-entry-help">Whether your clinician allows training and contact.</p>
-            {([['rehab', 'Rehab only'], ['training', 'Non-contact training'], ['contact', 'Contact training']] as const).map(([value, label]) => <label key={value} data-selected={trainingLevel === value}>
+            <legend>Training</legend>
+            {([['rehab', 'Rehab only'], ['training', 'Non-contact training'], ['contact', 'Full training / contact']] as const).map(([value, label]) => <label key={value} data-selected={trainingLevel === value}>
               <input type="radio" name={`${clearanceEditorId}-training`} value={value} checked={trainingLevel === value} onChange={() => setTrainingLevel(value)} />
               <span>{label}</span>
               {trainingLevel === value ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg> : null}
             </label>)}
           </fieldset>
-          <p className="injury-sheet-note">Update only when your clinician’s advice changes. Restrictions and safety holds still apply.</p>
-          <p className="injury-sheet-note">Unlxck does not issue or verify medical clearance.</p>
-          {injury.rehab_decision?.prescription?.sources?.length ? <details className="injury-guidance-sources"><summary>Guidance sources</summary>
-            {injury.rehab_decision.prescription.sources.map((source, index) => <a key={source} href={source} target="_blank" rel="noopener noreferrer">Routine guidance{index ? ` ${index + 1}` : ""}</a>)}
-          </details> : null}
+          <p className="injury-sheet-note">Self-reported clearance. Injury restrictions and safety checks still apply.</p>
           {error ? <p role="alert">{error}</p> : null}
         </div>
         <footer className="injury-sheet-footer"><button type="submit" className="injury-sheet-save" disabled={busy || !injury.episode_id || surface}>{busy ? "Saving…" : "Save changes"}</button></footer>
@@ -112,8 +118,8 @@ export function InjuryClearance({ injury, token, onRefresh }: {
   </div>;
 }
 
-export function InjuryCareStatus({ injury, token, onRefresh, showClearance = true, summaryVisible = false, rehabHref }: {
-  injury: InjuryFlagRecord; token: string; onRefresh: () => Promise<void>; showClearance?: boolean; summaryVisible?: boolean; rehabHref?: string;
+export function InjuryCareStatus({ injury, token, onRefresh, showClearance = true, summaryVisible = false, rehabHref, compact = false }: {
+  injury: InjuryFlagRecord; token: string; onRefresh: () => Promise<void>; showClearance?: boolean; summaryVisible?: boolean; rehabHref?: string; compact?: boolean;
 }) {
   const schedule = injury.rehab_decision?.schedule;
   const outcome = injury.rehab_decision?.outcome;
@@ -134,7 +140,7 @@ export function InjuryCareStatus({ injury, token, onRefresh, showClearance = tru
   // Held, deferred and unsupported keep it: it says why.
   const routine = schedule ? ROUTINE_SCHEDULE_STATES.has(schedule.state) : false;
   const scheduleLabel = schedule
-    ? schedule.state === "already_completed" && /started session/i.test(schedule.reason)
+    ? rehabReservedBySession(injury)
       ? "In today's session"
       : schedule.state === "due" && !rehabHref ? "Rehab unavailable" : SCHEDULE_LABELS[schedule.state]
     : "";
@@ -147,7 +153,7 @@ export function InjuryCareStatus({ injury, token, onRefresh, showClearance = tru
   // Under a stage block, a routine non-actionable state ("Done for today",
   // "Rest day") folds into it as a small line instead of its own row. "Rehab
   // due today" keeps its row: it links to today's exercises.
-  const foldSchedule = outcome === "prescribed_rehab" && Boolean(rehabStageLabel(injury.rehab_decision))
+  const foldSchedule = !compact && outcome === "prescribed_rehab" && Boolean(rehabStageLabel(injury.rehab_decision))
     && Boolean(schedule) && routine && schedule?.state !== "due";
   const stageStatusLine = foldSchedule && schedule
     // Non-breaking spaces keep "next Sat 10 Oct" on one line when it wraps.
@@ -155,12 +161,12 @@ export function InjuryCareStatus({ injury, token, onRefresh, showClearance = tru
     : null;
   const showScheduleRow = !trackingOnly && !resolved && Boolean(schedule) && !foldSchedule;
   const showTrackingSchedule = trackingOnly && (schedule?.state === "held" || schedule?.state === "deferred");
-  const showReason = Boolean(scheduleReason) && !resolved
+  const showReason = Boolean(scheduleReason) && !resolved && !(medicalReason && scheduleReason === summary)
     && (!trackingOnly || ((schedule?.state === "held" || schedule?.state === "deferred") && scheduleReason !== summary));
   const hasGuidance = Boolean(medicalReason) || trackingOnly || resolved || showSummary || showScheduleRow || showTrackingSchedule || showReason;
   return <div className="today-injury-care">
     {injury.rehab_decision ? <>
-      {outcome === "prescribed_rehab" ? <RehabProgressStatus decision={injury.rehab_decision} statusLine={stageStatusLine} summaryVisible={summaryVisible} /> : null}
+      {!compact && outcome === "prescribed_rehab" ? <RehabProgressStatus decision={injury.rehab_decision} statusLine={stageStatusLine} summaryVisible={summaryVisible} /> : null}
       {hasGuidance ? <div className="injury-rehab-status" role="note" aria-label="Guidance">
         {medicalReason ? <p className="injury-safety-reason">{medicalReason}</p> : null}
         {trackingOnly ? <p className="muted">{outcome === "unsupported_prescription" ? "No rehab exercises available for this stage yet." : summary}</p>
@@ -173,11 +179,11 @@ export function InjuryCareStatus({ injury, token, onRefresh, showClearance = tru
         {showTrackingSchedule ? <p className="injury-rehab-label"><strong>{scheduleLabel}</strong></p> : null}
         {showReason ? <p className="injury-safety-reason">{scheduleReason}</p> : null}
       </div> : null}
-      {(!injury.episode_id || injury.rehab_decision.outcome === "wound_care" || Boolean(injury.surface_class && injury.surface_class !== "non_surface")) && injury.rehab_decision.prescription?.sources?.length ? <details className="injury-guidance-sources"><summary>Guidance sources</summary>
+      {!compact && (!injury.episode_id || injury.rehab_decision.outcome === "wound_care" || Boolean(injury.surface_class && injury.surface_class !== "non_surface")) && injury.rehab_decision.prescription?.sources?.length ? <details className="injury-guidance-sources"><summary>Guidance sources</summary>
         {injury.rehab_decision.prescription.sources.map((source, index) => <a key={source} href={source} target="_blank" rel="noopener noreferrer">Routine guidance{index ? ` ${index + 1}` : ""}</a>)}
       </details> : null}
     </> : null}
-    {showClearance ? <InjuryClearance key={`${injury.id}:${injury.episode_id}`} injury={injury} token={token} onRefresh={onRefresh} /> : null}
+    {showClearance && !compact ? <InjuryClearance key={`${injury.id}:${injury.episode_id}`} injury={injury} token={token} onRefresh={onRefresh} /> : null}
   </div>;
 }
 

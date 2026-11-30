@@ -87,9 +87,14 @@ export const TODAY_INJURY_TYPE_OPTIONS: Array<{ value: TodayInjuryType; label: s
 export type TodayOtherInjuryType =
   | "sprain" | "strain" | "swelling" | "stiffness" | "instability" | "hyperextension"
   | "impingement" | "tendonitis" | "dislocation" | "fracture" | "concussion" | "nerve"
-  | "cut" | "laceration" | "abrasion" | "blister";
+  | "cut" | "laceration" | "abrasion" | "blister"
+  | "pain" | "ligament_tear" | "tendon_rupture" | "muscle_rupture";
 
 export const TODAY_OTHER_INJURY_TYPES: Record<TodayOtherInjuryType, { label: string; word: string; serious?: boolean }> = {
+  pain: { label: "Pain", word: "pain" },
+  ligament_tear: { label: "Ligament tear", word: "ligament tear", serious: true },
+  tendon_rupture: { label: "Tendon rupture", word: "tendon rupture", serious: true },
+  muscle_rupture: { label: "Muscle tear / rupture", word: "muscle rupture", serious: true },
   sprain: { label: "Sprain / rolled", word: "sprain" },
   strain: { label: "Strain / pulled", word: "strain" },
   swelling: { label: "Swelling", word: "swelling" },
@@ -107,6 +112,16 @@ export const TODAY_OTHER_INJURY_TYPES: Record<TodayOtherInjuryType, { label: str
   abrasion: { label: "Graze / mat burn", word: "abrasion" },
   blister: { label: "Blister", word: "blister" },
 };
+
+/** Convert the backend's canonical type to an option in the Today picker. */
+export function recognizedTodayInjuryType(type: string | null | undefined): Exclude<TodayInjuryType, "other"> | TodayOtherInjuryType | undefined {
+  const option = type === "contusion" ? "bruise"
+    : type === "graze" ? "abrasion"
+    : type === "nerve_involvement" || type === "acute_nerve_issue" ? "nerve"
+    : /^(acl|mcl|lcl|pcl)_tear$/.test(type ?? "") ? "ligament_tear" : type;
+  if (option === "soreness" || option === "tightness" || option === "bruise") return option;
+  return option && Object.hasOwn(TODAY_OTHER_INJURY_TYPES, option) ? option as TodayOtherInjuryType : undefined;
+}
 
 const TODAY_SKIN_TYPES: TodayOtherInjuryType[] = ["cut", "laceration", "abrasion", "blister"];
 

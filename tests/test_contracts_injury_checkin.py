@@ -237,10 +237,15 @@ def test_build_injury_label_normalizes_condition_and_location():
 def test_build_injury_label_unrecognized_condition_falls_back_to_location():
     assert (
         build_injury_label(
-            "left shoulder tngling i dont know why",
-            "left shoulder tngling i dont know why",
+            "left shoulder feels weird i dont know why",
+            "left shoulder feels weird i dont know why",
         )
         == "Left shoulder"
+    )
+    # A misspelt symptom ("tngling") is recovered and labelled like the
+    # correctly spelt one instead of being dropped as unrecognised.
+    assert build_injury_label("left shoulder", "tngling i dont know why") == build_injury_label(
+        "left shoulder", "tingling i dont know why"
     )
     # Correctly recognized symptom text still keeps the type noun.
     assert build_injury_label("left shoulder", "tingling i dont know why") == "Left shoulder nerve issue"

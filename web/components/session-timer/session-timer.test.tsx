@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
+import type { ComponentProps } from "react";
 
 import { SessionTimer, logAsPlannedLabel, splitAlternative } from "./session-timer";
 import { blockToTimerItem } from "@/lib/session-timer/plan";
@@ -31,10 +32,11 @@ const ITEMS: TimerItem[] = [
   },
 ];
 
-function render(items: TimerItem[], visible = true): string {
+function render(items: TimerItem[], visible = true, exerciseCues?: ComponentProps<typeof SessionTimer>["exerciseCues"]): string {
   return renderToStaticMarkup(
     <SessionTimer
       items={items}
+      exerciseCues={exerciseCues}
       storageKey="test-run"
       sessionTitle="Fight-pace day"
       visible={visible}
@@ -54,7 +56,7 @@ test("the ready screen shows the first exercise, its adjustable rounds and what 
   assert.match(html, /Start round 1/);
   // The count sits beside the phase; one summary line; the steppers live behind the Adjust icon.
   assert.match(html, /<span class="st-phase">Up next<\/span><p class="st-board-format">6 rounds<\/p>/);
-  assert.match(html, /<span>3:00<\/span> work · <span>1:00<\/span> rest/);
+  assert.match(html, /<span>3:00<\/span> wxrk · <span>1:00<\/span> rest/);
   assert.match(html, /aria-label="Adjust timer"/);
   assert.doesNotMatch(html, /aria-label="Increase rounds"/);
   assert.match(html, /Next<\/span><span class="st-next-title">Back squat<\/span>/);
@@ -153,7 +155,7 @@ test("a single timed block reads as its length, not 1 × length", () => {
   const html = render([
     { kind: "interval", id: "bike", title: "Bike", detail: null, stats: [], blockType: "conditioning", rounds: 1, workSec: 1200, restSec: 0, sparring: false, needsSetup: false },
   ]);
-  assert.match(html, /aria-label="Edit rounds and timing"><span>20:00<\/span> work<\/button>/);
+  assert.match(html, /aria-label="Edit rounds and timing"><span>20:00<\/span> wxrk<\/button>/);
   assert.doesNotMatch(html, /st-board-format/);
 });
 
@@ -222,6 +224,21 @@ test("the plan's coaching cue shows word for word as the coach's cue", () => {
   const html = render([{ ...ITEMS[1], cues: ["Drive the floor away."] }]);
   assert.match(html, /Coach’s cue<\/span><p>Drive the floor away\.<\/p>/);
   assert.doesNotMatch(render([ITEMS[1]]), /st-cue/);
+});
+
+test("the matched UNLXCK cue fills an empty timer cue and remains dismissible", () => {
+  const item = { ...ITEMS[1], blockId: "squat-block" };
+  const exerciseCues = {
+    cues: { "squat-block": { id: "inference", text: "Keep pressure even.", origin: "inferred" as const } },
+    onDismiss: () => undefined,
+  };
+  const html = render([item], true, exerciseCues);
+  assert.match(html, /Coach’s cue<\/span><p>Keep pressure even\./);
+  assert.match(html, /aria-label="Dismiss UNLXCK Coach feedback"/);
+  assert.doesNotMatch(render([{ ...item, cues: ["Drive the floor away."] }], true, exerciseCues), /Keep pressure even|Dismiss UNLXCK Coach/);
+  assert.doesNotMatch(render([item], true, { ...exerciseCues, cues: {} }), /st-cue/);
+  assert.doesNotMatch(render([{ ...item, blockId: "other" }], true, exerciseCues), /st-cue/);
+  assert.match(render([{ ...ITEMS[0], blockId: "squat-block" }], true, exerciseCues), /Keep pressure even/);
 });
 
 test("logging as planned names exactly what it records", () => {

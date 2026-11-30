@@ -29,6 +29,8 @@ from fastapi import HTTPException, status
 from pydantic import ValidationError
 
 from fightcamp.injury_body_region import injury_body_region_context
+from fightcamp.injury_negation import remove_negated_phrases
+from fightcamp.injury_scoring import score_injury_phrase
 from fightcamp.session_sequencing import is_support_session as _is_day_support_session
 from fightcamp.weekly_schedule_view import normalize_weekday
 from fightcamp.rehab_clinical import load_clinical_policies
@@ -779,6 +781,22 @@ def _with_safe_session_context(
             # Fail closed: the client treats an unknown structural consequence as
             # rest-only, so a classifier failure can never re-enable loaded work.
             row["consequence"] = "structural"
+        try:
+            body_area = str(row.get("body_area") or "").strip()
+            area = remove_negated_phrases(body_area)
+            description = str(row.get("description") or "")
+            if body_area:
+                description = re.sub(rf"(^|\.\s+){re.escape(body_area)}\s*:\s*", r"\1", description, flags=re.I)
+            description = remove_negated_phrases(description)
+            score = score_injury_phrase(f"{area} {description}")
+            injury_type = score["triage_category"] or score["injury_type"]
+            if injury_type in ("", "unspecified"):
+                # Post-op is a guided type rather than a free-text rehab category.
+                injury_type = "post_surgery" if re.search(r"\bpost[ _-]+(?:surgery|op)\b", score["raw_text"]) else None
+            row["display_injury_type"] = injury_type
+        except Exception:
+            logger.exception("[today] display_injury_classification_failed")
+            row["display_injury_type"] = None
         rows.append(row)
     return rows
 

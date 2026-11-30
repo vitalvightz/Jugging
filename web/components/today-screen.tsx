@@ -32,6 +32,7 @@ import { isOpenOngoingPlan } from "@/lib/plan-format";
 import { isCalmRehabBlock } from "@/lib/rehab-label";
 import { inFinalWeeks } from "@/lib/weight-cut-status";
 import { rehabExerciseTarget } from "@/lib/rehab-exercise-guide";
+import { rehabReservedBySession } from "@/components/today/injury-care-status";
 import {
   getDistinctTodayRiskWatch,
   getPlanFreeGuidanceBanner,
@@ -308,8 +309,7 @@ export function TodayScreen() {
   const availableRehabInjuries = new Set((state.open_injuries ?? []).filter(injury => {
     const decision = injury.rehab_decision;
     return decision?.outcome === "prescribed_rehab" && (decision.schedule?.state === "due"
-      || (state.live_prescription?.session.completion_status ?? state.today.completion_status) === "started" && decision.schedule?.state === "already_completed"
-        && /started session/i.test(decision.schedule.reason));
+      || (state.live_prescription?.session.completion_status ?? state.today.completion_status) === "started" && rehabReservedBySession(injury));
   }).map(injury => injury.id));
   // Plain anchors, so they stay put through a refresh rather than blinking out.
   const rehabBlocks = (hasPlan ? resolvedDecision.sessionIsToday : Boolean(state.live_prescription?.rehab_only)) && !error
@@ -566,11 +566,13 @@ export function TodayScreen() {
       {token && (hasHealthDataConsent(me) || (state.open_injuries?.length ?? 0) > 0) ? (
         <TodayInjuryManager
           openInjuries={state.open_injuries ?? []}
+          trainingDay={state.today.training_day}
           rehabTargets={Object.fromEntries(rehabBlocks.map(block => [block.injury_id!, `#${encodeURIComponent(rehabExerciseTarget(block)!)}`]))}
           effectiveClearance={state.effective_clinician_clearance}
           delayedPrompts={state.delayed_rehab_prompts}
           todaySafetyNoticeInjuryId={state.today.primary_safety_notice?.injury_id ?? null}
           token={token}
+          healthConsentGranted={hasHealthDataConsent(me)}
           onRefresh={refresh}
         />
       ) : token ? (

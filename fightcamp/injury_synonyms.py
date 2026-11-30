@@ -13,6 +13,7 @@ from .injury_negation import (
 from .regex_config import compile_regex
 from .injury_taxonomy import get_required_flags
 from .injury_location_registry import build_location_synonym_map
+from .injury_spelling import correct_injury_spelling
 
 _SPACY_AVAILABLE = importlib.util.find_spec("spacy") is not None
 _RAPIDFUZZ_AVAILABLE = importlib.util.find_spec("rapidfuzz") is not None
@@ -935,6 +936,33 @@ INJURY_SYNONYM_MAP = {
     "unspecified": []
 }
 
+# Slang and crude everyday phrasing athletes actually type. Kept apart from
+# the clinical lists so the spelling recovery never "corrects" an ordinary
+# word into slang ("tucked" -> "fucked", "tests" -> "testes").
+SLANG_INJURY_SYNONYMS: dict[str, list[str]] = {
+    "contusion": [
+        "whacked", "smacked", "clocked", "walloped", "bashed", "thumped", "shiner",
+        "cup shot", "nut shot", "low blow",
+    ],
+    "swelling": [
+        "lump", "lumpy", "lumped up",
+    ],
+    "instability": [
+        "wonky", "dodgy", "janky",
+    ],
+    "stiffness": [
+        "crick", "cricked",
+    ],
+    "pain": [
+        "killing me", "fucked", "fucked up", "effed up", "screwed up", "messed up",
+        "jacked up", "banjaxed", "buggered", "gammy", "hurts like hell",
+        "hurts like fuck", "giving me gyp",
+        "giving me gip", "giving me grief",
+    ],
+}
+for _canonical, _slang in SLANG_INJURY_SYNONYMS.items():
+    INJURY_SYNONYM_MAP[_canonical].extend(_slang)
+
 LEGACY_LOCATION_MAP = {
     # Toes and foot
     "toe": "toe",
@@ -1082,6 +1110,7 @@ LEGACY_LOCATION_MAP = {
     "butt": "glutes",
     "buttocks": "glutes",
     "ass": "glutes",
+    "arse": "glutes",
     "cheeks": "unspecified",
     "butt cheek": "glutes",
     "butt cheeks": "glutes",
@@ -1316,7 +1345,582 @@ LEGACY_LOCATION_MAP = {
     "inner wrist": "wrist",
     "outer wrist": "wrist",
     "tfcc": "wrist",
+    # Additional knee anatomy
+    "anterior cruciate ligament": "knee",
+    "posterior cruciate ligament": "knee",
+    "medial collateral ligament": "knee",
+    "lateral collateral ligament": "knee",
+    "fibular collateral ligament": "knee",
+    "tibial collateral ligament": "knee",
+    "medial patellofemoral ligament": "knee",
+    "mpfl": "knee",
+    "medial meniscus": "knee",
+    "lateral meniscus": "knee",
+    "meniscal cartilage": "knee",
+    "patellar ligament": "knee",
+    "patellofemoral joint": "knee",
+    "tibiofemoral joint": "knee",
+    "popliteus": "knee",
+    "popliteal fossa": "knee",
+    "tibial tuberosity": "knee",
+    # Additional ankle anatomy
+    "anterior talofibular ligament": "ankle",
+    "atfl": "ankle",
+    "calcaneofibular ligament": "ankle",
+    "cfl": "ankle",
+    "posterior talofibular ligament": "ankle",
+    "ptfl": "ankle",
+    "deltoid ligament": "ankle",
+    "ankle syndesmosis": "ankle",
+    "distal tibiofibular joint": "ankle",
+    "subtalar joint": "ankle",
+    "tibiotalar joint": "ankle",
+    # Additional foot anatomy
+    "plantar aponeurosis": "foot",
+    "lisfranc joint": "foot",
+    "tarsometatarsal joint": "foot",
+    "metatarsal head": "foot",
+    "sesamoid bones": "foot",
+    "foot arch": "foot",
+    "dorsum of foot": "foot",
+    # Additional toe anatomy
+    "first metatarsophalangeal joint": "toe",
+    "big toe joint": "toe",
+    "great toe": "toe",
+    "little toe": "toe",
+    "fifth toe": "toe",
+    # Additional achilles anatomy
+    "achilles insertion": "achilles",
+    "achilles midportion": "achilles",
+    "calcaneal tendon": "achilles",
+    # Additional calf anatomy
+    "medial gastrocnemius": "calf",
+    "lateral gastrocnemius": "calf",
+    "gastroc": "calf",
+    "soleus muscle": "calf",
+    "plantaris muscle": "calf",
+    # Additional shin anatomy
+    "tibialis anterior": "shin",
+    "anterior tibialis": "shin",
+    "medial tibial border": "shin",
+    "fibular shaft": "shin",
+    "tibial shaft": "shin",
+    # Additional hamstring anatomy
+    "semitendinosus": "hamstring",
+    "semimembranosus": "hamstring",
+    "distal hamstring": "hamstring",
+    "hamstring insertion": "hamstring",
+    "hamstring origin": "hamstring",
+    # Additional quads anatomy
+    "vastus intermedius": "quads",
+    "quadriceps tendon": "quads",
+    "quad tendon": "quads",
+    "vastus medialis oblique": "quads",
+    # Additional glutes anatomy
+    "gluteus minimus": "glutes",
+    "glute min": "glutes",
+    "glute minimus": "glutes",
+    # Additional groin anatomy
+    "adductor longus": "groin",
+    "adductor brevis": "groin",
+    "adductor magnus": "groin",
+    "gracilis": "groin",
+    "pectineus": "groin",
+    "pubic symphysis": "groin",
+    # Additional hip anatomy
+    "acetabular labrum": "hip",
+    "hip labrum": "hip",
+    "greater trochanter": "hip",
+    "lesser trochanter": "hip",
+    "femoral head": "hip",
+    "femoral neck": "hip",
+    # Additional hip flexor anatomy
+    "psoas major": "hip flexor",
+    "iliopsoas tendon": "hip flexor",
+    # Additional shoulder anatomy
+    "supraspinatus": "shoulder",
+    "infraspinatus": "shoulder",
+    "subscapularis": "shoulder",
+    "teres minor": "shoulder",
+    "acromion": "shoulder",
+    "acromioclavicular joint": "shoulder",
+    "glenohumeral joint": "shoulder",
+    "glenoid labrum": "shoulder",
+    "shoulder labrum": "shoulder",
+    "coracoid process": "shoulder",
+    "anterior deltoid": "shoulder",
+    "posterior deltoid": "shoulder",
+    "lateral deltoid": "shoulder",
+    # Additional biceps anatomy
+    "biceps brachii": "biceps",
+    "biceps tendon": "biceps",
+    "distal biceps": "biceps",
+    # Additional triceps anatomy
+    "triceps brachii": "triceps",
+    "triceps tendon": "triceps",
+    "distal triceps": "triceps",
+    # Additional elbow anatomy
+    "lateral epicondyle": "elbow",
+    "medial epicondyle": "elbow",
+    "radial head": "elbow",
+    "cubital tunnel": "elbow",
+    "elbow ulnar collateral ligament": "elbow",
+    # Additional forearm anatomy
+    "brachioradialis": "forearm",
+    "pronator teres": "forearm",
+    "flexor carpi radialis": "forearm",
+    "flexor carpi ulnaris": "forearm",
+    "extensor carpi radialis": "forearm",
+    "extensor carpi ulnaris": "forearm",
+    # Additional wrist anatomy
+    "triangular fibrocartilage complex": "wrist",
+    "scapholunate ligament": "wrist",
+    "scapholunate joint": "wrist",
+    "distal radioulnar joint": "wrist",
+    "distal radius": "wrist",
+    "distal ulna": "wrist",
+    "carpal tunnel": "wrist",
+    "pisiform": "wrist",
+    "triquetrum": "wrist",
+    "hamate": "wrist",
+    "capitate": "wrist",
+    "trapezium": "wrist",
+    "trapezoid bone": "wrist",
+    # Additional fingers anatomy
+    "little finger": "fingers",
+    "interphalangeal joint": "fingers",
+    "proximal interphalangeal joint": "fingers",
+    "distal interphalangeal joint": "fingers",
+    "thumb ulnar collateral ligament": "fingers",
+    "finger pulley": "fingers",
+    "a2 pulley": "fingers",
+    "a4 pulley": "fingers",
+    # Additional hand anatomy
+    "metacarpophalangeal joint": "hand",
+    "hypothenar": "hand",
+    "metacarpal shaft": "hand",
+    # Additional chest anatomy
+    "pectoralis major": "chest",
+    "pectoralis minor": "chest",
+    "intercostal muscles": "chest",
+    "intercostal muscle": "chest",
+    "costochondral joint": "chest",
+    "sternoclavicular joint": "chest",
+    "xiphoid process": "chest",
+    "costal cartilage": "chest",
+    # Additional core anatomy
+    "rectus abdominis": "core",
+    "transversus abdominis": "core",
+    "abdominal wall": "core",
+    # Additional obliques anatomy
+    "internal oblique": "obliques",
+    "internal obliques": "obliques",
+    "external oblique": "obliques",
+    # Additional upper back anatomy
+    "latissimus dorsi": "upper back",
+    "rhomboid major": "upper back",
+    "rhomboid minor": "upper back",
+    "thoracic spine": "upper back",
+    "thoracic paraspinals": "upper back",
+    # Additional lower back anatomy
+    "lumbar paraspinals": "lower back",
+    "lumbar multifidus": "lower back",
+    "lumbar disc": "lower back",
+    "lumbar facet joint": "lower back",
+    # Additional neck anatomy
+    "cervical spine": "neck",
+    "cervical disc": "neck",
+    "cervical facet joint": "neck",
+    "levator scapulae": "neck",
+    "scalene muscles": "neck",
+    "scalenes": "neck",
+    # Additional jaw anatomy
+    "temporomandibular joint": "jaw",
+    "masseter": "jaw",
+    "mandibular condyle": "jaw",
+    # Additional face anatomy
+    "zygomatic arch": "face",
+    "nasal bridge": "face",
+    # Additional eye anatomy
+    "orbital rim": "eye",
+    "orbital floor": "eye",
+    # Additional head anatomy
+    "occiput": "head",
+    "occipital bone": "head",
+    "temporal bone": "head",
+    "parietal bone": "head",
+    "frontal bone": "head",
+    # Everyday athlete and gym terminology
+    "knee cap": "knee",
+    "knee caps": "knee",
+    "inside of knee": "knee",
+    "outside of knee": "knee",
+    "inside knee": "knee",
+    "outside knee": "knee",
+    "under kneecap": "knee",
+    "under knee cap": "knee",
+    "above kneecap": "knee",
+    "above knee cap": "knee",
+    "below kneecap": "knee",
+    "below knee cap": "knee",
+    "knee tendon": "knee",
+    "patella tendon": "knee",
+    "knee cartilage": "knee",
+    "inner knee ligament": "knee",
+    "outer knee ligament": "knee",
+    "inside of ankle": "ankle",
+    "outside of ankle": "ankle",
+    "front of ankle": "ankle",
+    "back of ankle": "ankle",
+    "high ankle": "ankle",
+    "low ankle": "ankle",
+    "inner ankle bone": "ankle",
+    "outer ankle bone": "ankle",
+    "inside of foot": "foot",
+    "outside of foot": "foot",
+    "edge of foot": "foot",
+    "foot pad": "foot",
+    "ball of the foot": "foot",
+    "bottom of the foot": "foot",
+    "top of the foot": "foot",
+    "arch of foot": "foot",
+    "foot arch muscle": "foot",
+    "baby toe": "toe",
+    "small toe": "toe",
+    "toe pad": "toe",
+    "toe tip": "toe",
+    "toe knuckle": "toe",
+    "big toe knuckle": "toe",
+    "little toe joint": "toe",
+    "heel cup": "heel",
+    "inside of heel": "heel",
+    "outside of heel": "heel",
+    "back of the heel": "heel",
+    "bottom of the heel": "heel",
+    "achilles cord": "achilles",
+    "bottom of achilles": "achilles",
+    "top of achilles": "achilles",
+    "upper calf": "calf",
+    "lower calf": "calf",
+    "high calf": "calf",
+    "low calf": "calf",
+    "inside calf": "calf",
+    "outside calf": "calf",
+    "inner calf": "calf",
+    "outer calf": "calf",
+    "back of lower leg": "calf",
+    "calf belly": "calf",
+    "inside of shin": "shin",
+    "outside of shin": "shin",
+    "shin muscle": "shin",
+    "front of lower leg": "shin",
+    "shin bones": "shin",
+    "shin muscles": "shin",
+    "hammie": "hamstring",
+    "hammy tendon": "hamstring",
+    "high hammy": "hamstring",
+    "upper hammy": "hamstring",
+    "lower hammy": "hamstring",
+    "upper hamstring": "hamstring",
+    "lower hamstring": "hamstring",
+    "inner hamstring": "hamstring",
+    "outer hamstring": "hamstring",
+    "hamstring belly": "hamstring",
+    "quad muscles": "quads",
+    "inner quad": "quads",
+    "outer quad": "quads",
+    "upper quad": "quads",
+    "lower quad": "quads",
+    "quad belly": "quads",
+    "teardrop muscle": "quads",
+    "front of upper leg": "quads",
+    "bum cheek": "glutes",
+    "bum cheeks": "glutes",
+    "glute muscle": "glutes",
+    "glute muscles": "glutes",
+    "upper glute": "glutes",
+    "lower glute": "glutes",
+    "side glute": "glutes",
+    "side of glute": "glutes",
+    "glute max muscle": "glutes",
+    "inner thigh muscle": "groin",
+    "inside thigh": "groin",
+    "inside of thigh": "groin",
+    "upper inner thigh": "groin",
+    "groin crease": "groin",
+    "groin tendon": "groin",
+    "hip flexor tendon": "hip flexor",
+    "hipflexor muscle": "hip flexor",
+    "outside of hip": "hip",
+    "inside of hip": "hip",
+    "outer hip": "hip",
+    "inner hip": "hip",
+    "hip point": "hip",
+    "point of hip": "hip",
+    "front of shoulder": "shoulder",
+    "back of shoulder": "shoulder",
+    "side of shoulder": "shoulder",
+    "shoulder tip": "shoulder",
+    "point of shoulder": "shoulder",
+    "shoulder cap": "shoulder",
+    "front delts": "shoulder",
+    "rear delts": "shoulder",
+    "side delts": "shoulder",
+    "rotator cuff muscle": "shoulder",
+    "rotator cuff tendon": "shoulder",
+    "biceps muscle": "biceps",
+    "upper bicep": "biceps",
+    "lower bicep": "biceps",
+    "inner bicep": "biceps",
+    "outer bicep": "biceps",
+    "bicep belly": "biceps",
+    "biceps belly": "biceps",
+    "tricep muscle": "triceps",
+    "tricep tendon": "triceps",
+    "triceps muscle": "triceps",
+    "upper tricep": "triceps",
+    "lower tricep": "triceps",
+    "tricep belly": "triceps",
+    "inside of elbow": "elbow",
+    "outside of elbow": "elbow",
+    "back of elbow": "elbow",
+    "front of elbow": "elbow",
+    "elbow tip": "elbow",
+    "point of elbow": "elbow",
+    "inner forearm": "forearm",
+    "outer forearm": "forearm",
+    "inside forearm": "forearm",
+    "outside forearm": "forearm",
+    "forearm flexors": "forearm",
+    "forearm extensors": "forearm",
+    "forearm belly": "forearm",
+    "inside of wrist": "wrist",
+    "outside of wrist": "wrist",
+    "back of wrist": "wrist",
+    "front of wrist": "wrist",
+    "wrist crease": "wrist",
+    "wrist bone": "wrist",
+    "thumb side of wrist": "wrist",
+    "pinky side of wrist": "wrist",
+    "pointer finger": "fingers",
+    "baby finger": "fingers",
+    "small finger": "fingers",
+    "first finger": "fingers",
+    "finger tip": "fingers",
+    "finger tips": "fingers",
+    "finger pad": "fingers",
+    "thumb base": "fingers",
+    "base of thumb": "fingers",
+    "tip of thumb": "fingers",
+    "tip of finger": "fingers",
+    "pinky joint": "fingers",
+    "little finger joint": "fingers",
+    "punching knuckles": "hand",
+    "pinky knuckle": "hand",
+    "index knuckle": "hand",
+    "middle knuckle": "hand",
+    "ring knuckle": "hand",
+    "palm of hand": "hand",
+    "heel of hand": "hand",
+    "thumb pad": "hand",
+    "pec muscle": "chest",
+    "pec tendon": "chest",
+    "inner pec": "chest",
+    "outer pec": "chest",
+    "upper pec": "chest",
+    "lower pec": "chest",
+    "lower chest": "chest",
+    "ribcage": "chest",
+    "floating ribs": "chest",
+    "rib bone": "chest",
+    "between ribs": "chest",
+    "side of ribcage": "chest",
+    "ab muscle": "core",
+    "ab muscles": "core",
+    "ab wall": "core",
+    "tummy": "core",
+    "solar plexus": "core",
+    "side of abs": "obliques",
+    "side ab": "obliques",
+    "side abs muscle": "obliques",
+    "side of waist": "obliques",
+    "upper trap": "upper back",
+    "lower trap": "upper back",
+    "mid traps": "upper back",
+    "trap muscle": "upper back",
+    "trap muscles": "upper back",
+    "lat muscle": "upper back",
+    "lat muscles": "upper back",
+    "upper lat": "upper back",
+    "lower lat": "upper back",
+    "between the shoulder blades": "upper back",
+    "small of back": "lower back",
+    "small of the back": "lower back",
+    "base of back": "lower back",
+    "lower back muscles": "lower back",
+    "nape": "neck",
+    "neck base": "neck",
+    "base of neck": "neck",
+    "front of neck": "neck",
+    "jaw muscle": "jaw",
+    "jaw point": "jaw",
+    "point of chin": "jaw",
+    "brow bone": "face",
+    "eyebrow bone": "face",
+    "eye brow": "face",
+    "nose bridge": "face",
+    "upper lip": "face",
+    "lower lip": "face",
+    "ear lobe": "face",
+    "earlobe": "face",
+    "underneath eye": "eye",
+    "upper eyelid": "eye",
+    "lower eyelid": "eye",
+    "back of head": "head",
+    "top of head": "head",
+    "side of head": "head",
+    "crown of head": "head",
 }
+
+# Slang and crude body-area words. Genital slang maps to groin (the closest
+# loading region). Ambiguous words are only added in phrases that cannot
+# collide ("my balls", not "balls", which clashes with "balls of my feet";
+# "my junk", not "junk volume"). Like SLANG_INJURY_SYNONYMS these are never
+# spelling-correction targets.
+SLANG_LOCATION_MAP: dict[str, str] = {
+    "dick": "groin",
+    "dicks": "groin",
+    "penis": "groin",
+    "todger": "groin",
+    "my cock": "groin",
+    "my knob": "groin",
+    "my willy": "groin",
+    "schlong": "groin",
+    "privates": "groin",
+    "private parts": "groin",
+    "genitals": "groin",
+    "genital": "groin",
+    "genitalia": "groin",
+    "crotch": "groin",
+    "testicle": "groin",
+    "testicles": "groin",
+    "testes": "groin",
+    "testicular": "groin",
+    "scrotum": "groin",
+    "nutsack": "groin",
+    "nut sack": "groin",
+    "ballsack": "groin",
+    "ball sack": "groin",
+    "my balls": "groin",
+    "in the balls": "groin",
+    "my nuts": "groin",
+    "in the nuts": "groin",
+    "nut shot": "groin",
+    "nutshot": "groin",
+    "cup shot": "groin",
+    "low blow": "groin",
+    "bollocks": "groin",
+    "nads": "groin",
+    "gonads": "groin",
+    "family jewels": "groin",
+    "crown jewels": "groin",
+    "my junk": "groin",
+    "vagina": "groin",
+    "vulva": "groin",
+    "labia": "groin",
+    "pussy": "groin",
+    "perineum": "groin",
+    "taint": "groin",
+    "gooch": "groin",
+    "grundle": "groin",
+    "undercarriage": "groin",
+    "pubes": "groin",
+    "pubic area": "groin",
+    "nether regions": "groin",
+    "bikini line": "groin",
+    "booty": "glutes",
+    "bruised my bum": "glutes",
+    "pain in my bum": "glutes",
+    "on my bum": "glutes",
+    "tush": "glutes",
+    "tushy": "glutes",
+    "rump": "glutes",
+    "derriere": "glutes",
+    "keister": "glutes",
+    "hiney": "glutes",
+    "heinie": "glutes",
+    "rear end": "glutes",
+    "bum crack": "glutes",
+    "butt crack": "glutes",
+    "arse crack": "glutes",
+    "ass crack": "glutes",
+    "ass cheek": "glutes",
+    "ass cheeks": "glutes",
+    "arse cheek": "glutes",
+    "arse cheeks": "glutes",
+    "booty cheek": "glutes",
+    "booty cheeks": "glutes",
+    "boob": "chest",
+    "boobs": "chest",
+    "breast": "chest",
+    "breasts": "chest",
+    "tits": "chest",
+    "titty": "chest",
+    "titties": "chest",
+    "moobs": "chest",
+    "man boobs": "chest",
+    "nipple": "chest",
+    "nipples": "chest",
+    "tum": "core",
+    "pain in my gut": "core",
+    "hit in the gut": "core",
+    "midriff": "core",
+    "breadbasket": "core",
+    "bread basket": "core",
+    "belly button": "core",
+    "navel": "core",
+    "beer belly": "core",
+    "pot belly": "core",
+    "abdo": "core",
+    "abdos": "core",
+    "schnoz": "face",
+    "schnozz": "face",
+    "schnozzle": "face",
+    "honker": "face",
+    "snout": "face",
+    "gob": "face",
+    "kisser": "face",
+    "cakehole": "face",
+    "piehole": "face",
+    "pie hole": "face",
+    "lughole": "face",
+    "lugholes": "face",
+    "chompers": "jaw",
+    "gnashers": "jaw",
+    "pearly whites": "jaw",
+    "peeper": "eye",
+    "peepers": "eye",
+    "noggin": "head",
+    "bonce": "head",
+    "gullet": "neck",
+    "windpipe": "neck",
+    "adam's apple": "neck",
+    "adams apple": "neck",
+    "scruff of neck": "neck",
+    "scruff of the neck": "neck",
+    "bingo wings": "triceps",
+    "bingo wing": "triceps",
+    "fist": "hand",
+    "fists": "hand",
+    "piggies": "toe",
+    "little piggies": "toe",
+    "tootsies": "foot",
+    "trotters": "foot",
+    "thunder thighs": "quads",
+    "cankle": "ankle",
+    "cankles": "ankle",
+}
+LEGACY_LOCATION_MAP.update(SLANG_LOCATION_MAP)
 
 LOCATION_MAP = dict(LEGACY_LOCATION_MAP)
 LOCATION_MAP.update(build_location_synonym_map())
@@ -1338,7 +1942,8 @@ def canonicalize_injury_type(text: str, threshold: int = 85) -> str | None:
     """
     from .injury_scoring import score_injury_phrase
 
-    scored = score_injury_phrase(text or "")
+    text = correct_injury_spelling(text or "")
+    scored = score_injury_phrase(text)
     scored_type = scored.get("injury_type")
     if scored_type and scored_type != "unspecified":
         return scored_type
@@ -1408,7 +2013,7 @@ def canonicalize_injury_type(text: str, threshold: int = 85) -> str | None:
             if fuzz.partial_ratio(canonical, cleaned) >= thr:
                 candidates[canonical] = candidates.get(canonical, 0.0) + 0.9
             for phrase in synonyms:
-                if fuzz.partial_ratio(phrase, cleaned) >= thr:
+                if phrase not in SLANG_INJURY_SYNONYMS.get(canonical, ()) and fuzz.partial_ratio(phrase, cleaned) >= thr:
                     candidates[canonical] = candidates.get(canonical, 0.0) + 0.8
 
     if not candidates:
@@ -1442,6 +2047,7 @@ def canonicalize_location(text: str, threshold: int = 85) -> str | None:
     2) Context routing for 'spine/back' mentions into neck / upper_back / lower_back,
     3) Fuzzy fallback (partial-ratio).
     """
+    text = correct_injury_spelling(text or "")
     nlp = get_nlp()
     if not nlp:
         lowered = text.lower()
@@ -1485,7 +2091,7 @@ def canonicalize_location(text: str, threshold: int = 85) -> str | None:
     best = None
     best_score = 0
     for key, canonical in LOCATION_MAP.items():
-        if len(key) <= 4:
+        if len(key) <= 4 or key in SLANG_LOCATION_MAP:
             continue
         score = fuzz.partial_ratio(key, cleaned)
         if score >= threshold and score > best_score:
@@ -1507,9 +2113,56 @@ def canonicalize_location(text: str, threshold: int = 85) -> str | None:
     return best
 
 
+def canonicalize_locations(text: str) -> dict[str, str]:
+    """Collect explicit canonical locations and their matched anatomical aliases.
+
+    Reuse the parser's phrase matcher (and boundary matcher in degraded mode).
+    Prefer longest non-overlapping spans; do not promote a fuzzy guess to an
+    automatically selected card. The original single-location API stays intact.
+    """
+    # Repair typos before negation so "no shoudler pain" stays negated.
+    text = " ".join(remove_negated_phrases(correct_injury_spelling(text.lower())).split())
+    if not text:
+        return {}
+    nlp = get_nlp()
+    spans = []
+    matcher = None
+    if nlp:
+        doc = nlp(text)
+        _, _, matcher, locations = get_matchers(nlp)
+        if matcher:
+            spans = [(start, end, locations[match_id], nlp.vocab.strings[match_id]) for match_id, start, end in matcher(doc)
+                     if not any(token._.negex for token in doc[start:end])]
+    if not matcher:
+        for alias, location in LOCATION_MAP.items():
+            if _phrase_in_text(alias, text):
+                spans.extend((match.start(), match.end(), location, alias)
+                             for match in _PHRASE_IN_TEXT_PATTERN_CACHE[alias].finditer(text))
+    selected: dict[str, str] = {}
+    end = -1
+    for start, stop, location, alias in sorted(spans, key=lambda span: (span[0], -span[1])):
+        if start >= end:
+            end = stop
+            if location != "unspecified" and (location not in selected or selected[location] == location):
+                selected[location] = alias
+    if not selected and any(_phrase_in_text(term, text) for term in ("back", "spine")):
+        # Keep the existing contextual spine routing, without accepting partial
+        # fuzzy matches against unrelated prose.
+        context = canonicalize_location(text, threshold=101)
+        if context and context != "unspecified":
+            selected[context] = context
+        else:
+            for region, hints in SPINE_HINTS.items():
+                if any(_phrase_in_text(hint, text) for hint in hints):
+                    location = region.replace("_", " ")
+                    selected[location] = location
+    return selected
+
+
 def parse_injury_phrase(phrase: str) -> tuple[str | None, str | None]:
     """Extract canonical injury type and location from an injury phrase."""
-    cleaned = remove_negated_phrases(phrase.lower())
+    # Repair typos before negation so "no shoudler pain" stays negated.
+    cleaned = remove_negated_phrases(correct_injury_spelling(phrase.lower()))
     cleaned = _strip_surrounding_punct(cleaned)
     if not cleaned:
         return None, None

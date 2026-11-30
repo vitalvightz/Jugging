@@ -14,8 +14,8 @@ SOURCES = (
 
 def unsupported_ankle_presentation(injury):
     text = remove_negated_phrases(" ".join(str(injury.get(k) or "") for k in ("body_area", "description"))).lower()
-    return ("[ankle_scope:other]" in text or bool(re.search(
-        r"\b(medial|deltoid|syndesmo\w*|high ankle|fracture|break|rupture|structural|unstable|instability|recurrent|giving way|gave way|numb\w*|tingling|deform\w*|cold|discolou?r\w*|cannot walk|unable to (?:walk|bear weight)|non[- ]weight[- ]bearing|bony tenderness)\b", text)))
+    return bool(re.search(
+        r"\b(fracture|break|rupture|structural|unstable|instability|recurrent|giving way|gave way|numb\w*|tingling|deform\w*|cold|discolou?r\w*|cannot walk|unable to (?:walk|bear weight)|non[- ]weight[- ]bearing|bony tenderness)\b", text))
 
 
 def seated_ankle_multi_injury_hold(injury, injuries):
@@ -36,8 +36,6 @@ def seated_ankle_multi_injury_hold(injury, injuries):
 def evaluate_ankle_permission(context):
     """Permission for this seated movement only; shared engine checks exposure.
 
-    A clinician-described uncomplicated presentation is an athlete report. It
-    does not verify fracture exclusion, ligament grade, ROM, balance or strength.
     No standing capacity is required or inferred for the seated starter.
     """
     from .clinician_clearance import permits_rehabilitation_loading
@@ -47,7 +45,7 @@ def evaluate_ankle_permission(context):
     def result(status, reason):
         return {"status": status, "reason_code": reason}
     if assessment_identity(injury) != ("ankle", "sprain") or injury.get("side") not in {"left", "right"}:
-        return result("unknown", "ankle_uncomplicated_lateral_not_reported")
+        return result("unknown", "ankle_sprain_or_side_not_reported")
     if not context.history_complete:
         return result("unknown", "assessment_history_incomplete")
     if (context.medical_hold or injury.get("consequence") in {"structural", "neuro"}
@@ -56,9 +54,6 @@ def evaluate_ankle_permission(context):
         return result("fail", "injury_loading_safety_hold")
     if unsupported_ankle_presentation(injury):
         return result("fail", "ankle_conflicting_or_unsupported_presentation")
-    markers = re.findall(r"\[ankle_scope:([^\]]*)\]", str(injury.get("description") or ""))
-    if markers != ["uncomplicated_lateral"]:
-        return result("unknown", "ankle_uncomplicated_lateral_not_reported")
     if injury.get("severity") not in {"mild", "low"}:
         return result("unknown", "ankle_loading_severity_not_supported")
     if not permits_rehabilitation_loading(injury):

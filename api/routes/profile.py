@@ -3,6 +3,8 @@ from __future__ import annotations
 import logging
 
 from fastapi import APIRouter, Depends
+from pydantic import BaseModel, Field
+
 
 from api.compliance import evaluate_profile_compliance
 from api.compliance_guards import require_health_feature_access, require_onboarding_compliance, strip_health_intake_fields
@@ -23,8 +25,13 @@ from api.services.xp_awards import (
     settled_activation_milestones,
 )
 from api.store import AppStore
+from fightcamp.injury_note_preview import InjuryNoteSuggestion, preview_injury_note
 
 logger = logging.getLogger(__name__)
+
+
+class InjuryNotePreviewRequest(BaseModel):
+    note: str = Field(max_length=4000)
 
 
 def build_profile_router(*, require_profile, get_store) -> APIRouter:
@@ -102,6 +109,8 @@ def build_profile_router(*, require_profile, get_store) -> APIRouter:
             require_onboarding_compliance(profile)
         if update.training_habits is not None and update.training_habits.enabled:
             require_health_feature_access(profile)
+        if update.onboarding_draft is not None and not evaluate_profile_compliance(profile).health_consent_granted:
+            update = update.model_copy(update={"onboarding_draft": strip_health_intake_fields(update.onboarding_draft)})
         updated = _map_profile_row(store.update_profile(profile.athlete_id, update))
         if update.starting_path is not None:
             store.record_onboarding_stage(profile.athlete_id, completed=True)
@@ -141,6 +150,14 @@ def build_profile_router(*, require_profile, get_store) -> APIRouter:
     ) -> MeResponse:
         updated = _map_profile_row(store.change_username(profile.athlete_id, update.username))
         return _build_me_with_activation_xp(updated, store)
+
+    @router.post("/api/injury-note/preview")
+    def preview_injury_note_endpoint(
+        request: InjuryNotePreviewRequest,
+        profile: ProfileRecord = Depends(require_profile),
+    ) -> list[InjuryNoteSuggestion]:
+        require_health_feature_access(profile)
+        return preview_injury_note(request.note)
 
     @router.patch("/api/onboarding/draft")
     def save_onboarding_draft(

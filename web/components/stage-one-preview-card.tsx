@@ -86,7 +86,7 @@ export function StageOnePreviewCard({ preview }: StageOnePreviewCardProps) {
     <section className="loading-stage1-preview" aria-label="Draft structure preview">
       <header className="loading-stage1-preview-header">
         <p className="loading-eyebrow loading-stage1-preview-eyebrow">Draft structure ready</p>
-        <h3 className="loading-stage1-preview-title">Camp shape locked in</h3>
+        <h3 className="loading-stage1-preview-title">Camp shape lxcked in</h3>
         <p className="loading-stage1-preview-copy">
           We&rsquo;ve built the camp structure from your intake. The final coach review is still running, so details
           may change before completion.

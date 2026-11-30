@@ -914,6 +914,17 @@ export function changeUsername(token: string, payload: UsernameChangeRequest): P
   return request;
 }
 
+export type InjuryNoteSuggestion = import("./api-schema.generated").InjuryNoteSuggestion;
+
+export function previewInjuryNote(token: string, note: string, signal?: AbortSignal) {
+  return readJson<InjuryNoteSuggestion[]>("/api/injury-note/preview", {
+    method: "POST",
+    token,
+    body: JSON.stringify({ note }),
+    signal,
+  });
+}
+
 export type OnboardingDraftSaveResponse = {
   ok: boolean;
   updated_at: string;

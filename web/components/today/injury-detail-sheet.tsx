@@ -8,10 +8,11 @@ import { useSheetExit } from "@/lib/use-sheet-exit";
 /** Injury details stay off the daily card; reuse the app's iOS scroll lock.
  * `variant="screen"` fills the viewport for a full screen (Today's session
  * preview). Sheets stack: only the topmost one answers Escape and Tab. */
-export function InjuryDetailSheet({ title, children, onClose, busy = false, inactive = false, variant = "sheet", closeLabel = "Close", panelClassName, entrance = "rise" }: {
+export function InjuryDetailSheet({ title, children, onClose, busy = false, inactive = false, confirmation = false, variant = "sheet", closeLabel = "Close", panelClassName, entrance = "rise" }: {
   title: string; children: ReactNode; onClose: () => void; busy?: boolean;
   /** A stacked editor temporarily owns focus and screen reader navigation. */
   inactive?: boolean;
+  confirmation?: boolean;
   variant?: "sheet" | "screen"; closeLabel?: string;
   /** "push": this sheet replaces another (a menu choosing Edit), so it slides
    * in from the right over a backdrop that is already there, rather than
@@ -43,9 +44,9 @@ export function InjuryDetailSheet({ title, children, onClose, busy = false, inac
     window.visualViewport?.addEventListener("resize", fit);
     window.visualViewport?.addEventListener("scroll", fit);
     window.addEventListener("resize", fit);
-    panel.current?.focus({ preventScroll: true });
+    (confirmation ? currentPanel?.querySelector<HTMLButtonElement>(".today-injury-confirm-cancel") : currentPanel)?.focus({ preventScroll: true });
     function keydown(event: KeyboardEvent) {
-      const dialogs = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+      const dialogs = document.querySelectorAll('[aria-modal="true"]');
       if (dialogs[dialogs.length - 1] !== panel.current) return;
       if (event.key === "Escape") {
         event.preventDefault();
@@ -75,13 +76,14 @@ export function InjuryDetailSheet({ title, children, onClose, busy = false, inac
       window.removeEventListener("resize", fit);
       release();
       // Fixing the last issue can remove its trigger while an editor is open.
-      const target = previous?.isConnected ? previous : Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"][aria-modal="true"]')).filter(dialog => dialog !== currentPanel && !dialog.closest('[inert]')).at(-1);
-      target?.focus({ preventScroll: true });
+      const target = previous?.isConnected ? previous : Array.from(document.querySelectorAll<HTMLElement>('[aria-modal="true"]')).filter(dialog => dialog !== currentPanel && !dialog.closest('[inert]')).at(-1);
+      // Parent sheets become active in the same commit as this sheet unmounts.
+      queueMicrotask(() => { if (target?.isConnected && !target.closest("[inert]")) target.focus({ preventScroll: true }); });
     };
-  }, []);
+  }, [confirmation]);
   if (typeof document === "undefined") return null;
   return createPortal(<div inert={inactive} aria-hidden={inactive || undefined} className="injury-sheet-backdrop" data-variant={variant} data-entrance={entrance} data-closing={closing || undefined} onClick={() => { if (!busy) dismiss(); }}>
-    <div className={`injury-sheet${panelClassName ? ` ${panelClassName}` : ""}`} data-variant={variant} data-entrance={entrance} ref={panel} role="dialog" aria-modal="true" aria-labelledby={titleId}
+    <div className={`injury-sheet${panelClassName ? ` ${panelClassName}` : ""}`} data-variant={variant} data-entrance={entrance} ref={panel} role={confirmation ? "alertdialog" : "dialog"} aria-modal="true" aria-labelledby={titleId}
       aria-busy={busy} tabIndex={-1} onClick={event => event.stopPropagation()}>
       <div className="injury-sheet-header"><h2 id={titleId}>{title}</h2>
         <button type="button" className="injury-sheet-close" aria-label={closeLabel} disabled={busy} onClick={() => dismiss()}>

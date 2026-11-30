@@ -1514,6 +1514,19 @@ export type InjuryFlagUpdateRequest = {
   status: "monitoring" | "open" | "resolved";
 };
 
+export type InjuryNotePreviewRequest = {
+  note: string;
+};
+
+export type InjuryNoteSuggestion = {
+  location: string;
+  area: string;
+  side: string;
+  detail: string;
+  trigger: string | null;
+  injury_type: string | null;
+};
+
 export type InjuryRehabDecisionRecord = {
   outcome: string;
   summary: string;

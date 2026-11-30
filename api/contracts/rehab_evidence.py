@@ -131,6 +131,27 @@ def group_events(events: Sequence[RehabExposureEvent]) -> list[ResponseGroup]:
     return groups
 
 
+def performed_reviewed_work(events, policy_id, prescriptions):
+    """Match completed work to the reviewed prescription and its known demand."""
+    return [
+        event for event in events
+        if (prescription := prescriptions.get(event.drill_id))
+        and event.provenance.policy_id == policy_id
+        and event.provenance.rehab_stage == prescription.stage
+        and event.provenance.bank_hash == prescription.bank_hash
+        and not event.has_unknown_demand
+        and event.dose_completed.completion_state in {"quantified", "performed_amount_unknown"}
+        and not event.dose_completed.stopped_early
+    ]
+
+
+def has_tolerated_response(group: ResponseGroup) -> bool:
+    response = group.events[0].response
+    return bool(group.group_id and group.response_consistent and not group.negative_reasons
+                and response.during_response in {"better", "same"}
+                and response.next_day_response in {"better", "same"})
+
+
 def has_measured_amount(event: RehabExposureEvent) -> bool:
     dose = event.dose_completed
     measured = (dose.sets, dose.reps, dose.duration_seconds, dose.external_load_kg,

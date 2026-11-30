@@ -12,6 +12,8 @@ import math
 from pathlib import Path
 from typing import Literal
 
+from graphlib import CycleError, TopologicalSorter
+
 from pydantic import BaseModel, ConfigDict, Field, model_validator, model_serializer
 
 from .config import DATA_DIR
@@ -71,6 +73,7 @@ class ClinicalPrescription(BaseModel):
     range_choice: str | None = None
     resistance: dict | None = None
     mandatory_restrictions: list[str] = Field(default_factory=list)
+    prerequisite_drill_ids: list[str] = Field(default_factory=list)
 
     @model_serializer(mode="wrap")
     def preserve_baseline_shape(self, handler):
@@ -79,7 +82,7 @@ class ClinicalPrescription(BaseModel):
             raw.pop("clinical_criterion", None)
         if self.required_rehabilitation_level is None:
             raw.pop("required_rehabilitation_level", None)
-        for key in ("range_choice", "resistance", "mandatory_restrictions"):
+        for key in ("range_choice", "resistance", "mandatory_restrictions", "prerequisite_drill_ids"):
             if not raw.get(key):
                 raw.pop(key, None)
         return raw
@@ -91,10 +94,10 @@ class ClinicalPrescription(BaseModel):
         if self.resistance is not None:
             mode, kg = self.resistance.get("mode"), self.resistance.get("kg")
             if (set(self.resistance) != {"mode", "kg"} or
-                    not (mode == "bodyweight" and kg is None or
+                    not (mode in ("bodyweight", "resistance_band") and kg is None or
                          mode == "external_kg" and isinstance(kg, (int, float)) and not isinstance(kg, bool)
                          and math.isfinite(kg) and kg >= 0)):
-                raise ValueError("prescribed resistance must be bodyweight or an explicit nonnegative weight")
+                raise ValueError("prescribed resistance must be bodyweight, a band, or an explicit nonnegative weight")
         if any((self.range_choice, self.resistance, self.mandatory_restrictions)) and not (
                 self.range_choice and self.resistance and self.mandatory_restrictions and self.dose):
             raise ValueError("loading limits need range, resistance, restrictions and dose together")
@@ -297,6 +300,15 @@ def validate_clinical_bank(policies: tuple[ClinicalPolicy, ...], bank: list[dict
     for policy in policies:
         if policy.status == "retired":
             continue
+        by_id = {p.drill_id: p for p in policy.prescriptions}
+        dependencies = {p.drill_id: p.prerequisite_drill_ids for p in policy.prescriptions if p.prerequisite_drill_ids}
+        for drill_id, prerequisites in dependencies.items():
+            if any(key not in by_id for key in prerequisites):
+                errors.append(f"{policy.policy_id}: unknown prerequisite for {drill_id}")
+        try:
+            TopologicalSorter(dependencies).prepare()
+        except CycleError:
+            errors.append(f"{policy.policy_id}: cyclic exercise prerequisites")
         for prescription in policy.prescriptions:
             matches = indexed.get(prescription.drill_id, [])
             if len(matches) != 1:

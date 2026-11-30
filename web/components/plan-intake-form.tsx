@@ -1,5 +1,7 @@
 "use client";
 
+import { formatRecognizedInjuryArea } from "@/components/injury-note-lookup";
+import anatomyAliases from "@/lib/body-map-aliases.generated.json";
 import Link from "next/link";
 import { ActionLink } from "@/components/action-link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -8,10 +10,10 @@ import { useEffect, useRef, useState, useTransition } from "react";
 
 import { RequireAuth } from "@/components/auth-guard";
 import { useAppSession } from "@/components/auth-provider";
-import { BodyMap, type BodyMapSide } from "@/components/body-map";
+import { BodyMap, bodyMapLocationHasSides, recognizedBodyMapZone, type BodyMapSide } from "@/components/body-map";
 import { CustomSelect } from "@/components/custom-select";
 import { EquipmentSelector } from "@/components/equipment-selector";
-import { saveOnboardingDraft } from "@/lib/api";
+import { previewInjuryNote, saveOnboardingDraft, type InjuryNoteSuggestion } from "@/lib/api";
 import { formatAppDate } from "@/lib/date-format";
 import { markGenerationIntent } from "@/lib/generation-intent";
 import {
@@ -44,7 +46,7 @@ import {
   type GuidedInjuryState,
 } from "@/lib/guided-injury";
 import { StepValidationPanel, type StepValidationCheck } from "@/components/onboarding-step-validation";
-import { GuidedInjuryCard } from "@/components/guided-injury-card";
+import { GuidedInjuryCard, recognizedGuidedType } from "@/components/guided-injury-card";
 import { formatInjuryDetail, stripInternalMarkers } from "@/lib/injury-display";
 import { OnboardingTrustNote } from "@/components/onboarding-trust-note";
 import { SafetyNote } from "@/components/safety-note";
@@ -91,7 +93,7 @@ import { useFadeNavigate } from "@/components/fade-through";
 
 const steps = ["Profile", "Fight Context", "Training", "Restrictions", "Performance", "Review"] as const;
 const PERFORMANCE_STEP_INDEX = 4;
-const GUIDED_INJURY_MISSING_AREA_MESSAGE = "Add where it hurts before choosing how bad it is or how it's changing.";
+const GUIDED_INJURY_MISSING_AREA_MESSAGE = "Choose the affected area before continuing.";
 
 // Each validation field lives on one step. Used as a safety net so any
 // reportInvalidField caller still routes the user to the right step even
@@ -291,6 +293,8 @@ function sanitizeCollisionMetadata(form: PlanRequest): Pick<PlanRequest, "goal_w
 }
 
 type DraftMetadata = {
+  injury_note?: string;
+  injury_note_reviewed?: boolean;
   current_step?: number;
   guided_injury?: Partial<GuidedInjuryState> | null;
   guided_injuries?: Array<Partial<GuidedInjuryState> | null> | null;
@@ -911,6 +915,8 @@ type TrainingGateDecision =
   | { kind: "warning_ack_required"; message: string; shouldRedirectToTraining: boolean };
 
 type HydratedIntakeState = {
+  injuryNote: string;
+  injuryNoteReviewed: boolean;
   form: PlanRequest;
   guidedInjuries: GuidedInjuryState[];
   activeGuidedInjuryIndex: number | null;
@@ -935,6 +941,8 @@ function hydrateIntakeState(me: NonNullable<ReturnType<typeof useAppSession>["me
   );
   const savedStep = Number(draft?.current_step ?? 0);
   return {
+    injuryNote: typeof draft?.injury_note === "string" ? draft.injury_note.slice(0, 500) : "",
+    injuryNoteReviewed: draft?.injury_note_reviewed === true,
     form: { ...nextForm, ...nextGuidedInjuryFields },
     guidedInjuries: nextGuidedInjuries,
     activeGuidedInjuryIndex: nextGuidedInjuries.length ? 0 : null,
@@ -967,6 +975,13 @@ export function PlanIntakeForm() {
   const [currentStep, setCurrentStep] = useState(initialState?.currentStep ?? 0);
   const [isMobileProgressOpen, setIsMobileProgressOpen] = useState(false);
   const [form, setForm] = useState<PlanRequest>(() => initialState?.form ?? emptyPlanRequest());
+  const [injuryNote, setInjuryNote] = useState(initialState?.injuryNote ?? "");
+  const [injuryNoteOpen, setInjuryNoteOpen] = useState(Boolean(initialState?.injuryNote));
+  const [injuryNoteReviewed, setInjuryNoteReviewed] = useState(initialState?.injuryNoteReviewed ?? false);
+  const [injuryNotePreview, setInjuryNotePreview] = useState<InjuryNoteSuggestion[] | null>(null);
+  const [injuryNoteBusy, setInjuryNoteBusy] = useState(false);
+  const [injuryNoteError, setInjuryNoteError] = useState("");
+  const injuryNoteRequest = useRef<AbortController | null>(null);
   const [guidedInjuries, setGuidedInjuries] = useState<GuidedInjuryState[]>(initialState?.guidedInjuries ?? []);
   const [activeGuidedInjuryIndex, setActiveGuidedInjuryIndex] = useState<number | null>(initialState?.activeGuidedInjuryIndex ?? null);
   const [isInjuryMapOpen, setIsInjuryMapOpen] = useState(initialState?.isInjuryMapOpen ?? true);
@@ -1043,6 +1058,9 @@ export function PlanIntakeForm() {
     }
     const next = hydrateIntakeState(me);
     setForm(next.form);
+    setInjuryNote(next.injuryNote);
+    setInjuryNoteOpen(Boolean(next.injuryNote));
+    setInjuryNoteReviewed(next.injuryNoteReviewed);
     setGuidedInjuries(next.guidedInjuries);
     setActiveGuidedInjuryIndex(next.activeGuidedInjuryIndex);
     setIsInjuryMapOpen(next.isInjuryMapOpen);
@@ -1054,12 +1072,21 @@ export function PlanIntakeForm() {
 
   useEffect(() => {
     if (!healthConsentGranted) {
+      injuryNoteRequest.current?.abort();
+      setInjuryNote("");
+      setInjuryNoteOpen(false);
+      setInjuryNoteReviewed(false);
+      setInjuryNotePreview(null);
+      setInjuryNoteError("");
+      setInjuryNoteBusy(false);
       setForm((current) => withoutIntakeHealthData(current));
       setGuidedInjuries([]);
       setNoRestrictions(true);
       setActiveGuidedInjuryIndex(null);
     }
   }, [healthConsentGranted]);
+
+  useEffect(() => () => injuryNoteRequest.current?.abort(), []);
 
   const scrolledStepRef = useRef(currentStep);
   useEffect(() => {
@@ -1775,6 +1802,10 @@ export function PlanIntakeForm() {
     action: TrainingGateAction = "next",
     targetStep?: number,
   ): boolean {
+    if (currentStep === 3 && action !== "save_draft" && injuryNoteNeedsReview) {
+      setInjuryNoteOpen(true);
+      return reportInvalidField({ message: "Finish reviewing your injury note to continue.", fieldId: "onboardingInjuryNote" });
+    }
     if (currentStep === 0) {
       if (!isValidRecordFormat(nextForm.athlete.record ?? "")) {
         return reportInvalidField({
@@ -1860,6 +1891,14 @@ export function PlanIntakeForm() {
   }
 
   function validateForGeneration(nextForm: PlanRequest): boolean {
+    if (injuryNoteNeedsReview) {
+      setInjuryNoteOpen(true);
+      return reportInvalidField({ message: "Finish reviewing your injury note to continue.", fieldId: "onboardingInjuryNote", step: 3 });
+    }
+    const missingAreaIndex = (nextForm.guided_injuries ?? []).findIndex(hasGuidedInjuryDescriptorWithoutArea);
+    if (missingAreaIndex >= 0) {
+      return reportInvalidField({ message: GUIDED_INJURY_MISSING_AREA_MESSAGE, fieldId: `guidedInjuryCard-${missingAreaIndex}`, step: 3 });
+    }
     if (!validateCurrentStep(nextForm, "generate")) {
       return false;
     }
@@ -1969,6 +2008,8 @@ export function PlanIntakeForm() {
         ...nextForm,
         current_step: step,
         no_scheduled_fight: draftNoScheduledFight,
+        injury_note: healthConsentGranted ? injuryNote : "",
+        injury_note_reviewed: healthConsentGranted && injuryNoteReviewed,
       };
       await saveOnboardingDraft(accessToken, {
         full_name: nextForm.athlete.full_name,
@@ -2030,7 +2071,61 @@ export function PlanIntakeForm() {
     });
   }
 
+  const injuryNoteNeedsReview = healthConsentGranted && Boolean(injuryNote.trim()) && !injuryNoteReviewed;
+
+  async function reviewInjuryNote() {
+    if (!healthConsentGranted || !session?.access_token || !injuryNote.trim() || injuryNoteBusy) return;
+    setInjuryNoteOpen(true);
+    setInjuryNoteError("");
+    const controller = new AbortController();
+    injuryNoteRequest.current?.abort();
+    injuryNoteRequest.current = controller;
+    setInjuryNoteBusy(true);
+    try {
+      const preview = await previewInjuryNote(session.access_token, injuryNote, controller.signal);
+      if (!controller.signal.aborted) setInjuryNotePreview(preview);
+    } catch {
+      if (!controller.signal.aborted) setInjuryNoteError("Could not read the note. Try again or add the injury manually.");
+    } finally {
+      if (injuryNoteRequest.current === controller) setInjuryNoteBusy(false);
+    }
+  }
+
+  function hasAddedInjuryNoteSuggestion(suggestion: InjuryNoteSuggestion, side: string, area: string) {
+    const aliases = anatomyAliases[suggestion.location as keyof typeof anatomyAliases] ?? [];
+    const equivalentAreas = [area, ...[suggestion.location, ...aliases].map(alias => formatRecognizedInjuryArea(alias, side))]
+      .map(value => value.toLowerCase());
+    return guidedInjuries.some(injury => area
+      ? equivalentAreas.includes(injury.area.trim().toLowerCase())
+      : injury.notes === suggestion.detail);
+  }
+
+  function addInjuryNoteSuggestion(suggestion: InjuryNoteSuggestion, side: string) {
+    const area = formatRecognizedInjuryArea(suggestion.area || suggestion.location, side);
+    if (hasAddedInjuryNoteSuggestion(suggestion, side, area)) return;
+    const zone = recognizedBodyMapZone(area, suggestion.location, side);
+    const injuries = guidedInjuries.filter(hasGuidedInjuryContent);
+    if (injuries.length >= 64) {
+      setInjuryNoteError("The injury list is full. Edit an existing injury card to add more detail.");
+      return;
+    }
+    const type = recognizedGuidedType(suggestion.injury_type);
+    syncGuidedInjuryFields([...injuries, { ...EMPTY_GUIDED_INJURY, area, zone: zone?.[0] ?? "", notes: suggestion.detail,
+      ...(type ? { injury_type: type.value, surface_type: type.surface_type ?? "",
+        injury_subtypes: [type.surface_type ? `${type.value}:${type.surface_type}` : type.value] } : {})
+    }], false);
+    setActiveGuidedInjuryIndex(injuries.length);
+    setIsInjuryMapOpen(!area);
+    setChangingInjuryAreaIndex(area ? null : injuries.length);
+  }
+
   function handleNext() {
+    if (currentStep === 3 && injuryNoteNeedsReview) {
+      setInjuryNoteOpen(true);
+      if (injuryNotePreview === null && !injuryNoteError) void reviewInjuryNote();
+      void persistDraft().catch(() => undefined);
+      return;
+    }
     const nextStep = Math.min(currentStep + 1, steps.length - 1);
     setMessage(null);
     setError(null);
@@ -2247,6 +2342,26 @@ export function PlanIntakeForm() {
   const highFatigueFlag = (form.fatigue_level || "low") === "high" ? "High fatigue already reported" : null;
   const hasExtraPerformanceNotes = Boolean(mindsetChallengesText || notesText);
   const hasTrainingPreference = Boolean(trainingPreferenceText);
+  const injuryLocationMap = isInjuryMapOpen ? (
+    <div className="injury-body-map-col" ref={injuryMapRef}>
+      <h3 className="injury-location-title">Where is the injury?</h3>
+      <p className="injury-entry-help">Select the affected area.</p>
+      <BodyMap
+        side={bodyMapSide}
+        showRegionSearch
+        selections={guidedInjuries
+          .filter((injury) => injury.area.trim() || injury.zone)
+          .map((injury) => ({
+            active: activeGuidedInjuryIndex !== null && injury === guidedInjuries[activeGuidedInjuryIndex],
+            zone: injury.zone || undefined,
+            label: injury.area,
+            severity: normalizeGuidedInjurySeverity(injury.severity) || undefined,
+          }))}
+        onZoneSelect={handleBodyMapZoneSelect}
+        onSideChange={setBodyMapSide}
+      />
+    </div>
+  ) : null;
   const restrictionSummary = formatRestrictionSummary(guidedInjuries, form.injuries);
   const sexLabel = form.athlete.sex
     ? SEX_OPTIONS.find((option) => option.value === form.athlete.sex)?.label ?? formatValue(form.athlete.sex)
@@ -3113,6 +3228,57 @@ export function PlanIntakeForm() {
                   <h2 className="form-section-title">{t("injuries")}</h2>
                 </div>
                 {healthConsentGranted ? <SafetyNote showRedFlags>{INJURY_INTAKE_SAFETY}</SafetyNote> : null}
+                {healthConsentGranted && <div className="field">
+                  <button type="button" className="gi-notes-toggle" aria-expanded={injuryNoteOpen}
+                    onClick={() => setInjuryNoteOpen(open => !open)}>
+                    {injuryNoteOpen ? "Hide injury note" : injuryNote ? "Edit injury note" : "Write an injury note"}
+                  </button>
+                  {injuryNoteOpen && <>
+                    <label htmlFor="onboardingInjuryNote">Describe what’s bothering you</label>
+                    <textarea id="onboardingInjuryNote" value={injuryNote} maxLength={500} rows={3}
+                      placeholder="Example: Left shoulder hurts on bench press, no swelling."
+                      onChange={event => {
+                        injuryNoteRequest.current?.abort();
+                        setInjuryNoteBusy(false);
+                        setInjuryNote(event.target.value);
+                        setInjuryNoteReviewed(false);
+                        setInjuryNotePreview(null);
+                        setInjuryNoteError("");
+                      }} />
+                    <div className="gi-clear-confirm-actions">
+                      <button type="button" className="secondary-button" disabled={!injuryNote.trim() || injuryNoteBusy}
+                        onClick={() => void reviewInjuryNote()}>{injuryNoteBusy ? "Reading note…" : "Review note"}</button>
+                      {injuryNoteNeedsReview && (injuryNotePreview !== null || injuryNoteError) &&
+                        <button type="button" className="secondary-button" onClick={() => setInjuryNoteReviewed(true)}>
+                          {injuryNotePreview?.length ? "Finish review" : "Keep note only"}
+                        </button>}
+                    </div>
+                    {injuryNoteError && <p role="alert">{injuryNoteError}</p>}
+                    {injuryNotePreview !== null && <>
+                      <p className="muted" role="status">{injuryNotePreview.length
+                        ? "Add the areas that match your note. You can edit them in the injury cards."
+                        : "No body area found. You can edit the note or add an injury on the map."}</p>
+                      {injuryNotePreview.map(suggestion => (
+                        <div className="injury-note-review-row" key={`${suggestion.location}:${suggestion.side}:${suggestion.injury_type ?? ""}`}>
+                          <strong>{formatRecognizedInjuryArea(suggestion.area || suggestion.location, suggestion.side) || suggestion.injury_type?.replaceAll("_", " ") || "Choose affected area"}</strong>
+                          <p className="muted">{suggestion.detail}</p>
+                          {suggestion.trigger && <p>Triggered by {suggestion.trigger}</p>}
+                          <div className="gi-clear-confirm-actions">
+                            {(!suggestion.side && bodyMapLocationHasSides(suggestion.location) ? ["left", "right", ""] : [suggestion.side]).map(side => {
+                              const area = formatRecognizedInjuryArea(suggestion.area || suggestion.location, side);
+                              const added = hasAddedInjuryNoteSuggestion(suggestion, side, area);
+                              return <button key={side} type="button" className="secondary-button" disabled={added}
+                                onClick={() => addInjuryNoteSuggestion(suggestion, side)}>
+                                {area ? (added ? `Added ${area}` : `Add ${area}`) : added ? "Added" : "Choose area"}
+                              </button>;
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </>}
+                  </>}
+                </div>}
+
                 {!healthConsentGranted ? (
                   <div className="support-panel gi-empty-state compact-gap" aria-disabled="true">
                     <p className="muted">{HEALTH_CONSENT_BLOCKED_MESSAGE}</p>
@@ -3120,7 +3286,7 @@ export function PlanIntakeForm() {
                 ) : noRestrictions ? (
                   // Empty state — a single inline CTA reveals the body map and a
                   // first card, instead of asking the athlete to untick a box first.
-                  <div className="support-panel gi-empty-state compact-gap">
+                  <div className="gi-empty-state compact-gap">
                     <p className="kicker">Anything to train around?</p>
                     <p className="muted">Add any injuries, pain, or movement limits the planner should respect. Leave this empty if there&apos;s nothing to work around.</p>
                     <button type="button" className="injury-card-add-btn" onClick={() => handleNoRestrictionsChange(false)}>
@@ -3150,22 +3316,7 @@ export function PlanIntakeForm() {
                       </div>
                     ) : null}
                     <div className={`injury-body-map-layout ${isInjuryMapOpen ? "injury-body-map-layout-picking" : "injury-body-map-layout-selected"}`}>
-                      {isInjuryMapOpen ? (
-                      <div className="injury-body-map-col" ref={injuryMapRef}>
-                        <BodyMap
-                          side={bodyMapSide}
-                          selections={guidedInjuries
-                            .filter((injury) => injury.area.trim() || injury.zone)
-                            .map((injury) => ({
-                              zone: injury.zone || undefined,
-                              label: injury.area,
-                              severity: normalizeGuidedInjurySeverity(injury.severity) || undefined,
-                            }))}
-                          onZoneSelect={handleBodyMapZoneSelect}
-                          onSideChange={setBodyMapSide}
-                        />
-                      </div>
-                      ) : null}
+                      {isInjuryMapOpen && activeGuidedInjuryIndex === null ? injuryLocationMap : null}
                       <div className="injury-cards-col">
                         <div className="injury-card-stack">
                           {guidedInjuries.map((injury, index) => {
@@ -3182,9 +3333,11 @@ export function PlanIntakeForm() {
                                 aria-describedby={isInvalidCard ? `${cardId}-error` : undefined}
                               >
                                 <GuidedInjuryCard
+                                  token={session?.access_token}
                                   injury={injury}
                                   index={index}
                                   isActive={activeGuidedInjuryIndex === index}
+                                  locationMap={activeGuidedInjuryIndex === index ? injuryLocationMap : undefined}
                                   locationOnly={isInjuryMapOpen && (activeGuidedInjuryIndex === index || !injury.area.trim())}
                                   onManualEntry={() => {
                                     setActiveGuidedInjuryIndex(index);

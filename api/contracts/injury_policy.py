@@ -19,7 +19,7 @@ from fightcamp.rehab_selector import select_rehab_candidate, filter_rehab_candid
 from fightcamp.surface_wound_safety import sanitize_surface_guidance
 
 from .rehab_stage import resolve_rehab_stage
-from .rehab_progression import resolve_reviewed_progression, episode_setback_at, _instant
+from .rehab_progression import resolve_reviewed_progression, episode_setback_at, tolerated_prerequisite_ids, _instant
 from .clinician_clearance import effective_clinician_clearance, clinician_clears_baseline, permits_rehabilitation_stage, STAGE_REHABILITATION_PERMISSION
 from .rehab_assessment import AssessmentContext, input_definitions, read_assessment_input
 from .achilles_restore_load import review_achilles_restore_load
@@ -158,6 +158,17 @@ def resolve_injury_policy(
     if validate_clinical_bank((policy,), bank):
         result["reason_codes"] = ["rehab_policy_stale_or_incomplete"]
         return result
+    follow_ons = [p for p in policy.prescriptions if p.prerequisite_drill_ids]
+    unmet_option_ids = set()
+    if follow_ons:
+        tolerated_ids = tolerated_prerequisite_ids(
+            {**injury, "body_region": region}, policy, exposures,
+            history_truncated=history_truncated, as_of=as_of,
+        )
+        unmet_option_ids = {
+            p.drill_id for p in follow_ons
+            if tolerated_ids.isdisjoint(p.prerequisite_drill_ids)
+        }
     target_content = None
     target_rejections = {}
     selection_exposures = exposures
@@ -166,7 +177,7 @@ def resolve_injury_policy(
         bank_index = {d["id"]:d for group in bank for d in group.get("drills",[])}
         for target in policy.live_stages:
             options = [{**bank_index[p.drill_id], "injury_type":kind, "allowed_severities":p.allowed_severities}
-                       for p in policy.prescriptions if p.stage == target]
+                       for p in policy.prescriptions if p.stage == target and p.drill_id not in unmet_option_ids]
             if options:
                 eligible, rejected = filter_rehab_candidates(injury={**injury,"body_region":region,"injury_type":kind,
                     "body_region_aliases":get_rehab_location_candidates(region)}, rehab_stage=target,
@@ -189,7 +200,7 @@ def resolve_injury_policy(
             not (observed := episode_setback_at({**injury, "body_region": region}, [row])) or observed >= cutoff]
         target = blocked["to_stage"]
         options = [{**bank_index[p.drill_id], "injury_type": kind, "allowed_severities": p.allowed_severities}
-                   for p in policy.prescriptions if p.stage == target]
+                   for p in policy.prescriptions if p.stage == target and p.drill_id not in unmet_option_ids]
         eligible, rejected = filter_rehab_candidates(injury={**injury, "body_region": region, "injury_type": kind,
             "body_region_aliases": get_rehab_location_candidates(region)}, rehab_stage=target,
             candidates=options, available_equipment=equipment, exposures=selection_exposures, activated_stages=policy.live_stages)
@@ -217,7 +228,8 @@ def resolve_injury_policy(
     candidates, prescriptions = [], {}
     severity = normalize_severity_bucket(injury.get("severity") or "moderate")
     for prescription in policy.prescriptions:
-        if severity not in prescription.allowed_severities or prescription.drill_id in excluded_drill_ids:
+        if (severity not in prescription.allowed_severities or prescription.drill_id in excluded_drill_ids
+                or prescription.drill_id in unmet_option_ids):
             continue
         drill = {**drill_by_id[prescription.drill_id], "injury_type": kind, "allowed_severities": prescription.allowed_severities}
         candidates.append(drill)

@@ -769,10 +769,6 @@ function exerciseGlyph(block: StructuredBlock): ExerciseGlyphName {
   return BLOCK_TYPE_GLYPHS[cleanText(block.block_type) ?? ""] ?? "strength";
 }
 
-function ExerciseGlyph({ block }: { block: StructuredBlock }) {
-  return <ExerciseGlyphIcon name={exerciseGlyph(block)} />;
-}
-
 // A planner presentation group (the Core Development block) is a server-owned
 // block tag. Consecutive members render under one collapsible header; every
 // member stays its own ExerciseRow, so each is still swappable, editable,
@@ -992,9 +988,7 @@ export function ExerciseRow({
         ) : rowCollapsed ? (
           // Holds the thumbnail column where Today's section rows show one, so
           // every title still lines up; hidden everywhere else.
-          <span className="ex-row-placeholder" aria-hidden="true">
-            <ExerciseGlyph block={block} />
-          </span>
+          <span className="ex-row-placeholder" aria-hidden="true" />
         ) : null}
         {/* Swap / remove: only where the owning surface allows a change. */}
         {actions ?? <ExerciseActions block={block} title={title} />}

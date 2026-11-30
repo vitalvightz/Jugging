@@ -13,12 +13,12 @@ const REQUIREMENTS: Record<string, string> = {
 };
 const REASONS: Record<string, string> = {
   episode_setback_loading_held: "Your injury got worse. Follow today’s guidance and your clinician’s limits.",
-  ankle_uncomplicated_lateral_not_reported: "This starter is for a clinician-described uncomplicated outer ankle sprain. Set the sprain type in Edit injury if known; otherwise follow today's guidance.",
-  ankle_conflicting_or_unsupported_presentation: "Your ankle details include another sprain type, instability or a concern needing assessment. Loading stays on hold.",
-  ankle_loading_severity_not_supported: "This starter is only available for a mild uncomplicated sprain. Follow today's conservative guidance.",
+  ankle_sprain_or_side_not_reported: "Add which ankle is injured to see if you can start loading.",
+  ankle_conflicting_or_unsupported_presentation: "Your ankle symptoms are holding loading for now.",
+  ankle_loading_severity_not_supported: "This starter is for a mild sprain. Follow today’s rehab.",
   assessment_observation_missing: "LOAD is on hold. Your elbow records do not confirm grip, movement or exercise tolerance. Follow today’s guidance.",
   elbow_function_assessment_incomplete: "LOAD is on hold. Your elbow records do not confirm grip, movement or exercise tolerance. Follow today’s guidance.",
-  elbow_lateral_applicability_not_confirmed: "Confirm the elbow location in Edit injury. This starter is for outside-of-elbow tendon problems only.",
+  elbow_lateral_applicability_not_confirmed: "This exercise is for pain on the outside of the elbow. Add the location in Edit injury.",
   elbow_function_or_safety_not_acceptable: "Your reported elbow function or symptoms do not support this starter yet.",
   elbow_later_unsatisfactory_function: "A later assessment reported unsuitable elbow function. An older assessment cannot replace it.",
   elbow_hand_weight_option_not_recommended: "Your clinician has not recommended this exact starter.",
@@ -27,8 +27,8 @@ const REASONS: Record<string, string> = {
   assessment_observation_stale_or_future: "Suitability evidence isn't current for this injury. Loading on hold; follow today's guidance.",
   assessment_history_incomplete: "Assessment history is unavailable. Loading stays on hold.",
   assessment_medical_or_setback_hold: "A worsening response or medical concern is holding progression.",
-  rehabilitation_loading_not_reported: "Confirm the rehab loading your clinician allows in Clearance & restrictions.",
-  achilles_midportion_not_confirmed: "Confirm the Achilles location in your injury details. This exercise is for midportion problems only.",
+  rehabilitation_loading_not_reported: "Add your rehab loading permission in Clearance & restrictions.",
+  achilles_midportion_not_confirmed: "This exercise is for pain above the heel. Add the location in Edit injury.",
   injury_loading_safety_hold: "Your current injury restrictions take priority over loading permission.",
   current_report_worse: "Your injury got worse. Follow today’s guidance.",
   unresolved_historical_negative_response: "A previous worsening response is still holding progression.",
@@ -47,7 +47,7 @@ const REASONS: Record<string, string> = {
   no_reviewed_stage_exposure: "Complete your current rehabilitation exercise in Today.",
   no_defined_dose_completed: "No completed current-stage prescription is recorded yet.",
   no_reviewed_response_group: "An injury response after current-stage rehab is still needed.",
-  during_response_not_reported: "After your rehab, tap how it feels under How’s your injury. Your latest answer that day counts.",
+  during_response_not_reported: "Record how rehab felt on Today. Your latest answer that day counts.",
   next_day_response_not_reported: "Answer the next-day rehab follow-up when it appears in Today.",
   next_day_response_not_yet_known: "Tomorrow, answer the follow-up on Today about this rehab.",
   next_day_response_not_sure: "Your next-day response is unclear. Loading stays on hold. Follow today’s rehab.",
@@ -96,23 +96,23 @@ export function rehabResponseStep(decision: RehabDecision): string | null {
   const nextDay = formatDay(schedule?.next_due_day);
   switch (schedule?.state) {
     case "due":
-      return "Do today’s rehab, then tap how it feels under How’s your injury.";
+      return "Complete rehab on Today, then record how it felt.";
     case "already_completed":
-      if (needsDuring) return "Rehab done. Tap how it feels under How’s your injury.";
-      if (needsNextDay) return "Rehab done. Tomorrow, answer how it felt the day after.";
+      if (needsDuring) return "Record how rehab felt on Today.";
+      if (needsNextDay) return "Answer the follow-up on Today tomorrow.";
       return setback
         ? `Rehab before your last Better doesn’t count. ${nextDay ? `Next rehab ${nextDay}` : "Do your next rehab"}, then say how it felt.`
         : null;
     case "recovery_day":
     case "deferred":
-      if (needsNextDay && !setback) return `Answer the day-after question on Today. Next rehab ${nextDay ?? "soon"}.`;
+      if (needsNextDay && !setback) return `Answer the rehab follow-up on Today. Next rehab ${nextDay ?? "soon"}.`;
       return `Next rehab ${nextDay ?? "soon"}. After it, say how it felt.`;
     default:
       return null;
   }
 }
 
-function rehabSafetyHold(decision: RehabDecision): string | null {
+export function rehabSafetyHold(decision: RehabDecision): string | null {
   const next = decision.progression?.next_transition;
   // A next stage UNLXCK doesn't offer can't be "on hold": its checks don't apply.
   const checked = next?.target_stage_live === false ? undefined : next;
@@ -163,12 +163,17 @@ export function rehabNextStep(decision: RehabDecision): string | null {
 }
 
 /** Availability and one next action stay visible; the row opens detailed checks. */
-export function RehabProgressStatus({ decision, statusLine, summaryVisible = false }: {
+export function RehabProgressStatus({ decision, statusLine, summaryVisible = false, onOpenChange }: {
   decision: RehabDecision;
   statusLine?: string | null;
   summaryVisible?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
   const [open, setOpen] = useState(false);
+  function changeOpen(value: boolean) {
+    setOpen(value);
+    onOpenChange?.(value);
+  }
   const stage = decision.stage;
   if (!stage || !STAGES.includes(stage)) return null;
   const next = decision.progression?.next_transition;
@@ -201,9 +206,9 @@ export function RehabProgressStatus({ decision, statusLine, summaryVisible = fal
   return <>
     {next ? <button type="button" className="injury-progress" aria-haspopup="dialog"
       aria-label={`${title}${nextStep ? `. ${nextStep}` : ""}${entry ? `. ${entry}` : ""}${statusLine ? `. ${statusLine}` : ""}. Progression requirements`}
-      onClick={() => setOpen(true)}>{content}</button>
+      onClick={() => changeOpen(true)}>{content}</button>
       : <div className="injury-progress">{content}</div>}
-    {open && next ? <InjuryDetailSheet title="Progression requirements" onClose={() => setOpen(false)}>
+    {open && next ? <InjuryDetailSheet title="Progression requirements" onClose={() => changeOpen(false)}>
       <div className="injury-sheet-body">
         <p className="injury-sheet-lead">{LABELS[stage]} → {LABELS[next.to_stage] ?? "Next stage"}
           {!unavailable && checks.length ? <small className="muted"> · {checks.filter(item => item.status !== "unknown" && item.status !== "fail").length} of {checks.length} done</small> : null}</p>
@@ -230,25 +235,25 @@ export function RehabProgressStatus({ decision, statusLine, summaryVisible = fal
 
 /** The stage at a glance for an injury's summary row: "Restore", the
  * five-step meter, and where it goes next. Null when there is no stage. */
-export function RehabStageMeter({ decision }: { decision: InjuryFlagRecord["rehab_decision"] }) {
+export function RehabStageMeter({ decision, compact = false }: { decision: InjuryFlagRecord["rehab_decision"]; compact?: boolean }) {
   const stage = decision?.stage;
   if (!decision || !stage || !STAGES.includes(stage)) return null;
   const current = STAGES.indexOf(stage);
-  const next = decision.progression?.next_transition;
-  const entry = rehabEntryExplanation(decision);
-  const nextStep = rehabNextStep(decision);
+  const entry = compact ? null : rehabEntryExplanation(decision);
+  const nextStep = compact ? null : rehabNextStep(decision);
   return <><span className="injury-stage-meter">
     <span className="injury-stage-meter-steps" aria-hidden="true">
       {STAGES.map((value, index) => <span key={value} data-complete={index <= current}
         data-current={index === current || undefined} />)}
     </span>
-    <span className="injury-stage-meter-text">
-      <span className="sr-only">Current rehab stage: {LABELS[stage]}. CALM → RESTORE → LOAD → DYNAMIC → RETURN. Future stages depend on published exercises and eligibility. </span>
+    {!compact ? <span className="injury-stage-meter-text">
+      <strong>{rehabStageLabel(decision, true)}</strong>
+      <span className="sr-only">CALM → RESTORE → LOAD → DYNAMIC → RETURN. Future stages depend on published exercises and eligibility.</span>
       {entry ? <span className="injury-stage-entry">{entry}</span> : null}
-      {nextStep ?? (next ? null : `Stage ${current + 1} of ${STAGES.length} · Future availability varies by injury`)}
-    </span>
+      {nextStep ? <span>{nextStep}</span> : null}
+    </span> : null}
   </span>
-    <details className="injury-stage-guide">
+    {!compact ? <details className="injury-stage-guide">
       <summary>What do the stages mean?</summary>
       <dl>
         <div><dt>Calm</dt><dd>Protecting the area.</dd></div>
@@ -257,11 +262,12 @@ export function RehabStageMeter({ decision }: { decision: InjuryFlagRecord["reha
         <div><dt>Dynamic</dt><dd>Faster, controlled movement.</dd></div>
         <div><dt>Return</dt><dd>Sport-specific rehab.</dd></div>
       </dl>
-    </details>
+    </details> : null}
   </>;
 }
 
-export function rehabStageLabel(decision: InjuryFlagRecord["rehab_decision"]): string | null {
+export function rehabStageLabel(decision: InjuryFlagRecord["rehab_decision"], withPosition = false): string | null {
   const stage = decision?.stage;
-  return stage && STAGES.includes(stage) ? LABELS[stage] : null;
+  if (!stage || !STAGES.includes(stage)) return null;
+  return withPosition ? `${LABELS[stage]} · Stage ${STAGES.indexOf(stage) + 1}/${STAGES.length}` : LABELS[stage];
 }

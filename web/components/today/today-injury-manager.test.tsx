@@ -97,11 +97,11 @@ test("single injury removes duplicate clearance while retaining overall safety r
       [[reported], { ...effective, level: "rehab_only", scopes: ["rehab"] }, true],
       [[reported], { ...effective, requires_update: true }, true],
     ] as Array<[InjuryFlagRecord[], typeof effective, boolean]>) {
-      await act(async () => root.render(<TodayInjuryManager openInjuries={injuries} effectiveClearance={clearance}
+      await act(async () => root.render(<TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={injuries} effectiveClearance={clearance}
         token="t" onRefresh={async () => {}} />));
       assert.equal(Boolean(container.querySelector('[aria-label="Effective clinician clearance"]')), summaryVisible);
-      assert.match(container.querySelector(".today-injury-summary")?.textContent ?? "", /Monitoring · Low impact today/);
-      assert.equal(container.querySelector(".today-injury-name small:not(.today-injury-summary)"), null);
+      assert.match(container.querySelector(".today-injury-summary-row")?.textContent ?? "", /Full training \/ contact/);
+      assert.doesNotMatch(container.textContent ?? "", /Monitoring|Low impact today/);
     }
   } finally { cleanup(); }
 });
@@ -129,7 +129,7 @@ function buttonNamed(container: HTMLElement, label: string): HTMLButtonElement {
 }
 
 function statusButton(container: HTMLElement, label: string): HTMLButtonElement {
-  const match = Array.from(container.querySelectorAll(label === "Mark resolved" ? ".today-tool-link" : ".today-segment-row button")).find(
+  const match = Array.from(container.querySelectorAll(label === "Mark resolved" ? ".injury-resolve-link" : ".today-segment-row button")).find(
     (button) => button.textContent?.trim() === label,
   );
   assert.ok(match, `expected a "${label}" status button`);
@@ -158,6 +158,14 @@ async function click(element: HTMLElement) {
   await settle();
 }
 
+async function openDetails(container: HTMLElement, index = 0) {
+  const trigger = container.querySelectorAll<HTMLButtonElement>(".today-injury-summary-row")[index];
+  assert.ok(trigger);
+  trigger.focus();
+  await click(trigger);
+  return document.querySelector<HTMLElement>(".today-injury-details")!;
+}
+
 /** Stub /api/today/injury-checkin, capturing what was posted. */
 function stubCheckin(options: { fail?: boolean; openInjuries?: InjuryFlagRecord[] } = {}) {
   const calls: Array<Record<string, unknown>> = [];
@@ -183,7 +191,7 @@ test("an unknown injury type leaves no placeholder or secondary line", async () 
 
   await act(async () => {
     root.render(
-      <TodayInjuryManager
+      <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30"
         openInjuries={[
           {
             ...SHOULDER,
@@ -197,7 +205,7 @@ test("an unknown injury type leaves no placeholder or secondary line", async () 
     );
   });
 
-  assert.equal(container.querySelector(".today-injury-name strong")?.textContent, "Right shoulder injury");
+  assert.equal(container.querySelector(".today-injury-summary-text strong")?.textContent, "Right shoulder injury");
   assert.equal(container.querySelector(".today-injury-name small:not(.today-injury-summary)"), null);
   assert.doesNotMatch(container.textContent ?? "", /Type not specified/);
   cleanup();
@@ -208,7 +216,7 @@ test("a cut card shows the normalised wound type beneath the injury name", async
 
   await act(async () => {
     root.render(
-      <TodayInjuryManager
+      <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30"
         openInjuries={[
           {
             ...BLISTER,
@@ -224,9 +232,9 @@ test("a cut card shows the normalised wound type beneath the injury name", async
     );
   });
 
-  assert.equal(container.querySelector(".today-injury-name strong")?.textContent, "Right eye cut");
-  assert.equal(container.querySelector(".today-injury-name small")?.textContent, "Cut / laceration");
-  assert.match(container.querySelector(".today-injury-meta")?.textContent ?? "", /severe/i);
+  assert.equal(container.querySelector(".today-injury-summary-text strong")?.textContent, "Right eye cut");
+  assert.match((await openDetails(container)).textContent ?? "", /Cut \/ laceration/);
+  assert.match(document.querySelector(".today-injury-details")?.textContent ?? "", /severe/i);
   cleanup();
 });
 
@@ -238,7 +246,7 @@ test("the injury card never renders the planner's internal taxonomy tokens", asy
 
   await act(async () => {
     root.render(
-      <TodayInjuryManager
+      <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30"
         openInjuries={[
           {
             ...BLISTER,
@@ -260,10 +268,8 @@ test("the injury card never renders the planner's internal taxonomy tokens", asy
   assert.match(text, /Right shoulder blister/);
   assert.doesNotMatch(text, /surface injury/i);
   assert.doesNotMatch(text, /surface_injury/i);
-  assert.equal(
-    container.querySelector(".today-injury-name small:not(.today-injury-summary)"),
-    null,
-  );
+  const details = await openDetails(container);
+  assert.doesNotMatch(details.textContent ?? "", /surface injury|surface_injury/i);
 
   cleanup();
 });
@@ -298,7 +304,7 @@ test("actionable skin guidance persists on its injury card", async () => {
 
   await act(async () => {
     root.render(
-      <TodayInjuryManager
+      <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30"
         openInjuries={cases.map((item, index) => ({
           ...BLISTER,
           id: `surface-${index}`,
@@ -326,7 +332,7 @@ test("stable and non-surface injuries do not show persistent restriction guidanc
 
   await act(async () => {
     root.render(
-      <TodayInjuryManager openInjuries={[BLISTER, SHOULDER]} token="t" onRefresh={async () => {}} />,
+      <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[BLISTER, SHOULDER]} token="t" onRefresh={async () => {}} />,
     );
   });
 
@@ -339,7 +345,7 @@ test("persistent guidance follows refreshed injury data and clears with the inju
   const render = async (openInjuries: InjuryFlagRecord[]) => {
     await act(async () => {
       root.render(
-        <TodayInjuryManager openInjuries={openInjuries} token="t" onRefresh={async () => {}} />,
+        <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={openInjuries} token="t" onRefresh={async () => {}} />,
       );
     });
   };
@@ -358,31 +364,32 @@ test("persistent guidance follows refreshed injury data and clears with the inju
 });
 
 test("marking a skin injury worse asks the surface follow-up before saving anything", async () => {
-  const { calls, restore } = stubCheckin();
+  const { calls, restore } = stubCheckin({ openInjuries: [BLISTER] });
   const { container, root, cleanup } = mount();
 
   try {
     await act(async () => {
       root.render(
-        <TodayInjuryManager openInjuries={[BLISTER]} token="t" onRefresh={async () => {}} />,
+        <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[BLISTER]} token="t" onRefresh={async () => {}} />,
       );
     });
 
-    await click(statusButton(container, "Worse"));
+    const details = await openDetails(container);
+    await click(statusButton(details, "Worse"));
 
     // Nothing is sent, and nothing reads as saved, until the follow-up is done.
     assert.equal(calls.length, 0);
-    assertNotSelected(statusButton(container, "Worse"));
-    assert.ok(statusButton(container, "Worse").classList.contains("today-segment-pending"));
-    assert.match(container.textContent ?? "", /Is it open or burst\?/);
-    assert.match(container.textContent ?? "", /Bleeding or weeping\?/);
-    assert.match(container.textContent ?? "", /Any infection signs\?/);
-    assert.match(container.textContent ?? "", /Can it stay covered\?/);
-    assert.match(container.textContent ?? "", /Is rubbing or contact the problem\?/);
+    assertNotSelected(statusButton(details, "Worse"));
+    assert.ok(statusButton(details, "Worse").classList.contains("today-segment-pending"));
+    assert.match(details.textContent ?? "", /Is it open or burst\?/);
+    assert.match(details.textContent ?? "", /Bleeding or weeping\?/);
+    assert.match(details.textContent ?? "", /Any infection signs\?/);
+    assert.match(details.textContent ?? "", /Can it stay covered\?/);
+    assert.match(details.textContent ?? "", /Is rubbing or contact the problem\?/);
 
-    await click(buttonNamed(container, "Open or burst"));
-    await click(buttonNamed(container, "Pus"));
-    await click(buttonNamed(container, "Save update"));
+    await click(buttonNamed(details, "Open or burst"));
+    await click(buttonNamed(details, "Pus"));
+    await click(buttonNamed(details, "Save update"));
 
     assert.equal(calls.length, 1);
     assert.deepEqual(calls[0], {
@@ -400,8 +407,8 @@ test("marking a skin injury worse asks the surface follow-up before saving anyth
       ],
     });
     // Only now is it marked as saved, and the follow-up closes.
-    assertSelected(statusButton(container, "Worse"));
-    assert.doesNotMatch(liveText(container), /Is it open or burst\?/);
+    assertSelected(statusButton(details, "Worse"));
+    assert.doesNotMatch(liveText(details), /Is it open or burst\?/);
 
     cleanup();
   } finally {
@@ -427,15 +434,16 @@ test("a medically concerning worse answer reports the raised severity immediatel
     await act(async () => {
       root.render(
         <ToastProvider>
-          <TodayInjuryManager openInjuries={[{ ...BLISTER, severity: "mild" }]} token="t" onRefresh={async () => {}} />
+          <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[{ ...BLISTER, severity: "mild" }]} token="t" onRefresh={async () => {}} />
         </ToastProvider>,
       );
     });
 
-    await click(statusButton(container, "Worse"));
-    await click(buttonNamed(container, "Open or burst"));
-    await click(buttonNamed(container, "Pus"));
-    await click(buttonNamed(container, "Save update"));
+    const details = await openDetails(container);
+    await click(statusButton(details, "Worse"));
+    await click(buttonNamed(details, "Open or burst"));
+    await click(buttonNamed(details, "Pus"));
+    await click(buttonNamed(details, "Save update"));
 
     assert.match(container.textContent ?? "", /Severity raised to severe/);
     assert.match(container.textContent ?? "", /skin injury needs checking/i);
@@ -453,17 +461,18 @@ test("a failed worse update leaves the injury unselected and the follow-up open"
   try {
     await act(async () => {
       root.render(
-        <TodayInjuryManager openInjuries={[BLISTER]} token="t" onRefresh={async () => {}} />,
+        <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[BLISTER]} token="t" onRefresh={async () => {}} />,
       );
     });
 
-    await click(statusButton(container, "Worse"));
-    await click(buttonNamed(container, "Save update"));
+    const details = await openDetails(container);
+    await click(statusButton(details, "Worse"));
+    await click(buttonNamed(details, "Save update"));
 
     assert.equal(calls.length, 1);
-    assertNotSelected(statusButton(container, "Worse"));
+    assertNotSelected(statusButton(details, "Worse"));
     // The answers are still on screen, so a retry does not start from scratch.
-    assert.match(container.textContent ?? "", /Is it open or burst\?/);
+    assert.match(details.textContent ?? "", /Is it open or burst\?/);
 
     cleanup();
   } finally {
@@ -472,21 +481,22 @@ test("a failed worse update leaves the injury unselected and the follow-up open"
 });
 
 test("a non-surface injury marked worse saves directly, with no skin questions", async () => {
-  const { calls, restore } = stubCheckin();
+  const { calls, restore } = stubCheckin({ openInjuries: [SHOULDER] });
   const { container, root, cleanup } = mount();
 
   try {
     await act(async () => {
       root.render(
-        <TodayInjuryManager openInjuries={[SHOULDER]} token="t" onRefresh={async () => {}} />,
+        <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[SHOULDER]} token="t" onRefresh={async () => {}} />,
       );
     });
 
-    await click(statusButton(container, "Worse"));
+    const details = await openDetails(container);
+    await click(statusButton(details, "Worse"));
 
     assert.deepEqual(calls, [{ injuries: [{ flag_id: "flag-shoulder", status: "worse" }] }]);
-    assert.doesNotMatch(liveText(container), /Is it open or burst\?/);
-    assertSelected(statusButton(container, "Worse"));
+    assert.doesNotMatch(liveText(details), /Is it open or burst\?/);
+    assertSelected(statusButton(details, "Worse"));
 
     cleanup();
   } finally {
@@ -502,87 +512,89 @@ test("daily response uses Better, Same and Worse", async () => {
 
   await act(async () => {
     root.render(
-      <TodayInjuryManager openInjuries={[BLISTER]} token="t" onRefresh={async () => {}} />,
+      <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[BLISTER]} token="t" onRefresh={async () => {}} />,
     );
   });
 
+  assert.equal(container.querySelector(".today-injury-status-row"), null);
+  const details = await openDetails(container);
   const labels = Array.from(
-    container.querySelectorAll<HTMLButtonElement>(".today-injury-status-row button"),
+    details.querySelectorAll<HTMLButtonElement>(".today-injury-status-row button"),
   ).map((button) => button.textContent?.trim());
   assert.deepEqual(labels, ["Better", "Same", "Worse"]);
-  assert.match(container.textContent ?? "", /Same/);
+  assert.match(details.textContent ?? "", /Same/);
 
   cleanup();
 });
 
-test("resolving an injury is not marked selected until the confirmed write succeeds", async () => {
+test("resolution requires confirmation and keeps the modal available after failure", async () => {
   const failing = stubCheckin({ fail: true });
   const { container, root, cleanup } = mount();
 
+  async function render(injuries: InjuryFlagRecord[]) {
+    await act(async () => root.render(<TodayInjuryManager healthConsentGranted trainingDay="2026-07-30"
+      openInjuries={injuries} token="t" onRefresh={async () => {}} />));
+  }
   try {
-    await act(async () => {
-      root.render(
-        <TodayInjuryManager openInjuries={[BLISTER]} token="t" onRefresh={async () => {}} />,
-      );
-    });
-
-    await click(statusButton(container, "Mark resolved"));
-    // The confirmation is open, but nothing has been sent or marked saved.
+    await render([BLISTER]);
+    const details = await openDetails(container);
+    const resolve = statusButton(details, "Mark resolved");
+    resolve.focus();
+    await click(resolve);
+    const confirmation = document.querySelector<HTMLElement>('[role="alertdialog"]')!;
+    assert.equal(document.activeElement, buttonNamed(confirmation, "Cancel"));
     assert.equal(failing.calls.length, 0);
-    assertNotSelected(statusButton(container, "Mark resolved"));
-    assert.ok(statusButton(container, "Mark resolved").classList.contains("today-segment-pending"));
-
-    await click(buttonNamed(container, "Yes, resolve"));
-
-    // The write failed: no selected state, and the confirmation stays open.
+    await click(buttonNamed(confirmation, "Yes, resolve"));
     assert.equal(failing.calls.length, 1);
-    assertNotSelected(statusButton(container, "Mark resolved"));
-    assert.match(container.textContent ?? "", /Resolve this injury\?/);
+    assert.ok(confirmation.isConnected);
+    await click(buttonNamed(confirmation, "Cancel"));
+    assert.equal(document.activeElement, resolve);
+    assert.equal(document.querySelector('[role="alertdialog"]'), null);
+    await click(resolve);
+    failing.restore();
+    const succeeding = stubCheckin();
+    try {
+      await click(buttonNamed(document.body, "Yes, resolve"));
+      await render([]);
+      assert.deepEqual(succeeding.calls[0].injuries, [{ flag_id: BLISTER.id, status: "resolved" }]);
+      assert.equal(document.querySelector('[role="alertdialog"]'), null);
+      assert.doesNotMatch(container.textContent ?? "", /Left foot blister/);
+    } finally {
+      succeeding.restore();
+    }
   } finally {
     failing.restore();
-  }
-
-  const succeeding = stubCheckin();
-  try {
-    await click(buttonNamed(container, "Yes, resolve"));
-
-    assert.equal(succeeding.calls.length, 1);
-    assert.deepEqual(succeeding.calls[0].injuries, [{ flag_id: BLISTER.id, status: "resolved" }]);
-    assertSelected(statusButton(container, "Mark resolved"));
-    assert.doesNotMatch(liveText(container), /Resolve this injury\?/);
-
     cleanup();
-  } finally {
-    succeeding.restore();
   }
 });
 
 test("a restricted wound reported easing rechecks the skin before the restriction lifts", async () => {
-  const { calls, restore } = stubCheckin();
+  const { calls, restore } = stubCheckin({ openInjuries: [OPEN_BLISTER] });
   const { container, root, cleanup } = mount();
 
   try {
     await act(async () => {
       root.render(
-        <TodayInjuryManager openInjuries={[OPEN_BLISTER]} token="t" onRefresh={async () => {}} />,
+        <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[OPEN_BLISTER]} token="t" onRefresh={async () => {}} />,
       );
     });
 
-    await click(statusButton(container, "Better"));
+    const details = await openDetails(container);
+    await click(statusButton(details, "Better"));
 
     // Nothing is written on the tap alone: an open wound cannot stop blocking
     // contact without the athlete saying the skin has closed.
     assert.equal(calls.length, 0);
-    assertNotSelected(statusButton(container, "Better"));
-    assert.match(container.textContent ?? "", /Is the skin closed now\?/);
+    assertNotSelected(statusButton(details, "Better"));
+    assert.match(details.textContent ?? "", /Is the skin closed now\?/);
     // Friction is asked on the way back down too: it is what holds a closed
     // wound at a local restriction, so a recheck that could not answer it would
     // leave that restriction with no way to lift.
-    assert.match(container.textContent ?? "", /Is rubbing or contact still the problem\?/);
+    assert.match(details.textContent ?? "", /Is rubbing or contact still the problem\?/);
 
-    await click(buttonNamed(container, "Still closed"));
-    await click(buttonNamed(container, "No"));
-    await click(buttonNamed(container, "Save update"));
+    await click(buttonNamed(details, "Still closed"));
+    await click(buttonNamed(details, "No"));
+    await click(buttonNamed(details, "Save update"));
 
     assert.deepEqual(calls, [
       {
@@ -601,7 +613,7 @@ test("a restricted wound reported easing rechecks the skin before the restrictio
         ],
       },
     ]);
-    assertSelected(statusButton(container, "Better"));
+    assertSelected(statusButton(details, "Better"));
 
     cleanup();
   } finally {
@@ -621,16 +633,17 @@ test("the recheck opens on what is stored, so saving it cannot silently clear an
   try {
     await act(async () => {
       root.render(
-        <TodayInjuryManager openInjuries={[infected]} token="t" onRefresh={async () => {}} />,
+        <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[infected]} token="t" onRefresh={async () => {}} />,
       );
     });
 
-    await click(statusButton(container, "Better"));
+    const details = await openDetails(container);
+    await click(statusButton(details, "Better"));
     // Pre-filled from the record: the stored infection sign is still selected.
-    assert.equal(buttonNamed(container, "Pus").getAttribute("aria-pressed"), "true");
-    assert.equal(buttonNamed(container, "Open or burst").getAttribute("aria-pressed"), "true");
+    assert.equal(buttonNamed(details, "Pus").getAttribute("aria-pressed"), "true");
+    assert.equal(buttonNamed(details, "Open or burst").getAttribute("aria-pressed"), "true");
 
-    await click(buttonNamed(container, "Save update"));
+    await click(buttonNamed(details, "Save update"));
 
     const sent = (calls[0].injuries as Array<Record<string, unknown>>)[0];
     assert.equal(sent.status, "improving");
@@ -652,14 +665,15 @@ test("a stable skin injury reported easing saves directly, with no recheck", asy
   try {
     await act(async () => {
       root.render(
-        <TodayInjuryManager openInjuries={[BLISTER]} token="t" onRefresh={async () => {}} />,
+        <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[BLISTER]} token="t" onRefresh={async () => {}} />,
       );
     });
 
-    await click(statusButton(container, "Better"));
+    const details = await openDetails(container);
+    await click(statusButton(details, "Better"));
 
     assert.deepEqual(calls, [{ injuries: [{ flag_id: "flag-blister", status: "improving" }] }]);
-    assert.doesNotMatch(container.textContent ?? "", /Is the skin closed now\?/);
+    assert.doesNotMatch(details.textContent ?? "", /Is the skin closed now\?/);
 
     cleanup();
   } finally {
@@ -687,7 +701,7 @@ test("an untouched recheck preserves a stored drainage the bleeding answer does 
   try {
     await act(async () => {
       root.render(
-        <TodayInjuryManager
+        <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30"
           openInjuries={[LEAKING_UNCONTROLLED_BLISTER]}
           token="t"
           onRefresh={async () => {}}
@@ -695,8 +709,9 @@ test("an untouched recheck preserves a stored drainage the bleeding answer does 
       );
     });
 
-    await click(statusButton(container, "Better"));
-    await click(buttonNamed(container, "Save update"));
+    const details = await openDetails(container);
+    await click(statusButton(details, "Better"));
+    await click(buttonNamed(details, "Save update"));
 
     const sent = (calls[0]?.injuries as Array<Record<string, unknown>>)[0];
     assert.equal(sent.bleeding_status, "uncontrolled");
@@ -718,7 +733,7 @@ test("changing the bleeding answer does replace the stored drainage", async () =
   try {
     await act(async () => {
       root.render(
-        <TodayInjuryManager
+        <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30"
           openInjuries={[LEAKING_UNCONTROLLED_BLISTER]}
           token="t"
           onRefresh={async () => {}}
@@ -726,9 +741,10 @@ test("changing the bleeding answer does replace the stored drainage", async () =
       );
     });
 
-    await click(statusButton(container, "Better"));
-    await click(buttonNamed(container, "No"));
-    await click(buttonNamed(container, "Save update"));
+    const details = await openDetails(container);
+    await click(statusButton(details, "Better"));
+    await click(buttonNamed(details, "No"));
+    await click(buttonNamed(details, "Save update"));
 
     const sent = (calls[0]?.injuries as Array<Record<string, unknown>>)[0];
     assert.equal(sent.bleeding_status, "none");
@@ -763,8 +779,10 @@ test("a write in flight locks every row, so another injury's follow-up cannot be
   try {
     await act(async () => {
       root.render(
-        <TodayInjuryManager
-          openInjuries={[SHOULDER, OPEN_BLISTER]}
+        <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30"
+          openInjuries={[SHOULDER, OPEN_BLISTER].map(injury => ({ ...injury,
+            rehab_decision: { outcome: "prescribed_rehab", summary: "", reason_codes: [],
+              schedule: { state: "already_completed", reason: "Logged rehab" } } }))}
           token="t"
           onRefresh={async () => {}}
         />,
@@ -772,7 +790,11 @@ test("a write in flight locks every row, so another injury's follow-up cannot be
     });
 
     // Start a write on the shoulder and leave it hanging.
-    await click(statusButton(container, "Better"));
+    const better = statusButton(container, "Better");
+    await act(async () => {
+      better.click();
+      better.click();
+    });
     assert.equal(calls.length, 1);
 
     // Every status button is now disabled, including the other injury's.
@@ -811,17 +833,18 @@ test("a pending answer is announced, not just outlined", async () => {
   try {
     await act(async () => {
       root.render(
-        <TodayInjuryManager openInjuries={[BLISTER]} token="t" onRefresh={async () => {}} />,
+        <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[BLISTER]} token="t" onRefresh={async () => {}} />,
       );
     });
 
-    await click(statusButton(container, "Mark resolved"));
+    const details = await openDetails(container);
+    await click(statusButton(details, "Worse"));
 
-    const cleared = statusButton(container, "Mark resolved");
+    const cleared = statusButton(details, "Worse");
     assertNotSelected(cleared);
     const describedBy = cleared.getAttribute("aria-describedby");
     assert.ok(describedBy, "expected the pending button to describe its state");
-    const hint = container.querySelector(`[id="${describedBy}"]`);
+    const hint = details.querySelector(`[id="${describedBy}"]`);
     assert.ok(hint, "expected the described element to exist");
     assert.match(hint?.textContent ?? "", /Not saved yet/);
 
@@ -858,7 +881,7 @@ function mountMain(
   act(() => {
     root.render(
       <ToastProvider>
-        <TodayInjuryManager openInjuries={openInjuries} token="token" onRefresh={onRefresh} />
+        <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={openInjuries} token="token" onRefresh={onRefresh} />
       </ToastProvider>,
     );
   });
@@ -889,7 +912,7 @@ async function setInput(input: HTMLInputElement, value: string) {
     setter.call(input, value);
     input.dispatchEvent(new window.Event("input", { bubbles: true }));
   });
-  if (input.id === "today-injury-area" && value.trim()) await act(async () => input.dispatchEvent(new window.FocusEvent("focusout", { bubbles: true })));
+  if (input.id === "today-injury-area" && value.trim()) await click(button(document.body, "Keep my wording"));
 }
 
 async function setImpact(label: string) {
@@ -915,7 +938,7 @@ test("add injury form stays off the page and opens in its own sheet from the emp
     const sheet = document.querySelector('[role="dialog"][aria-modal="true"]');
     assert.ok(sheet, "the form opens in a modal sheet");
     assert.ok(!container.contains(sheet), "the sheet is not part of the Today page flow");
-    assert.match(sheet.querySelector("h2")?.textContent ?? "", /^Add injury$/);
+    assert.match(sheet.querySelector("h2")?.textContent ?? "", /^Where is the injury\?$/);
     assert.ok(sheet.querySelector("form.today-injury-add"));
   } finally {
     unmountMain(container, root);
@@ -933,10 +956,12 @@ test("active injuries stay first with name, type, severity, actions, and the add
       "active injury list should appear before the add trigger",
     );
     assert.match(list.textContent ?? "", /Left shoulder/);
-    assert.match(list.textContent ?? "", /Bruise/);
-    assert.match(list.textContent ?? "", /moderate/);
-    assert.ok(button(container, "Better"));
-    assert.ok(button(container, "Mark resolved"));
+    assert.doesNotMatch(list.textContent ?? "", /Bruise|moderate|Mark resolved/);
+    const details = await openDetails(container);
+    assert.match(details.textContent ?? "", /Bruise/);
+    assert.match(details.textContent ?? "", /moderate/);
+    assert.ok(buttonNamed(details, "Better"));
+    assert.ok(buttonNamed(details, "Mark resolved"));
   } finally {
     unmountMain(container, root);
   }
@@ -958,7 +983,7 @@ test("successful injury submission refreshes, resets, and collapses the form", a
   });
   try {
     await click(button(container, EMPTY_INJURY_TRIGGER));
-    await click(button(container, "Can’t find the area? Enter it manually"));
+    await click(button(container, "Enter manually"));
     const area = document.querySelector<HTMLInputElement>("#today-injury-area");
     assert.ok(area);
     await setInput(area, "Left ankle");
@@ -1020,7 +1045,7 @@ test("adding a skin injury asks the five surface questions immediately", async (
   const renderTree = () => {
     root.render(
       <ToastProvider>
-        <TodayInjuryManager
+        <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30"
           openInjuries={openInjuries}
           token="t"
           onRefresh={async () => {
@@ -1038,7 +1063,7 @@ test("adding a skin injury asks the five surface questions immediately", async (
     });
 
     await click(button(container, EMPTY_INJURY_TRIGGER));
-    await click(button(container, "Can’t find the area? Enter it manually"));
+    await click(button(container, "Enter manually"));
     const area = document.querySelector<HTMLInputElement>("#today-injury-area");
     assert.ok(area);
     await setInput(area, "left hand");
@@ -1111,7 +1136,7 @@ test("adding a non-surface injury does not open the skin follow-up", async () =>
   const renderTree = () => {
     root.render(
       <ToastProvider>
-        <TodayInjuryManager
+        <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30"
           openInjuries={openInjuries}
           token="t"
           onRefresh={async () => {
@@ -1129,7 +1154,7 @@ test("adding a non-surface injury does not open the skin follow-up", async () =>
     });
 
     await click(button(container, EMPTY_INJURY_TRIGGER));
-    await click(button(container, "Can’t find the area? Enter it manually"));
+    await click(button(container, "Enter manually"));
     const area = document.querySelector<HTMLInputElement>("#today-injury-area");
     assert.ok(area);
     await setInput(area, "left shoulder");
@@ -1175,7 +1200,7 @@ test("adding a medical-review skin injury skips the questions for its banner", a
   const renderTree = () => {
     root.render(
       <ToastProvider>
-        <TodayInjuryManager
+        <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30"
           openInjuries={openInjuries}
           token="t"
           onRefresh={async () => {
@@ -1193,7 +1218,7 @@ test("adding a medical-review skin injury skips the questions for its banner", a
     });
 
     await click(button(container, EMPTY_INJURY_TRIGGER));
-    await click(button(container, "Can’t find the area? Enter it manually"));
+    await click(button(container, "Enter manually"));
     const area = document.querySelector<HTMLInputElement>("#today-injury-area");
     assert.ok(area);
     await setInput(area, "right eye");
@@ -1233,7 +1258,7 @@ test("failed injury submission leaves the populated form open", async () => {
   });
   try {
     await click(button(container, EMPTY_INJURY_TRIGGER));
-    await click(button(container, "Can’t find the area? Enter it manually"));
+    await click(button(container, "Enter manually"));
     const area = document.querySelector<HTMLInputElement>("#today-injury-area");
     assert.ok(area);
     await setInput(area, "Right knee");
@@ -1272,17 +1297,18 @@ test("existing injury status actions still submit through the current refresh fl
     refreshes += 1;
   });
   try {
-    await click(button(container, "Better"));
+    const details = await openDetails(container);
+    await click(buttonNamed(details, "Better"));
     await settle();
 
     assert.deepEqual(payload, { injuries: [{ flag_id: "injury-1", status: "improving" }] });
     assert.equal(refreshes, 1);
-    assert.equal(button(container, "Better").getAttribute("aria-pressed"), "true");
+    assert.equal(buttonNamed(details, "Better").getAttribute("aria-pressed"), "true");
 
-    await click(button(container, "Mark resolved"));
-    assert.match(container.textContent ?? "", /Resolve this injury/);
-    await click(button(container, "Cancel"));
-    assert.doesNotMatch(liveText(container), /Resolve this injury/);
+    await click(buttonNamed(details, "Mark resolved"));
+    assert.ok(document.querySelector('[role="alertdialog"]'));
+    await click(buttonNamed(document.body, "Cancel"));
+    assert.equal(document.querySelector('[role="alertdialog"]'), null);
   } finally {
     globalThis.fetch = originalFetch;
     unmountMain(container, root);
@@ -1305,7 +1331,7 @@ test("submitting without a type says so instead of refusing silently", async () 
   const { container, root } = mountMain();
   try {
     await click(button(container, EMPTY_INJURY_TRIGGER));
-    await click(button(container, "Can’t find the area? Enter it manually"));
+    await click(button(container, "Enter manually"));
     const area = document.querySelector<HTMLInputElement>("#today-injury-area");
     assert.ok(area);
     await setInput(area, "Left ankle");
@@ -1364,7 +1390,7 @@ test("submitting without an area names the area, not the type", async () => {
     const alert = document.querySelector('[role="alert"]');
     assert.match(alert?.textContent ?? "", /Say where it is/);
 
-    await click(button(container, "Can’t find the area? Enter it manually"));
+    await click(button(container, "Enter manually"));
     const area = document.querySelector<HTMLInputElement>("#today-injury-area");
     assert.ok(area);
     await setInput(area, "Left ankle");
@@ -1412,8 +1438,8 @@ test("editing a saved injury updates its flag and retains the functional answer 
     assert.doesNotMatch(document.body.textContent ?? "", /training_impact/);
     // Edit (a pencil) shows once the injury is open.
     const summaryRow = document.querySelector<HTMLButtonElement>(".today-injury-summary-row");
-    if (summaryRow?.getAttribute("aria-expanded") === "false") await click(summaryRow);
-    await click(button(container, "Edit"));
+    if (summaryRow) await click(summaryRow);
+    await click(button(container, "Edit injury"));
     assert.equal(document.querySelector('.injury-impact-input input')?.getAttribute("aria-valuetext"), "Limiting me");
     assert.equal(button(container, "Tightness").getAttribute("aria-pressed"), "true");
     assert.equal(document.querySelector("#today-injury-detail"), null);
@@ -1431,8 +1457,8 @@ test("elbow tendon location is one simple answer in existing injury edit, retain
   try {
     assert.doesNotMatch(document.body.textContent ?? "", /elbow_site/);
     const summaryRow = document.querySelector<HTMLButtonElement>(".today-injury-summary-row");
-    if (summaryRow?.getAttribute("aria-expanded") === "false") await click(summaryRow);
-    await click(button(container, "Edit"));
+    if (summaryRow) await click(summaryRow);
+    await click(button(container, "Edit injury"));
     assert.match(document.body.textContent ?? "", /Where is the elbow problem\?/);
     assert.equal(document.querySelector('input[type="datetime-local"]'), null);
     await click(button(container, "Outside of elbow"));
@@ -1453,12 +1479,12 @@ test("Other opens area-specific types that tap in the condition word", async () 
     await act(async () => {
       root.render(
         <ToastProvider>
-          <TodayInjuryManager openInjuries={[]} token="t" onRefresh={async () => {}} />
+          <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[]} token="t" onRefresh={async () => {}} />
         </ToastProvider>,
       );
     });
     await click(button(container, EMPTY_INJURY_TRIGGER));
-    await click(button(container, "Can’t find the area? Enter it manually"));
+    await click(button(container, "Enter manually"));
     const area = document.querySelector<HTMLInputElement>("#today-injury-area");
     assert.ok(area);
     await setInput(area, "left knee");
@@ -1476,6 +1502,10 @@ test("Other opens area-specific types that tap in the condition word", async () 
     await click(button(container, "Sprain / rolled"));
     assert.doesNotMatch(document.body.textContent ?? "", /Get this checked by a clinician/);
     assert.equal(button(container, "Sprain / rolled").getAttribute("aria-pressed"), "true");
+    const other = button(container, "Other");
+    assert.equal(other.getAttribute("aria-expanded"), "true");
+    assert.equal(other.hasAttribute("aria-pressed"), false);
+    assert.equal(other.classList.contains("today-segment-active"), false);
     await setImpact("Limiting me");
 
     const form = document.querySelector<HTMLFormElement>("form.today-injury-add");
@@ -1502,12 +1532,12 @@ test("switching away from Other drops its specific type", async () => {
     await act(async () => {
       root.render(
         <ToastProvider>
-          <TodayInjuryManager openInjuries={[]} token="t" onRefresh={async () => {}} />
+          <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[]} token="t" onRefresh={async () => {}} />
         </ToastProvider>,
       );
     });
     await click(button(container, EMPTY_INJURY_TRIGGER));
-    await click(button(container, "Can’t find the area? Enter it manually"));
+    await click(button(container, "Enter manually"));
     const area = document.querySelector<HTMLInputElement>("#today-injury-area");
     assert.ok(area);
     await setInput(area, "right hamstring");
@@ -1538,8 +1568,8 @@ test("ankle editor adds one occasional subtype answer, defaults unknown, and hid
   try {
     assert.doesNotMatch(document.body.textContent ?? "", /ankle_scope/);
     const summaryRow = document.querySelector<HTMLButtonElement>(".today-injury-summary-row");
-    if (summaryRow?.getAttribute("aria-expanded") === "false") await click(summaryRow);
-    await click(button(container, "Edit"));
+    if (summaryRow) await click(summaryRow);
+    await click(button(container, "Edit injury"));
     assert.match(document.body.textContent ?? "", /What type of sprain did your clinician describe\?/);
     assert.equal(document.querySelector('input[type="datetime-local"]'), null);
     assert.equal(document.querySelector('select'), null);
@@ -1558,8 +1588,8 @@ test("shoulder editor adds one occasional subtype answer, defaults unknown, and 
   try {
     assert.doesNotMatch(document.body.textContent ?? "", /shoulder_scope/);
     const summaryRow = document.querySelector<HTMLButtonElement>(".today-injury-summary-row");
-    if (summaryRow?.getAttribute("aria-expanded") === "false") await click(summaryRow);
-    await click(button(container, "Edit"));
+    if (summaryRow) await click(summaryRow);
+    await click(button(container, "Edit injury"));
     assert.match(document.body.textContent ?? "", /What shoulder problem did your clinician describe\?/);
     assert.equal(document.querySelector('input[type="datetime-local"]'), null);
     assert.equal(document.querySelector('select'), null);
@@ -1588,7 +1618,7 @@ test(`${area} Today has no worksheet and one ${label} tap records the injury and
     return new Response(JSON.stringify({ open_injuries: [injury] }), { status: 200 });
   }) as typeof fetch;
   try {
-    await act(async () => root.render(<TodayInjuryManager openInjuries={[injury]} token="token" onRefresh={async () => { refreshAfterWriteCounts.push(calls.length); }}
+    await act(async () => root.render(<TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[injury]} token="token" onRefresh={async () => { refreshAfterWriteCounts.push(calls.length); }}
       delayedPrompts={[{ injury_id: "injury", injury_episode_id: "episode", exposure_id: "exposure", region: area.toLowerCase(), question: "After rehab?", options: ["better", "same", "worse", "not_sure"] }]} />));
     assert.doesNotMatch(document.body.textContent ?? "", /Heel-rise|assessor|Achilles assessment|Range of motion|Loading task/);
     assert.equal(document.querySelector('input[type="datetime-local"]'), null);
@@ -1604,25 +1634,87 @@ test(`${area} Today has no worksheet and one ${label} tap records the injury and
 }
 }
 
-test("a failed delayed response cannot block the current worsening report", async () => {
+test("a failed delayed response retries only the failed exposure after saving the injury", async () => {
   const { container, root, cleanup } = mount();
   const original = globalThis.fetch;
   const calls: Array<Record<string, unknown>> = [];
   const refreshAfterWriteCounts: number[] = [];
   const injury = { ...SHOULDER, episode_id: "episode" };
   globalThis.fetch = (async (_input, init) => {
-    calls.push(JSON.parse(String(init?.body)));
-    return new Response(JSON.stringify(calls.length === 1 ? { open_injuries: [injury] } : { detail: "Unavailable" }), { status: calls.length === 1 ? 200 : 500 });
+    const body = JSON.parse(String(init?.body));
+    calls.push(body);
+    const fail = body.exposure_id === "second" && calls.length === 3;
+    return new Response(JSON.stringify(fail ? { detail: "Unavailable" } : { open_injuries: [injury] }),
+      { status: fail ? 500 : 200 });
   }) as typeof fetch;
   try {
-    await act(async () => root.render(<TodayInjuryManager openInjuries={[injury]} token="token" onRefresh={async () => { refreshAfterWriteCounts.push(calls.length); }}
-      delayedPrompts={[{ injury_id: injury.id, injury_episode_id: "episode", exposure_id: "exposure", region: "shoulder", question: "After rehab?", options: ["better", "same", "worse", "not_sure"] }]} />));
-    await click(statusButton(container, "Worse"));
-    assert.deepEqual(calls[0].injuries, [{ flag_id: injury.id, status: "worse" }]);
-    assert.equal(calls[1].response, "worse");
-    assert.deepEqual(refreshAfterWriteCounts, [2], "refresh saved injury even when its delayed response fails");
-    assert.equal(statusButton(container, "Worse").getAttribute("aria-pressed"), "true");
+    const delayedPrompts: NonNullable<TodayCommandView["delayed_rehab_prompts"]> = ["first", "second"].map(exposure_id => ({
+      injury_id: injury.id, injury_episode_id: "episode", exposure_id, region: "shoulder",
+      question: "After rehab?", options: ["better", "same", "worse", "not_sure"],
+    }));
+    await act(async () => root.render(<TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[injury]} token="token"
+      delayedPrompts={delayedPrompts} onRefresh={async () => { refreshAfterWriteCounts.push(calls.length); }} />));
+    await click(statusButton(container, "Better"));
+    assert.deepEqual(calls[0].injuries, [{ flag_id: injury.id, status: "improving" }]);
+    assert.deepEqual(calls.slice(1).map(body => body.exposure_id), ["first", "second"]);
+    assert.equal(calls[2].response, "better");
+    assert.match(container.textContent ?? "", /Check-in saved · Better/);
+
+    // A new safety report can still be submitted while the earlier response
+    // is pending. It cannot rewrite the answer held for that rehab exposure.
+    const details = await openDetails(container);
+    await click(statusButton(details, "Worse"));
+    assert.deepEqual(calls[3].injuries, [{ flag_id: injury.id, status: "worse" }]);
+    await click(buttonNamed(details, "Retry rehab response"));
+    assert.equal(calls.length, 5);
+    assert.equal(calls[4].exposure_id, "second");
+    assert.equal(calls[4].response, "better");
+    assert.deepEqual(refreshAfterWriteCounts, [3, 4, 5]);
+    assert.equal(container.querySelector(".today-injury-controls"), null);
   } finally { globalThis.fetch = original; cleanup(); }
+});
+
+test("completed rehab needs its own check-in and each injury collapses independently for the training day", async () => {
+  const decision: NonNullable<InjuryFlagRecord["rehab_decision"]> = {
+    outcome: "prescribed_rehab", stage: "restore", summary: "", reason_codes: [],
+    schedule: { state: "already_completed", reason: "Logged rehab", next_due_day: "2026-07-31" },
+  };
+  const injury: InjuryFlagRecord = { ...SHOULDER, episode_id: "episode", rehab_decision: decision,
+    clinician_clearance: { episode_id: "episode", scopes: ["rehab", "training"], source: "athlete_reported", externally_verified: false } };
+  const second = { ...injury, id: "another", episode_id: "another-episode", label: "Chest strain", clinician_clearance: null };
+  const { container, root, cleanup } = mount();
+  const { calls, restore } = stubCheckin({ openInjuries: [injury, second] });
+
+  async function render(trainingDay: string, first: InjuryFlagRecord) {
+    await act(async () => root.render(<TodayInjuryManager healthConsentGranted trainingDay={trainingDay} openInjuries={[first, second]}
+      rehabTargets={{ [first.id]: "#exercise" }} token="token" onRefresh={async () => {}} />));
+  }
+
+  try {
+    await render("2026-07-30", { ...injury, rehab_decision: { ...decision, schedule: { state: "due", reason: "" } } });
+    const [firstCard, secondCard] = container.querySelectorAll<HTMLElement>(".today-injury-item");
+    assert.equal(firstCard.querySelector("a")?.textContent?.trim(), "Start rehab");
+    assert.equal(firstCard.querySelector(".today-injury-status-row"), null);
+    await render("2026-07-30", { ...injury, rehab_decision: { ...decision,
+      schedule: { state: "already_completed", reason: "Allocated to your started session." } } });
+    assert.equal(firstCard.querySelector("a")?.textContent?.trim(), "Continue rehab");
+    assert.doesNotMatch(firstCard.textContent ?? "", /Rehab completed/);
+    await render("2026-07-30", injury);
+    assert.match(firstCard.textContent ?? "", /Rehab completed/);
+    assert.match(firstCard.textContent ?? "", /Stage 2\/5/);
+    await click(statusButton(firstCard, "Better"));
+    assert.deepEqual(calls, [{ injuries: [{ flag_id: injury.id, status: "improving" }] }]);
+    assert.match(firstCard.textContent ?? "", /Restore · Stage 2\/5 · Non-contact training/);
+    assert.match(firstCard.textContent ?? "", /Check-in saved · Better/);
+    assert.equal(firstCard.querySelector(".today-injury-controls"), null);
+    assert.ok(statusButton(secondCard, "Better"));
+    await click(statusButton(secondCard, "Same"));
+    assert.equal(secondCard.querySelector(".today-injury-controls"), null);
+    await render("2026-07-31", injury);
+    assert.ok(statusButton(firstCard, "Better"));
+    assert.ok(statusButton(secondCard, "Same"));
+    assert.doesNotMatch(container.textContent ?? "", /Check-in saved/);
+  } finally { restore(); cleanup(); }
 });
 
 test("a skin injury card shows only skin care, and not twice when Today already leads with it", async () => {
@@ -1631,7 +1723,7 @@ test("a skin injury card shows only skin care, and not twice when Today already 
     reason_codes: ["surface_wound_care"], stage: "calm" as const } };
   const render = async (todaySafetyNoticeInjuryId: string | null) => {
     await act(async () => {
-      root.render(<TodayInjuryManager openInjuries={[skin]} todaySafetyNoticeInjuryId={todaySafetyNoticeInjuryId}
+      root.render(<TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[skin]} todaySafetyNoticeInjuryId={todaySafetyNoticeInjuryId}
         token="t" onRefresh={async () => {}} />);
     });
   };
@@ -1639,7 +1731,7 @@ test("a skin injury card shows only skin care, and not twice when Today already 
   await render("another-injury");
   const text = container.textContent ?? "";
   assert.match(text, /Keep contact off it/);
-  assert.equal(container.querySelector(".today-injury-summary-row")?.getAttribute("aria-expanded"), "false");
+  assert.equal(container.querySelector(".today-injury-controls"), null);
   assert.equal(container.querySelector(".today-injury-guidance")?.closest("[hidden]"), null,
     "contact restriction must remain visible when the injury controls are collapsed");
   assert.doesNotMatch(text, /Stage:|Stage 1 of 5|Recovery monitoring|skin-care guidance for this injury/);
@@ -1655,12 +1747,11 @@ test("an injury without published exercises keeps its actual stage and content m
     outcome: "unsupported_prescription", summary: "No suitable rehab is available for this injury yet.",
     reason_codes: ["unsupported_injury_policy"], stage: "calm" as const } };
   await act(async () => {
-    root.render(<TodayInjuryManager openInjuries={[stiffness]} token="t" onRefresh={async () => {}} />);
+    root.render(<TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[stiffness]} token="t" onRefresh={async () => {}} />);
   });
   const text = container.textContent ?? "";
-  assert.match(text, /Stage: Calm/);
-  assert.match(text, /CALM → RESTORE → LOAD → DYNAMIC → RETURN/);
-  await act(async () => (document.querySelector(".today-injury-summary-row") as HTMLButtonElement).click());
+  assert.match(text, /Calm/);
+  assert.match((await openDetails(container)).textContent ?? "", /CALM → RESTORE → LOAD → DYNAMIC → RETURN/);
   assert.match(container.textContent ?? "", /No rehab exercises available for this stage yet\./);
   cleanup();
 });
@@ -1702,7 +1793,7 @@ test("cancelling a draft resets location and answers before another injury", asy
     const trigger = button(container, EMPTY_INJURY_TRIGGER);
     trigger.focus();
     await click(trigger);
-    await click(button(container, "Can’t find the area? Enter it manually"));
+    await click(button(container, "Enter manually"));
     await setInput(document.querySelector<HTMLInputElement>('#today-injury-area')!, "Left shin");
     await setImpact("Can’t train normally");
     await click(button(container, "Bruise"));
@@ -1719,25 +1810,28 @@ test("cancelling a draft resets location and answers before another injury", asy
   } finally { unmountMain(container, root); }
 });
 
-test("clearance is visible on a closed injury and opening it retires the discovery hint", async () => {
-  const key = "discovery-injury-clearance-seen";
-  window.localStorage.removeItem(key);
+test("clearance opens from details and contains the compact self-reported form", async () => {
   const injury = { ...SHOULDER, episode_id: "episode-1" };
   const ui = mount();
   try {
-    await act(async () => ui.root.render(<ToastProvider><TodayInjuryManager openInjuries={[injury]} token="token" onRefresh={async () => {}} /></ToastProvider>));
-    assert.equal(ui.container.querySelector(".today-injury-controls")?.hasAttribute("hidden"), true);
-    const clearance = ui.container.querySelector<HTMLButtonElement>('[aria-label="Report clearance"]')!;
-    assert.ok(clearance);
-    assert.equal(clearance.closest("[hidden]"), null);
-    assert.match(ui.container.querySelector(".injury-discovery-hint")?.textContent ?? "", /what your clinician says you can do/);
+    await act(async () => ui.root.render(<ToastProvider><TodayInjuryManager healthConsentGranted trainingDay="2026-07-30"
+      openInjuries={[injury]} token="token" onRefresh={async () => {}} /></ToastProvider>));
+    assert.equal(ui.container.querySelector('[aria-label="Report clearance"]'), null);
+    const details = await openDetails(ui.container);
+    const clearance = details.querySelector<HTMLButtonElement>('[aria-label="Report clearance"]')!;
+    clearance.focus();
     await click(clearance);
-    assert.equal(window.localStorage.getItem(key), "1");
-    assert.equal(ui.container.querySelector(".injury-discovery-hint"), null);
-    const sheet = document.querySelector('[role="dialog"]')!;
-    assert.match(sheet.textContent ?? "", /The rehab exercises your clinician allows/);
-    assert.match(sheet.textContent ?? "", /does not issue or verify medical clearance/);
-  } finally { ui.cleanup(); window.localStorage.removeItem(key); }
+    const sheet = document.querySelector<HTMLElement>(".injury-clearance-sheet")!;
+    assert.ok(details.closest("[inert]"));
+    assert.equal(sheet.querySelectorAll('input[type="radio"]').length, 7);
+    assert.match(sheet.textContent ?? "", /Record what your clinician has approved/);
+    assert.match(sheet.textContent ?? "", /Self-reported clearance. Injury restrictions and safety checks still apply/);
+    await act(async () => {
+      document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      await new Promise(resolve => setTimeout(resolve, 230));
+    });
+    assert.equal(document.activeElement, clearance);
+  } finally { ui.cleanup(); }
 });
 
 test("a medical hold stays visible when collapsed even beside permissive reported clearance", async () => {
@@ -1746,13 +1840,64 @@ test("a medical hold stays visible when collapsed even beside permissive reporte
   }, rehab_decision: { outcome: "medical_review", summary: "Get this injury checked before training.", reason_codes: ["red_flag_medical_gate"] } };
   const ui = mount();
   try {
-    await act(async () => ui.root.render(<ToastProvider><TodayInjuryManager openInjuries={[injury]} token="token" onRefresh={async () => {}} /></ToastProvider>));
+    await act(async () => ui.root.render(<ToastProvider><TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[injury]} token="token" onRefresh={async () => {}} /></ToastProvider>));
     const guidance = ui.container.querySelector('[aria-label="Guidance"]')!;
     assert.ok(guidance);
     assert.equal(guidance.closest("[hidden]"), null);
     assert.match(guidance.textContent ?? "", /reported warning sign needs medical review/);
     assert.match(guidance.textContent ?? "", /checked before training/);
     assert.equal(ui.container.querySelectorAll('[aria-label="Guidance"]').length, 1);
-    assert.match(ui.container.querySelector(".injury-clearance")?.textContent ?? "", /Contact training/);
+    assert.match(ui.container.querySelector(".today-injury-summary-row")?.textContent ?? "", /Full training \/ contact/);
   } finally { ui.cleanup(); }
+});
+
+test("saved injuries show the canonical type icon and normalized highlight", () => {
+  const { container, root } = mountMain([
+    { ...BLISTER, id: "oblique", body_area: "Internal obliques", label: "Internal obliques",
+      description: "pulled it", canonical_location: "obliques", display_injury_type: "strain" },
+    { ...BLISTER, id: "unknown", body_area: "Unrecognised", label: "Unrecognised",
+      description: "", display_injury_type: null },
+    { ...BLISTER, id: "rupture", body_area: "Left Achilles", label: "Left Achilles rupture",
+      description: "pain. ruptured Achilles", display_injury_type: "tendon_rupture" },
+  ]);
+  try {
+    const icons = [...container.querySelectorAll(".today-injury-summary-icon")];
+    assert.ok(icons[0]?.querySelector(".anatomy-highlight"));
+    assert.ok(icons[0]?.querySelector('[data-icon="zap"]'));
+    assert.equal(icons[1]?.querySelector(".anatomy-highlight"), null);
+    assert.ok(icons[1]?.querySelector('[data-icon="ellipsis"]'));
+    assert.ok(icons[2]?.querySelector('[data-icon="unlink"]'));
+  } finally {
+    unmountMain(container, root);
+  }
+});
+
+test("Add injury highlights Core when the matched area is internal obliques", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => Response.json([{
+    location: "obliques", area: "internal obliques", side: "", detail: "internal obliques strain",
+    trigger: null, injury_type: "strain",
+  }]);
+  const { container, root } = mountMain();
+  try {
+    await click(button(container, EMPTY_INJURY_TRIGGER));
+    await click(button(container, "Enter manually"));
+    const area = document.querySelector<HTMLInputElement>("#today-injury-area");
+    assert.ok(area);
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value")?.set;
+    assert.ok(setter);
+    await act(async () => {
+      setter.call(area, "internal obliques strain");
+      area.dispatchEvent(new window.Event("input", { bubbles: true }));
+    });
+    await click(button(container, "Find matching area"));
+    const selection = document.querySelector(".today-injury-selection");
+    assert.equal(selection?.querySelector("strong")?.textContent, "Internal obliques");
+    assert.ok(selection?.querySelector(".anatomy-highlight"));
+    assert.equal(document.querySelector('[aria-label="Core"]')?.getAttribute("aria-pressed"), "true");
+    assert.ok(document.querySelector('[data-icon="zap"]'));
+  } finally {
+    unmountMain(container, root);
+    globalThis.fetch = originalFetch;
+  }
 });

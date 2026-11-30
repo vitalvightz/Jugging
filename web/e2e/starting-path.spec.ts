@@ -398,11 +398,12 @@ for (const width of [320, 390, 1280]) {
     await page.screenshot({ path: test.info().outputPath(`no-plan-injury-${width}.png`), fullPage: true });
 
     await manager.locator(".today-injury-summary-row").click();
-    await manager.getByRole("button", { name: "Better", exact: true }).click();
+    const details = page.getByRole("dialog", { name: "Injury details" });
+    await details.getByRole("button", { name: "Better", exact: true }).click();
     await expect.poll(() => writes.length).toBe(2);
     expect(writes[1]).toEqual({ injuries: [{ flag_id: "flag-1", status: "improving" }] });
-    await manager.getByRole("button", { name: "Mark resolved" }).click();
-    await manager.getByRole("button", { name: "Yes, resolve", exact: true }).click();
+    await details.getByRole("button", { name: "Mark resolved" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Yes, resolve", exact: true }).click();
     await expect(manager).toContainText("Nothing flagged right now.");
     expect(writes[2]).toEqual({ injuries: [{ flag_id: "flag-1", status: "resolved" }] });
     // Injury resolved and check-in still due: the tiles fold away again.
@@ -633,11 +634,11 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [390, "dark"],
       scheduledSession: training ? "today" : "next", recoveryDay: !training, startableSession: training });
     await page.goto("/today");
     const watch = page.getByRole("region", { name: "Today's Watch" });
-    await expect(watch.getByRole("link", { name: "Check in to unlxck" })).toHaveAttribute("href", "#today-checkin");
+    await expect(watch.getByRole("link", { name: "Lxcked · Check in to unlxck" })).toHaveAttribute("href", "#today-checkin");
     await expect(page.locator("html")).toHaveAttribute("data-theme", appearance);
     // An open section between dividers on the page, not a filled card.
     await expect(watch).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-    const lock = watch.getByRole("link", { name: "Check in to unlxck" }).locator("[data-watch-mark]");
+    const lock = watch.getByRole("link", { name: "Lxcked · Check in to unlxck" }).locator("[data-watch-mark]");
     await expect(lock).toBeVisible();
     await expect(lock).toHaveAttribute("data-state", "locked");
     await expect(lock.locator("path")).toHaveCount(2);
@@ -651,7 +652,7 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [390, "dark"],
     }), { times: 1 });
     await submit.click();
     await expect(page.getByText("Check-in could not be saved.")).toBeVisible();
-    await expect(watch.getByRole("link", { name: "Check in to unlxck" })).toBeVisible();
+    await expect(watch.getByRole("link", { name: "Lxcked · Check in to unlxck" })).toBeVisible();
     let releaseSave!: () => void;
     const pendingSave = new Promise<void>(resolve => { releaseSave = resolve; });
     let releaseRefresh!: () => void;
@@ -666,7 +667,7 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [390, "dark"],
     }, { times: 1 });
     await submit.click();
     try {
-      await expect(watch.getByRole("link", { name: "Check in to unlxck" })).toBeInViewport();
+      await expect(watch.getByRole("link", { name: "Lxcked · Check in to unlxck" })).toBeInViewport();
       await expect(watch.locator("[data-watch-mark]")).toBeInViewport({ ratio: 1 });
       await expect(watch.getByRole("button", { name: "Open today's Watch" })).toHaveCount(0);
       if (width === 390) await watch.screenshot({ path: test.info().outputPath("watch-saving.png") });
@@ -685,7 +686,7 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [390, "dark"],
     expect(await watch.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     await page.reload();
     await expect(watch.getByRole("heading", { name: longWatch.title })).toBeVisible();
-    await expect(watch.getByRole("link", { name: "Check in to unlxck" })).toHaveCount(0);
+    await expect(watch.getByRole("link", { name: /Check in to unlxck/ })).toHaveCount(0);
     const sessionCard = page.locator("#today-session");
     const order = await sessionCard.evaluate((card) =>
       Boolean(card.compareDocumentPosition(document.querySelector('[aria-labelledby="daily-watch-heading"]')!) & Node.DOCUMENT_POSITION_FOLLOWING));
@@ -744,6 +745,7 @@ test("Today shows a compact completion status above the next session", async ({ 
 
 test("a session save shows only its own XP and the toast leaves with Today", async ({ page, baseURL }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await setup(page, baseURL!, {
     activePlan: true, plan: true, path: "plan_first", scheduledSession: "today",
     startableSession: true, startedSession: true, consent: false,
@@ -790,11 +792,15 @@ test("a session save shows only its own XP and the toast leaves with Today", asy
     await expect(review.getByRole("textbox", { name: "Session Notes (optional)" })).toHaveValue("Keep my reset deliberate.");
     await expect(notifications.locator(".toast-suffix")).toHaveCount(0);
     await notifications.getByRole("button", { name: "Dismiss notification" }).click();
-    await save.click();
+    await Promise.all([
+      page.waitForFunction(() => document.querySelector(".toast-mark path:nth-of-type(2)")?.getAttribute("transform")?.includes("translate(")),
+      save.click(),
+    ]);
     const reward = notifications.locator(".toast").filter({ hasText: "Session complete" });
     await expect(reward).toHaveCount(1);
     await expect(reward.locator(".toast-suffix")).toHaveText("· +50 XP", { useInnerText: true });
-    await expect(reward.locator(".toast-mark").first()).toBeVisible();
+    await expect(reward.locator(".toast-mark")).toHaveAttribute("width", "38");
+    await expect(reward.locator(".toast-mark path").nth(1)).toHaveAttribute("transform", "rotate(11.88 85.06 73.03)");
     await expect(review).toHaveCount(0);
     await expect(page.locator(".fade-through")).toHaveCount(0);
     expect(writes).toBe(2);

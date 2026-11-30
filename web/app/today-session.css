@@ -307,8 +307,12 @@
 
 .sp-session[data-layout="section"] .ex-row-placeholder {
   flex: 0 0 auto;
-  background: var(--bg-stat);
+  background: var(--bg-stat) url("/exercise-placeholder.webp") center / cover no-repeat;
   pointer-events: none;
+}
+
+html[data-theme="light"] .sp-session[data-layout="section"] .ex-row-placeholder {
+  background-image: url("/exercise-placeholder-light.webp");
 }
 
 .sp-session[data-layout="section"] .ex-row-text {
@@ -487,16 +491,9 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
   justify-self: end;
 }
 
-/* No demo video: a type glyph holds the thumbnail's place. */
+/* No demo video: the branded tile holds the thumbnail's place. */
 .sp-session[data-layout="section"] .ex-row-placeholder {
-  display: grid;
-  place-items: center;
-  color: var(--text-muted);
-}
-
-.ex-row-placeholder svg {
-  width: 26px;
-  height: 26px;
+  display: block;
 }
 
 /* -- Injury management: one compact row per injury ------------------------ */
@@ -537,23 +534,49 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
   position: relative;
 }
 
-.today-injury-summary-icon::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 24px;
-  height: 24px;
-  background: var(--danger-ink);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h3l2-5 4 10 2-5h5'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h3l2-5 4 10 2-5h5'/%3E%3C/svg%3E") center / contain no-repeat;
+.injury-anatomy {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  vertical-align: middle;
+  fill: color-mix(in srgb, var(--text-secondary) 30%, var(--bg-stat));
 }
-
+.injury-anatomy .anatomy-contour {
+  fill: color-mix(in srgb, var(--text-secondary) 45%, var(--bg-stat));
+  stroke: var(--bg-stat);
+  stroke-width: 0.8;
+}
+.injury-anatomy .body-map-contours {
+  stroke: color-mix(in srgb, var(--text-primary) 36%, transparent);
+}
+.anatomy-highlight { fill: var(--brand-red); }
+.today-injury-summary-icon > .injury-anatomy { width: 100%; height: 100%; border-radius: inherit; }
+.today-injury-summary-icon > .today-injury-type-icon {
+  width: 14px;
+  height: 14px;
+  box-sizing: content-box;
+  padding: 1px;
+  margin: 0;
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  border-radius: 50%;
+  background: var(--bg-stat);
+}
 .today-injury-summary-text {
   display: flex;
   min-width: 0;
   flex-direction: column;
   gap: 3px;
+}
+
+.today-injury-summary-description {
+  display: grid;
+  gap: 3px;
+}
+
+.today-injury-summary-description:empty {
+  display: none;
 }
 
 .today-injury-summary-text strong {
@@ -566,19 +589,9 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
   font-size: var(--type-body-sm);
 }
 
-.today-injury-summary-text em {
-  color: var(--progress-gold);
-  font-style: normal;
-  font-weight: 600;
-}
-
-/* Under "Stage: Restore": the five steps, then where it goes next. */
-.today-injury-summary-text .injury-stage-meter {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
-  margin-top: 4px;
+.injury-stage-meter {
+  display: grid;
+  gap: 6px;
 }
 
 .injury-stage-meter-steps {
@@ -587,7 +600,7 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
 }
 
 .injury-stage-meter-steps > span {
-  width: 12px;
+  flex: 1;
   height: 4px;
   border-radius: 2px;
   background: var(--border-strong);
@@ -604,133 +617,65 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
   line-height: 1.5;
 }
 
-.injury-stage-entry {
+.injury-stage-meter-text > :not(.sr-only) {
   display: block;
 }
 
-.today-injury-summary-chevron {
-  width: 7px;
-  height: 7px;
-  margin-right: 4px;
-  border-top: 2px solid var(--text-muted);
-  border-right: 2px solid var(--text-muted);
-  transform: rotate(45deg);
-  transition: transform 0.15s ease;
+.injury-stage-meter-text > strong {
+  color: var(--text-primary);
 }
 
-.today-injury-item[data-open] .today-injury-summary-chevron {
-  transform: rotate(135deg);
-}
-
-.today-injury-chips {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0;
-  padding: 12px 12px 12px 74px;
-  border-top: 1px solid var(--border-subtle);
-  color: var(--text-secondary);
-  font-size: var(--type-body-sm);
-}
-
-/* The chips wrap among themselves; Edit (open only) stays pinned right. */
-.today-injury-chip-list {
-  display: flex;
-  flex: 1;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  min-width: 0;
-}
-
-.today-injury-chip-list > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.today-injury-chip-list > span::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--text-muted);
-}
-
-.today-injury-chip-list > span[data-kind="clearance"]::before {
-  background: var(--progress-gold);
+.today-injury-summary-row > .injury-chevron {
+  color: var(--text-muted);
 }
 
 .today-injury-controls {
   display: grid;
-  gap: 12px;
-  padding: 0 12px 12px;
+  gap: 8px;
+  padding: 0 12px 4px;
 }
 
-/* These rows remain outside the collapsible controls; keep their contents
-   aligned with the padded controls rather than the card's clipped edge. */
-.today-injury-item > .injury-clearance,
-.today-injury-item > .today-injury-care {
-  padding-inline: 12px;
+.today-injury-item > .today-injury-care,
+.today-injury-hold {
+  margin: 0 12px 8px;
 }
 
-.today-injury-controls[hidden] {
-  display: none;
-}
-
-@media (max-width: 420px) {
-  .today-injury-chips {
-    padding-left: 12px;
-  }
-}
-
-/* Open, the summary row already names the injury and Edit sits on the chips
-   line, so the meta row (name kept for its accessible text) takes no space. */
-.today-injury-controls .today-injury-meta {
-  display: none;
-}
-
-.today-injury-chips .today-injury-edit {
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin: -8px -8px -8px 0;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
+.today-injury-hold {
   color: var(--text-secondary);
-  cursor: pointer;
+  font-size: var(--type-body-sm);
 }
 
-.today-injury-chips .today-injury-edit svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.today-injury-rehab-completed {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--type-body-sm);
 }
 
-.today-injury-chips .today-injury-edit:hover {
-  background: var(--bg-stat);
+.today-injury-rehab-completed > span {
+  color: var(--success-ink);
+}
+
+.today-injury-detail-trigger {
+  border-top: 1px solid var(--border-subtle);
+  padding-block: 5px;
   color: var(--text-primary);
 }
 
-.today-injury-chips .today-injury-edit:focus-visible {
-  outline: 2px solid var(--brand-red);
-  outline-offset: 2px;
+.today-injury-detail-trigger small {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--type-meta);
 }
 
-.today-injury-chips .today-injury-edit:disabled {
-  cursor: wait;
-  opacity: 0.5;
+.today-injury-controls .injury-rehab-action {
+  min-height: 44px;
+  padding: 8px 12px;
+  color: var(--bg-panel);
+  background: var(--text-primary);
 }
 
-.today-injury-controls .today-injury-name {
-  display: none;
+.today-injury-controls .injury-rehab-action:hover {
+  opacity: 0.88;
 }
 
 /* -- Session preview screen and exercise sheet ------------------------------ */
