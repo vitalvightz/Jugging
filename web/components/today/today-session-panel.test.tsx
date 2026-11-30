@@ -1967,6 +1967,14 @@ for (const saved of [null, "07:30"] as const) {
   });
 }
 
+test("the injury strip stays when no Pull back or Stop verdict leads", () => {
+  const state = contactDayState("modify");
+  state.open_injuries = [{ label: "Left shoulder tightness", body_area: "shoulder" }] as TodayCommandView["open_injuries"];
+  const html = renderPanel(state);
+  assert.match(html, /today-injury-strip-title">Training caution</);
+  assert.match(html, /Training around Left shoulder tightness/);
+});
+
 test("a held session names one severity and offers one skip", () => {
   const state = contactDayState("stop");
   state.today.next_session = { ...state.today.next_session, coach_led_contact: undefined, title: "Strength" };
@@ -1977,7 +1985,8 @@ test("a held session names one severity and offers one skip", () => {
       blocks: [{ block_id: "rdl", block_type: "strength", display_name: "Romanian Deadlift", sets: 3, reps: "8" }] } };
   const html = renderPanel(state);
   assert.doesNotMatch(html, /Training caution/);
-  assert.match(html, /today-injury-strip-title">Stop today</);
+  // Today's verdict card already leads with Stop: no second strip repeats it.
+  assert.doesNotMatch(html, /today-injury-strip/);
   assert.match(html, /Stop today: The injury-loading details/);
   assert.match(html, />Mark skipped</);
   assert.doesNotMatch(html, />Skip session</);

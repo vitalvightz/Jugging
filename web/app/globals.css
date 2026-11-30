@@ -8181,11 +8181,6 @@ html[data-theme="light"] .today-terminal-status {
   color: var(--text-muted);
 }
 
-.today-injury-followup-eyebrow span {
-  color: var(--text-muted);
-  letter-spacing: 0.1em;
-}
-
 /* Numbered questions. Five identical blocks with no ordinal read as an endless
    scroll on a phone; a counter makes the form feel finite. Decorative only —
    the label text is still the accessible name. */
@@ -8212,6 +8207,26 @@ html[data-theme="light"] .today-terminal-status {
   font-size: var(--type-label-xs);
   letter-spacing: 0;
   opacity: 0.75;
+}
+
+/* Infection signs fold to one row that reads its answer ("None"). */
+.today-injury-signs > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.today-injury-signs > summary::-webkit-details-marker {
+  display: none;
+}
+
+.today-injury-signs > summary > .today-field-hint {
+  margin: 0 0 0 auto;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.today-injury-signs:not([open]) > summary > .today-field-hint::after {
+  content: " · Change";
 }
 
 /* "Required" marker on a control that has no default. Quiet enough to scan

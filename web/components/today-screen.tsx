@@ -19,7 +19,7 @@ import { Skeleton } from "@/components/skeleton";
 import { formatTrainingDay } from "@/components/today/format";
 import { AutoHeight } from "@/components/today/auto-height";
 import { TodayDecisionPanel } from "@/components/today/today-decision-panel";
-import { TodayInjuryManager } from "@/components/today/today-injury-manager";
+import { TodayInjuryManager, type TrainingSummary } from "@/components/today/today-injury-manager";
 import { DailyWatchPreview } from "@/components/today/daily-watch-preview";
 import { TodayReadinessForm } from "@/components/today/today-readiness-form";
 import { TodayRiskWatch } from "@/components/today/today-risk-watch";
@@ -188,6 +188,18 @@ export function TodayScreen() {
     [state?.today.training_day],
   );
 
+  // One object per loaded Today state: an injury save compares the one it
+  // started with against the refreshed one to say what changed, if anything.
+  const trainingSummary = useMemo((): TrainingSummary | null => {
+    if (!state) return null;
+    const decision = resolveTodayDecision(state);
+    return {
+      tier: decision.authoritativeTier,
+      held: decision.blocksCurrentSession,
+      // The revision covers the whole prescription; only today's session counts.
+      prescription: decision.sessionIsToday ? state.live_prescription?.revision ?? "" : "",
+    };
+  }, [state]);
   const mergedExerciseMedia = useMemo(
     () => ({ ...exerciseMedia, ...state?.exercise_media }),
     [exerciseMedia, state?.exercise_media],
@@ -578,6 +590,7 @@ export function TodayScreen() {
           token={token}
           healthConsentGranted={hasHealthDataConsent(me)}
           onRefresh={refresh}
+          trainingSummary={trainingSummary}
         />
       ) : token ? (
         <section id="today-injury" className={`panel ${styles.injuryConsent}`} aria-labelledby="today-injury-consent-heading">

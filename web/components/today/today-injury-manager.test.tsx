@@ -7,7 +7,7 @@ import { createRoot, type Root } from "react-dom/client";
 
 import { ToastProvider } from "../toast-provider";
 
-import { TodayInjuryManager } from "./today-injury-manager";
+import { TodayInjuryManager, trainingChangeText, type TrainingSummary } from "./today-injury-manager";
 import type { InjuryFlagRecord, TodayCommandView } from "@/lib/types";
 
 // jsdom has no matchMedia; the card's body-map select reads it on mount.
@@ -392,9 +392,15 @@ test("marking a skin injury worse asks the surface follow-up before saving anyth
     assert.match(details.textContent ?? "", /Any infection signs\?/);
     assert.match(details.textContent ?? "", /Can it stay covered\?/);
     assert.match(details.textContent ?? "", /Is rubbing or contact the problem\?/);
+    // With nothing recorded, infection signs fold to one row reading "None".
+    const signs = details.querySelector<HTMLDetailsElement>(".today-injury-signs")!;
+    assert.equal(signs.open, false);
+    // Read as one answered question; the native disclosure announces collapsed/expanded.
+    assert.equal(signs.querySelector("summary")?.textContent, "Any infection signs? None");
 
     await click(buttonNamed(details, "Open or burst"));
     await click(buttonNamed(details, "Pus"));
+    assert.equal(signs.querySelector("summary")?.textContent, "Any infection signs? 1 selected");
     await click(buttonNamed(details, "Save update"));
 
     assert.equal(calls.length, 1);
@@ -645,8 +651,10 @@ test("the recheck opens on what is stored, so saving it cannot silently clear an
 
     const details = await openDetails(container);
     await click(statusButton(details, "Better"));
-    // Pre-filled from the record: the stored infection sign is still selected.
+    // Pre-filled from the record: the stored infection sign is still selected,
+    // and its folded list starts open so a recorded sign is never hidden.
     assert.equal(buttonNamed(details, "Pus").getAttribute("aria-pressed"), "true");
+    assert.equal(details.querySelector<HTMLDetailsElement>(".today-injury-signs")?.open, true);
     assert.equal(buttonNamed(details, "Open or burst").getAttribute("aria-pressed"), "true");
 
     await click(buttonNamed(details, "Save update"));
@@ -1952,3 +1960,47 @@ test("Add injury highlights Core when the matched area is internal obliques", as
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("the save message names only what actually changed about training", () => {
+  const base: TrainingSummary = { tier: "modify", held: false, prescription: "[]" };
+  assert.equal(trainingChangeText(base, { ...base, tier: "pull_back" }), "Today's guidance changed: Modify today → Pull back today.");
+  assert.equal(trainingChangeText(base, { ...base, held: true }), "Today's session is now on hold.");
+  assert.equal(trainingChangeText({ ...base, held: true }, base), "Today's session is no longer on hold.");
+  assert.equal(trainingChangeText(base, { ...base, prescription: "[true]" }), "Today's session was adjusted.");
+  assert.equal(trainingChangeText(base, { ...base }), "No change to today's training.");
+  // No newer Today state, or none at all: nothing is claimed.
+  assert.equal(trainingChangeText(base, base), null);
+  assert.equal(trainingChangeText(null, base), null);
+  assert.equal(trainingChangeText(base, null), null);
+});
+
+for (const [label, refreshed, message] of [
+  ["a changed guidance level", { tier: "modify", held: false, prescription: "[]" }, "Injury updated. Today's guidance changed: Pull back today → Modify today."],
+  ["an unchanged refresh", { tier: "pull_back", held: false, prescription: "[]" }, "Injury updated. No change to today's training."],
+  ["no refreshed state", null, "Injury updated."],
+] as const) {
+  test(`saving an update confirms it after the refresh: ${label}`, async () => {
+    const injury = mainInjury();
+    const { restore } = stubCheckin({ openInjuries: [injury] });
+    const { container, root, cleanup } = mount();
+    const before: TrainingSummary = { tier: "pull_back", held: false, prescription: "[]" };
+    const render = (summary: TrainingSummary) => root.render(
+      <ToastProvider>
+        <TodayInjuryManager healthConsentGranted trainingDay="2026-07-30" openInjuries={[injury]} token="t"
+          trainingSummary={summary} onRefresh={async () => { if (refreshed) render({ ...refreshed }); }} />
+      </ToastProvider>,
+    );
+    try {
+      await act(async () => render(before));
+      const details = await openDetails(container);
+      await click(statusButton(details, "Better"));
+      await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
+      assert.ok((container.textContent ?? "").includes(message), container.textContent ?? "");
+      if (!refreshed) assert.doesNotMatch(container.textContent ?? "", /No change|guidance changed/);
+    } finally {
+      cleanup();
+      restore();
+    }
+  });
+}
