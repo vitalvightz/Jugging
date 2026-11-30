@@ -290,6 +290,10 @@ def _combat_context_required(row: dict[str, str]) -> bool:
     return (row.get("review_context_required") or "").strip().lower() in {"1", "true", "yes"}
 
 
+def _is_rehab(row: dict[str, str]) -> bool:
+    return row.get("block_type") == "rehab"
+
+
 def build_prompt(row: dict[str, str]) -> str:
     name = (row.get("example_name") or row.get("exercise_key") or "").strip()
     aliases = ", ".join(a for a in (row.get("aliases") or "").split("|") if a.strip())
@@ -297,6 +301,7 @@ def build_prompt(row: dict[str, str]) -> str:
     block_type = (row.get("block_type") or "").strip()
     review_sport = (row.get("review_sport") or "").strip()
     review_context = (row.get("review_context") or "").strip()
+    rehab = _is_rehab(row)
     context_required = _combat_context_required(row)
     lines = [
         "You are checking an exercise demo video for a combat-sports training app.",
@@ -308,7 +313,15 @@ def build_prompt(row: dict[str, str]) -> str:
         lines.append(f"Our coaching cue for it: \"{cue}\"")
     if review_context:
         lines.append(f"Canonical public training context: {review_context}")
-    if context_required:
+    if rehab:
+        lines += [
+            "REQUIRED REHAB CONTEXT: match the exact approved prescription above.",
+            "Confirm the visible movement, body position, side, support, range, resistance and pace.",
+            "Reject extra loading, deeper range, unsupported variations or different movement mechanics.",
+            "Do not infer clinical clearance, prescribe a dose or recommend progression.",
+            "Set context_matches=false if the visible demonstration does not confirm the restrictions.",
+        ]
+    elif context_required:
         lines += [
             f"REQUIRED SPORT CONTEXT: {review_sport or 'combat sport'}.",
             "The video must visibly demonstrate this drill in the required combat-sport context.",
@@ -331,8 +344,12 @@ def build_prompt(row: dict[str, str]) -> str:
         "   any equipment, partner and structure.",
         "4. structure_matches: true only if the drill's structure and training intent are the same",
         "   as the requested exercise and our cue.",
-        "5. context_matches: true only if the visible sport/training context satisfies any REQUIRED",
-        "   SPORT CONTEXT above. If no required context was supplied, return true.",
+        (
+            "5. context_matches: true only if the visible movement satisfies the REQUIRED REHAB CONTEXT."
+            if rehab else
+            "5. context_matches: true only if the visible sport/training context satisfies any REQUIRED "
+            "SPORT CONTEXT above. If no required context was supplied, return true."
+        ),
         "6. added_elements: equipment, constraints, partner behaviour, footwork patterns or drill",
         "   structure in the video that are NOT part of the requested exercise. Empty list if none.",
         "7. form_vs_cue: compare the whole drill with the requested exercise and our cue (structure,",
@@ -340,8 +357,14 @@ def build_prompt(row: dict[str, str]) -> str:
         "   cue'. Only describe what you can see.",
         "8. orientation: 'vertical' if the video is portrait (e.g. a YouTube Short), else 'landscape'.",
         f"9. segment_start / segment_end (MM:SS): the best {MIN_SEGMENT_S}-{MAX_SEGMENT_S} second",
-        "   section to loop as a silent demo. It must show at least two clean, complete reps of the",
-        "   movement, ideally 6-15 seconds, filmed so the whole body is visible. Avoid intros,",
+        (
+            "   section entirely within the first 30 seconds (end <= 00:30), showing the setup and "
+            "at least one complete repetition or the prescribed hold mechanics."
+            if rehab else
+            "   section to loop as a silent demo. It must show at least two clean, complete reps of the "
+            "movement, ideally 6-15 seconds, filmed so the whole body is visible."
+        ),
+        "   Avoid intros,",
         "   talking to camera, text overlays, slow-motion replays and form mistakes being shown.",
         "   Start just before a rep begins and end just after a rep finishes.",
         "   If there is no usable section, return 00:00 for both.",
@@ -427,7 +450,9 @@ def normalize_orientation(value: Any) -> str:
     return "vertical" if _VERTICAL_TERMS.search(text) else "landscape"
 
 
-def parse_review(url: str, text: str, *, context_required: bool = False) -> VideoReview:
+def parse_review(
+    url: str, text: str, *, context_required: bool = False, rehab: bool = False
+) -> VideoReview:
     try:
         data = json.loads(_strip_fences(text))
     except json.JSONDecodeError as exc:
@@ -443,6 +468,10 @@ def parse_review(url: str, text: str, *, context_required: bool = False) -> Vide
         confidence = 0.0
     orientation = normalize_orientation(data.get("orientation"))
     start_s, end_s = clean_segment(data.get("segment_start"), data.get("segment_end"))
+    if rehab and (end_s is None or end_s > 30):
+        start_s = end_s = None
+        if verdict == "match":
+            verdict = "partial"
     raw_added = data.get("added_elements")
     added = tuple(
         str(item).strip()[:80]
@@ -590,7 +619,8 @@ class GeminiVideoReviewer:
         return parse_review(
             url,
             extract_text(body),
-            context_required=_combat_context_required(row),
+            context_required=_combat_context_required(row) or _is_rehab(row),
+            rehab=_is_rehab(row),
         )
 
 
@@ -622,6 +652,7 @@ def _row_is_strong(row: dict[str, str]) -> bool:
     return (
         row.get("ai_verdict") == "match" and confidence >= STOP_CONFIDENCE
         and clean_segment(row.get("ai_start_s"), row.get("ai_end_s"))[0] is not None
+        and (not _is_rehab(row) or (parse_timestamp(row.get("ai_end_s")) or 0) <= 30)
     )
 
 
