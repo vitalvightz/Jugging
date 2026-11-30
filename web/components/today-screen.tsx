@@ -19,7 +19,7 @@ import { Skeleton } from "@/components/skeleton";
 import { formatTrainingDay } from "@/components/today/format";
 import { AutoHeight } from "@/components/today/auto-height";
 import { TodayDecisionPanel } from "@/components/today/today-decision-panel";
-import { TodayInjuryManager } from "@/components/today/today-injury-manager";
+import { TodayInjuryManager, type TrainingSummary } from "@/components/today/today-injury-manager";
 import { DailyWatchPreview } from "@/components/today/daily-watch-preview";
 import { TodayReadinessForm } from "@/components/today/today-readiness-form";
 import { TodayRiskWatch } from "@/components/today/today-risk-watch";
@@ -46,7 +46,7 @@ import {
   withoutInjuryTrackingReminder,
   type TodayDecisionTone,
 } from "@/lib/today-authoritative";
-import type { NutritionWorkspaceState } from "@/lib/types";
+import type { NutritionWorkspaceState, TodayCommandView } from "@/lib/types";
 
 // Same window Plan Detail allows a just-saved plan (5 reads, 1.5s apart).
 const ARRIVAL_MAX_REREADS = 4;
@@ -126,6 +126,24 @@ function TodayVerdict({ tone, kicker, title, line, compact = false }: {
       {line ? <p className={styles.verdictLine}>{line}</p> : null}
     </div>
   );
+}
+
+// One object per loaded Today state: an injury save compares the one it
+// started with against the refreshed one to say what changed, if anything.
+const trainingSummaries = new WeakMap<TodayCommandView, TrainingSummary>();
+function trainingSummaryFor(state: TodayCommandView, decision: ReturnType<typeof resolveTodayDecision>): TrainingSummary {
+  let summary = trainingSummaries.get(state);
+  if (!summary) {
+    const prescription = state.live_prescription;
+    summary = {
+      tier: decision.authoritativeTier,
+      held: decision.blocksCurrentSession,
+      prescription: JSON.stringify(prescription
+        ? [prescription.safety_hold ?? false, prescription.rehab_only ?? false, prescription.changes ?? []] : null),
+    };
+    trainingSummaries.set(state, summary);
+  }
+  return summary;
 }
 
 export function TodayScreen() {
@@ -305,6 +323,7 @@ export function TodayScreen() {
     return <TodayLoadingState />;
   }
   const resolvedDecision = resolveTodayDecision(state);
+  const trainingSummary = trainingSummaryFor(state, resolvedDecision);
   // D-0 is a state, not a session: no session card, no log or repeat actions.
   const fightDay = hasPlan && Boolean(state.today.fight_day);
   const availableRehabInjuries = new Set((state.open_injuries ?? []).filter(injury => {
@@ -578,6 +597,7 @@ export function TodayScreen() {
           token={token}
           healthConsentGranted={hasHealthDataConsent(me)}
           onRefresh={refresh}
+          trainingSummary={trainingSummary}
         />
       ) : token ? (
         <section id="today-injury" className={`panel ${styles.injuryConsent}`} aria-labelledby="today-injury-consent-heading">

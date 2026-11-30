@@ -53,6 +53,7 @@ import type {
   TodayInjuryDeclaration,
   TodayCommandView,
 } from "@/lib/types";
+import { getTierMeta, type TodayDecisionTier } from "@/lib/today";
 import { XP_TOAST_KEYS } from "@/lib/xp-events";
 
 const INJURY_STATUS_ACTIONS: Array<{ value: TodayInjuryCheckinStatus; label: string }> = [
@@ -311,6 +312,25 @@ function getSurfaceGuidance(injury: InjuryFlagRecord): SurfaceGuidance | null {
  * is tracked — the data the dynamic plan engine will later read. It also feeds the
  * risk watch, so the badge stays live while any injury is open.
  */
+/** Today's training decision as Today rendered it. A new object per Today
+ * state, so the same object before and after a save means nothing reloaded. */
+export type TrainingSummary = { tier: TodayDecisionTier; held: boolean; prescription: string };
+
+/** What a save changed about today's training, read from the Today states
+ * before and after it. Null when no newer state arrived: nothing is claimed. */
+export function trainingChangeText(before: TrainingSummary | null | undefined,
+  after: TrainingSummary | null | undefined): string | null {
+  if (!before || !after || before === after) return null;
+  if (before.tier !== after.tier) {
+    return `Today's guidance changed: ${getTierMeta(before.tier).label} → ${getTierMeta(after.tier).label}.`;
+  }
+  if (before.held !== after.held) {
+    return after.held ? "Today's session is now on hold." : "Today's session is no longer on hold.";
+  }
+  if (before.prescription !== after.prescription) return "Today's session was adjusted.";
+  return "No change to today's training.";
+}
+
 export function TodayInjuryManager({
   openInjuries,
   trainingDay,
@@ -321,6 +341,7 @@ export function TodayInjuryManager({
   healthConsentGranted = false,
   token,
   onRefresh,
+  trainingSummary = null,
 }: {
   openInjuries: InjuryFlagRecord[];
   trainingDay: string;
@@ -332,8 +353,21 @@ export function TodayInjuryManager({
   token: string;
   healthConsentGranted?: boolean;
   onRefresh: () => Promise<void>;
+  /** Today's training decision, one object per loaded Today state. */
+  trainingSummary?: TrainingSummary | null;
 }) {
   const { showToast } = useToast();
+  // A saved update is confirmed once the refreshed Today has rendered, so the
+  // message can say what that refresh actually changed about training.
+  const [savedConfirmation, setSavedConfirmation] = useState<{ text: string; before: TrainingSummary | null; xp?: boolean } | null>(null);
+  const shownConfirmation = useRef<object | null>(null);
+  useEffect(() => {
+    if (!savedConfirmation || shownConfirmation.current === savedConfirmation) return;
+    shownConfirmation.current = savedConfirmation;
+    const change = trainingChangeText(savedConfirmation.before, trainingSummary);
+    showToast(change ? `${savedConfirmation.text} ${change}` : savedConfirmation.text,
+      savedConfirmation.xp ? { tone: "success", mergeKeys: XP_TOAST_KEYS.injury } : { tone: "success" });
+  }, [savedConfirmation, trainingSummary, showToast]);
   const [pendingFlagId, setPendingFlagId] = useState<string | null>(null);
   const writeInFlight = useRef(false);
   const [checkins, setCheckins] = useState<Record<string, {
@@ -359,6 +393,7 @@ export function TodayInjuryManager({
   const [surfaceAnswers, setSurfaceAnswers] = useState<SurfaceFollowUpAnswers>(
     EMPTY_SURFACE_ANSWERS,
   );
+  const [surfaceSignsOpen, setSurfaceSignsOpen] = useState(false);
   const surfaceFollowUpStatus = SURFACE_FOLLOW_UP_STATUS[surfaceFollowUpMode];
   const isSurfaceRecheck = surfaceFollowUpMode === "recheck";
   const isSurfaceInitial = surfaceFollowUpMode === "initial";
@@ -453,11 +488,13 @@ export function TodayInjuryManager({
     return results;
   }
 
-  async function refreshInjury() {
+  async function refreshInjury(): Promise<boolean> {
     try {
       await onRefresh();
+      return true;
     } catch {
       showToast("Injury saved. Could not refresh Today.", { tone: "error" });
+      return false;
     } finally {
       // Release the guard even if the Today refresh fails.
       writeInFlight.current = false;
@@ -497,6 +534,8 @@ export function TodayInjuryManager({
     writeInFlight.current = true;
     setPendingFlagId(flagId);
     let injurySaved = false;
+    let confirmation: string | null = null;
+    const before = trainingSummary;
     try {
       const response = await submit([declaration ?? { flag_id: flagId, status }], false);
       injurySaved = true;
@@ -543,9 +582,7 @@ export function TodayInjuryManager({
       ) {
         showToast("Injury updated. Protect it from rubbing or contact.", { tone: "info" });
       } else if (!responseNeedsRetry) {
-        showToast(status === "resolved" ? "Injury resolved." : "Injury updated.", {
-          tone: "success",
-        });
+        confirmation = status === "resolved" ? "Injury resolved." : "Injury updated.";
       }
       if (responseNeedsRetry) {
         showToast("Injury updated. Retry the rehab response to finish your check-in.", { tone: "error" });
@@ -558,7 +595,7 @@ export function TodayInjuryManager({
       // One fresh command after both writes, including a failed delayed answer.
       // Do not spend a full Today build between two parts of the same tap.
       if (injurySaved) {
-        await refreshInjury();
+        if (await refreshInjury() && confirmation) setSavedConfirmation({ text: confirmation, before });
       } else {
         writeInFlight.current = false;
         setPendingFlagId(null);
@@ -576,7 +613,9 @@ export function TodayInjuryManager({
     // Pre-filled with what is on record, so an untouched answer is preserved
     // rather than blanked by the act of rechecking. (A freshly added injury has
     // nothing on record yet, so this opens on blanks — the baseline to capture.)
-    setSurfaceAnswers(answersFromInjury(injury));
+    const answers = answersFromInjury(injury);
+    setSurfaceAnswers(answers);
+    setSurfaceSignsOpen(answers.infection_signs.length > 0);
     setSurfaceFollowUpMode(mode);
     setSurfaceFollowUpId(injury.id);
   }
@@ -641,6 +680,7 @@ export function TodayInjuryManager({
 
   async function addInjury(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const before = trainingSummary;
     if (isAdding) {
       return;
     }
@@ -697,7 +737,7 @@ export function TodayInjuryManager({
       setNewZone("");
       setAddMissing(null);
       setIsAddFormOpen(false);
-      showToast(editingFlagId ? "Injury updated." : "Injury added.", { tone: "success", mergeKeys: XP_TOAST_KEYS.injury });
+      setSavedConfirmation({ text: editingFlagId ? "Injury updated." : "Injury added.", before, xp: true });
       setEditingFlagId(null);
       // A skin injury is routed by what the skin is doing, so ask the five
       // surface questions immediately instead of waiting for a later easing /
@@ -910,7 +950,6 @@ export function TodayInjuryManager({
                       <div className="today-injury-followup-head">
                         <p className="today-injury-followup-eyebrow">
                           {isSurfaceRecheck ? "Skin recheck" : "Skin check"}
-                          <span aria-hidden="true"> · 5 quick questions</span>
                         </p>
                         <p className="today-injury-confirm-text">
                           {isSurfaceRecheck
@@ -935,16 +974,19 @@ export function TodayInjuryManager({
                         onChange={(value) => setSurfaceAnswers((current) => ({ ...current, bleed: value }))}
                         columns={2}
                       />
-                      <div className="today-field-group">
-                        <p className="today-field-label">Any infection signs?</p>
-                        {/* Multi-select, unlike every other control in this panel — say
-                            so and keep a live count, so "none picked" reads as an
-                            answered question rather than a skipped one. */}
-                        <p className="today-field-hint" aria-live="polite">
-                          {surfaceAnswers.infection_signs.length
-                            ? `${surfaceAnswers.infection_signs.length} selected`
-                            : "Tap any that apply. None is fine."}
-                        </p>
+                      {/* Multi-select and the longest list here: it folds to one
+                          row reading its answer, so "None" reads as answered. It
+                          opens on load when a sign is already recorded. */}
+                      <details key={injury.id} className="today-field-group today-injury-signs" open={surfaceSignsOpen}>
+                        <summary className="today-field-label">
+                          Any infection signs?
+                          <span className="today-field-hint" aria-live="polite">
+                            {surfaceAnswers.infection_signs.length
+                              ? `${surfaceAnswers.infection_signs.length} selected`
+                              : "None"}
+                          </span>
+                        </summary>
+                        <p className="today-field-hint">Tap any that apply.</p>
                         {/* One per row: these labels are the longest in the panel
                             and will not share a line on a phone without being
                             broken across two. */}
@@ -966,7 +1008,7 @@ export function TodayInjuryManager({
                             );
                           })}
                         </div>
-                      </div>
+                      </details>
                       <SegmentGroup
                         label="Can it stay covered?"
                         value={surfaceAnswers.coverable}

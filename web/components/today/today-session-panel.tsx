@@ -1491,6 +1491,11 @@ export function TodaySessionPanel({
     ? []
     : sessionSummaryChips(showStructuredBlocks ? current.sessions : [], duration, session.effective_load);
   const injuryText = injuryStripText(state.open_injuries ?? []);
+  // Today's verdict card already leads with Pull back or Stop and its safety
+  // line, so a strip repeating (or softening) that verdict here is dropped.
+  // The held-session copy, skip action and Injuries section still apply.
+  const verdictLeadsSafety = resolvedDecision.sessionIsToday && resolvedDecision.primaryMessageKind === "decision"
+    && (resolvedDecision.authoritativeTier === "pull_back" || resolvedDecision.authoritativeTier === "stop");
   // A different session taking the card (today's logged, next one up) fades
   // in as a handoff rather than swapping in one frame.
   const cardKey = `${session.session_id ?? ""}:${session.calendar_date ?? ""}:${isSessionPreview ? "preview" : "today"}`;
@@ -1613,7 +1618,7 @@ export function TodaySessionPanel({
             ) : null}
           </div>
         </div>
-        {injuryText && !safeSession && !isSessionPreview ? (
+        {injuryText && !safeSession && !isSessionPreview && !verdictLeadsSafety ? (
           <a href="#today-injury" className="today-injury-strip">
             <ToolIcon name="shield" />
             <span className="today-injury-strip-text">
