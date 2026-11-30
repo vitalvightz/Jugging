@@ -1025,7 +1025,9 @@ export function TodaySessionPanel({
           ? { planId: state.active_plan.id, sessionId: session.session_id }
           : null,
       );
-      await onRefresh();
+      // The save is confirmed: Today catches up in the background rather
+      // than holding the tap until a full reload returns.
+      void onRefresh();
       if (nextStatus === "done" || nextStatus === "modified") offerPushNotifications(token);
       return true;
     } catch (error) {
