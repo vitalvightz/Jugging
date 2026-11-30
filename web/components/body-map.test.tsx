@@ -145,7 +145,8 @@ test("injury aliases highlight drawn sections while preserving laterality", () =
   assert.deepEqual(paths("hammy"), [...paths("Left hamstring"), ...paths("Right hamstring")]);
   assert.equal(paths("Left arm").length, 3);
   assert.deepEqual(paths("Unrecognised wording"), []);
-  for (const location of Object.keys(anatomyAliases)) {
+  for (const [location, aliases] of Object.entries(anatomyAliases)) {
     assert.ok(paths("", location).length, location);
+    for (const alias of aliases) assert.ok(paths(alias).length, `${location}: ${alias}`);
   }
 });

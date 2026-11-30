@@ -151,6 +151,9 @@ def test_today_payload_classifies_display_type_from_shared_synonyms() -> None:
         {"body_area": "knee", "description": "ACL tear"},
         {"body_area": "shoulder", "description": "no fracture"},
         {"body_area": "hip", "description": "post-surgery"},
+        {"body_area": "Right shoulder", "description": "Right shoulder: no fracture"},
+        {"body_area": "hip", "description": "post-op"},
+        {"body_area": "hip", "description": "post op"},
     ])
-    assert [row["display_injury_type"] for row in rows] == ["sprain", "strain", "acl_tear", None, "post_surgery"]
+    assert [row["display_injury_type"] for row in rows] == ["sprain", "strain", "acl_tear", None, "post_surgery", None, "post_surgery", "post_surgery"]
     assert rows[1]["canonical_location"] == "obliques"
