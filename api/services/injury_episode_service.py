@@ -127,6 +127,26 @@ def impact_rise(row: Mapping[str, Any], observations: list[dict], *, as_of: date
     return {"from_impact": previous, "to_impact": current, "changed_at": changed_at.isoformat()}
 
 
+RESOLVE_SUGGESTION_REPORTS = 3
+
+
+def resolve_suggested(row: Mapping[str, Any], observations: list[dict], *, as_of: datetime) -> bool:
+    """A minor injury the athlete keeps reporting Better may be settled.
+
+    Mild (not limiting), not a system-set skin severity, and the athlete's last
+    few explicit reports are all Better. Only a prompt: the athlete decides
+    whether to mark it resolved, and nothing else changes.
+    """
+    if (row.get("severity") != "mild" or row.get("severity_source") == "surface_system"
+            or row.get("status") == "resolved" or row.get("latest_reported_status") != "improving"):
+        return False
+    reports = sorted(((stamp, (e.get("payload") or {}).get("latest_reported_status")) for e in observations
+                      if e.get("event_type") == "injury_checkin" and (e.get("payload") or {}).get("explicit_report") is True
+                      and (stamp := instant(e.get("created_at"))) and stamp <= as_of), key=lambda item: item[0])
+    recent = [status for _, status in reports[-RESOLVE_SUGGESTION_REPORTS:]]
+    return len(recent) == RESOLVE_SUGGESTION_REPORTS and all(status == "improving" for status in recent)
+
+
 def apply_episode_observations(injury: dict, observations: list[dict], *, as_of: datetime | None = None) -> dict:
     row = dict(injury)
     row.pop("clinician_clearance", None)
@@ -165,6 +185,7 @@ def apply_episode_observations(injury: dict, observations: list[dict], *, as_of:
         setbacks.append(row["updated_at"])
     row["assessment_setback_at"] = max((instant(v) for v in setbacks if instant(v)), default=None)
     row["impact_rise"] = impact_rise(row, observations, as_of=context.as_of)
+    row["resolve_suggested"] = resolve_suggested(row, observations, as_of=context.as_of)
     def timestamp(value):
         return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
     # A clearance stays until the athlete changes it. A later Worse pauses rehab

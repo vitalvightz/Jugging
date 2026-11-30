@@ -65,3 +65,21 @@ def test_coach_sees_a_recent_rise_only_while_injuries_are_shared(camp):  # noqa:
     assert row["impact_rise"]["from_impact"] == "not_limiting" and row["impact_rise"]["to_impact"] == "limiting"
     connection["share_injuries"] = False
     assert client.get(BASE + "/injuries/rehab", headers=AS_COACH).json() == {"shared": False, "injuries": []}
+
+
+def _report(status, days_ago, severity="mild"):
+    return {**_event(severity, days_ago), "payload": {"severity": severity, "latest_reported_status": status,
+                                                      "explicit_report": True}}
+
+
+def test_a_minor_injury_reported_better_three_times_suggests_resolving():
+    from api.services.injury_episode_service import resolve_suggested
+    better = [_report("ongoing", 9), _report("improving", 6), _report("improving", 4), _report("improving", 1)]
+    mild = _injury("mild", latest_reported_status="improving")
+    assert resolve_suggested(mild, better, as_of=NOW) is True
+    # Not after a Same in the last three, not while limiting, not for system-set skin severity.
+    assert resolve_suggested(mild, better[:-1] + [_report("ongoing", 1)], as_of=NOW) is False
+    assert resolve_suggested(_injury("moderate", latest_reported_status="improving"), better, as_of=NOW) is False
+    assert resolve_suggested({**mild, "severity_source": "surface_system"}, better, as_of=NOW) is False
+    assert resolve_suggested(mild, better[-2:], as_of=NOW) is False
+    assert apply_episode_observations(mild, better, as_of=NOW)["resolve_suggested"] is True

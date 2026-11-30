@@ -1518,6 +1518,7 @@ export type InjuryFlagRecord = {
   rehab_decision: InjuryRehabDecisionRecord | null;
   clinician_clearance: AthleteClearanceReport | null;
   impact_rise: InjuryImpactRise | null;
+  resolve_suggested: boolean;
   resolved_at: string | null;
   created_at: string;
   updated_at: string;

@@ -1600,6 +1600,19 @@ test("injury details flag a recent rise in training impact", async () => {
   } finally { unmountMain(container, root); }
 });
 
+test("a minor injury reported better three times running suggests resolving it", async () => {
+  const { container, root } = mountMain([mainInjury({ resolve_suggested: true })]);
+  try {
+    const details = await openDetails(container);
+    assert.match(details.querySelector('.injury-resolve-suggestion[role="note"]')?.textContent ?? "", /better three times running/);
+    assert.ok(buttonNamed(details, "Mark resolved"));
+  } finally { unmountMain(container, root); }
+  const steady = mountMain([mainInjury()]);
+  try {
+    assert.equal((await openDetails(steady.container)).querySelector(".injury-resolve-suggestion"), null);
+  } finally { unmountMain(steady.container, steady.root); }
+});
+
 test("ankle editor no longer asks for a sprain subtype and hides internal markers", async () => {
   const { calls, restore } = stubCheckin();
   const { container, root } = mountMain([mainInjury({ body_area: "Left ankle", description: "sprain [training_impact:limiting] [ankle_scope:unknown]" })]);

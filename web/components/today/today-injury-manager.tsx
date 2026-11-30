@@ -1115,6 +1115,8 @@ export function TodayInjuryManager({
                           setNewZone(""); setBodyMapVisible(false); setManualArea(false); setNotesOpen(false); setAddMissing(null);
                           setIsAddFormOpen(true);
                         }}>Edit injury <InjuryChevron /></button>
+                      {injury.resolve_suggested ? <p className="injury-resolve-suggestion" role="note">
+                        You’ve said it’s better three times running. If it’s settled, mark it resolved.</p> : null}
                       <button type="button" className="injury-detail-link injury-resolve-link" disabled={isLocked}
                         aria-haspopup="dialog" onClick={() => handleInjuryAction(injury, "resolved")}>Mark resolved</button>
                     </div>

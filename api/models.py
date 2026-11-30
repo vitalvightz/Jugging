@@ -2152,6 +2152,8 @@ class InjuryFlagRecord(BaseModel):
     rehab_decision: InjuryRehabDecisionRecord | None = None
     clinician_clearance: AthleteClearanceReport | None = None
     impact_rise: InjuryImpactRise | None = None
+    # A minor injury reported Better several times running; a prompt only.
+    resolve_suggested: bool = False
     resolved_at: str | None = None
     created_at: str = ""
     updated_at: str = ""
