@@ -1,4 +1,5 @@
 "use client";
+import { DiscoveryHint } from "@/components/once-hint";
 
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import {
@@ -603,6 +604,8 @@ export function TrainingVideos({ token, target, viewer = "athlete", athleteId, l
         </div>
       </>}
     </div> : null}
+    {athlete && attachable && !recording && !rows.length && kinds.video
+      ? <DiscoveryHint id="training-form-video" text="Attach a photo or video to check your form later or share it with your coach." /> : null}
     {!heading && ((attachable && !recording) || rows.length) ? <div className={styles.bar}>
       {attachControl}
       {attachable && !recording && dropKinds.length ? <span className={styles.dropHint}>or drop one here</span> : null}

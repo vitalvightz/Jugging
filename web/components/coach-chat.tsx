@@ -28,6 +28,7 @@ import { formatAppDate } from "@/lib/date-format";
 import { lockOverlayScroll } from "@/lib/overlay-scroll-lock";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import { SLIDE_TO_CANCEL_PX, useHoldToRecord } from "@/lib/use-hold-to-record";
+import { DiscoveryHint } from "@/components/once-hint";
 import { useSheetExit } from "@/lib/use-sheet-exit";
 import styles from "./coach-chat.module.css";
 
@@ -910,6 +911,7 @@ function ChatThread({ token, me, role, row, initialQuote, onBack, onRow }: {
       {problem ? <p className={styles.problem} role="alert">{problem}<button type="button" onClick={() => setProblem("")} aria-label="Dismiss">×</button></p> : null}
       {reporting ? <ReportForm token={token} message={reporting} onDone={() => setReporting(null)} /> : null}
 
+      {row.active && !recording ? <DiscoveryHint id="chat-voice-note" text="Hold the mic to record a voice note. Slide left to cancel." /> : null}
       {row.active ? (
         <div className={styles.composer}>
           {replyTo || quote ? (

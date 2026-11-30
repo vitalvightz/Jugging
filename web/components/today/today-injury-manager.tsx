@@ -12,6 +12,7 @@ import {
   type BodyMapSide,
 } from "@/components/body-map";
 import { InjuryNoteLookup } from "@/components/injury-note-lookup";
+import { DiscoveryHint } from "@/components/once-hint";
 import { LevelSlider } from "@/components/rating-controls";
 import { Collapse } from "@/components/today/collapse";
 import { InjuryTypeIcon, displayedInjuryType } from "./injury-type-icon";
@@ -922,6 +923,7 @@ export function TodayInjuryManager({
                   <p className="today-field-label today-injury-status-label">{newDelayedPrompt
                     ? "How’s your injury after yesterday’s rehab?" : detailsOpen ? "Update injury" : "How’s your injury?"}</p>
                 </div>
+                {detailsOpen ? <DiscoveryHint id="today-injury-daily-update" text="Tap Better, Same or Worse each day. Your answers move your rehab on." /> : null}
                 <div className="today-segment-row today-injury-status-row" role="group" aria-label={`Update ${injuryLabel}`}>
                   {INJURY_STATUS_ACTIONS.map(action => {
                     const awaiting = surfaceFollowUp && action.value === surfaceFollowUpStatus;
