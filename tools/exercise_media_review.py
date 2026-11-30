@@ -600,6 +600,14 @@ class GeminiVideoReviewer:
             response = self._post(payload)
         if response.status_code == 429:
             raise _quota_error(response, self.api_key)
+        if response.status_code == 403 and not re.search(
+            r"API_KEY_[A-Z_]+|SERVICE_DISABLED|BILLING_DISABLED|ACCESS_TOKEN_SCOPE_INSUFFICIENT",
+            response.text,
+            re.IGNORECASE,
+        ):
+            # A generic 403 can be specific to the supplied YouTube video.
+            # Consume this candidate and let the bounded search try another.
+            raise GeminiError(f"HTTP 403: {_safe_error_detail(response.text, self.api_key)}")
         if response.status_code in {401, 402, 403}:
             labels = {
                 401: "authentication failed",
