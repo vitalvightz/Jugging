@@ -368,7 +368,7 @@ test.describe("voice notes are recorded by holding the mic", () => {
     expect(sent).toHaveLength(0);
 
     // Holding Enter repeats the key: it starts one recording, never restarts it.
-    await page.getByRole("button", { name: "Dismiss" }).click();
+    await page.getByRole("button", { name: "Dismiss", exact: true }).click();
     const before = await page.evaluate(() => (window as unknown as { micRequests: number }).micRequests);
     await mic.focus();
     await page.keyboard.down("Enter");

@@ -1,5 +1,6 @@
 "use client";
 
+import { DiscoveryHint } from "@/components/once-hint";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ApiError, importPlanText, type PlanImportResult } from "@/lib/api";
 import type { CustomPlanInput, ImportFlag, NeedsDay } from "@/lib/api-schema.generated";
@@ -252,6 +253,7 @@ export function ImportFlags({ flags, open, checked, onCheck, onCheckAll, onOpen 
   const left = onCheck ? flags.length - (checked?.length ?? 0) : 0;
   return <details className={styles.flags} open={open}>
     <summary>{flags.length} {flags.length === 1 ? "thing" : "things"} to check{onCheck ? left ? ` · ${left} left` : " · all checked" : ""}</summary>
+    {onCheck ? <DiscoveryHint id="plan-import-checks" text="Tick each item once you've checked it. Tap a session name to open it." /> : null}
     {onCheck && onCheckAll ? <div className={styles.flagTools}>
       <button type="button" className={styles.tickAll} onClick={() => onCheckAll(left > 0)}>{left > 0 ? "Tick all" : "Untick all"}</button>
     </div> : null}

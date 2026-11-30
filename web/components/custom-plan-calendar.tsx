@@ -1,4 +1,5 @@
 "use client";
+import { DiscoveryHint } from '@/components/once-hint';
 import { useState } from 'react';
 import { addCalendarDays, calendarMonday, calendarWeekday, calendarWeekdays, laterWeeks } from '@/lib/custom-plan-calendar';
 import { formatAppDate } from '@/lib/date-format';
@@ -46,6 +47,7 @@ export function CustomPlanCalendar({ sessions, start, end, selected, onSelect, o
       <strong>{view === 'week' ? `${formatAppDate(first)} – ${formatAppDate(last)}` : new Date(`${month}-01T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</strong>
       <div><button type="button" aria-label="Previous calendar period" disabled={view === 'week' ? first <= calendarMonday(firstDay) : month <= firstDay.slice(0, 7)} onClick={() => navigate(-1)}>Previous</button><button type="button" aria-label="Next calendar period" disabled={view === 'week' ? last >= lastDay : month >= lastDay.slice(0, 7)} onClick={() => navigate(1)}>Next</button></div>
     </div>
+    {!readOnly && sessions.length ? <DiscoveryHint id="plan-calendar-move" text="Drag a session to another day, or open it to copy or move it." /> : null}
     {fightDay ? <p className={styles.calendarFightDate}>Fight day · {formatAppDate(fightDay)}</p> : null}
     {exerciseCopy ? <div className={styles.copyBanner} role="status"><p><strong>{exerciseMoving ? "Moving" : "Copying"} {exerciseCopy}</strong><span>Choose a date to paste.</span></p><div><button type="button" onClick={onStopExerciseCopy}>Done</button></div></div> : null}
     {copying?.sessions.length && onCopy ? <div className={styles.copyBanner} role="status">
