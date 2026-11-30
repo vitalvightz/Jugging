@@ -1288,6 +1288,9 @@ function FighterOverview({
               } : undefined,
             } : null;
             const area = humanize(injury.body_area);
+            const injuryType = rehab?.display_injury_type ? humanize(rehab.display_injury_type).toLowerCase() : null;
+            const injuryLabel = injuryType && !area.toLowerCase().endsWith(` ${injuryType}`)
+              ? `${area} ${injuryType}` : area;
             const typeIcon = rehab ? <InjuryTypeIcon type={displayedInjuryType({ display_injury_type: rehab.display_injury_type }, area, "")} /> : null;
             const restrictions = rehab?.restrictions;
             const status = `${humanize(injury.severity)} · ${humanize(injury.status)}`;
@@ -1300,7 +1303,7 @@ function FighterOverview({
             </span>
             <span className={styles.injuryBody}>
               <span className={styles.injuryHead}>
-                <strong>{area}</strong>
+                <strong>{injuryLabel}</strong>
                 <span data-recovery-tone={coachRecoveryTone("injury", injury.severity)}>{status}</span>
               </span>
               {decision?.stage ? <span className={styles.injuryStage}><RehabStageMeter decision={decision} compact />
@@ -1311,7 +1314,7 @@ function FighterOverview({
             </button>
             {selectedInjury === injury.id ? <InjuryDetails coach onClose={() => setSelectedInjury(null)}
               area={injury.body_area} location={rehab?.canonical_location} side={rehab?.side}
-              lead={<>{typeIcon}{area}</>} context={<p className="muted">{status}</p>} decision={decision}>
+              lead={<>{typeIcon}{injuryLabel}</>} context={<p className="muted">{status}</p>} decision={decision}>
               {rehab ? <section className="today-injury-guidance" aria-label="Clearance and restrictions">
                 <p><strong>Athlete-reported clearance</strong> · {injuryClearanceLabel(rehab.clearance_scopes ? { scopes: rehab.clearance_scopes } : null) ?? "No report available"}</p>
                 {restrictions?.contact_limit === "none" ? <p>No contact</p> : null}

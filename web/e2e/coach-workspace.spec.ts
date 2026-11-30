@@ -2087,6 +2087,7 @@ for (const width of [320, 1280]) {
     await page.goto(`/coach/fighters/${fighterId}`);
     const recovery = page.locator("section").filter({ has: page.getByRole("heading", { name: "Recovery", exact: true }) });
     const hamstring = recovery.locator("li").filter({ hasText: "Left hamstring" });
+    await expect(hamstring.getByRole("button", { name: /Left hamstring strain/ })).toBeVisible();
     await expect(hamstring).toContainText("Rehab · Restore · Stage 2/3");
     await expect(hamstring.locator(".injury-stage-meter-steps > span")).toHaveCount(3);
     await expect(hamstring).toContainText("⚠ Impact up since Fri 13 Nov: Not limiting me → Limiting me");
@@ -2099,6 +2100,7 @@ for (const width of [320, 1280]) {
     const trigger = hamstring.getByRole("button");
     await trigger.click();
     const details = page.getByRole("dialog", { name: "Injury details" });
+    await expect(details.getByText("Left hamstring strain", { exact: true })).toBeVisible();
     await expect(details.getByText("1/2 progression requirements met")).toBeVisible();
     for (const stage of ["Calm", "Restore", "Load"]) {
       await expect(details.locator(".injury-stage-name").getByText(stage, { exact: true })).toBeVisible();
