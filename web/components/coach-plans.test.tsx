@@ -3,10 +3,9 @@ import test from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { JSDOM } from "jsdom";
 import { AssignedProgress } from "./coach-plans";
-import type { CoachPlan, CoachPlannedSession } from "@/lib/api-schema.generated";
+import type { CoachPlannedSession } from "@/lib/api-schema.generated";
 import type { Fighter } from "@/lib/coach";
 
-const plan = { published_plan_id: "plan" } as CoachPlan;
 const fighter: Fighter = {
   id: "fighter", connection_id: "connection", name: "Fighter", avatar_url: null, sport: null,
   today: "2026-11-15", timezone: "UTC", fight_date: null, plan_id: "plan", plan_name: "Coach week",
@@ -21,7 +20,7 @@ function result(statuses: string[], planned = schedule, extra: Fighter["sessions
     id: `record-${index}`, session_id: schedule[index].id, plan_id: "plan", day: schedule[index].day,
     type: "training", status, source: "unlxck", rpe: 6, recorded_at: `${schedule[index].day}T12:00:00Z`,
   })).reverse();
-  const html = renderToStaticMarkup(<AssignedProgress plan={plan} fighter={{ ...fighter, sessions: [...extra, ...sessions] }} schedule={planned} />);
+  const html = renderToStaticMarkup(<AssignedProgress planId="plan" fighter={{ ...fighter, sessions: [...extra, ...sessions] }} schedule={planned} />);
   return new JSDOM(html).window.document;
 }
 

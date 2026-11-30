@@ -120,10 +120,10 @@ function FighterPlans({ coachMode, token, fighter, others, refresh, editing, set
         <div><p className={styles.planEyebrow}>{plan.assignment_status === "active" ? "Current plan" : plan.assignment_status === "draft" ? "Draft plan" : "Assigned plan"}</p><h2>{plan.name}</h2>{plan.assigned_at ? <p className={styles.planAssignedDate}>Assigned {formatAppDate(plan.assigned_at).split(" ").slice(1).join(" ")}</p> : null}</div>
         <span className={styles.planStatus} data-assignment-status={plan.assignment_status}>{humanize(plan.assignment_status)}</span>
       </header>
-      {plan.assignment_status === "active" && !scheduleError ? <AssignedProgress plan={plan} fighter={fighter} schedule={schedule} /> : null}
+      {plan.assignment_status === "active" && !scheduleError ? <AssignedProgress planId={plan.published_plan_id} fighter={fighter} schedule={schedule} /> : null}
       <div className={styles.planCardActions}>
         <button type="button" aria-label="Preview Plan" aria-expanded={preview === plan.id} onClick={() => setPreview(preview === plan.id ? null : plan.id)}><PlanIcon name="eye" /><span className={styles.mobilePlanText}>Preview</span><span className={styles.desktopPlanText}>Preview Plan</span></button>
-        {plan.published_plan_id ? <Link href={`/coach/fighters/${fighter.id}#training-history`}><PlanIcon name="chart-bar" /><span className={styles.mobilePlanText}>Progress</span><span className={styles.desktopPlanText}>View Fighter Progress</span></Link> : null}
+        {plan.published_plan_id ? <Link prefetch={false} href={`/coach/fighters/${fighter.id}?view=training-history`}><PlanIcon name="chart-bar" /><span className={styles.mobilePlanText}>Progress</span><span className={styles.desktopPlanText}>View Fighter Progress</span></Link> : null}
         {plan.assignment_status === "active" ? <button className={styles.desktopScheduleAction} type="button" aria-expanded={scheduleOpen === plan.id} onClick={() => setScheduleOpen(scheduleOpen === plan.id ? null : plan.id)}><PlanIcon name="calendar-days" />View Schedule</button> : null}
         {plan.assignment_status !== "draft" ? <button type="button" aria-label="Create revised draft" onClick={() => setEditing(`revision:${plan.id}`)}><span className={styles.mobilePlanText}>Revise</span><span className={styles.desktopPlanText}>Create revised draft</span></button> : null}
         {plan.assignment_status === "draft" ? <>
@@ -235,11 +235,11 @@ export function SharePlan({ token, plan, others }: { token: string; plan: CoachP
   </div>;
 }
 
-export function AssignedProgress({ plan, fighter, schedule }: { plan: CoachPlan; fighter: Fighter; schedule: CoachPlannedSession[] | undefined }) {
+export function AssignedProgress({ planId, fighter, schedule }: { planId: string | null; fighter: Fighter; schedule: CoachPlannedSession[] | undefined }) {
   if (!schedule) return <p role="status">Loading progress…</p>;
   const start = weekStart(fighter.today), end = dayOffset(start, 6);
-  const planned = schedule.filter(row => row.plan_id === plan.published_plan_id && row.day >= start && row.day <= end);
-  const logged = fighter.sessions.filter(row => row.plan_id === plan.published_plan_id);
+  const planned = schedule.filter(row => row.plan_id === planId && row.day >= start && row.day <= end);
+  const logged = fighter.sessions.filter(row => row.plan_id === planId);
   const matching = planned.map(session => ({ session, log: logged.find(row => row.session_id === session.id && row.day === session.day) }));
   const completed = matching.filter(row => row.log && ["done", "modified"].includes(row.log.status)).length;
   const modified = matching.filter(row => row.log?.status === "modified").length;

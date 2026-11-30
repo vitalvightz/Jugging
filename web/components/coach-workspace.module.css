@@ -766,6 +766,18 @@
 
 /* Upcoming fights: an expandable calendar under a fighter's row. */
 .fightCalendar { display: grid; gap: 12px; padding: 12px 0 12px; }
+.planProgress + .sectionHeading { margin-top: 16px; }
+.rosterActions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 8px; }
+.rosterActions > * {
+  display: grid; align-content: center; gap: 3px; padding: 10px 12px;
+  min-width: 0; border: 1px solid var(--border-default); border-radius: 8px;
+  background: transparent; color: inherit; font: inherit; text-align: left;
+  text-decoration: none; overflow-wrap: anywhere;
+}
+.rosterActions :is(a, button):hover, .rosterActions [aria-expanded="true"] { border-color: var(--text-secondary); }
+.rosterActions :is(small, span) { color: var(--text-secondary); font-size: var(--type-meta); }
+.workspace i[data-training-tone="skipped"] { background: #ee7b8b; }
+.workspace i[data-training-tone="overdue"] { background: transparent; border: 1px dashed #ee7b8b; box-sizing: border-box; }
 .fightCalendar > .pill { justify-self: start; }
 
 /* Pending invite: share first, copy second, cancel set apart. */
