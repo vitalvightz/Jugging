@@ -518,7 +518,7 @@ export function resolveTodayDecision(state: TodayCommandView): ResolvedTodayDeci
   // only leads when an older response carries no `surface_care` list.
   // Restrictions and a medical check keep leading.
   const routineSkinCareRow = state.today.primary_safety_notice?.code === "skin_care"
-    && Boolean(state.today.surface_care?.length);
+    && Boolean(state.today.surface_care?.items.length);
   const safetyNoticeLeads = Boolean(state.today.primary_safety_notice) && !routineSkinCareRow &&
     (isPreview || authoritativeTier === "green" || authoritativeTier === "not_checked_in");
   const banner = safetyNoticeLeads && state.today.primary_safety_notice

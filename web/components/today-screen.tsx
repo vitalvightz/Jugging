@@ -542,7 +542,7 @@ export function TodayScreen() {
           (and loses a running timer); only the check-in moves around it. */}
       {watchAfterSession ? null : readinessForm}
       {/* Skin care sits beside rehab, before the session, on every day type. */}
-      <SkinCareRoutine care={state.today.surface_care} note={state.today.surface_care_note}
+      <SkinCareRoutine care={state.today.surface_care}
         injuries={state.open_injuries ?? []} />
       {sessionPanel}
       </div>

@@ -601,7 +601,7 @@ test("routine skin care leaves the lead to readiness once its own row shows it",
       recommendation_state: "train_as_planned",
       decision_tier: "green",
       primary_safety_notice: SKIN_CARE_NOTICE,
-      surface_care: [SKIN_CARE_NOTICE, graze],
+      surface_care: { items: [graze] } as never,
     },
   });
   assert.notEqual(resolved.primaryMessageKind, "safety_notice");
@@ -617,7 +617,7 @@ test("routine skin care leaves the lead to readiness once its own row shows it",
       recommendation_state: "train_as_planned",
       decision_tier: "green",
       primary_safety_notice: restriction,
-      surface_care: [restriction, graze],
+      surface_care: { items: [graze] } as never,
     },
   });
   assert.equal(restricted.primaryMessageKind, "safety_notice");

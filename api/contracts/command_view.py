@@ -17,8 +17,6 @@ from typing import Any, Literal, Mapping, Sequence
 
 from pydantic import BaseModel, Field, PrivateAttr
 
-from fightcamp.surface_wound_safety import SURFACE_WOUND_CARE_NOTE
-
 from .completion import CompletionStatus, completion_status_of
 from .readiness_message import (
     ConfidenceBand,
@@ -29,6 +27,7 @@ from .readiness_message import (
     safety_checks,
     trigger_labels,
 )
+from .readiness_message import _resolved_injury_type
 from .recommendation import RecommendationState, resolve_recommendation_state
 
 # ---------------------------------------------------------------------------
@@ -231,6 +230,49 @@ _STOP_REASON_MARKERS = (
 )
 
 
+SkinCareCode = Literal["skin_care", "skin_local_protection", "skin_no_contact", "skin_medical_review"]
+
+
+class SurfaceCareStep(BaseModel):
+    key: Literal["clean", "cover", "protect"]
+    label: str
+    text: str
+
+
+class SurfaceCareItem(BaseModel):
+    """One skin injury inside the routine: its own instruction and stop rule."""
+
+    injury_id: str
+    label: str
+    # Taxonomy surface type ("blister", "cut", ...) or "" when unresolved.
+    injury_type: str
+    code: SkinCareCode
+    status: str
+    # Empty for routine care: the shared daily steps already say it.
+    instruction: str
+    stop_rule: str
+
+
+class SurfaceCareRoutine(BaseModel):
+    """Today's Skin Care Routine for every active skin injury.
+
+    Built from the taxonomy surface type and the surface class of each injury,
+    with copy from the reviewed wound guidance (fightcamp.surface_wound_safety).
+    Independent of the readiness decision, so no day type hides it. Skin care
+    is not rehab: no stage, load or exposure.
+    """
+
+    # The strongest injury's status, for the compact row.
+    status: str
+    items: list[SurfaceCareItem]
+    daily_care: list[SurfaceCareStep]
+    training_precaution: str
+    contact_rule: str
+    watch_for: list[str]
+    get_help: list[str]
+    urgent_help: str
+
+
 def _active_severe_injury_present(open_injuries: Sequence[Mapping[str, Any]] | None) -> bool:
     for injury in open_injuries or []:
         if (
@@ -337,10 +379,7 @@ class CommandViewToday(BaseModel):
     # persistent Skin Care Routine. Independent of which decision leads the
     # page, so a modify or stop day never hides routine wound care. Empty once
     # every skin injury is resolved.
-    surface_care: list[PrimarySafetyNotice] = Field(default_factory=list)
-    # The reviewed general wound-care precautions, sent only alongside
-    # ``surface_care``.
-    surface_care_note: str = ""
+    surface_care: SurfaceCareRoutine | None = None
     warnings: list[str] = Field(default_factory=list)
     next_session: dict[str, Any] = Field(default_factory=dict)
     session_scope: Literal["today", "next", "none"] = "none"
@@ -523,6 +562,61 @@ def _surface_care_notices(
         key=lambda item: -_SURFACE_NOTICE_PRIORITY[str(item.get("surface_class"))]
     )
     return [_surface_notice(injury) for injury in surface_injuries]
+
+
+_SKIN_STATUS = {
+    "skin_care": "Daily care",
+    "skin_local_protection": "Protect area",
+    "skin_no_contact": "No contact",
+    "skin_medical_review": "Check first",
+}
+
+
+def _surface_care_routine(
+    open_injuries: Sequence[Mapping[str, Any]] | None,
+) -> SurfaceCareRoutine | None:
+    from fightcamp.surface_wound_safety import (
+        SURFACE_CONTACT_RULE, SURFACE_GET_HELP, SURFACE_TRAINING_PRECAUTION, SURFACE_TYPE_CARE,
+        SURFACE_URGENT_HELP, SURFACE_WATCH_FOR, surface_type_care,
+    )
+
+    rows = {str(row.get("id") or "").strip(): row for row in _active_injury_rows(open_injuries)}
+    notices = _surface_care_notices(open_injuries)
+    if not notices:
+        return None
+    items: list[SurfaceCareItem] = []
+    for notice in notices:
+        injury = rows.get(notice.injury_id, {})
+        injury_type = _resolved_injury_type(injury) if injury else ""
+        care = surface_type_care(injury_type)
+        items.append(SurfaceCareItem(
+            injury_id=notice.injury_id, label=_injury_name(injury) if injury else "Skin injury",
+            injury_type=injury_type if injury_type in SURFACE_TYPE_CARE else "",
+            code=notice.code, status=_SKIN_STATUS[notice.code],
+            # Routine care is the shared daily steps; only a restriction or a
+            # check adds an instruction of its own, so nothing is said twice.
+            instruction="" if notice.code == "skin_care" else notice.action,
+            stop_rule=care["stop"],
+        ))
+    covers = {surface_type_care(item.injury_type)["cover"] for item in items}
+    extra_help = list(dict.fromkeys(
+        surface_type_care(item.injury_type)["help"] for item in items if surface_type_care(item.injury_type)["help"]))
+    strongest = str(rows.get(notices[0].injury_id, {}).get("surface_class") or "stable_surface")
+    return SurfaceCareRoutine(
+        status=items[0].status,
+        items=items,
+        daily_care=[
+            SurfaceCareStep(key="clean", label="Clean", text="Keep it clean"),
+            SurfaceCareStep(key="cover", label="Cover",
+                            text=covers.pop() if len(covers) == 1 else "Keep each one covered"),
+            SurfaceCareStep(key="protect", label="Protect", text="No rubbing or contact"),
+        ],
+        training_precaution=SURFACE_TRAINING_PRECAUTION.get(strongest, SURFACE_TRAINING_PRECAUTION["stable_surface"]),
+        contact_rule=SURFACE_CONTACT_RULE,
+        watch_for=list(SURFACE_WATCH_FOR),
+        get_help=[SURFACE_GET_HELP, *(f"If {reason}." for reason in extra_help)],
+        urgent_help=SURFACE_URGENT_HELP,
+    )
 
 
 def _surface_notice(injury: Mapping[str, Any]) -> PrimarySafetyNotice:
@@ -742,8 +836,7 @@ def build_command_view(
         ),
         recommendation_confidence_note=confidence_note(rec_view.triggers),
         primary_safety_notice=_primary_safety_notice(open_injuries, head_impact_today=head_impact_today),
-        surface_care=(surface_care := _surface_care_notices(open_injuries)),
-        surface_care_note=SURFACE_WOUND_CARE_NOTE if surface_care else "",
+        surface_care=_surface_care_routine(open_injuries),
         warnings=[str(warning) for warning in (warnings or []) if str(warning).strip()],
         next_session=dict(next_session) if next_session else {},
         session_scope=resolved_session_scope,

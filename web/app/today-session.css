@@ -1162,8 +1162,31 @@ html .today-page .today-injury-card {
 /* Skin Care Routine: one exercise row beside rehab, before the session. */
 .skin-care-routine { margin-bottom: 12px; }
 .skin-care-routine-icon { flex: 0 0 auto; width: 20px; height: 20px; color: var(--text-secondary); pointer-events: none; }
-.skin-care-screen > section { display: grid; gap: 6px; padding-top: 16px; border-top: 1px solid var(--border-subtle); }
-.skin-care-screen > section:first-child { padding-top: 0; border-top: 0; }
-.skin-care-screen h2 { margin: 0; font-size: var(--type-body); font-weight: 600; color: var(--text-primary); }
-.skin-care-screen p { margin: 0; line-height: 1.55; }
+.skin-care-screen { gap: 24px; }
+.skin-care-screen > section { display: grid; gap: 12px; padding-top: 24px; border-top: 1px solid var(--border-subtle); }
+.skin-care-screen h2.today-preview-meta { display: block; }
+.skin-care-screen p { margin: 0; line-height: 1.5; }
+.skin-care-icon { flex: 0 0 auto; width: 20px; height: 20px; color: var(--text-primary); }
+/* Daily care: three steps, each one line — icon, verb, short instruction. */
+.skin-care-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.skin-care-steps li { display: grid; grid-template-columns: 20px 72px minmax(0, 1fr); align-items: center; gap: 12px; }
+.skin-care-steps strong { font: 600 var(--type-label-sm) var(--font-mono); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--text-primary); }
+.skin-care-steps span { color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.skin-care-injuries { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.skin-care-injuries li { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-stat); background: var(--bg-stat); }
+.skin-care-thumb { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 8px; background: #000; overflow: hidden; }
+.skin-care-thumb svg { max-width: 100%; max-height: 100%; }
+.skin-care-injury-text { display: grid; gap: 2px; min-width: 0; }
+.skin-care-injury-text strong { font-weight: 600; color: var(--text-primary); }
+.skin-care-injury-text small { color: var(--text-muted); font: var(--type-label-sm) var(--font-mono); text-transform: uppercase; letter-spacing: var(--tracking-label); }
+.skin-care-injury-text > span { margin-top: 4px; color: var(--text-secondary); line-height: 1.45; }
+.skin-care-lead { display: flex; align-items: center; gap: 12px; font-weight: 600; color: var(--text-primary); }
+.skin-care-watch { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
+.skin-care-watch li { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--text-primary); font-size: var(--type-body-sm); white-space: nowrap; }
+.skin-care-watch .skin-care-icon { width: 18px; height: 18px; }
+.skin-care-screen > .skin-care-help { gap: 8px; padding: 16px; border: 1px solid var(--brand-red); border-radius: var(--radius-stat); }
+.skin-care-help h2 { margin: 0; font-size: var(--type-body); font-weight: 600; color: var(--text-primary); }
+.skin-care-help p { color: var(--text-secondary); }
+.skin-care-help strong { color: var(--text-primary); }
 .skin-care-routine .injury-chevron { pointer-events: none; }
+.skin-care-help .skin-care-urgent { color: var(--text-primary); }

@@ -1117,6 +1117,27 @@ export type TodayPrimarySafetyNotice = {
   tone: "amber" | "red";
 };
 
+/** Backend-built skin care: the copy comes from the reviewed wound guidance,
+ * per taxonomy surface type and surface class. The UI only lays it out. */
+export type TodaySurfaceCareRoutine = {
+  status: string;
+  items: Array<{
+    injury_id: string;
+    label: string;
+    injury_type: string;
+    code: Exclude<TodayPrimarySafetyNotice["code"], "head_impact_no_contact">;
+    status: string;
+    instruction: string;
+    stop_rule: string;
+  }>;
+  daily_care: Array<{ key: "clean" | "cover" | "protect"; label: string; text: string }>;
+  training_precaution: string;
+  contact_rule: string;
+  watch_for: string[];
+  get_help: string[];
+  urgent_help: string;
+};
+
 export type InjuryLoadRegion = "lower_limb" | "upper_limb" | "trunk_spine" | "head_neck" | "unknown";
 
 export type InjuryFlagRecord = {
@@ -1333,10 +1354,8 @@ export type TodayCommandView = {
     recommendation_confidence_note?: string;
     /** Current safety guidance that outranks planning-only preview copy. */
     primary_safety_notice?: TodayPrimarySafetyNotice | null;
-    /** Every active skin injury's care, strongest first: Today's Skin Care Routine. */
-    surface_care?: TodayPrimarySafetyNotice[];
-    /** Reviewed wound-care precautions, sent only with `surface_care`. */
-    surface_care_note?: string;
+    /** Today's Skin Care Routine for every active skin injury; null when none. */
+    surface_care?: TodaySurfaceCareRoutine | null;
     warnings?: string[];
     next_session: TodaySession;
     session_scope: "today" | "next" | "none";
