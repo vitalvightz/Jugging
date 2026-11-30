@@ -1056,9 +1056,11 @@ export function TodayInjuryManager({
                   {safetyHold ? <p className="today-injury-hold injury-safety-reason" role="note">{safetyHold}</p> : null}
                   {hasAction ? <div className="today-injury-controls">
                     {stage ? <RehabStageMeter decision={decision} compact /> : null}
-                    {rehabAction ? <a className="injury-rehab-action" href={rehabHref}>
+                    {rehabAction ? <button type="button" className="injury-rehab-action" aria-haspopup="dialog"
+                      onClick={() => document.getElementById(decodeURIComponent(rehabHref.slice(1)))
+                        ?.querySelector<HTMLButtonElement>(".ex-row-toggle")?.click()}>
                       <strong>{rehabAction}</strong><InjuryChevron />
-                    </a> : null}
+                    </button> : null}
                     {rehabCompleted ? <p className="today-injury-rehab-completed"><span aria-hidden="true">✓ </span>Rehab completed</p> : null}
                     {showDailyResponse && !detailsOpen ? responseControls : null}
                     {!detailsOpen ? retryResponse : null}
