@@ -388,6 +388,11 @@ export type CoachCutAssessment = {
   weight_cut_behind_kg: number | null;
 };
 
+export type CoachFighterInjuryRehab = {
+  shared: boolean;
+  injuries: CoachInjuryRehabStage[];
+};
+
 export type CoachFighterWeight = {
   shared: boolean;
   cut_assessment: CoachCutAssessment | null;
@@ -434,6 +439,13 @@ export type CoachHistorySession = {
   logged_by_coach: boolean;
   logged_by_coach_name: string | null;
   training_category: "rehab" | "sparring" | "strength" | "training";
+};
+
+export type CoachInjuryRehabStage = {
+  injury_id: string;
+  stage: "calm" | "dynamic" | "load" | "restore" | "return" | null;
+  live_stages: ("calm" | "dynamic" | "load" | "restore" | "return")[];
+  impact_rise: InjuryImpactRise | null;
 };
 
 export type CoachMessagePushRequest = {
@@ -1505,6 +1517,8 @@ export type InjuryFlagRecord = {
   rehab_care_pathway: "musculoskeletal" | "wound_care" | null;
   rehab_decision: InjuryRehabDecisionRecord | null;
   clinician_clearance: AthleteClearanceReport | null;
+  impact_rise: InjuryImpactRise | null;
+  resolve_suggested: boolean;
   resolved_at: string | null;
   created_at: string;
   updated_at: string;
@@ -1512,6 +1526,13 @@ export type InjuryFlagRecord = {
 
 export type InjuryFlagUpdateRequest = {
   status: "monitoring" | "open" | "resolved";
+};
+
+/** The episode's training impact recently went up. A flag only. */
+export type InjuryImpactRise = {
+  from_impact: "cant_train" | "limiting" | "not_limiting";
+  to_impact: "cant_train" | "limiting" | "not_limiting";
+  changed_at: string;
 };
 
 export type InjuryNotePreviewRequest = {

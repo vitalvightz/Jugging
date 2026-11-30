@@ -30,6 +30,27 @@ test("the collapsed injury summary distinguishes current stage from unpublished 
   assert.equal((html.match(/data-current="true"/g) ?? []).length, 1);
 });
 
+test("the stage meter shows only the stages this injury can reach", () => {
+  const html = renderToStaticMarkup(<RehabStageMeter decision={{ ...decision, live_stages: ["calm", "restore"],
+    progression: { next_transition: { ...decision.progression!.next_transition!, target_stage_live: false } } }} />);
+  assert.match(html, /Restore · Stage 2\/2/);
+  assert.match(html, /CALM → RESTORE\./);
+  assert.equal((html.match(/data-complete=/g) ?? []).length, 2);
+  assert.match(html, /<dt>Load<\/dt><dd>Strengthening\. Not available for this injury yet\.<\/dd>/);
+  assert.doesNotMatch(html, /<dt>Restore<\/dt><dd>[^<]*Not available/);
+});
+
+test("a stage beyond the published stages still counts in the meter", () => {
+  const html = renderToStaticMarkup(<RehabStageMeter decision={{ ...decision, stage: "load", live_stages: ["calm", "restore"] }} />);
+  assert.match(html, /Load · Stage 3\/3/);
+  assert.equal((html.match(/data-complete=/g) ?? []).length, 3);
+});
+
+test("a stage meter with an open LOAD stage counts three stages", () => {
+  assert.match(renderToStaticMarkup(<RehabStageMeter decision={{ ...decision, live_stages: ["calm", "restore", "load"] }} />),
+    /Restore · Stage 2\/3/);
+});
+
 for (const [codes, message] of [
   [["no_reviewed_stage_exposure"], /Complete your current rehabilitation exercise in Today/],
   [["next_day_response_not_yet_known"], /Tomorrow, answer the follow-up/],
@@ -78,7 +99,7 @@ test("progression is one compact row, only when the engine supplies a stage", ()
   const html = renderToStaticMarkup(<RehabProgressStatus decision={decision} statusLine="Done for today · next Sat 10 Oct" />);
   assert.match(html, /<button[^>]*class="injury-progress"/);
   assert.match(html, /Load · On hold/);
-  assert.match(html, /Confirm the rehab loading your clinician allows/);
+  assert.match(html, /Add your rehab loading permission in Clearance &amp; restrictions/);
   assert.match(html, /Done for today · next Sat 10 Oct/);
   // The summary row above already shows the stage and its meter.
   assert.doesNotMatch(html, /aria-current="step"|data-complete|Rehab stage<|\d+%/);
@@ -226,7 +247,7 @@ for (const closed of [false, true]) {
       } else {
         assert.match(dialog.textContent ?? "", /Complete rehab historyDone/);
         assert.match(dialog.textContent ?? "", /Waiting/);
-        assert.match(dialog.textContent ?? "", /Confirm the rehab loading your clinician allows/);
+        assert.match(dialog.textContent ?? "", /Add your rehab loading permission in Clearance & restrictions/);
         assert.doesNotMatch(dialog.textContent ?? "", /medical clearance issued|heel-rise|assessor/);
       }
       await act(async () => document.dispatchEvent(new domWindow.KeyboardEvent("keydown", { key: "Escape", bubbles: true })));

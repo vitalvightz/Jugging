@@ -29,12 +29,37 @@ for (const [role, width] of [['athlete', 320], ['athlete', 390], ['athlete', 430
       await page.getByRole('button', { name: 'Edit draft', exact: true }).click();
     } else await page.goto(`/plans/custom?plan=${plan.id}`);
     const calendar = page.getByRole('region', { name: 'Plan calendar', exact: true });
+    const dateInput = page.getByLabel('Start date', { exact: true });
+    const weeksInput = page.getByLabel('Plan duration in weeks', { exact: true });
+    await expect(dateInput).toBeVisible();
+    const dateBounds = await dateInput.boundingBox();
+    const weeksBounds = await weeksInput.boundingBox();
+    expect(weeksBounds!.x - dateBounds!.x - dateBounds!.width).toBeGreaterThanOrEqual(11);
+    expect(Math.abs(weeksBounds!.y - dateBounds!.y)).toBeLessThanOrEqual(1);
     await page.getByRole('button', { name: 'Copy Squat to calendar', exact: true }).click();
     await expect(calendar.getByRole('status')).toContainText('Copying Squat');
     await expect(page.getByRole('button', { name: 'Copy Squat to calendar', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(calendar.getByRole('status')).toBeInViewport({ ratio: 1 });
     const target = calendar.getByRole('button', { name: 'Paste exercise on 2026-11-24', exact: true });
     await expect(target).toBeInViewport({ ratio: 1 });
+    // Exercise copy uses the same CSS in both appearance modes.
+    const banner = calendar.getByRole('status');
+    const originalTheme = await page.locator('html').getAttribute('data-theme');
+    for (const theme of ['light', 'dark']) {
+      await page.locator('html').evaluate((node, value) => node.setAttribute('data-theme', value), theme);
+      await expect(banner).toHaveCSS('color', theme === 'light' ? 'rgb(23, 24, 27)' : 'rgb(245, 247, 250)');
+      await expect(target).toHaveCSS('color', theme === 'light' ? 'rgb(165, 15, 30)' : 'rgb(255, 141, 161)');
+      const background = await banner.evaluate(node => {
+        const expected = document.createElement('span');
+        expected.style.backgroundColor = 'color-mix(in srgb, var(--brand-red) 8%, var(--bg-panel))';
+        node.append(expected);
+        const result = [getComputedStyle(node).backgroundColor, getComputedStyle(expected).backgroundColor];
+        expected.remove();
+        return result;
+      });
+      expect(background[0]).toBe(background[1]);
+    }
+    await page.locator('html').evaluate((node, value) => value === null ? node.removeAttribute('data-theme') : node.setAttribute('data-theme', value), originalTheme);
     expect(await target.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
     expect(await target.evaluate(node => { const rect = node.getBoundingClientRect(); return node.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)); })).toBe(true);
     if (process.env.CUSTOM_QA_DIR) await page.screenshot({ path: `${process.env.CUSTOM_QA_DIR}/exercise-copy-${role}-${width}.png`, animations: 'disabled' });

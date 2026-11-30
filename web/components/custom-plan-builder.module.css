@@ -438,7 +438,8 @@
 .historyToolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .historyToolbar button { min-height: 44px; }
 .historyToolbar > span { margin-left: auto; color: var(--text-secondary); font-size: var(--type-meta); }
-.scheduleSettings { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+.scheduleSettings { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; }
+.scheduleSettings input[type="date"] { display: block; max-width: 100%; inline-size: 100%; -webkit-appearance: none; appearance: none; }
 .scheduleSettings:empty { display: none; }
 .scheduleChoice { display: grid; gap: 8px; }
 .scheduleChoice > span { color: var(--text-secondary); font-size: 0.875rem; }
@@ -484,19 +485,19 @@
 .calendarSession[data-type="recovery"], .selectedDaySessions li[data-type="recovery"] { --session-colour: var(--training-rehab); }
 .calendarSession { display: grid; gap: 4px; width: 100%; min-height: 44px; padding: 8px 4px; margin-top: 4px; border: 1px solid color-mix(in srgb, var(--session-colour) 30%, var(--border-default)); border-left: 3px solid var(--session-colour); border-radius: 8px; background: color-mix(in srgb, var(--session-colour) 8%, var(--bg-input)); color: var(--text-primary); text-align: left; cursor: grab; }
 .calendarSession strong { min-width: 0; overflow-wrap: anywhere; font-size: var(--type-meta); line-height: 1.4; font-weight: 550; }
-.calendarSession small { font-size: var(--type-label-sm); color: #b5aab3; overflow-wrap: anywhere; }
+.calendarSession small { font-size: var(--type-label-sm); color: var(--text-secondary); overflow-wrap: anywhere; }
 .calendarSession[data-attention="true"] small::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 8px; border-radius: 50%; background: var(--progress-gold); }
 .calendarAdd { width: 100%; min-height: 44px; margin-top: 4px; padding: 4px 2px; border: 0; background: transparent; color: var(--text-secondary); font-size: var(--type-label-sm); cursor: pointer; }
-.copyBanner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; margin-bottom: 12px; padding: 12px; border: 1px solid #6a2637; border-radius: var(--radius-btn); background: #221319; }
+.copyBanner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; margin-bottom: 12px; padding: 12px; border: 1px solid var(--brand-red); border-radius: var(--radius-btn); background: color-mix(in srgb, var(--brand-red) 8%, var(--bg-panel)); color: var(--text-primary); }
 .copyBanner p { display: grid; gap: 2px; margin: 0; min-width: 0; font-size: var(--type-meta); }
 .copyBanner p strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .copyBanner p span { color: var(--text-secondary); font-size: var(--type-label-sm); }
 .copyBanner > div { display: flex; gap: 8px; }
 .copyBanner button { min-height: 44px; padding: 8px 12px; border: 1px solid var(--border-default); border-radius: 8px; background: var(--bg-input); color: var(--text-primary); font: inherit; font-size: var(--type-meta); cursor: pointer; }
 .copyBanner button:disabled { opacity: .4; cursor: not-allowed; }
-.copyBanner .copyDone { border-color: #bf2446; background: #84152d; }
-.calendarPaste { width: 100%; min-height: 44px; margin-top: 4px; padding: 4px 2px; border: 1px dashed #bf2446; border-radius: 8px; background: transparent; color: #f5c3cd; font: inherit; font-size: var(--type-label-xs); font-weight: 600; cursor: copy; }
-.calendarPaste:hover { background: #2c1720; }
+.copyBanner .copyDone { border-color: var(--brand-red); background: var(--brand-red); color: #fff; }
+.calendarPaste { width: 100%; min-height: 44px; margin-top: 4px; padding: 4px 2px; border: 1px dashed var(--brand-red); border-radius: 8px; background: transparent; color: var(--danger-ink); font: inherit; font-size: var(--type-label-xs); font-weight: 600; cursor: copy; }
+.calendarPaste:hover { background: var(--brand-red-soft); }
 .dayActions { display: flex; flex-wrap: wrap; gap: 8px; }
 .dayActions button:disabled { opacity: .4; cursor: not-allowed; }
 .calendarPaste:disabled { opacity: .3; cursor: default; }
@@ -524,7 +525,6 @@
   .calendarEditorLayout .emptyDay { padding: 24px 12px; }
 }
 @media (max-width: 600px) {
-  .scheduleSettings { grid-template-columns: 2fr 1fr; }
   .datedCalendar { padding: 12px; }
   .calendarGrid { gap: 2px; }
   .calendarDate { padding: 1px; min-height: 74px; }

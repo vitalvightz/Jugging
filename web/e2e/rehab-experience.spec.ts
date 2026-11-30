@@ -332,13 +332,11 @@ for (const width of [375, 1280]) {
     await page.evaluate(() => window.scrollTo(0, 0));
     await shot(page, `${process.env.REHAB_QA_LABEL ?? "after"}-rehab-access-${width}.png`);
     const injury = page.locator(".today-injury-item").first();
-    const access = injury.getByRole("link", { name: "Start rehab", exact: true });
-    await expect(access).toHaveAttribute("href", `#${encodeURIComponent(`rehab-exercise-${block.block_id}`)}`);
+    const access = injury.getByRole("button", { name: "Start rehab", exact: true });
     await access.click();
-    const row = page.locator(`[id="rehab-exercise-${block.block_id}"]`);
-    await expect(row).toBeInViewport();
-    await row.getByRole("button", { name: block.display_name, exact: false }).click();
-    const detail = page.getByRole("dialog");
+    const detail = page.getByRole("dialog", { name: block.display_name, exact: true });
+    await expect(detail).toBeVisible();
+    await expect(page).toHaveURL(/\/today$/);
     await expect(detail.locator(".rehab-guide-how")).toContainText("gently move your shoulder and arm");
     await expect(detail.locator(".rehab-guide-stop")).toBeVisible();
     await expect(detail).not.toContainText(block.instructions);
@@ -350,7 +348,7 @@ for (const width of [375, 1280]) {
 test("rehab access never offers held exercises", async ({ page, baseURL }) => {
   await setup(page, baseURL!, "achilles", undefined, true);
   await page.locator(".today-injury-summary-row").first().click();
-  await expect(page.getByRole("link", { name: /Start rehab|Continue rehab/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Start rehab|Continue rehab/ })).toHaveCount(0);
 });
 
 for (const [width, appearance] of [
@@ -401,7 +399,7 @@ for (const [width, appearance] of [
     const typePicker = editor.locator(".today-injury-edit-type");
     await expect(other).toBeHidden();
     await shot(page, `injury-edit-${width}-${appearance}.png`);
-    await typePicker.locator("summary").click();
+    await typePicker.locator(":scope > summary").click();
     await expect(editor.getByRole("button", { name: "Soreness", exact: true }).locator('svg[data-icon="activity"]')).toBeVisible();
     await expect(other.locator('svg[data-icon="ellipsis"]')).toBeVisible();
     await other.click();
@@ -416,9 +414,9 @@ for (const [width, appearance] of [
     await expect(other).toHaveAttribute("aria-expanded", "true");
     await expect(other).not.toHaveAttribute("aria-pressed");
     await strain.click();
-    await expect(typePicker.locator("summary")).toContainText("Strain / pulled");
-    await expect(typePicker.locator('summary svg[data-icon="zap"]')).toBeVisible();
-    await expect(typePicker.locator("summary")).toBeFocused();
+    await expect(typePicker.locator(":scope > summary")).toContainText("Strain / pulled");
+    await expect(typePicker.locator(':scope > summary svg[data-icon="zap"]')).toBeVisible();
+    await expect(typePicker.locator(":scope > summary")).toBeFocused();
     await expect(strain).toBeHidden();
     await page.keyboard.press("Escape");
     await expect(editor).toHaveCount(0);

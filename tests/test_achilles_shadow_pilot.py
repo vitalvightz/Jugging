@@ -411,13 +411,12 @@ def test_bank_identity_display_mechanics_and_all_live_inventory_unchanged():
     assert drill["name"] == "Floor-level controlled Achilles lowering"
     assert drill["notes"] == OPTION.instructions and content_hash(drill) == OPTION.bank_hash
     assert len(policies) == 64
-    # #2984/#2986 intentionally expanded published rehab to 130 exercises.
-    # Preserve the identity/mechanics checks and account for real bank IDs.
+    # #3421 expanded the published exercise inventory.
     published_ids = {rx.drill_id for p in policies for rx in p.prescriptions}
-    assert len(published_ids) == 130
+    assert len(published_ids) == 198
     assert published_ids <= {d["id"] for group in bank for d in group["drills"]}
-    assert all(set(p.live_stages) <= {"calm", "restore"} for p in policies if p.policy_id not in {OPTION.profile_id, "elbow_tendonitis", "ankle_sprain", "shoulder_tendonitis"})
-    assert [(p.policy_id,t.key) for p in policies for t in p.transitions if t.promotable] == [("ankle_sprain","restore->load"), (OPTION.profile_id,"restore->load"), ("shoulder_tendonitis","restore->load"), ("elbow_tendonitis","restore->load")]
+    assert all(set(p.live_stages) <= {"calm", "restore", "load"} for p in policies)
+    assert [t.key for p in policies if p.policy_id == OPTION.profile_id for t in p.transitions if t.promotable] == ["restore->load"]
     assert OPTION.drill_id in {rx.drill_id for p in policies for rx in p.prescriptions}
     definition = CLINICAL_REVIEW_REGISTRY.current(CRITERION_ID)
     assert definition.profile_ids == frozenset({"achilles_tendonitis"}) and definition.requires_prescription

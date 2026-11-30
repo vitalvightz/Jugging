@@ -1,6 +1,7 @@
 "use client";
 // Coach chat: the WhatsApp layout people already know, plus quoted training
 // cards. One screen for coaches (/coach/chats) and fighters (/chat).
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -9,14 +10,14 @@ import { useAppSession } from "@/components/auth-provider";
 import { PhotoViewer } from "./photo-viewer";
 import { Skeleton } from "@/components/skeleton";
 import { VoicePlaceholder, VoicePlayer } from "@/components/voice-note";
-import { getChatFiles, notifyChatMessage, processFileUpload, reserveFileUpload } from "@/lib/api";
+import { getChatFiles, getChatSessionDetails, notifyChatMessage, processFileUpload, reserveFileUpload } from "@/lib/api";
 import type { ChatFile } from "@/lib/api-schema.generated";
 import { formatDuration, photoProblem, preparePhoto, VoiceRecorder } from "@/lib/attachments";
 import { isSafeAvatarImageUrl } from "@/lib/avatar-image-url";
 import {
   CHAT_MAX_CHARS, CHAT_PAGE_SIZE, CHAT_REACTIONS, chatDayLabel, chatTime, fetchInbox, fetchMessages, inboxTime,
   initials, markChatRead, mergeMessages, newClientId, parseQuoteParam, reactToMessage, reactionSummary, receipt,
-  reportMessage, sameDay, sendMessage, type ChatDraft, type ChatMessage, type ChatReaction, type ChatRole,
+  reportMessage, sameDay, sendMessage, type ChatDraft, type ChatMessage, type ChatQuote, type ChatReaction, type ChatRole,
   type InboxRow, type QuoteRef,
 } from "@/lib/coach-chat";
 import { subscribeToChat, subscribeToInbox, type ChatRow } from "@/lib/coach-chat-live";
@@ -29,6 +30,8 @@ import { getSupabaseBrowserClient } from "@/lib/supabase";
 import { SLIDE_TO_CANCEL_PX, useHoldToRecord } from "@/lib/use-hold-to-record";
 import { useSheetExit } from "@/lib/use-sheet-exit";
 import styles from "./coach-chat.module.css";
+
+const SessionDetails = dynamic(() => import("./session-details").then(module => module.SessionDetails));
 
 // A signed file link lives 120 seconds; refresh a little before that.
 const FILE_LINK_TTL_MS = 100_000;
@@ -394,6 +397,10 @@ function ChatThread({ token, me, role, row, initialQuote, onBack, onRow }: {
   const [quote, setQuote] = useState<QuoteRef | null>(row.active ? initialQuote : null);
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   const [photoId, setPhotoId] = useState<number | null>(null);
+  const [openReference, setOpenReference] = useState<{ messageId: number; quote: ChatQuote } | null>(null);
+  const loadReference = useMemo(() => openReference
+    ? (token: string) => getChatSessionDetails(token, openReference.messageId)
+    : undefined, [openReference]);
   const [activeId, setActiveId] = useState<number | null>(null);
   const [reporting, setReporting] = useState<ChatMessage | null>(null);
   const [stage, setStage] = useState("");
@@ -754,6 +761,8 @@ function ChatThread({ token, me, role, row, initialQuote, onBack, onRow }: {
 
   return (
     <>
+      {openReference ? <SessionDetails reference={openReference.quote} token={token} viewer={role === "coach" ? "coach" : undefined} load={loadReference}
+        onDismiss={() => setOpenReference(null)} /> : null}
       {photoId !== null && <PhotoViewer key={photoId} startId={String(photoId)} label={row.name}
         photos={[{ id: String(photoId), file: files[photoId] ?? null }]} note="Private chat photo"
         load={async () => {
@@ -822,7 +831,8 @@ function ChatThread({ token, me, role, row, initialQuote, onBack, onRow }: {
                       {reply.body || (reply.kind === "photo" ? "Photo" : reply.kind === "voice" ? "Voice note" : reply.quote?.title)}
                     </span>
                   ) : null}
-                  {message.quote ? <TrainingCard quote={message.quote} /> : null}
+                  {message.quote ? <TrainingCard quote={message.quote}
+                    onOpen={message.id > 0 ? quote => setOpenReference({ messageId: message.id, quote }) : undefined} /> : null}
                   {message.kind === "photo" && box ? (
                     // The frame has the photo's final size from the start; a prefetched photo is there at once.
                     <button type="button" aria-label="Open photo" disabled={message.id <= 0} onClick={() => setPhotoId(message.id)}
@@ -910,7 +920,7 @@ function ChatThread({ token, me, role, row, initialQuote, onBack, onRow }: {
                   {replyTo.body || (replyTo.kind === "photo" ? "Photo" : replyTo.kind === "voice" ? "Voice note" : replyTo.quote?.title)}
                 </Chip>
               ) : null}
-              {quote ? <Chip onClear={() => setQuote(null)} label="Remove training card"><b>Training card</b>This session will be attached</Chip> : null}
+              {quote ? <Chip onClear={() => setQuote(null)} label="Remove training card"><b>Training card</b>{role === "athlete" ? "Your coach can open this session" : "This session will be attached"}</Chip> : null}
             </div>
           ) : null}
           {/* One row in every state: + | field or recording | mic or send. The mic is the
@@ -985,12 +995,23 @@ function Chip({ children, onClear, label }: { children: ReactNode; onClear: () =
   );
 }
 
-function TrainingCard({ quote }: { quote: NonNullable<ChatMessage["quote"]> }) {
+function TrainingCard({ quote, onOpen }: { quote: ChatQuote; onOpen?: (quote: ChatQuote) => void }) {
+  const summary = <>
+    <b>{quote.title}</b>
+    <small>{[quote.day ? formatAppDate(quote.day) : "", quote.meta].filter(Boolean).join(" · ")}</small>
+  </>;
+  if (!onOpen) return <span className={styles.card}>{summary}</span>;
   return (
-    <span className={styles.card}>
-      <b>{quote.title}</b>
-      <small>{[quote.day ? formatAppDate(quote.day) : "", quote.meta].filter(Boolean).join(" · ")}</small>
-    </span>
+    <button type="button" className={styles.card} aria-haspopup="dialog" aria-label={`Open session details for ${quote.title}`}
+      onClick={event => {
+        event.currentTarget.focus({ preventScroll: true });
+        onOpen(quote);
+      }}>
+      {summary}
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <path d="m6 4 4 4-4 4" />
+      </svg>
+    </button>
   );
 }
 

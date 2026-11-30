@@ -69,6 +69,7 @@ def postgres_database():
             setup.execute((ROOT / "supabase/migrations/20260820170000_add_rehab_response_group_identity.sql").read_text(encoding="utf-8"))
             setup.execute(MIGRATION.read_text(encoding="utf-8"))
             setup.execute((ROOT / "supabase/migrations/20261001122553_restrict_injury_episode_trigger_execution.sql").read_text(encoding="utf-8"))
+            setup.execute((ROOT / "supabase/migrations/20261130133251_capture_injury_impact_provenance.sql").read_text(encoding="utf-8"))
             setup.execute((ROOT / "supabase/migrations/20261002132000_count_rehab_bundle_allocations.sql").read_text(encoding="utf-8"))
             setup.execute((ROOT / "supabase/migrations/20261002134527_clinician_clearance_prescription_freshness.sql").read_text(encoding="utf-8"))
             assessment_migration = (ROOT / "supabase/migrations/20261005215205_add_achilles_progression_observations.sql").read_text(encoding="utf-8")
@@ -320,6 +321,18 @@ def test_status_reports_record_one_event_per_statement(postgres_database):
         connection.execute("update injury_flags set severity='moderate' where id=%s", (identity,))
         assert len(events()) == 6
         assert sum(r["payload"]["explicit_report"] for r in events()) == 4
+        connection.execute("""update injury_flags set severity_source='surface_system', manual_severity='mild'
+            where id=%s""", (identity,))
+        connection.execute("""update injury_flags set severity_source='manual', manual_severity=null,
+            severity='severe', latest_reported_status='improving' where id=%s""", (identity,))
+        rows = [r["payload"] for r in events()]
+        assert len(rows) == 8
+        assert [(p["severity"], p["explicit_report"]) for p in rows if p["severity_source"] == "surface_system"] == [
+            ("moderate", False),
+        ]
+        assert [(p["severity"], p["explicit_report"]) for p in rows if p["severity_source"] == "manual"] == [
+            ("severe", True),
+        ]
 
 
 def test_historical_delayed_feedback_remains_owned_and_episode_scoped(postgres_database):

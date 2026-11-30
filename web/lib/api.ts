@@ -8,7 +8,7 @@ import {
   reportNetworkFailure,
 } from "@/lib/connectivity";
 import type { ExternalTrainingFields, TrainingHistoryPage, TrainingHistorySession } from "@/lib/training-history";
-import type { CoachPlannedSession, CoachFighterWeight, SessionDetails, ExerciseLibraryResponse, ExercisePerformancesResponse } from "@/lib/api-schema.generated";
+import type { CoachPlannedSession, CoachFighterInjuryRehab, CoachFighterWeight, SessionDetails, ExerciseLibraryResponse, ExercisePerformancesResponse } from "@/lib/api-schema.generated";
 import type { ManualExerciseEntry, ManualExerciseListResponse, PerformedExerciseInput } from "@/lib/api-schema.generated";
 import type { LibraryFeaturedResponse, LibraryPreview, LibrarySearchResponse } from "@/lib/api-schema.generated";
 import type { ChatFile } from "@/lib/api-schema.generated";
@@ -704,6 +704,11 @@ export function getFighterWeight(token: string, athleteId: string): Promise<Coac
   return readJson(`${fighterPath(athleteId)}/weight`, { token });
 }
 
+/** Each shared open injury's current rehab stage, as the fighter sees it on Today. */
+export function getFighterInjuryRehab(token: string, athleteId: string): Promise<CoachFighterInjuryRehab> {
+  return readJson(`${fighterPath(athleteId)}/injuries/rehab`, { token });
+}
+
 /** Tell the fighter about a note this coach just saved. The API reads the note back as the coach's own. */
 export function notifyFighterOfFeedback(token: string, athleteId: string, body: { source: string; target_id: string; exercise_ref?: string }): Promise<void> {
   return requestVoid(`${fighterPath(athleteId)}/feedback/notify`, { method: "POST", token, body: JSON.stringify(body) });
@@ -715,6 +720,10 @@ export function notifyChatMessage(token: string, messageId: number): Promise<voi
 }
 
 /** Short links to the photos and voice notes on up to 30 chat messages, in one call. */
+export function getChatSessionDetails(token: string, messageId: number): Promise<SessionDetails> {
+  return readJson(`/api/chats/messages/${messageId}/session`, { token });
+}
+
 export function getChatFiles(token: string, messageIds: number[], signal?: AbortSignal): Promise<ChatFile[]> {
   return readJson<ChatFile[]>(`/api/chats/files?ids=${messageIds.join(",")}`, { token, signal });
 }

@@ -2055,3 +2055,23 @@ for (const width of [320, 390]) {
     await attention.screenshot({ path: `/tmp/coach-attention-technical-${width}.png` });
   });
 }
+
+test("open injuries show the fighter's rehab stage", async ({ page, baseURL }) => {
+  const injured: Fighter = { ...fighter, share_injuries: true, injuries: [
+    { id: "injury-1", body_area: "left hamstring", severity: "mild", status: "monitoring", updated_at: "2026-11-14T10:00:00Z" },
+    { id: "injury-2", body_area: "right ankle", severity: "mild", status: "open", updated_at: "2026-11-14T10:00:00Z" },
+  ] };
+  await fixture(page, baseURL!, "coach", false, {}, [injured]);
+  await page.route("**/api/coach/fighters/*/injuries/rehab", route => route.fulfill({ json: { shared: true, injuries: [
+    { injury_id: "injury-1", stage: "restore", live_stages: ["calm", "restore"],
+      impact_rise: { from_impact: "not_limiting", to_impact: "limiting", changed_at: "2026-11-13T09:00:00+00:00" } },
+  ] } }));
+  await page.goto(`/coach/fighters/${fighterId}`);
+  const recovery = page.locator("section").filter({ has: page.getByRole("heading", { name: "Recovery", exact: true }) });
+  const hamstring = recovery.locator("li").filter({ hasText: "Left hamstring" });
+  await expect(hamstring).toContainText("Rehab · Restore · Stage 2/2");
+  await expect(hamstring.locator(".injury-stage-meter-steps > span")).toHaveCount(2);
+  await expect(hamstring).toContainText("⚠ Impact up since Fri 13 Nov: Not limiting me → Limiting me");
+  // An injury without a resolved stage keeps its plain row.
+  await expect(recovery.locator("li").filter({ hasText: "Right ankle" })).not.toContainText(/Rehab|Impact up/);
+});

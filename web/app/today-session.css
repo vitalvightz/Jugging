@@ -645,6 +645,23 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
   font-size: var(--type-body-sm);
 }
 
+.injury-impact-rise {
+  margin: 4px 0 0;
+  color: var(--text-primary);
+  font-size: var(--type-body-sm);
+  font-weight: 600;
+}
+
+.injury-resolve-suggestion {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: var(--type-body-sm);
+}
+
+.injury-impact-rise::before {
+  content: "⚠ ";
+}
+
 .today-injury-rehab-completed {
   margin: 0;
   color: var(--text-primary);

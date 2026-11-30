@@ -104,6 +104,36 @@ def test_missing_permission_pending_response_and_worsening_remain_engine_holds(m
     assert current["stage"] != "load"
 
 
+def test_custom_plan_today_resolves_current_rehab_media_and_keeps_training_snapshot(monkeypatch):
+    journey, client = consumer(monkeypatch, PILOTS[0])
+    journey.reach_load()
+    snapshot = {"exercise:training": {"provider": "youtube", "video_id": "BBBBBBBBBBB",
+                                     "start_s": 0, "source": "curated"}}
+    journey.store.plans[journey.plan]["planning_brief"] = {
+        "custom_plan": {"id": journey.plan, "revision": 1, "exercise_media": snapshot},
+    }
+    monkeypatch.setattr(journey.store, "list_exercise_media", lambda: [])
+    exercise_media.reset_media_index_cache()
+    try:
+        before = view(client)
+        live = before["live_prescription"]
+        key = next(b["exercise_key"] for b in live["session"]["blocks"] if b["block_type"] == "rehab")
+        assert before["exercise_media"] == snapshot
+        monkeypatch.setattr(journey.store, "list_exercise_media", lambda: [
+            dict(exercise_key=key, video_id="AAAAAAAAAAA", start_s=5, end_s=9, made_for_kids=False),
+            dict(exercise_key="training", video_id="CCCCCCCCCCC", made_for_kids=False),
+        ])
+        exercise_media.reset_media_index_cache()
+        after = view(client)
+        assert after["live_prescription"] == live
+        assert after["exercise_media"]["exercise:training"] == snapshot["exercise:training"]
+        assert after["exercise_media"][f"exercise:{key}"]["video_id"] == "AAAAAAAAAAA"
+        assert after["exercise_media"][f"exercise:{key}"]["start_s"] == 5
+        assert after["exercise_media"][f"exercise:{key}"]["end_s"] == 9
+    finally:
+        exercise_media.reset_media_index_cache()
+
+
 @pytest.mark.parametrize("url", ["https://www.youtube.com/watch?v=AAAAAAAAAAA", "https://youtu.be/AAAAAAAAAAA", "https://youtube.com/shorts/AAAAAAAAAAA", None, "https://example.com/AAAAAAAAAAA"])
 def test_exact_demo_metadata_does_not_change_prescription_or_completion(monkeypatch, url):
     journey, client = consumer(monkeypatch, PILOTS[0])

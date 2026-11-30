@@ -388,3 +388,36 @@ def test_future_plan_is_permission_checked_and_never_exposes_private_notes(camp,
     assert [row["id"] for row in rows] == ["strength"]
     connection["status"] = "revoked"
     assert client.get(BASE + "/training/plan", headers=AS_COACH).status_code == 404
+
+
+def _hamstring(store):
+    return store.create_injury_flag(FIGHTER, dict(body_area="Left hamstring", description="Hamstring strain",
+                                                  severity="mild", status="open", side="left"))
+
+
+def test_injury_rehab_stage_matches_what_the_athlete_sees_and_reads_only(camp):
+    client, store, _ = camp
+    injury = _hamstring(store)
+    today = client.get("/api/today", headers={"Authorization": "Bearer fighter-token"}).json()["open_injuries"]
+    decision = next(row for row in today if row["id"] == injury["id"])["rehab_decision"]
+    before = deepcopy((store.injury_flags, store.session_completions))
+
+    response = client.get(BASE + "/injuries/rehab", headers=AS_COACH)
+    assert response.status_code == 200
+    assert response.json() == {"shared": True, "injuries": [
+        {"injury_id": injury["id"], "stage": decision["stage"], "live_stages": decision["live_stages"], "impact_rise": None}]}
+    assert before == (store.injury_flags, store.session_completions)
+    assert client.get(f"/api/coach/fighters/{STRANGER}/injuries/rehab", headers=AS_COACH).status_code == 404
+    assert client.get(BASE + "/injuries/rehab", headers={"Authorization": "Bearer stranger-token"}).status_code == 404
+    assert client.post(BASE + "/injuries/rehab", headers=AS_COACH).status_code == 405
+
+
+@pytest.mark.parametrize("withhold", ["connection", "athlete"])
+def test_unshared_injuries_hide_rehab_stage(camp, withhold):
+    client, store, connection = camp
+    _hamstring(store)
+    if withhold == "connection":
+        connection["share_injuries"] = False
+    else:
+        store.record_compliance_acceptance(FIGHTER, health_data_consent=False)
+    assert client.get(BASE + "/injuries/rehab", headers=AS_COACH).json() == {"shared": False, "injuries": []}

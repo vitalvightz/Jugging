@@ -9,6 +9,9 @@ const leo = "00000000-0000-4000-8000-000000000003";
 const sam = "00000000-0000-4000-8000-000000000004";
 const chatId = "00000000-0000-4000-8000-0000000000c1";
 const session = "00000000-0000-4000-8000-0000000000aa";
+const strength = "00000000-0000-4000-8000-0000000000ab";
+const rehab = "00000000-0000-4000-8000-0000000000ac";
+const sparring = "00000000-0000-4000-8000-0000000000ad";
 const PHOTO = "data:image/svg+xml;base64," + Buffer.from(
   "<svg xmlns='http://www.w3.org/2000/svg' width='320' height='200'><rect width='320' height='200' fill='#333'/></svg>",
 ).toString("base64");
@@ -53,11 +56,10 @@ function history(role: "coach" | "athlete"): ChatMessage[] {
   ];
 }
 
-async function chatFixture(page: Page, baseURL: string, role: "coach" | "athlete") {
+async function chatFixture(page: Page, baseURL: string, role: "coach" | "athlete", messages = history(role)) {
   await setup(page, baseURL, role);
   const sent: Record<string, unknown>[] = [];
   const notified: string[] = [];
-  const messages = history(role);
   await page.route("**/rest/v1/coach_messages?**", route => route.fulfill({ json: [...messages].reverse() }));
   await page.route("**/rest/v1/coach_connections?**", route => route.fulfill({ json: [{ id: "connection" }] }));
   await page.route("**/rest/v1/rpc/**", async route => {
@@ -87,6 +89,128 @@ async function chatFixture(page: Page, baseURL: string, role: "coach" | "athlete
   });
   return { sent, notified };
 }
+
+function referenceHistory(role: "coach" | "athlete"): ChatMessage[] {
+  const messages = history(role);
+  const base = messages[0];
+  return [
+    { ...base, id: 1, client_id: "strength", created_at: "2026-11-01T09:00:00Z",
+      quote: { source: "unlxck", target_id: strength, title: "Strength & Power", day: "2026-11-01", meta: "Modified · RPE 4" } },
+    { ...base, id: 2, client_id: "rehab", sender_id: base.athlete_id, created_at: "2026-11-01T10:00:00Z",
+      quote: { source: "unlxck", target_id: rehab, title: "Today’s rehab", day: "2026-11-01", meta: "Done" } },
+    { ...base, id: 3, client_id: "sparring", created_at: "2026-11-01T11:00:00Z",
+      quote: { source: "sparring", target_id: sparring, title: "Sparring report", day: "2026-11-01", meta: "5 rounds · Hard" } },
+    ...messages.map(message => ({ ...message, id: message.id + 3, asset_id: null, kind: "text" as const })),
+    ...Array.from({ length: 10 }, (_, index): ChatMessage => ({
+      ...base, id: 8 + index, client_id: `filler-${index}`, body: `Later message ${index}`,
+    })),
+  ];
+}
+
+function sessionPayload(id: string, title: string, exercise: string | null, athleteId: string, source = "unlxck") {
+  return {
+    session: { id, source, title, training_day: "2026-11-01", plan_id: source === "unlxck" ? "coach-plan" : null,
+      status: "modified", completion_origin: "reported", session_rpe: 4 },
+    athlete_id: athleteId, coach_feedback_allowed: true, prescription_source: "snapshot",
+    blocks: exercise ? [{ name: exercise, kind: "exercise", prescribed: { sets: 4, reps: 6 }, actual: {}, responses: [] }] : [],
+  };
+}
+
+for (const role of ["coach", "athlete"] as const) {
+  test(`${role} can open exact session references and return to the draft`, async ({ page, baseURL }) => {
+    await page.setViewportSize({ width: role === "coach" ? 1440 : 390, height: 760 });
+    await chatFixture(page, baseURL!, role, referenceHistory(role));
+    const athleteId = role === "coach" ? leo : me;
+    const prefix = "/api/chats/messages";
+    const reads: string[] = [];
+    await page.route("**/api/chats/messages/*/session", route => {
+      const path = new URL(route.request().url()).pathname;
+      reads.push(path);
+      if (path === `${prefix}/1/session`) {
+        return route.fulfill({ json: sessionPayload(strength, "Strength & Power", "Front squat", athleteId) });
+      }
+      if (path === `${prefix}/2/session`) {
+        return route.fulfill({ json: sessionPayload(rehab, "Today’s rehab", "Calf raise", athleteId) });
+      }
+      if (path === `${prefix}/5/session`) {
+        return route.fulfill({ json: sessionPayload(session, "Logged sparring", "Pad rounds", athleteId, "external") });
+      }
+      return route.fulfill({ status: 403, json: { detail: "Unavailable" } });
+    });
+    await page.route("**/rest/v1/coach_feedback?**", route => route.fulfill({ json: [] }));
+    await page.route("**/training/attachments?**", route => route.fulfill({ json: [
+      { id: "pdf", kind: "pdf", author: "athlete", removable: true, file: { name: "Training notes.pdf", pages: 1 } },
+    ] }));
+    await page.goto(role === "coach" ? `/coach/chats?with=${leo}` : `/chat?with=${leo}`);
+    const thread = page.getByRole("dialog", { name: /^Chat with/ });
+    const draft = thread.getByRole("textbox", { name: "Message" });
+    await draft.fill("Draft stays in chat");
+    const card = thread.getByRole("button", { name: "Open session details for Strength & Power" });
+    await card.scrollIntoViewIfNeeded();
+    const scrollPosition = () => card.evaluate(el => el.closest('[class*="messages"]')!.scrollTop);
+    const before = await scrollPosition();
+    expect(reads).toEqual([]);
+    await card.press("Enter");
+    const sheet = page.getByRole("dialog", { name: "Strength & Power" });
+    await expect(sheet.getByRole("button", { name: "Front squat", exact: true })).toBeVisible();
+    await expect(sheet.getByRole("button", { name: "View Training notes.pdf" })).toBeVisible();
+    await expect(sheet.getByRole("button", { name: /^(Add|Edit|Remove|Attach)/ })).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await expect(card).toBeFocused();
+    await expect(draft).toHaveValue("Draft stays in chat");
+    await expect.poll(scrollPosition).toBe(before);
+    await expect(thread.getByRole("toolbar", { name: "Message actions" })).toHaveCount(0);
+
+    await thread.getByRole("button", { name: "Open session details for Today’s rehab" }).click();
+    const rehabSheet = page.getByRole("dialog", { name: "Today’s rehab" });
+    await expect(rehabSheet.getByRole("button", { name: "Calf raise", exact: true })).toBeVisible();
+    await rehabSheet.getByRole("button", { name: "Close session details" }).click();
+    await expect(rehabSheet).toBeHidden();
+
+    await thread.getByRole("button", { name: "Open session details for Sparring", exact: true }).click();
+    const externalSheet = page.getByRole("dialog", { name: "Logged sparring" });
+    await expect(externalSheet.getByRole("button", { name: "Pad rounds", exact: true })).toBeVisible();
+    expect(reads).toEqual([
+      `${prefix}/1/session`,
+      `${prefix}/2/session`,
+      `${prefix}/5/session`,
+    ]);
+  });
+}
+
+test("old chat references handle missing sessions, retries and saved sparring summaries", async ({ page, baseURL }) => {
+  await chatFixture(page, baseURL!, "athlete", referenceHistory("athlete"));
+  let attempts = 0;
+  await page.route("**/api/chats/messages/*/session", route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith("/1/session")) return route.fulfill({ status: 404, json: { detail: "Training session not found." } });
+    if (++attempts === 1) return route.fulfill({ status: 500, json: { detail: "Temporary error" } });
+    return route.fulfill({ json: sessionPayload(rehab, "Today’s rehab", "Calf raise", me) });
+  });
+  await page.goto(`/chat?with=${leo}`);
+  const thread = page.getByRole("dialog", { name: "Chat with Coach Rey" });
+
+  await thread.getByRole("button", { name: "Open session details for Strength & Power" }).click();
+  const missing = page.getByRole("dialog", { name: "Strength & Power" });
+  await expect(missing.getByRole("alert")).toHaveText("The original session details are unavailable.");
+  await expect(missing.getByText("Modified · RPE 4")).toBeVisible();
+  await expect(missing.getByRole("button", { name: "Retry" })).toHaveCount(0);
+  await missing.getByRole("button", { name: "Close session details" }).click();
+  await expect(missing).toBeHidden();
+
+  await thread.getByRole("button", { name: "Open session details for Today’s rehab" }).click();
+  const rehabSheet = page.getByRole("dialog", { name: "Today’s rehab" });
+  await rehabSheet.getByRole("button", { name: "Retry", exact: true }).click();
+  await expect(rehabSheet.getByRole("button", { name: "Calf raise" })).toBeVisible();
+  await rehabSheet.getByRole("button", { name: "Close session details" }).click();
+  await expect(rehabSheet).toBeHidden();
+
+  await thread.getByRole("button", { name: "Open session details for Sparring report" }).click();
+  const summary = page.getByRole("dialog", { name: "Sparring report" });
+  await expect(summary.getByText("5 rounds · Hard")).toBeVisible();
+  expect(attempts).toBe(2);
+});
 
 for (const width of [390, 1440]) {
   test(`coach chats at ${width}px: inbox, thread, training card and an optimistic send`, async ({ page, baseURL }) => {

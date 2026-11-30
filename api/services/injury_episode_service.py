@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from datetime import date, datetime, time, timedelta, timezone
-from typing import Literal
+from typing import Any, Literal, Mapping
 from uuid import UUID, NAMESPACE_URL, uuid4, uuid5
 
 from fastapi import HTTPException
@@ -91,6 +91,80 @@ def episode_observations(store, athlete_id: str, injury: dict) -> list[dict]:
     return reader(athlete_id, injury_id=str(injury["id"]), injury_episode_id=str(injury["episode_id"]))
 
 
+#: Severity is written from the athlete's training impact (see
+#: web/lib/injury-impact.ts), so the episode's severity history is its impact
+#: history. Medical-band synonyms read the same way.
+_IMPACT_BY_SEVERITY = {"mild": "not_limiting", "low": "not_limiting", "moderate": "limiting",
+                       "severe": "cant_train", "high": "cant_train"}
+_IMPACT_ORDER = {"not_limiting": 0, "limiting": 1, "cant_train": 2}
+IMPACT_RISE_WINDOW = timedelta(days=14)
+
+
+def impact_rise(row: Mapping[str, Any], observations: list[dict], *, as_of: datetime) -> dict | None:
+    """When this episode's training impact last went up, if recently.
+
+    Read from the episode's own change history. A system-set skin severity is
+    not the athlete's impact, so those injuries report nothing. Purely a flag:
+    it changes no stage, restriction or prescription.
+    """
+    current = _IMPACT_BY_SEVERITY.get(str(row.get("severity") or ""))
+    if current is None or row.get("severity_source") == "surface_system":
+        return None
+    from api.contracts.readiness_message import classify_injury_surface
+
+    # Legacy surface events can contain floors with no recorded provenance.
+    # Only use those events when the injury is outside the surface pathway.
+    is_surface = classify_injury_surface(row) != "non_surface"
+    history = []
+    for event in observations:
+        if event.get("event_type") != "injury_checkin":
+            continue
+        payload = event.get("payload") or {}
+        source = payload.get("severity_source")
+        if source == "surface_system" or (is_surface and "severity_source" not in payload):
+            continue
+        stamp = instant(event.get("created_at"))
+        impact = _IMPACT_BY_SEVERITY.get(str(payload.get("severity") or ""))
+        if stamp and stamp <= as_of and impact:
+            history.append((stamp, impact))
+    history.sort(key=lambda item: item[0])
+    previous, changed_at = None, None
+    for stamp, impact in history:
+        if impact != current:
+            previous, changed_at = impact, None
+        elif changed_at is None:
+            changed_at = stamp
+    if (previous is None or changed_at is None or _IMPACT_ORDER[current] <= _IMPACT_ORDER[previous]
+            or as_of - changed_at > IMPACT_RISE_WINDOW):
+        return None
+    return {"from_impact": previous, "to_impact": current, "changed_at": changed_at.isoformat()}
+
+
+RESOLVE_SUGGESTION_REPORTS = 3
+
+
+def resolve_suggested(row: Mapping[str, Any], observations: list[dict], *, as_of: datetime) -> bool:
+    """A minor injury the athlete keeps reporting Better may be settled.
+
+    Mild (not limiting), not a system-set skin severity, and the athlete's last
+    few explicit reports are all Better. Only a prompt: the athlete decides
+    whether to mark it resolved, and nothing else changes.
+    """
+    if (row.get("severity") != "mild" or row.get("severity_source") == "surface_system"
+            or row.get("status") == "resolved" or row.get("latest_reported_status") != "improving"):
+        return False
+    reports = sorted(((stamp, (e.get("payload") or {}).get("latest_reported_status")) for e in observations
+                      if e.get("event_type") == "injury_checkin" and (e.get("payload") or {}).get("explicit_report") is True
+                      and (stamp := instant(e.get("created_at"))) and stamp <= as_of), key=lambda item: item[0])
+    recent = reports[-RESOLVE_SUGGESTION_REPORTS:]
+    if len(recent) != RESOLVE_SUGGESTION_REPORTS or any(status != "improving" for _, status in recent):
+        return False
+    return not any(e.get("event_type") == "delayed_rehab_response"
+                   and (e.get("payload") or {}).get("response") == "worse"
+                   and (stamp := instant(e.get("created_at"))) and recent[0][0] <= stamp <= as_of
+                   for e in observations)
+
+
 def apply_episode_observations(injury: dict, observations: list[dict], *, as_of: datetime | None = None) -> dict:
     row = dict(injury)
     row.pop("clinician_clearance", None)
@@ -128,6 +202,8 @@ def apply_episode_observations(injury: dict, observations: list[dict], *, as_of:
     if row.get("latest_reported_status") == "worse" and row.get("updated_at"):
         setbacks.append(row["updated_at"])
     row["assessment_setback_at"] = max((instant(v) for v in setbacks if instant(v)), default=None)
+    row["impact_rise"] = impact_rise(row, observations, as_of=context.as_of)
+    row["resolve_suggested"] = resolve_suggested(row, observations, as_of=context.as_of)
     def timestamp(value):
         return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
     # A clearance stays until the athlete changes it. A later Worse pauses rehab

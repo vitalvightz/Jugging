@@ -16,3 +16,15 @@ export function writeInjuryImpact(text: string, impact: InjuryImpact | "") {
   const cleaned = text.replace(/\s?\[training_impact:[^\]]*\]/g, "").trim();
   return [cleaned, impact ? `[training_impact:${impact}]` : ""].filter(Boolean).join(" ");
 }
+
+export type InjuryImpactRise = { from_impact: InjuryImpact; to_impact: InjuryImpact; changed_at: string };
+
+const RISE_DAY_FORMAT = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+
+/** "Impact up since Sat 28 Nov: Not limiting me → Limiting me". A flag only. */
+export function injuryImpactRiseText(rise: InjuryImpactRise): string {
+  const label = (value: InjuryImpact) => INJURY_IMPACT_OPTIONS.find(option => option.value === value)?.label ?? value;
+  const date = new Date(rise.changed_at);
+  const since = Number.isNaN(date.getTime()) ? "" : ` since ${RISE_DAY_FORMAT.format(date).replace(",", "")}`;
+  return `Impact up${since}: ${label(rise.from_impact)} → ${label(rise.to_impact)}`;
+}

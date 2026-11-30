@@ -56,7 +56,8 @@ def before_bank_publication(rows, kind, names=HISTORY_FIXTURES):
     values = ([d for g in snapshot for d in g['drills']] if kind == 'drills' else
               snapshot['profiles'] if kind == 'profiles' else snapshot)
     key = {'drills': 'id', 'reviews': 'drill_id', 'profiles': 'policy_id'}[kind]
-    for name in names:
+    # Undo the later LOAD expansion first when reconstructing old publications.
+    for name in ('rehab_load_expansion_history.json', *names):
         history = json.loads((REPO_ROOT / 'tests/fixtures' / name).read_text(encoding='utf-8'))
         for row in values:
             revision = history[kind].get(row[key])

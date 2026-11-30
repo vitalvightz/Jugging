@@ -22,7 +22,7 @@ import { SegmentGroup } from "@/components/today/segment-group";
 import { useToast } from "@/components/toast-provider";
 import { submitTodayInjuryCheckin, submitInjuryEpisodeObservation } from "@/lib/api";
 import { normalizeInjuryLabel, resolveInjuryTypeLabel } from "@/lib/injury-display";
-import { INJURY_IMPACT_OPTIONS, readInjuryImpact, writeInjuryImpact, type InjuryImpact } from "@/lib/injury-impact";
+import { INJURY_IMPACT_OPTIONS, injuryImpactRiseText, readInjuryImpact, writeInjuryImpact, type InjuryImpact } from "@/lib/injury-impact";
 import { TODAY_INJURY_MAX_WORDS } from "@/lib/input-limits";
 import {
   NO_TODAY_INJURY_TYPE,
@@ -840,7 +840,6 @@ export function TodayInjuryManager({
             {openInjuries.map((injury) => {
               const injuryLabel = getInjuryLabel(injury);
               const injuryType = getInjuryType(injury);
-              const showType = injuryType && !injuryLabel.toLowerCase().includes(injuryType.toLowerCase());
               const iconType = displayedInjuryType(injury, injuryLabel, injuryType);
               const typeIcon = <InjuryTypeIcon type={iconType} />;
               const impact = readInjuryImpact(injury.description ?? "");
@@ -1056,9 +1055,11 @@ export function TodayInjuryManager({
                   {safetyHold ? <p className="today-injury-hold injury-safety-reason" role="note">{safetyHold}</p> : null}
                   {hasAction ? <div className="today-injury-controls">
                     {stage ? <RehabStageMeter decision={decision} compact /> : null}
-                    {rehabAction ? <a className="injury-rehab-action" href={rehabHref}>
+                    {rehabAction ? <button type="button" className="injury-rehab-action" aria-haspopup="dialog"
+                      onClick={() => document.getElementById(decodeURIComponent(rehabHref.slice(1)))
+                        ?.querySelector<HTMLButtonElement>(".ex-row-toggle")?.click()}>
                       <strong>{rehabAction}</strong><InjuryChevron />
-                    </a> : null}
+                    </button> : null}
                     {rehabCompleted ? <p className="today-injury-rehab-completed"><span aria-hidden="true">✓ </span>Rehab completed</p> : null}
                     {showDailyResponse && !detailsOpen ? responseControls : null}
                     {!detailsOpen ? retryResponse : null}
@@ -1074,9 +1075,9 @@ export function TodayInjuryManager({
                     busy={isPending} onClose={() => { setDetailsId(null); if (surfaceFollowUp) setSurfaceFollowUpId(null); }}>
                     <div className="injury-sheet-body today-injury-details">
                       <div>
-                        <p className="injury-sheet-lead"><RegionThumbnail area={injury.body_area} location={injury.canonical_location ?? injury.body_region} laterality={injury.side} />{!showType ? typeIcon : null}{injuryLabel}</p>
-                        <p className="muted">{showType ? typeIcon : null}{[showType ? injuryType : null,
-                          injury.status === "monitoring" ? "Monitoring" : "Tracking", impactLabel].filter(Boolean).join(" · ")}</p>
+                        <p className="injury-sheet-lead"><RegionThumbnail area={injury.body_area} location={injury.canonical_location ?? injury.body_region} laterality={injury.side} />{typeIcon}{injuryLabel}</p>
+                        <p className="muted">{[injury.status === "monitoring" ? "Monitoring" : "Tracking", impactLabel].filter(Boolean).join(" · ")}</p>
+                        {injury.impact_rise ? <p className="injury-impact-rise" role="note">{injuryImpactRiseText(injury.impact_rise)}</p> : null}
                         {!hasAction && nextRehabDay && !showCare
                           ? <p className="muted">Next rehab · {formatNextDay(nextRehabDay)}</p> : null}
                       </div>
@@ -1114,6 +1115,8 @@ export function TodayInjuryManager({
                           setNewZone(""); setBodyMapVisible(false); setManualArea(false); setNotesOpen(false); setAddMissing(null);
                           setIsAddFormOpen(true);
                         }}>Edit injury <InjuryChevron /></button>
+                      {injury.resolve_suggested ? <p className="injury-resolve-suggestion" role="note">
+                        You’ve said it’s better three times running. If it’s settled, mark it resolved.</p> : null}
                       <button type="button" className="injury-detail-link injury-resolve-link" disabled={isLocked}
                         aria-haspopup="dialog" onClick={() => handleInjuryAction(injury, "resolved")}>Mark resolved</button>
                     </div>

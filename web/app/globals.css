@@ -14100,6 +14100,16 @@ html[data-theme="light"] .loading-phase-badge {
   color: var(--brand-red);
 }
 
+html[data-theme="light"] .loading-primary-panel {
+  background:
+    radial-gradient(circle at top right, rgba(181, 18, 43, 0.07), transparent 42%),
+    var(--bg-surface);
+  box-shadow:
+    inset 0 0 0 1px var(--border-default),
+    inset 0 0 0 1px var(--loading-accent-border),
+    0 18px 48px rgba(23, 24, 27, 0.08);
+}
+
 html[data-theme="light"] .loading-primary-panel .loading-eyebrow {
   color: var(--text-secondary);
 }
@@ -14263,28 +14273,19 @@ html[data-theme="light"] {
   --shadow-stat: 0 0 #0000;
 }
 
-/* Light: flat silver with one blood spatter in the bottom-right corner. On
-   phones the tab bar frames it; wider screens put its core half off the
-   corner so the spray reaches into the page. */
+/* Light Velocity: the dark design in silver. Flat tones and hard edges
+   only, no colour or glow. */
 html[data-theme="light"] {
   background: #f1f2f4;
   color: var(--text-primary);
 }
 
 html[data-theme="light"] body::before {
-  background: url("/brand/spatter.svg") right -22vmin bottom -17vmin / 66vmin 66vmin no-repeat;
-}
-
-@media (min-width: 721px) {
-  html[data-theme="light"] body::before {
-    background-position: right calc(-48px - 52.8vmin) bottom calc(-48px - 52.8vmin);
-    background-size: 110vmin 110vmin;
-  }
+  background: linear-gradient(118deg, transparent 0 58%, #e7e9ec 58% 100%);
 }
 
 html[data-theme="light"] body::after {
-  background: none;
-  clip-path: none;
+  background: repeating-linear-gradient(118deg, rgba(23, 26, 33, 0.05) 0 1px, transparent 1px 9px);
 }
 
 html[data-theme="light"] .athlete-profile-role-badge {
@@ -21019,3 +21020,31 @@ a, button, summary, [role="button"] { -webkit-tap-highlight-color: transparent; 
 
 .body-map-svg-wrap > svg { touch-action: pan-y pinch-zoom; user-select: none; }
 .body-map-laterality[hidden] { display: none; }
+
+/* Light theme: dark-only gradients that had no light counterpart. */
+html[data-theme="light"] .field input:focus,
+html[data-theme="light"] .field textarea:focus,
+html[data-theme="light"] .field select:focus {
+  background: var(--bg-surface);
+}
+
+html[data-theme="light"] .admin-summary-card[data-tone="danger"],
+html[data-theme="light"] .today-error-state {
+  background: linear-gradient(180deg, rgba(181, 18, 43, 0.05), transparent 60%), var(--bg-surface);
+}
+
+html[data-theme="light"] .focus-cap-card-alert {
+  border-color: rgba(181, 18, 43, 0.32);
+  background: rgba(181, 18, 43, 0.06);
+}
+
+@media (max-width: 720px) {
+  html[data-theme="light"] .auth-form-actions {
+    background: linear-gradient(180deg, rgba(240, 241, 243, 0), rgba(240, 241, 243, 0.94) 30%);
+  }
+}
+
+html[data-theme="light"] .focus-cap-card-alert .focus-cap-badge,
+html[data-theme="light"] .focus-cap-card-alert .focus-cap-hint {
+  color: #a5142a;
+}

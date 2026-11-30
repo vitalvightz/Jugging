@@ -167,6 +167,14 @@ def _retry_seconds(value: Any) -> float | None:
     return seconds if math.isfinite(seconds) and seconds >= 0 else None
 
 
+def _safe_error_detail(raw_message: str, api_key: str) -> str:
+    # Never log credentials or terminal control characters from an API body.
+    if api_key:
+        raw_message = raw_message.replace(api_key, "[REDACTED]")
+    raw_message = re.sub(r"AIza[\w-]+|(?i:(?:key|api_key|x-goog-api-key)[\"']?\s*[=:]\s*[\"']?)[^\s&\"']+", "[REDACTED]", raw_message)
+    return " ".join(re.sub(r"[\x00-\x1f\x7f-\x9f]", " ", raw_message).split())[:500]
+
+
 def _quota_error(response: httpx.Response, api_key: str) -> GeminiQuotaExceeded:
     try:
         body = response.json()
@@ -236,11 +244,7 @@ def _quota_error(response: httpx.Response, api_key: str) -> GeminiQuotaExceeded:
         error_type, label = "quota_limit", "Gemini quota limit reached"
     else:
         error_type, label = "unknown_429", "unknown 429 error"
-    # Never log credentials or terminal control characters from an API body.
-    if api_key:
-        raw_message = raw_message.replace(api_key, "[REDACTED]")
-    raw_message = re.sub(r"AIza[\w-]+|(?i:(?:key|api_key|x-goog-api-key)[\"']?\s*[=:]\s*[\"']?)[^\s&\"']+", "[REDACTED]", raw_message)
-    raw_message = " ".join(re.sub(r"[\x00-\x1f\x7f-\x9f]", " ", raw_message).split())[:500]
+    raw_message = _safe_error_detail(raw_message, api_key)
     return GeminiQuotaExceeded(
         label, error_type=error_type,
         retry_after=max(retry_hints) if retry_hints else None, raw_message=raw_message,
@@ -596,6 +600,14 @@ class GeminiVideoReviewer:
             response = self._post(payload)
         if response.status_code == 429:
             raise _quota_error(response, self.api_key)
+        if response.status_code == 403 and not re.search(
+            r"API_KEY_[A-Z_]+|SERVICE_DISABLED|BILLING_DISABLED|ACCESS_TOKEN_SCOPE_INSUFFICIENT",
+            response.text,
+            re.IGNORECASE,
+        ):
+            # A generic 403 can be specific to the supplied YouTube video.
+            # Consume this candidate and let the bounded search try another.
+            raise GeminiError(f"HTTP 403: {_safe_error_detail(response.text, self.api_key)}")
         if response.status_code in {401, 402, 403}:
             labels = {
                 401: "authentication failed",
@@ -603,7 +615,8 @@ class GeminiVideoReviewer:
                 403: "permission denied",
             }
             raise GeminiProviderUnavailable(
-                f"Gemini {labels[response.status_code]} (HTTP {response.status_code})"
+                f"Gemini {labels[response.status_code]} (HTTP {response.status_code}): "
+                f"{_safe_error_detail(response.text, self.api_key)}"
             )
         if response.status_code in {408, 425, 500, 502, 503, 504}:
             raise GeminiProviderUnavailable(

@@ -651,6 +651,47 @@ def build_today_router(*, require_profile, get_store) -> APIRouter:
             reason=decision.reason,
         )
 
+    def _after_completion_bookkeeping(store: AppStore, profile: ProfileRecord, row: Mapping[str, Any], *,
+                                      fallback_session_id: str, fallback_training_day: Any,
+                                      award_week: bool) -> None:
+        """Clears the session's reminder and reconciles both streaks once a
+        completion is terminal. Each step fails alone: the completion is
+        already saved and stays authoritative."""
+        # Training consistency and plan adherence are both derived from
+        # completion history, never from the narrower reward rules.
+        for name, reconcile in (("training", reconcile_training_streak), ("adherence", reconcile_adherence_streak)):
+            try:
+                reconcile(store, athlete_id=profile.athlete_id, athlete_timezone=profile.athlete_timezone)
+            except Exception:  # noqa: BLE001 - completion remains authoritative
+                logger.exception("[streak] %s reconciliation failed athlete_id=%s", name, profile.athlete_id)
+        if award_week:
+            _award_completed_week_safely(store, profile, row)
+        # Last: it is a write, which would discard the reads shared above.
+        try:
+            invalidate_notification_action(
+                store,
+                profile_id=profile.athlete_id,
+                action_key=f"complete-session:{row.get('session_id') or fallback_session_id}",
+                training_day=str(row.get("training_day") or fallback_training_day),
+                source_metadata={"completion_id": str(row.get("id") or "")},
+            )
+        except Exception:  # noqa: BLE001
+            logger.exception(
+                "[notification] session action invalidation failed profile_id=%s",
+                profile.athlete_id,
+            )
+
+    def _award_completed_week_safely(store: AppStore, profile: ProfileRecord, row: Mapping[str, Any]) -> None:
+        try:
+            try_award_completed_week_for_completion(
+                store,
+                athlete_id=profile.athlete_id,
+                athlete_timezone=profile.athlete_timezone,
+                completion=row,
+            )
+        except Exception:  # noqa: BLE001 - completion remains authoritative
+            logger.exception("[xp] completed-week award failed athlete_id=%s", profile.athlete_id)
+
     @router.post(
         "/api/today/session-completion",
         response_model=SessionCompletionResponse,
@@ -683,53 +724,17 @@ def build_today_router(*, require_profile, get_store) -> APIRouter:
         # All consumers see the persisted completion. Share only post-save
         # plan/history reads across streaks, XP, week progress and rehab prompts.
         store = CompletionReads(store)
-        if completion_status in {"done", "modified", "skipped"}:
-            try:
-                invalidate_notification_action(
-                    store,
-                    profile_id=profile.athlete_id,
-                    action_key=f"complete-session:{row.get('session_id') or request_body.session_id}",
-                    training_day=str(row.get("training_day") or request_body.training_day),
-                    source_metadata={"completion_id": str(row.get("id") or "")},
-                )
-            except Exception:  # noqa: BLE001
-                logger.exception(
-                    "[notification] session action invalidation failed profile_id=%s",
-                    profile.athlete_id,
-                )
-            # Training consistency and plan adherence are both derived from
-            # completion history, never from the narrower reward rules.
-            try:
-                reconcile_training_streak(
-                    store,
-                    athlete_id=profile.athlete_id,
-                    athlete_timezone=profile.athlete_timezone,
-                )
-            except Exception:  # noqa: BLE001 - completion remains authoritative
-                logger.exception(
-                    "[streak] training reconciliation failed athlete_id=%s",
-                    profile.athlete_id,
-                )
-            try:
-                reconcile_adherence_streak(
-                    store,
-                    athlete_id=profile.athlete_id,
-                    athlete_timezone=profile.athlete_timezone,
-                )
-            except Exception:  # noqa: BLE001 - completion remains authoritative
-                logger.exception(
-                    "[streak] adherence reconciliation failed athlete_id=%s",
-                    profile.athlete_id,
-                )
         # Preserve the completion record, but only the single server-resolved
         # active plan may drive XP. This closes the overlapping/inactive-plan
         # path without deleting legitimate history or retro logs.
         session_xp_awards = []
+        xp_eligible = False
         if plan_completion_xp_eligible(
             store,
             athlete_id=profile.athlete_id,
             completion=row,
         ):
+            xp_eligible = True
             award_results = award_session_progress(
                 store,
                 athlete_id=profile.athlete_id,
@@ -750,12 +755,15 @@ def build_today_router(*, require_profile, get_store) -> APIRouter:
                 and type(award.get("amount")) is int
                 and award["amount"] > 0
             ]
-            try_award_completed_week_for_completion(
-                store,
-                athlete_id=profile.athlete_id,
-                athlete_timezone=profile.athlete_timezone,
-                completion=row,
-            )
+        if completion_status in {"done", "modified", "skipped"}:
+            # Bookkeeping nothing in the response depends on runs after the
+            # reply, so the athlete's tap is confirmed without waiting on it.
+            background_tasks.add_task(_after_completion_bookkeeping, store, profile, row,
+                                      fallback_session_id=request_body.session_id,
+                                      fallback_training_day=request_body.training_day,
+                                      award_week=xp_eligible)
+        elif xp_eligible:
+            background_tasks.add_task(_award_completed_week_safely, store, profile, row)
         return SessionCompletionResponse(
             completion=row,
             completion_status=completion_status,

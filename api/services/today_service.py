@@ -649,9 +649,9 @@ def _with_injury_policy(injuries, *, store, athlete_id, phase="", current_checki
         observations = (observations_by_injury[str(injury["id"])] if observations_by_injury is not None
                         else episode_observations(store, athlete_id, injury))
         row = apply_episode_observations(injury, observations, as_of=as_of)
-        from api.contracts.ankle_restore_load import seated_ankle_multi_injury_hold
+        from api.contracts.ankle_restore_load import ankle_load_multi_injury_hold
         from api.contracts.shoulder_restore_load import wall_shoulder_multi_injury_hold
-        if seated_ankle_multi_injury_hold(row, injuries) or wall_shoulder_multi_injury_hold(row, injuries):
+        if ankle_load_multi_injury_hold(row, injuries) or wall_shoulder_multi_injury_hold(row, injuries):
             row["restriction_hold"] = True
         exposures = []
         history_truncated = False
@@ -1672,6 +1672,20 @@ def upsert_session_completion(
             raise HTTPException(409, "Refresh Today to use the current rehab session.")
         if saved_standalone and existing.get("plan_id") is not None:
             raise HTTPException(409, "session_completion_plan_mismatch")
+    # A saved occurrence can still carry ankle LOAD after the live resolver
+    # withdraws it. Preserve the review hold at the completion write boundary.
+    if (not is_retro_log and status_value in _TRAINING_COMPLETION_STATUSES and saved_occurrence
+            and not existing.get("started_at") and existing.get("status") not in {"started", "done", "modified"}):
+        ankle_blocks = [block for block in saved_occurrence.get("session", {}).get("blocks", [])
+                        if block.get("policy_id") == "ankle_sprain"
+                        and block.get("required_rehabilitation_level") in {"loading", "sport_specific"}]
+        if ankle_blocks:
+            from api.contracts.ankle_restore_load import ankle_load_multi_injury_hold
+            active = _open_injury_flags(store, athlete_id)
+            owners = {str(block.get("injury_id")) for block in ankle_blocks}
+            if any(str(injury.get("id")) in owners and ankle_load_multi_injury_hold(injury, active)
+                   for injury in active):
+                raise HTTPException(409, "Saved ankle rehab is on hold because another lower-leg or foot injury is active.")
     severe = None
     if not is_retro_log and status_value in _TRAINING_COMPLETION_STATUSES and not accepted_stop and not _completion_session_is_support(plan_row, training_day, session_id):
         severe = _active_severe_injury(_open_injury_flags(store, athlete_id))
@@ -2668,6 +2682,39 @@ def _open_injury_flags(store: AppStore, athlete_id: str) -> list[dict[str, Any]]
         return []
 
 
+def coach_injury_rehab_stages(store: AppStore, athlete_id: str) -> list[dict[str, Any]]:
+    """Each open injury's current rehab stage and any recent rise in its
+    training impact, for a connected coach.
+
+    Read-only: unlike Today it never creates intake flags or schedules rehab.
+    It runs the same stage and policy resolution Today does, so a coach sees
+    the stage the athlete sees. The day's check-in is not read: it can only
+    raise a medical gate, which changes guidance, not the stage. Skin injuries
+    follow wound care and have no stage. Degrades to an empty list.
+    """
+    try:
+        injuries = _with_rehab_stage(_with_safe_session_context(_with_surface_class(_open_injury_flags(store, athlete_id))),
+                                     store=store, athlete_id=athlete_id)
+        injuries = _with_injury_policy(injuries, store=store, athlete_id=athlete_id,
+            equipment=_rehab_equipment_from_intake(store.get_latest_intake(athlete_id) or {}))
+    except Exception:
+        logger.exception("[coach] injury_rehab_stage_failed athlete_id=%s", athlete_id)
+        return []
+    rows = []
+    for injury in injuries:
+        decision = injury.get("rehab_decision") or {}
+        if (decision.get("outcome") == "wound_care"
+                or (injury.get("surface_class") and injury.get("surface_class") != "non_surface")):
+            continue
+        stage, rise = decision.get("stage"), injury.get("impact_rise")
+        if not stage and not rise:
+            continue
+        rows.append({"injury_id": str(injury.get("id") or ""), "stage": stage,
+                     "live_stages": list(decision.get("live_stages") or []) if stage else [],
+                     "impact_rise": rise})
+    return rows
+
+
 def _normalized_injury_key(value: object) -> str:
     text = " ".join(str(value or "").strip().lower().split())
     return re.sub(r"[^a-z0-9]+", " ", text).strip()
@@ -3490,6 +3537,9 @@ def _build_today_command_view(
             live["session"]["completion_status"] = completion_status_of(started)
         _apply_rehab_session_hold(injuries, live)
         view.live_prescription = live
+        if live:
+            from .exercise_media import load_media_index, resolve_session_exercise_media
+            view.exercise_media = resolve_session_exercise_media(live["session"], load_media_index(store))
         view.effective_clinician_clearance = effective_clinician_clearance(injuries)
         view.delayed_rehab_prompts = delayed_rehab_prompts(store, athlete_id, training_day, athlete_timezone)
         return view
@@ -3990,8 +4040,11 @@ def _build_today_command_view(
         from api.plan_mappers import _decode_structured_text
         custom = _decode_structured_text(plan_row.get("planning_brief"))
         if custom and custom.get("custom_plan"):
-            view.exercise_media = with_athlete_change_media(
-                custom["custom_plan"].get("exercise_media"), (live.get("session") or {}).get("blocks") or [], store)
+            blocks = (live.get("session") or {}).get("blocks") or []
+            view.exercise_media = with_athlete_change_media(custom["custom_plan"].get("exercise_media"), blocks, store)
+            rehab_blocks = [block for block in blocks if block.get("block_type") == "rehab" and block.get("rehab_drill_id")]
+            if rehab_blocks:
+                view.exercise_media.update(resolve_session_exercise_media({"blocks": rehab_blocks}, load_media_index(store)))
         else:
             view.exercise_media = resolve_session_exercise_media(live.get("session") or {}, load_media_index(store))
     view.effective_clinician_clearance = effective_clinician_clearance(open_injuries)

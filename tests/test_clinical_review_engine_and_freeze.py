@@ -185,13 +185,14 @@ def test_current_frozen_pin_accepts_only_unstarted_work():
         evaluate_frozen_review(approval.pin, approval, work_state="unstarted", as_of=NOW + timedelta(seconds=1))
 
 
-def test_production_catalog_remains_calm_restore_only():
+def test_production_catalog_requires_a_reviewed_transition_for_live_load():
     policies = load_clinical_policies()
     assert len(policies) == 64
-    # #2984/#2986 published 130 distinct exercises; shared drills appear in
-    # multiple profile prescriptions. Keep both real row and identity counts.
-    assert sum(len(p.prescriptions) for p in policies) == 139
-    assert len({rx.drill_id for p in policies for rx in p.prescriptions}) == 130
-    assert [(p.policy_id,t.key) for p in policies for t in p.transitions if t.promotable] == [("ankle_sprain","restore->load"), ("achilles_tendonitis","restore->load"), ("shoulder_tendonitis","restore->load"), ("elbow_tendonitis","restore->load")]
-    assert all(set(p.live_stages) <= {"calm", "restore"} for p in policies if p.policy_id not in {"achilles_tendonitis", "elbow_tendonitis", "ankle_sprain", "shoulder_tendonitis"})
+    assert sum(len(p.prescriptions) for p in policies) == 214
+    assert len({rx.drill_id for p in policies for rx in p.prescriptions}) == 198
+    live_load = {p.policy_id for p in policies if "load" in p.live_stages}
+    promoted = {(p.policy_id, t.key) for p in policies for t in p.transitions if t.promotable}
+    assert len(live_load) == 44
+    assert promoted == {(policy_id, "restore->load") for policy_id in live_load}
+    assert live_load == {p.policy_id for p in policies if any(rx.stage == "load" for rx in p.prescriptions)}
     assert {stage for p in policies for stage in p.live_stages} == {"calm", "restore", "load"}

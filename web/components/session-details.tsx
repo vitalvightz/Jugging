@@ -6,7 +6,8 @@ import { useEffect, useId, useRef, useState, type ReactNode, type CSSProperties 
 import { CoachFeedback } from "./coach-feedback";
 import { MessageAboutThis } from "./message-about-this";
 import { TrainingVideos } from "./training-videos";
-import { getSessionDetails } from "@/lib/api";
+import { ApiError, getSessionDetails } from "@/lib/api";
+import type { ChatQuote } from "@/lib/coach-chat";
 import type { SessionDetailBlock, SessionDetailRun, SessionDetails as Details } from "@/lib/api-schema.generated";
 import { formatAppDate } from "@/lib/date-format";
 import { sessionStatusLabel, sessionStatusTone } from "@/lib/history";
@@ -326,8 +327,8 @@ function RunRecord({ run, history, onEditRun, viewer }: {
   </div>;
 }
 
-export function SessionDetails({ row, token, cache, onDismiss, restoreFocus = true, onEditExercises, onEditRun, actions, viewer, onFeedbackSaved, load = getSessionDetails }: {
-  row: TrainingHistorySession; token: string; cache: SessionDetailsCache; onDismiss: () => void;
+export function SessionDetails({ row: initialRow, reference, token, cache: sharedCache, onDismiss, restoreFocus = true, onEditExercises, onEditRun, actions, viewer, onFeedbackSaved, load = getSessionDetails }: {
+  token: string; cache?: SessionDetailsCache; onDismiss: () => void;
   viewer?: Viewer;
   onFeedbackSaved?: () => void;
   /** Reads the record; a coach passes the read scoped to their connected fighter. */
@@ -339,24 +340,30 @@ export function SessionDetails({ row, token, cache, onDismiss, restoreFocus = tr
   onEditExercises?: (row: TrainingHistorySession) => void;
   /** Hands off to the run's edit sheet; this sheet closes first. */
   onEditRun?: (row: TrainingHistorySession) => void;
-}) {
+} & ({ row: TrainingHistorySession; reference?: never } | { row?: never; reference: ChatQuote })) {
+  const source = initialRow?.source ?? reference?.source;
+  const id = initialRow?.id ?? reference?.target_id;
+  const readOnly = reference !== undefined;
+  const sparringSummary = reference?.source === "sparring" ? reference : null;
+  const [localCache] = useState<SessionDetailsCache>(() => new Map());
+  const cache = sharedCache ?? localCache;
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useId();
   // Slides away before the parent removes it.
   const { closing, close: dismiss } = useSheetExit(onDismiss);
   const [details, setDetails] = useState<Details | null>(null);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<"unavailable" | "retry" | null>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    if (viewer === "coach") return;
+    if (viewer === "coach" || !source || source === "sparring" || !id) return;
     const refresh = () => {
-      cache.delete(`${row.source}:${row.id}`);
-      setError(false);
+      cache.delete(`${source}:${id}`);
+      setError(null);
       setAttempt(value => value + 1);
     };
     window.addEventListener(TRAINING_FOCUS_CHANGED_EVENT, refresh);
     return () => window.removeEventListener(TRAINING_FOCUS_CHANGED_EVENT, refresh);
-  }, [cache, row.source, row.id, viewer]);
+  }, [cache, source, id, viewer]);
   useEffect(() => {
     const element = dialog.current;
     if (!element) return;
@@ -364,33 +371,40 @@ export function SessionDetails({ row, token, cache, onDismiss, restoreFocus = tr
     element.showModal();
     element.querySelector<HTMLButtonElement>("button")?.focus();
     const release = lockOverlayScroll();
-    return () => { element.close(); release(); if (restoreFocus) previous?.focus(); };
+    return () => { element.close(); release(); if (restoreFocus) previous?.focus({ preventScroll: true }); };
   }, [restoreFocus]);
   useEffect(() => {
+    if (!source || source === "sparring" || !id) return;
     let cancelled = false;
-    const key = `${row.source}:${row.id}`;
+    const key = `${source}:${id}`;
     let request = cache.get(key);
     if (!request) {
-      request = load(token, row.source, row.id);
+      request = load(token, source, id);
       cache.set(key, request);
     }
-    void request.then(result => { if (!cancelled) setDetails(result); }).catch(() => {
+    void request.then(result => { if (!cancelled) setDetails(result); }).catch(cause => {
       if (cache.get(key) === request) cache.delete(key);
-      if (!cancelled) setError(true);
+      if (!cancelled) {
+        const unavailable = readOnly && cause instanceof ApiError && [401, 403, 404, 410, 422].includes(cause.status);
+        setError(unavailable ? "unavailable" : "retry");
+      }
     });
     return () => { cancelled = true; };
-  }, [row.id, row.source, token, cache, attempt, load]);
+  }, [id, source, token, cache, attempt, load, readOnly]);
   const record = details?.session;
+  const row = initialRow ?? record;
   const [open, setOpen] = useState<ReadonlySet<number>>(() => new Set());
   const run = record && isRun(record) ? { ...row, ...record } : null;
   const expanded = open;
   const facts = record ?? row;
-  const title = row.source === "external" && row.activity === "roadwork" ? trainingTitle(row) : facts.title;
-  const sport = facts.sport ? sportLabel(facts.sport) : null;
-  const sessionType = facts.session_type ? sessionTypes(facts.sport).find(item => item.id === facts.session_type)?.label || facts.session_type.replaceAll("_", " ") : null;
-  const metadata = [facts.duration_minutes != null ? `${facts.duration_minutes} min` : null, sessionEffort(facts),
+  const savedSummary = sparringSummary ?? (error === "unavailable" ? reference : undefined);
+  const title = row?.source === "external" && row.activity === "roadwork" ? trainingTitle(row)
+    : facts?.title ?? savedSummary?.title ?? (viewer === "coach" ? "Training session" : reference?.title ?? "Training session");
+  const sport = facts?.sport ? sportLabel(facts.sport) : null;
+  const sessionType = facts?.session_type ? sessionTypes(facts.sport).find(item => item.id === facts.session_type)?.label || facts.session_type.replaceAll("_", " ") : null;
+  const metadata = facts ? [facts.duration_minutes != null ? `${facts.duration_minutes} min` : null, sessionEffort(facts),
     facts.source === "external" ? coachCredit(facts) ?? (viewer === "coach" ? "Added by athlete" : "Added by you") : "UNLXCK",
-    ...[sport, sessionType].filter(value => value && !title.toLocaleLowerCase().includes(value.toLocaleLowerCase()))].filter(Boolean);
+    ...[sport, sessionType].filter(value => value && !title.toLocaleLowerCase().includes(value.toLocaleLowerCase()))].filter(Boolean) : [];
   return <dialog ref={dialog} className={`${styles.dialog} ${styles.journal}`} aria-labelledby={heading} data-closing={closing || undefined}
     onCancel={event => { if (event.target !== event.currentTarget) return; event.preventDefault(); dismiss(); }}
     onClick={event => { if (event.target === event.currentTarget) {
@@ -399,35 +413,39 @@ export function SessionDetails({ row, token, cache, onDismiss, restoreFocus = tr
     } }}>
     <header className={styles.header}><div><p className={styles.eyebrow}>Session details</p>
       <h2 id={heading}>{title}</h2>
-      <p className={styles.quiet}>{formatAppDate(record?.training_day || row.training_day)}
-        <span className={styles.sessionStatus} data-status={sessionTone(facts.status)}><StatusIcon status={sessionTone(facts.status)} />{sessionStatusLabel(facts.status)}</span></p>
-      <p className={styles.journalMeta}>{metadata.join(" · ")}</p></div>
+      {facts ? <>
+        <p className={styles.quiet}>{formatAppDate(facts.training_day)}
+          <span className={styles.sessionStatus} data-status={sessionTone(facts.status)}><StatusIcon status={sessionTone(facts.status)} />{sessionStatusLabel(facts.status)}</span></p>
+        <p className={styles.journalMeta}>{metadata.join(" · ")}</p>
+      </> : savedSummary?.day ? <p className={styles.quiet}>{formatAppDate(savedSummary.day)}</p> : null}</div>
       <button type="button" className={styles.close} aria-label="Close session details" onClick={() => dismiss()}>×</button></header>
     <div className={styles.body} tabIndex={0} role="region" aria-label="Session record">
-      {row.source === "unlxck" && row.completion_origin == null ? <p className={styles.quiet}>Legacy completion · workout identity unverified</p> : null}
+      {row?.source === "unlxck" && row.completion_origin == null ? <p className={styles.quiet}>Legacy completion · workout identity unverified</p> : null}
       {actions}
       {/* Opens near its loaded size (a skeleton of the record), glides the
           rest of the way, and fades the record in without moving the sheet. */}
-      <AutoHeight swapKey={details ? "loaded" : error ? "error" : "loading"} swapMotion="fade">
-        {!details && !error ? <SessionRecordSkeleton /> : null}
-        {error ? <div role="alert"><p>Unable to load session details. Try again.</p><button type="button" className="secondary-button" onClick={() => { setError(false); setAttempt(value => value + 1); }}>Retry</button></div> : null}
+      <AutoHeight swapKey={details || sparringSummary ? "loaded" : error ? "error" : "loading"} swapMotion="fade">
+        {savedSummary?.meta ? <p>{savedSummary.meta}</p> : null}
+        {!details && !error && !sparringSummary ? <SessionRecordSkeleton /> : null}
+        {error === "unavailable" ? <p role="alert">The original session details are unavailable.</p> : null}
+        {error === "retry" ? <div role="alert"><p>Unable to load session details. Try again.</p><button type="button" className="secondary-button" onClick={() => { setError(null); setAttempt(value => value + 1); }}>Retry</button></div> : null}
         {/* Feedback and messaging: compact pills on one line, like Attach. */}
-        {details?.athlete_id && record ? <div className={styles.quickActions}>
-          <CoachFeedback onSaved={onFeedbackSaved} token={token} athleteId={details.athlete_id} source={row.source} targetId={row.id} editable={viewer === "coach" && details.coach_feedback_allowed} />
-          {row.source === "unlxck" || row.source === "external"
+        {details?.athlete_id && record && row ? <div className={styles.quickActions}>
+          <CoachFeedback onSaved={onFeedbackSaved} token={token} athleteId={details.athlete_id} source={row.source} targetId={row.id} editable={!readOnly && viewer === "coach" && details.coach_feedback_allowed} />
+          {!readOnly && (row.source === "unlxck" || row.source === "external")
             ? <MessageAboutThis token={token} viewer={viewer ?? "athlete"} athleteId={details.athlete_id} source={row.source} targetId={row.id} /> : null}
         </div> : null}
-        {details && record && run ? <div className={styles.recordContent}>
+        {details && record && row && run ? <div className={styles.recordContent}>
           <RunRecord run={run} history={details.runs ?? null} onEditRun={onEditRun ? () => onEditRun(run) : undefined} viewer={viewer} />
           {details.blocks.length || onEditExercises ? <section className={styles.section}>
             <div className={styles.manualHead}><h3>Drills & exercises</h3>
               {onEditExercises ? <button type="button" className={styles.manualAction} aria-haspopup="dialog"
                 onClick={() => onEditExercises(run)}>{details.blocks.length ? "Edit exercises" : "Add exercises"}</button> : null}</div>
-            <ol className={styles.blocks}>{details.blocks.map((block, index) => <TrainingBlock key={index} block={block} index={index} numbered={false} compact viewer={viewer} byCoach={facts.logged_by_coach}
+            <ol className={styles.blocks}>{details.blocks.map((block, index) => <TrainingBlock key={index} block={block} index={index} numbered={false} compact viewer={viewer} byCoach={record.logged_by_coach}
               feedback={details.athlete_id && block.feedback_ref ? <>
-                <CoachFeedback onSaved={onFeedbackSaved} key={`${row.id}:${block.feedback_ref}`} token={token} athleteId={details.athlete_id} source={row.source} targetId={row.id} exerciseRef={block.feedback_ref} editable={viewer === "coach" && details.coach_feedback_allowed} />
+                <CoachFeedback onSaved={onFeedbackSaved} key={`${row.id}:${block.feedback_ref}`} token={token} athleteId={details.athlete_id} source={row.source} targetId={row.id} exerciseRef={block.feedback_ref} editable={!readOnly && viewer === "coach" && details.coach_feedback_allowed} />
                 <TrainingVideos key={`videos:${row.id}:${block.feedback_ref}`} token={token} viewer={viewer ?? "athlete"} athleteId={details.athlete_id}
-                  label={block.name} heading="Exercise attachments" emptyText=""
+                  allowAdding={!readOnly} allowRemoving={!readOnly} label={block.name} heading="Exercise attachments" emptyText=""
                   target={{ source: row.source, target_id: row.id, exercise_ref: block.feedback_ref }} />
               </> : undefined}
               open={expanded.has(index)} onToggle={() => setOpen(new Set(expanded.has(index) ? [...expanded].filter(item => item !== index) : [...expanded, index]))} />)}</ol>
@@ -435,18 +453,18 @@ export function SessionDetails({ row, token, cache, onDismiss, restoreFocus = tr
           {record.notes || record.takeaway ? <section className={styles.section}><h3>Session Notes</h3>
             {sessionNotes(record).map(note => <p key={note} className={styles.note}>{note}</p>)}</section> : null}
         </div> : null}
-        {details && record && !run ? <div className={styles.recordContent}>
+        {details && record && row && !run ? <div className={styles.recordContent}>
           {record.pain_after != null ? <p className={styles.note}>Pain after: {record.pain_after}/10</p> : null}
           <section className={styles.section}>
             <div className={styles.manualHead}><h3>{record.source === "external" ? "Exercises" : "Exercises & training blocks"}</h3>
               {record.source === "external" && onEditExercises && record.activity !== "sparring" ? <button type="button" className={styles.manualAction} aria-haspopup="dialog"
                 onClick={() => onEditExercises({ ...row, ...record })}>{details.blocks.length ? "Edit exercises" : "Add exercises"}</button> : null}</div>
             {details.prescription_source === "exercise_logs" ? <p className={styles.quiet}>Saved exercise logs only. Full prescription and block order unavailable.</p> : null}
-            {details.blocks.length ? <ol className={styles.blocks}>{details.blocks.map((block, index) => <TrainingBlock key={index} block={block} index={index} numbered={false} compact viewer={viewer} byCoach={facts.logged_by_coach}
+            {details.blocks.length ? <ol className={styles.blocks}>{details.blocks.map((block, index) => <TrainingBlock key={index} block={block} index={index} numbered={false} compact viewer={viewer} byCoach={record.logged_by_coach}
               feedback={details.athlete_id && block.feedback_ref ? <>
-                <CoachFeedback onSaved={onFeedbackSaved} key={`${row.id}:${block.feedback_ref}`} token={token} athleteId={details.athlete_id} source={row.source} targetId={row.id} exerciseRef={block.feedback_ref} editable={viewer === "coach" && details.coach_feedback_allowed} />
+                <CoachFeedback onSaved={onFeedbackSaved} key={`${row.id}:${block.feedback_ref}`} token={token} athleteId={details.athlete_id} source={row.source} targetId={row.id} exerciseRef={block.feedback_ref} editable={!readOnly && viewer === "coach" && details.coach_feedback_allowed} />
                 <TrainingVideos key={`videos:${row.id}:${block.feedback_ref}`} token={token} viewer={viewer ?? "athlete"} athleteId={details.athlete_id}
-                  label={block.name} heading="Exercise attachments" emptyText=""
+                  allowAdding={!readOnly} allowRemoving={!readOnly} label={block.name} heading="Exercise attachments" emptyText=""
                   target={{ source: row.source, target_id: row.id, exercise_ref: block.feedback_ref }} />
               </> : undefined}
               open={expanded.has(index)} onToggle={() => setOpen(new Set(expanded.has(index) ? [...expanded].filter(item => item !== index) : [...expanded, index]))} />)}</ol>
@@ -455,16 +473,16 @@ export function SessionDetails({ row, token, cache, onDismiss, restoreFocus = tr
           {details.sparring ? <section className={styles.section}><h3>Sparring report</h3><p>{details.sparring.rounds_completed} rounds{details.sparring.round_seconds != null ? ` · ${details.sparring.round_seconds} sec` : ""} · {details.sparring.intensity}</p>
             {details.sparring.head_contact ? <p>Head contact: {details.sparring.head_contact}</p> : null}
             {details.sparring.rocked != null ? <p>Rocked: {details.sparring.rocked ? "Yes" : "No"}</p> : null}
-            {details.sparring.id && details.athlete_id ? <CoachFeedback onSaved={onFeedbackSaved} token={token} athleteId={details.athlete_id} source="sparring" targetId={details.sparring.id} editable={viewer === "coach" && details.coach_feedback_allowed} /> : null}
+            {details.sparring.id && details.athlete_id ? <CoachFeedback onSaved={onFeedbackSaved} token={token} athleteId={details.athlete_id} source="sparring" targetId={details.sparring.id} editable={!readOnly && viewer === "coach" && details.coach_feedback_allowed} /> : null}
             {details.sparring.notes ? <p className={styles.note}>{details.sparring.notes}</p> : null}</section> : null}
           {details.message ? <p className={styles.quiet}>{details.message}</p> : null}
           {record.notes || record.modification_reason || record.takeaway ? <section className={styles.section}><h3>Session Notes</h3>
             {record.modification_reason ? <p className={styles.note}>Modification: {record.modification_reason}</p> : null}
             {sessionNotes(record).map(note => <p key={note} className={styles.note}>{note}</p>)}</section> : null}
         </div> : null}
-        {details?.athlete_id && record && (row.source === "external" || row.source === "unlxck") ? <div className={styles.sessionAttachments}>
+        {details?.athlete_id && record && row && (row.source === "external" || row.source === "unlxck") ? <div className={styles.sessionAttachments}>
           <TrainingVideos key={`files:${row.id}`} token={token} viewer={viewer ?? "athlete"} athleteId={details.athlete_id}
-            heading={details.sparring?.id ? "Sparring attachments" : "Session attachments"} label={details.sparring?.id ? "Sparring" : title || "this session"}
+            allowAdding={!readOnly} allowRemoving={!readOnly} heading={details.sparring?.id ? "Sparring attachments" : "Session attachments"} label={details.sparring?.id ? "Sparring" : title || "this session"}
             target={details.sparring?.id ? { source: "sparring", target_id: details.sparring.id } : { source: row.source, target_id: row.id }} />
         </div> : null}
       </AutoHeight>

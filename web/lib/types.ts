@@ -1127,6 +1127,8 @@ export type InjuryFlagRecord = {
   rehab_decision?: { load_clearance_options?: { id: string; instructions: string }[]; outcome: string; summary: string; reason_codes: string[];
     policy_id?: string;
     stage?: "calm" | "restore" | "load" | "dynamic" | "return";
+    /** Stages this injury profile can reach in the app, in ladder order. */
+    live_stages?: Array<"calm" | "restore" | "load" | "dynamic" | "return">;
     progression?: { reason_codes?: string[]; entry_basis?: "reported_clinician_permission"; authority_event_id?: string;
       next_transition?: { to_stage: string; status: string; target_stage_live: boolean;
       reason_codes: string[]; requirements?: Array<{ requirement_id: string; kind: string; status: string; reason_code: string }> } };
@@ -1137,6 +1139,10 @@ export type InjuryFlagRecord = {
       counts?: boolean | null }>;
     schedule?: { state: "due" | "recovery_day" | "already_completed" | "held" | "deferred" | "unsupported";
       reason: string; next_due_day?: string | null } | null } | null;
+  /** The episode's training impact went up recently. A flag only; it changes no stage. */
+  impact_rise?: import("./injury-impact").InjuryImpactRise | null;
+  /** A minor injury reported Better several times running. A prompt only. */
+  resolve_suggested?: boolean;
   clinician_clearance?: { episode_id: string; scopes: string[]; source: "athlete_reported"; externally_verified: false; rehabilitation_permission?: { approved_load_option?: string | null; schema_version: 1; level: "gentle_recovery" | "loading" | "sport_specific" | "not_cleared" } | null } | null;
   plan_id?: string | null;
   source: string;

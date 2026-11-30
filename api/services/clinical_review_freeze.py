@@ -78,11 +78,11 @@ def frozen_review_hold(store, athlete_id, snapshot, *, work_state, as_of=None, r
                     if block.get("injury_side") != current.get("side") or current.get("side") not in {"left", "right"}:
                         return True
                     if block.get("policy_id") in {"ankle_sprain", "shoulder_tendonitis"}:
-                        from api.contracts.ankle_restore_load import seated_ankle_multi_injury_hold
+                        from api.contracts.ankle_restore_load import ankle_load_multi_injury_hold
                         active_injuries = store.list_injury_flags(athlete_id,
                             statuses=("open", "monitoring"), limit=500)
                         from api.contracts.shoulder_restore_load import wall_shoulder_multi_injury_hold
-                        if seated_ankle_multi_injury_hold(current, active_injuries) or wall_shoulder_multi_injury_hold(current, active_injuries):
+                        if ankle_load_multi_injury_hold(current, active_injuries) or wall_shoulder_multi_injury_hold(current, active_injuries):
                             return True
                     window = store.list_rehab_exposures(athlete_id, injury_id=injury["id"],
                                                        injury_episode_id=injury["episode_id"])
