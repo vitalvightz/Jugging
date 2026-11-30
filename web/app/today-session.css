@@ -982,16 +982,6 @@ html .today-page .today-decision-banner[data-headless="true"][data-tone] {
   border-radius: var(--radius-stat);
 }
 
-/* Today ends on its own content; the disclaimer stays, but quietly. */
-@media (max-width: 720px) {
-  .app-content:has(.today-page) > .app-safety-footer {
-    max-width: 320px;
-    border-top: 0;
-    font-size: 0.6875rem;
-    line-height: 1.45;
-  }
-}
-
 /* Preview unlock: a lock and one plain sentence, no status pill. */
 .today-pending-line { align-items: flex-start; }
 .today-pending-lock { flex: none; margin-top: 2px; color: var(--text-muted); }
