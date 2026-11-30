@@ -11,3 +11,10 @@
 .retry:focus-visible, .secondary:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 .secondary { display: grid; place-items: center; min-height: 44px; margin-top: 8px; color: #b9b9c3; font-size: var(--type-body-sm); text-decoration: none; }
 @media (max-width: 380px) { .card { padding: 24px; } }
+/* Light theme: the recovery card follows the app surface instead of staying dark. */
+:global(html[data-theme="light"]) .card { border-color: var(--border-default); background: var(--bg-surface); color: var(--text-primary); box-shadow: 0 24px 64px rgba(23, 24, 27, .12); }
+:global(html[data-theme="light"]) .header { border-bottom-color: var(--border-default); }
+:global(html[data-theme="light"]) .label { color: var(--text-secondary); }
+:global(html[data-theme="light"]) .description { color: var(--text-secondary); }
+:global(html[data-theme="light"]) .secondary { color: var(--text-secondary); }
+:global(html[data-theme="light"]) .retry:focus-visible, :global(html[data-theme="light"]) .secondary:focus-visible { outline-color: var(--text-primary); }

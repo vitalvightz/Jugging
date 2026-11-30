@@ -225,6 +225,25 @@ html[data-theme="light"] .xp-overview-streak[data-streak="training"] .xp-streak-
   padding-top: 8px;
 }
 
+/* Light theme: every XP card variant (Overview and the Progress page) sits on
+   the light surface; the dark gradient above is dark-theme only. */
+html[data-theme="light"] .xp-progress-card {
+  border-color: color-mix(in srgb, var(--progress-gold) 28%, var(--border-default));
+  background:
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--progress-gold) 8%, transparent), transparent 42%),
+    var(--bg-surface);
+  box-shadow: var(--shadow-support);
+}
+
 html[data-theme="light"] .xp-progress-card--overview {
   background: var(--bg-surface);
+}
+
+html[data-theme="light"] .xp-progress-track,
+html[data-theme="light"] .xp-week-track {
+  background: rgba(23, 24, 27, 0.08);
+}
+
+html[data-theme="light"] .xp-progress-card--page .xp-progress-action-link:hover {
+  background: rgba(23, 24, 27, 0.04);
 }
