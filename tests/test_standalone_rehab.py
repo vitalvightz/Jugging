@@ -97,6 +97,31 @@ def test_permission_never_removes_explicit_emergency_signals(athlete, descriptio
     assert not view(athlete).live_prescription
 
 
+def test_standalone_rehab_serves_exact_demo_without_changing_prescription(athlete, monkeypatch):
+    from api.services.exercise_media import reset_media_index_cache
+
+    injury(athlete)
+    monkeypatch.setattr(athlete[0], "list_exercise_media", lambda: [])
+    reset_media_index_cache()
+    try:
+        before = view(athlete)
+        assert before.live_prescription and before.live_prescription["rehab_only"]
+        assert not before.exercise_media
+        key = before.live_prescription["session"]["blocks"][0]["exercise_key"]
+        monkeypatch.setattr(athlete[0], "list_exercise_media", lambda: [
+            dict(exercise_key=key, video_id="AAAAAAAAAAA", start_s=5, end_s=9,
+                 source="curated", made_for_kids=False),
+        ])
+        reset_media_index_cache()
+        after = view(athlete)
+        assert after.live_prescription == before.live_prescription
+        assert after.exercise_media[f"exercise:{key}"].video_id == "AAAAAAAAAAA"
+        assert after.exercise_media[f"exercise:{key}"].start_s == 5
+        assert after.exercise_media[f"exercise:{key}"].end_s == 9
+    finally:
+        reset_media_index_cache()
+
+
 def test_standalone_rehab_completes_once_with_episode_evidence(athlete):
     row = injury(athlete)
     current = view(athlete)

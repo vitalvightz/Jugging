@@ -1693,11 +1693,11 @@ test("completed rehab needs its own check-in and each injury collapses independe
   try {
     await render("2026-07-30", { ...injury, rehab_decision: { ...decision, schedule: { state: "due", reason: "" } } });
     const [firstCard, secondCard] = container.querySelectorAll<HTMLElement>(".today-injury-item");
-    assert.equal(firstCard.querySelector("a")?.textContent?.trim(), "Start rehab");
+    assert.equal(firstCard.querySelector("button.injury-rehab-action")?.textContent?.trim(), "Start rehab");
     assert.equal(firstCard.querySelector(".today-injury-status-row"), null);
     await render("2026-07-30", { ...injury, rehab_decision: { ...decision,
       schedule: { state: "already_completed", reason: "Allocated to your started session." } } });
-    assert.equal(firstCard.querySelector("a")?.textContent?.trim(), "Continue rehab");
+    assert.equal(firstCard.querySelector("button.injury-rehab-action")?.textContent?.trim(), "Continue rehab");
     assert.doesNotMatch(firstCard.textContent ?? "", /Rehab completed/);
     await render("2026-07-30", injury);
     assert.match(firstCard.textContent ?? "", /Rehab completed/);

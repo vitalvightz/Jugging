@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ExerciseMediaProvider } from "@/components/exercise-demo";
 import { SessionCard } from "@/components/structured-plan-renderer";
 import { submitTodaySessionCompletion } from "@/lib/api";
 import type { TodayCommandView } from "@/lib/types";
@@ -37,7 +38,9 @@ export function StandaloneRehab({ state, token, unavailable, refreshing = false,
     <h2>Today’s rehab</h2>
     {saved ? <p role="status">{saved}</p> : <>
       {live.safety_hold || unavailable ? <p role="status">{unavailable ? "Refresh Today before completing rehab." : live.safety_hold_reason ?? "Rehab is on hold. Review your injury guidance."}</p> : null}
-      <SessionCard session={live.session} layout="section" defaultOpenBlocks initiallyOpenFirstBlock={false} showDayContext={false} occurrenceDate={state.today.training_day} />
+      <ExerciseMediaProvider media={state.exercise_media}>
+        <SessionCard session={live.session} layout="section" defaultOpenBlocks initiallyOpenFirstBlock={false} showDayContext={false} occurrenceDate={state.today.training_day} />
+      </ExerciseMediaProvider>
       <div className="today-action-row" role="group" aria-label="Rehab completion">
         <button type="button" className="cta" disabled={busy || held} onClick={() => void complete("done_as_shown")}>Complete rehab as shown</button>
         <button type="button" className="secondary-button" disabled={busy || held} onClick={() => void complete("changed")}>Modified rehab</button>

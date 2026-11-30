@@ -311,8 +311,8 @@ export function TodayScreen() {
     return decision?.outcome === "prescribed_rehab" && (decision.schedule?.state === "due"
       || (state.live_prescription?.session.completion_status ?? state.today.completion_status) === "started" && rehabReservedBySession(injury));
   }).map(injury => injury.id));
-  // Plain anchors, so they stay put through a refresh rather than blinking out.
-  const rehabBlocks = (hasPlan ? resolvedDecision.sessionIsToday : Boolean(state.live_prescription?.rehab_only)) && !error
+  // Keep exact prescribed exercise targets stable through a refresh.
+  const rehabBlocks = !fightDay && (hasPlan ? resolvedDecision.sessionIsToday : Boolean(state.live_prescription?.rehab_only)) && !error
     && !state.live_prescription?.safety_hold
     && !["done", "modified", "skipped"].includes(state.live_prescription?.session.completion_status ?? state.today.completion_status)
     ? (state.live_prescription?.session.blocks ?? []).filter(block => rehabExerciseTarget(block)
@@ -567,7 +567,7 @@ export function TodayScreen() {
         <TodayInjuryManager
           openInjuries={state.open_injuries ?? []}
           trainingDay={state.today.training_day}
-          rehabTargets={Object.fromEntries(rehabBlocks.map(block => [block.injury_id!, `#${encodeURIComponent(rehabExerciseTarget(block)!)}`]))}
+          rehabTargets={Object.fromEntries(rehabBlocks.slice().reverse().map(block => [block.injury_id!, `#${encodeURIComponent(rehabExerciseTarget(block)!)}`]))}
           effectiveClearance={state.effective_clinician_clearance}
           delayedPrompts={state.delayed_rehab_prompts}
           todaySafetyNoticeInjuryId={state.today.primary_safety_notice?.injury_id ?? null}

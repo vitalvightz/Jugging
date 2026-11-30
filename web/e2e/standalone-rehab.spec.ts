@@ -8,6 +8,12 @@ async function setup(page: Page, baseURL: string, variant: keyof typeof fixtures
   await isolateFromNetwork(page, baseURL);
   const source = structuredClone(fixtures[variant]);
   const view = source.view as unknown as TodayCommandView;
+  if (variant === "available") {
+    const key = view.live_prescription!.session.blocks![0].exercise_key!;
+    view.exercise_media = { [`exercise:${key}`]: {
+      provider: "youtube", video_id: "AAAAAAAAAAA", start_s: 5, end_s: 9, source: "curated",
+    } };
+  }
   const profile = { ...source.profile, profile: { ...source.profile.profile,
     private_trial_ack_at: "2026-10-05T12:00:00Z" } };
   const now = new Date(`${view.today.training_day}T12:05:00Z`);
@@ -56,15 +62,17 @@ for (const width of [375, 1280]) {
     const { writes, errors } = await setup(page, baseURL!, "available");
     await expect(page.locator("#today-session")).toHaveCount(0);
     await expect(page.locator("#today-rehab")).toBeVisible();
-    const access = page.locator(".today-injury-item").first().getByRole("link", { name: "Start rehab" });
-    const target = await access.getAttribute("href");
-    expect(target).toBeTruthy();
+    const access = page.locator(".today-injury-item").first().getByRole("button", { name: "Start rehab" });
+    await expect(page.locator("#today-rehab .ex-row-thumb").first()).toBeVisible();
+    await access.scrollIntoViewIfNeeded();
+    const scrollY = await page.evaluate(() => window.scrollY);
     await access.click();
-    const exercise = page.locator(`[id="${decodeURIComponent(target!.slice(1))}"]`);
-    await expect(exercise).toBeVisible();
-    await exercise.getByRole("button").first().click();
+    await expect(page).toHaveURL(/\/today$/);
+    await expect(page.getByRole("dialog").getByRole("button", { name: /Play .* demo/ })).toBeVisible();
     await expect(page.getByRole("dialog").getByRole("region", { name: "How to perform" })).toBeVisible();
     await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scrollY);
     await page.getByRole("button", { name: "Complete rehab as shown", exact: true }).click();
     await expect(page.locator("#today-rehab")).toHaveCount(0);
     const card = page.locator(".today-injury-item").first();
