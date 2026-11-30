@@ -184,11 +184,11 @@ def _rehab_row(**overrides):
 
 def test_rehab_prompt_checks_prescription_instead_of_combat_context():
     prompt = review.build_prompt(_rehab_row())
-    assert "REQUIRED REHAB CONTEXT" in prompt
+    assert "Quick rehab demo check" in prompt
     assert "Seated, supported, no weight, comfortable range." in prompt
     assert "first 30 seconds" in prompt
-    assert "one complete repetition" in prompt
-    assert "hold mechanics" in prompt
+    assert "one clear complete rep or hold" in prompt
+    assert "No clinical analysis or dosage assessment" in prompt
     assert "REQUIRED SPORT CONTEXT" not in prompt
     assert "two clean, complete reps" not in prompt
 
