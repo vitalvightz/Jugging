@@ -110,7 +110,11 @@ function FighterPlans({ coachMode, token, fighter, others, refresh, editing, set
     {Boolean(plans?.length) && !visible?.length ? <p className={styles.empty}>No plans in this view.</p> : null}
     {visible?.some(plan => plan.assignment_status !== "draft") ? <DiscoveryHint id="coach-plan-revise" text="Want to change it? Tap Revise." /> : null}
     {visible?.some(plan => plan.assignment_status === "draft") ? <DiscoveryHint id="coach-plan-draft" text="This is a draft. Tap Assign when it's ready." /> : null}
-    {visible?.map(plan => <article key={plan.id} className={styles.coachPlanCard} aria-label={plan.name}>
+    {/* Desktop: plans sit two across. The current plan, and any plan with its
+        preview or schedule open, keeps the full width. */}
+    {visible?.length ? <div className={styles.planCards}>
+    {visible.map(plan => <article key={plan.id} className={styles.coachPlanCard} aria-label={plan.name}
+      data-wide={plan.assignment_status === "active" || preview === plan.id || scheduleOpen === plan.id ? true : undefined}>
       <header className={styles.planCardHeader}>
         <span className={styles.planCalendarIcon}><PlanIcon name="calendar-days" /></span>
         <div><p className={styles.planEyebrow}>{plan.assignment_status === "active" ? "Current plan" : plan.assignment_status === "draft" ? "Draft plan" : "Assigned plan"}</p><h2>{plan.name}</h2>{plan.assigned_at ? <p className={styles.planAssignedDate}>Assigned {formatAppDate(plan.assigned_at).split(" ").slice(1).join(" ")}</p> : null}</div>
@@ -162,6 +166,7 @@ function FighterPlans({ coachMode, token, fighter, others, refresh, editing, set
         }}>Remove from list</button> : null}
       </div> : null}
     </article>)}
+    </div> : null}
     <button type="button" className={styles.newPlanAction} onClick={() => { setEditing(""); }}><PlanIcon name="plus" />Create New Plan</button>
     <button type="button" className={styles.importPlanAction} onClick={() => { setEditing("import"); }}>Import a plan</button>
   </>;

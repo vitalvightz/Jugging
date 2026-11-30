@@ -916,3 +916,23 @@
   .dayPane { padding-left: 24px; border-left: 1px solid var(--border-default); }
   .calendarPane .trainingCalendar > button { min-height: 40px; }
 }
+
+/* Plans and invitations: two across on wide screens. */
+.planCards, .connectionGrid, .connectionList { display: grid; gap: 16px; min-width: 0; }
+.connectionGrid, .connectionList { gap: 12px; }
+@media (min-width: 1000px) {
+  .connectionGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .connectionGrid > :only-child { grid-column: 1 / -1; }
+  .connectionGrid .inviteActions { max-width: none; }
+}
+@media (min-width: 1200px) {
+  .planCards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: stretch; }
+  /* Neighbours match heights; the quiet links sit on the bottom edge. */
+  .planCards > .coachPlanCard { display: flex; flex-direction: column; }
+  .planCards > .coachPlanCard > .planLinks { margin-top: auto; padding-top: 16px; }
+  .planCards > [data-wide], .planCards > :only-child { grid-column: 1 / -1; }
+  /* A half-width card keeps its actions on one row with the short labels. */
+  .planCards > :not([data-wide]) .planCardActions .desktopPlanText { display: none; }
+  .planCards > :not([data-wide]) .planCardActions .mobilePlanText { display: inline; }
+  .planCards .planCardActions > button, .planCards .planCardActions > a { white-space: nowrap; }
+}

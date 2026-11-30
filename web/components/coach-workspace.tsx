@@ -281,6 +281,8 @@ function CoachAccess({ token, coach }: { token: string; coach: boolean }) {
             : "No coach invitations yet."}
         </p>
       ) : null}
+      {/* Coach desktop: invitations sit two across instead of stretching. */}
+      <div className={coach ? styles.connectionGrid : styles.connectionList}>
       {connections?.map((c) => {
         const pending = c.status === "pending";
         const name = c.coach_name || "Your coach";
@@ -379,6 +381,7 @@ function CoachAccess({ token, coach }: { token: string; coach: boolean }) {
           </article>
         );
       })}
+      </div>
     </>
   );
 }
