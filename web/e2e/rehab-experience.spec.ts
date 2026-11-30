@@ -399,7 +399,7 @@ for (const [width, appearance] of [
     const typePicker = editor.locator(".today-injury-edit-type");
     await expect(other).toBeHidden();
     await shot(page, `injury-edit-${width}-${appearance}.png`);
-    await typePicker.locator("summary").click();
+    await typePicker.locator(":scope > summary").click();
     await expect(editor.getByRole("button", { name: "Soreness", exact: true }).locator('svg[data-icon="activity"]')).toBeVisible();
     await expect(other.locator('svg[data-icon="ellipsis"]')).toBeVisible();
     await other.click();
@@ -414,9 +414,9 @@ for (const [width, appearance] of [
     await expect(other).toHaveAttribute("aria-expanded", "true");
     await expect(other).not.toHaveAttribute("aria-pressed");
     await strain.click();
-    await expect(typePicker.locator("summary")).toContainText("Strain / pulled");
-    await expect(typePicker.locator('summary svg[data-icon="zap"]')).toBeVisible();
-    await expect(typePicker.locator("summary")).toBeFocused();
+    await expect(typePicker.locator(":scope > summary")).toContainText("Strain / pulled");
+    await expect(typePicker.locator(':scope > summary svg[data-icon="zap"]')).toBeVisible();
+    await expect(typePicker.locator(":scope > summary")).toBeFocused();
     await expect(strain).toBeHidden();
     await page.keyboard.press("Escape");
     await expect(editor).toHaveCount(0);

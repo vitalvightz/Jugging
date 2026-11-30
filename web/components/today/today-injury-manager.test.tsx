@@ -233,9 +233,15 @@ test("a cut card shows the normalised wound type beneath the injury name", async
   });
 
   assert.equal(container.querySelector(".today-injury-summary-text strong")?.textContent, "Right eye cut");
-  assert.match((await openDetails(container)).textContent ?? "", /Cut \/ laceration/);
-  assert.match(document.querySelector(".today-injury-details")?.textContent ?? "", /severe/i);
-  cleanup();
+  const details = await openDetails(container);
+  try {
+    // The wound type is the title's icon; the line beneath carries only status and impact.
+    assert.ok(details.querySelector(".injury-sheet-lead svg.today-injury-type-icon"));
+    assert.doesNotMatch(details.textContent ?? "", /Cut \/ laceration/);
+    assert.match(details.textContent ?? "", /severe/i);
+  } finally {
+    cleanup();
+  }
 });
 
 test("the injury card never renders the planner's internal taxonomy tokens", async () => {
@@ -912,7 +918,24 @@ async function setInput(input: HTMLInputElement, value: string) {
     setter.call(input, value);
     input.dispatchEvent(new window.Event("input", { bubbles: true }));
   });
-  if (input.id === "today-injury-area" && value.trim()) await click(button(document.body, "Keep my wording"));
+  if (input.id === "today-injury-area" && value.trim()) await keepTypedArea();
+}
+
+/** Typed areas are checked against the server first; "Keep my wording" appears
+ * once that check finds no single match. Answer it here with no match, without
+ * passing the request through to the test's own fetch stub. */
+async function keepTypedArea() {
+  const testFetch = globalThis.fetch;
+  globalThis.fetch = async (input, init) => String(input).includes("/api/injury-note/preview")
+    ? new Response("[]", { status: 200, headers: { "content-type": "application/json" } })
+    : testFetch(input, init);
+  try {
+    await click(button(document.body, "Find matching area"));
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
+  } finally {
+    globalThis.fetch = testFetch;
+  }
+  await click(button(document.body, "Keep my wording"));
 }
 
 async function setImpact(label: string) {
@@ -958,7 +981,9 @@ test("active injuries stay first with name, type, severity, actions, and the add
     assert.match(list.textContent ?? "", /Left shoulder/);
     assert.doesNotMatch(list.textContent ?? "", /Bruise|moderate|Mark resolved/);
     const details = await openDetails(container);
-    assert.match(details.textContent ?? "", /Bruise/);
+    // The type is the title's icon, not words in the status line.
+    assert.ok(details.querySelector(".injury-sheet-lead svg.today-injury-type-icon"));
+    assert.doesNotMatch(details.textContent ?? "", /Bruise/);
     assert.match(details.textContent ?? "", /moderate/);
     assert.ok(buttonNamed(details, "Better"));
     assert.ok(buttonNamed(details, "Mark resolved"));
@@ -1494,8 +1519,10 @@ test("Other opens area-specific types that tap in the condition word", async () 
     assert.ok(picker);
     assert.match(picker.textContent ?? "", /Common for left knee/);
     for (const label of ["Sprain / rolled", "Giving way", "Hyperextended", "Cut", "Graze / mat burn"]) button(container, label);
-    assert.ok(!Array.from(picker.querySelectorAll("button")).some((b) => b.textContent === "Head knock / concussion"));
-    assert.ok(!Array.from(picker.querySelectorAll("button")).some((b) => b.textContent === "Blister"));
+    // Unrelated types stay out of the area's suggestions (they remain under "More types").
+    const suggested = Array.from(picker.querySelectorAll(":scope > .gi-type-grid button"));
+    assert.ok(!suggested.some((b) => b.textContent === "Head knock / concussion"));
+    assert.ok(!suggested.some((b) => b.textContent === "Blister"));
 
     await click(button(container, "Possible break"));
     assert.match(document.body.textContent ?? "", /Get this checked by a clinician before training\./);
@@ -1562,7 +1589,7 @@ test("switching away from Other drops its specific type", async () => {
 });
 
 
-test("ankle editor adds one occasional subtype answer, defaults unknown, and hides internal markers", async () => {
+test("ankle editor no longer asks for a sprain subtype and hides internal markers", async () => {
   const { calls, restore } = stubCheckin();
   const { container, root } = mountMain([mainInjury({ body_area: "Left ankle", description: "sprain [training_impact:limiting] [ankle_scope:unknown]" })]);
   try {
@@ -1570,15 +1597,15 @@ test("ankle editor adds one occasional subtype answer, defaults unknown, and hid
     const summaryRow = document.querySelector<HTMLButtonElement>(".today-injury-summary-row");
     if (summaryRow) await click(summaryRow);
     await click(button(container, "Edit injury"));
-    assert.match(document.body.textContent ?? "", /What type of sprain did your clinician describe\?/);
+    // Sprain entry was simplified (#3421): no clinician subtype question.
+    assert.doesNotMatch(document.body.textContent ?? "", /What type of sprain did your clinician describe\?|ankle_scope/);
     assert.equal(document.querySelector('input[type="datetime-local"]'), null);
     assert.equal(document.querySelector('select'), null);
     assert.doesNotMatch(document.body.textContent ?? "", /Balance score|ROM measurement|Assessment date/);
-    await click(button(container, "Uncomplicated outer ankle sprain"));
     const form = document.querySelector("form")!;
     await act(async () => form.dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true })));
     const saved = (calls[0].injuries as Array<{ description: string }>)[0].description;
-    assert.equal(saved, "sprain [training_impact:limiting] [ankle_scope:uncomplicated_lateral]");
+    assert.match(saved, /^sprain \[training_impact:limiting\]/);
     assert.equal(calls.length, 1);
   } finally { restore(); unmountMain(container, root); }
 });
@@ -1590,11 +1617,11 @@ test("shoulder editor adds one occasional subtype answer, defaults unknown, and 
     const summaryRow = document.querySelector<HTMLButtonElement>(".today-injury-summary-row");
     if (summaryRow) await click(summaryRow);
     await click(button(container, "Edit injury"));
-    assert.match(document.body.textContent ?? "", /What shoulder problem did your clinician describe\?/);
+    assert.match(document.body.textContent ?? "", /What did your clinician say about your shoulder\?/);
     assert.equal(document.querySelector('input[type="datetime-local"]'), null);
     assert.equal(document.querySelector('select'), null);
     assert.doesNotMatch(document.body.textContent ?? "", /Balance score|ROM measurement|Assessment date/);
-    await click(button(container, "Rotator cuff tendinopathy, no injury accident or tear"));
+    await click(button(container, "Rotator cuff irritation without a tear or sudden injury"));
     const form = document.querySelector("form")!;
     await act(async () => form.dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true })));
     const saved = (calls[0].injuries as Array<{ description: string }>)[0].description;

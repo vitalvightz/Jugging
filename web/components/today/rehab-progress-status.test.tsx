@@ -99,7 +99,7 @@ test("progression is one compact row, only when the engine supplies a stage", ()
   const html = renderToStaticMarkup(<RehabProgressStatus decision={decision} statusLine="Done for today · next Sat 10 Oct" />);
   assert.match(html, /<button[^>]*class="injury-progress"/);
   assert.match(html, /Load · On hold/);
-  assert.match(html, /Confirm the rehab loading your clinician allows/);
+  assert.match(html, /Add your rehab loading permission in Clearance &amp; restrictions/);
   assert.match(html, /Done for today · next Sat 10 Oct/);
   // The summary row above already shows the stage and its meter.
   assert.doesNotMatch(html, /aria-current="step"|data-complete|Rehab stage<|\d+%/);
@@ -247,7 +247,7 @@ for (const closed of [false, true]) {
       } else {
         assert.match(dialog.textContent ?? "", /Complete rehab historyDone/);
         assert.match(dialog.textContent ?? "", /Waiting/);
-        assert.match(dialog.textContent ?? "", /Confirm the rehab loading your clinician allows/);
+        assert.match(dialog.textContent ?? "", /Add your rehab loading permission in Clearance & restrictions/);
         assert.doesNotMatch(dialog.textContent ?? "", /medical clearance issued|heel-rise|assessor/);
       }
       await act(async () => document.dispatchEvent(new domWindow.KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
