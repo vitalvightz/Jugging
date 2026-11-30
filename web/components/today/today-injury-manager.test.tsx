@@ -1738,7 +1738,7 @@ test("completed rehab needs its own check-in and each injury collapses independe
 
   async function render(trainingDay: string, first: InjuryFlagRecord) {
     await act(async () => root.render(<TodayInjuryManager healthConsentGranted trainingDay={trainingDay} openInjuries={[first, second]}
-      rehabTargets={{ [first.id]: "#exercise" }} token="token" onRefresh={async () => {}} />));
+      rehabTargets={{ [first.id]: "exercise" }} token="token" onRefresh={async () => {}} />));
   }
 
   try {

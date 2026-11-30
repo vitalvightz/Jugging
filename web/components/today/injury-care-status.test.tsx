@@ -207,7 +207,7 @@ for (const [reasonCodes, summary, expected] of [
 for (const state of ["due", "recovery_day", "already_completed", "held", "deferred", "unsupported"] as const) {
   test(`${state} guidance shows its label once, the next day, and a reason only when it explains something`, () => {
     const summary = "Keep the current injury restrictions in place.";
-    const html = renderToStaticMarkup(<InjuryCareStatus rehabHref="#rehab-row" injury={{ ...injury, rehab_decision: {
+    const html = renderToStaticMarkup(<InjuryCareStatus rehabTarget="rehab-row" injury={{ ...injury, rehab_decision: {
       outcome: "missing_information", summary, reason_codes: [],
       schedule: { state, reason: summary, next_due_day: "2026-10-09" },
     } }} token="token" onRefresh={async () => {}} />);
@@ -226,7 +226,7 @@ test("a matched routine drops the boilerplate summary and the routine reason", (
     ["recovery_day", "Allow the configured recovery gap before repeating this routine.", "Rest day"],
     ["due", "Your baseline rehab is due today; missed work adds no extra volume.", "Rehab due today"],
   ] as const) {
-    const html = renderToStaticMarkup(<InjuryCareStatus rehabHref="#rehab-row" injury={{ ...injury, rehab_decision: {
+    const html = renderToStaticMarkup(<InjuryCareStatus rehabTarget="rehab-row" injury={{ ...injury, rehab_decision: {
       outcome: "prescribed_rehab", summary: "Your rehab is matched to this injury's current recovery stage.", reason_codes: [],
       schedule: { state, reason, next_due_day: "2026-10-10" },
     } }} token="token" onRefresh={async () => {}} />);
@@ -235,7 +235,7 @@ test("a matched routine drops the boilerplate summary and the routine reason", (
     assert.ok(!text.includes("current recovery stage"));
     assert.ok(!text.includes(reason));
   }
-  const held = renderToStaticMarkup(<InjuryCareStatus rehabHref="#rehab-row" injury={{ ...injury, rehab_decision: {
+  const held = renderToStaticMarkup(<InjuryCareStatus rehabTarget="rehab-row" injury={{ ...injury, rehab_decision: {
     outcome: "prescribed_rehab", summary: "Your rehab is matched to this injury's current recovery stage.", reason_codes: [],
     schedule: { state: "deferred", reason: "Demanding training already loads this region today.", next_due_day: "2026-10-10" },
   } }} token="token" onRefresh={async () => {}} />);
@@ -434,13 +434,33 @@ test("a routine state folds under the stage block, which opens progression requi
   assert.equal((body.textContent ?? "").split("Done for today").length - 1, 1);
 });
 
-test("rehab due today keeps its own row: it links to the exercises", () => {
-  const html = renderToStaticMarkup(<InjuryCareStatus rehabHref="#actual-rehab-exercise" injury={{ ...injury, rehab_decision: {
-    outcome: "prescribed_rehab", summary: "Matched.", reason_codes: [], stage: "restore",
-    schedule: { state: "due", reason: "Due.", next_due_day: "2026-10-10" },
-  } }} token="token" onRefresh={async () => {}} />);
-  assert.match(html, /class="injury-rehab-action" href="#actual-rehab-exercise"/);
-  assert.doesNotMatch(html, /injury-progress-status/);
+test("Go to rehab opens the exact exercise and leaves the URL alone", async () => {
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  const opened: string[] = [];
+  const before = window.location.href;
+  try {
+    await act(async () => root.render(<>
+      {["other-rehab", "actual-rehab-exercise"].map(id => <div key={id} id={id}>
+        <button className="ex-row-toggle" aria-haspopup="dialog" aria-expanded="false"
+          onClick={() => opened.push(id)}>Open</button>
+      </div>)}
+      <InjuryCareStatus rehabTarget="actual-rehab-exercise" injury={{ ...injury, rehab_decision: {
+        outcome: "prescribed_rehab", summary: "Matched.", reason_codes: [], stage: "restore",
+        schedule: { state: "due", reason: "Due.", next_due_day: "2026-10-10" },
+      } }} token="token" onRefresh={async () => {}} />
+    </>));
+    const action = container.querySelector<HTMLButtonElement>("button.injury-rehab-action");
+    assert.ok(action);
+    assert.match(action.textContent ?? "", /Go to rehab/);
+    await act(async () => action.click());
+    assert.deepEqual(opened, ["actual-rehab-exercise"]);
+    assert.equal(window.location.href, before);
+  } finally {
+    act(() => root.unmount());
+    container.remove();
+  }
 });
 
 test("surface guidance sources remain available without a clearance sheet", () => {

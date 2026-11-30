@@ -567,7 +567,7 @@ export function TodayScreen() {
         <TodayInjuryManager
           openInjuries={state.open_injuries ?? []}
           trainingDay={state.today.training_day}
-          rehabTargets={Object.fromEntries(rehabBlocks.slice().reverse().map(block => [block.injury_id!, `#${encodeURIComponent(rehabExerciseTarget(block)!)}`]))}
+          rehabTargets={Object.fromEntries(rehabBlocks.slice().reverse().map(block => [block.injury_id!, rehabExerciseTarget(block)!]))}
           effectiveClearance={state.effective_clinician_clearance}
           delayedPrompts={state.delayed_rehab_prompts}
           todaySafetyNoticeInjuryId={state.today.primary_safety_notice?.injury_id ?? null}
