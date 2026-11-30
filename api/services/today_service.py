@@ -782,13 +782,17 @@ def _with_safe_session_context(
             # rest-only, so a classifier failure can never re-enable loaded work.
             row["consequence"] = "structural"
         try:
-            area = remove_negated_phrases(str(row.get("body_area") or ""))
-            description = remove_negated_phrases(str(row.get("description") or ""))
+            body_area = str(row.get("body_area") or "").strip()
+            area = remove_negated_phrases(body_area)
+            description = str(row.get("description") or "")
+            if body_area:
+                description = re.sub(rf"(^|\.\s+){re.escape(body_area)}\s*:\s*", r"\1", description, flags=re.I)
+            description = remove_negated_phrases(description)
             score = score_injury_phrase(f"{area} {description}")
             injury_type = score["triage_category"] or score["injury_type"]
             if injury_type in ("", "unspecified"):
                 # Post-op is a guided type rather than a free-text rehab category.
-                injury_type = "post_surgery" if re.search(r"\bpost[ _-]+surgery\b", score["raw_text"]) else None
+                injury_type = "post_surgery" if re.search(r"\bpost[ _-]+(?:surgery|op)\b", score["raw_text"]) else None
             row["display_injury_type"] = injury_type
         except Exception:
             logger.exception("[today] display_injury_classification_failed")
