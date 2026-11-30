@@ -108,9 +108,9 @@ SURFACE_TYPE_CARE: dict[str, dict[str, str]] = {
     "blister": {"cover": "Pad and cover", "stop": "Don't burst it or remove its skin.",
                 "help": "it is very painful or keeps coming back"},
     "cut": {"cover": "Keep it closed", "stop": "Stop if it reopens or bleeds.",
-            "help": "it was a bite or a puncture"},
+            "help": "it was a bite or puncture wound"},
     "laceration": {"cover": "Keep it closed", "stop": "Stop if it reopens or bleeds.",
-                   "help": "it was a bite or a puncture"},
+                   "help": "it was a bite or puncture wound"},
     "abrasion": {"cover": "Keep it covered", "stop": "Stop if it opens or bleeds.",
                  "help": "dirt stays in it after rinsing"},
     "graze": {"cover": "Keep it covered", "stop": "Stop if it opens or bleeds.",
@@ -129,9 +129,9 @@ SURFACE_TRAINING_PRECAUTION: dict[str, str] = {
 }
 SURFACE_CONTACT_RULE = "Covering it doesn't clear contact. Clinician and contact restrictions still apply."
 SURFACE_WATCH_FOR = ("Spreading redness", "Heat or swelling", "Pus or fever", "Worsening pain")
-SURFACE_GET_HELP = "If any of these appear, or pain or swelling keeps increasing."
-SURFACE_URGENT_HELP = ("Get urgent help for uncontrolled bleeding, a deep or gaping wound, an embedded "
-                       "object (leave it in place), or changes in feeling, movement or circulation.")
+SURFACE_GET_HELP = "Seek medical help for signs of infection, worsening pain or swelling."
+SURFACE_URGENT_HELP = ("Get urgent help for uncontrolled bleeding, deep or gaping wounds, embedded objects "
+                       "or changes in sensation, movement or circulation. Never remove embedded objects.")
 
 
 def surface_type_care(injury_type: str) -> dict[str, str]:
