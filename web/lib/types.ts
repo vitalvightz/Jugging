@@ -1127,6 +1127,8 @@ export type InjuryFlagRecord = {
   rehab_decision?: { outcome: string; summary: string; reason_codes: string[];
     policy_id?: string;
     stage?: "calm" | "restore" | "load" | "dynamic" | "return";
+    /** Stages this injury profile can reach in the app, in ladder order. */
+    live_stages?: Array<"calm" | "restore" | "load" | "dynamic" | "return">;
     progression?: { reason_codes?: string[]; entry_basis?: "reported_clinician_permission"; authority_event_id?: string;
       next_transition?: { to_stage: string; status: string; target_stage_live: boolean;
       reason_codes: string[]; requirements?: Array<{ requirement_id: string; kind: string; status: string; reason_code: string }> } };

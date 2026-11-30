@@ -388,6 +388,11 @@ export type CoachCutAssessment = {
   weight_cut_behind_kg: number | null;
 };
 
+export type CoachFighterInjuryRehab = {
+  shared: boolean;
+  injuries: CoachInjuryRehabStage[];
+};
+
 export type CoachFighterWeight = {
   shared: boolean;
   cut_assessment: CoachCutAssessment | null;
@@ -434,6 +439,12 @@ export type CoachHistorySession = {
   logged_by_coach: boolean;
   logged_by_coach_name: string | null;
   training_category: "rehab" | "sparring" | "strength" | "training";
+};
+
+export type CoachInjuryRehabStage = {
+  injury_id: string;
+  stage: "calm" | "dynamic" | "load" | "restore" | "return";
+  live_stages: ("calm" | "dynamic" | "load" | "restore" | "return")[];
 };
 
 export type CoachMessagePushRequest = {

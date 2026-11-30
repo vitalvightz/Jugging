@@ -35,12 +35,13 @@ from api.contracts.training_day import current_training_day
 from api.routes.nutrition import _active_plan_fight_date
 from api.services.active_plan import resolve_active_plan
 from api.services.open_plan_timeline import project_open_structured_plan
-from api.models import NutritionBodyweightLogEntry, ProfileRecord
+from api.models import NutritionBodyweightLogEntry, ProfileRecord, RehabStage
 from api.nutrition_workspace import build_nutrition_workspace
 from api.plan_mappers import _map_profile_row
 from api.routes.today import _saved_history_session, history_sessions
 from api.services.manual_exercises import delete_session_exercise, list_session_exercises, save_session_exercise
 from api.services.session_details import MISSING_DETAILS, session_details, _exercise
+from api.services.today_service import coach_injury_rehab_stages
 from api.services.training_history import create_external_training
 from api.store import AppStore
 
@@ -85,6 +86,18 @@ class CoachPlannedSession(BaseModel):
     title: str
     type: str
     blocks: list[SessionDetailBlock] = Field(default_factory=list)
+
+
+class CoachInjuryRehabStage(BaseModel):
+    injury_id: str
+    stage: RehabStage
+    # The stages this injury's profile can reach, in ladder order.
+    live_stages: list[RehabStage] = Field(default_factory=list)
+
+
+class CoachFighterInjuryRehab(BaseModel):
+    shared: bool
+    injuries: list[CoachInjuryRehabStage] = Field(default_factory=list)
 
 
 class CoachFighterWeight(BaseModel):
@@ -460,6 +473,16 @@ def build_coach_router(*, require_profile, get_store) -> APIRouter:
             rolling_7_day_average_weight=workspace.derived.rolling_7_day_average_weight,
             weekly_pace_kg=workspace.derived.weekly_pace_kg,
         )
+
+    @router.get("/api/coach/fighters/{athlete_id}/injuries/rehab", response_model=CoachFighterInjuryRehab)
+    def fighter_injury_rehab(fighter: ConnectedFighter = Depends(connected_fighter),
+                             store: AppStore = Depends(get_store)):
+        # Rehab stage is injury data: shown only while injuries are shared.
+        if not fighter.share_injuries:
+            return CoachFighterInjuryRehab(shared=False)
+        return CoachFighterInjuryRehab(shared=True, injuries=[
+            CoachInjuryRehabStage.model_validate(row)
+            for row in coach_injury_rehab_stages(store, fighter.profile.athlete_id)])
 
     @router.get("/api/coach/fighters/{athlete_id}/training/plan", response_model=list[CoachPlannedSession])
     def fighter_plan(include_past: bool = False, fighter: ConnectedFighter = Depends(connected_fighter),

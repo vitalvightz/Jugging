@@ -8,7 +8,7 @@ import {
   reportNetworkFailure,
 } from "@/lib/connectivity";
 import type { ExternalTrainingFields, TrainingHistoryPage, TrainingHistorySession } from "@/lib/training-history";
-import type { CoachPlannedSession, CoachFighterWeight, SessionDetails, ExerciseLibraryResponse, ExercisePerformancesResponse } from "@/lib/api-schema.generated";
+import type { CoachPlannedSession, CoachFighterInjuryRehab, CoachFighterWeight, SessionDetails, ExerciseLibraryResponse, ExercisePerformancesResponse } from "@/lib/api-schema.generated";
 import type { ManualExerciseEntry, ManualExerciseListResponse, PerformedExerciseInput } from "@/lib/api-schema.generated";
 import type { LibraryFeaturedResponse, LibraryPreview, LibrarySearchResponse } from "@/lib/api-schema.generated";
 import type { ChatFile } from "@/lib/api-schema.generated";
@@ -702,6 +702,11 @@ export function getFighterPlan(token: string, athleteId: string, includePast = f
 
 export function getFighterWeight(token: string, athleteId: string): Promise<CoachFighterWeight> {
   return readJson(`${fighterPath(athleteId)}/weight`, { token });
+}
+
+/** Each shared open injury's current rehab stage, as the fighter sees it on Today. */
+export function getFighterInjuryRehab(token: string, athleteId: string): Promise<CoachFighterInjuryRehab> {
+  return readJson(`${fighterPath(athleteId)}/injuries/rehab`, { token });
 }
 
 /** Tell the fighter about a note this coach just saved. The API reads the note back as the coach's own. */

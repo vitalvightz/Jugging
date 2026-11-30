@@ -34,10 +34,12 @@ import {
   getFighterHistory,
   getFighterPlan,
   getFighterSessionDetails,
+  getFighterInjuryRehab,
   getFighterWeight,
   type getSessionDetails,
 } from "@/lib/api";
-import type { CoachFighterWeight, CoachPlannedSession } from "@/lib/api-schema.generated";
+import type { CoachFighterInjuryRehab, CoachFighterWeight, CoachPlannedSession } from "@/lib/api-schema.generated";
+import { RehabStageMeter, rehabStageLabel } from "@/components/today/rehab-progress-status";
 import { isSafeAvatarImageUrl } from "@/lib/avatar-image-url";
 import {
   coachRpc,
@@ -884,6 +886,18 @@ function FighterOverview({
       .catch(() => { if (active) setWeightResult({ key: weightKey, weight: null, failed: true }); });
     return () => { active = false; };
   }, [token, f, weightKey]);
+  const injuryCount = f.share_injuries ? f.injuries?.length ?? 0 : 0;
+  const rehabKey = `${f.id}:${injuryCount}:${token}`;
+  const [rehabResult, setRehabResult] = useState<{ key: string; rehab: CoachFighterInjuryRehab } | null>(null);
+  useEffect(() => {
+    if (!injuryCount) return;
+    let active = true;
+    // Stages are extra detail: a failed read leaves the injury list as it was.
+    getFighterInjuryRehab(token, f.id).then(rehab => { if (active) setRehabResult({ key: rehabKey, rehab }); })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, [token, f.id, injuryCount, rehabKey]);
+  const rehabStages = rehabResult?.key === rehabKey && rehabResult.rehab.shared ? rehabResult.rehab.injuries : [];
   const [allConcerns, setAllConcerns] = useState(false);
   const concerns = concernsForMode(coachConcerns(f, weight), coachMode);
   const sharingKey = `${f.share_weight}:${f.share_recovery}:${f.share_injuries}:${f.allow_session_logging}`;
@@ -1220,10 +1234,15 @@ function FighterOverview({
         <div className={styles.sectionHeading}><h2>Recovery</h2>{latest ? <small className={styles.muted}>Latest check-in · {formatAppDate(latest.day)}</small> : null}</div>
         {injuries.length ? <div className={styles.recoveryPriority}>
           <h3>Open injuries · {injuries.length}</h3>
-          <ul className={styles.activity}>{injuries.map(injury => <li key={injury.id}>
+          <ul className={styles.activity}>{injuries.map(injury => {
+            const rehab = rehabStages.find(row => row.injury_id === injury.id);
+            const decision = rehab ? { outcome: "", summary: "", reason_codes: [], stage: rehab.stage, live_stages: rehab.live_stages } : null;
+            return <li key={injury.id}>
             <strong>{humanize(injury.body_area)}</strong>
             <span data-recovery-tone={coachRecoveryTone("injury", injury.severity)}>{humanize(injury.severity)} · {humanize(injury.status)}</span>
-          </li>)}</ul>
+            {decision ? <span className={styles.injuryStage}><RehabStageMeter decision={decision} compact />
+              <small>Rehab · {rehabStageLabel(decision, true)}</small></span> : null}
+          </li>; })}</ul>
         </div> : !f.share_injuries ? <p className={styles.muted}>Injuries: Not shared</p> : null}
         {f.share_recovery && warnings.length ? <div className={styles.recoveryPriority}>
           <strong>Recovery concerns</strong>

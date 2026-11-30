@@ -840,7 +840,6 @@ export function TodayInjuryManager({
             {openInjuries.map((injury) => {
               const injuryLabel = getInjuryLabel(injury);
               const injuryType = getInjuryType(injury);
-              const showType = injuryType && !injuryLabel.toLowerCase().includes(injuryType.toLowerCase());
               const iconType = displayedInjuryType(injury, injuryLabel, injuryType);
               const typeIcon = <InjuryTypeIcon type={iconType} />;
               const impact = readInjuryImpact(injury.description ?? "");
@@ -1076,9 +1075,8 @@ export function TodayInjuryManager({
                     busy={isPending} onClose={() => { setDetailsId(null); if (surfaceFollowUp) setSurfaceFollowUpId(null); }}>
                     <div className="injury-sheet-body today-injury-details">
                       <div>
-                        <p className="injury-sheet-lead"><RegionThumbnail area={injury.body_area} location={injury.canonical_location ?? injury.body_region} laterality={injury.side} />{!showType ? typeIcon : null}{injuryLabel}</p>
-                        <p className="muted">{showType ? typeIcon : null}{[showType ? injuryType : null,
-                          injury.status === "monitoring" ? "Monitoring" : "Tracking", impactLabel].filter(Boolean).join(" · ")}</p>
+                        <p className="injury-sheet-lead"><RegionThumbnail area={injury.body_area} location={injury.canonical_location ?? injury.body_region} laterality={injury.side} />{typeIcon}{injuryLabel}</p>
+                        <p className="muted">{[injury.status === "monitoring" ? "Monitoring" : "Tracking", impactLabel].filter(Boolean).join(" · ")}</p>
                         {!hasAction && nextRehabDay && !showCare
                           ? <p className="muted">Next rehab · {formatNextDay(nextRehabDay)}</p> : null}
                       </div>
