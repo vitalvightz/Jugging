@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 
 export default async function FighterPage({
   params,
+  searchParams,
 }: {
+  searchParams: Promise<{ view?: string }>;
   params: Promise<{ athleteId: string }>;
 }) {
   const { athleteId } = await params;
@@ -13,5 +15,5 @@ export default async function FighterPage({
     )
   )
     notFound();
-  return <CoachWorkspace fighterId={athleteId} />;
+  return <CoachWorkspace fighterId={athleteId} view={(await searchParams).view === "training-history" ? "training-history" : "overview"} />;
 }

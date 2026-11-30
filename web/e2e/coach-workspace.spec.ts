@@ -991,7 +991,7 @@ for (const width of [320, 1440]) {
     await history.getByRole("button", { name: "Today", exact: true }).click();
     await expect(history.getByText("No sessions recorded or planned for this day.")).toBeVisible();
     await history.getByRole("button", { name: "List", exact: true }).click();
-    await expect(history.getByRole("listitem")).toHaveCount(6);
+    await expect(history.getByRole("listitem")).toHaveCount(7);
     await expect(page).toHaveURL(new RegExp(`/coach/fighters/${fighterId}$`));
     expect(cursors).toEqual([null, "2026-11-10", "2026-10-30"]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -1037,7 +1037,7 @@ test("recovery merges dates, distinguishes mild injury from normal check-in, and
   await page.screenshot({ path: "test-results/coach-recovery-grouped-mobile.png", fullPage: true });
 });
 
-test("missing recovery stays grey and skipped sessions do not populate either history view", async ({ page, baseURL }) => {
+test("missing recovery stays grey and skipped sessions appear in both history views", async ({ page, baseURL }) => {
   await fixture(page, baseURL!, "coach", false, {}, [{ ...fighter, share_recovery: true, recovery: [], injuries: null }]);
   await page.route("**/api/coach/fighters/**/training/history?**", route => route.fulfill({ json: {
     sessions: [{ ...strengthSession, status: "skipped" }], next_before_day: null,
@@ -1049,10 +1049,10 @@ test("missing recovery stays grey and skipped sessions do not populate either hi
   await expect(recovery.getByText("No check-ins recorded.", { exact: true })).toBeVisible();
   await expect(recovery.getByText("Recovery check-in: No new concerns", { exact: true })).toHaveCount(0);
   const history = page.locator("section").filter({ has: page.getByRole("heading", { name: "Training history", exact: true }) });
-  await expect(history.locator('[data-training-tone]')).toHaveCount(6); // Legend only; no training dots.
-  await expect(history.getByRole("listitem")).toHaveCount(0);
+  await history.getByRole("button", { name: /9 Nov 2026: 0 completed sessions, 1 skipped/ }).click();
+  await expect(history.getByRole("listitem")).toContainText("Skipped");
   await history.getByRole("button", { name: "List", exact: true }).click();
-  await expect(history.getByText("No completed sessions recorded yet.", { exact: true })).toBeVisible();
+  await expect(history.getByRole("listitem")).toContainText("Skipped");
 });
 
 for (const width of [320, 390]) {
@@ -1096,7 +1096,7 @@ for (const width of [390, 1280]) {
     await page.route("**/api/coach/fighters/*/weight", route => route.fulfill({ json: { ...weight,
       cut_assessment: { ...weight.cut_assessment, weight_cut_status: "too_aggressive", weight_cut_risk_band: "severe" },
     } }));
-    await page.route("**/api/coach/fighters/*/training/plan", route => route.fulfill({ json: [
+    await page.route("**/api/coach/fighters/*/training/plan**", route => route.fulfill({ json: [
       { id: "future", plan_id: "test-plan", day: "2026-12-10", title: "Planned strength", type: "strength_power", blocks: [{ ...details.blocks[0], name: "Squat", status: null, actual: {} }] },
       // A completed occurrence also appearing in the plan must not be duplicated.
       { id: "strength", plan_id: "test-plan", day: "2026-11-09", title: "Duplicate", type: "strength_power", blocks: [] },
@@ -1370,7 +1370,7 @@ for (const width of [390, 1440]) {
     await page.goto('/coach/plans');
     await expect(page.getByRole('progressbar', { name: 'Weekly completion' })).toHaveAttribute('value', '100');
     await expect(page.getByText('All sessions complete this week', { exact: true })).toBeVisible();
-    await expect(page.getByRole('link', { name: width >= 760 ? 'View Fighter Progress' : 'Progress', exact: true })).toHaveAttribute('href', `/coach/fighters/${fighterId}#training-history`);
+    await expect(page.getByRole('link', { name: width >= 760 ? 'View Fighter Progress' : 'Progress', exact: true })).toHaveAttribute('href', `/coach/fighters/${fighterId}?view=training-history`);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     const dashboard = page.getByRole('region', { name: 'Fighter plans dashboard' });
     if (width >= 760) {
@@ -1406,6 +1406,8 @@ for (const width of [390, 1440]) {
     await alert.getByRole('button', { name: 'Retry' }).click();
     await expect(dashboard.getByRole('progressbar')).toHaveAttribute('value', '100');
     await expect(alert).toHaveCount(0);
+    await dashboard.getByRole('link', { name: width >= 760 ? 'View Fighter Progress' : 'Progress', exact: true }).click();
+    await expect(page.getByRole('group', { name: 'Training calendar' })).toBeVisible();
   });
 }
 
@@ -2099,3 +2101,47 @@ test("on desktop recent check-ins sit three across and sparring reports two acro
   expect(new Set(await tops("#sparring li")).size).toBe(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+for (const width of [390, 1280]) {
+  test(`roster opens weekly completion and the fighter calendar at ${width}px`, async ({ page, baseURL }) => {
+    const unassigned = { ...fighter, id: "00000000-0000-4000-8000-000000000004", connection_id: "second-connection",
+      name: "Second Fighter", plan_name: null, plan_id: null };
+    await fixture(page, baseURL!, "coach", false, {}, [fighter, unassigned]);
+    await page.setViewportSize({ width, height: 900 });
+    let scheduleReads = 0;
+    let historyReads = 0;
+    await page.route("**/api/coach/fighters/*/training/plan**", route => {
+      scheduleReads++;
+      expect(new URL(route.request().url()).searchParams.get("include_past")).toBe("true");
+      return route.fulfill({ json: [
+        { id: "strength", plan_id: fighter.plan_id, day: "2026-11-09", title: "Strength", blocks: [] },
+        { id: "pads", plan_id: fighter.plan_id, day: "2026-11-09", title: "Pads", blocks: [] },
+      ] });
+    });
+    await page.route("**/api/coach/fighters/*/training/history?**", route => {
+      historyReads++;
+      return route.fulfill({ json: { sessions: [strengthSession], next_before_day: null } });
+    });
+    await page.goto("/coach/fighters");
+    const weekly = page.getByRole("button", { name: /Active plan Fight preparation View weekly completion/ });
+    await expect(weekly).toHaveAttribute("aria-expanded", "false");
+    await expect(page.getByRole("link", { name: /Test Fighter.*Boxing/i })).toHaveAttribute("href", `/coach/fighters/${fighterId}`);
+    const second = page.getByRole("listitem").filter({ hasText: "Second Fighter" });
+    await expect(second).toContainText("No active programme");
+    await expect(second.getByRole("link", { name: /Training history/ })).toHaveAttribute("href", `/coach/fighters/${unassigned.id}?view=training-history`);
+    expect(scheduleReads).toBe(0);
+    expect(historyReads).toBe(0);
+    await weekly.click();
+    await expect(page.getByRole("progressbar", { name: "Weekly completion" })).toHaveAttribute("value", "50");
+    await weekly.click();
+    await expect(page.getByRole("progressbar")).toHaveCount(0);
+    expect(historyReads).toBe(0);
+    await page.getByRole("listitem").filter({ hasText: "Test Fighter" }).getByRole("link", { name: "Training history View completed sessions" }).click();
+    await expect(page.getByRole("heading", { name: "Test Fighter — Training history" })).toBeVisible();
+    await page.getByRole("button", { name: /9 Nov 2026: 1 completed sessions, 1 overdue/ }).click();
+    await expect(page.getByRole("button", { name: /Pads Overdue · Unlogged/ })).toBeVisible();
+    await expect(page.getByRole("listitem").filter({ hasText: "Strength & power" })).toContainText("Modified");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({ path: `test-results/roster-progress-${width}.png` });
+  });
+}

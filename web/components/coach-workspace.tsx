@@ -16,7 +16,7 @@ import {
 import { createPortal } from "react-dom";
 import { RequireAuth } from "@/components/auth-guard";
 import { ManualExerciseLogger } from "@/components/manual-exercise-logger";
-import { CoachPlans } from "./coach-plans";
+import { AssignedProgress, CoachPlans } from "./coach-plans";
 import { CoachFeedback, LatestCoachFeedback, type FeedbackTarget } from "./coach-feedback";
 import { CoachFighterContact } from "./coach-fighter-contact";
 import { FighterMediaPanel } from "./fighter-media";
@@ -95,7 +95,7 @@ export function CoachWorkspace({
 }: {
   fighterId?: string;
   connectionsOnly?: boolean;
-  view?: "overview" | "fighters" | "plans" | "log";
+  view?: "training-history" | "overview" | "fighters" | "plans" | "log";
 }) {
   const { session, me, isMeHydrated } = useAppSession();
   const coach = me?.profile.role === "coach" || me?.profile.role === "admin";
@@ -433,6 +433,7 @@ function Fighters({ token, fighterId, view, coachMode }: { token: string; fighte
     [token, fighterId],
   );
   const { data: fighters, error, reload } = useLive(fetcher);
+  const fighter = fighters?.[0];
   const loggingFighters = fighters?.filter((fighter) => fighter.allow_session_logging === true) ?? [];
   // Bumped when a session is logged, so the History list reads it at once.
   const [logged, setLogged] = useState(0);
@@ -440,13 +441,13 @@ function Fighters({ token, fighterId, view, coachMode }: { token: string; fighte
     <>
       {view === "plans" ? null : <div className={styles.pageHead}>
         {fighterId ? (
-          <Link className={styles.back} href="/coach">
+          <Link className={styles.back} href={view === "training-history" ? "/coach/fighters" : "/coach"}>
             ← All fighters
           </Link>
         ) : (
           <h1>{view === "fighters" ? "Your fighters" : view === "plans" ? "Fighter Plans" : view === "log" ? "Log Session" : "Your corner. In focus."}</h1>
         )}
-        {view !== "plans" && loggingFighters.length ? (
+        {view !== "plans" && view !== "training-history" && loggingFighters.length ? (
           <LogTraining
             coachMode={coachMode}
             accessToken={token}
@@ -466,13 +467,17 @@ function Fighters({ token, fighterId, view, coachMode }: { token: string; fighte
         ) : null}
       </div>}
       {view === "plans" && fighters ? <CoachPlans key={token} token={token} fighters={fighters} coachMode={coachMode} /> : view === "log" && fighters && !loggingFighters.length ? <p className={styles.empty}>No fighters have authorised session logging.</p> : view === "log" && fighters ? <DiscoveryHint id="coach-log-consent" text="You can only log for fighters who said yes." /> : null}
-      {fighterId ? <h1 className={styles.srOnly}>Fighter overview</h1> : null}
+      {fighterId && view !== "training-history" ? <h1 className={styles.srOnly}>Fighter overview</h1> : null}
       <LoadState error={error} loading={!fighters} retry={reload} tall={Boolean(fighterId)} />
       {!fighters ? null : !fighterId ? (
         view === "plans" || view === "log" ? null : <CoachDashboard token={token} fighters={fighters} rosterOnly={view === "fighters"} coachMode={coachMode} />
-      ) : fighters[0] ? (
+      ) : fighter && view === "training-history" ? (
+        <TrainingHistory key={`${fighter.connection_id}:${fighter.plan_id}:${fighter.share_injuries}:${fighter.allow_session_logging}:${fighter.share_recovery}:${fighter.share_weight}:${fighter.today}`}
+          token={token} athleteId={fighter.id} today={fighter.today}
+          fightDate={fighter.fight_date} sport={fighter.sport} progressFighter={fighter} />
+      ) : fighter ? (
         <FighterOverview
-          fighter={fighters[0]}
+          fighter={fighter}
           token={token}
           historyKey={logged}
           coachMode={coachMode}
@@ -640,6 +645,7 @@ function CoachDashboard({ token, fighters, rosterOnly = false, coachMode }: { to
                   f.last_training ? `Last trained ${formatAppDate(f.last_training.day)}` : null,
                   concerns[0]?.category === "weight" ? (s.recovery === "No concern reported" ? "Recovery normal" : `Recovery: ${s.recovery.toLowerCase()}`) : null,
                 ].filter(Boolean).join(" · ") || undefined}
+                below={rosterOnly ? <RosterProgress key={`${f.connection_id}:${f.plan_id}:${f.share_injuries}:${f.today}`} fighter={f} token={token} /> : null}
                 end={
                   <span data-recovery-tone={concerns[0]?.tone} className={!concerns.length && !weightPending && s.recovery === "No concern reported" ? styles.positive : styles.muted}>
                     {concerns.length
@@ -738,6 +744,28 @@ function CoachDashboard({ token, fighters, rosterOnly = false, coachMode }: { to
       {rosterLeads ? null : roster}
     </>
   );
+}
+
+function RosterProgress({ fighter, token }: { fighter: Fighter; token: string }) {
+  const [expanded, setExpanded] = useState(false);
+  return <div className={styles.fightCalendar}>
+    <div className={styles.rosterActions}>
+      {fighter.plan_id ? <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+        <small>Active plan</small><strong>{fighter.plan_name || "Current programme"}</strong><span>View weekly completion</span>
+      </button> : <div><small>Active plan</small><strong>No active programme</strong></div>}
+      <Link prefetch={false} href={`/coach/fighters/${fighter.id}?view=training-history`}>
+        <strong>Training history</strong><span>View completed sessions</span>
+      </Link>
+    </div>
+    {expanded && fighter.plan_id ? <RosterWeeklyProgress token={token} fighter={fighter} /> : null}
+  </div>;
+}
+
+function RosterWeeklyProgress({ token, fighter }: { token: string; fighter: Fighter }) {
+  const fetcher = useCallback(() => getFighterPlan(token, fighter.id, true), [token, fighter.id]);
+  const { data, error, reload } = useLive(fetcher);
+  return data ? <AssignedProgress planId={fighter.plan_id} fighter={fighter} schedule={data} />
+    : <LoadState error={error} loading={!error} retry={reload} />;
 }
 
 function FighterRow({
@@ -1302,7 +1330,7 @@ function mergeHistory(before: TrainingHistorySession[], after: TrainingHistorySe
   return sortTrainingHistory([...new Map([...before, ...after].map(row => [`${row.source}:${row.id}`, row])).values()]);
 }
 function trainingTone(row: TrainingHistorySession) {
-  if (row.status === "modified") return "modified";
+  if (row.status === "modified" || row.status === "skipped") return row.status;
   const category = row.training_category ?? row.activity ?? row.session_type;
   if (category === "sparring") return "sparring";
   if (["rehab", "recovery"].includes(category ?? "")) return "rehab";
@@ -1316,6 +1344,7 @@ const HISTORY_STEP = 10;
 type HistoryReview = { source: TrainingHistorySession["source"]; id: string; key: number };
 
 function TrainingHistory({
+  progressFighter,
   onFeedbackSaved,
   review,
   onReviewMissing,
@@ -1326,6 +1355,7 @@ function TrainingHistory({
   sport,
 }: {
   onFeedbackSaved?: () => void;
+  progressFighter?: Fighter;
   /** Opens one record once per request, paging history until it is found. */
   review?: HistoryReview | null;
   onReviewMissing?: () => void;
@@ -1335,7 +1365,7 @@ function TrainingHistory({
   token: string;
   athleteId: string;
 }) {
-  const [planned, setPlanned] = useState<CoachPlannedSession[]>([]);
+  const [planned, setPlanned] = useState<CoachPlannedSession[]>();
   const [planError, setPlanError] = useState(false);
   const [openPlan, setOpenPlan] = useState<string | null>(null);
   const [openBlock, setOpenBlock] = useState<number | null>(null);
@@ -1383,13 +1413,13 @@ function TrainingHistory({
   }, [token, athleteId, attempt, fail]);
   useEffect(() => {
     let active = true;
-    setPlanned([]); setPlanError(false);
-    getFighterPlan(token, athleteId).then(plan => { if (active) setPlanned(plan); })
-      .catch(() => { if (active) { setPlanned([]); setPlanError(true); } });
+    setPlanned(undefined); setPlanError(false);
+    getFighterPlan(token, athleteId, true).then(plan => { if (active) setPlanned(plan); })
+      .catch(() => { if (active) { setPlanned(undefined); setPlanError(true); } });
     return () => { active = false; };
   }, [token, athleteId, attempt]);
   async function more() {
-    if (rows && next && visible + HISTORY_STEP > completedRows.length) {
+    if (rows && next && visible + HISTORY_STEP > recordedRows.length) {
       setBusy(true);
       try {
         const page = await getFighterHistory(token, athleteId, next);
@@ -1437,12 +1467,20 @@ function TrainingHistory({
     }).catch(() => { if (active) fail(); });
     return () => { active = false; };
   }, [review, rows, next, token, athleteId, fail, onReviewMissing]);
-  const completedRows = (rows ?? []).filter(row => (row.status === "done" || row.status === "modified") && row.completion_origin !== "day_credit" && row.training_day <= today && !(row as TrainingHistorySession & { deleted_at?: unknown }).deleted_at);
-  const futureRows = [...new Map(planned.filter(session => session.day >= today && !(rows ?? []).some(row =>
-    row.plan_id === session.plan_id && row.session_id === session.id && row.training_day === session.day
-      && ["done", "modified", "skipped"].includes(row.status))).map(session => [`${session.plan_id}:${session.day}:${session.id}`, session])).values()];
-  const dayPlans = futureRows.filter(session => session.day === day);
-  const shown = view === "list" ? completedRows.slice(0, visible) : completedRows.filter(row => row.training_day === day);
+  const recordedRows = (rows ?? []).filter(row => row.completion_origin !== "day_credit" && row.training_day <= today && !(row as TrainingHistorySession & { deleted_at?: unknown }).deleted_at);
+  const occurrenceKey = (planId: string | null | undefined, date: string, sessionId: string | null | undefined) =>
+    `${planId}:${date}:${sessionId}`;
+  const loggedOccurrences = new Set(recordedRows.map(row => occurrenceKey(row.plan_id, row.training_day, row.session_id)));
+  const unlogged = new Map<string, CoachPlannedSession>();
+  for (const session of planned ?? []) {
+    // Older pages may still contain the log for this prescription.
+    if (next && session.day < next) continue;
+    const key = occurrenceKey(session.plan_id, session.day, session.id);
+    if (!loggedOccurrences.has(key)) unlogged.set(key, session);
+  }
+  const unloggedPlans = [...unlogged.values()];
+  const dayPlans = unloggedPlans.filter(session => session.day === day);
+  const shown = view === "list" ? recordedRows.slice(0, visible) : recordedRows.filter(row => row.training_day === day);
   const first = new Date(`${month}-01T12:00:00Z`);
   const offset = (first.getUTCDay() + 6) % 7;
   const count = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
@@ -1476,7 +1514,11 @@ function TrainingHistory({
   );
   return (
     <section className={styles.panel}>
-      <div className={styles.sectionHeading}><h2>Training history</h2>
+      {progressFighter ? <>
+        <h1>{progressFighter.name || "Fighter"} — Training history</h1>
+        {progressFighter.plan_id && !planError ? <AssignedProgress planId={progressFighter.plan_id} fighter={progressFighter} schedule={planned} /> : null}
+      </> : null}
+      <div className={styles.sectionHeading}>{progressFighter ? null : <h2>Training history</h2>}
         <div className={styles.actions} aria-label="History view">{(["calendar", "list"] as const).map(mode => <button key={mode} type="button" className={styles.pill} aria-pressed={view === mode} onClick={() => setView(mode)}>{mode === "calendar" ? "Calendar" : "List"}</button>)}</div>
       </div>
       {view === "calendar" && rows && !error ? <div className={styles.calendarLayout}>
@@ -1494,24 +1536,26 @@ function TrainingHistory({
           {Array.from({ length: offset }, (_, index) => <span key={`gap-${index}`} />)}
           {Array.from({ length: count }, (_, index) => {
             const iso = `${month}-${String(index + 1).padStart(2, "0")}`;
-            const sessions = completedRows.filter(row => row.training_day === iso);
-            const plans = futureRows.filter(row => row.day === iso);
+            const sessions = recordedRows.filter(row => row.training_day === iso);
+            const plans = unloggedPlans.filter(row => row.day === iso);
+            const skipped = sessions.filter(row => row.status === "skipped").length;
+            const planTone = iso < today ? "overdue" : "planned";
             const fight = iso === fightDate;
-            return <button type="button" key={iso} aria-label={`${formatAppDate(iso)}: ${sessions.length} completed sessions${plans.length ? `, ${plans.length} planned` : ""}${fight ? ", Fight day" : ""}`} aria-pressed={day === iso} aria-current={iso === today ? "date" : undefined} onClick={() => setDay(iso)}>
-              {index + 1}<span className={styles.calendarDots}>{sessions.map(row => <i key={`${row.source}:${row.id}`} data-training-tone={trainingTone(row)} aria-label={trainingTone(row)} />)}{plans.map(row => <i key={`plan:${row.id}`} data-training-tone="planned" aria-label="Planned" />)}{fight ? <b className={styles.fightMarker} aria-label="Fight day">◆</b> : null}</span>
+            return <button type="button" key={iso} aria-label={`${formatAppDate(iso)}: ${sessions.length - skipped} completed sessions${skipped ? `, ${skipped} skipped` : ""}${plans.length ? `, ${plans.length} ${planTone}` : ""}${fight ? ", Fight day" : ""}`} aria-pressed={day === iso} aria-current={iso === today ? "date" : undefined} onClick={() => setDay(iso)}>
+              {index + 1}<span className={styles.calendarDots}>{sessions.map(row => <i key={`${row.source}:${row.id}`} data-training-tone={trainingTone(row)} aria-label={trainingTone(row)} />)}{plans.map(row => <i key={`plan:${row.id}`} data-training-tone={planTone} aria-label={humanize(planTone)} />)}{fight ? <b className={styles.fightMarker} aria-label="Fight day">◆</b> : null}</span>
             </button>;
           })}
         </div>
-        <div className={styles.calendarLegend}>{["strength", "sparring", "rehab", "modified", "training", "planned"].map(tone => <span key={tone}><i data-training-tone={tone} />{humanize(tone)}</span>)}</div>
+        <div className={styles.calendarLegend}>{["strength", "sparring", "rehab", "modified", "training", "planned", "skipped", "overdue"].map(tone => <span key={tone}><i data-training-tone={tone} />{humanize(tone)}</span>)}</div>
         <small className={styles.muted}>◆ Fight day</small>
         </div>
         <div className={styles.dayPane}>
-        {planError ? <p role="status" className={styles.muted}>Upcoming plan unavailable.</p> : null}
+        {planError ? <p role="status" className={styles.muted}>Training schedule unavailable.</p> : null}
         {busy ? <p role="status" className={styles.muted}>Loading earlier sessions…</p> : null}
         <h3>{formatAppDate(day)}</h3>
         {day === fightDate ? <div className={styles.plannedSession}><strong>◆ Fight day</strong><p>{[sport ? humanize(sport) : null, formatAppDate(fightDate)].filter(Boolean).join(" · ")}</p></div> : null}
         {dayPlans.map(session => <article key={`${session.plan_id}:${session.id}`} className={styles.plannedSession}>
-          <button type="button" className={styles.plannedToggle} aria-expanded={openPlan === session.id} onClick={() => { setOpenPlan(openPlan === session.id ? null : session.id); setOpenBlock(null); }}><strong>{session.title}</strong><span>Planned ⌄</span></button>
+          <button type="button" className={styles.plannedToggle} aria-expanded={openPlan === session.id} onClick={() => { setOpenPlan(openPlan === session.id ? null : session.id); setOpenBlock(null); }}><strong>{session.title}</strong><span>{day < today ? "Overdue · Unlogged" : "Planned"} ⌄</span></button>
           {openPlan === session.id ? session.blocks.length ? <ol>{session.blocks.map((block, index) => <TrainingBlock key={index} block={block} index={index} open={openBlock === index} onToggle={() => setOpenBlock(openBlock === index ? null : index)} compact numbered={false} viewer="coach" planned />)}</ol> : <p className={styles.muted}>Exercise details unavailable.</p> : null}
         </article>)}
         {!busy && !shown.length && !dayPlans.length && day !== fightDate ? <p className={styles.empty}>No sessions recorded or planned for this day.</p> : null}
@@ -1535,11 +1579,11 @@ function TrainingHistory({
         </div>
       ) : !rows ? (
         <Loading />
-      ) : view === "list" && !completedRows.length ? (
-        <p className={styles.empty}>No completed sessions recorded yet.</p>
+      ) : view === "list" && !recordedRows.length ? (
+        <p className={styles.empty}>No sessions recorded yet.</p>
       ) : null}
       {view === "calendar" && rows && !error ? null : historyList}
-      {view === "list" && rows && !error && (visible < completedRows.length || next) ? (
+      {view === "list" && rows && !error && (visible < recordedRows.length || next) ? (
         <button
           className={`ghost-button ${styles.showMore}`}
           type="button"
