@@ -1589,6 +1589,17 @@ test("switching away from Other drops its specific type", async () => {
 });
 
 
+test("injury details flag a recent rise in training impact", async () => {
+  const rise = { from_impact: "not_limiting" as const, to_impact: "limiting" as const, changed_at: "2026-11-28T09:00:00+00:00" };
+  const { container, root } = mountMain([mainInjury({ impact_rise: rise }), mainInjury({ id: "steady", body_area: "Right wrist" })]);
+  try {
+    assert.doesNotMatch(container.textContent ?? "", /Impact up/);
+    const details = await openDetails(container);
+    const note = details.querySelector('.injury-impact-rise[role="note"]');
+    assert.equal(note?.textContent, "Impact up since Sat 28 Nov: Not limiting me → Limiting me");
+  } finally { unmountMain(container, root); }
+});
+
 test("ankle editor no longer asks for a sprain subtype and hides internal markers", async () => {
   const { calls, restore } = stubCheckin();
   const { container, root } = mountMain([mainInjury({ body_area: "Left ankle", description: "sprain [training_impact:limiting] [ankle_scope:unknown]" })]);

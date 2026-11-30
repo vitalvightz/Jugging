@@ -2099,6 +2099,13 @@ class AthleteClearanceReport(BaseModel):
     externally_verified: Literal[False] = False
 
 
+class InjuryImpactRise(BaseModel):
+    """The episode's training impact recently went up. A flag only."""
+    from_impact: Literal["not_limiting", "limiting", "cant_train"]
+    to_impact: Literal["not_limiting", "limiting", "cant_train"]
+    changed_at: str
+
+
 class InjuryFlagRecord(BaseModel):
     id: str
     athlete_id: str
@@ -2144,6 +2151,7 @@ class InjuryFlagRecord(BaseModel):
     rehab_care_pathway: RehabCarePathway | None = None
     rehab_decision: InjuryRehabDecisionRecord | None = None
     clinician_clearance: AthleteClearanceReport | None = None
+    impact_rise: InjuryImpactRise | None = None
     resolved_at: str | None = None
     created_at: str = ""
     updated_at: str = ""

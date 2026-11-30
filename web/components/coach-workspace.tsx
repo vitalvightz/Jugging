@@ -40,6 +40,7 @@ import {
 } from "@/lib/api";
 import type { CoachFighterInjuryRehab, CoachFighterWeight, CoachPlannedSession } from "@/lib/api-schema.generated";
 import { RehabStageMeter, rehabStageLabel } from "@/components/today/rehab-progress-status";
+import { injuryImpactRiseText } from "@/lib/injury-impact";
 import { isSafeAvatarImageUrl } from "@/lib/avatar-image-url";
 import {
   coachRpc,
@@ -1236,12 +1237,13 @@ function FighterOverview({
           <h3>Open injuries · {injuries.length}</h3>
           <ul className={styles.activity}>{injuries.map(injury => {
             const rehab = rehabStages.find(row => row.injury_id === injury.id);
-            const decision = rehab ? { outcome: "", summary: "", reason_codes: [], stage: rehab.stage, live_stages: rehab.live_stages } : null;
+            const decision = rehab?.stage ? { outcome: "", summary: "", reason_codes: [], stage: rehab.stage, live_stages: rehab.live_stages } : null;
             return <li key={injury.id}>
             <strong>{humanize(injury.body_area)}</strong>
             <span data-recovery-tone={coachRecoveryTone("injury", injury.severity)}>{humanize(injury.severity)} · {humanize(injury.status)}</span>
             {decision ? <span className={styles.injuryStage}><RehabStageMeter decision={decision} compact />
               <small>Rehab · {rehabStageLabel(decision, true)}</small></span> : null}
+            {rehab?.impact_rise ? <small className={styles.injuryImpactRise} data-recovery-tone="caution">⚠ {injuryImpactRiseText(rehab.impact_rise)}</small> : null}
           </li>; })}</ul>
         </div> : !f.share_injuries ? <p className={styles.muted}>Injuries: Not shared</p> : null}
         {f.share_recovery && warnings.length ? <div className={styles.recoveryPriority}>
