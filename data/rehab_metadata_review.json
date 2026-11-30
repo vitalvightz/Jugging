@@ -313,6 +313,35 @@
     "review_version": 1
   },
   {
+    "drill_id": "toe_hyperextension_gentle_restore",
+    "source_hash": "54dc7b2309e32249e5207e02f4428c4c644183a3177717ee1e4b6d6185419d3f",
+    "location": "toe",
+    "injury_type": "hyperextension",
+    "name": "Gentle seated toe movement",
+    "notes": "Use only after an assessment has cleared gentle movement for this injury. Follow any splint, taping or range restrictions. Sit with the foot supported and gently bend and return the toe only within the range your clinician has permitted. Avoid pulling the toe upward or pushing off through the foot.",
+    "movement_archetype": "unknown",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "mobility",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "toe"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": null,
+      "contact_level": null,
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
     "drill_id": "toe_hyperextension_recovery_support",
     "source_hash": "d4efd8bb91424bcc3670c644b1c67a31b2b2bbee4a3832aff598e8df0cc2698d",
     "location": "toe",
@@ -691,6 +720,64 @@
       "contraction_type": null,
       "sport_specificity": "general_rehab",
       "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
+    "drill_id": "heel_contusion_gentle_restore",
+    "source_hash": "0c43a237805fb22fc95046d4d198fc244638a2d2fa5aa869363f651b57c3df03",
+    "location": "heel",
+    "injury_type": "contusion",
+    "name": "Supported small ankle pumps",
+    "notes": "When gentle movement is comfortable, work at your own pace. Sit with your lower leg supported and take pressure off the sore area. Gently point and lift the foot through a small comfortable range without resistance.",
+    "movement_archetype": "unknown",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "mobility",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "heel"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": null,
+      "contact_level": null,
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
+    "drill_id": "heel_contusion_supported_weight_shift",
+    "source_hash": "badd1b31e7a50e2bded022f07dcc97b3537d7852127d60387968df18c722055d",
+    "location": "heel",
+    "injury_type": "contusion",
+    "name": "Supported weight shift",
+    "notes": "Start only once movement has improved and your clinician has assessed the bruise and cleared this exercise. Stand on level ground facing a stable counter with both hands supported. Shift a small amount of weight toward the affected heel and return to centre. Keep both feet down and avoid pushing through heel pain.",
+    "movement_archetype": "unknown",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "control",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "heel"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": null,
+      "contact_level": null,
       "evidence_notes": null
     },
     "flags": [],
@@ -1809,6 +1896,64 @@
       "contraction_type": null,
       "sport_specificity": null,
       "contact_level": null,
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
+    "drill_id": "shin_contusion_gentle_restore",
+    "source_hash": "793387c336fa280499488e5309de700a902f8063db33563223d5134a92b05f0d",
+    "location": "shin",
+    "injury_type": "contusion",
+    "name": "Supported small ankle pumps",
+    "notes": "When gentle movement is comfortable, work at your own pace. Sit with your lower leg supported and take pressure off the sore area. Gently point and lift the foot through a small comfortable range without resistance.",
+    "movement_archetype": "unknown",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "mobility",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "shin"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": null,
+      "contact_level": null,
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
+    "drill_id": "shin_contusion_light_band_ankle_press",
+    "source_hash": "70356ef25566f5392520e70c15a883a48f7e7a3f9c363ffcebbc0121a0c279d0",
+    "location": "shin",
+    "injury_type": "contusion",
+    "name": "Seated light-band ankle press",
+    "notes": "Start only once movement has improved and your clinician has assessed the bruise and cleared this exercise. Sit with your lower leg supported without pressing on the bruise. Loop the clinician-selected light band around the forefoot. Slowly point your foot and return without moving the knee.",
+    "movement_archetype": "banded_resistance",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "activation",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "shin"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
       "evidence_notes": null
     },
     "flags": [],
@@ -4865,6 +5010,35 @@
     "proposed": {
       "rehab_stage": null,
       "function": "isometric_analgesia",
+      "equipment": null,
+      "impact": "none",
+      "load": null,
+      "velocity": "low",
+      "target_regions": [
+        "quads"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": "isometric",
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
+    "drill_id": "quads_contusion_supported_shallow_squat",
+    "source_hash": "d35b60edd2d5cf02d771991e9db25056241dd8562819f9a99932858e8a979a0a",
+    "location": "quads",
+    "injury_type": "contusion",
+    "name": "Supported shallow squat",
+    "notes": "Start only once movement has improved and a clinician has assessed the bruise and cleared this exercise. Hold a stable counter and keep both feet flat. Slowly bend both knees a short distance, then stand up with control.",
+    "movement_archetype": "isometric",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "control",
       "equipment": null,
       "impact": "none",
       "load": null,
@@ -8064,6 +8238,35 @@
       "contraction_type": null,
       "sport_specificity": "general_rehab",
       "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
+    "drill_id": "lower_back_stiffness_gentle_restore",
+    "source_hash": "3af64f9c5804856d1f146ea18d9521d138f860a63777abe21910bf13d334dd5e",
+    "location": "lower_back",
+    "injury_type": "stiffness",
+    "name": "Gentle supine pelvic tilt",
+    "notes": "When gentle movement is comfortable, work at your own pace. Lie on your back with your knees bent and feet flat. Gently roll your pelvis to flatten your lower back a little, then relax back to the starting position.",
+    "movement_archetype": "unknown",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "mobility",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "lower_back"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": null,
+      "contact_level": null,
       "evidence_notes": null
     },
     "flags": [],
@@ -12504,6 +12707,35 @@
     "review_version": 1
   },
   {
+    "drill_id": "shoulder_contusion_isometric_outward_press",
+    "source_hash": "97e4a26fdddf5d0499148e8be02244f0e8bedf3ef69fc80ea8777aaa35f0a73b",
+    "location": "shoulder",
+    "injury_type": "contusion",
+    "name": "Gentle isometric shoulder outward press",
+    "notes": "Start only once movement has improved and a clinician has assessed the bruise and cleared this exercise. Keep your elbow bent and against your side. Gently press the back of the affected hand into your other hand without moving the arm. Hold for five seconds and release.",
+    "movement_archetype": "isometric",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "activation",
+      "equipment": null,
+      "impact": "none",
+      "load": null,
+      "velocity": "low",
+      "target_regions": [
+        "shoulder"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": "isometric",
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
     "drill_id": "shoulder_contusion_recovery_support",
     "source_hash": "ec228a4ead6b589e74ffcf115bcabf5ebdc2ed300ca7eea8c9da1995634b9c02",
     "location": "shoulder",
@@ -13231,6 +13463,35 @@
       "contraction_type": null,
       "sport_specificity": "general_rehab",
       "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
+    "drill_id": "shoulder_hyperextension_gentle_restore",
+    "source_hash": "9493093daf5750e6ecd07133977b44259d370fe71149f493d90c8cceb4b23ecf",
+    "location": "shoulder",
+    "injury_type": "hyperextension",
+    "name": "Supported gentle pendulum",
+    "notes": "Use only after an assessment has cleared gentle movement for this injury. Follow any splint, taping or range restrictions. With the other hand on a stable counter, lean forward slightly and let your affected arm hang relaxed. Let it swing gently forward and back in a short comfortable range.",
+    "movement_archetype": "unknown",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "mobility",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "shoulder"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": null,
+      "contact_level": null,
       "evidence_notes": null
     },
     "flags": [],
@@ -14562,6 +14823,35 @@
       "laterality_applicability": null,
       "target_tissues": null,
       "contraction_type": null,
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
+    "drill_id": "biceps_contusion_light_elbow_curl",
+    "source_hash": "624a5c27e6cde6243c04554ede34fbcc59693534bcb2f66926d21226a69b3b49",
+    "location": "bicep",
+    "injury_type": "contusion",
+    "name": "Light elbow curl",
+    "notes": "Start only once movement has improved and a clinician has assessed the bruise and cleared this exercise. Hold a 250 g water bottle palm up. With the elbow close to your side, slowly bend and straighten the elbow through a comfortable range.",
+    "movement_archetype": "isometric",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "activation",
+      "equipment": null,
+      "impact": "none",
+      "load": null,
+      "velocity": "low",
+      "target_regions": [
+        "biceps"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": "isometric",
       "sport_specificity": "general_rehab",
       "contact_level": "none",
       "evidence_notes": null
@@ -16018,6 +16308,35 @@
     "review_version": 1
   },
   {
+    "drill_id": "triceps_contusion_isometric_elbow_extension",
+    "source_hash": "f12cbf5faa1c94cb3651089c46039a0d254f1351c3fe9715a2a347a828dfe07a",
+    "location": "triceps",
+    "injury_type": "contusion",
+    "name": "Gentle isometric elbow extension",
+    "notes": "Start only once movement has improved and a clinician has assessed the bruise and cleared this exercise. With your elbow comfortably bent and hand against a wall, gently try to straighten the elbow without moving it. Hold for five seconds and release.",
+    "movement_archetype": "isometric",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "activation",
+      "equipment": null,
+      "impact": "none",
+      "load": null,
+      "velocity": "low",
+      "target_regions": [
+        "triceps"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": "isometric",
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
     "drill_id": "triceps_contusion_recovery_support",
     "source_hash": "a0319668c21461f4b6507b967e1d1b1c0ded56f953b85db998bf1a7702d1b46b",
     "location": "triceps",
@@ -16723,6 +17042,35 @@
     "name": "Wrist Extensor Light Activation (Theraband)",
     "notes": "GPP: Restore light contractile flow post-contact",
     "movement_archetype": "banded_resistance",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "activation",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "forearm"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
+    "drill_id": "forearm_contusion_supported_forearm_rotation",
+    "source_hash": "7134e0b5e882e2a55a824a7e27e71369258f4bbaebb3b7d70e133fbcc3f7b18c",
+    "location": "forearm",
+    "injury_type": "contusion",
+    "name": "Light supported forearm rotation",
+    "notes": "Start only once movement has improved and a clinician has assessed the bruise and cleared this exercise. Rest your forearm on a table without pressing on the bruise. Hold a 250 g dumbbell at its centre, and slowly turn your palm a small distance up and down.",
+    "movement_archetype": "external_load_strength",
     "proposed": {
       "rehab_stage": null,
       "function": "activation",
@@ -18445,6 +18793,35 @@
     "review_version": 1
   },
   {
+    "drill_id": "elbow_hyperextension_gentle_restore",
+    "source_hash": "71bf2d6c06cdbe04785f9d8732ad56dcc43492ab0e5605c16df524cd1ab9b195",
+    "location": "elbow",
+    "injury_type": "hyperextension",
+    "name": "Gentle unloaded elbow bend",
+    "notes": "Use only after an assessment has cleared gentle movement for this injury. Follow any splint, taping or range restrictions. With your arm relaxed by your side and your hand empty, slowly bend and straighten the elbow a little. Keep a slight bend at the end and avoid forceful straightening.",
+    "movement_archetype": "unknown",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "mobility",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "elbow"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": null,
+      "contact_level": null,
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
     "drill_id": "elbow_hyperextension_recovery_support",
     "source_hash": "2c8b9feb38370a896c795ad0bb280c8d0b37590c87c6fd54b82448c998efe02c",
     "location": "elbow",
@@ -18486,6 +18863,35 @@
     "proposed": {
       "rehab_stage": null,
       "function": "isometric_analgesia",
+      "equipment": null,
+      "impact": "none",
+      "load": null,
+      "velocity": "low",
+      "target_regions": [
+        "elbow"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": "isometric",
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
+    "drill_id": "elbow_contusion_gentle_isometric_elbow_bend",
+    "source_hash": "15ffc0097b4a2e7d0b6ac6ca248cfe7a070df6c46653b7c1ac33bdd602d56d41",
+    "location": "elbow",
+    "injury_type": "contusion",
+    "name": "Gentle self-resisted elbow bend",
+    "notes": "Start only once movement has improved and your clinician has assessed the bruise and cleared this exercise. Support the arm with the elbow comfortably bent. Gently try to bend the elbow into your other hand without moving it or pressing on the bruise. Hold for 5 seconds, then release.",
+    "movement_archetype": "isometric",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "activation",
       "equipment": null,
       "impact": "none",
       "load": null,
@@ -19075,6 +19481,35 @@
     "review_version": 1
   },
   {
+    "drill_id": "wrist_impingement_gentle_restore",
+    "source_hash": "c2acc951b2e8d9618ff99ab1e01fde958fdffbcdf65414ec961e46b3cce13f76",
+    "location": "wrist",
+    "injury_type": "impingement",
+    "name": "Supported gentle wrist bend",
+    "notes": "Use only once your clinician has cleared gentle wrist movement. Rest your forearm on a table with the hand empty and relaxed. Move the wrist a little in each permitted direction without forcing it or moving into a pinch.",
+    "movement_archetype": "unknown",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "mobility",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "wrist"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": null,
+      "contact_level": null,
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
     "drill_id": "wrist_impingement_recovery_support",
     "source_hash": "fd459ca6681f5991f57e0f311ee568cc30853d3b8e5522d0268565b90fb77499",
     "location": "wrist",
@@ -19444,6 +19879,35 @@
     "review_version": 1
   },
   {
+    "drill_id": "wrist_hyperextension_gentle_restore",
+    "source_hash": "93b923f3fd729b0f2b77a41f91dbec914cc7cb53623f08854e20a6dbfe7013b4",
+    "location": "wrist",
+    "injury_type": "hyperextension",
+    "name": "Supported gentle wrist bend",
+    "notes": "Use only after an assessment has cleared gentle movement for this injury. Follow any splint, taping or range restrictions. Rest your forearm on a table with the hand empty and relaxed. Move the wrist a little in each permitted direction without forcing it or moving into a pinch.",
+    "movement_archetype": "unknown",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "mobility",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "wrist"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": null,
+      "contact_level": null,
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
     "drill_id": "wrist_hyperextension_recovery_support",
     "source_hash": "afb85cd03e99eb15ead6c08a61a8e41883f6e76a57f8f26439ce48310aeafcb7",
     "location": "wrist",
@@ -19495,6 +19959,35 @@
       "laterality_applicability": null,
       "target_tissues": null,
       "contraction_type": null,
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
+    "drill_id": "wrist_contusion_neutral_wrist_hold",
+    "source_hash": "cdf39b15c8242b74037d138ef600470624024eb015691e5572f1a46295d2dbb2",
+    "location": "wrist",
+    "injury_type": "contusion",
+    "name": "Supported neutral wrist hold",
+    "notes": "Start only once movement has improved and your clinician has assessed the bruise and cleared this exercise. Rest the forearm on a table without pressing on the bruise. Gently try to lift the back of your hand against your other hand while keeping the wrist straight and still. Hold for 5 seconds, then release.",
+    "movement_archetype": "isometric",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "control",
+      "equipment": null,
+      "impact": "none",
+      "load": null,
+      "velocity": "low",
+      "target_regions": [
+        "wrist"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": "isometric",
       "sport_specificity": "general_rehab",
       "contact_level": "none",
       "evidence_notes": null
@@ -21216,6 +21709,35 @@
     "review_version": 1
   },
   {
+    "drill_id": "hand_contusion_gentle_soft_ball_grip",
+    "source_hash": "6fbf6a9a4ac8e9f1f43bce14fe19ae7a018ca9f64c333b06f4e6f1f60b669d7d",
+    "location": "hand",
+    "injury_type": "contusion",
+    "name": "Gentle soft-ball grip",
+    "notes": "Start only once movement has improved and your clinician has assessed the bruise and cleared this exercise. Support the forearm and gently squeeze a soft ball, then release. Keep your wrist comfortable and stop if contact with the ball hurts the bruise.",
+    "movement_archetype": "unknown",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "control",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "hand"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": null,
+      "contact_level": null,
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
     "drill_id": "hand_contusion_recovery_support",
     "source_hash": "2aeb9a427205f4525112ea712ae9c7ffafcddf2cc9ddbdd490cf0a9abbd1d9bb",
     "location": "hand",
@@ -21688,6 +22210,64 @@
     "review_version": 1
   },
   {
+    "drill_id": "hand_pain_gentle_restore",
+    "source_hash": "e11f18a87e2309577b83a199f2e843757261ee8f2d2e12938066e1e0e94d0b09",
+    "location": "hand",
+    "injury_type": "pain",
+    "name": "Gentle hand opening and closing",
+    "notes": "When gentle movement is comfortable, work at your own pace. Rest your forearm comfortably. Open your hand and bring the fingers into a loose fist, then open again. Keep the range comfortable and avoid forceful gripping.",
+    "movement_archetype": "unknown",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "mobility",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "hand"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": null,
+      "contact_level": null,
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
+    "drill_id": "hand_pain_soft_ball_grip",
+    "source_hash": "77e1f9a21c5364b6e77be7d2691fc4f13d4b61fad2cfa30c22ac4a88445315ed",
+    "location": "hand",
+    "injury_type": "pain",
+    "name": "Gentle soft-ball grip",
+    "notes": "Start only once a clinician has assessed the affected area and cleared this exercise. Rest your forearm on a table and gently squeeze a soft ball, then release slowly. Keep your wrist comfortable.",
+    "movement_archetype": "unknown",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "control",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "hand"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": null,
+      "contact_level": null,
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
     "drill_id": "hand_pain_recovery_support",
     "source_hash": "30ee927182c570114103f25831f08abdb516b695129a5197a6c82c522d7836eb",
     "location": "hand",
@@ -21828,6 +22408,35 @@
       "contraction_type": null,
       "sport_specificity": "general_rehab",
       "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
+    "drill_id": "hand_hyperextension_gentle_restore",
+    "source_hash": "158bba9c7266087a676d4f36d7ecce5880609411c83ee15ad5ceb3c576b32de9",
+    "location": "hand",
+    "injury_type": "hyperextension",
+    "name": "Gentle hand opening and closing",
+    "notes": "Use only after an assessment has cleared gentle movement for this injury. Follow any splint, taping or range restrictions. Rest your forearm comfortably. Open your hand and bring the fingers into a loose fist, then open again. Keep the range comfortable and avoid forceful gripping.",
+    "movement_archetype": "unknown",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "mobility",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "hand"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": null,
+      "contact_level": null,
       "evidence_notes": null
     },
     "flags": [],
@@ -22827,6 +23436,64 @@
     "review_version": 1
   },
   {
+    "drill_id": "fingers_pain_gentle_restore",
+    "source_hash": "7deea763798c8af559002f64970c09922b609a995f4fb8fcee2c5d89cac2c81d",
+    "location": "fingers",
+    "injury_type": "pain",
+    "name": "Gentle finger bend and straighten",
+    "notes": "When gentle movement is comfortable, work at your own pace. Support your hand and gently bend and straighten the affected fingers within the comfortable range. Avoid pulling the fingers back or squeezing.",
+    "movement_archetype": "unknown",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "mobility",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "fingers"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": null,
+      "contact_level": null,
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
+    "drill_id": "fingers_pain_light_band_spreads",
+    "source_hash": "cc97fb29477aec4dbdb679aacf45fb146ae9df4915143156b40af9cc56908ccf",
+    "location": "fingers",
+    "injury_type": "pain",
+    "name": "Light band finger spreads",
+    "notes": "Start only once a clinician has assessed the affected area and cleared this exercise. Support your hand and slowly spread the fingers a small distance against the light band your clinician selected. Relax back to the start.",
+    "movement_archetype": "banded_resistance",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "control",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "fingers"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
     "drill_id": "fingers_pain_recovery_support",
     "source_hash": "3b39d7658694742e22e5d68df9779723ea09ba51dc63e698c219bd7745db7883",
     "location": "fingers",
@@ -23210,6 +23877,35 @@
     "review_version": 1
   },
   {
+    "drill_id": "fingers_contusion_light_band_finger_spreads",
+    "source_hash": "53c14aec15c731cd29693ff4ec4f0704db4bc8956ed41a9b74c34d2c4a4a5b54",
+    "location": "fingers",
+    "injury_type": "contusion",
+    "name": "Light band finger spreads",
+    "notes": "Start only once movement has improved and your clinician has assessed the bruise and cleared this exercise. Support the hand and spread the affected fingers a small amount against the clinician-selected light band, then return slowly. Keep the band clear of the bruise.",
+    "movement_archetype": "banded_resistance",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "control",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "fingers"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
     "drill_id": "fingers_contusion_recovery_support",
     "source_hash": "9ae4b632dbce7efc78d62f6d02b34569155a53e6681d1015317d432b8a0e2ebe",
     "location": "fingers",
@@ -23323,6 +24019,35 @@
       "contraction_type": null,
       "sport_specificity": "general_rehab",
       "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
+    "drill_id": "fingers_hyperextension_gentle_restore",
+    "source_hash": "c23d7f1a122ac427256d62ed72d7ffe617ad49872ba8bc8de6c5f6f351bcb046",
+    "location": "fingers",
+    "injury_type": "hyperextension",
+    "name": "Gentle finger bend and straighten",
+    "notes": "Use only after an assessment has cleared gentle movement for this injury. Follow any splint, taping or range restrictions. Support your hand and gently bend and straighten the affected fingers within the comfortable range. Avoid pulling the fingers back or squeezing.",
+    "movement_archetype": "unknown",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "mobility",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "fingers"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": null,
+      "contact_level": null,
       "evidence_notes": null
     },
     "flags": [],
