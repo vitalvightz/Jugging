@@ -10,7 +10,7 @@ import { useAppSession } from "@/components/auth-provider";
 import { PhotoViewer } from "./photo-viewer";
 import { Skeleton } from "@/components/skeleton";
 import { VoicePlaceholder, VoicePlayer } from "@/components/voice-note";
-import { getChatFiles, getFighterSessionDetails, getSessionDetails, notifyChatMessage, processFileUpload, reserveFileUpload } from "@/lib/api";
+import { getChatFiles, getChatSessionDetails, notifyChatMessage, processFileUpload, reserveFileUpload } from "@/lib/api";
 import type { ChatFile } from "@/lib/api-schema.generated";
 import { formatDuration, photoProblem, preparePhoto, VoiceRecorder } from "@/lib/attachments";
 import { isSafeAvatarImageUrl } from "@/lib/avatar-image-url";
@@ -397,10 +397,10 @@ function ChatThread({ token, me, role, row, initialQuote, onBack, onRow }: {
   const [quote, setQuote] = useState<QuoteRef | null>(row.active ? initialQuote : null);
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   const [photoId, setPhotoId] = useState<number | null>(null);
-  const [openReference, setOpenReference] = useState<ChatQuote | null>(null);
-  const loadReference = useCallback<typeof getSessionDetails>((token, source, id) => (
-    role === "coach" ? getFighterSessionDetails(token, row.other_id, source, id) : getSessionDetails(token, source, id)
-  ), [role, row.other_id]);
+  const [openReference, setOpenReference] = useState<{ messageId: number; quote: ChatQuote } | null>(null);
+  const loadReference = useMemo(() => openReference
+    ? (token: string) => getChatSessionDetails(token, openReference.messageId)
+    : undefined, [openReference]);
   const [activeId, setActiveId] = useState<number | null>(null);
   const [reporting, setReporting] = useState<ChatMessage | null>(null);
   const [stage, setStage] = useState("");
@@ -761,7 +761,7 @@ function ChatThread({ token, me, role, row, initialQuote, onBack, onRow }: {
 
   return (
     <>
-      {openReference ? <SessionDetails reference={openReference} token={token} viewer={role === "coach" ? "coach" : undefined} load={loadReference}
+      {openReference ? <SessionDetails reference={openReference.quote} token={token} viewer={role === "coach" ? "coach" : undefined} load={loadReference}
         onDismiss={() => setOpenReference(null)} /> : null}
       {photoId !== null && <PhotoViewer key={photoId} startId={String(photoId)} label={row.name}
         photos={[{ id: String(photoId), file: files[photoId] ?? null }]} note="Private chat photo"
@@ -831,7 +831,8 @@ function ChatThread({ token, me, role, row, initialQuote, onBack, onRow }: {
                       {reply.body || (reply.kind === "photo" ? "Photo" : reply.kind === "voice" ? "Voice note" : reply.quote?.title)}
                     </span>
                   ) : null}
-                  {message.quote ? <TrainingCard quote={message.quote} onOpen={message.id > 0 ? setOpenReference : undefined} /> : null}
+                  {message.quote ? <TrainingCard quote={message.quote}
+                    onOpen={message.id > 0 ? quote => setOpenReference({ messageId: message.id, quote }) : undefined} /> : null}
                   {message.kind === "photo" && box ? (
                     // The frame has the photo's final size from the start; a prefetched photo is there at once.
                     <button type="button" aria-label="Open photo" disabled={message.id <= 0} onClick={() => setPhotoId(message.id)}
@@ -919,7 +920,7 @@ function ChatThread({ token, me, role, row, initialQuote, onBack, onRow }: {
                   {replyTo.body || (replyTo.kind === "photo" ? "Photo" : replyTo.kind === "voice" ? "Voice note" : replyTo.quote?.title)}
                 </Chip>
               ) : null}
-              {quote ? <Chip onClear={() => setQuote(null)} label="Remove training card"><b>Training card</b>This session will be attached</Chip> : null}
+              {quote ? <Chip onClear={() => setQuote(null)} label="Remove training card"><b>Training card</b>{role === "athlete" ? "Your coach can open this session" : "This session will be attached"}</Chip> : null}
             </div>
           ) : null}
           {/* One row in every state: + | field or recording | mic or send. The mic is the

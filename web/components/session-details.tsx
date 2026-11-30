@@ -397,8 +397,9 @@ export function SessionDetails({ row: initialRow, reference, token, cache: share
   const run = record && isRun(record) ? { ...row, ...record } : null;
   const expanded = open;
   const facts = record ?? row;
+  const savedSummary = sparringSummary ?? (error === "unavailable" ? reference : undefined);
   const title = row?.source === "external" && row.activity === "roadwork" ? trainingTitle(row)
-    : facts?.title ?? sparringSummary?.title ?? (viewer === "coach" ? "Training session" : reference?.title ?? "Training session");
+    : facts?.title ?? savedSummary?.title ?? (viewer === "coach" ? "Training session" : reference?.title ?? "Training session");
   const sport = facts?.sport ? sportLabel(facts.sport) : null;
   const sessionType = facts?.session_type ? sessionTypes(facts.sport).find(item => item.id === facts.session_type)?.label || facts.session_type.replaceAll("_", " ") : null;
   const metadata = facts ? [facts.duration_minutes != null ? `${facts.duration_minutes} min` : null, sessionEffort(facts),
@@ -416,7 +417,7 @@ export function SessionDetails({ row: initialRow, reference, token, cache: share
         <p className={styles.quiet}>{formatAppDate(facts.training_day)}
           <span className={styles.sessionStatus} data-status={sessionTone(facts.status)}><StatusIcon status={sessionTone(facts.status)} />{sessionStatusLabel(facts.status)}</span></p>
         <p className={styles.journalMeta}>{metadata.join(" · ")}</p>
-      </> : sparringSummary?.day ? <p className={styles.quiet}>{formatAppDate(sparringSummary.day)}</p> : null}</div>
+      </> : savedSummary?.day ? <p className={styles.quiet}>{formatAppDate(savedSummary.day)}</p> : null}</div>
       <button type="button" className={styles.close} aria-label="Close session details" onClick={() => dismiss()}>×</button></header>
     <div className={styles.body} tabIndex={0} role="region" aria-label="Session record">
       {row?.source === "unlxck" && row.completion_origin == null ? <p className={styles.quiet}>Legacy completion · workout identity unverified</p> : null}
@@ -424,9 +425,9 @@ export function SessionDetails({ row: initialRow, reference, token, cache: share
       {/* Opens near its loaded size (a skeleton of the record), glides the
           rest of the way, and fades the record in without moving the sheet. */}
       <AutoHeight swapKey={details || sparringSummary ? "loaded" : error ? "error" : "loading"} swapMotion="fade">
-        {sparringSummary ? <p>{sparringSummary.meta}</p> : null}
+        {savedSummary?.meta ? <p>{savedSummary.meta}</p> : null}
         {!details && !error && !sparringSummary ? <SessionRecordSkeleton /> : null}
-        {error === "unavailable" ? <p role="alert">Session details are unavailable.</p> : null}
+        {error === "unavailable" ? <p role="alert">The original session details are unavailable.</p> : null}
         {error === "retry" ? <div role="alert"><p>Unable to load session details. Try again.</p><button type="button" className="secondary-button" onClick={() => { setError(null); setAttempt(value => value + 1); }}>Retry</button></div> : null}
         {/* Feedback and messaging: compact pills on one line, like Attach. */}
         {details?.athlete_id && record && row ? <div className={styles.quickActions}>

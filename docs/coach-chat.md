@@ -29,6 +29,7 @@ Every screen is one call, and nothing polls.
 | Read receipt | `coach_chat_read(chat)` RPC | Writes only when something is unread |
 | New messages, reactions, receipts | Supabase Realtime `postgres_changes` | Filtered by the same SELECT policies |
 | Typing | Realtime private broadcast `coach-chat:<chat id>` | Never touches a table |
+| Open a training card | `GET /api/chats/messages/{id}/session` | Reads the record attached to that message using its stored source and ID |
 | Photo / voice links | `GET /api/chats/files?ids=…` | One read, one batch signing call for up to 30 files |
 
 Measured on PGlite (WASM Postgres, slower than a server) with 250 fighters and
@@ -55,6 +56,11 @@ Sends are optimistic: the bubble shows at once and is confirmed or marked
   Quoting needs the fighter's health-data consent. The card is built by the
   database, and injury or rehab work reads "Programme session" without
   injury sharing.
+- When a fighter sends a training card, the connected coach can open that
+  session from the message without enabling injury sharing across History. The
+  opened card is read-only, and the fighter's current health-data consent
+  still applies. A message sent by a coach does not grant that coach access.
+  The saved card summary stays visible if the original record is gone.
 - Flood guard: 30 messages a minute per sender per chat (`PT429`).
 - Reactions are one of six fixed emoji, one per participant, only while
   connected. Either side can report a message from the other

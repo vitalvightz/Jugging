@@ -140,7 +140,8 @@ def _run_history(store, athlete_id: str, training_day: str) -> list[SessionDetai
             and not row.get("deleted_at") and str(row["training_day"])[:10] <= week_end]
 
 
-def session_details(store, athlete_id, source, entry_id, *, health_consent_granted, with_focus_cues=False):
+def session_details(store, athlete_id, source, entry_id, *, health_consent_granted, with_focus_cues=False,
+                    include_run_history=True):
     consent = health_consent_granted
     row = (store.get_external_training_session(athlete_id, entry_id) if source == "external"
            else store.get_session_completion_by_id(athlete_id, entry_id))
@@ -161,7 +162,8 @@ def session_details(store, athlete_id, source, entry_id, *, health_consent_grant
                    if entry.get("athlete_id") == athlete_id and str(entry.get("external_session_id")) == entry_id
                    and not entry.get("deleted_at")]
         summary = _summary({**occurrence, "exercise_count": len(entries)}, source, occurrence["title"], consent)
-        runs = _run_history(store, athlete_id, str(row["training_day"])) if row.get("activity") == "roadwork" else None
+        runs = (_run_history(store, athlete_id, str(row["training_day"]))
+                if include_run_history and row.get("activity") == "roadwork" else None)
         cues = {}
         if consent and with_focus_cues:
             from api.services.training_focus import note_focus_cues

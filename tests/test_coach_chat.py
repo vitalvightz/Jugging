@@ -8,7 +8,7 @@ from api.services import coach_chat
 from api.services.notification_foundation import (
     CONVERSATION_DAILY_CAP, EVENT_DAILY_CAP, NotificationCandidate, _candidate_daily_cap, _candidate_min_spacing,
 )
-from tests.test_coach_fighter_access import AS_COACH, COACH, FIGHTER, STRANGER
+from tests.test_coach_fighter_access import AS_COACH, BASE, COACH, FIGHTER, SECRET, STRANGER, session
 from tests.test_coach_fighter_access import camp  # noqa: F401 - shared pytest fixture
 
 AS_FIGHTER = {"Authorization": "Bearer fighter-token"}
@@ -73,6 +73,52 @@ def test_an_old_message_is_never_pushed_again(camp, pushes):  # noqa: F811
     _message(store, created_at=(datetime.now(timezone.utc) - timedelta(hours=1)).isoformat())
     assert client.post("/api/chats/messages/1/notify", headers=AS_FIGHTER).status_code == 202
     assert pushes == []
+
+
+def test_an_athlete_can_share_one_session_without_enabling_injury_sharing(camp):  # noqa: F811
+    client, store, connection = camp
+    connection.update(share_injuries=False, share_media=False, allow_session_logging=False)
+    rehab = store.upsert_session_completion(FIGHTER, session("Knee Rehab", "rehab", "rehab"))
+    quote = {"source": "unlxck", "target_id": rehab["id"], "title": "Programme session"}
+    _message(store, quote=quote)
+    _message(store, 2, quote=quote, sender_id=COACH)
+    path = "/api/chats/messages/1/session"
+
+    for headers in (AS_COACH, AS_FIGHTER):
+        opened = client.get(path, headers=headers)
+        assert opened.status_code == 200, opened.text
+        assert opened.headers["cache-control"].startswith("no-store")
+        assert opened.json()["session"]["id"] == rehab["id"]
+        assert opened.json()["session"]["title"] == "Knee Rehab"
+        assert [block["kind"] for block in opened.json()["blocks"]] == ["rehab"]
+        assert opened.json()["coach_feedback_allowed"] is False
+        if headers == AS_COACH:
+            assert SECRET not in opened.text
+    for other in ("/api/chats/messages/2/session", f"{BASE}/training/history/unlxck/{rehab['id']}"):
+        response = client.get(other, headers=AS_COACH)
+        assert response.status_code == 200, response.text
+        assert response.json()["session"]["title"] == "Programme session"
+        assert response.json()["blocks"] == []
+
+    assert client.get(path, headers=AS_STRANGER).status_code == 404
+    assert client.get(path).status_code == 401
+    store.record_compliance_acceptance(FIGHTER, health_data_consent=False)
+    assert client.get(path, headers=AS_COACH).json()["blocks"] == []
+    connection["status"] = "revoked"
+    assert client.get(path, headers=AS_COACH).status_code == 404
+    assert client.get(path, headers=AS_FIGHTER).status_code == 200
+
+
+def test_chat_session_lookup_rejects_missing_or_cross_account_targets(camp):  # noqa: F811
+    client, store, _ = camp
+    other = store.upsert_session_completion(STRANGER, session(athlete_id=STRANGER))
+    for quote in (None, {"source": "unlxck", "target_id": other["id"]},
+                  {"source": "unlxck", "target_id": "bad-id"},
+                  {"source": "external", "target_id": str(uuid4())},
+                  {"source": "unknown", "target_id": str(uuid4())}):
+        _message(store, quote=quote)
+        for headers in (AS_COACH, AS_FIGHTER):
+            assert client.get("/api/chats/messages/1/session", headers=headers).status_code == 404
 
 
 @pytest.fixture

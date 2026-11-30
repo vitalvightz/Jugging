@@ -96,7 +96,7 @@ function referenceHistory(role: "coach" | "athlete"): ChatMessage[] {
   return [
     { ...base, id: 1, client_id: "strength", created_at: "2026-11-01T09:00:00Z",
       quote: { source: "unlxck", target_id: strength, title: "Strength & Power", day: "2026-11-01", meta: "Modified · RPE 4" } },
-    { ...base, id: 2, client_id: "rehab", created_at: "2026-11-01T10:00:00Z",
+    { ...base, id: 2, client_id: "rehab", sender_id: base.athlete_id, created_at: "2026-11-01T10:00:00Z",
       quote: { source: "unlxck", target_id: rehab, title: "Today’s rehab", day: "2026-11-01", meta: "Done" } },
     { ...base, id: 3, client_id: "sparring", created_at: "2026-11-01T11:00:00Z",
       quote: { source: "sparring", target_id: sparring, title: "Sparring report", day: "2026-11-01", meta: "5 rounds · Hard" } },
@@ -121,20 +121,18 @@ for (const role of ["coach", "athlete"] as const) {
     await page.setViewportSize({ width: role === "coach" ? 1440 : 390, height: 760 });
     await chatFixture(page, baseURL!, role, referenceHistory(role));
     const athleteId = role === "coach" ? leo : me;
-    const prefix = role === "coach" ? `/api/coach/fighters/${athleteId}` : "/api";
+    const prefix = "/api/chats/messages";
     const reads: string[] = [];
-    await page.route("**/training/history/*/*", route => {
+    await page.route("**/api/chats/messages/*/session", route => {
       const path = new URL(route.request().url()).pathname;
       reads.push(path);
-      if (path === `${prefix}/training/history/unlxck/${strength}`) {
+      if (path === `${prefix}/1/session`) {
         return route.fulfill({ json: sessionPayload(strength, "Strength & Power", "Front squat", athleteId) });
       }
-      if (path === `${prefix}/training/history/unlxck/${rehab}`) {
-        const allowed = role === "athlete";
-        return route.fulfill({ json: sessionPayload(rehab, allowed ? "Today’s rehab" : "Programme session",
-          allowed ? "Calf raise" : null, athleteId) });
+      if (path === `${prefix}/2/session`) {
+        return route.fulfill({ json: sessionPayload(rehab, "Today’s rehab", "Calf raise", athleteId) });
       }
-      if (path === `${prefix}/training/history/external/${session}`) {
+      if (path === `${prefix}/5/session`) {
         return route.fulfill({ json: sessionPayload(session, "Logged sparring", "Pad rounds", athleteId, "external") });
       }
       return route.fulfill({ status: 403, json: { detail: "Unavailable" } });
@@ -165,8 +163,8 @@ for (const role of ["coach", "athlete"] as const) {
     await expect(thread.getByRole("toolbar", { name: "Message actions" })).toHaveCount(0);
 
     await thread.getByRole("button", { name: "Open session details for Today’s rehab" }).click();
-    const rehabSheet = page.getByRole("dialog", { name: role === "athlete" ? "Today’s rehab" : "Programme session" });
-    await expect(rehabSheet.getByRole("button", { name: "Calf raise", exact: true })).toHaveCount(role === "athlete" ? 1 : 0);
+    const rehabSheet = page.getByRole("dialog", { name: "Today’s rehab" });
+    await expect(rehabSheet.getByRole("button", { name: "Calf raise", exact: true })).toBeVisible();
     await rehabSheet.getByRole("button", { name: "Close session details" }).click();
     await expect(rehabSheet).toBeHidden();
 
@@ -174,9 +172,9 @@ for (const role of ["coach", "athlete"] as const) {
     const externalSheet = page.getByRole("dialog", { name: "Logged sparring" });
     await expect(externalSheet.getByRole("button", { name: "Pad rounds", exact: true })).toBeVisible();
     expect(reads).toEqual([
-      `${prefix}/training/history/unlxck/${strength}`,
-      `${prefix}/training/history/unlxck/${rehab}`,
-      `${prefix}/training/history/external/${session}`,
+      `${prefix}/1/session`,
+      `${prefix}/2/session`,
+      `${prefix}/5/session`,
     ]);
   });
 }
@@ -184,9 +182,9 @@ for (const role of ["coach", "athlete"] as const) {
 test("old chat references handle missing sessions, retries and saved sparring summaries", async ({ page, baseURL }) => {
   await chatFixture(page, baseURL!, "athlete", referenceHistory("athlete"));
   let attempts = 0;
-  await page.route("**/training/history/*/*", route => {
+  await page.route("**/api/chats/messages/*/session", route => {
     const path = new URL(route.request().url()).pathname;
-    if (path.endsWith(strength)) return route.fulfill({ status: 404, json: { detail: "Training session not found." } });
+    if (path.endsWith("/1/session")) return route.fulfill({ status: 404, json: { detail: "Training session not found." } });
     if (++attempts === 1) return route.fulfill({ status: 500, json: { detail: "Temporary error" } });
     return route.fulfill({ json: sessionPayload(rehab, "Today’s rehab", "Calf raise", me) });
   });
@@ -195,7 +193,8 @@ test("old chat references handle missing sessions, retries and saved sparring su
 
   await thread.getByRole("button", { name: "Open session details for Strength & Power" }).click();
   const missing = page.getByRole("dialog", { name: "Strength & Power" });
-  await expect(missing.getByRole("alert")).toHaveText("Session details are unavailable.");
+  await expect(missing.getByRole("alert")).toHaveText("The original session details are unavailable.");
+  await expect(missing.getByText("Modified · RPE 4")).toBeVisible();
   await expect(missing.getByRole("button", { name: "Retry" })).toHaveCount(0);
   await missing.getByRole("button", { name: "Close session details" }).click();
   await expect(missing).toBeHidden();
