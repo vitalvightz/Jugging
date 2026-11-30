@@ -16,9 +16,10 @@ import { DiscoveryHint } from "@/components/once-hint";
 import { LevelSlider } from "@/components/rating-controls";
 import { Collapse } from "@/components/today/collapse";
 import { InjuryTypeIcon, displayedInjuryType } from "./injury-type-icon";
+import { InjuryDetails } from "@/components/today/injury-details";
 import { InjuryChevron, InjuryDetailSheet } from "@/components/today/injury-detail-sheet";
 import { EffectiveClinicianClearanceStatus, InjuryCareStatus, InjuryClearance, injuryClearanceLabel, formatNextDay, openPrescribedRehab, rehabReservedBySession } from "@/components/today/injury-care-status";
-import { RehabProgressStatus, RehabStageMeter, rehabStageLabel, rehabSafetyHold } from "@/components/today/rehab-progress-status";
+import { RehabStageMeter, rehabStageLabel, rehabSafetyHold } from "@/components/today/rehab-progress-status";
 import { SegmentGroup } from "@/components/today/segment-group";
 import { useToast } from "@/components/toast-provider";
 import { submitTodayInjuryCheckin, submitInjuryEpisodeObservation } from "@/lib/api";
@@ -1105,25 +1106,20 @@ export function TodayInjuryManager({
                       </span><InjuryChevron />
                     </button>
                   </div> : null}
-                  {detailsOpen ? <InjuryDetailSheet title="Injury details" inactive={detailsCovered || isAddFormOpen || confirmingClearId === injury.id}
-                    busy={isPending} onClose={() => { setDetailsId(null); if (surfaceFollowUp) setSurfaceFollowUpId(null); }}>
-                    <div className="injury-sheet-body today-injury-details">
-                      <div>
-                        <p className="injury-sheet-lead"><RegionThumbnail area={injury.body_area} location={injury.canonical_location ?? injury.body_region} laterality={injury.side} />{typeIcon}{injuryLabel}</p>
-                        <p className="muted">{[injury.status === "monitoring" ? "Monitoring" : "Tracking", impactLabel].filter(Boolean).join(" · ")}</p>
-                        {injury.impact_rise ? <p className="injury-impact-rise" role="note">{injuryImpactRiseText(injury.impact_rise)}</p> : null}
-                        {!hasAction && nextRehabDay && !showCare
-                          ? <p className="muted">Next rehab · {formatNextDay(nextRehabDay)}</p> : null}
-                      </div>
-                      {decision?.prescription?.sources?.length ? <details className="injury-guidance-sources">
-                        <summary>Guidance sources</summary>
-                        {decision.prescription.sources.map((source, index) => <a key={source} href={source}
-                          target="_blank" rel="noopener noreferrer">Routine guidance{index ? ` ${index + 1}` : ""}</a>)}
-                      </details> : null}
-                      {stage && decision ? <>
-                        <RehabStageMeter decision={decision} />
-                        <RehabProgressStatus decision={decision} summaryVisible onOpenChange={setDetailsCovered} />
-                      </> : null}
+                  {detailsOpen ? <InjuryDetails inactive={detailsCovered || isAddFormOpen || confirmingClearId === injury.id}
+                    busy={isPending} onClose={() => { setDetailsId(null); if (surfaceFollowUp) setSurfaceFollowUpId(null); }}
+                    onOpenChange={setDetailsCovered} lead={<>{typeIcon}{injuryLabel}</>}
+                    area={injury.body_area} location={injury.canonical_location ?? injury.body_region} side={injury.side}
+                    decision={isSurface ? null : decision} context={<>
+                      <p className="muted">{[injury.status === "monitoring" ? "Monitoring" : "Tracking", impactLabel].filter(Boolean).join(" · ")}</p>
+                      {injury.impact_rise ? <p className="injury-impact-rise" role="note">{injuryImpactRiseText(injury.impact_rise)}</p> : null}
+                      {!hasAction && nextRehabDay && !showCare
+                        ? <p className="muted">Next rehab · {formatNextDay(nextRehabDay)}</p> : null}
+                    </>} beforeProgress={decision?.prescription?.sources?.length ? <details className="injury-guidance-sources">
+                      <summary>Guidance sources</summary>
+                      {decision.prescription.sources.map((source, index) => <a key={source} href={source}
+                        target="_blank" rel="noopener noreferrer">Routine guidance{index ? ` ${index + 1}` : ""}</a>)}
+                    </details> : null}>
                       <InjuryClearance key={injury.episode_id} injury={injury} token={token} onRefresh={onRefresh}
                         onOpenChange={setDetailsCovered} />
                       {retryResponse}
@@ -1153,8 +1149,7 @@ export function TodayInjuryManager({
                         You’ve said it’s better three times running. If it’s settled, mark it resolved.</p> : null}
                       <button type="button" className="injury-detail-link injury-resolve-link" disabled={isLocked}
                         aria-haspopup="dialog" onClick={() => handleInjuryAction(injury, "resolved")}>Mark resolved</button>
-                    </div>
-                  </InjuryDetailSheet> : null}
+                  </InjuryDetails> : null}
                   {detailsOpen && confirmingClearId === injury.id ? (
                     <InjuryDetailSheet title={`Resolve ${injuryLabel}?`} busy={isPending} confirmation
                       onClose={() => setConfirmingClearId(null)}>
@@ -1309,7 +1304,7 @@ export function TodayInjuryManager({
             }} /> : <button type="button" className="gi-notes-toggle" disabled={!manualText.trim()}
               onClick={confirmManualArea}>Keep my wording</button>}
           </div> : null}
-          {newArea.trim() && !manualArea ? <button type="button" className="today-tool-link"
+          {newArea.trim() && !manualArea ? <button type="button" className="injury-sheet-save"
             onClick={() => { setManualArea(false); setBodyMapVisible(false); }}>Keep {newArea.trim()}</button> : null}
           </> : null}
           {!selectingLocation ? <>

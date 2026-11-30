@@ -607,7 +607,7 @@ _CHECKIN_LABELS = {"improving": "Better", "ongoing": "Same", "worse": "Worse"}
 
 
 def injury_recent_log(exposures, observations, decision: Mapping[str, Any], bank: Sequence[Mapping[str, Any]],
-                      *, limit: int = 6) -> list[dict[str, Any]]:
+                      *, limit: int = 6, include_checkins: bool = True) -> list[dict[str, Any]]:
     """The athlete's recent rehab and injury answers for this episode, newest first.
 
     Read-only, built from rows Today already loaded. ``counts`` says whether a
@@ -627,7 +627,7 @@ def injury_recent_log(exposures, observations, decision: Mapping[str, Any], bank
                         "felt": _ANSWER_LABELS.get(response.get("during_response"), "not answered"),
                         "next_day": _ANSWER_LABELS.get(response.get("next_day_response"), "waiting"),
                         "counts": (str(raw.get("exposure_id") or row.get("id")) in evidence) if next_transition else None})
-    for event in observations:
+    for event in observations if include_checkins else ():
         status = (event.get("payload") or {}).get("latest_reported_status")
         if (event.get("event_type") == "injury_checkin" and (event.get("payload") or {}).get("explicit_report") is True
                 and status in _CHECKIN_LABELS):
@@ -637,7 +637,8 @@ def injury_recent_log(exposures, observations, decision: Mapping[str, Any], bank
 
 
 def _with_injury_policy(injuries, *, store, athlete_id, phase="", current_checkin=None, equipment=(), readiness_decision=None,
-                        training_day=None, training_session=None, observations_by_injury=None, as_of=None, athlete_timezone=None):
+                        training_day=None, training_session=None, observations_by_injury=None, as_of=None, athlete_timezone=None,
+                        include_checkins_in_rehab_log=True):
     if not injuries:
         return []
     policies, bank = load_clinical_policies(), get_rehab_bank()
@@ -719,7 +720,8 @@ def _with_injury_policy(injuries, *, store, athlete_id, phase="", current_checki
                     alternative["schedule"]["reason"] = first["schedule"]["reason"] + " A lighter baseline routine is due."
         if row["rehab_decision"].get("activation") == "live":
             row["rehab_stage"] = row["rehab_decision"]["stage"]
-        row["rehab_decision"]["recent_log"] = injury_recent_log(exposures, observations, row["rehab_decision"], bank)
+        row["rehab_decision"]["recent_log"] = injury_recent_log(
+            exposures, observations, row["rehab_decision"], bank, include_checkins=include_checkins_in_rehab_log)
         _log_next_transition(row)
         rows.append(row)
     if training_day:
@@ -2683,8 +2685,7 @@ def _open_injury_flags(store: AppStore, athlete_id: str) -> list[dict[str, Any]]
 
 
 def coach_injury_rehab_stages(store: AppStore, athlete_id: str) -> list[dict[str, Any]]:
-    """Each open injury's type, current rehab stage and any recent rise in
-    its training impact, for a connected coach.
+    """Read-only injury details for a connected coach with injury sharing.
 
     Read-only: unlike Today it never creates intake flags or schedules rehab.
     It runs the same stage and policy resolution Today does, so a coach sees
@@ -2696,10 +2697,13 @@ def coach_injury_rehab_stages(store: AppStore, athlete_id: str) -> list[dict[str
         injuries = _with_rehab_stage(_with_safe_session_context(_with_surface_class(_open_injury_flags(store, athlete_id))),
                                      store=store, athlete_id=athlete_id)
         injuries = _with_injury_policy(injuries, store=store, athlete_id=athlete_id,
-            equipment=_rehab_equipment_from_intake(store.get_latest_intake(athlete_id) or {}))
+            equipment=_rehab_equipment_from_intake(store.get_latest_intake(athlete_id) or {}),
+            include_checkins_in_rehab_log=False)
     except Exception:
         logger.exception("[coach] injury_rehab_stage_failed athlete_id=%s", athlete_id)
         return []
+    from api.contracts.injury_policy import effective_injury_restrictions
+
     rows = []
     for injury in injuries:
         decision = injury.get("rehab_decision") or {}
@@ -2707,12 +2711,21 @@ def coach_injury_rehab_stages(store: AppStore, athlete_id: str) -> list[dict[str
         # athlete does; skin injuries follow wound care and carry no stage.
         skin = (decision.get("outcome") == "wound_care"
                 or bool(injury.get("surface_class") and injury.get("surface_class") != "non_surface"))
-        stage = None if skin else decision.get("stage")
+        medical_review = (decision.get("outcome") == "medical_review"
+                          or injury.get("surface_class") == "surface_medical_review")
+        stage = None if skin or medical_review else decision.get("stage")
         rise = None if skin else injury.get("impact_rise")
+        clearance = injury.get("clinician_clearance")
         rows.append({"injury_id": str(injury.get("id") or ""), "stage": stage,
                      "live_stages": list(decision.get("live_stages") or []) if stage else [],
                      "impact_rise": rise, "display_injury_type": injury.get("display_injury_type"),
-                     "canonical_location": injury.get("canonical_location"), "side": injury.get("side")})
+                     "canonical_location": injury.get("canonical_location"), "side": injury.get("side"),
+                     "outcome": "medical_review" if medical_review else decision.get("outcome", ""), "summary": decision.get("summary", ""),
+                     "reason_codes": decision.get("reason_codes", []),
+                     "progression": decision.get("progression") if stage else None,
+                     "recent_log": decision.get("recent_log", []),
+                     "clearance_scopes": clearance.get("scopes") if clearance else None,
+                     "restrictions": effective_injury_restrictions(decision, injury) or None})
     return rows
 
 

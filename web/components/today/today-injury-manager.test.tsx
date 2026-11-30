@@ -262,6 +262,7 @@ test("the injury card never renders the planner's internal taxonomy tokens", asy
             description:
               "Right shoulder: blister. surface_injury:blister. surface injury. surface injury:blister",
             label: "Right shoulder blister",
+            rehab_decision: { stage: "restore", live_stages: ["calm", "restore"], outcome: "wound_care", summary: "", reason_codes: [] },
           },
         ]}
         token="t"
@@ -275,6 +276,7 @@ test("the injury card never renders the planner's internal taxonomy tokens", asy
   assert.doesNotMatch(text, /surface injury/i);
   assert.doesNotMatch(text, /surface_injury/i);
   const details = await openDetails(container);
+  assert.equal(details.querySelector(".injury-stage-meter"), null);
   assert.doesNotMatch(details.textContent ?? "", /surface injury|surface_injury/i);
 
   cleanup();

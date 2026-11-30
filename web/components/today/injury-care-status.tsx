@@ -22,7 +22,7 @@ export function rehabReservedBySession(injury: InjuryFlagRecord): boolean {
   return schedule?.state === "already_completed" && /started session/i.test(schedule.reason);
 }
 
-export function injuryClearanceLabel(clearance: InjuryFlagRecord["clinician_clearance"]): string | null {
+export function injuryClearanceLabel(clearance: { scopes: readonly string[] } | null | undefined): string | null {
   if (!clearance) return null;
   const scope = [...clearance.scopes].sort().join(",");
   switch (scope) {

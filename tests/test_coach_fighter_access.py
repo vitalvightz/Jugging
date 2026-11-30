@@ -95,6 +95,21 @@ def test_history_and_details_show_recorded_work_without_private_notes(camp):
         assert method(f"{BASE}/training/history/unlxck/{row['id']}", headers=AS_COACH).status_code == 405
 
 
+def test_read_only_injury_rehab_hides_stage_for_skin_and_keeps_medical_review(camp):
+    client, store, _ = camp
+    skin = store.create_injury_flag(FIGHTER, dict(body_area="Left foot", description="Blister on left foot",
+                                                severity="mild", status="open", side="left"))
+    serious = store.create_injury_flag(FIGHTER, dict(body_area="Right knee", description="Knee fracture",
+                                                   severity="severe", status="open", side="right"))
+    response = client.get(BASE + "/injuries/rehab", headers=AS_COACH)
+    assert response.status_code == 200
+    rows = {row["injury_id"]: row for row in response.json()["injuries"]}
+    assert rows[skin["id"]]["stage"] is None
+    assert rows[skin["id"]]["progression"] is None
+    assert rows[serious["id"]]["stage"] is None
+    assert rows[serious["id"]]["outcome"] == "medical_review"
+
+
 @pytest.mark.parametrize("withhold", ["connection", "athlete"])
 def test_unshared_health_detail_stays_hidden(camp, withhold):
     client, store, connection = camp
@@ -407,9 +422,19 @@ def test_injury_rehab_stage_matches_what_the_athlete_sees_and_reads_only(camp):
 
     response = client.get(BASE + "/injuries/rehab", headers=AS_COACH)
     assert response.status_code == 200
-    assert response.json() == {"shared": True, "injuries": [
-        {"injury_id": injury["id"], "stage": decision["stage"], "live_stages": decision["live_stages"], "impact_rise": None,
-         **{key: athlete_row[key] for key in ("display_injury_type", "canonical_location", "side")}}]}
+    payload = response.json()
+    assert payload["shared"] is True
+    row, = payload["injuries"]
+    assert row["injury_id"] == injury["id"]
+    for key in ("stage", "live_stages", "outcome"):
+        assert row[key] == decision[key]
+    for key in ("display_injury_type", "canonical_location", "side"):
+        assert row[key] == athlete_row[key]
+    assert row["restrictions"]["contact_limit"] == decision["restrictions"]["contact_limit"]
+    assert "description" not in row and "prescription" not in row
+    if row["progression"] and row["progression"]["next_transition"]:
+        for check in row["progression"]["next_transition"]["requirements"]:
+            assert set(check) == {"requirement_id", "kind", "status", "reason_code"}
     assert before == (store.injury_flags, store.session_completions)
     assert client.get(f"/api/coach/fighters/{STRANGER}/injuries/rehab", headers=AS_COACH).status_code == 404
     assert client.get(BASE + "/injuries/rehab", headers={"Authorization": "Bearer stranger-token"}).status_code == 404

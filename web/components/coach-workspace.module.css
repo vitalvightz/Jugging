@@ -517,7 +517,21 @@
 .checkInList + :global(.ghost-button) { margin-top: 12px; }
 
 /* Open injuries: Today's body-map thumbnail beside each injury. */
-.injuryList > li { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: start; gap: 12px; }
+.injuryTrigger {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.injuryTrigger:hover strong { text-decoration: underline; }
 .injuryBody { display: grid; gap: 6px; min-width: 0; }
 .injuryHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
 .injuryHead > span { white-space: nowrap; }

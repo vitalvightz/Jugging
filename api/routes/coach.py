@@ -88,6 +88,42 @@ class CoachPlannedSession(BaseModel):
     blocks: list[SessionDetailBlock] = Field(default_factory=list)
 
 
+class CoachRehabRequirement(BaseModel):
+    requirement_id: str
+    kind: str
+    status: str
+    reason_code: str
+
+
+class CoachRehabTransition(BaseModel):
+    to_stage: str
+    status: str
+    target_stage_live: bool
+    reason_codes: list[str]
+    requirements: list[CoachRehabRequirement] = Field(default_factory=list)
+
+
+class CoachRehabProgression(BaseModel):
+    reason_codes: list[str] = Field(default_factory=list)
+    entry_basis: Literal["reported_clinician_permission"] | None = None
+    next_transition: CoachRehabTransition | None = None
+
+
+class CoachRehabLogEntry(BaseModel):
+    date: str
+    kind: Literal["rehab"]
+    label: str
+    felt: str
+    next_day: str
+    counts: bool | None = None
+
+
+class CoachInjuryRestrictions(BaseModel):
+    blocked_regions: list[str] = Field(default_factory=list)
+    blocked_tags: list[str] = Field(default_factory=list)
+    contact_limit: Literal["none", "controlled", "full"] | None = None
+
+
 class CoachInjuryRehabStage(BaseModel):
     injury_id: str
     stage: RehabStage | None = None
@@ -99,6 +135,13 @@ class CoachInjuryRehabStage(BaseModel):
     # Where it is, for the same body-map thumbnail Today shows.
     canonical_location: str | None = None
     side: str | None = None
+    outcome: str = ""
+    summary: str = ""
+    reason_codes: list[str] = Field(default_factory=list)
+    progression: CoachRehabProgression | None = None
+    recent_log: list[CoachRehabLogEntry] = Field(default_factory=list)
+    clearance_scopes: list[str] | None = None
+    restrictions: CoachInjuryRestrictions | None = None
 
 
 class CoachFighterInjuryRehab(BaseModel):

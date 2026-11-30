@@ -378,6 +378,19 @@ def resolve_injury_policy(
     return result
 
 
+def effective_injury_restrictions(decision, injury):
+    current = dict(decision.get("restrictions", {}))
+    if (injury and decision.get("activation") == "live"
+            and decision.get("outcome") != "medical_review" and clinician_clears_baseline(injury)):
+        current["blocked_regions"], current["blocked_tags"] = [], []
+        # Training clearance covers technical sparring; hard sparring needs contact.
+        if clinician_clears_baseline(injury, contact=True):
+            current["contact_limit"] = "full"
+        elif current.get("contact_limit", "none") == "none":
+            current["contact_limit"] = "controlled"
+    return current
+
+
 def rehab_allocation_count(blocks: Sequence[Mapping[str, Any]], *, include_held: bool = False) -> int:
     """Count reviewed bundles once; preserve legacy per-block accounting."""
     return len({
@@ -518,18 +531,9 @@ def reconcile_session_prescription(
     # policy is live. Its caller retains the original day's allocation ceiling.
     restrictions = []
     for decision in live:
-        current = dict(decision.get("restrictions", {}))
         injury = next((row for row in injuries if str(row.get("id")) == str(decision.get("injury_id"))
                        and str(row.get("episode_id")) == str(decision.get("injury_episode_id"))), None)
-        if (injury and decision.get("activation") == "live"
-                and decision.get("outcome") != "medical_review" and clinician_clears_baseline(injury)):
-            current["blocked_regions"], current["blocked_tags"] = [], []
-            # Training clearance covers technical sparring; hard sparring needs contact.
-            if clinician_clears_baseline(injury, contact=True):
-                current["contact_limit"] = "full"
-            elif current.get("contact_limit", "none") == "none":
-                current["contact_limit"] = "controlled"
-        restrictions.append(current)
+        restrictions.append(effective_injury_restrictions(decision, injury))
     blocked_regions = set().union(*(set(r.get("blocked_regions", [])) for r in restrictions))
     blocked_tags = set().union(*(set(r.get("blocked_tags", [])) for r in restrictions))
     contact_rank = {"none": 0, "controlled": 1, "full": 2}

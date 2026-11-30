@@ -37,3 +37,10 @@ def test_without_a_next_check_counts_is_unknown_and_log_is_capped():
     log = injury_recent_log(exposures, [], {}, BANK)
     assert len(log) == 6 and all(e["counts"] is None for e in log)
     assert log[0]["felt"] == "not answered"
+
+
+def test_rehab_only_log_filters_checkins_before_applying_the_limit():
+    exposures = [exposure("rehab", "2026-10-10T10:00:00Z")]
+    observations = [checkin("improving", f"2026-10-{day}T10:00:00Z") for day in range(11, 18)]
+    log = injury_recent_log(exposures, observations, {}, BANK, include_checkins=False)
+    assert [(entry["kind"], entry["date"]) for entry in log] == [("rehab", "2026-10-10")]
