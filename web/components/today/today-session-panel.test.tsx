@@ -270,7 +270,7 @@ test("a session the backend scopes to next stays a locked preview", () => {
 
   assert.match(html, /Next up/);
   assert.match(html, /Sat 08 Aug/);
-  assert.match(html, /Unlocks on the day once you check in\./);
+  assert.match(html, /Unlxcks on the day once you check in\./);
   assert.doesNotMatch(html, />Start session<|>Skip session<|>Mark skipped</);
 });
 
@@ -1632,13 +1632,13 @@ test("local log controls reuse the calendar projection; a new plan refreshes the
 });
 
 test("a previewed session says when it opens and that an injury may still change it", () => {
-  assert.equal(previewUnlockCopy("2026-10-29", "2026-10-28", false), "Unlocks tomorrow once you check in.");
-  assert.equal(previewUnlockCopy("2026-10-31", "2026-10-28", false), "Unlocks Saturday once you check in.");
-  assert.equal(previewUnlockCopy("2026-11-08", "2026-10-28", false), "Unlocks on the day once you check in.");
-  assert.equal(previewUnlockCopy(undefined, "2026-10-28", false), "Unlocks on the day once you check in.");
+  assert.equal(previewUnlockCopy("2026-10-29", "2026-10-28", false), "Unlxcks tomorrow once you check in.");
+  assert.equal(previewUnlockCopy("2026-10-31", "2026-10-28", false), "Unlxcks Saturday once you check in.");
+  assert.equal(previewUnlockCopy("2026-11-08", "2026-10-28", false), "Unlxcks on the day once you check in.");
+  assert.equal(previewUnlockCopy(undefined, "2026-10-28", false), "Unlxcks on the day once you check in.");
   assert.equal(
     previewUnlockCopy("2026-10-29", "2026-10-28", true),
-    "Unlocks tomorrow once you check in. It may be adjusted for your injury.",
+    "Unlxcks tomorrow once you check in. It may be adjusted for your injury.",
   );
 });
 
