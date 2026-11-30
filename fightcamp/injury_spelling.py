@@ -177,14 +177,35 @@ def _add_phrases(vocabulary: dict[str, set[str]], phrases: Iterable[str], meanin
 @lru_cache(maxsize=1)
 def _vocabulary() -> dict[str, frozenset[str]]:
     """Injury vocabulary word -> the meanings a correction to it would carry."""
+    return _build_vocabulary(include_slang=True)
+
+
+@lru_cache(maxsize=1)
+def _slang_only_words() -> frozenset[str]:
+    """Words known only through slang ("dick", "testes", "dodgy", "grief").
+
+    They stay in the vocabulary so they are never rewritten, but they are not
+    correction targets: slang sits one edit away from too many ordinary words
+    ("tests" -> "testes", "tucked" -> "fucked", "faint" -> "taint").
+    """
+    return frozenset(_vocabulary()) - frozenset(_build_vocabulary(include_slang=False))
+
+
+def _build_vocabulary(*, include_slang: bool) -> dict[str, frozenset[str]]:
     from . import injury_negation, injury_scoring, injury_synonyms
 
+    slang_locations = set() if include_slang else set(injury_synonyms.SLANG_LOCATION_MAP)
+    slang_types = {} if include_slang else {
+        canonical: set(synonyms) for canonical, synonyms in injury_synonyms.SLANG_INJURY_SYNONYMS.items()
+    }
     vocabulary: dict[str, set[str]] = {}
-    _add_phrases(vocabulary, injury_synonyms.LOCATION_MAP,
+    _add_phrases(vocabulary, [alias for alias in injury_synonyms.LOCATION_MAP if alias not in slang_locations],
                  lambda alias: f"location:{injury_synonyms.LOCATION_MAP[alias]}")
     for canonical, synonyms in injury_synonyms.INJURY_SYNONYM_MAP.items():
         if canonical == "unspecified":
             continue
+        excluded = slang_types.get(canonical, set())
+        synonyms = [synonym for synonym in synonyms if synonym not in excluded]
         _add_phrases(vocabulary, [canonical, *synonyms], lambda _phrase, c=canonical: f"type:{c}")
     _add_phrases(vocabulary, injury_synonyms.TRIAGE_CATEGORY_MAP,
                  lambda phrase: f"triage:{injury_synonyms.TRIAGE_CATEGORY_MAP[phrase]}")
@@ -236,8 +257,10 @@ def _phrase_bigrams() -> frozenset[tuple[str, str]]:
 def _candidates() -> tuple[tuple[str, frozenset[str] | None], ...]:
     """Correction targets plus the common words that compete with them."""
     vocabulary = _vocabulary()
-    targets = [(word, meanings) for word, meanings in vocabulary.items() if len(word) >= _MIN_LENGTH]
-    competitors = [(word, None) for word in COMMON_WORDS if word not in vocabulary]
+    slang_only = _slang_only_words()
+    targets = [(word, meanings) for word, meanings in vocabulary.items()
+               if len(word) >= _MIN_LENGTH and word not in slang_only]
+    competitors = [(word, None) for word in COMMON_WORDS if word not in vocabulary or word in slang_only]
     return tuple(targets + competitors)
 
 
@@ -312,7 +335,7 @@ def correct_word(word: str, previous: str = "", following: str = "") -> str:
         return word
     collapsed = _collapse_repeats(word)
     for squeezed in (collapsed, re.sub(r"(.)\1+", r"\1", word)):
-        if squeezed != word and squeezed in vocabulary:
+        if squeezed != word and squeezed in vocabulary and squeezed not in _slang_only_words():
             return squeezed
     word_nearest = list(_nearest(collapsed))
     if not word_nearest:

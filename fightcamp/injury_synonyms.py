@@ -936,6 +936,33 @@ INJURY_SYNONYM_MAP = {
     "unspecified": []
 }
 
+# Slang and crude everyday phrasing athletes actually type. Kept apart from
+# the clinical lists so the spelling recovery never "corrects" an ordinary
+# word into slang ("tucked" -> "fucked", "tests" -> "testes").
+SLANG_INJURY_SYNONYMS: dict[str, list[str]] = {
+    "contusion": [
+        "whacked", "smacked", "clocked", "walloped", "bashed", "thumped", "shiner",
+        "cup shot", "nut shot", "low blow",
+    ],
+    "swelling": [
+        "lump", "lumpy", "lumped up",
+    ],
+    "instability": [
+        "wonky", "dodgy", "janky",
+    ],
+    "stiffness": [
+        "crick", "cricked",
+    ],
+    "pain": [
+        "killing me", "fucked", "fucked up", "effed up", "screwed up", "messed up",
+        "jacked up", "banjaxed", "buggered", "gammy", "hurts like hell",
+        "hurts like fuck", "giving me gyp",
+        "giving me gip", "giving me grief",
+    ],
+}
+for _canonical, _slang in SLANG_INJURY_SYNONYMS.items():
+    INJURY_SYNONYM_MAP[_canonical].extend(_slang)
+
 LEGACY_LOCATION_MAP = {
     # Toes and foot
     "toe": "toe",
@@ -1755,6 +1782,146 @@ LEGACY_LOCATION_MAP = {
     "crown of head": "head",
 }
 
+# Slang and crude body-area words. Genital slang maps to groin (the closest
+# loading region). Ambiguous words are only added in phrases that cannot
+# collide ("my balls", not "balls", which clashes with "balls of my feet";
+# "my junk", not "junk volume"). Like SLANG_INJURY_SYNONYMS these are never
+# spelling-correction targets.
+SLANG_LOCATION_MAP: dict[str, str] = {
+    "dick": "groin",
+    "dicks": "groin",
+    "penis": "groin",
+    "todger": "groin",
+    "my cock": "groin",
+    "my knob": "groin",
+    "my willy": "groin",
+    "schlong": "groin",
+    "privates": "groin",
+    "private parts": "groin",
+    "genitals": "groin",
+    "genital": "groin",
+    "genitalia": "groin",
+    "crotch": "groin",
+    "testicle": "groin",
+    "testicles": "groin",
+    "testes": "groin",
+    "testicular": "groin",
+    "scrotum": "groin",
+    "nutsack": "groin",
+    "nut sack": "groin",
+    "ballsack": "groin",
+    "ball sack": "groin",
+    "my balls": "groin",
+    "in the balls": "groin",
+    "my nuts": "groin",
+    "in the nuts": "groin",
+    "nut shot": "groin",
+    "nutshot": "groin",
+    "cup shot": "groin",
+    "low blow": "groin",
+    "bollocks": "groin",
+    "nads": "groin",
+    "gonads": "groin",
+    "family jewels": "groin",
+    "crown jewels": "groin",
+    "my junk": "groin",
+    "vagina": "groin",
+    "vulva": "groin",
+    "labia": "groin",
+    "pussy": "groin",
+    "perineum": "groin",
+    "taint": "groin",
+    "gooch": "groin",
+    "grundle": "groin",
+    "undercarriage": "groin",
+    "pubes": "groin",
+    "pubic area": "groin",
+    "nether regions": "groin",
+    "bikini line": "groin",
+    "booty": "glutes",
+    "bruised my bum": "glutes",
+    "pain in my bum": "glutes",
+    "on my bum": "glutes",
+    "tush": "glutes",
+    "tushy": "glutes",
+    "rump": "glutes",
+    "derriere": "glutes",
+    "keister": "glutes",
+    "hiney": "glutes",
+    "heinie": "glutes",
+    "rear end": "glutes",
+    "bum crack": "glutes",
+    "butt crack": "glutes",
+    "arse crack": "glutes",
+    "ass crack": "glutes",
+    "ass cheek": "glutes",
+    "ass cheeks": "glutes",
+    "arse cheek": "glutes",
+    "arse cheeks": "glutes",
+    "booty cheek": "glutes",
+    "booty cheeks": "glutes",
+    "boob": "chest",
+    "boobs": "chest",
+    "breast": "chest",
+    "breasts": "chest",
+    "tits": "chest",
+    "titty": "chest",
+    "titties": "chest",
+    "moobs": "chest",
+    "man boobs": "chest",
+    "nipple": "chest",
+    "nipples": "chest",
+    "tum": "core",
+    "pain in my gut": "core",
+    "hit in the gut": "core",
+    "midriff": "core",
+    "breadbasket": "core",
+    "bread basket": "core",
+    "belly button": "core",
+    "navel": "core",
+    "beer belly": "core",
+    "pot belly": "core",
+    "abdo": "core",
+    "abdos": "core",
+    "schnoz": "face",
+    "schnozz": "face",
+    "schnozzle": "face",
+    "honker": "face",
+    "snout": "face",
+    "gob": "face",
+    "kisser": "face",
+    "cakehole": "face",
+    "piehole": "face",
+    "pie hole": "face",
+    "lughole": "face",
+    "lugholes": "face",
+    "chompers": "jaw",
+    "gnashers": "jaw",
+    "pearly whites": "jaw",
+    "peeper": "eye",
+    "peepers": "eye",
+    "noggin": "head",
+    "bonce": "head",
+    "gullet": "neck",
+    "windpipe": "neck",
+    "adam's apple": "neck",
+    "adams apple": "neck",
+    "scruff of neck": "neck",
+    "scruff of the neck": "neck",
+    "bingo wings": "triceps",
+    "bingo wing": "triceps",
+    "fist": "hand",
+    "fists": "hand",
+    "piggies": "toe",
+    "little piggies": "toe",
+    "tootsies": "foot",
+    "trotters": "foot",
+    "thunder thighs": "quads",
+    "cankle": "ankle",
+    "cankles": "ankle",
+}
+LEGACY_LOCATION_MAP.update(SLANG_LOCATION_MAP)
+
 LOCATION_MAP = dict(LEGACY_LOCATION_MAP)
 LOCATION_MAP.update(build_location_synonym_map())
 
@@ -1846,7 +2013,7 @@ def canonicalize_injury_type(text: str, threshold: int = 85) -> str | None:
             if fuzz.partial_ratio(canonical, cleaned) >= thr:
                 candidates[canonical] = candidates.get(canonical, 0.0) + 0.9
             for phrase in synonyms:
-                if fuzz.partial_ratio(phrase, cleaned) >= thr:
+                if phrase not in SLANG_INJURY_SYNONYMS.get(canonical, ()) and fuzz.partial_ratio(phrase, cleaned) >= thr:
                     candidates[canonical] = candidates.get(canonical, 0.0) + 0.8
 
     if not candidates:
@@ -1924,7 +2091,7 @@ def canonicalize_location(text: str, threshold: int = 85) -> str | None:
     best = None
     best_score = 0
     for key, canonical in LOCATION_MAP.items():
-        if len(key) <= 4:
+        if len(key) <= 4 or key in SLANG_LOCATION_MAP:
             continue
         score = fuzz.partial_ratio(key, cleaned)
         if score >= threshold and score > best_score:
