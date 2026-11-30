@@ -911,7 +911,7 @@
 @media (min-width: 900px) {
   .weightSummary:has(> .cutStatus) { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 24px; align-items: start; margin-bottom: 12px; }
   .weightSummary > .cutStatus { margin: 0; padding: 0 24px 0 0; border-bottom: 0; border-right: 1px solid var(--border-default); }
-  .weightSummary > .weightTiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .weightSummary > .weightTiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .calendarLayout { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; align-items: start; }
   .dayPane { padding-left: 24px; border-left: 1px solid var(--border-default); }
   .calendarPane .trainingCalendar > button { min-height: 40px; }

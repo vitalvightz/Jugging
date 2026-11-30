@@ -1141,7 +1141,7 @@ function FighterOverview({
         </section>
       </div>
       <FoldableSection scope={f.id} id="weekly" autoOpen={focus === "weekly"} title="Weekly performance" summary={weeklySummary}><section aria-label="Weekly performance">
-        <DiscoveryHint id="coach-week-arrows" text="Use the arrows to see other weeks." />
+        <DiscoveryHint id="coach-week-arrows" text="Use Previous and Next to see other weeks." />
         <div className={styles.sectionHeading}>
           <h2>Weekly performance</h2>
           <div className={styles.weekControls}>
