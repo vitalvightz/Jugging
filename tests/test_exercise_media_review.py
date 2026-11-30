@@ -260,7 +260,7 @@ def test_review_retries_without_schema_on_400():
     [
         (httpx.Response(401, json={"error": {"message": "bad key"}}), "authentication failed"),
         (httpx.Response(402, json={"error": {"message": "credits depleted"}}), "billing/credits unavailable"),
-        (httpx.Response(403, json={"error": {"message": "forbidden"}}), "permission denied"),
+        (httpx.Response(403, json={"error": {"details": [{"reason": "API_KEY_SERVICE_BLOCKED"}]}}), "permission denied"),
         (httpx.Response(503, json={"error": {"message": "unavailable"}}), "service unavailable"),
     ],
 )
@@ -277,8 +277,9 @@ def test_gemini_403_reports_redacted_provider_detail():
             "details": [{"reason": "VIDEO_ACCESS_DENIED"}],
         },
     })
-    with pytest.raises(review.GeminiProviderUnavailable) as raised:
+    with pytest.raises(review.GeminiError) as raised:
         _reviewer({URL_A: response}).review(URL_A, _row())
+    assert not isinstance(raised.value, review.GeminiProviderUnavailable)
     message = str(raised.value)
     assert "HTTP 403" in message
     assert "Video access refused" in message
@@ -1307,6 +1308,63 @@ def test_pending_discovered_candidate_resumes_without_search(tmp_path):
                                 delay_s=0, log=lambda _: None)
     assert resumed["reviewed"] == 1
     assert len(calls) == 1
+
+
+def test_resumed_403_searches_replacement_and_stops_on_match(tmp_path):
+    src = tmp_path / "reviewed.csv"
+    _write_csv(src, [_rehab_row()])
+    stopped = review.run_review(
+        str(src), str(src), reviewer=_reviewer({URL_A: httpx.Response(503)}),
+        delay_s=0, log=lambda _: None,
+    )
+    assert stopped["gemini_stopped"] == 1
+    forbidden = httpx.Response(403, json={
+        "error": {"message": "The caller does not have permission", "code": "permission_denied"},
+    })
+    calls = []
+
+    def search(row, exclude, *args):
+        assert "AAAAAAAAAAA" in exclude
+        return iter([URL_B, URL_C])
+
+    resumed = review.run_review(
+        str(src), str(src),
+        reviewer=_reviewer({
+            URL_A: forbidden,
+            URL_B: _answer(segment_start="00:03", segment_end="00:10"),
+        }, calls),
+        search=search, max_candidates=3, delay_s=0, log=lambda _: None,
+    )
+    assert resumed["reviewed"] == 1
+    assert len(calls) == 2
+    saved = _read_csv(src)[0]
+    assert saved["ai_verdict"] == "match"
+    assert saved["suggested_url"] == URL_B
+    assert saved["ai_candidates_tried"] == "2"
+
+
+def test_three_403_candidates_flag_row_and_continue_batch(tmp_path):
+    src = tmp_path / "reviewed.csv"
+    next_url = "https://www.youtube.com/watch?v=DDDDDDDDDDD"
+    _write_csv(src, [
+        _rehab_row(candidate_urls=f"{URL_B}|{URL_C}"),
+        _rehab_row(exercise_key="next-rehab-exercise", suggested_url=next_url),
+    ])
+    forbidden = httpx.Response(403, json={"error": {"code": "permission_denied"}})
+    counts = review.run_review(
+        str(src), str(src),
+        reviewer=_reviewer({
+            URL_A: forbidden, URL_B: forbidden, URL_C: forbidden,
+            next_url: _answer(segment_start="00:03", segment_end="00:10"),
+        }),
+        max_candidates=3, delay_s=0, log=lambda _: None,
+    )
+    assert counts["errors"] == 1
+    assert counts["reviewed"] == 1
+    first, second = _read_csv(src)
+    assert first["needs_manual_video"] == "true"
+    assert first["ai_candidates_tried"] == "3"
+    assert second["ai_verdict"] == "match"
 
 
 @pytest.mark.parametrize("keys", [["a", "a"], ["a", ""]])
