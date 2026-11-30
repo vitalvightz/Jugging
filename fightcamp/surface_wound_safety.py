@@ -105,11 +105,11 @@ def sanitize_surface_guidance(value):
 
 # Per type: how covering works, its own stop rule, and extra reasons to get help.
 SURFACE_TYPE_CARE: dict[str, dict[str, str]] = {
-    "blister": {"cover": "Pad and cover it", "stop": "Don't burst it or remove its skin.",
+    "blister": {"cover": "Pad and cover", "stop": "Don't burst it or remove its skin.",
                 "help": "it is very painful or keeps coming back"},
-    "cut": {"cover": "Keep it closed and covered", "stop": "Stop if it reopens or bleeds.",
+    "cut": {"cover": "Keep it closed", "stop": "Stop if it reopens or bleeds.",
             "help": "it was a bite or a puncture"},
-    "laceration": {"cover": "Keep it closed and covered", "stop": "Stop if it reopens or bleeds.",
+    "laceration": {"cover": "Keep it closed", "stop": "Stop if it reopens or bleeds.",
                    "help": "it was a bite or a puncture"},
     "abrasion": {"cover": "Keep it covered", "stop": "Stop if it opens or bleeds.",
                  "help": "dirt stays in it after rinsing"},
@@ -120,13 +120,14 @@ SURFACE_TYPE_CARE: dict[str, dict[str, str]] = {
 SURFACE_TYPE_CARE_DEFAULT = {"cover": "Keep it covered", "stop": "Stop if it opens, bleeds or rubs.", "help": ""}
 
 # Training precaution by surface class, strongest last.
+# Daily care says how to look after it; this says only what training must avoid.
 SURFACE_TRAINING_PRECAUTION: dict[str, str] = {
-    "stable_surface": "Keep it covered and protected during training.",
-    "surface_local_restriction": "Keep rubbing and contact off it during training.",
+    "stable_surface": "Cover it before every session.",
+    "surface_local_restriction": "No rubbing or contact on it.",
     "surface_no_contact": "No contact until the skin is closed and can be covered.",
     "surface_medical_review": "Get it checked before training.",
 }
-SURFACE_CONTACT_RULE = "Covering it does not clear contact; clinician and contact restrictions still apply."
+SURFACE_CONTACT_RULE = "Covering it doesn't clear contact. Clinician and contact restrictions still apply."
 SURFACE_WATCH_FOR = ("Spreading redness", "Heat or swelling", "Pus or fever", "Worsening pain")
 SURFACE_GET_HELP = "If any of these appear, or pain or swelling keeps increasing."
 SURFACE_URGENT_HELP = ("Get urgent help for uncontrolled bleeding, a deep or gaping wound, an embedded "

@@ -2986,7 +2986,6 @@ export type SurfaceCareItem = {
   injury_type: string;
   code: "skin_care" | "skin_local_protection" | "skin_medical_review" | "skin_no_contact";
   status: string;
-  instruction: string;
   stop_rule: string;
 };
 
@@ -3002,7 +3001,7 @@ export type SurfaceCareRoutine = {
   status: string;
   items: SurfaceCareItem[];
   daily_care: SurfaceCareStep[];
-  training_precaution: string;
+  training_precautions: string[];
   contact_rule: string;
   watch_for: string[];
   get_help: string[];

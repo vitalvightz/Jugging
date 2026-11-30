@@ -6,8 +6,9 @@ import { isolateFromNetwork } from "./support";
 const shots = process.env.SKIN_CARE_SCREENSHOTS;
 const notice = (code: string, id: string, title: string, action: string) => ({
   code, injury_id: id, chip: "SKIN CARE", title, action, detail: "Keep it clean and covered while it heals.", tone: "amber" });
-const skin = (id: string, label: string, surface_class: string) => ({
-  id, athlete_id: "a", source: "checkin", body_area: label, label, description: label, severity: "mild",
+const skin = (id: string, label: string, area: string, location: string, type: string, surface_class: string) => ({
+  id, athlete_id: "a", source: "checkin", body_area: area, canonical_location: location, side: "left", label,
+  description: `${area}: ${type}`, display_injury_type: type, severity: "mild",
   status: "open", surface_class, created_at: "2026-10-01T00:00:00Z", updated_at: "2026-10-01T00:00:00Z",
   rehab_decision: { outcome: "wound_care", summary: "Follow the skin-care guidance for this injury.", reason_codes: ["surface_wound_care"] } });
 
@@ -17,25 +18,27 @@ async function open(page: Page, baseURL: string, mode: "multiple" | "rest" | "re
   const view: any = structuredClone(fixtures.chest).view;
   const profile = { ...source, profile: { ...source.profile, private_trial_ack_at: "2026-10-05T12:00:00Z" } };
   if (mode !== "resolved") {
-    const graze = skin("graze-1", "Left elbow graze", "stable_surface");
-    const cut = skin("cut-1", "Left eyebrow cut", "surface_local_restriction");
+    const graze = skin("graze-1", "Left elbow graze", "Left elbow", "elbow", "abrasion", "stable_surface");
+    const cut = skin("cut-1", "Left eyebrow cut", "Left eyebrow", "eyebrow", "cut", "surface_local_restriction");
     view.open_injuries = mode === "multiple" ? [...view.open_injuries, graze, cut] : [graze];
     const cutItem = { injury_id: "cut-1", label: "Left eyebrow cut", injury_type: "cut", code: "skin_local_protection", status: "Protect area",
-      instruction: "Protect the left eyebrow cut from rubbing or contact.", stop_rule: "Stop if it reopens or bleeds." };
+      stop_rule: "Stop if it reopens or bleeds." };
     const grazeItem = { injury_id: "graze-1", label: "Left elbow graze", injury_type: "graze", code: "skin_care", status: "Daily care",
-      instruction: "", stop_rule: "Stop if it opens or bleeds." };
+      stop_rule: "Stop if it opens or bleeds." };
     const items = mode === "multiple" ? [cutItem, grazeItem] : [grazeItem];
     view.today.surface_care = { status: items[0].status, items,
-      daily_care: [{ key: "clean", label: "Clean", text: "Keep it clean" },
-        { key: "cover", label: "Cover", text: mode === "multiple" ? "Keep each one covered" : "Keep it covered" },
-        { key: "protect", label: "Protect", text: "No rubbing or contact" }],
-      training_precaution: mode === "multiple" ? "Keep rubbing and contact off it during training." : "Keep it covered and protected during training.",
-      contact_rule: "Covering it does not clear contact; clinician and contact restrictions still apply.",
+      daily_care: [{ key: "clean", label: "Clean", text: "Rinse gently" },
+        { key: "cover", label: "Cover", text: mode === "multiple" ? "Cover each one" : "Keep it covered" },
+        { key: "protect", label: "Protect", text: "Avoid friction" }],
+      training_precautions: mode === "multiple"
+        ? ["Left eyebrow cut: no rubbing or contact on it.", "Left elbow graze: cover it before every session."]
+        : ["Cover it before every session."],
+      contact_rule: "Covering it doesn't clear contact. Clinician and contact restrictions still apply.",
       watch_for: ["Spreading redness", "Heat or swelling", "Pus or fever", "Worsening pain"],
       get_help: ["If any of these appear, or pain or swelling keeps increasing.", "If dirt stays in it after rinsing."],
       urgent_help: "Get urgent help for uncontrolled bleeding, a deep or gaping wound, an embedded object (leave it in place), or changes in feeling, movement or circulation." };
     view.today.primary_safety_notice = mode === "multiple"
-      ? notice("skin_local_protection", "cut-1", "Protect the area", cutItem.instruction)
+      ? notice("skin_local_protection", "cut-1", "Protect the area", "Protect the left eyebrow cut from rubbing or contact.")
       : notice("skin_care", "graze-1", "Skin care active", "Keep the left elbow graze clean and covered.");
   }
   if (mode === "rest") Object.assign(view.today, { session_scope: "next", recommendation_state: "train_as_planned", decision_tier: "green" });

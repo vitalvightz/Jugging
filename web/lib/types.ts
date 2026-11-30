@@ -1127,11 +1127,10 @@ export type TodaySurfaceCareRoutine = {
     injury_type: string;
     code: Exclude<TodayPrimarySafetyNotice["code"], "head_impact_no_contact">;
     status: string;
-    instruction: string;
     stop_rule: string;
   }>;
   daily_care: Array<{ key: "clean" | "cover" | "protect"; label: string; text: string }>;
-  training_precaution: string;
+  training_precautions: string[];
   contact_rule: string;
   watch_for: string[];
   get_help: string[];

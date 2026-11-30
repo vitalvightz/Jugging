@@ -1168,19 +1168,31 @@ html .today-page .today-injury-card {
 .skin-care-screen p { margin: 0; line-height: 1.5; }
 .skin-care-icon { flex: 0 0 auto; width: 20px; height: 20px; color: var(--text-primary); }
 /* Daily care: three steps, each one line — icon, verb, short instruction. */
-.skin-care-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
-.skin-care-steps li { display: grid; grid-template-columns: 20px 72px minmax(0, 1fr); align-items: center; gap: 12px; }
-.skin-care-steps strong { font: 600 var(--type-label-sm) var(--font-mono); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--text-primary); }
-.skin-care-steps span { color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Daily care: three steps side by side — icon, verb, a two-word instruction. */
+.skin-care-steps { list-style: none; margin: 0; padding: 4px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.skin-care-steps li { --step: var(--text-primary); display: grid; justify-items: center; gap: 6px; min-width: 0; text-align: center; }
+/* Clean green, cover plaster tan, protect blue: three steps, told apart at a glance. */
+.skin-care-steps li[data-step="clean"] { --step: #3ecf8e; }
+.skin-care-steps li[data-step="cover"] { --step: #e0a96d; }
+.skin-care-steps li[data-step="protect"] { --step: #5aa7ff; }
+.skin-care-step-icon { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-bottom: 2px; border-radius: 50%; color: var(--step); background: color-mix(in srgb, var(--step) 14%, transparent); }
+.skin-care-step-icon .skin-care-icon { width: 20px; height: 20px; color: inherit; }
+.skin-care-steps strong { font-size: var(--type-body); font-weight: 600; color: var(--text-primary); }
+@media (prefers-reduced-motion: no-preference) {
+  .skin-care-step-icon::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1.5px solid var(--step); opacity: 0; animation: skinCarePulse 2.4s ease-out infinite; }
+  .skin-care-steps li[data-step="cover"] .skin-care-step-icon::after { animation-delay: 0.4s; }
+  .skin-care-steps li[data-step="protect"] .skin-care-step-icon::after { animation-delay: 0.8s; }
+}
+@keyframes skinCarePulse { 0% { transform: scale(1); opacity: 0.6; } 70%, 100% { transform: scale(1.5); opacity: 0; } }
+.skin-care-steps li > span:last-child { max-width: 100%; color: var(--text-secondary); font-size: var(--type-body-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .skin-care-injuries { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .skin-care-injuries li { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-stat); background: var(--bg-stat); }
-.skin-care-thumb { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 8px; background: #000; overflow: hidden; }
-.skin-care-thumb svg { max-width: 100%; max-height: 100%; }
 .skin-care-injury-text { display: grid; gap: 2px; min-width: 0; }
 .skin-care-injury-text strong { font-weight: 600; color: var(--text-primary); }
 .skin-care-injury-text small { color: var(--text-muted); font: var(--type-label-sm) var(--font-mono); text-transform: uppercase; letter-spacing: var(--tracking-label); }
 .skin-care-injury-text > span { margin-top: 4px; color: var(--text-secondary); line-height: 1.45; }
-.skin-care-lead { display: flex; align-items: center; gap: 12px; font-weight: 600; color: var(--text-primary); }
+.skin-care-precautions { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.skin-care-precautions li { display: flex; align-items: flex-start; gap: 12px; font-weight: 600; color: var(--text-primary); line-height: 1.4; }
 .skin-care-watch { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
 .skin-care-watch li { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--text-primary); font-size: var(--type-body-sm); white-space: nowrap; }
 .skin-care-watch .skin-care-icon { width: 18px; height: 18px; }

@@ -248,8 +248,6 @@ class SurfaceCareItem(BaseModel):
     injury_type: str
     code: SkinCareCode
     status: str
-    # Empty for routine care: the shared daily steps already say it.
-    instruction: str
     stop_rule: str
 
 
@@ -266,7 +264,9 @@ class SurfaceCareRoutine(BaseModel):
     status: str
     items: list[SurfaceCareItem]
     daily_care: list[SurfaceCareStep]
-    training_precaution: str
+    # One line when every injury needs the same; otherwise one per injury,
+    # named, so a restriction is never stated twice or for the wrong wound.
+    training_precautions: list[str]
     contact_rule: str
     watch_for: list[str]
     get_help: list[str]
@@ -593,25 +593,25 @@ def _surface_care_routine(
             injury_id=notice.injury_id, label=_injury_name(injury) if injury else "Skin injury",
             injury_type=injury_type if injury_type in SURFACE_TYPE_CARE else "",
             code=notice.code, status=_SKIN_STATUS[notice.code],
-            # Routine care is the shared daily steps; only a restriction or a
-            # check adds an instruction of its own, so nothing is said twice.
-            instruction="" if notice.code == "skin_care" else notice.action,
             stop_rule=care["stop"],
         ))
     covers = {surface_type_care(item.injury_type)["cover"] for item in items}
     extra_help = list(dict.fromkeys(
         surface_type_care(item.injury_type)["help"] for item in items if surface_type_care(item.injury_type)["help"]))
-    strongest = str(rows.get(notices[0].injury_id, {}).get("surface_class") or "stable_surface")
+    classes = [str(rows.get(item.injury_id, {}).get("surface_class") or "stable_surface") for item in items]
+    precautions = [SURFACE_TRAINING_PRECAUTION.get(cls, SURFACE_TRAINING_PRECAUTION["stable_surface"]) for cls in classes]
+    if len(set(precautions)) > 1:
+        precautions = [f"{item.label}: {text[:1].lower()}{text[1:]}" for item, text in zip(items, precautions)]
     return SurfaceCareRoutine(
         status=items[0].status,
         items=items,
         daily_care=[
-            SurfaceCareStep(key="clean", label="Clean", text="Keep it clean"),
+            SurfaceCareStep(key="clean", label="Clean", text="Rinse gently"),
             SurfaceCareStep(key="cover", label="Cover",
-                            text=covers.pop() if len(covers) == 1 else "Keep each one covered"),
-            SurfaceCareStep(key="protect", label="Protect", text="No rubbing or contact"),
+                            text=covers.pop() if len(covers) == 1 else "Cover each one"),
+            SurfaceCareStep(key="protect", label="Protect", text="Avoid friction"),
         ],
-        training_precaution=SURFACE_TRAINING_PRECAUTION.get(strongest, SURFACE_TRAINING_PRECAUTION["stable_surface"]),
+        training_precautions=list(dict.fromkeys(precautions)),
         contact_rule=SURFACE_CONTACT_RULE,
         watch_for=list(SURFACE_WATCH_FOR),
         get_help=[SURFACE_GET_HELP, *(f"If {reason}." for reason in extra_help)],

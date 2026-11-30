@@ -216,12 +216,21 @@ class TestSurfaceCare:
         assert care is not None
         assert [item.injury_id for item in care.items] == ["cut-1", "graze-1"]
         assert care.status == "No contact"
-        assert care.items[0].instruction.startswith("Keep contact off the left eyebrow cut")
-        # Routine care is the shared daily steps, not repeated per injury.
-        assert care.items[1].instruction == ""
         assert care.items[1].stop_rule == "Stop if it opens or bleeds."
-        assert care.training_precaution.startswith("No contact")
+        # Different restrictions are named per injury, each said once.
+        assert care.training_precautions == [
+            "Left eyebrow cut: no contact until the skin is closed and can be covered.",
+            "Left elbow graze: cover it before every session.",
+        ]
         assert view.today.primary_safety_notice.injury_id == "cut-1"
+
+    def test_shared_precaution_is_said_once(self):
+        care = build_command_view(current_training_day=TODAY, plan=PLAN, open_injuries=[
+            {"id": "a", "status": "open", "label": "Heel blister", "injury_type": "blister", "surface_class": "stable_surface"},
+            {"id": "b", "status": "open", "label": "Knee graze", "injury_type": "graze", "surface_class": "stable_surface"},
+        ]).today.surface_care
+        assert care.training_precautions == ["Cover it before every session."]
+        assert care.daily_care[1].text == "Cover each one"
 
     def test_no_active_skin_injury_sends_no_routine(self):
         view = build_command_view(current_training_day=TODAY, plan=PLAN, open_injuries=[

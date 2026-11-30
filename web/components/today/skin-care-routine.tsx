@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { RegionThumbnail } from "@/components/body-map";
 import { useFadeThrough } from "@/components/fade-through";
 import type { InjuryFlagRecord, TodaySurfaceCareRoutine } from "@/lib/types";
 import { InjuryChevron, InjuryDetailSheet } from "./injury-detail-sheet";
+import { InjuryRegionIcon } from "./today-injury-manager";
 
 /**
  * Today's persistent Skin Care Routine: one compact row, beside rehab and
@@ -39,8 +39,8 @@ export function SkinCareRoutine({ care, injuries }: {
       <div className="today-preview-screen skin-care-screen">
         <p className="today-preview-meta"><span>{area} · {care.status}</span></p>
         <ul className="skin-care-steps" aria-label="Daily care">
-          {care.daily_care.map(step => <li key={step.key}>
-            <SkinIcon name={step.key} /><strong>{step.label}</strong><span>{step.text}</span>
+          {care.daily_care.map(step => <li key={step.key} data-step={step.key}>
+            <span className="skin-care-step-icon"><SkinIcon name={step.key} /></span><strong>{step.label}</strong><span>{step.text}</span>
           </li>)}
         </ul>
         <section aria-labelledby="skin-care-injuries">
@@ -49,13 +49,11 @@ export function SkinCareRoutine({ care, injuries }: {
             {items.map(item => {
               const injury = injuries.find(row => row.id === item.injury_id);
               return <li key={item.injury_id || item.label}>
-                <span className="skin-care-thumb" aria-hidden="true">{injury
-                  ? <RegionThumbnail area={injury.body_area} location={injury.canonical_location ?? injury.body_region} laterality={injury.side} />
-                  : <SkinIcon name="cover" />}</span>
+                {injury ? <InjuryRegionIcon injury={injury} />
+                  : <span className="today-injury-summary-icon" aria-hidden="true"><SkinIcon name="cover" /></span>}
                 <span className="skin-care-injury-text">
                   <strong>{item.label}</strong>
                   <small>{item.status}</small>
-                  {item.instruction ? <span>{item.instruction}</span> : null}
                   <span>{item.stop_rule}</span>
                 </span>
               </li>;
@@ -64,7 +62,9 @@ export function SkinCareRoutine({ care, injuries }: {
         </section>
         <section aria-labelledby="skin-care-training">
           <h2 id="skin-care-training" className="today-preview-meta">Training precautions</h2>
-          <p className="skin-care-lead"><SkinIcon name="protect" />{care.training_precaution}</p>
+          <ul className="skin-care-precautions">
+            {care.training_precautions.map(line => <li key={line}><SkinIcon name="protect" />{line}</li>)}
+          </ul>
           <p className="muted">{care.contact_rule}</p>
         </section>
         <section aria-labelledby="skin-care-watch">
