@@ -2059,32 +2059,67 @@ for (const width of [320, 390]) {
   });
 }
 
-test("open injuries show the fighter's rehab stage", async ({ page, baseURL }) => {
-  const injured: Fighter = { ...fighter, share_injuries: true, injuries: [
-    { id: "injury-1", body_area: "left hamstring", severity: "mild", status: "monitoring", updated_at: "2026-11-14T10:00:00Z" },
-    { id: "injury-2", body_area: "right ankle", severity: "mild", status: "open", updated_at: "2026-11-14T10:00:00Z" },
-  ] };
-  await fixture(page, baseURL!, "coach", false, {}, [injured]);
-  await page.route("**/api/coach/fighters/*/injuries/rehab", route => route.fulfill({ json: { shared: true, injuries: [
-    { injury_id: "injury-1", stage: "restore", live_stages: ["calm", "restore"],
-      impact_rise: { from_impact: "not_limiting", to_impact: "limiting", changed_at: "2026-11-13T09:00:00+00:00" },
-      display_injury_type: "strain", canonical_location: "hamstring", side: "left" },
-    { injury_id: "injury-2", stage: null, live_stages: [], impact_rise: null,
-      display_injury_type: "sprain", canonical_location: "ankle", side: "right" },
-  ] } }));
-  await page.goto(`/coach/fighters/${fighterId}`);
-  const recovery = page.locator("section").filter({ has: page.getByRole("heading", { name: "Recovery", exact: true }) });
-  const hamstring = recovery.locator("li").filter({ hasText: "Left hamstring" });
-  await expect(hamstring).toContainText("Rehab · Restore · Stage 2/2");
-  await expect(hamstring.locator(".injury-stage-meter-steps > span")).toHaveCount(2);
-  await expect(hamstring).toContainText("⚠ Impact up since Fri 13 Nov: Not limiting me → Limiting me");
-  // An injury without a resolved stage keeps its plain row.
-  const ankle = recovery.locator("li").filter({ hasText: "Right ankle" });
-  await expect(ankle).not.toContainText(/Rehab|Impact up/);
-  // The same type badge the athlete sees on Today.
-  await expect(hamstring.locator('.today-injury-type-icon[data-icon="zap"]')).toBeVisible();
-  await expect(ankle.locator('.today-injury-type-icon[data-icon="rotate-ccw"]')).toBeVisible();
-});
+for (const width of [320, 1280]) {
+  test(`open injuries show read-only rehab details at ${width}px`, async ({ page, baseURL }) => {
+    const injured: Fighter = { ...fighter, share_injuries: true, injuries: [
+      { id: "injury-1", body_area: "left hamstring", severity: "mild", status: "monitoring", updated_at: "2026-11-14T10:00:00Z" },
+      { id: "injury-2", body_area: "right ankle", severity: "mild", status: "open", updated_at: "2026-11-14T10:00:00Z" },
+    ] };
+    await page.setViewportSize({ width, height: 900 });
+    await fixture(page, baseURL!, "coach", false, {}, [injured]);
+    await page.route("**/api/coach/fighters/*/injuries/rehab", route => route.fulfill({ json: { shared: true, injuries: [
+      { injury_id: "injury-1", stage: "restore", live_stages: ["calm", "restore", "load"],
+        impact_rise: { from_impact: "not_limiting", to_impact: "limiting", changed_at: "2026-11-13T09:00:00+00:00" },
+        display_injury_type: "strain", canonical_location: "hamstring", side: "left",
+        clearance_scopes: ["rehab"], restrictions: { contact_limit: "none", blocked_regions: ["lower_limb"], blocked_tags: ["sprinting"] },
+        progression: { reason_codes: [], next_transition: {
+          to_stage: "load", target_stage_live: true, status: "unmet", reason_codes: [],
+          requirements: [
+            { requirement_id: "work", kind: "completed_reviewed_exposure", reason_code: "reviewed_stage_work_performed", status: "pass" },
+            { requirement_id: "response", kind: "next_day_response", reason_code: "next_day_response_not_yet_known", status: "unknown" },
+          ],
+        } },
+        recent_log: [{ date: "2026-11-14", kind: "rehab", label: "Hamstring rehab", felt: "same", next_day: "waiting" }],
+      },
+      { injury_id: "injury-2", stage: null, live_stages: [], impact_rise: null,
+        display_injury_type: "sprain", canonical_location: "ankle", side: "right" },
+    ] } }));
+    await page.goto(`/coach/fighters/${fighterId}`);
+    const recovery = page.locator("section").filter({ has: page.getByRole("heading", { name: "Recovery", exact: true }) });
+    const hamstring = recovery.locator("li").filter({ hasText: "Left hamstring" });
+    await expect(hamstring).toContainText("Rehab · Restore · Stage 2/3");
+    await expect(hamstring.locator(".injury-stage-meter-steps > span")).toHaveCount(3);
+    await expect(hamstring).toContainText("⚠ Impact up since Fri 13 Nov: Not limiting me → Limiting me");
+    // An injury without a resolved stage keeps its plain row.
+    const ankle = recovery.locator("li").filter({ hasText: "Right ankle" });
+    await expect(ankle).not.toContainText(/Rehab|Impact up/);
+    // The same type badge the athlete sees on Today.
+    await expect(hamstring.locator('.today-injury-type-icon[data-icon="zap"]')).toBeVisible();
+    await expect(ankle.locator('.today-injury-type-icon[data-icon="rotate-ccw"]')).toBeVisible();
+    const trigger = hamstring.getByRole("button");
+    await trigger.click();
+    const details = page.getByRole("dialog", { name: "Injury details" });
+    await expect(details.getByText("1/2 progression requirements met")).toBeVisible();
+    for (const stage of ["Calm", "Restore", "Load"]) {
+      await expect(details.locator(".injury-stage-name").getByText(stage, { exact: true })).toBeVisible();
+    }
+    await expect(details).toContainText("Athlete-reported clearance · Rehab only");
+    await expect(details).toContainText("No contact");
+    await expect(details.getByRole("button", { name: /report clearance|change clearance|save changes|edit injury/i })).toHaveCount(0);
+    expect(await details.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await details.screenshot({ path: `test-results/coach-injury-details-${width}.png` });
+    await details.getByRole("button", { name: /Progression checks/ }).click();
+    const checks = page.getByRole("dialog", { name: "Progression requirements" });
+    await expect(checks).toContainText("Next-day check-in");
+    await expect(checks).toContainText("Hamstring rehab");
+    await page.keyboard.press("Escape");
+    await expect(checks).toHaveCount(0);
+    await expect(details).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(details).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  });
+}
 
 test("on desktop recent check-ins sit three across and sparring reports two across", async ({ page, baseURL }) => {
   const days = ["2026-11-15", "2026-11-14", "2026-11-13"];

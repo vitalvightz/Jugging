@@ -211,7 +211,7 @@ test("unneeded entry evidence is explained as not required, never completed", as
     } }} />));
     await act(async () => container.querySelector("button")!.click());
     const dialog = document.querySelector('[role="dialog"]')!;
-    assert.match(dialog.textContent ?? "", /Current-stage rehabNot needed/);
+    assert.match(dialog.textContent ?? "", /Complete this stage’s rehabNot needed/);
     assert.doesNotMatch(dialog.textContent ?? "", /Completed current-stage rehabComplete/);
     assert.equal(dialog.querySelectorAll("form, input, select, textarea").length, 0);
   } finally { act(() => root.unmount()); container.remove(); }
@@ -245,7 +245,7 @@ for (const closed of [false, true]) {
         assert.match(dialog.textContent ?? "", /DYNAMIC exercises aren’t available for this injury in UNLXCK yet/);
         assert.equal(dialog.querySelector(".injury-requirements"), null);
       } else {
-        assert.match(dialog.textContent ?? "", /Complete rehab historyDone/);
+        assert.match(dialog.textContent ?? "", /Rehab records availableDone/);
         assert.match(dialog.textContent ?? "", /Waiting/);
         assert.match(dialog.textContent ?? "", /Add your rehab loading permission in Clearance & restrictions/);
         assert.doesNotMatch(dialog.textContent ?? "", /medical clearance issued|heel-rise|assessor/);

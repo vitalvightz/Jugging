@@ -11,9 +11,9 @@ const STAGE_MEANINGS: Record<string, string> = {
   dynamic: "Faster, controlled movement.", return: "Sport-specific rehab.",
 };
 const REQUIREMENTS: Record<string, string> = {
-  no_unresolved_setback: "Injury response", complete_history: "Complete rehab history",
-  completed_reviewed_exposure: "Current-stage rehab", during_session_response: "Response after rehab",
-  next_day_response: "Next-day response", functional_checkpoint: "Permission and exercise checks",
+  no_unresolved_setback: "Injury response", complete_history: "Rehab records available",
+  completed_reviewed_exposure: "Complete this stage’s rehab", during_session_response: "How you felt after rehab",
+  next_day_response: "Next-day check-in", functional_checkpoint: "Clearance and safety checks",
 };
 const REASONS: Record<string, string> = {
   episode_setback_loading_held: "Your injury got worse. Follow today’s guidance and your clinician’s limits.",
@@ -222,7 +222,14 @@ export function RehabProgressStatus({ decision, statusLine, summaryVisible = fal
           <div><strong><span aria-hidden="true" className="injury-requirement-mark">{item.status === "pass" ? "✓" : item.status === "not_applicable" ? "–" : "○"}</span>{REQUIREMENTS[item.kind] ?? "Progression check"}</strong>
             <span>{item.status === "pass" ? "Done" : item.status === "not_applicable" ? "Not needed" : item.status === "fail" ? "On hold" : "Waiting"}</span></div>
         </li>)}</ul> : null}
-        {decision.recent_log?.length ? <div className="injury-recent-log">
+        <RehabHistory decision={decision} />
+      </div>
+    </InjuryDetailSheet> : null}
+  </>;
+}
+
+export function RehabHistory({ decision }: { decision: RehabDecision }) {
+  return decision.recent_log?.length ? <div className="injury-recent-log">
           <p className="injury-sheet-caption">Recent</p>
           <ul>{decision.recent_log.map((entry, index) => <li key={`${entry.kind}-${entry.date}-${index}`}>
             <span className="muted">{formatDay(entry.date) ?? entry.date}</span>{" "}
@@ -231,10 +238,7 @@ export function RehabProgressStatus({ decision, statusLine, summaryVisible = fal
                 ? <small className="muted"> · doesn’t count</small> : null}</>
               : <>Injury: {entry.label}</>}
           </li>)}</ul>
-        </div> : null}
-      </div>
-    </InjuryDetailSheet> : null}
-  </>;
+        </div> : null;
 }
 
 /** The stages this injury can reach in UNLXCK. The engine's published stages
@@ -258,14 +262,21 @@ export function RehabStageMeter({ decision, compact = false }: { decision: Injur
   const stages = reachableStages(decision);
   const entry = compact ? null : rehabEntryExplanation(decision);
   const nextStep = compact ? null : rehabNextStep(decision);
+  const transition = decision.progression?.next_transition;
+  const requirements = transition?.target_stage_live && transition.status !== "closed"
+    ? transition.requirements?.filter(item => item.status !== "not_applicable") ?? [] : [];
   return <><span className="injury-stage-meter">
-    <span className="injury-stage-meter-steps" aria-hidden="true">
-      {stages.map((value, index) => <span key={value} data-complete={index <= current}
-        data-current={index === current || undefined} />)}
+    <span className="injury-stage-meter-steps" aria-hidden={compact || undefined}>
+      {stages.map((value, index) => <span key={value} data-complete={index < current}
+        data-current={index === current || undefined}>
+        {!compact ? <><span className="injury-stage-name">{LABELS[value]}</span>
+          <span className="sr-only"> · {index < current ? "Completed" : index === current ? "Current" : "Upcoming"}</span></> : null}
+      </span>)}
     </span>
     {!compact ? <span className="injury-stage-meter-text">
       <strong>{rehabStageLabel(decision, true)}</strong>
       <span className="sr-only">{stages.map(value => value.toUpperCase()).join(" → ")}. Future stages depend on published exercises and eligibility.</span>
+      {requirements.length ? <span><b>{requirements.filter(item => item.status === "pass").length}/{requirements.length}</b> progression requirements met</span> : null}
       {entry ? <span className="injury-stage-entry">{entry}</span> : null}
       {nextStep ? <span>{nextStep}</span> : null}
     </span> : null}

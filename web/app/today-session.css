@@ -550,6 +550,15 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
   stroke: color-mix(in srgb, var(--text-primary) 36%, transparent);
 }
 .anatomy-highlight { fill: var(--brand-red); }
+@media (prefers-reduced-motion: no-preference) {
+  .today-injury-summary-row .anatomy-highlight,
+  .injury-sheet-lead .anatomy-highlight {
+    animation: injury-region-pulse 1.8s ease-in-out 2;
+  }
+}
+@keyframes injury-region-pulse {
+  50% { fill-opacity: 0.72; }
+}
 .today-injury-summary-icon > .injury-anatomy { width: 100%; height: 100%; border-radius: inherit; }
 .today-injury-summary-icon > .today-injury-type-icon {
   width: 14px;
@@ -601,14 +610,23 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
 
 .injury-stage-meter-steps > span {
   flex: 1;
+  min-width: 0;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.injury-stage-meter-steps > span::before {
+  content: "";
+  display: block;
   height: 4px;
   border-radius: 2px;
   background: var(--border-strong);
 }
 
-.injury-stage-meter-steps > span[data-complete="true"] {
-  background: var(--progress-gold);
-}
+.injury-stage-meter-steps > span[data-complete="true"]::before { background: #54bf91; }
+.injury-stage-meter-steps > span[data-current="true"]::before { background: var(--progress-gold); }
+.injury-stage-meter-steps > span[data-current="true"] { color: var(--text-primary); font-weight: 600; }
+.injury-stage-name { display: block; margin-top: 5px; font-size: var(--type-label-sm); }
 
 .injury-stage-meter-text {
   color: var(--text-secondary);

@@ -2683,8 +2683,7 @@ def _open_injury_flags(store: AppStore, athlete_id: str) -> list[dict[str, Any]]
 
 
 def coach_injury_rehab_stages(store: AppStore, athlete_id: str) -> list[dict[str, Any]]:
-    """Each open injury's type, current rehab stage and any recent rise in
-    its training impact, for a connected coach.
+    """Read-only injury details for a connected coach with injury sharing.
 
     Read-only: unlike Today it never creates intake flags or schedules rehab.
     It runs the same stage and policy resolution Today does, so a coach sees
@@ -2700,6 +2699,8 @@ def coach_injury_rehab_stages(store: AppStore, athlete_id: str) -> list[dict[str
     except Exception:
         logger.exception("[coach] injury_rehab_stage_failed athlete_id=%s", athlete_id)
         return []
+    from api.contracts.injury_policy import effective_injury_restrictions
+
     rows = []
     for injury in injuries:
         decision = injury.get("rehab_decision") or {}
@@ -2709,10 +2710,17 @@ def coach_injury_rehab_stages(store: AppStore, athlete_id: str) -> list[dict[str
                 or bool(injury.get("surface_class") and injury.get("surface_class") != "non_surface"))
         stage = None if skin else decision.get("stage")
         rise = None if skin else injury.get("impact_rise")
+        clearance = injury.get("clinician_clearance")
         rows.append({"injury_id": str(injury.get("id") or ""), "stage": stage,
                      "live_stages": list(decision.get("live_stages") or []) if stage else [],
                      "impact_rise": rise, "display_injury_type": injury.get("display_injury_type"),
-                     "canonical_location": injury.get("canonical_location"), "side": injury.get("side")})
+                     "canonical_location": injury.get("canonical_location"), "side": injury.get("side"),
+                     "outcome": decision.get("outcome", ""), "summary": decision.get("summary", ""),
+                     "reason_codes": decision.get("reason_codes", []),
+                     "progression": decision.get("progression") if stage else None,
+                     "recent_log": [entry for entry in decision.get("recent_log", []) if entry["kind"] == "rehab"],
+                     "clearance_scopes": clearance.get("scopes") if clearance else None,
+                     "restrictions": effective_injury_restrictions(decision, injury) or None})
     return rows
 
 

@@ -449,6 +449,19 @@ export type CoachInjuryRehabStage = {
   display_injury_type: string | null;
   canonical_location: string | null;
   side: string | null;
+  outcome: string;
+  summary: string;
+  reason_codes: string[];
+  progression: CoachRehabProgression | null;
+  recent_log: CoachRehabLogEntry[];
+  clearance_scopes: string[] | null;
+  restrictions: CoachInjuryRestrictions | null;
+};
+
+export type CoachInjuryRestrictions = {
+  blocked_regions: string[];
+  blocked_tags: string[];
+  contact_limit: "controlled" | "full" | "none" | null;
 };
 
 export type CoachMessagePushRequest = {
@@ -485,6 +498,36 @@ export type CoachPlannedSession = {
   title: string;
   type: string;
   blocks: SessionDetailBlock[];
+};
+
+export type CoachRehabLogEntry = {
+  date: string;
+  kind: "rehab";
+  label: string;
+  felt: string;
+  next_day: string;
+  counts: boolean | null;
+};
+
+export type CoachRehabProgression = {
+  reason_codes: string[];
+  entry_basis: "reported_clinician_permission" | null;
+  next_transition: CoachRehabTransition | null;
+};
+
+export type CoachRehabRequirement = {
+  requirement_id: string;
+  kind: string;
+  status: string;
+  reason_code: string;
+};
+
+export type CoachRehabTransition = {
+  to_stage: string;
+  status: string;
+  target_stage_live: boolean;
+  reason_codes: string[];
+  requirements: CoachRehabRequirement[];
 };
 
 /** A coach replies on a logged record only; progress photos are the athlete's own. */

@@ -39,6 +39,9 @@ import {
   type getSessionDetails,
 } from "@/lib/api";
 import type { CoachFighterInjuryRehab, CoachFighterWeight, CoachPlannedSession } from "@/lib/api-schema.generated";
+import { InjuryDetails } from "@/components/today/injury-details";
+import { InjuryChevron } from "@/components/today/injury-detail-sheet";
+import { injuryClearanceLabel } from "@/components/today/injury-care-status";
 import { RehabStageMeter, rehabStageLabel } from "@/components/today/rehab-progress-status";
 import { InjuryTypeIcon, displayedInjuryType } from "@/components/today/injury-type-icon";
 import { RegionThumbnail } from "@/components/body-map";
@@ -921,16 +924,17 @@ function FighterOverview({
     return () => { active = false; };
   }, [token, f, weightKey]);
   const injuryCount = f.share_injuries ? f.injuries?.length ?? 0 : 0;
-  const rehabKey = `${f.id}:${injuryCount}:${token}`;
+  const rehabKey = `${f.connection_id}:${f.id}:${injuryCount}:${token}`;
+  const [selectedInjury, setSelectedInjury] = useState<string | null>(null);
   const [rehabResult, setRehabResult] = useState<{ key: string; rehab: CoachFighterInjuryRehab } | null>(null);
   useEffect(() => {
     if (!injuryCount) return;
     let active = true;
     // Stages are extra detail: a failed read leaves the injury list as it was.
     getFighterInjuryRehab(token, f.id).then(rehab => { if (active) setRehabResult({ key: rehabKey, rehab }); })
-      .catch(() => undefined);
+      .catch(() => { if (active) setRehabResult(null); });
     return () => { active = false; };
-  }, [token, f.id, injuryCount, rehabKey]);
+  }, [token, f, injuryCount, rehabKey]);
   const rehabStages = rehabResult?.key === rehabKey && rehabResult.rehab.shared ? rehabResult.rehab.injuries : [];
   const [allConcerns, setAllConcerns] = useState(false);
   const concerns = concernsForMode(coachConcerns(f, weight), coachMode);
@@ -1274,23 +1278,48 @@ function FighterOverview({
           <h3>Open injuries · {injuries.length}</h3>
           <ul className={`${styles.activity} ${styles.injuryList}`}>{injuries.map(injury => {
             const rehab = rehabStages.find(row => row.injury_id === injury.id);
-            const decision = rehab?.stage ? { outcome: "", summary: "", reason_codes: [], stage: rehab.stage, live_stages: rehab.live_stages } : null;
+            const decision = rehab ? {
+              outcome: rehab.outcome ?? "", summary: rehab.summary ?? "", reason_codes: rehab.reason_codes ?? [],
+              stage: rehab.stage ?? undefined, live_stages: rehab.live_stages, recent_log: rehab.recent_log,
+              progression: rehab.progression ? {
+                reason_codes: rehab.progression.reason_codes,
+                entry_basis: rehab.progression.entry_basis ?? undefined,
+                next_transition: rehab.progression.next_transition ?? undefined,
+              } : undefined,
+            } : null;
             const area = humanize(injury.body_area);
+            const typeIcon = rehab ? <InjuryTypeIcon type={displayedInjuryType({ display_injury_type: rehab.display_injury_type }, area, "")} /> : null;
+            const restrictions = rehab?.restrictions;
+            const status = `${humanize(injury.severity)} · ${humanize(injury.status)}`;
             return <li key={injury.id}>
-            {/* The same body-map thumbnail and type badge the athlete sees on Today. */}
+            <button type="button" className={styles.injuryTrigger} aria-haspopup="dialog"
+              onClick={() => setSelectedInjury(injury.id)}>
             <span className="today-injury-summary-icon" aria-hidden="true">
               <RegionThumbnail area={injury.body_area} location={rehab?.canonical_location} laterality={rehab?.side} />
-              {rehab ? <InjuryTypeIcon type={displayedInjuryType({ display_injury_type: rehab.display_injury_type }, area, "")} /> : null}
+              {typeIcon}
             </span>
-            <div className={styles.injuryBody}>
-              <div className={styles.injuryHead}>
+            <span className={styles.injuryBody}>
+              <span className={styles.injuryHead}>
                 <strong>{area}</strong>
-                <span data-recovery-tone={coachRecoveryTone("injury", injury.severity)}>{humanize(injury.severity)} · {humanize(injury.status)}</span>
-              </div>
-              {decision ? <span className={styles.injuryStage}><RehabStageMeter decision={decision} compact />
+                <span data-recovery-tone={coachRecoveryTone("injury", injury.severity)}>{status}</span>
+              </span>
+              {decision?.stage ? <span className={styles.injuryStage}><RehabStageMeter decision={decision} compact />
                 <small>Rehab · {rehabStageLabel(decision, true)}</small></span> : null}
               {rehab?.impact_rise ? <small className={styles.injuryImpactRise} data-recovery-tone="caution">⚠ {injuryImpactRiseText(rehab.impact_rise)}</small> : null}
-            </div>
+            </span>
+            <InjuryChevron />
+            </button>
+            {selectedInjury === injury.id ? <InjuryDetails onClose={() => setSelectedInjury(null)}
+              area={injury.body_area} location={rehab?.canonical_location} side={rehab?.side}
+              lead={<>{typeIcon}{area}</>} context={<p className="muted">{status}</p>} decision={decision}>
+              {rehab ? <section className="today-injury-guidance" aria-label="Clearance and restrictions">
+                <p><strong>Athlete-reported clearance</strong> · {injuryClearanceLabel(rehab.clearance_scopes ? { scopes: rehab.clearance_scopes } : null) ?? "No report available"}</p>
+                {restrictions?.contact_limit === "none" ? <p>No contact</p> : null}
+                {restrictions?.contact_limit === "controlled" ? <p>Controlled contact only</p> : null}
+                {restrictions?.blocked_regions.length ? <p>Loading restrictions · {restrictions.blocked_regions.map(humanize).join(", ")}</p> : null}
+                {restrictions?.blocked_tags.length ? <p>Restricted movements · {restrictions.blocked_tags.map(humanize).join(", ")}</p> : null}
+              </section> : <p className="muted">Rehab details unavailable.</p>}
+            </InjuryDetails> : null}
           </li>; })}</ul>
         </div> : !f.share_injuries ? <p className={styles.muted}>Injuries: Not shared</p> : null}
         <div className={styles.recoveryNow}>

@@ -407,9 +407,19 @@ def test_injury_rehab_stage_matches_what_the_athlete_sees_and_reads_only(camp):
 
     response = client.get(BASE + "/injuries/rehab", headers=AS_COACH)
     assert response.status_code == 200
-    assert response.json() == {"shared": True, "injuries": [
-        {"injury_id": injury["id"], "stage": decision["stage"], "live_stages": decision["live_stages"], "impact_rise": None,
-         **{key: athlete_row[key] for key in ("display_injury_type", "canonical_location", "side")}}]}
+    payload = response.json()
+    assert payload["shared"] is True
+    row, = payload["injuries"]
+    assert row["injury_id"] == injury["id"]
+    for key in ("stage", "live_stages", "outcome"):
+        assert row[key] == decision[key]
+    for key in ("display_injury_type", "canonical_location", "side"):
+        assert row[key] == athlete_row[key]
+    assert row["restrictions"]["contact_limit"] == decision["restrictions"]["contact_limit"]
+    assert "description" not in row and "prescription" not in row
+    if row["progression"] and row["progression"]["next_transition"]:
+        for check in row["progression"]["next_transition"]["requirements"]:
+            assert set(check) == {"requirement_id", "kind", "status", "reason_code"}
     assert before == (store.injury_flags, store.session_completions)
     assert client.get(f"/api/coach/fighters/{STRANGER}/injuries/rehab", headers=AS_COACH).status_code == 404
     assert client.get(BASE + "/injuries/rehab", headers={"Authorization": "Bearer stranger-token"}).status_code == 404

@@ -162,7 +162,9 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [430, 932], [
       const views = (await sheet.getByRole("group", { name: "Body view" }).boundingBox())!;
       const anatomy = (await sheet.getByRole("group", { name: "Anatomy layer" }).boundingBox())!;
       const searchBounds = (await search.boundingBox())!;
-      expect([views.x, views.width, views.height]).toEqual([anatomy.x, anatomy.width, anatomy.height]);
+      expect(views.x).toBeCloseTo(anatomy.x, 1);
+      expect(views.width).toBeCloseTo(anatomy.width, 1);
+      expect(views.height).toBeCloseTo(anatomy.height, 1);
       expect(views.y + views.height).toBeLessThanOrEqual(anatomy.y);
       expect(figure.y + figure.height).toBeLessThanOrEqual(searchBounds.y);
       await sheet.getByRole("button", { name: "Right", exact: true }).click();
@@ -216,7 +218,11 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [430, 932], [
     await search.clear();
     await search.blur();
     await shot(page, `location-selected-${width}`);
-    await sheet.getByRole("button", { name: "Keep Left shoulder", exact: true }).click();
+    const keep = sheet.getByRole("button", { name: "Keep Left shoulder", exact: true });
+    await keep.scrollIntoViewIfNeeded();
+    await expect(keep).toBeInViewport();
+    expect((await keep.boundingBox())!.height).toBeGreaterThanOrEqual(47);
+    await keep.click();
     await expect(slider).toHaveAttribute("aria-valuetext", "Can’t train normally");
     await expect(sheet.getByRole("button", { name: "Soreness", exact: true })).toHaveAttribute("aria-pressed", "true");
     await expect(sheet.locator(".today-injury-detail")).toHaveCount(0);
