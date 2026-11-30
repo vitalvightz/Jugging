@@ -64,10 +64,12 @@ MEDICAL_SYMPTOM_PHRASES = tuple(phrase for aliases in _MEDICAL_SYMPTOM_PHRASES.v
 def reported_medical_symptoms(text: str) -> tuple[str, ...]:
     """Affirmatively reported symptoms; training-impact labels cannot clear them."""
     from .injury_negation import remove_negated_phrases, register_negation_targets
+    from .injury_spelling import correct_injury_spelling
     from .normalization import phrase_in_text
 
     register_negation_targets(MEDICAL_SYMPTOM_PHRASES)
-    cleaned = remove_negated_phrases(str(text or "")).lower()
+    # Repair typos before negation: "tngling" is reported, "no tngling" is not.
+    cleaned = remove_negated_phrases(correct_injury_spelling(str(text or ""))).lower()
     return tuple(label for label, aliases in _MEDICAL_SYMPTOM_PHRASES.items()
                  if any(phrase_in_text(cleaned, phrase) for phrase in aliases))
 

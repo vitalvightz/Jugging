@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 import re
 from typing import Any
 
+from .injury_spelling import correct_injury_spelling
 from .injury_scoring import score_injury_phrase
 from .injury_negation import remove_negated_phrases
 from .injury_synonyms import parse_injury_phrase, split_injury_text
@@ -819,7 +820,12 @@ def build_triage_features(
     )
 
     for raw_chunk in raw_chunks:
-        cleaned_chunk = remove_negated_phrases(raw_chunk).strip().lower()
+        # Typos are repaired before negation so a misspelt red flag
+        # ("tngling", "disloacted") is triaged like the correct spelling.
+        # Evidence keeps the athlete's own wording (raw_chunk); negation checks
+        # use the corrected spelling so "no tngling" reads like "no tingling".
+        spelled_chunk = correct_injury_spelling(raw_chunk)
+        cleaned_chunk = remove_negated_phrases(spelled_chunk).strip().lower()
         if not cleaned_chunk:
             continue
 
@@ -861,7 +867,7 @@ def build_triage_features(
         chunk_red_flags = _collect_matches(
             enriched_chunk,
             _RED_FLAG_PATTERNS,
-            raw_text=raw_chunk,
+            raw_text=spelled_chunk,
             respect_negation=True,
         )
         if chunk_red_flags:
@@ -871,7 +877,7 @@ def build_triage_features(
         chunk_function_loss = _collect_matches(
             enriched_chunk,
             _FUNCTION_LOSS_PATTERNS,
-            raw_text=raw_chunk,
+            raw_text=spelled_chunk,
             respect_negation=True,
         )
         if chunk_function_loss:
@@ -888,7 +894,7 @@ def build_triage_features(
             clinician_restriction_signals.update(chunk_clinician_signals)
             clinician_evidence.add(raw_chunk)
 
-        if _is_negated_severe_chunk(raw_chunk):
+        if _is_negated_severe_chunk(spelled_chunk):
             continue
 
         chunk_high_risk = _collect_matches(enriched_chunk, _HIGH_RISK_PATTERNS)

@@ -10,12 +10,13 @@ completely.
 negation handling and matching run. A word is only replaced when *all* of the
 following hold:
 
-* it is an unknown alphabetic word of at least four letters (it is not injury
-  vocabulary and not a common English/training word such as "angle", "heal"
-  or "feel" that happens to sit one letter away from a body part);
+* it is an unknown alphabetic word of at least four letters. A word is known
+  when it is injury vocabulary, a common word ("angle", "heal", "feel"), or
+  appears anywhere in the app's own injury/triage tables or data banks, so
+  real terms such as "detachment", "grade" or "shortness" are never rewritten;
 * it is within a small Damerau-Levenshtein distance (a swapped pair of letters
-  counts as one edit) of injury vocabulary: one edit for words up to eight
-  letters, two edits for longer words. That keeps every accepted match at
+  counts as one edit) of injury vocabulary: one edit, or two edits for words
+  of eleven letters or more. That keeps every accepted match at
   roughly the 80-90% similarity the parser's original fuzzy thresholds aimed
   for, but measured per word instead of against the whole sentence;
 * every closest candidate means the same thing ("shoulde" -> "shoulder" or
@@ -177,7 +178,7 @@ def _add_phrases(vocabulary: dict[str, set[str]], phrases: Iterable[str], meanin
 @lru_cache(maxsize=1)
 def _vocabulary() -> dict[str, frozenset[str]]:
     """Injury vocabulary word -> the meanings a correction to it would carry."""
-    from . import injury_negation, injury_scoring, injury_synonyms
+    from . import injury_danger_terms, injury_negation, injury_scoring, injury_synonyms
 
     vocabulary: dict[str, set[str]] = {}
     _add_phrases(vocabulary, injury_synonyms.LOCATION_MAP,
@@ -191,6 +192,10 @@ def _vocabulary() -> dict[str, frozenset[str]]:
     _add_phrases(vocabulary, injury_synonyms.STRUCTURAL_RED_FLAG_MAP, lambda phrase: f"word:{phrase}")
     _add_phrases(vocabulary, injury_scoring.MEDICAL_MAP,
                  lambda term: f"type:{injury_scoring.MEDICAL_MAP[term][0]}")
+    for label, aliases in injury_danger_terms._MEDICAL_SYMPTOM_PHRASES.items():
+        _add_phrases(vocabulary, aliases, lambda _phrase, c=label: f"triage:{c}")
+    _add_phrases(vocabulary, injury_danger_terms.DANGER_TERM_ROUTES,
+                 lambda term: f"triage:{injury_danger_terms.DANGER_TERM_ROUTES[term]['category']}")
     hint_sets = (
         injury_scoring.RED_FLAG_TERMS,
         injury_synonyms.SORENESS_HINTS,
@@ -232,17 +237,84 @@ def _phrase_bigrams() -> frozenset[tuple[str, str]]:
     return frozenset(pairs)
 
 
+# Modules whose phrase tables (constants, sets, maps, compiled patterns) hold
+# injury and triage wording. Every word in them is real and must not be
+# rewritten into a different injury word: "retinal detachment" must never
+# become "retinal attachment".
+_TABLE_MODULES = (
+    "injury_synonyms", "injury_scoring", "injury_negation", "injury_danger_terms",
+    "injury_taxonomy", "injury_triage", "triage_features", "restriction_parsing",
+    "injury_body_region", "injury_formatting",
+)
+_PROTECTED_WORDS_FILE = "injury_spelling_words.txt"
+_REGEX_ESCAPE = re.compile(r"\\[A-Za-z]")
+# Whole words only: letters glued to digits are IDs/hashes ("1dbafcf4"), not words.
+_WORD_IN_TEXT = re.compile(r"(?<![a-z0-9])[a-z]+(?![a-z0-9])")
+# UUIDs and content hashes in the data banks ("1dbafcf4-bbfb-...").
+_HEX_ID = re.compile(r"(?<![a-z0-9])[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}(?![a-z0-9])|[0-9a-f]{16,}")
+
+
+def _collect_words(value, words: set[str], depth: int = 0) -> None:
+    if depth > 8:
+        return
+    if isinstance(value, re.Pattern):
+        value = value.pattern
+    if isinstance(value, str):
+        # Drop regex escapes first so r"\bafc" does not yield a fake "bafc".
+        words.update(_WORD_IN_TEXT.findall(_HEX_ID.sub(" ", _REGEX_ESCAPE.sub(" ", value).lower())))
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            _collect_words(key, words, depth + 1)
+            _collect_words(item, words, depth + 1)
+    elif isinstance(value, (list, tuple, set, frozenset)):
+        for item in value:
+            _collect_words(item, words, depth + 1)
+
+
+@lru_cache(maxsize=1)
+def _protected_words() -> frozenset[str]:
+    """Every word the app already uses: never a typo, never rewritten."""
+    import importlib
+    import json
+
+    from .config import DATA_DIR
+
+    words: set[str] = set(COMMON_WORDS)
+    for name in _TABLE_MODULES:
+        module = importlib.import_module(f".{name}", __package__)
+        for attribute, value in vars(module).items():
+            if attribute.lstrip("_").isupper() and not callable(value):
+                _collect_words(value, words)
+    try:
+        _collect_words(json.loads((DATA_DIR / "regex_patterns.json").read_text(encoding="utf-8")), words)
+    except (OSError, ValueError):
+        pass
+    try:
+        lines = (DATA_DIR / _PROTECTED_WORDS_FILE).read_text(encoding="utf-8").splitlines()
+    except OSError:
+        lines = []
+    words.update(line.strip() for line in lines if line.strip() and not line.startswith("#"))
+    return frozenset(word for word in words if word.isalpha())
+
+
 @lru_cache(maxsize=1)
 def _candidates() -> tuple[tuple[str, frozenset[str] | None], ...]:
-    """Correction targets plus the common words that compete with them."""
+    """Correction targets plus the common words that compete with them.
+
+    Only everyday words compete: "ankel" is far more likely "ankle" than the
+    exercise word "angel". Words from the app's tables and data banks are
+    protected from being rewritten (see ``_protected_words``) but do not
+    block a correction.
+    """
     vocabulary = _vocabulary()
     targets = [(word, meanings) for word, meanings in vocabulary.items() if len(word) >= _MIN_LENGTH]
-    competitors = [(word, None) for word in COMMON_WORDS if word not in vocabulary]
+    competitors = [(word, None) for word in COMMON_WORDS
+                   if word not in vocabulary and len(word) >= _MIN_LENGTH - 1]
     return tuple(targets + competitors)
 
 
 def _allowed_edits(word: str) -> int:
-    return 1 if len(word) <= 8 else 2
+    return 1 if len(word) <= 10 else 2
 
 
 def _collapse_repeats(word: str) -> str:
@@ -291,7 +363,7 @@ def _is_inflection_of_vocabulary(word: str, vocabulary) -> bool:
             # Only "-ing"/"-ed" drop a final e ("aching" <- "ache"); "rotater"
             # is a typo of "rotator", not a form of "rotate".
             silent_e = suffix in ("ing", "ed") and stem + "e" in vocabulary
-            if stem in vocabulary or silent_e or stem in COMMON_WORDS:
+            if stem in vocabulary or silent_e or stem in _protected_words():
                 return True
     return False
 
@@ -303,7 +375,7 @@ def correct_word(word: str, previous: str = "", following: str = "") -> str:
     ``previous``/``following`` are the neighbouring words. They only break a
     tie: "rotater cuff" -> "rotator" because "rotator cuff" is a known phrase.
     """
-    if len(word) < _MIN_LENGTH or not word.isalpha() or word in COMMON_WORDS:
+    if len(word) < _MIN_LENGTH or not word.isalpha() or word in _protected_words():
         return word
     vocabulary = _vocabulary()
     if word in vocabulary:

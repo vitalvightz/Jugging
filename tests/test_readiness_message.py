@@ -195,8 +195,8 @@ def test_green_copy_uses_location_when_injury_condition_is_unrecognized():
                 {
                     "status": "open",
                     "severity": "mild",
-                    "body_area": "left shoulder tngling i dont know why",
-                    "description": "left shoulder tngling i dont know why",
+                    "body_area": "left shoulder feels weird i dont know why",
+                    "description": "left shoulder feels weird i dont know why",
                 }
             ],
         ),
@@ -206,9 +206,29 @@ def test_green_copy_uses_location_when_injury_condition_is_unrecognized():
     assert adj.reason == "Your check-in is clear, with the left shoulder still being tracked."
     assert adj.action == "Protect the left shoulder and stop if it worsens."
     assert "clean" not in adj.message.lower()
-    assert "tngling" not in adj.reason
+    assert "weird" not in adj.reason
     assert "i dont know why" not in adj.reason
     _assert_card_shape(adj)
+
+
+@pytest.mark.parametrize("typo, spelling", [
+    ("tngling", "tingling"),
+    ("no tngling", "no tingling"),
+    ("numbess", "numbness"),
+    ("dizy", "dizzy"),
+])
+def test_misspelt_red_flag_symptoms_decide_like_the_correct_spelling(typo, spelling):
+    def decide(word):
+        text = f"left shoulder {word} i dont know why"
+        return build_readiness_adjustment(
+            ReadinessCheckin(sleep="good", body="normal", pain="none"),
+            ReadinessContext(
+                today_session=_session(title="Recovery mobility"),
+                open_injuries=[{"status": "open", "severity": "mild", "body_area": text, "description": text}],
+            ),
+        ).decision
+
+    assert decide(typo) == decide(spelling)
 
 
 def test_new_high_exposure_session_terms_classify_as_high():

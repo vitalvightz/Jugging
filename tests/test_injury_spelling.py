@@ -49,6 +49,12 @@ def test_recovers_misspelt_areas_and_injury_types(typo, expected):
     "avoid running because knee pain flares",  # inflection, not a typo of "flare"
     "knee flared up",
     "tighter calves",
+    # Real medical wording from the triage tables must never be "fixed".
+    "retinal detachment",
+    "shortness of breath",
+    "grade 3 mcl",
+    "grade 3 ligament tear",
+    "snow angel",                 # exercise-bank word, not a misspelt ankle
 ])
 def test_leaves_real_words_and_ambiguous_typos_alone(text):
     assert correct_injury_spelling(text) == text
@@ -91,3 +97,38 @@ def test_pure_python_distance_matches_rapidfuzz(monkeypatch, a, b):
     expected = injury_spelling._distance(a, b, 2)
     monkeypatch.setattr(injury_spelling, "_DamerauLevenshtein", None)
     assert injury_spelling._distance(a, b, 2) == expected
+
+
+@pytest.mark.parametrize("typo, expected", [
+    ("tngling in fingers", "tingling in fingers"),
+    ("numbess in hand", "numbness in hand"),
+    ("dizy after sparring", "dizzy after sparring"),
+])
+def test_recovers_misspelt_red_flag_symptoms(typo, expected):
+    assert correct_injury_spelling(typo) == expected
+
+
+def test_medical_symptom_report_recovers_typos_but_respects_negation():
+    from fightcamp.injury_danger_terms import reported_medical_symptoms
+
+    assert reported_medical_symptoms("numbess in my hand") == reported_medical_symptoms("numbness in my hand")
+    assert reported_medical_symptoms("no numbess") == ()
+
+
+def test_every_word_in_the_injury_and_triage_tables_is_protected():
+    from fightcamp import injury_danger_terms
+
+    protected = injury_spelling._protected_words()
+    for phrase in [*injury_danger_terms.DANGER_TERM_ROUTES, *injury_danger_terms.MEDICAL_SYMPTOM_PHRASES]:
+        assert correct_injury_spelling(phrase) == phrase
+    assert {"detachment", "shortness", "grade", "retinal"} <= protected
+
+
+def test_generated_word_list_has_no_ids_or_hashes():
+    from fightcamp.config import DATA_DIR
+
+    words = [line for line in (DATA_DIR / "injury_spelling_words.txt").read_text(encoding="utf-8").splitlines()
+             if line and not line.startswith("#")]
+    assert len(words) > 1000
+    assert all(word.isalpha() and word.islower() for word in words)
+    assert not {"bafc", "bbfb", "dbcd"} & set(words)
