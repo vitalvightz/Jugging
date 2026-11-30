@@ -1274,7 +1274,7 @@ export function TodayInjuryManager({
             onClick={() => { setManualArea(false); setBodyMapVisible(false); }}>Keep {newArea.trim()}</button> : null}
           </> : null}
           {!selectingLocation ? <>
-          <div ref={typeGroupRef} tabIndex={-1} role="group" aria-label="Describe the injury">
+          <div ref={typeGroupRef} className="today-injury-type-group" tabIndex={-1} role="group" aria-label="Describe the injury">
             {editingFlagId ? (
               <details className="today-injury-edit-type" open={addMissing === "type" || undefined}>
                 <summary>

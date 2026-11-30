@@ -20988,6 +20988,11 @@ a, button, summary, [role="button"] { -webkit-tap-highlight-color: transparent; 
   .unlxck-coach-cue { left: 16px; right: 16px; width: auto; bottom: calc(var(--mobile-tab-bar-clearance) + 12px); max-height: calc(100dvh - var(--mobile-tab-bar-clearance) - 40px); padding: 16px; }
 }
 
+/* The group receives programmatic focus when the location step closes. */
+.today-injury-type-group:focus {
+  outline: none;
+}
+
 .today-injury-type-icon {
   display: inline-block;
   width: 18px;
