@@ -1958,6 +1958,6 @@ export function previewUnlockCopy(
     : days > 1 && days < 7
       ? new Date(`${sessionDate!.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" })
       : "on the day";
-  const unlock = `Unlocks ${when} once you check in.`;
+  const unlock = `Unlxcks ${when} once you check in.`;
   return hasOpenInjury ? `${unlock} It may be adjusted for your injury.` : unlock;
 }
