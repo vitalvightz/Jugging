@@ -465,6 +465,8 @@
 .calendarLegend span { display: flex; align-items: center; gap: 4px; }
 .recoveryPriority { border: 1px solid var(--border-strong); border-radius: 8px; padding: 12px; margin: 12px 0; }
 .recoveryPriority h3, .recoveryPriority p { margin: 4px 0; }
+.injuryStage { flex-basis: 100%; display: grid; gap: 4px; }
+.injuryStage > small { margin-top: 0; }
 .workspace [data-recovery-tone="good"] { color: var(--success-ink) !important; }
 .workspace [data-recovery-tone="caution"] { color: #e7b75e !important; }
 .workspace [data-recovery-tone="concern"] { color: var(--danger-ink) !important; }

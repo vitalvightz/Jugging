@@ -2668,6 +2668,35 @@ def _open_injury_flags(store: AppStore, athlete_id: str) -> list[dict[str, Any]]
         return []
 
 
+def coach_injury_rehab_stages(store: AppStore, athlete_id: str) -> list[dict[str, Any]]:
+    """Each open injury's current rehab stage, for a connected coach.
+
+    Read-only: unlike Today it never creates intake flags or schedules rehab.
+    It runs the same stage and policy resolution Today does, so a coach sees
+    the stage the athlete sees. The day's check-in is not read: it can only
+    raise a medical gate, which changes guidance, not the stage. Skin injuries
+    follow wound care and have no stage. Degrades to an empty list.
+    """
+    try:
+        injuries = _with_rehab_stage(_with_safe_session_context(_with_surface_class(_open_injury_flags(store, athlete_id))),
+                                     store=store, athlete_id=athlete_id)
+        injuries = _with_injury_policy(injuries, store=store, athlete_id=athlete_id,
+            equipment=_rehab_equipment_from_intake(store.get_latest_intake(athlete_id) or {}))
+    except Exception:
+        logger.exception("[coach] injury_rehab_stage_failed athlete_id=%s", athlete_id)
+        return []
+    rows = []
+    for injury in injuries:
+        decision = injury.get("rehab_decision") or {}
+        stage = decision.get("stage")
+        if (not stage or decision.get("outcome") == "wound_care"
+                or (injury.get("surface_class") and injury.get("surface_class") != "non_surface")):
+            continue
+        rows.append({"injury_id": str(injury.get("id") or ""), "stage": stage,
+                     "live_stages": list(decision.get("live_stages") or [])})
+    return rows
+
+
 def _normalized_injury_key(value: object) -> str:
     text = " ".join(str(value or "").strip().lower().split())
     return re.sub(r"[^a-z0-9]+", " ", text).strip()
