@@ -468,10 +468,12 @@ def parse_review(
         confidence = 0.0
     orientation = normalize_orientation(data.get("orientation"))
     start_s, end_s = clean_segment(data.get("segment_start"), data.get("segment_end"))
-    if rehab and (end_s is None or end_s > 30):
+    context_required = context_required or rehab
+    segment_missing = rehab and (end_s is None or end_s > 30)
+    if segment_missing:
         start_s = end_s = None
-        if verdict == "match":
-            verdict = "partial"
+    if segment_missing and verdict == "match":
+        verdict = "partial"
     raw_added = data.get("added_elements")
     added = tuple(
         str(item).strip()[:80]
@@ -484,22 +486,26 @@ def parse_review(
             verdict=verdict,
             confidence=confidence,
             shows=str(data.get("what_is_shown") or "").strip()[:300],
-            form_vs_cue=str(data.get("form_vs_cue") or "").strip()[:400],
+            form_vs_cue=(
+                ("No usable demonstration within the first 30 seconds. " if segment_missing else "")
+                + str(data.get("form_vs_cue") or "").strip()[:400]
+            ),
             orientation=orientation,
             start_s=start_s,
             end_s=end_s,
             # Only an explicit true confirms structure; missing fails safe.
             structure_matches=data.get("structure_matches") is True,
-            # Combat context is fail-safe only when the canonical bank marked it required.
+            # Required sport or rehab context must be explicitly confirmed.
             context_matches=(data.get("context_matches") is True) if context_required else True,
             context_required=context_required,
             added_elements=added,
             added_elements_reported=isinstance(raw_added, list),
-        )
+        ),
+        rehab=rehab,
     )
 
 
-def enforce_structure(review: VideoReview) -> VideoReview:
+def enforce_structure(review: VideoReview, *, rehab: bool = False) -> VideoReview:
     """A 'match' must also confirm the drill structure and add nothing.
 
     The model's own verdict and confidence are not enough: it called
@@ -517,7 +523,7 @@ def enforce_structure(review: VideoReview) -> VideoReview:
     if not review.structure_matches:
         reasons.append("drill structure not confirmed")
     if review.context_required and not review.context_matches:
-        reasons.append("required combat context not confirmed")
+        reasons.append("required rehab context not confirmed" if rehab else "required combat context not confirmed")
     if not reasons:
         return review
     review.verdict = "partial"
@@ -619,7 +625,7 @@ class GeminiVideoReviewer:
         return parse_review(
             url,
             extract_text(body),
-            context_required=_combat_context_required(row) or _is_rehab(row),
+            context_required=_combat_context_required(row),
             rehab=_is_rehab(row),
         )
 
@@ -872,6 +878,9 @@ def apply_outcome(row: dict[str, str], outcome: RowOutcome, *, model: str) -> di
         updated["suggested_title"] = ""
         prefix = f"AI preferred candidate over {original}. " if original else "AI picked from candidates. "
         updated["review_note"] = prefix + (updated.get("review_note") or "")
+    if _is_rehab(row):
+        # Only a curator can approve the URL and its exact segment together.
+        return updated
     if best.verdict != "no_match" and best.start_s is not None:
         if not (row.get("start_s") or "").strip() and not (row.get("end_s") or "").strip():
             updated["start_s"] = str(best.start_s)
