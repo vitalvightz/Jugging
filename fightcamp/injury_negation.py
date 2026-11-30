@@ -172,6 +172,90 @@ def _clause_negates_injury(clause: str) -> bool:
     return False
 
 
+# Strong cues that may also negate a symptom *inside* a clause, after an
+# affirmed location ("left shoulder no numbness"). Only the cue and the symptom
+# span right after it are removed; the preceding location/injury is kept.
+_EMBEDDED_STRONG_CUES = {"no", "deny", "denies", "denied"}
+
+# Connectors that extend a negated symptom list ("no numbness or tingling").
+_NEGATED_LIST_CONNECTORS = {"or", "nor"}
+
+
+def _symptom_span_length(words: list[str], start: int) -> int:
+    """Length of the symptom/injury span opening at ``words[start]``, or 0.
+
+    Recognises a multi-word medical symptom phrase ("loss of sensation"), an
+    optional side + location alias + symptom ("left shoulder pain"), or a single
+    symptom/injury token ("numbness"). Determiners before the span are included.
+    """
+    from .injury_danger_terms import MEDICAL_SYMPTOM_PHRASES
+    from .injury_synonyms import LOCATION_MAP
+
+    i = start
+    while i < len(words) and words[i] in _NEGATION_DETERMINERS:
+        i += 1
+    if i >= len(words):
+        return 0
+    best = 0
+    for phrase in MEDICAL_SYMPTOM_PHRASES:
+        parts = phrase.replace("-", " ").split()
+        if parts and words[i:i + len(parts)] == parts:
+            best = max(best, len(parts))
+    j = i + 1 if words[i] in {"left", "right", "both", "bilateral"} else i
+    for alias in LOCATION_MAP:
+        parts = alias.replace("-", " ").split()
+        if (
+            parts
+            and words[j:j + len(parts)] == parts
+            and j + len(parts) < len(words)
+            and _is_injury_symptom_token(words[j + len(parts)])
+        ):
+            best = max(best, j + len(parts) + 1 - i)
+    if not best and _is_injury_symptom_token(words[i]):
+        best = 1
+    return (i - start) + best if best else 0
+
+
+def _strip_embedded_negated_symptoms(clause: str) -> str:
+    """Remove mid-clause "no <symptom>" spans, keeping the affirmed rest.
+
+    "left shoulder no numbness" -> "left shoulder"; "knee pain no swelling" ->
+    "knee pain". Conservative: the cue must be a strong cue that does not open
+    the clause (that case drops the whole clause elsewhere), and it must be
+    followed directly (determiners aside) by a recognised symptom/injury span.
+    Anything else ("no longer", "no idea") is left untouched.
+    """
+    words = [w.strip("().,;:'\"") for w in clause.split()]
+    if len(words) < 2:
+        return clause
+    keep = [True] * len(words)
+    changed = False
+    i = 1
+    while i < len(words):
+        if words[i] not in _EMBEDDED_STRONG_CUES:
+            i += 1
+            continue
+        span = _symptom_span_length(words, i + 1)
+        if not span:
+            i += 1
+            continue
+        end = i + 1 + span
+        # Absorb "or <symptom>" continuations: "no numbness or tingling".
+        while end < len(words) and words[end] in _NEGATED_LIST_CONNECTORS:
+            more = _symptom_span_length(words, end + 1)
+            if not more:
+                break
+            end += 1 + more
+        for k in range(i, end):
+            keep[k] = False
+        changed = True
+        i = end
+    if not changed:
+        return clause
+    original = clause.split()
+    return " ".join(word for word, kept in zip(original, keep) if kept).strip()
+
+
 def _has_negated_injury(text: str) -> bool:
     lowered = text.lower()
     if not _NEGATION_CUE_PATTERN.search(lowered):
@@ -259,6 +343,7 @@ def _strip_leading_negation_chunks(text: str) -> str:
         if (cleaned := _strip_surrounding_punct(chunk))
     ]
     kept: list[str] = []
+    embedded_changed = False
     for cleaned in chunks:
         # Ignore a leading field label ("notes: no fracture ...") so the cue is
         # still seen at the start of the clause.
@@ -270,11 +355,17 @@ def _strip_leading_negation_chunks(text: str) -> str:
         # that merely qualify ("not severe ankle swelling") are preserved.
         if _clause_negates_injury(label_stripped):
             continue
-        kept.append(cleaned)
+        # A strong cue mid-clause ("left shoulder no numbness") negates only the
+        # symptom span after it; keep the affirmed location/injury before it.
+        stripped = _strip_embedded_negated_symptoms(cleaned)
+        if stripped != cleaned:
+            embedded_changed = True
+        if stripped:
+            kept.append(stripped)
     # If nothing was negated, return the text untouched so we never reflow
     # punctuation/casing for callers that rely on the original structure (e.g.
     # swelling-context severity escalation).
-    if len(kept) == len(chunks):
+    if len(kept) == len(chunks) and not embedded_changed:
         return text
     return ". ".join(kept).strip()
 
@@ -291,5 +382,11 @@ def _strip_negated_chunks_fallback(text: str) -> str:
     ]
     if not phrases:
         return ""
-    kept = [phrase for phrase in phrases if not _has_negated_injury(phrase)]
+    kept = []
+    for phrase in phrases:
+        # Strip mid-clause "no <symptom>" spans before the broader check so
+        # "knee pain no swelling" keeps "knee pain" instead of dropping it all.
+        phrase = _strip_embedded_negated_symptoms(phrase)
+        if phrase and not _has_negated_injury(phrase):
+            kept.append(phrase)
     return ". ".join(kept).strip()

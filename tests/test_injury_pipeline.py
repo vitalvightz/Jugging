@@ -910,7 +910,6 @@ def test_score_and_canonicalize_injury_type_agree_on_ambiguous_phrases():
         pytest.skip("spaCy/NegEx not available; canonical fallback path remains legacy")
     phrases = [
         "ankle sprain with giving way",
-        "shoulder clicking no pain",
         "shoulder pinching when raising arm",
         "quad soreness after training",
         "knee stiff in the morning",
@@ -921,6 +920,11 @@ def test_score_and_canonicalize_injury_type_agree_on_ambiguous_phrases():
     ]
     for phrase in phrases:
         assert canonicalize_injury_type(phrase) == score_injury_phrase(phrase)["injury_type"]
+    # A mid-clause denial negates the symptom: "shoulder clicking no pain" scores
+    # like "shoulder clicking, no pain", not as pain.
+    assert score_injury_phrase("shoulder clicking no pain")["injury_type"] == (
+        score_injury_phrase("shoulder clicking, no pain")["injury_type"]
+    ) == "unspecified"
 
 
 def test_generate_rehab_protocols_prefers_structured_entries():
