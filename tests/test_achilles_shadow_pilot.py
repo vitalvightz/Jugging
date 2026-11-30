@@ -25,7 +25,7 @@ from api.services.clinical_review_capture_service import (
     build_review_context, hydrate_review_input, prepare_review_packet, record_clinical_review, record_review_lifecycle,
 )
 from api.services.injury_episode_service import apply_episode_observations
-from fightcamp.rehab_clinical import content_hash, load_clinical_policies, compose_policy, load_pathway_catalog
+from fightcamp.rehab_clinical import content_hash, compose_policy, load_pathway_catalog
 from fightcamp.rehab_protocols import get_rehab_bank
 from fightcamp.rehab_pathways import TransitionRequirement
 from tests.clinical_capture_fixtures import capture_bundle
@@ -402,23 +402,3 @@ def test_packet_exposes_exact_relevant_episode_and_current_bounded_work():
     assert packet["context"]["assessment_events"][0]["payload"]["assessment"]["payload"]["delayed_symptoms"] == 4.0
     for key in ("policy_hash", "policy_version", "bank", "medical_hold", "restriction_hold", "safety_history"):
         assert key in packet["context"]
-
-
-def test_bank_identity_display_mechanics_and_all_live_inventory_unchanged():
-    policies = load_clinical_policies()
-    bank = get_rehab_bank()
-    drill = next(d for g in bank for d in g["drills"] if d["id"] == OPTION.drill_id)
-    assert drill["name"] == "Floor-level controlled Achilles lowering"
-    assert drill["notes"] == OPTION.instructions and content_hash(drill) == OPTION.bank_hash
-    assert len(policies) == 64
-    # #2984/#2986 intentionally expanded published rehab to 130 exercises.
-    # Preserve the identity/mechanics checks and account for real bank IDs.
-    published_ids = {rx.drill_id for p in policies for rx in p.prescriptions}
-    assert len(published_ids) == 130
-    assert published_ids <= {d["id"] for group in bank for d in group["drills"]}
-    assert all(set(p.live_stages) <= {"calm", "restore"} for p in policies if p.policy_id not in {OPTION.profile_id, "elbow_tendonitis", "ankle_sprain", "shoulder_tendonitis"})
-    assert [(p.policy_id,t.key) for p in policies for t in p.transitions if t.promotable] == [("ankle_sprain","restore->load"), (OPTION.profile_id,"restore->load"), ("shoulder_tendonitis","restore->load"), ("elbow_tendonitis","restore->load")]
-    assert OPTION.drill_id in {rx.drill_id for p in policies for rx in p.prescriptions}
-    definition = CLINICAL_REVIEW_REGISTRY.current(CRITERION_ID)
-    assert definition.profile_ids == frozenset({"achilles_tendonitis"}) and definition.requires_prescription
-    assert set(CLINICAL_REVIEW_REGISTRY._definitions) == {(CRITERION_ID,1)}

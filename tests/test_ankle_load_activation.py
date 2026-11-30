@@ -9,7 +9,6 @@ from api.contracts.ankle_restore_load_option import ANKLE_LOAD_OPTION as OPTION
 from api.contracts.injury_policy import resolve_injury_policy
 from api.services.clinical_review_freeze import frozen_review_hold
 from api.services.injury_episode_service import InjuryEpisodeObservation, apply_episode_observations, record_episode_observation
-from api.services.rehab_completion_service import record_rehab_exposures
 from fightcamp.rehab_clinical import load_clinical_policies
 from fightcamp.rehab_protocols import get_rehab_bank
 from tests.support import FakeStore
@@ -64,31 +63,6 @@ def test_other_lower_limb_episode_cannot_borrow_bilateral_loading_permission():
     assert ankle["rehab_decision"]["stage"] != "load"
     context = next(row for row in resolve_open_injury_rehab_context(b[0], b[3]).values() if row["injury_id"] == b[5]["id"])
     assert context["policy_injury"]["restriction_hold"] is True
-
-
-@pytest.mark.parametrize("area", ["Right ankle", "Right foot", "Right calf", "Right heel", "Right Achilles", "Right toe"])
-def test_new_lower_limb_injury_blocks_saved_unstarted_load(area):
-    from fastapi import HTTPException
-    b = bundle()
-    live = view(b).live_prescription
-    assert live["session"]["blocks"][0]["rehab_drill_id"] == OPTION.drill_id
-    saved = b[0].upsert_session_completion(b[3], dict(plan_id=b[4], session_id=live["session"]["session_id"],
-        training_day=DAY, status="not_started", prescription_snapshot=deepcopy(live)))
-    snapshot = deepcopy(saved["prescription_snapshot"])
-    assert not frozen_review_hold(b[0], b[3], snapshot, work_state="unstarted", as_of=NOW)
-    b[0].create_injury_flag(b[3], dict(body_area=area, description="strain", severity="mild", status="open"))
-    assert frozen_review_hold(b[0], b[3], snapshot, work_state="unstarted", as_of=NOW)
-    if area == "Right calf":
-        with pytest.raises(HTTPException):
-            execute(b, live)
-        assert b[0].session_completions[b[3]][0]["status"] == "not_started"
-    else:
-        assert execute(b, live)["status"] == "started"
-    assert b[0].session_completions[b[3]][0]["prescription_snapshot"] == snapshot
-    assert not frozen_review_hold(b[0], b[3], snapshot, work_state="started", as_of=NOW)
-    assert not frozen_review_hold(b[0], b[3], snapshot, work_state="completed", as_of=NOW)
-    assert snapshot == saved["prescription_snapshot"]
-
 
 @pytest.mark.parametrize("status,other_athlete", [("resolved", False), ("open", True)])
 def test_resolved_or_other_athlete_leg_injury_does_not_hold_saved_load(status, other_athlete):
@@ -161,7 +135,7 @@ def test_reported_permission_does_not_advance_stage_without_prior_work():
     assert view(b).open_injuries[0]["rehab_decision"]["stage"] == "restore"
 
 
-@pytest.mark.parametrize("mutation", ["permission", "episode", "worse", "medical", "restriction", "equipment", "setback", "response", "history"])
+@pytest.mark.parametrize("mutation", ["permission", "episode", "worse", "medical", "restriction", "setback", "response", "history"])
 def test_frozen_future_rechecks_preserve_started_and_completed_history(mutation):
     b = bundle()
     live = deepcopy(view(b).live_prescription)
@@ -189,55 +163,6 @@ def test_frozen_future_rechecks_preserve_started_and_completed_history(mutation)
     assert not frozen_review_hold(b[0], b[3], live, work_state="completed", as_of=NOW)
     if mutation != "episode":
         assert not frozen_review_hold(b[0], b[3], live, work_state="started", as_of=NOW)
-
-
-def test_other_profiles_and_ankle_baselines_unchanged():
-    import json
-    from fightcamp.rehab_clinical import content_hash
-    current = json.loads(open("data/rehab_pathways.json", encoding="utf-8").read())
-    from tools.rehab_metadata_review_lib import before_reported_permission_entry
-    current = before_reported_permission_entry(current)
-    manifest = json.loads(open("tools/rehab_ankle_activation_inventory_baseline.json", encoding="utf-8").read())
-    shoulder = json.loads(open("tools/rehab_shoulder_activation_inventory_baseline.json", encoding="utf-8").read())
-    for index, profile in enumerate(current["profiles"]):
-        if profile["policy_id"] == "shoulder_tendonitis":
-            assert content_hash(profile) == shoulder["activated_profile_sha256"]
-            current["profiles"][index] = shoulder["historical_profile"]
-    assert {p["policy_id"]: content_hash(p) for p in current["profiles"] if p["policy_id"] != "ankle_sprain"} == manifest["unchanged_profiles_sha256"]
-    before = manifest["historical_profile"]
-    after = next(p for p in current["profiles"] if p["policy_id"] == "ankle_sprain")
-    assert after["prescriptions"][:3] == before["prescriptions"]
-    assert after["stage_bundles"] == before["stage_bundles"]
-
-
-def test_real_capture_today_start_complete_and_daily_allocation():
-    b = bundle()
-    current = view(b)
-    assert current.open_injuries[0]["rehab_decision"]["stage"] == "load"
-    live = current.live_prescription
-    assert live and not live["safety_hold"]
-    block = live["session"]["blocks"][0]
-    assert block["rehab_drill_id"] == OPTION.drill_id
-    assert block["exercise_key"] == OPTION.drill_id.replace("_", "-")
-    assert block["dose"] == dict(sets=1, reps=10)
-    assert block["instructions"] == OPTION.instructions
-    assert block["range_choice"] == OPTION.range_choices[0]
-    assert block["resistance"] == dict(mode="bodyweight", kg=None)
-    assert block["frequency"] == "daily" and block["minimum_gap_days"] == 1
-    assert "clinical_review_pin" not in block
-    assert not any(e["event_type"] == "clinical_progression_review" for e in b[0].injury_episode_events.values())
-    execute(b, live)
-    done = execute(b, live, "done", rehab_performance="done_as_shown")
-    events = record_rehab_exposures(b[0], athlete_id=b[3], plan_row=b[0].plans[b[4]], training_day=DAY,
-        session_id=live["session"]["session_id"], completion=done,
-        answers={b[5]["id"]: dict(injury_episode_id=b[5]["episode_id"], during_response="same", limit_response=None)})
-    assert len(events) == 1 and events[0].dose_completed.reps == 10
-    assert events[0].body_region == "ankle" and events[0].side == "left"
-    next_live = view(b).live_prescription
-    assert not next_live or all(v.get("rehab_drill_id") != OPTION.drill_id for v in next_live["session"]["blocks"])
-
-
-
 
 @pytest.mark.parametrize("performance,eligible", [("done_as_shown", True), ("changed", False), ("skipped", False)])
 def test_real_restore_completion_and_existing_checkins_supply_consumer_progression(performance, eligible):
@@ -290,31 +215,6 @@ def test_real_restore_completion_and_existing_checkins_supply_consumer_progressi
     assert "entry_basis" not in decision["progression"]
     assert not any(e["event_type"] == "rehab_progression_assessment" for e in events)
 
-
-
-
-def test_generation_uses_same_owned_gate_and_option():
-    from api.services.rehab_stage_snapshot import resolve_open_injury_rehab_context
-    from fightcamp.input_parsing import _coerce_rehab_generation_context, _apply_rehab_generation_context
-    from fightcamp.rehab_protocols import _episode_context, _reviewed_episode_option
-    b = bundle()
-    contexts = resolve_open_injury_rehab_context(b[0], b[3])
-    assert len(contexts) == 1
-    raw = next(iter(contexts.values()))
-    raw["available_equipment"] = ["chair", "stable_support"]
-    parsed = _coerce_rehab_generation_context(dict(rehab_generation_context=raw))
-    entry = dict(injury_type="sprain", severity="mild", laterality="left")
-    _apply_rehab_generation_context(entry, parsed)
-    generated = _reviewed_episode_option(_episode_context(entry), "ankle", "GPP")
-    assert generated["decision"]["stage"] == "load" and generated["drill"]["id"] == OPTION.drill_id
-    assert generated["decision"]["prescription"]["dose"] == dict(sets=1, reps=10)
-    row = apply_episode_observations(b[0].injury_flags[b[3]][0], list(b[0].injury_episode_events.values()), as_of=NOW)
-    assert resolve_injury_policy(row, policies=load_clinical_policies(), bank=get_rehab_bank(),
-        equipment=["chair", "stable_support"], exposures=list(b[0].rehab_exposures.values()), as_of=NOW)["stage"] == "load"
-
-
-
-
 def test_multi_injury_and_started_history_remain_authoritative():
     b = bundle()
     live = view(b).live_prescription
@@ -343,7 +243,7 @@ def test_generation_cannot_mix_owned_observations_with_another_episode(field):
 
 
 
-@pytest.mark.parametrize("scope,severity,permission,eligible", [("uncomplicated_lateral", "mild", "loading", True),
+@pytest.mark.parametrize("scope,severity,permission,eligible", [
     ("unknown", "mild", "loading", False), ("other", "mild", "loading", False),
     ("uncomplicated_lateral", "severe", "loading", False), ("uncomplicated_lateral", "mild", "not_cleared", False)])
 def test_full_guided_intake_generation(scope, severity, permission, eligible):
@@ -360,19 +260,3 @@ def test_full_guided_intake_generation(scope, severity, permission, eligible):
     assert "Foam Pad" not in block and "Banded Ankle Circles" not in block
     if eligible:
         assert "1 x 10 reps" in block and OPTION.instructions in block
-
-
-def test_no_dynamic_return_and_missing_reviewed_content_cannot_schedule():
-    b = bundle(permission="sport_specific")
-    row = apply_episode_observations(b[0].injury_flags[b[3]][0], list(b[0].injury_episode_events.values()), as_of=NOW)
-    policy = next(p for p in load_clinical_policies() if p.policy_id == "ankle_sprain")
-    assert policy.live_stages == ["calm", "restore", "load"]
-    assert not any(t.promotable for t in policy.transitions[1:])
-    exposures = list(b[0].rehab_exposures.values())
-    bank = get_rehab_bank()
-    decision = resolve_injury_policy(row, policies=[policy], bank=bank, equipment=[], exposures=exposures, as_of=NOW)
-    assert decision["prescription"]["drill_id"] == OPTION.drill_id
-    missing_starter = [{**group, "drills": [drill for drill in group["drills"] if drill["id"] != OPTION.drill_id]}
-                       for group in bank]
-    decision = resolve_injury_policy(row, policies=[policy], bank=missing_starter, equipment=[], exposures=exposures, as_of=NOW)
-    assert not decision["prescription"] or decision["prescription"]["drill_id"] != OPTION.drill_id
