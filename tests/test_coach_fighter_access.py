@@ -405,7 +405,9 @@ def test_injury_rehab_stage_matches_what_the_athlete_sees_and_reads_only(camp):
     response = client.get(BASE + "/injuries/rehab", headers=AS_COACH)
     assert response.status_code == 200
     assert response.json() == {"shared": True, "injuries": [
-        {"injury_id": injury["id"], "stage": decision["stage"], "live_stages": decision["live_stages"], "impact_rise": None}]}
+        {"injury_id": injury["id"], "stage": decision["stage"], "live_stages": decision["live_stages"], "impact_rise": None,
+         **{key: next(row for row in today if row["id"] == injury["id"]).get(key)
+            for key in ("display_injury_type", "canonical_location", "side")}}]}
     assert before == (store.injury_flags, store.session_completions)
     assert client.get(f"/api/coach/fighters/{STRANGER}/injuries/rehab", headers=AS_COACH).status_code == 404
     assert client.get(BASE + "/injuries/rehab", headers={"Authorization": "Bearer stranger-token"}).status_code == 404

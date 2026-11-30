@@ -94,6 +94,11 @@ class CoachInjuryRehabStage(BaseModel):
     # The stages this injury's profile can reach, in ladder order.
     live_stages: list[RehabStage] = Field(default_factory=list)
     impact_rise: InjuryImpactRise | None = None
+    # The classifier's injury type (as Today's display_injury_type), for the icon.
+    display_injury_type: str | None = None
+    # Where it is, for the same body-map thumbnail Today shows.
+    canonical_location: str | None = None
+    side: str | None = None
 
 
 class CoachFighterInjuryRehab(BaseModel):

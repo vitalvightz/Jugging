@@ -446,6 +446,9 @@ export type CoachInjuryRehabStage = {
   stage: "calm" | "dynamic" | "load" | "restore" | "return" | null;
   live_stages: ("calm" | "dynamic" | "load" | "restore" | "return")[];
   impact_rise: InjuryImpactRise | null;
+  display_injury_type: string | null;
+  canonical_location: string | null;
+  side: string | null;
 };
 
 export type CoachMessagePushRequest = {
@@ -2639,9 +2642,9 @@ export type RehabScheduleRecord = {
 };
 
 export type RehabilitationPermission = {
-  approved_load_option?: string | null;
   schema_version?: 1;
   level: "gentle_recovery" | "loading" | "not_cleared" | "sport_specific";
+  approved_load_option?: string | null;
 };
 
 export type ReviewDecision = "approved" | "deferred" | "not_approved";

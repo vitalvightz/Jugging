@@ -506,10 +506,38 @@
 .foldContent > section { padding: 0; border: 0; background: transparent; }
 .foldContent > section > h2, .foldContent > section > .sectionHeading > h2 { display: none; }
 .foldContent > section > .sectionHeading:has(> h2:only-child) { display: none; }
-.checkInList > li { justify-content: flex-start; align-items: baseline; gap: 8px 24px; }
-.checkInList > li > strong { flex: 0 0 140px; }
-.checkInReadings { display: flex; flex-wrap: wrap; gap: 8px 16px; }
-@media (max-width: 600px) { .checkInList > li > strong { flex-basis: 100%; } }
+/* Check-ins: small tiles, two across on a phone and three on desktop. */
+.checkInList { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.checkInList > li { display: grid; align-content: start; gap: 6px; min-width: 0; padding: 12px; border-radius: 8px; background: var(--bg-surface-alt); font-size: var(--type-label-sm); }
+.checkInList > li > strong { font-size: var(--type-body-sm); font-weight: 600; color: var(--text-primary); white-space: nowrap; }
+.checkInReadings { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.checkInReadings > span { white-space: nowrap; }
+@media (max-width: 359px) { .checkInList { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 900px) { .checkInList { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.checkInList + :global(.ghost-button) { margin-top: 12px; }
+
+/* Open injuries: Today's body-map thumbnail beside each injury. */
+.injuryList > li { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: start; gap: 12px; }
+.injuryBody { display: grid; gap: 6px; min-width: 0; }
+.injuryHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
+.injuryHead > span { white-space: nowrap; }
+.injuryBody > .injuryImpactRise { margin-top: 0; }
+
+/* Desktop: short neighbours share a row instead of each taking the full width. */
+.overviewPair { display: grid; gap: 12px; min-width: 0; }
+.overviewPair:empty { display: none; }
+.recoveryTop { display: grid; gap: 12px; margin: 12px 0; }
+.recoveryTop > .recoveryPriority { margin: 0; }
+.recoveryNow { display: grid; gap: 12px; align-content: start; }
+.recoveryNow > p, .recoveryNow > .recoveryPriority { margin: 0; }
+@media (min-width: 900px) {
+  .overviewPair { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+  .overviewPair > :only-child { grid-column: 1 / -1; }
+  .recoveryTop:has(> .recoveryPriority + .recoveryNow) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+  .sparringReports { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .sparringReports li { padding: 16px; border: 1px solid var(--border-default); border-radius: 8px; background: var(--bg-surface-alt); }
+  .sparringReports li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
 @media (prefers-reduced-motion: reduce) { .foldTitle > span[aria-hidden] { transition: none; } }
 @keyframes coachFoldOpen { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: no-preference) { .fold details[open] > .foldContent { animation: coachFoldOpen 180ms ease-out; } }
@@ -874,3 +902,17 @@
   text-decoration: none;
 }
 .messageFighter:hover { background: var(--bg-surface-alt); }
+
+/* Fight weight and training history: two panes on desktop. */
+.weightSummary { display: grid; min-width: 0; }
+.calendarLayout { display: grid; gap: 16px; min-width: 0; }
+.calendarPane, .dayPane { min-width: 0; }
+.dayPane > h3 { margin: 0 0 12px; }
+@media (min-width: 900px) {
+  .weightSummary:has(> .cutStatus) { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 24px; align-items: start; margin-bottom: 12px; }
+  .weightSummary > .cutStatus { margin: 0; padding: 0 24px 0 0; border-bottom: 0; border-right: 1px solid var(--border-default); }
+  .weightSummary > .weightTiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .calendarLayout { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; align-items: start; }
+  .dayPane { padding-left: 24px; border-left: 1px solid var(--border-default); }
+  .calendarPane .trainingCalendar > button { min-height: 40px; }
+}

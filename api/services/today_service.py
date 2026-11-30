@@ -2683,8 +2683,8 @@ def _open_injury_flags(store: AppStore, athlete_id: str) -> list[dict[str, Any]]
 
 
 def coach_injury_rehab_stages(store: AppStore, athlete_id: str) -> list[dict[str, Any]]:
-    """Each open injury's current rehab stage and any recent rise in its
-    training impact, for a connected coach.
+    """Each open injury's type, current rehab stage and any recent rise in
+    its training impact, for a connected coach.
 
     Read-only: unlike Today it never creates intake flags or schedules rehab.
     It runs the same stage and policy resolution Today does, so a coach sees
@@ -2703,15 +2703,16 @@ def coach_injury_rehab_stages(store: AppStore, athlete_id: str) -> list[dict[str
     rows = []
     for injury in injuries:
         decision = injury.get("rehab_decision") or {}
-        if (decision.get("outcome") == "wound_care"
-                or (injury.get("surface_class") and injury.get("surface_class") != "non_surface")):
-            continue
-        stage, rise = decision.get("stage"), injury.get("impact_rise")
-        if not stage and not rise:
-            continue
+        # Every open injury gets a row so the coach sees the same type icon the
+        # athlete does; skin injuries follow wound care and carry no stage.
+        skin = (decision.get("outcome") == "wound_care"
+                or bool(injury.get("surface_class") and injury.get("surface_class") != "non_surface"))
+        stage = None if skin else decision.get("stage")
+        rise = None if skin else injury.get("impact_rise")
         rows.append({"injury_id": str(injury.get("id") or ""), "stage": stage,
                      "live_stages": list(decision.get("live_stages") or []) if stage else [],
-                     "impact_rise": rise})
+                     "impact_rise": rise, "display_injury_type": injury.get("display_injury_type"),
+                     "canonical_location": injury.get("canonical_location"), "side": injury.get("side")})
     return rows
 
 
