@@ -440,7 +440,11 @@ export function TrainingVideos({ token, target, viewer = "athlete", athleteId, l
   const voiceOffered = offered.includes("voice");
   const files = offered.length === 1 && voiceOffered ? [] : offered;
   const singleLabel = files.length !== 1 ? "" : files[0] === "pdf" ? "Attach PDF" : `Attach ${NOUN[files[0]].toLowerCase()}`;
+  // Held recording takes over the attach row in place: the mic stays under the finger and
+  // the timer and slide hint cover the rest of the row, so nothing around it moves.
+  const held = hold.holding && recording?.stage !== "preview";
   const micButton = voiceOffered ? <button type="button" className={`${styles.attach} ${styles.mic}`} disabled={busy}
+    data-held={held || undefined}
     aria-label={files.length ? "Hold to record a voice note" : "Record voice note"} title="Hold to record" data-only={files.length ? undefined : true}
     onPointerDown={event => { if (!busy && !recorder.current) hold.onPointerDown(event); }}
     onContextMenu={event => event.preventDefault()}
@@ -452,7 +456,16 @@ export function TrainingVideos({ token, target, viewer = "athlete", athleteId, l
     }}>
     <MicIcon />{files.length ? null : <span aria-hidden="true">Hold to record</span>}
   </button> : null;
-  const attachControl = attachable && !recording ? <div className={styles.attachWrap}>
+  const heldStrip = held ? <div className={styles.heldStrip} role="group" aria-label={`Voice note for ${label}`}>
+    <span className={styles.recDot} aria-hidden="true" />
+    <span className={styles.recTime} role="timer" aria-live="off">{formatDuration((recording?.stage === "recording" ? recording.seconds : 0) * 1000)}</span>
+    {/* Follows the finger left inside its own box, clipped before it reaches the timer. */}
+    <span className={styles.slideHint} data-cancelling={hold.cancelling || undefined} aria-live="polite"
+      style={{ paddingRight: 8 + Math.min(hold.slide, SLIDE_TO_CANCEL_PX) }}>
+      {hold.cancelling ? "Release to cancel" : "‹ Slide left to cancel"}
+    </span>
+  </div> : null;
+  const attachControl = attachable && (!recording || held) ? <div className={styles.attachWrap}>
     {files.length ? <button type="button" className={styles.attach} disabled={busy} aria-label={singleLabel || undefined} aria-haspopup={files.length > 1 ? "menu" : undefined}
       aria-expanded={files.length > 1 ? menu : undefined}
       onClick={() => files.length > 1 ? setMenu(value => !value) : choose(files[0])}>
@@ -474,11 +487,12 @@ export function TrainingVideos({ token, target, viewer = "athlete", athleteId, l
   return <div className={styles.videos} data-headed={heading ? true : undefined} data-dragging={dragging || undefined}
     onDragOver={attachable && dropKinds.length ? event => { event.preventDefault(); setDragging(true); } : undefined}
     onDragLeave={attachable ? () => setDragging(false) : undefined} onDrop={drop}>
-    {heading ? <div className={styles.head}>
+    {heading ? <div className={styles.head} data-held={held || undefined}>
       {/* The count sits under the title, so the title keeps the width beside Attach. */}
       <div className={styles.headText}>
         <h3 className={styles.headTitle} title={heading}>{heading}</h3>
         {rows.length ? <span className={styles.headCount}>{rows.length} of {limit}</span> : null}
+        {heldStrip}
       </div>
       {attachControl}
     </div> : null}
@@ -574,16 +588,8 @@ export function TrainingVideos({ token, target, viewer = "athlete", athleteId, l
         <span className={styles.docMeta} role="status">{stage}</span>
       </li> : null}
     </ul> : null}
-    {recording ? <div className={styles.recorder} role="group" aria-label={`Voice note for ${label}`}>
-      {recording.stage === "recording" && hold.holding ? <>
-        <span className={styles.recDot} aria-hidden="true" />
-        <span className={styles.recTime} role="timer" aria-live="off">{formatDuration(recording.seconds * 1000)}</span>
-        <span className={styles.slideHint} data-cancelling={hold.cancelling || undefined} aria-live="polite"
-          style={{ transform: `translateX(${-Math.min(hold.slide, SLIDE_TO_CANCEL_PX)}px)` }}>
-          {hold.cancelling ? "Release to cancel" : "‹ Slide left to cancel"}
-        </span>
-        <span className={styles.heldMic} aria-hidden="true"><MicIcon /></span>
-      </> : recording.stage === "recording" ? <>
+    {recording && !held ? <div className={styles.recorder} role="group" aria-label={`Voice note for ${label}`}>
+      {recording.stage === "recording" ? <>
         <span className={styles.recDot} aria-hidden="true" />
         <span className={styles.recTime} role="timer" aria-live="off">
           {formatDuration(recording.seconds * 1000)} <span className={styles.recLimit}>/ {formatDuration(VOICE_MAX_SECONDS * 1000)}</span>
@@ -604,14 +610,15 @@ export function TrainingVideos({ token, target, viewer = "athlete", athleteId, l
         </div>
       </>}
     </div> : null}
-    {athlete && attachable && !recording && !rows.length && kinds.video
+    {athlete && attachable && (!recording || held) && !rows.length && kinds.video
       ? <DiscoveryHint id="training-form-video" text="Attach a photo or video to check your form later or share it with your coach." /> : null}
-    {!heading && ((attachable && !recording) || rows.length) ? <div className={styles.bar}>
+    {!heading && ((attachable && (!recording || held)) || rows.length) ? <div className={styles.bar} data-held={held || undefined}>
       {attachControl}
+      {heldStrip}
       {attachable && !recording && dropKinds.length ? <span className={styles.dropHint}>or drop one here</span> : null}
       {rows.length ? <span className={styles.count}>{rows.length} of {limit}</span> : null}
     </div> : null}
-    {heading && emptyText !== "" && !rows.length && attachable && !busy && !recording ? <p className={styles.empty}>
+    {heading && emptyText !== "" && !rows.length && attachable && !busy && (!recording || held) ? <p className={styles.empty}>
       {emptyText ?? (athlete ? `Add ${describeKinds(offered)} to this ${label === "Sparring" ? "report" : "session"}.`
         : `Share ${describeKinds(offered)} with your fighter.`)}</p> : null}
     {allowAdding && kinds.photo && athlete ? <input ref={photoInput} type="file" accept="image/jpeg,image/png,image/heic,image/heif,image/webp" hidden

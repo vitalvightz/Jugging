@@ -270,7 +270,23 @@
 .mic[data-only] { width: auto; padding: 0 16px; }
 .slideHint { flex: 1; color: var(--text-secondary); font-size: var(--type-body-sm); text-align: center; white-space: nowrap; }
 .slideHint[data-cancelling] { color: var(--danger-ink); }
-.heldMic { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--brand-red); color: #fff; transform: scale(1.15); box-shadow: 0 0 0 8px rgb(220 38 38 / 25%); }
+/* Held: the row turns into the recorder in place. The mic keeps its box (only a transform
+   grows it) and nothing else changes size, so the row's height and the mic's position hold. */
+.mic[data-held] { position: relative; z-index: 1; border-color: transparent; background: var(--brand-red); color: #fff; transform: scale(1.2); box-shadow: 0 0 0 8px rgb(220 38 38 / 25%); transition: transform 120ms ease-out; }
+.mic[data-held]:hover:not(:disabled) { background: var(--brand-red); }
+.heldStrip { display: flex; align-items: center; gap: 10px; min-width: 0; overflow: hidden; }
+.heldStrip .slideHint { display: flex; justify-content: flex-end; min-width: 0; overflow: hidden; }
+/* Headed: the strip covers the title; Attach steps aside (the mic is right-aligned, so it stays put). */
+.headText:has(.heldStrip) { position: relative; }
+.head .heldStrip { position: absolute; inset: 0; }
+.head[data-held] .headTitle, .head[data-held] .headCount { visibility: hidden; }
+.head[data-held] .attach:not(.mic) { display: none; }
+.head[data-held] .menu { display: none; }
+/* Bar: Attach keeps its space so the mic stays under the finger; the strip fills the rest. */
+.bar .heldStrip { flex: 1 1 auto; align-self: stretch; }
+.bar[data-held] .attach:not(.mic) { visibility: hidden; }
+.bar[data-held] .dropHint, .bar[data-held] .count { display: none; }
+@media (prefers-reduced-motion: reduce) { .mic[data-held] { transition: none; } }
 
 .menu {
   position: absolute;

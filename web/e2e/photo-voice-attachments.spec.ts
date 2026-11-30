@@ -211,13 +211,21 @@ test("voice notes: hold the mic to record and let go to send; slide left to canc
   await mic.scrollIntoViewIfNeeded();
   let box = (await mic.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  const before = await dialog.evaluate(el => el.scrollHeight);
   await page.mouse.down();
   await expect(dialog.getByText("‹ Slide left to cancel")).toBeVisible();
   await page.screenshot({ path: info.outputPath("390-hold-recording.png") });
+  // The recorder takes over the attach row in place: the mic stays under the finger and nothing moves.
+  const centre = (b: { x: number; y: number; width: number; height: number } | null) => [b!.x + b!.width / 2, b!.y + b!.height / 2];
+  // It grows under the finger (a transform), but its centre stays put.
+  expect(centre(await mic.boundingBox())).toEqual(centre(box));
+  expect(await dialog.evaluate(el => el.scrollHeight)).toBe(before);
   await page.mouse.move(box.x - 150, box.y + box.height / 2, { steps: 5 });
   await expect(dialog.getByText("Release to cancel")).toBeVisible();
   await page.mouse.up();
   await expect(mic).toBeVisible();
+  expect(centre(await mic.boundingBox())).toEqual(centre(box));
+  expect(await dialog.evaluate(el => el.scrollHeight)).toBe(before);
   expect(uploads()).toEqual([]);
 
   // Hold, talk, let go: it uploads at once, with no Stop or Send step.
