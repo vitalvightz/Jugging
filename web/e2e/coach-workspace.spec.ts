@@ -1011,22 +1011,25 @@ test("recovery merges dates, distinguishes mild injury from normal check-in, and
       { day: "2026-11-14", source: "today", sleep: "poor", body: "flat" },
       { day: "2026-11-13", source: "today", sleep: "okay", body: "normal" },
       { day: "2026-11-12", source: "today", sleep: "good", body: "normal" },
+      { day: "2026-11-11", source: "today", sleep: "okay", body: "normal" },
     ],
     sparring_reports: [15, 14, 13, 12].map(day => ({ id: `report-${day}`, day: `2026-11-${day}`, intensity: "light", rounds: 2, round_seconds: 180, head_contact: "none", rocked: false })),
   }]);
   await page.setViewportSize({ width: 390, height: 1100 });
-  await page.goto(`/coach/fighters/${fighterId}`);
+  await page.goto(`/coach/fighters/${fighterId}#recovery`);
   const recovery = page.locator("section").filter({ has: page.getByRole("heading", { name: "Recovery", exact: true }) });
   await expect(recovery.getByText("Recovery check-in: No new concerns", { exact: true })).toBeVisible();
   await expect(recovery.getByText("Mild · Open", { exact: true })).toHaveAttribute("data-recovery-tone", "caution");
   await expect(recovery.getByText("Sleep: Poor", { exact: true })).toHaveAttribute("data-recovery-tone", "concern");
   await expect(recovery.getByText("Body: Flat", { exact: true })).toHaveAttribute("data-recovery-tone", "caution");
-  // One injury row plus three unique check-in dates, with both sources retained.
-  await expect(recovery.getByRole("listitem")).toHaveCount(4);
+  // One injury row plus four unique check-in dates, with both sources retained.
+  await expect(recovery.getByRole("listitem")).toHaveCount(5);
   await expect(recovery.getByText("Readiness: 4/5", { exact: true })).toBeVisible();
   await expect(recovery.getByText("Fatigue: 2/5", { exact: true })).toBeVisible();
-  await recovery.getByRole("button", { name: "View all check-ins" }).click();
-  await expect(recovery.getByRole("listitem")).toHaveCount(5);
+  const expand = recovery.getByRole("button", { name: "View all check-ins" });
+  await expect(expand).toHaveAttribute("aria-expanded", "false");
+  await expand.click();
+  await expect(recovery.getByRole("listitem")).toHaveCount(6);
   const sparring = page.locator("section").filter({ has: page.getByRole("heading", { name: "Sparring", exact: true }) });
   await expect(sparring.getByRole("listitem")).toHaveCount(3);
   await sparring.getByRole("button", { name: "View all reports" }).click();
@@ -2087,6 +2090,7 @@ for (const width of [320, 1280]) {
     await page.goto(`/coach/fighters/${fighterId}`);
     const recovery = page.locator("section").filter({ has: page.getByRole("heading", { name: "Recovery", exact: true }) });
     const hamstring = recovery.locator("li").filter({ hasText: "Left hamstring" });
+    await expect(hamstring.getByRole("button", { name: /Left hamstring strain/ })).toBeVisible();
     await expect(hamstring).toContainText("Rehab · Restore · Stage 2/3");
     await expect(hamstring.locator(".injury-stage-meter-steps > span")).toHaveCount(3);
     await expect(hamstring).toContainText("⚠ Impact up since Fri 13 Nov: Not limiting me → Limiting me");
@@ -2099,6 +2103,7 @@ for (const width of [320, 1280]) {
     const trigger = hamstring.getByRole("button");
     await trigger.click();
     const details = page.getByRole("dialog", { name: "Injury details" });
+    await expect(details.getByText("Left hamstring strain", { exact: true })).toBeVisible();
     await expect(details.getByText("1/2 progression requirements met")).toBeVisible();
     for (const stage of ["Calm", "Restore", "Load"]) {
       await expect(details.locator(".injury-stage-name").getByText(stage, { exact: true })).toBeVisible();
@@ -2130,14 +2135,15 @@ for (const width of [320, 1280]) {
 test("on desktop recent check-ins sit three across and sparring reports two across", async ({ page, baseURL }) => {
   const days = ["2026-11-15", "2026-11-14", "2026-11-13"];
   await fixture(page, baseURL!, "coach", false, {}, [{ ...fighter,
-    recovery: days.map(day => ({ day, sleep: "good", body: "normal", source: "today" })),
+    recovery: [...days, "2026-11-12"].map(day => ({ day, sleep: "good", body: "normal", source: "today" })),
     sparring_reports: days.slice(0, 2).map(day => ({ id: `report-${day}`, day, intensity: "light", rounds: 2, round_seconds: 180, head_contact: "none", rocked: false })),
   }]);
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto(`/coach/fighters/${fighterId}`);
+  await page.goto(`/coach/fighters/${fighterId}#recovery`);
   const tops = async (selector: string) => Promise.all((await page.locator(selector).all()).map(async item => Math.round((await item.boundingBox())!.y)));
-  await expect(page.locator("#recovery li").filter({ hasText: "Sleep: Good" })).toHaveCount(3);
-  expect(new Set(await tops("#recovery ul:last-of-type > li")).size).toBe(1);
+  await expect(page.locator("#recovery li").filter({ hasText: "Sleep: Good", visible: true })).toHaveCount(3);
+  expect(new Set(await tops("#recovery ul:last-of-type > li:visible")).size).toBe(1);
+  await expect(page.getByRole("button", { name: "View all check-ins" })).toHaveAttribute("aria-expanded", "false");
   await expect(page.locator("#sparring li")).toHaveCount(2);
   expect(new Set(await tops("#sparring li")).size).toBe(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
