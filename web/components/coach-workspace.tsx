@@ -950,7 +950,7 @@ function FighterOverview({
     const target = document.getElementById(section);
     const fold = target?.querySelector(":scope > details");
     if (!(fold instanceof HTMLDetailsElement) || !target) return;
-    if (section === "recovery") setAllCheckIns(true);
+    if (section === "recovery") setAllCheckIns(false);
     if (section === "sparring") {
       const report = f.sparring_reports?.find(row => `contact:${row.id}` === concerns.find(c => c.section === section)?.id);
       if (report) { setWeek(weekStart(report.day)); setAllSparring(true); }
@@ -1149,7 +1149,7 @@ function FighterOverview({
                 const report = f.sparring_reports?.find(report => `contact:${report.id}` === concern.id);
                 if (report) { setWeek(weekStart(report.day)); setAllSparring(true); }
               }
-              if (concern.section === "recovery") setAllCheckIns(true);
+              if (concern.section === "recovery") setAllCheckIns(false);
               const target = document.getElementById(concern.section);
               const details = target?.querySelector("details");
               if (details) details.open = true;
