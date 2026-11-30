@@ -1515,6 +1515,7 @@ export type InjuryFlagUpdateRequest = {
 };
 
 export type InjuryNotePreviewRequest = {
+  context_area?: string;
   note: string;
 };
 

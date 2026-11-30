@@ -136,3 +136,31 @@ def test_body_map_uses_current_location_vocabulary():
     assert {alias: location for location, aliases in groups.items() for alias in aliases} == {
         alias: location for alias, location in injury_synonyms.LOCATION_MAP.items() if location != "unspecified"
     }
+
+
+@pytest.mark.parametrize("note,expected", [
+    ("snapped", [("", "", "fracture")]),
+    ("snapped left wrist", [("wrist", "left", "fracture")]),
+    ("snapped my collarbone", [("chest", "", "fracture")]),
+    ("right ankle snapped", [("ankle", "right", "fracture")]),
+    ("snapped achilles", [("achilles", "", "tendon_rupture")]),
+    ("tendon snapped", [("", "", "tendon_rupture")]),
+    ("torn left ACL", [("knee", "left", "acl_tear")]),
+    ("pulled hammy", [("hamstring", "", "strain")]),
+    ("rolled right ankle", [("ankle", "right", "sprain")]),
+    ("tennis elbow", [("elbow", "", "tendonitis")]),
+    ("left thumb mat burn", [("fingers", "left", "abrasion")]),
+    ("no fracture", []),
+    ("shoulder snaps sometimes", [("shoulder", "", None)]),
+])
+def test_shared_synonyms_resolve_location_and_type(note, expected):
+    assert [(m["location"], m["side"], m["injury_type"]) for m in preview_injury_note(note)] == expected
+
+
+def test_snap_note_uses_selected_area_for_structural_type():
+    wrist = preview_injury_note("snapped", context_area="Left wrist")
+    achilles = preview_injury_note("snapped", context_area="Right Achilles")
+    assert (wrist[0]["location"], wrist[0]["side"], wrist[0]["injury_type"]) == ("wrist", "left", "fracture")
+    assert (achilles[0]["location"], achilles[0]["side"], achilles[0]["injury_type"]) == (
+        "achilles", "right", "tendon_rupture",
+    )

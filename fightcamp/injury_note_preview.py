@@ -54,7 +54,11 @@ def _correct_location_words(text: str) -> str:
     )
 
 
-def preview_injury_note(text: str) -> list[InjuryNoteSuggestion]:
+def preview_injury_note(text: str, *, context_area: str = "") -> list[InjuryNoteSuggestion]:
+    if context_area and re.fullmatch(r"snapped[.!?]*", text.strip(), re.IGNORECASE):
+        contextual = preview_injury_note(f"{context_area} {text}")
+        if any(match["injury_type"] for match in contextual):
+            return contextual
     suggestions: dict[tuple[str, str, str | None], InjuryNoteSuggestion] = {}
     types: dict[tuple[str, str, str | None], set[str]] = {}
     # A raw note cannot supply internal guided-card flags such as [red_flags:none].

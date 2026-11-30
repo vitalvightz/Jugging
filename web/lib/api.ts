@@ -916,11 +916,11 @@ export function changeUsername(token: string, payload: UsernameChangeRequest): P
 
 export type InjuryNoteSuggestion = import("./api-schema.generated").InjuryNoteSuggestion;
 
-export function previewInjuryNote(token: string, note: string, signal?: AbortSignal) {
+export function previewInjuryNote(token: string, note: string, signal?: AbortSignal, contextArea?: string) {
   return readJson<InjuryNoteSuggestion[]>("/api/injury-note/preview", {
     method: "POST",
     token,
-    body: JSON.stringify({ note }),
+    body: JSON.stringify({ note, context_area: contextArea }),
     signal,
   });
 }

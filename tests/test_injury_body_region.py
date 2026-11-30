@@ -157,3 +157,12 @@ def test_today_payload_classifies_display_type_from_shared_synonyms() -> None:
     ])
     assert [row["display_injury_type"] for row in rows] == ["sprain", "strain", "acl_tear", None, "post_surgery", None, "post_surgery", "post_surgery"]
     assert rows[1]["canonical_location"] == "obliques"
+
+
+def test_saved_snapped_wrist_uses_structural_consequence():
+    [row] = _with_safe_session_context([
+        {"body_area": "Left wrist", "description": "snapped", "severity": "moderate"},
+    ])
+    assert row["canonical_location"] == "wrist"
+    assert row["display_injury_type"] == "fracture"
+    assert row["consequence"] == "structural"

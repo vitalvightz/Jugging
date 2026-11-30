@@ -32,6 +32,7 @@ logger = logging.getLogger(__name__)
 
 class InjuryNotePreviewRequest(BaseModel):
     note: str = Field(max_length=4000)
+    context_area: str = Field(default="", max_length=120)
 
 
 def build_profile_router(*, require_profile, get_store) -> APIRouter:
@@ -157,7 +158,7 @@ def build_profile_router(*, require_profile, get_store) -> APIRouter:
         profile: ProfileRecord = Depends(require_profile),
     ) -> list[InjuryNoteSuggestion]:
         require_health_feature_access(profile)
-        return preview_injury_note(request.note)
+        return preview_injury_note(request.note, context_area=request.context_area)
 
     @router.patch("/api/onboarding/draft")
     def save_onboarding_draft(

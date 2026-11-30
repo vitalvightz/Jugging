@@ -585,6 +585,19 @@ TRIAGE_CATEGORY_MAP: dict[str, str] = {
 }
 
 
+# “Snapped” alone is a suspected break report. In prose, require a bone or
+# bony landmark so incidental snapping and soft-tissue reports stay distinct.
+_SNAP_BONE = (
+    r"(?:bones?|ribs?|collarbone|collar bone|clavicle|tibia|fibula|femur|"
+    r"radius|ulna|shinbone|wrist|ankle|fingers?|thumbs?|toes?)"
+)
+_SNAP_QUALIFIERS = r"(?:(?:my|the|a|left|right)\s+)*"
+_SNAPPED_FRACTURE = re.compile(
+    rf"^(?:snapped)[.!?]*$|\bsnapped\s+{_SNAP_QUALIFIERS}{_SNAP_BONE}\b"
+    rf"|\b{_SNAP_BONE}\s+(?:(?:has|had|was)\s+)?snapped\b"
+)
+
+
 def detect_structural_red_flags(text: str) -> list[str]:
     """Return deterministic structural red-flag tags for severe injury phrases."""
     cleaned = " ".join(str(text or "").lower().strip().split())
@@ -598,6 +611,8 @@ def detect_structural_red_flags(text: str) -> list[str]:
         for flag in structural_flags:
             if flag not in flags:
                 flags.append(flag)
+    if not flags and _SNAPPED_FRACTURE.search(cleaned):
+        flags.extend(_taxonomy_flags_for("fracture"))
     if not flags:
         return []
     # Always surface the generic structural_red_flag tag alongside the specific
@@ -609,13 +624,16 @@ def detect_structural_red_flags(text: str) -> list[str]:
 
 def detect_triage_category(text: str) -> str:
     """Return deterministic triage category for structural/urgent injury phrases."""
-    cleaned = text
+    cleaned = re.sub(r"\b(?:left|right)\s+", "", text or "")
     if not cleaned:
         return ""
 
     for phrase, category in TRIAGE_CATEGORY_MAP.items():
         if _phrase_in_text(phrase, cleaned):
             return category
+
+    if _SNAPPED_FRACTURE.search(cleaned.strip()):
+        return "fracture"
 
     if any(_phrase_in_text(term, cleaned) for term in ("numb", "tingling", "nerve")):
         return "nerve_involvement"

@@ -1901,3 +1901,31 @@ test("Add injury highlights Core when the matched area is internal obliques", as
     globalThis.fetch = originalFetch;
   }
 });
+
+test("checking an optional snap note selects Possible break using the chosen area", async () => {
+  const originalFetch = globalThis.fetch;
+  let request: unknown;
+  globalThis.fetch = async (_input, init) => {
+    request = JSON.parse(String(init?.body));
+    return Response.json([{ location: "wrist", area: "wrist", side: "left",
+      detail: "left wrist snapped", trigger: null, injury_type: "fracture" }]);
+  };
+  const { container, root } = mountMain();
+  try {
+    await click(button(container, EMPTY_INJURY_TRIGGER));
+    await click(button(container, "Joints & bones"));
+    const wrist = document.querySelector('[aria-label="Left wrist"]');
+    assert.ok(wrist);
+    await act(async () => wrist.dispatchEvent(new window.MouseEvent("click", { bubbles: true })));
+    await click(button(container, "+ Add note (optional)"));
+    const note = document.querySelector<HTMLInputElement>("#today-injury-detail");
+    assert.ok(note);
+    await setInput(note, "snapped");
+    await click(button(container, "Check what the app picked up"));
+    assert.deepEqual(request, { note: "snapped", context_area: "Left wrist" });
+    assert.equal(button(container, "Possible break").getAttribute("aria-pressed"), "true");
+  } finally {
+    unmountMain(container, root);
+    globalThis.fetch = originalFetch;
+  }
+});

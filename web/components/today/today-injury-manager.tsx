@@ -729,6 +729,17 @@ export function TodayInjuryManager({
     }
   }
 
+  function applyRecognizedType(injuryType: string | null) {
+    if (newType && (newType !== "other" || newOtherType)) return;
+    const type = recognizedTodayInjuryType(injuryType);
+    if (type === "soreness" || type === "tightness" || type === "bruise") {
+      setNewType(type);
+    } else if (type) {
+      setNewType("other");
+      setNewOtherType(type);
+    }
+  }
+
   function confirmManualArea() {
     if (!manualText.trim()) return;
     setNewArea(manualText.trim()); setNewRegion(""); setNewLaterality(null);
@@ -1244,15 +1255,7 @@ export function TodayInjuryManager({
                 setDetailLimited(limited !== combined);
                 if (match.injury_type || limited !== combined) setNotesOpen(true);
               }
-              if (!newType && match.injury_type) {
-                const type = recognizedTodayInjuryType(match.injury_type);
-                const primary = TODAY_INJURY_TYPE_OPTIONS.find(option => option.value === type);
-                if (primary) setNewType(primary.value);
-                else if (type && Object.hasOwn(TODAY_OTHER_INJURY_TYPES, type)) {
-                  setNewType("other");
-                  setNewOtherType(type as TodayOtherInjuryType);
-                }
-              }
+              applyRecognizedType(match.injury_type);
               const zone = recognizedBodyMapZone(area, match.location, match.side);
               if (zone) {
                 selectBodyMapZone(zone[0], zone[1].label, area);
@@ -1349,7 +1352,7 @@ export function TodayInjuryManager({
                 ? `${TODAY_INJURY_MAX_WORDS}-word limit. Extra removed`
                 : `Up to ${TODAY_INJURY_MAX_WORDS} words`}
             </small>
-            {healthConsentGranted && <InjuryNoteLookup token={token} text={newDetail} />}
+            {healthConsentGranted && <InjuryNoteLookup token={token} text={newDetail} contextArea={newArea} onMatch={match => applyRecognizedType(match.injury_type)} />}
           </div>
           ) : null}
           </> : null}

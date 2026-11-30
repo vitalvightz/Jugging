@@ -9,10 +9,12 @@ export function formatRecognizedInjuryArea(area: string, side: string) {
   return formatInjuryArea(side === "both" ? `${area} (both sides)` : [side, area].filter(Boolean).join(" "));
 }
 
-export function InjuryNoteLookup({ token, text, onArea, onKeep, buttonRef }: {
+export function InjuryNoteLookup({ token, text, contextArea, onArea, onMatch, onKeep, buttonRef }: {
   token: string;
   text: string;
+  contextArea?: string;
   onArea?: (area: string, match: InjuryNoteSuggestion, note: string) => void;
+  onMatch?: (match: InjuryNoteSuggestion) => void;
   onKeep?: () => void;
   buttonRef?: Ref<HTMLButtonElement>;
 }) {
@@ -34,10 +36,13 @@ export function InjuryNoteLookup({ token, text, onArea, onKeep, buttonRef }: {
     requestRef.current = controller;
     setLookup({ text, token });
     try {
-      const suggestions = await previewInjuryNote(token, text, controller.signal);
+      const suggestions = await previewInjuryNote(token, text, controller.signal, contextArea);
       if (!controller.signal.aborted && requestRef.current === controller) {
         if (onArea && suggestions.length === 1) apply(suggestions[0], text);
-        else setLookup({ text, token, suggestions });
+        else {
+          if (suggestions.length === 1) onMatch?.(suggestions[0]);
+          setLookup({ text, token, suggestions });
+        }
       }
     } catch {
       if (!controller.signal.aborted && requestRef.current === controller) setLookup({ text, token, error: true });
