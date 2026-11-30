@@ -403,6 +403,39 @@
         "evidence_notes": "Target region inherited from the canonical rehab-bank group; other classifications remain unreviewed."
       },
       {
+        "id": "toe_hyperextension_gentle_restore",
+        "name": "Gentle seated toe movement",
+        "notes": "Use only after an assessment has cleared gentle movement for this injury. Follow any splint, taping or range restrictions. Sit with the foot supported and gently bend and return the toe only within the range your clinician has permitted. Avoid pulling the toe upward or pushing off through the foot.",
+        "rehab_stage": "restore",
+        "function": "mobility",
+        "equipment": [],
+        "dose": null,
+        "impact": "none",
+        "load": "minimal",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop if pain, swelling, giving way or other symptoms increase.",
+          "Stop automatic rehab and seek assessment for giving way, locking, suspected instability, deformity, major swelling or loss of joint use. Seek urgent help for altered sensation, a cold or blue limb, or symptoms suggesting a fracture, dislocation or tear. Follow clinician restrictions. If symptoms worsen, stop the provoking activity and seek assessment rather than testing the joint."
+        ],
+        "target_regions": [
+          "toe"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [
+          "toe joint region"
+        ],
+        "contraction_type": "mixed",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Movement or regional reference: https://www.orthoinfo.org/diseases--conditions/turf-toe/. Comfortable unloaded movement only, following any individual restrictions."
+      },
+      {
         "id": "toe_hyperextension_recovery_support",
         "name": "Toe hyperextension protection guidance",
         "notes": "Protect the affected toe from being bent backwards again. Pause provoking push-off, tiptoe work, running and jumping. Rest the foot in a comfortable supported position. Follow any individually prescribed footwear, walking support or weight-bearing restriction without changing it. The affected toe, joint stability and injury grade need assessment before toe curls, stretching or loaded forefoot work; this guidance does not diagnose turf toe. Stop automatic rehab and seek assessment for giving way, locking, suspected instability, deformity, major swelling or loss of joint use. Seek urgent help for altered sensation, a cold or blue limb, or symptoms suggesting a fracture, dislocation or tear. Follow clinician restrictions. If symptoms worsen, stop the provoking activity and seek assessment rather than testing the joint.",
@@ -797,6 +830,39 @@
         "sport_specificity": "unknown",
         "contact_level": "unknown",
         "evidence_notes": "Target region inherited from the canonical rehab-bank group; other classifications remain unreviewed."
+      },
+      {
+        "id": "heel_contusion_gentle_restore",
+        "name": "Supported small ankle pumps",
+        "notes": "When gentle movement is comfortable, work at your own pace. Sit with your lower leg supported and take pressure off the sore area. Gently point and lift the foot through a small comfortable range without resistance.",
+        "rehab_stage": "restore",
+        "function": "mobility",
+        "equipment": [],
+        "dose": null,
+        "impact": "none",
+        "load": "minimal",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop if pain, swelling, giving way or other symptoms increase.",
+          "Stop if symptoms worsen during or after the activity. Seek assessment for increasing or excessive swelling, an expanding lump or hematoma, inability to use or bear weight on the limb, or major loss of function. Seek urgent help for severe pain with tense swelling, compartment syndrome concern, altered sensation, a cold limb or circulation changes, an open wound, or suspected fracture, dislocation or tear. Follow clinician restrictions; CALM or RESTORE is not return-to-contact clearance."
+        ],
+        "target_regions": [
+          "heel"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [
+          "heel soft tissue region"
+        ],
+        "contraction_type": "mixed",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Movement or regional reference: https://www.leedsth.nhs.uk/patients/resources/soft-tissue-injuries-of-the-ankle/. Comfortable unloaded movement only, following any individual restrictions."
       },
       {
         "id": "heel_contusion_recovery_support",
@@ -1889,6 +1955,39 @@
         "sport_specificity": "unknown",
         "contact_level": "unknown",
         "evidence_notes": "Target region inherited from the canonical rehab-bank group; other classifications remain unreviewed."
+      },
+      {
+        "id": "shin_contusion_gentle_restore",
+        "name": "Supported small ankle pumps",
+        "notes": "When gentle movement is comfortable, work at your own pace. Sit with your lower leg supported and take pressure off the sore area. Gently point and lift the foot through a small comfortable range without resistance.",
+        "rehab_stage": "restore",
+        "function": "mobility",
+        "equipment": [],
+        "dose": null,
+        "impact": "none",
+        "load": "minimal",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop if pain, swelling, giving way or other symptoms increase.",
+          "Stop if symptoms worsen during or after the activity. Seek assessment for increasing or excessive swelling, an expanding lump or hematoma, inability to use or bear weight on the limb, or major loss of function. Seek urgent help for severe pain with tense swelling, compartment syndrome concern, altered sensation, a cold limb or circulation changes, an open wound, or suspected fracture, dislocation or tear. Follow clinician restrictions; CALM or RESTORE is not return-to-contact clearance."
+        ],
+        "target_regions": [
+          "shin"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [
+          "shin soft tissue region"
+        ],
+        "contraction_type": "mixed",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Movement or regional reference: https://www.leedsth.nhs.uk/patients/resources/soft-tissue-injuries-of-the-ankle/. Comfortable unloaded movement only, following any individual restrictions."
       },
       {
         "id": "shin_contusion_recovery_support",
@@ -8103,7 +8202,30 @@
         "contraction_type": "mixed",
         "sport_specificity": "general_rehab",
         "contact_level": "none",
-        "evidence_notes": "Regional movement reference: https://www.worcsacute.nhs.uk/leaflets/lower-back-pain-a-self-management-guide/. Clinician assessment and clearance are required. One set of five is an app starting limit."
+        "evidence_notes": "Regional movement reference: https://www.worcsacute.nhs.uk/leaflets/lower-back-pain-a-self-management-guide/. Clinician assessment and clearance are required. One set of five is an app starting limit.",
+        "compatible_injury_types": [
+          "pain",
+          "stiffness"
+        ],
+        "prescription": {
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://www.worcsacute.nhs.uk/leaflets/lower-back-pain-a-self-management-guide/"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "clinician_assessed_cause_and_cleared_movement",
+            "comfortable_range_no_automatic_progression",
+            "stop_for_worsening_or_instability"
+          ]
+        }
       },
       {
         "id": "lower_back_pain_recovery_support",
@@ -8313,6 +8435,39 @@
         "sport_specificity": "unknown",
         "contact_level": "unknown",
         "evidence_notes": "Target region inherited from the canonical rehab-bank group; other classifications remain unreviewed."
+      },
+      {
+        "id": "lower_back_stiffness_gentle_restore",
+        "name": "Gentle supine pelvic tilt",
+        "notes": "When gentle movement is comfortable, work at your own pace. Lie on your back with your knees bent and feet flat. Gently roll your pelvis to flatten your lower back a little, then relax back to the starting position.",
+        "rehab_stage": "restore",
+        "function": "mobility",
+        "equipment": [],
+        "dose": null,
+        "impact": "none",
+        "load": "minimal",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop if pain, swelling, giving way or other symptoms increase.",
+          "Follow clinician restrictions. Stop if activity makes symptoms worse or causes new symptoms. Seek assessment for persistent or worsening symptoms or reduced everyday function. Get urgent help for major trauma, deformity, inability to use or bear weight, marked or increasing swelling, a hot/red joint, fever or feeling unwell, locking/giving way, altered sensation, progressive weakness or circulation changes. This guidance does not identify the cause, establish healing or provide contact clearance."
+        ],
+        "target_regions": [
+          "lower_back"
+        ],
+        "laterality_applicability": "not_applicable",
+        "target_tissues": [
+          "lower back region; symptom cause unspecified"
+        ],
+        "contraction_type": "mixed",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Movement or regional reference: https://www.southtees.nhs.uk/resources/pelvic-tilt/. Comfortable unloaded movement only, following any individual restrictions."
       },
       {
         "id": "lower_back_stiffness_recovery_support",
@@ -13611,6 +13766,39 @@
         "sport_specificity": "unknown",
         "contact_level": "unknown",
         "evidence_notes": "Target region inherited from the canonical rehab-bank group; other classifications remain unreviewed."
+      },
+      {
+        "id": "shoulder_hyperextension_gentle_restore",
+        "name": "Supported gentle pendulum",
+        "notes": "Use only after an assessment has cleared gentle movement for this injury. Follow any splint, taping or range restrictions. With the other hand on a stable counter, lean forward slightly and let your affected arm hang relaxed. Let it swing gently forward and back in a short comfortable range.",
+        "rehab_stage": "restore",
+        "function": "mobility",
+        "equipment": [],
+        "dose": null,
+        "impact": "none",
+        "load": "minimal",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop if pain, swelling, giving way or other symptoms increase.",
+          "Stop automatic rehab and seek assessment for giving way, locking, suspected instability, deformity, major swelling or loss of joint use. Seek urgent help for altered sensation, a cold or blue limb, or symptoms suggesting a fracture, dislocation or tear. Follow clinician restrictions. If symptoms worsen, stop the provoking activity and seek assessment rather than testing the joint."
+        ],
+        "target_regions": [
+          "shoulder"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [
+          "shoulder joint region"
+        ],
+        "contraction_type": "mixed",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Movement or regional reference: https://www.gatesheadhealth.nhs.uk/resources/shoulder-injury/. Comfortable unloaded movement only, following any individual restrictions."
       },
       {
         "id": "shoulder_hyperextension_recovery_support",
@@ -19031,6 +19219,39 @@
         "evidence_notes": "Target region inherited from the canonical rehab-bank group; other classifications remain unreviewed."
       },
       {
+        "id": "elbow_hyperextension_gentle_restore",
+        "name": "Gentle unloaded elbow bend",
+        "notes": "Use only after an assessment has cleared gentle movement for this injury. Follow any splint, taping or range restrictions. With your arm relaxed by your side and your hand empty, slowly bend and straighten the elbow a little. Keep a slight bend at the end and avoid forceful straightening.",
+        "rehab_stage": "restore",
+        "function": "mobility",
+        "equipment": [],
+        "dose": null,
+        "impact": "none",
+        "load": "minimal",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop if pain, swelling, giving way or other symptoms increase.",
+          "Stop automatic rehab and seek assessment for giving way, locking, suspected instability, deformity, major swelling or loss of joint use. Seek urgent help for altered sensation, a cold or blue limb, or symptoms suggesting a fracture, dislocation or tear. Follow clinician restrictions. If symptoms worsen, stop the provoking activity and seek assessment rather than testing the joint."
+        ],
+        "target_regions": [
+          "elbow"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [
+          "elbow joint region"
+        ],
+        "contraction_type": "mixed",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Movement or regional reference: https://ruh.nhs.uk/patients/patient_information/ORT047_Advice_after_a_soft_tissue_injury_of_the_elbow.pdf. Comfortable unloaded movement only, following any individual restrictions."
+      },
+      {
         "id": "elbow_hyperextension_recovery_support",
         "name": "Elbow hyperextension protection guidance",
         "notes": "Protect the elbow from repeat over-straightening. Pause pressing, throwing, forceful lockout and resisted elbow work. Support the arm comfortably at rest and follow any individually prescribed sling or movement restriction. Do not test stability, push into full extension or begin wall presses. The hospital movement advice assumes an assessed soft-tissue injury without broken bones; an app hyperextension label does not establish that assessment. Stop automatic rehab and seek assessment for giving way, locking, suspected instability, deformity, major swelling or loss of joint use. Seek urgent help for altered sensation, a cold or blue limb, or symptoms suggesting a fracture, dislocation or tear. Follow clinician restrictions. If symptoms worsen, stop the provoking activity and seek assessment rather than testing the joint.",
@@ -19667,6 +19888,39 @@
         "evidence_notes": "Target region inherited from the canonical rehab-bank group; other classifications remain unreviewed."
       },
       {
+        "id": "wrist_impingement_gentle_restore",
+        "name": "Supported gentle wrist bend",
+        "notes": "Use only once your clinician has cleared gentle wrist movement. Rest your forearm on a table with the hand empty and relaxed. Move the wrist a little in each permitted direction without forcing it or moving into a pinch.",
+        "rehab_stage": "restore",
+        "function": "mobility",
+        "equipment": [],
+        "dose": null,
+        "impact": "none",
+        "load": "minimal",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop if pain, swelling, giving way or other symptoms increase.",
+          "Stop if symptoms worsen during or after the movement. Seek assessment for catching, locking, loss of function, altered sensation, a hot swollen joint or fever."
+        ],
+        "target_regions": [
+          "wrist"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [
+          "wrist joint region"
+        ],
+        "contraction_type": "mixed",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Movement or regional reference: https://www.cuh.nhs.uk/patient-information/hand-therapy-active-wrist-exercises/. Comfortable unloaded movement only, following any individual restrictions."
+      },
+      {
         "id": "wrist_impingement_recovery_support",
         "name": "Wrist impingement protection guidance",
         "notes": "Reduce provoking grip, pushing through the hand, loaded wrist extension and repetitive wrist compression. Rest the wrist in a comfortable supported position and follow clinician-directed splint or immobilization advice without changing it. Do not perform band distraction, push-ups, resisted side-to-side holds or force range to clear a pinch. The subtype and safe release from protection are not captured, so automatic wrist movement and loading remain unavailable. Stop if symptoms worsen during or after the movement. Seek assessment for catching, locking, loss of function, altered sensation, a hot swollen joint or fever.",
@@ -20020,6 +20274,39 @@
         "sport_specificity": "unknown",
         "contact_level": "unknown",
         "evidence_notes": "Target region inherited from the canonical rehab-bank group; other classifications remain unreviewed."
+      },
+      {
+        "id": "wrist_hyperextension_gentle_restore",
+        "name": "Supported gentle wrist bend",
+        "notes": "Use only after an assessment has cleared gentle movement for this injury. Follow any splint, taping or range restrictions. Rest your forearm on a table with the hand empty and relaxed. Move the wrist a little in each permitted direction without forcing it or moving into a pinch.",
+        "rehab_stage": "restore",
+        "function": "mobility",
+        "equipment": [],
+        "dose": null,
+        "impact": "none",
+        "load": "minimal",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop if pain, swelling, giving way or other symptoms increase.",
+          "Stop automatic rehab and seek assessment for giving way, locking, suspected instability, deformity, major swelling or loss of joint use. Seek urgent help for altered sensation, a cold or blue limb, or symptoms suggesting a fracture, dislocation or tear. Follow clinician restrictions. If symptoms worsen, stop the provoking activity and seek assessment rather than testing the joint."
+        ],
+        "target_regions": [
+          "wrist"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [
+          "wrist joint region"
+        ],
+        "contraction_type": "mixed",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Movement or regional reference: https://www.hey.nhs.uk/patient-leaflet/soft-tissue-injury-wrist-hand/. Comfortable unloaded movement only, following any individual restrictions."
       },
       {
         "id": "wrist_hyperextension_recovery_support",
@@ -22346,6 +22633,76 @@
         "evidence_notes": "Target region inherited from the canonical rehab-bank group; other classifications remain unreviewed."
       },
       {
+        "id": "hand_pain_gentle_restore",
+        "name": "Gentle hand opening and closing",
+        "notes": "When gentle movement is comfortable, work at your own pace. Rest your forearm comfortably. Open your hand and bring the fingers into a loose fist, then open again. Keep the range comfortable and avoid forceful gripping.",
+        "rehab_stage": "restore",
+        "function": "mobility",
+        "equipment": [],
+        "dose": null,
+        "impact": "none",
+        "load": "minimal",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop if pain, swelling, giving way or other symptoms increase.",
+          "Follow clinician restrictions. Stop if activity makes symptoms worse or causes new symptoms. Seek assessment for persistent or worsening symptoms or reduced everyday function. Get urgent help for major trauma, deformity, inability to use or bear weight, marked or increasing swelling, a hot/red joint, fever or feeling unwell, locking/giving way, altered sensation, progressive weakness or circulation changes. This guidance does not identify the cause, establish healing or provide contact clearance."
+        ],
+        "target_regions": [
+          "hand"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [
+          "hand region; symptom cause unspecified"
+        ],
+        "contraction_type": "mixed",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Movement or regional reference: https://www.nhsinform.scot/illnesses-and-conditions/muscle-bone-and-joints/arm-shoulder-and-hand-problems-and-conditions/exercises-for-wrist-hand-and-finger-problems/. Comfortable unloaded movement only, following any individual restrictions."
+      },
+      {
+        "id": "hand_pain_soft_ball_grip",
+        "name": "Gentle soft-ball grip",
+        "notes": "Start only once a clinician has assessed the affected area and cleared this exercise. Rest your forearm on a table and gently squeeze a soft ball, then release slowly. Keep your wrist comfortable.",
+        "rehab_stage": "load",
+        "function": "control",
+        "equipment": [
+          "soft_ball"
+        ],
+        "dose": {
+          "sets": 1,
+          "reps": 5
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop if pain, swelling, weakness or other symptoms increase."
+        ],
+        "target_regions": [
+          "hand"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [
+          "hand joint supporting soft tissues"
+        ],
+        "contraction_type": "isometric",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "https://www.uhsussex.nhs.uk/resources/hand-exercises/ is the movement reference. The app starts with one set of five."
+      },
+      {
         "id": "hand_pain_recovery_support",
         "name": "Hand pain activity guidance",
         "notes": "Reduce provoking hand tasks, heavy carrying and tight gripping. Rest the hand comfortably and keep ordinary gentle movement as symptoms allow. Follow clinician restrictions. Stop if activity makes symptoms worse or causes new symptoms. Seek assessment for persistent or worsening symptoms or reduced everyday function. Get urgent help for major trauma, deformity, inability to use or bear weight, marked or increasing swelling, a hot/red joint, fever or feeling unwell, locking/giving way, altered sensation, progressive weakness or circulation changes. This guidance does not identify the cause, establish healing or provide contact clearance.",
@@ -22490,6 +22847,39 @@
         "sport_specificity": "unknown",
         "contact_level": "unknown",
         "evidence_notes": "Target region inherited from the canonical rehab-bank group; other classifications remain unreviewed."
+      },
+      {
+        "id": "hand_hyperextension_gentle_restore",
+        "name": "Gentle hand opening and closing",
+        "notes": "Use only after an assessment has cleared gentle movement for this injury. Follow any splint, taping or range restrictions. Rest your forearm comfortably. Open your hand and bring the fingers into a loose fist, then open again. Keep the range comfortable and avoid forceful gripping.",
+        "rehab_stage": "restore",
+        "function": "mobility",
+        "equipment": [],
+        "dose": null,
+        "impact": "none",
+        "load": "minimal",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop if pain, swelling, giving way or other symptoms increase.",
+          "Stop automatic rehab and seek assessment for giving way, locking, suspected instability, deformity, major swelling or loss of joint use. Seek urgent help for altered sensation, a cold or blue limb, or symptoms suggesting a fracture, dislocation or tear. Follow clinician restrictions. If symptoms worsen, stop the provoking activity and seek assessment rather than testing the joint."
+        ],
+        "target_regions": [
+          "hand"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [
+          "hand joint region"
+        ],
+        "contraction_type": "mixed",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Movement or regional reference: https://www.hey.nhs.uk/patient-leaflet/soft-tissue-injury-wrist-hand/. Comfortable unloaded movement only, following any individual restrictions."
       },
       {
         "id": "hand_hyperextension_recovery_support",
@@ -23488,6 +23878,76 @@
         "evidence_notes": "Target region inherited from the canonical rehab-bank group; other classifications remain unreviewed."
       },
       {
+        "id": "fingers_pain_gentle_restore",
+        "name": "Gentle finger bend and straighten",
+        "notes": "When gentle movement is comfortable, work at your own pace. Support your hand and gently bend and straighten the affected fingers within the comfortable range. Avoid pulling the fingers back or squeezing.",
+        "rehab_stage": "restore",
+        "function": "mobility",
+        "equipment": [],
+        "dose": null,
+        "impact": "none",
+        "load": "minimal",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop if pain, swelling, giving way or other symptoms increase.",
+          "Follow clinician restrictions. Stop if activity makes symptoms worse or causes new symptoms. Seek assessment for persistent or worsening symptoms or reduced everyday function. Get urgent help for major trauma, deformity, inability to use or bear weight, marked or increasing swelling, a hot/red joint, fever or feeling unwell, locking/giving way, altered sensation, progressive weakness or circulation changes. This guidance does not identify the cause, establish healing or provide contact clearance."
+        ],
+        "target_regions": [
+          "fingers"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [
+          "fingers region; symptom cause unspecified"
+        ],
+        "contraction_type": "mixed",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Movement or regional reference: https://www.nhsinform.scot/illnesses-and-conditions/muscle-bone-and-joints/arm-shoulder-and-hand-problems-and-conditions/exercises-for-wrist-hand-and-finger-problems/. Comfortable unloaded movement only, following any individual restrictions."
+      },
+      {
+        "id": "fingers_pain_light_band_spreads",
+        "name": "Light band finger spreads",
+        "notes": "Start only once a clinician has assessed the affected area and cleared this exercise. Support your hand and slowly spread the fingers a small distance against the light band your clinician selected. Relax back to the start.",
+        "rehab_stage": "load",
+        "function": "control",
+        "equipment": [
+          "resistance_band"
+        ],
+        "dose": {
+          "sets": 1,
+          "reps": 5
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop if pain, swelling, weakness or other symptoms increase."
+        ],
+        "target_regions": [
+          "fingers"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [
+          "fingers joint supporting soft tissues"
+        ],
+        "contraction_type": "mixed",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "https://msk-bexley.nhs.uk/conditions/hand-pain/strengthening-finger-exercises is the movement reference. The app starts with one set of five."
+      },
+      {
         "id": "fingers_pain_recovery_support",
         "name": "Fingers pain activity guidance",
         "notes": "Reduce provoking finger tasks and heavy gripping. Avoid forcing movement or testing grip strength; follow individual support advice without prescribing taping here. Follow clinician restrictions. Stop if activity makes symptoms worse or causes new symptoms. Seek assessment for persistent or worsening symptoms or reduced everyday function. Get urgent help for major trauma, deformity, inability to use or bear weight, marked or increasing swelling, a hot/red joint, fever or feeling unwell, locking/giving way, altered sensation, progressive weakness or circulation changes. This guidance does not identify the cause, establish healing or provide contact clearance.",
@@ -23980,6 +24440,39 @@
         "sport_specificity": "unknown",
         "contact_level": "unknown",
         "evidence_notes": "Target region inherited from the canonical rehab-bank group; other classifications remain unreviewed."
+      },
+      {
+        "id": "fingers_hyperextension_gentle_restore",
+        "name": "Gentle finger bend and straighten",
+        "notes": "Use only after an assessment has cleared gentle movement for this injury. Follow any splint, taping or range restrictions. Support your hand and gently bend and straighten the affected fingers within the comfortable range. Avoid pulling the fingers back or squeezing.",
+        "rehab_stage": "restore",
+        "function": "mobility",
+        "equipment": [],
+        "dose": null,
+        "impact": "none",
+        "load": "minimal",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop if pain, swelling, giving way or other symptoms increase.",
+          "Stop automatic rehab and seek assessment for giving way, locking, suspected instability, deformity, major swelling or loss of joint use. Seek urgent help for altered sensation, a cold or blue limb, or symptoms suggesting a fracture, dislocation or tear. Follow clinician restrictions. If symptoms worsen, stop the provoking activity and seek assessment rather than testing the joint."
+        ],
+        "target_regions": [
+          "fingers"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [
+          "finger joint region"
+        ],
+        "contraction_type": "mixed",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Movement or regional reference: https://www.guysandstthomas.nhs.uk/health-information/volar-plate-injuries-finger. Comfortable unloaded movement only, following any individual restrictions."
       },
       {
         "id": "fingers_hyperextension_recovery_support",
@@ -24547,7 +25040,30 @@
         "contraction_type": "isometric",
         "sport_specificity": "general_rehab",
         "contact_level": "none",
-        "evidence_notes": "https://plr.cht.nhs.uk/download/1077/Neck%20Strength%20and%20stability%20Exercises%20A4 describes the movement. Three gentle holds are an app starting cap."
+        "evidence_notes": "https://plr.cht.nhs.uk/download/1077/Neck%20Strength%20and%20stability%20Exercises%20A4 describes the movement. Three gentle holds are an app starting cap.",
+        "compatible_injury_types": [
+          "stiffness",
+          "tightness",
+          "soreness"
+        ],
+        "prescription": {
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://plr.cht.nhs.uk/download/1077/Neck%20Strength%20and%20stability%20Exercises%20A4"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "clinician_cleared_gentle_self_resistance",
+            "no_neck_motion_or_added_load"
+          ]
+        }
       },
       {
         "id": "neck_stiffness_neck_cars_controlled_articular_rotations",

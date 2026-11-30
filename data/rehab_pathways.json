@@ -269,6 +269,36 @@
       "description": "Reported loading permission for shoulder soreness.",
       "required_input": "Current episode clinician rehabilitation loading permission.",
       "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "hand_pain_reported_load_permission_v1",
+      "description": "Reported loading permission for hand pain.",
+      "required_input": "Current episode rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "fingers_pain_reported_load_permission_v1",
+      "description": "Reported loading permission for fingers pain.",
+      "required_input": "Current episode rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "lower_back_stiffness_reported_load_permission_v1",
+      "description": "Reported loading permission for lower back stiffness.",
+      "required_input": "Current episode rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "neck_tightness_reported_load_permission_v1",
+      "description": "Reported loading permission for neck tightness.",
+      "required_input": "Current episode rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "neck_soreness_reported_load_permission_v1",
+      "description": "Reported loading permission for neck soreness.",
+      "required_input": "Current episode rehabilitation loading permission.",
+      "basis": "clinical"
     }
   ],
   "families": [
@@ -3517,12 +3547,13 @@
     },
     {
       "policy_id": "wrist_impingement",
-      "version": 1,
+      "version": 2,
       "region": "wrist",
       "injury_type": "impingement",
       "pathway_family": "joint_irritation_or_impingement",
       "evidence_sources": [
-        "https://pmc.ncbi.nlm.nih.gov/articles/PMC9036339/"
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC9036339/",
+        "https://www.cuh.nhs.uk/patient-information/hand-therapy-active-wrist-exercises/"
       ],
       "prescriptions": [
         {
@@ -3546,6 +3577,25 @@
           "sources": [
             "https://pmc.ncbi.nlm.nih.gov/articles/PMC9036339/"
           ]
+        },
+        {
+          "drill_id": "wrist_impingement_gentle_restore",
+          "bank_hash": "9fd7142d2406aa33a5fe3ff2613c2cdf779066d5605a1e431ae0e80bc001a517",
+          "stage": "restore",
+          "instructions": "Use only once your clinician has cleared gentle wrist movement. Rest your forearm on a table with the hand empty and relaxed. Move the wrist a little in each permitted direction without forcing it or moving into a pinch.",
+          "dose": null,
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain, swelling, giving way or other symptoms increase.",
+            "Stop if symptoms worsen during or after the movement. Seek assessment for catching, locking, loss of function, altered sensation, a hot swollen joint or fever."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "sources": [
+            "https://www.cuh.nhs.uk/patient-information/hand-therapy-active-wrist-exercises/"
+          ]
         }
       ],
       "blocked_regions": [
@@ -3554,16 +3604,17 @@
       "blocked_tags": [],
       "contact_limit": "none",
       "live_stages": [
-        "calm"
+        "calm",
+        "restore"
       ],
       "transition_overrides": {},
       "status": "active",
       "activation": "live",
-      "content_hash": "ff83fb55365d3ce897e62f0c7714050fb7663119e3cc9e196dec16f1f8ea0171"
+      "content_hash": "5aa5ad824f87634f71e47d3e74a4bd135d76fdc179f04e429ef9c4c5f133404e"
     },
     {
       "policy_id": "toe_hyperextension",
-      "version": 1,
+      "version": 2,
       "region": "toe",
       "injury_type": "hyperextension",
       "pathway_family": "hyperextension_or_joint_trauma",
@@ -3594,6 +3645,25 @@
             "https://www.orthoinfo.org/diseases--conditions/turf-toe/",
             "https://www.nhs.uk/conditions/sprains-and-strains/"
           ]
+        },
+        {
+          "drill_id": "toe_hyperextension_gentle_restore",
+          "bank_hash": "b1b0e277a69c8acca868a3738e5641a40476e00ca08d79914985a8b99a8bb9bf",
+          "stage": "restore",
+          "instructions": "Use only after an assessment has cleared gentle movement for this injury. Follow any splint, taping or range restrictions. Sit with the foot supported and gently bend and return the toe only within the range your clinician has permitted. Avoid pulling the toe upward or pushing off through the foot.",
+          "dose": null,
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain, swelling, giving way or other symptoms increase.",
+            "Stop automatic rehab and seek assessment for giving way, locking, suspected instability, deformity, major swelling or loss of joint use. Seek urgent help for altered sensation, a cold or blue limb, or symptoms suggesting a fracture, dislocation or tear. Follow clinician restrictions. If symptoms worsen, stop the provoking activity and seek assessment rather than testing the joint."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "sources": [
+            "https://www.orthoinfo.org/diseases--conditions/turf-toe/"
+          ]
         }
       ],
       "blocked_regions": [
@@ -3602,16 +3672,17 @@
       "blocked_tags": [],
       "contact_limit": "none",
       "live_stages": [
-        "calm"
+        "calm",
+        "restore"
       ],
       "transition_overrides": {},
       "status": "active",
       "activation": "live",
-      "content_hash": "6b3e0a5a3980180b80f4a4e3268be857288d1689002b55b5b910c4e2560fa221"
+      "content_hash": "8fba584ccf5cef9c7a8c2522c05e1c5207e6a35e662d398910a2dff218c976ca"
     },
     {
       "policy_id": "fingers_hyperextension",
-      "version": 1,
+      "version": 2,
       "region": "fingers",
       "injury_type": "hyperextension",
       "pathway_family": "hyperextension_or_joint_trauma",
@@ -3642,6 +3713,25 @@
             "https://www.guysandstthomas.nhs.uk/health-information/volar-plate-injuries-finger",
             "https://www.nhs.uk/conditions/sprains-and-strains/"
           ]
+        },
+        {
+          "drill_id": "fingers_hyperextension_gentle_restore",
+          "bank_hash": "59b21d59e5d9343f3d07eb09323a783712e9dcef4694fb7f2fa933b7669cbaa1",
+          "stage": "restore",
+          "instructions": "Use only after an assessment has cleared gentle movement for this injury. Follow any splint, taping or range restrictions. Support your hand and gently bend and straighten the affected fingers within the comfortable range. Avoid pulling the fingers back or squeezing.",
+          "dose": null,
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain, swelling, giving way or other symptoms increase.",
+            "Stop automatic rehab and seek assessment for giving way, locking, suspected instability, deformity, major swelling or loss of joint use. Seek urgent help for altered sensation, a cold or blue limb, or symptoms suggesting a fracture, dislocation or tear. Follow clinician restrictions. If symptoms worsen, stop the provoking activity and seek assessment rather than testing the joint."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "sources": [
+            "https://www.guysandstthomas.nhs.uk/health-information/volar-plate-injuries-finger"
+          ]
         }
       ],
       "blocked_regions": [
@@ -3650,16 +3740,17 @@
       "blocked_tags": [],
       "contact_limit": "none",
       "live_stages": [
-        "calm"
+        "calm",
+        "restore"
       ],
       "transition_overrides": {},
       "status": "active",
       "activation": "live",
-      "content_hash": "adabb4dc3e173b03c47b590bbf14e850edea3ca8c5ed980e0ddf2ddf0d8ef549"
+      "content_hash": "c2eb9b8e7378312674cd97f87492dc37a62de6c3030b14abcfa3292f678f2fee"
     },
     {
       "policy_id": "elbow_hyperextension",
-      "version": 1,
+      "version": 2,
       "region": "elbow",
       "injury_type": "hyperextension",
       "pathway_family": "hyperextension_or_joint_trauma",
@@ -3690,6 +3781,25 @@
             "https://ruh.nhs.uk/patients/patient_information/ORT047_Advice_after_a_soft_tissue_injury_of_the_elbow.pdf",
             "https://www.nhs.uk/conditions/sprains-and-strains/"
           ]
+        },
+        {
+          "drill_id": "elbow_hyperextension_gentle_restore",
+          "bank_hash": "46d2b9a5ae4e00dda14521026423d6675d24dc9eae03d408730a1501303bdaeb",
+          "stage": "restore",
+          "instructions": "Use only after an assessment has cleared gentle movement for this injury. Follow any splint, taping or range restrictions. With your arm relaxed by your side and your hand empty, slowly bend and straighten the elbow a little. Keep a slight bend at the end and avoid forceful straightening.",
+          "dose": null,
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain, swelling, giving way or other symptoms increase.",
+            "Stop automatic rehab and seek assessment for giving way, locking, suspected instability, deformity, major swelling or loss of joint use. Seek urgent help for altered sensation, a cold or blue limb, or symptoms suggesting a fracture, dislocation or tear. Follow clinician restrictions. If symptoms worsen, stop the provoking activity and seek assessment rather than testing the joint."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "sources": [
+            "https://ruh.nhs.uk/patients/patient_information/ORT047_Advice_after_a_soft_tissue_injury_of_the_elbow.pdf"
+          ]
         }
       ],
       "blocked_regions": [
@@ -3698,16 +3808,17 @@
       "blocked_tags": [],
       "contact_limit": "none",
       "live_stages": [
-        "calm"
+        "calm",
+        "restore"
       ],
       "transition_overrides": {},
       "status": "active",
       "activation": "live",
-      "content_hash": "7686fd4d3bc42f218f5da42a11af89c8d0d779fbec9f6eb1d79fa38d3df27866"
+      "content_hash": "75a75570757e8c88aad8aac7e0a5c8856957b8867ab1986d962cb64adc523e54"
     },
     {
       "policy_id": "wrist_hyperextension",
-      "version": 1,
+      "version": 2,
       "region": "wrist",
       "injury_type": "hyperextension",
       "pathway_family": "hyperextension_or_joint_trauma",
@@ -3738,6 +3849,25 @@
             "https://www.hey.nhs.uk/patient-leaflet/soft-tissue-injury-wrist-hand/",
             "https://www.nhs.uk/conditions/sprains-and-strains/"
           ]
+        },
+        {
+          "drill_id": "wrist_hyperextension_gentle_restore",
+          "bank_hash": "e16761c2a0871f05331dcf9907a7827dd8b3d72070f8f2988b2cfde578e0b6bf",
+          "stage": "restore",
+          "instructions": "Use only after an assessment has cleared gentle movement for this injury. Follow any splint, taping or range restrictions. Rest your forearm on a table with the hand empty and relaxed. Move the wrist a little in each permitted direction without forcing it or moving into a pinch.",
+          "dose": null,
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain, swelling, giving way or other symptoms increase.",
+            "Stop automatic rehab and seek assessment for giving way, locking, suspected instability, deformity, major swelling or loss of joint use. Seek urgent help for altered sensation, a cold or blue limb, or symptoms suggesting a fracture, dislocation or tear. Follow clinician restrictions. If symptoms worsen, stop the provoking activity and seek assessment rather than testing the joint."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "sources": [
+            "https://www.hey.nhs.uk/patient-leaflet/soft-tissue-injury-wrist-hand/"
+          ]
         }
       ],
       "blocked_regions": [
@@ -3746,16 +3876,17 @@
       "blocked_tags": [],
       "contact_limit": "none",
       "live_stages": [
-        "calm"
+        "calm",
+        "restore"
       ],
       "transition_overrides": {},
       "status": "active",
       "activation": "live",
-      "content_hash": "e683473733be447a965d5aeabce641fb41bd3ad4920e1497d29d0d157e448c6a"
+      "content_hash": "efbbb3555937885055983b7ba467526cb6e20080ff40f905c5f0524bb60e0937"
     },
     {
       "policy_id": "hand_hyperextension",
-      "version": 1,
+      "version": 2,
       "region": "hand",
       "injury_type": "hyperextension",
       "pathway_family": "hyperextension_or_joint_trauma",
@@ -3786,6 +3917,25 @@
             "https://www.hey.nhs.uk/patient-leaflet/soft-tissue-injury-wrist-hand/",
             "https://www.nhs.uk/conditions/sprains-and-strains/"
           ]
+        },
+        {
+          "drill_id": "hand_hyperextension_gentle_restore",
+          "bank_hash": "80a54cc2fdcba74dac9878eb6334c4cc889087de3f5e836cd8f795fbae020547",
+          "stage": "restore",
+          "instructions": "Use only after an assessment has cleared gentle movement for this injury. Follow any splint, taping or range restrictions. Rest your forearm comfortably. Open your hand and bring the fingers into a loose fist, then open again. Keep the range comfortable and avoid forceful gripping.",
+          "dose": null,
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain, swelling, giving way or other symptoms increase.",
+            "Stop automatic rehab and seek assessment for giving way, locking, suspected instability, deformity, major swelling or loss of joint use. Seek urgent help for altered sensation, a cold or blue limb, or symptoms suggesting a fracture, dislocation or tear. Follow clinician restrictions. If symptoms worsen, stop the provoking activity and seek assessment rather than testing the joint."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "sources": [
+            "https://www.hey.nhs.uk/patient-leaflet/soft-tissue-injury-wrist-hand/"
+          ]
         }
       ],
       "blocked_regions": [
@@ -3794,16 +3944,17 @@
       "blocked_tags": [],
       "contact_limit": "none",
       "live_stages": [
-        "calm"
+        "calm",
+        "restore"
       ],
       "transition_overrides": {},
       "status": "active",
       "activation": "live",
-      "content_hash": "6a9c068f309d4273d9a3accc47c9b1578e58aec320cfd6691c9f7b99668214ca"
+      "content_hash": "cbb51c2c594a42c5249afc672af3f18d0b05da3284dc4a427094aa74d8e045a1"
     },
     {
       "policy_id": "shoulder_hyperextension",
-      "version": 1,
+      "version": 2,
       "region": "shoulder",
       "injury_type": "hyperextension",
       "pathway_family": "hyperextension_or_joint_trauma",
@@ -3834,6 +3985,25 @@
             "https://www.gatesheadhealth.nhs.uk/resources/shoulder-injury/",
             "https://www.nhs.uk/conditions/sprains-and-strains/"
           ]
+        },
+        {
+          "drill_id": "shoulder_hyperextension_gentle_restore",
+          "bank_hash": "dcf5375ead9d731e50c23e802d5ec0573bea57a4775a90c4e23a1443dc476b96",
+          "stage": "restore",
+          "instructions": "Use only after an assessment has cleared gentle movement for this injury. Follow any splint, taping or range restrictions. With the other hand on a stable counter, lean forward slightly and let your affected arm hang relaxed. Let it swing gently forward and back in a short comfortable range.",
+          "dose": null,
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain, swelling, giving way or other symptoms increase.",
+            "Stop automatic rehab and seek assessment for giving way, locking, suspected instability, deformity, major swelling or loss of joint use. Seek urgent help for altered sensation, a cold or blue limb, or symptoms suggesting a fracture, dislocation or tear. Follow clinician restrictions. If symptoms worsen, stop the provoking activity and seek assessment rather than testing the joint."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "sources": [
+            "https://www.gatesheadhealth.nhs.uk/resources/shoulder-injury/"
+          ]
         }
       ],
       "blocked_regions": [
@@ -3842,23 +4012,25 @@
       "blocked_tags": [],
       "contact_limit": "none",
       "live_stages": [
-        "calm"
+        "calm",
+        "restore"
       ],
       "transition_overrides": {},
       "status": "active",
       "activation": "live",
-      "content_hash": "a9fbae774639c0a14804a927c1bb98c57e0266dc3f1f36da89b7530806a3b5f1"
+      "content_hash": "28b8519026df433e8608777737555bd95c87cdf99113c2abbc4d1de444f26d1a"
     },
     {
       "policy_id": "heel_contusion",
-      "version": 1,
+      "version": 2,
       "region": "heel",
       "injury_type": "contusion",
       "pathway_family": "contusion",
       "evidence_sources": [
         "https://my.clevelandclinic.org/health/diseases/23275-heel-fat-pad-syndrome",
         "https://my.clevelandclinic.org/health/diseases/heel-pain",
-        "https://yourhealth.leicestershospitals.nhs.uk/library/emergency-specialist-medicine/emergency-department/1660-care-after-minor-sprains-strains-or-bruises-soft-tissue-injuries/file"
+        "https://yourhealth.leicestershospitals.nhs.uk/library/emergency-specialist-medicine/emergency-department/1660-care-after-minor-sprains-strains-or-bruises-soft-tissue-injuries/file",
+        "https://www.leedsth.nhs.uk/patients/resources/soft-tissue-injuries-of-the-ankle/"
       ],
       "prescriptions": [
         {
@@ -3884,6 +4056,25 @@
             "https://my.clevelandclinic.org/health/diseases/heel-pain",
             "https://yourhealth.leicestershospitals.nhs.uk/library/emergency-specialist-medicine/emergency-department/1660-care-after-minor-sprains-strains-or-bruises-soft-tissue-injuries/file"
           ]
+        },
+        {
+          "drill_id": "heel_contusion_gentle_restore",
+          "bank_hash": "84472f6cf1096598f195fbecdc6c8cf25439afb7c5b6bde3695169bd364058a5",
+          "stage": "restore",
+          "instructions": "When gentle movement is comfortable, work at your own pace. Sit with your lower leg supported and take pressure off the sore area. Gently point and lift the foot through a small comfortable range without resistance.",
+          "dose": null,
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain, swelling, giving way or other symptoms increase.",
+            "Stop if symptoms worsen during or after the activity. Seek assessment for increasing or excessive swelling, an expanding lump or hematoma, inability to use or bear weight on the limb, or major loss of function. Seek urgent help for severe pain with tense swelling, compartment syndrome concern, altered sensation, a cold limb or circulation changes, an open wound, or suspected fracture, dislocation or tear. Follow clinician restrictions; CALM or RESTORE is not return-to-contact clearance."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "sources": [
+            "https://www.leedsth.nhs.uk/patients/resources/soft-tissue-injuries-of-the-ankle/"
+          ]
         }
       ],
       "blocked_regions": [
@@ -3892,22 +4083,24 @@
       "blocked_tags": [],
       "contact_limit": "none",
       "live_stages": [
-        "calm"
+        "calm",
+        "restore"
       ],
       "transition_overrides": {},
       "status": "active",
       "activation": "live",
-      "content_hash": "369fddbd03756e8cf4e1711235dfebd578ac45d421d7ce9d48f9bcd18f8b30ef"
+      "content_hash": "8b31e77fbd4bab08cac4bd13c3ba8ce3bbb2a268141fa2dbfb7ad59aa9902ced"
     },
     {
       "policy_id": "shin_contusion",
-      "version": 1,
+      "version": 2,
       "region": "shin",
       "injury_type": "contusion",
       "pathway_family": "contusion",
       "evidence_sources": [
         "https://yourhealth.leicestershospitals.nhs.uk/library/emergency-specialist-medicine/emergency-department/1660-care-after-minor-sprains-strains-or-bruises-soft-tissue-injuries/file",
-        "https://www.orthoinfo.org/diseases--conditions/muscle-contusion-bruise/"
+        "https://www.orthoinfo.org/diseases--conditions/muscle-contusion-bruise/",
+        "https://www.leedsth.nhs.uk/patients/resources/soft-tissue-injuries-of-the-ankle/"
       ],
       "prescriptions": [
         {
@@ -3932,6 +4125,25 @@
             "https://yourhealth.leicestershospitals.nhs.uk/library/emergency-specialist-medicine/emergency-department/1660-care-after-minor-sprains-strains-or-bruises-soft-tissue-injuries/file",
             "https://www.orthoinfo.org/diseases--conditions/muscle-contusion-bruise/"
           ]
+        },
+        {
+          "drill_id": "shin_contusion_gentle_restore",
+          "bank_hash": "418b1f382daba9a0a833c1571ce7e11e4ec9c4b3d1d2cadf5130a7577d9f279e",
+          "stage": "restore",
+          "instructions": "When gentle movement is comfortable, work at your own pace. Sit with your lower leg supported and take pressure off the sore area. Gently point and lift the foot through a small comfortable range without resistance.",
+          "dose": null,
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain, swelling, giving way or other symptoms increase.",
+            "Stop if symptoms worsen during or after the activity. Seek assessment for increasing or excessive swelling, an expanding lump or hematoma, inability to use or bear weight on the limb, or major loss of function. Seek urgent help for severe pain with tense swelling, compartment syndrome concern, altered sensation, a cold limb or circulation changes, an open wound, or suspected fracture, dislocation or tear. Follow clinician restrictions; CALM or RESTORE is not return-to-contact clearance."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "sources": [
+            "https://www.leedsth.nhs.uk/patients/resources/soft-tissue-injuries-of-the-ankle/"
+          ]
         }
       ],
       "blocked_regions": [
@@ -3940,12 +4152,13 @@
       "blocked_tags": [],
       "contact_limit": "none",
       "live_stages": [
-        "calm"
+        "calm",
+        "restore"
       ],
       "transition_overrides": {},
       "status": "active",
       "activation": "live",
-      "content_hash": "7f66a22831cd62e8705c3ba45c7f3493c0db7b28ff80c674138dd0b85ecd7660"
+      "content_hash": "285d79f7ff3886be85e59cb6d9a8e9c8e17eeb1f498e92cc6cb4d495976bdb69"
     },
     {
       "policy_id": "quads_contusion",
@@ -4813,12 +5026,14 @@
     },
     {
       "policy_id": "hand_pain",
-      "version": 1,
+      "version": 3,
       "region": "hand",
       "injury_type": "pain",
       "pathway_family": "nonspecific_msk_symptoms",
       "evidence_sources": [
-        "https://www.nhs.uk/symptoms/hand-pain/pain-in-the-palm-of-the-hand/"
+        "https://www.nhs.uk/symptoms/hand-pain/pain-in-the-palm-of-the-hand/",
+        "https://www.nhsinform.scot/illnesses-and-conditions/muscle-bone-and-joints/arm-shoulder-and-hand-problems-and-conditions/exercises-for-wrist-hand-and-finger-problems/",
+        "https://www.uhsussex.nhs.uk/resources/hand-exercises/"
       ],
       "prescriptions": [
         {
@@ -4842,6 +5057,57 @@
           "sources": [
             "https://www.nhs.uk/symptoms/hand-pain/pain-in-the-palm-of-the-hand/"
           ]
+        },
+        {
+          "drill_id": "hand_pain_gentle_restore",
+          "bank_hash": "178276714dc71829ab0ab8d68f56ac1712063646c0e51f8addd90ef76cfdfe44",
+          "stage": "restore",
+          "instructions": "When gentle movement is comfortable, work at your own pace. Rest your forearm comfortably. Open your hand and bring the fingers into a loose fist, then open again. Keep the range comfortable and avoid forceful gripping.",
+          "dose": null,
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain, swelling, giving way or other symptoms increase.",
+            "Follow clinician restrictions. Stop if activity makes symptoms worse or causes new symptoms. Seek assessment for persistent or worsening symptoms or reduced everyday function. Get urgent help for major trauma, deformity, inability to use or bear weight, marked or increasing swelling, a hot/red joint, fever or feeling unwell, locking/giving way, altered sensation, progressive weakness or circulation changes. This guidance does not identify the cause, establish healing or provide contact clearance."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "sources": [
+            "https://www.nhsinform.scot/illnesses-and-conditions/muscle-bone-and-joints/arm-shoulder-and-hand-problems-and-conditions/exercises-for-wrist-hand-and-finger-problems/"
+          ]
+        },
+        {
+          "drill_id": "hand_pain_soft_ball_grip",
+          "bank_hash": "aceaf404b479dfea7faf4b9cde6a917afc4617c60add05502be9347d9ae348ae",
+          "stage": "load",
+          "instructions": "Start only once a clinician has assessed the affected area and cleared this exercise. Rest your forearm on a table and gently squeeze a soft ball, then release slowly. Keep your wrist comfortable.",
+          "dose": {
+            "sets": 1,
+            "reps": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain, swelling, weakness or other symptoms increase."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://www.uhsussex.nhs.uk/resources/hand-exercises/"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "clinician_assessed_cause_and_cleared_movement",
+            "fixed_gentle_effort_no_automatic_progression"
+          ]
         }
       ],
       "blocked_regions": [
@@ -4850,21 +5116,41 @@
       "blocked_tags": [],
       "contact_limit": "none",
       "live_stages": [
-        "calm"
+        "calm",
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Current episode loading permission after clinician assessment.",
+          "add_requirements": [
+            {
+              "requirement_id": "hand_pain_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "hand_pain_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "sources": [
+                "https://www.uhsussex.nhs.uk/resources/hand-exercises/"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "dd4d54329f7ee9a9d345c0ec67ed099a54da3557179b8b786d379bc788fc0b10"
+      "content_hash": "bff1dd14992bff5796dae0f5a3df9808af2b389424c35144b018f0a4957b5277"
     },
     {
       "policy_id": "fingers_pain",
-      "version": 1,
+      "version": 3,
       "region": "fingers",
       "injury_type": "pain",
       "pathway_family": "nonspecific_msk_symptoms",
       "evidence_sources": [
-        "https://www.nhs.uk/symptoms/hand-pain/finger-pain/"
+        "https://www.nhs.uk/symptoms/hand-pain/finger-pain/",
+        "https://www.nhsinform.scot/illnesses-and-conditions/muscle-bone-and-joints/arm-shoulder-and-hand-problems-and-conditions/exercises-for-wrist-hand-and-finger-problems/",
+        "https://msk-bexley.nhs.uk/conditions/hand-pain/strengthening-finger-exercises"
       ],
       "prescriptions": [
         {
@@ -4888,6 +5174,57 @@
           "sources": [
             "https://www.nhs.uk/symptoms/hand-pain/finger-pain/"
           ]
+        },
+        {
+          "drill_id": "fingers_pain_gentle_restore",
+          "bank_hash": "b4759bf668d12411742f09bccfd40e15e6dd46f574d216a826457e0d01e7a514",
+          "stage": "restore",
+          "instructions": "When gentle movement is comfortable, work at your own pace. Support your hand and gently bend and straighten the affected fingers within the comfortable range. Avoid pulling the fingers back or squeezing.",
+          "dose": null,
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain, swelling, giving way or other symptoms increase.",
+            "Follow clinician restrictions. Stop if activity makes symptoms worse or causes new symptoms. Seek assessment for persistent or worsening symptoms or reduced everyday function. Get urgent help for major trauma, deformity, inability to use or bear weight, marked or increasing swelling, a hot/red joint, fever or feeling unwell, locking/giving way, altered sensation, progressive weakness or circulation changes. This guidance does not identify the cause, establish healing or provide contact clearance."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "sources": [
+            "https://www.nhsinform.scot/illnesses-and-conditions/muscle-bone-and-joints/arm-shoulder-and-hand-problems-and-conditions/exercises-for-wrist-hand-and-finger-problems/"
+          ]
+        },
+        {
+          "drill_id": "fingers_pain_light_band_spreads",
+          "bank_hash": "1544c99f115a87be56e72a79499a7407df320b81068f04bf721ac8ae196209e7",
+          "stage": "load",
+          "instructions": "Start only once a clinician has assessed the affected area and cleared this exercise. Support your hand and slowly spread the fingers a small distance against the light band your clinician selected. Relax back to the start.",
+          "dose": {
+            "sets": 1,
+            "reps": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain, swelling, weakness or other symptoms increase."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://msk-bexley.nhs.uk/conditions/hand-pain/strengthening-finger-exercises"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "resistance_band",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "clinician_assessed_cause_and_cleared_movement",
+            "fixed_gentle_effort_no_automatic_progression"
+          ]
         }
       ],
       "blocked_regions": [
@@ -4896,12 +5233,30 @@
       "blocked_tags": [],
       "contact_limit": "none",
       "live_stages": [
-        "calm"
+        "calm",
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Current episode loading permission after clinician assessment.",
+          "add_requirements": [
+            {
+              "requirement_id": "fingers_pain_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "fingers_pain_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "sources": [
+                "https://msk-bexley.nhs.uk/conditions/hand-pain/strengthening-finger-exercises"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "2811cc60ecba4e302ebd35accf3cfaf4698734fead576902229f73e311cf18a3"
+      "content_hash": "8156273e0ece76cf891951dbfa6514577d016e3a90317b35b9d7f588cb4d9ab7"
     },
     {
       "policy_id": "knee_pain",
@@ -5159,7 +5514,7 @@
         },
         {
           "drill_id": "lower_back_pain_double_leg_bridge",
-          "bank_hash": "199ee303bb9c32dba64ad74ad7a86846cdf05e2f68c1af0062d92ac8cbe8f153",
+          "bank_hash": "022e10c9b43d8b648a6e277a853b857afed80e712ed05ba5dec0f96f1aaa68ac",
           "stage": "load",
           "instructions": "Start only after your clinician has assessed the cause of the pain and cleared this exercise. Lie on your back with knees bent and feet flat. Gently lift your hips a comfortable distance, then lower slowly.",
           "dose": {
@@ -5220,7 +5575,7 @@
       },
       "status": "active",
       "activation": "live",
-      "content_hash": "8fa6b9ab671192160dec467a6e7e5e24b3b29d00b73bb44081d4fe58e3967591"
+      "content_hash": "2112304108bb047e1ab859a47baec2b2b6c4ea3dafd8150d790b390153fc04db"
     },
     {
       "policy_id": "neck_stiffness",
@@ -5282,7 +5637,7 @@
         },
         {
           "drill_id": "neck_stiffness_gentle_isometric_side_press",
-          "bank_hash": "39b628077ca9ea910db46ba1350f560062bf98c8db8b8c7d72d456dd97c39415",
+          "bank_hash": "fc2999ca4180f6906a55ca454308640a1bbbdbb1b3d7f3dca3303b2aaf926630",
           "stage": "load",
           "instructions": "After a clinician has assessed your neck stiffness and cleared this exercise, sit upright and place your hand against the side of your head. Gently press into your hand without tilting your head. Hold for five seconds, then relax. Stop if symptoms increase or you notice dizziness, arm symptoms or a new headache.",
           "dose": {
@@ -5343,7 +5698,7 @@
       },
       "status": "active",
       "activation": "live",
-      "content_hash": "b94eac86aa60ee8d9109f0b57ab482c57fee60aa3937a7d50b8fc51d57ab72f7"
+      "content_hash": "16bc023731b3c70f30469cd42f9ac9ad69adf2e63e875ee5499b384a6ad53b1b"
     },
     {
       "policy_id": "elbow_stiffness",
@@ -5576,13 +5931,15 @@
     },
     {
       "policy_id": "lower_back_stiffness",
-      "version": 1,
+      "version": 3,
       "region": "lower back",
       "injury_type": "stiffness",
       "pathway_family": "nonspecific_msk_symptoms",
       "evidence_sources": [
         "https://www.nhs.uk/conditions/back-pain/",
-        "https://www.nhs.uk/symptoms/joint-pain/"
+        "https://www.nhs.uk/symptoms/joint-pain/",
+        "https://www.southtees.nhs.uk/resources/pelvic-tilt/",
+        "https://www.worcsacute.nhs.uk/leaflets/lower-back-pain-a-self-management-guide/"
       ],
       "prescriptions": [
         {
@@ -5607,6 +5964,61 @@
             "https://www.nhs.uk/conditions/back-pain/",
             "https://www.nhs.uk/symptoms/joint-pain/"
           ]
+        },
+        {
+          "drill_id": "lower_back_stiffness_gentle_restore",
+          "bank_hash": "6971b9f540e582c06f44138f5e3a7c6863f8d5bc07c310bd626b4df76d98dc92",
+          "stage": "restore",
+          "instructions": "When gentle movement is comfortable, work at your own pace. Lie on your back with your knees bent and feet flat. Gently roll your pelvis to flatten your lower back a little, then relax back to the starting position.",
+          "dose": null,
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain, swelling, giving way or other symptoms increase.",
+            "Follow clinician restrictions. Stop if activity makes symptoms worse or causes new symptoms. Seek assessment for persistent or worsening symptoms or reduced everyday function. Get urgent help for major trauma, deformity, inability to use or bear weight, marked or increasing swelling, a hot/red joint, fever or feeling unwell, locking/giving way, altered sensation, progressive weakness or circulation changes. This guidance does not identify the cause, establish healing or provide contact clearance."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "sources": [
+            "https://www.southtees.nhs.uk/resources/pelvic-tilt/"
+          ]
+        },
+        {
+          "drill_id": "lower_back_pain_double_leg_bridge",
+          "bank_hash": "022e10c9b43d8b648a6e277a853b857afed80e712ed05ba5dec0f96f1aaa68ac",
+          "stage": "load",
+          "instructions": "Start only after your clinician has assessed the cause of the pain and cleared this exercise. Lie on your back with knees bent and feet flat. Gently lift your hips a comfortable distance, then lower slowly.",
+          "dose": {
+            "sets": 1,
+            "reps": 5,
+            "duration_seconds": null
+          },
+          "camp_doses": {},
+          "readiness_doses": {},
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain or symptoms worsen, or if the joint gives way."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://www.worcsacute.nhs.uk/leaflets/lower-back-pain-a-self-management-guide/"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "clinician_assessed_cause_and_cleared_movement",
+            "comfortable_range_no_automatic_progression",
+            "stop_for_worsening_or_instability"
+          ]
         }
       ],
       "blocked_regions": [
@@ -5615,21 +6027,40 @@
       "blocked_tags": [],
       "contact_limit": "none",
       "live_stages": [
-        "calm"
+        "calm",
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Current episode loading permission after clinician assessment.",
+          "add_requirements": [
+            {
+              "requirement_id": "lower_back_stiffness_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "lower_back_stiffness_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "sources": [
+                "https://www.worcsacute.nhs.uk/leaflets/lower-back-pain-a-self-management-guide/"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "9e55073c4461f815568fb2f6d94bb704cb4e008341af77c79320dee079e0dcdf"
+      "content_hash": "15ae520a0f039d36916d22a902fab761e79cca95c1912f957ba28496abca415f"
     },
     {
       "policy_id": "neck_tightness",
-      "version": 2,
+      "version": 3,
       "region": "neck",
       "injury_type": "tightness",
       "pathway_family": "nonspecific_msk_symptoms",
       "evidence_sources": [
-        "https://www.nhs.uk/symptoms/neck-pain-and-stiff-neck/"
+        "https://www.nhs.uk/symptoms/neck-pain-and-stiff-neck/",
+        "https://plr.cht.nhs.uk/download/1077/Neck%20Strength%20and%20stability%20Exercises%20A4"
       ],
       "prescriptions": [
         {
@@ -5653,6 +6084,41 @@
           "sources": [
             "https://www.nhs.uk/symptoms/neck-pain-and-stiff-neck/"
           ]
+        },
+        {
+          "drill_id": "neck_stiffness_gentle_isometric_side_press",
+          "bank_hash": "fc2999ca4180f6906a55ca454308640a1bbbdbb1b3d7f3dca3303b2aaf926630",
+          "stage": "load",
+          "instructions": "After a clinician has assessed your neck stiffness and cleared this exercise, sit upright and place your hand against the side of your head. Gently press into your hand without tilting your head. Hold for five seconds, then relax. Stop if symptoms increase or you notice dizziness, arm symptoms or a new headache.",
+          "dose": {
+            "sets": 1,
+            "reps": 3,
+            "duration_seconds": 5.0
+          },
+          "camp_doses": {},
+          "readiness_doses": {},
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop for worsening symptoms, dizziness, new headache, numbness or weakness."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://plr.cht.nhs.uk/download/1077/Neck%20Strength%20and%20stability%20Exercises%20A4"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "clinician_cleared_gentle_self_resistance",
+            "no_neck_motion_or_added_load"
+          ]
         }
       ],
       "blocked_regions": [
@@ -5662,12 +6128,29 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Current episode loading permission after clinician assessment.",
+          "add_requirements": [
+            {
+              "requirement_id": "neck_tightness_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "neck_tightness_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "sources": [
+                "https://plr.cht.nhs.uk/download/1077/Neck%20Strength%20and%20stability%20Exercises%20A4"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "46faaee4643e5e6a02eb94e82b13afae47c9b66a988ce2a451296e0c9454002e"
+      "content_hash": "b15b3c0aad23c32a3da9df8b82fec81a22a86ff1b2d136d7c2df0f895288b1d5"
     },
     {
       "policy_id": "shoulder_tightness",
@@ -5772,12 +6255,13 @@
     },
     {
       "policy_id": "neck_soreness",
-      "version": 2,
+      "version": 3,
       "region": "neck",
       "injury_type": "soreness",
       "pathway_family": "nonspecific_msk_symptoms",
       "evidence_sources": [
-        "https://www.nhs.uk/symptoms/neck-pain-and-stiff-neck/"
+        "https://www.nhs.uk/symptoms/neck-pain-and-stiff-neck/",
+        "https://plr.cht.nhs.uk/download/1077/Neck%20Strength%20and%20stability%20Exercises%20A4"
       ],
       "prescriptions": [
         {
@@ -5801,6 +6285,41 @@
           "sources": [
             "https://www.nhs.uk/symptoms/neck-pain-and-stiff-neck/"
           ]
+        },
+        {
+          "drill_id": "neck_stiffness_gentle_isometric_side_press",
+          "bank_hash": "fc2999ca4180f6906a55ca454308640a1bbbdbb1b3d7f3dca3303b2aaf926630",
+          "stage": "load",
+          "instructions": "After a clinician has assessed your neck stiffness and cleared this exercise, sit upright and place your hand against the side of your head. Gently press into your hand without tilting your head. Hold for five seconds, then relax. Stop if symptoms increase or you notice dizziness, arm symptoms or a new headache.",
+          "dose": {
+            "sets": 1,
+            "reps": 3,
+            "duration_seconds": 5.0
+          },
+          "camp_doses": {},
+          "readiness_doses": {},
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop for worsening symptoms, dizziness, new headache, numbness or weakness."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://plr.cht.nhs.uk/download/1077/Neck%20Strength%20and%20stability%20Exercises%20A4"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "clinician_cleared_gentle_self_resistance",
+            "no_neck_motion_or_added_load"
+          ]
         }
       ],
       "blocked_regions": [
@@ -5810,12 +6329,29 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Current episode loading permission after clinician assessment.",
+          "add_requirements": [
+            {
+              "requirement_id": "neck_soreness_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "neck_soreness_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "sources": [
+                "https://plr.cht.nhs.uk/download/1077/Neck%20Strength%20and%20stability%20Exercises%20A4"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "02b1e4ca4c0adf7d37c5bdc639b42a9a1cb268d81fa020757ad2df3d423d0f91"
+      "content_hash": "2bc318e7f2b268849c6bbd7ccf0a4dea3b3c7ae9ec9ac471e008826a14d8472c"
     },
     {
       "policy_id": "shoulder_soreness",

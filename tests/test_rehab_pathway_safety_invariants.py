@@ -46,18 +46,12 @@ def test_shipped_policies_match_the_pre_migration_file_exactly():
 @pytest.mark.parametrize("policy_id", [p.policy_id for p in load_clinical_policies()])
 def test_shipped_profiles_cannot_enter_a_higher_stage(policy_id):
     shipped = next(p for p in load_clinical_policies() if p.policy_id == policy_id)
-    calm_only = (policy_id == "wrist_impingement" or shipped.injury_type == "hyperextension"
-                 or policy_id in {f"{r}_contusion" for r in ["heel", "shin"]}
-                     or policy_id in {'lower_back_stiffness', 'hand_pain', 'fingers_pain'})
-    expected_stage = "calm" if calm_only else "restore"
-    assert shipped.live_stages == (["calm","restore","load"] if policy_id in {"achilles_tendonitis", "elbow_tendonitis", "ankle_sprain", "shoulder_tendonitis"} else
-        ["calm"] if expected_stage == "calm" else ["calm","restore"])
-    assert not any(t.promotable for t in (shipped.transitions[1:] if policy_id in {"achilles_tendonitis", "elbow_tendonitis", "ankle_sprain", "shoulder_tendonitis"} else shipped.transitions))
-    assert bool(shipped.transitions[0].promotable) == (policy_id in {"achilles_tendonitis", "elbow_tendonitis", "ankle_sprain", "shoulder_tendonitis"})
+    expected_stage = "restore"
+    assert shipped.live_stages in (["calm", "restore"], ["calm", "restore", "load"])
+    assert not any(t.promotable for t in shipped.transitions[1:])
+    assert shipped.transitions[0].promotable == ("load" in shipped.live_stages)
     region, kind = shipped.region, shipped.injury_type
     row = injury(body_region=region, canonical_location=region, injury_type=kind, description=f"{region} {kind}")
-    if expected_stage == "calm":
-        row["rehab_stage"] = "calm"
     drill_id = next(p.drill_id for p in shipped.prescriptions if p.stage == expected_stage)
     drill = next(d for g in get_rehab_bank() for d in g["drills"] if d["id"] == drill_id)
     ideal = [event(n, drill=drill, policy_id=policy_id, completion="quantified") for n in range(1, 6)]
@@ -66,9 +60,7 @@ def test_shipped_profiles_cannot_enter_a_higher_stage(policy_id):
         raw["event_json"]["demand"]["target_regions"] = [region]
     decision = resolve_injury_policy(row, policies=(shipped,), bank=get_rehab_bank(), exposures=ideal)
     assert decision["stage"] == expected_stage
-    if expected_stage == "calm":
-        assert "next_transition" not in decision["progression"]
-    elif policy_id == "elbow_tendonitis":
+    if policy_id == "elbow_tendonitis":
         next_transition = decision["progression"]["next_transition"]
         assert next_transition["status"] == "blocked" and next_transition["target_stage_live"]
         assert next_transition["reason_codes"] == ["elbow_lateral_applicability_not_confirmed"]
@@ -89,8 +81,10 @@ def test_shipped_profiles_cannot_enter_a_higher_stage(policy_id):
         assert decision["progression"]["next_transition"]["reason_codes"] == ["rehabilitation_loading_not_reported"]
     elif policy_id == "achilles_tendonitis":
         assert decision["progression"]["next_transition"]["reason_codes"] == ["rehabilitation_loading_not_reported"]
-    else:
+    elif "load" not in shipped.live_stages:
         assert decision["progression"]["next_transition"]["reason_codes"] == ["no_clinical_criteria_declared"]
+    else:
+        assert decision["progression"]["next_transition"]["status"] == "blocked"
 
 
 # 4. Shared safety/data rules alone never promote, in any family.
