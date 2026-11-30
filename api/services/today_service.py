@@ -3490,6 +3490,9 @@ def _build_today_command_view(
             live["session"]["completion_status"] = completion_status_of(started)
         _apply_rehab_session_hold(injuries, live)
         view.live_prescription = live
+        if live:
+            from .exercise_media import load_media_index, resolve_session_exercise_media
+            view.exercise_media = resolve_session_exercise_media(live["session"], load_media_index(store))
         view.effective_clinician_clearance = effective_clinician_clearance(injuries)
         view.delayed_rehab_prompts = delayed_rehab_prompts(store, athlete_id, training_day, athlete_timezone)
         return view
