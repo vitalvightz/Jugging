@@ -556,8 +556,19 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
     paint-order: stroke fill;
     vector-effect: non-scaling-stroke;
     stroke: color-mix(in srgb, var(--brand-red) 72%, var(--text-primary));
+    stroke-opacity: 0;
+  }
+  .today-injury-summary-row .anatomy-highlight {
+    animation: today-injury-region-pulse 4.8s ease-out 180ms infinite both;
+  }
+  .injury-sheet-lead .anatomy-highlight {
     animation: injury-region-pulse 950ms ease-out 180ms 2 both;
   }
+}
+@keyframes today-injury-region-pulse {
+  0%, 100% { stroke-width: 0; stroke-opacity: 0; }
+  4% { stroke-opacity: 0.85; }
+  20%, 99% { stroke-width: 5px; stroke-opacity: 0; }
 }
 @keyframes injury-region-pulse {
   0% { stroke-width: 0; stroke-opacity: 0; }
