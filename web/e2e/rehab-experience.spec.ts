@@ -12,7 +12,7 @@ import pathways from "../../data/rehab_pathways.json";
 const bruise = pathways.profiles.find(profile => profile.policy_id === "shoulder_contusion")!.prescriptions
   .find(prescription => prescription.drill_id === "shoulder_contusion_recovery_support")!;
 const cases = { chest: fixtures.chest, achilles: fixtures.achilles, ...bankFixtures, ...progressionFixtures, ...expansionFixtures };
-async function setup(page: Page, baseURL: string, name: keyof typeof cases, videoId?: string, readinessHold = false, showBruise = false, appearance: "light" | "dark" = "dark") {
+async function setup(page: Page, baseURL: string, name: keyof typeof cases, videoId?: string, readinessHold = false, showBruise = false, appearance: "light" | "dark" = "dark", exerciseKey?: string) {
   await isolateFromNetwork(page, baseURL);
   const { view, profile: sourceProfile } = structuredClone(cases[name]);
   // Presentation regression: change today's schedule only, preserving the
@@ -34,6 +34,10 @@ async function setup(page: Page, baseURL: string, name: keyof typeof cases, vide
     rehab_drill_id: bruise.drill_id, instructions: bruise.instructions, stop_rules: bruise.stop_when,
     source_references: bruise.sources, frequency: bruise.frequency,
   });
+  if (exerciseKey) {
+    block.exercise_key = exerciseKey;
+    delete (view.exercise_media as Record<string, unknown>)[`exercise:${exerciseKey}`];
+  }
   if (videoId) Object.assign(view.exercise_media, { [`exercise:${block.exercise_key}`]: {
     provider: "youtube", video_id: videoId, start_s: 0, source: "curated",
   } });
@@ -434,5 +438,44 @@ for (const [width, appearance] of [
     await expect(trigger).toBeFocused();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(errors).toEqual([]);
+  });
+}
+
+
+for (const demo of [
+  { key: "hip-impingement-90-90-hip-switches", mode: "slideshow" },
+  { key: "groin-strain-supine-ball-squeeze", mode: "static" },
+  { key: "hip-impingement-90-90-hip-switches", mode: "video" },
+  { key: "unmapped-rehab", mode: "guide" },
+] as const) {
+  test(`rehab image media renders ${demo.mode} at 320px`, async ({ page, baseURL }) => {
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const { block } = await setup(page, baseURL!, "chest", demo.mode === "video" ? "AAAAAAAAAAA" : undefined,
+      false, false, "dark", demo.key);
+    await page.getByRole("button", { name: "Start rehab", exact: true }).click();
+    const sheet = page.getByRole("dialog", { name: block.display_name, exact: true });
+    const image = sheet.locator(".rehab-image-frame img");
+    const playVideo = sheet.getByRole("button", { name: `Play ${block.display_name} demo` });
+    if (demo.mode === "static" || demo.mode === "slideshow") {
+      await expect(image).toHaveAttribute("src", `/rehab-demos/${demo.key}-1.webp`);
+      await expect.poll(() => image.evaluate(element => (element as HTMLImageElement).naturalWidth)).toBe(960);
+      if (demo.mode === "slideshow") {
+        await sheet.getByRole("button", { name: "Show finish" }).click();
+        await expect(image).toHaveAttribute("src", `/rehab-demos/${demo.key}-2.webp`);
+        await sheet.getByRole("button", { name: "Play demo", exact: true }).click();
+        await expect(image).toHaveAttribute("src", `/rehab-demos/${demo.key}-1.webp`);
+        await sheet.getByRole("button", { name: "Pause demo" }).click();
+      } else {
+        await expect(sheet.getByRole("button", { name: "Show finish" })).toHaveCount(0);
+      }
+      await expect(playVideo).toHaveCount(0);
+    } else {
+      await expect(image).toHaveCount(0);
+      await expect(playVideo).toHaveCount(demo.mode === "video" ? 1 : 0);
+    }
+    await expect(sheet.locator(".rehab-guide-how")).toBeVisible();
+    expect(await sheet.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 }

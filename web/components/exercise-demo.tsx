@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import {
   createContext,
   useContext,
@@ -59,6 +61,83 @@ export function useExerciseMedia(
   const media = key ? map[`${EXERCISE_KEY_MEDIA_PREFIX}${key}`] : displayName ? map[displayName] : undefined;
   return media && media.provider === "youtube" && typeof media.video_id === "string"
     && /^[A-Za-z0-9_-]{11}$/.test(media.video_id) ? media : null;
+}
+
+const rehabImageFrames: Readonly<Record<string, readonly [string, string?]>> = {
+  "hip-impingement-90-90-hip-switches": [
+    "Lying on the back with the pelvis supported, knees bent and feet resting on the mat.",
+    "The affected knee falls slightly outward while the foot and pelvis remain supported.",
+  ],
+  "achilles-unspecified-isometric-toe-presses-against-wall": [
+    "Sitting on the floor with legs extended, arms braced behind and toes pressing into the wall without ankle movement.",
+  ],
+  "elbow-unspecified-pronation-supination-with-dowel": [
+    "Seated with the elbow bent at the side, palm turned slightly up and the other hand supporting the lightweight dowel.",
+    "The palm turns slightly down with the elbow still at the side and the other hand still supporting the dowel.",
+  ],
+  "groin-strain-supine-ball-squeeze": [
+    "Lying with knees bent, feet supported and hips down, gently squeezing a soft ball between the knees.",
+  ],
+  "toe-sprain-toe-off-isometric-presses": [
+    "Seated with the foot flat on level ground, gently pressing down through the forefoot without lifting the heel.",
+  ],
+  "triceps-strain-overhead-band-triceps-extensions": [
+    "Standing with the light band held behind the back, upper elbow comfortably overhead and bent.",
+    "The upper elbow straightens partway while the lower hand keeps the light band setup fixed.",
+  ],
+  "ankle-impingement-seated-light-band-press": [
+    "Sitting with the working leg supported, ankle neutral and light band looped around the forefoot.",
+    "The supported foot points slightly into the band.",
+  ],
+};
+
+export function hasRehabImageDemo(exerciseKey?: string | null): boolean {
+  return Boolean(exerciseKey && Object.hasOwn(rehabImageFrames, exerciseKey));
+}
+
+export function RehabImageDemo({ exerciseKey }: { exerciseKey?: string | null }) {
+  if (!exerciseKey || !hasRehabImageDemo(exerciseKey)) return null;
+  return <RehabImageFrames key={exerciseKey} exerciseKey={exerciseKey} frames={rehabImageFrames[exerciseKey]} />;
+}
+
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+
+function subscribeReducedMotion(onChange: () => void) {
+  const preference = window.matchMedia(REDUCED_MOTION);
+  preference.addEventListener("change", onChange);
+  return () => preference.removeEventListener("change", onChange);
+}
+
+function RehabImageFrames({ exerciseKey, frames }: { exerciseKey: string; frames: readonly [string, string?] }) {
+  const [finish, setFinish] = useState(false);
+  const [playOverride, setPlayOverride] = useState<boolean | null>(null);
+  const dynamic = Boolean(frames[1]);
+  const reducedMotion = useSyncExternalStore(
+    subscribeReducedMotion, () => window.matchMedia(REDUCED_MOTION).matches, () => true,
+  );
+  const playing = dynamic && (playOverride ?? !reducedMotion);
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setInterval(() => setFinish(current => !current), 2000);
+    return () => window.clearInterval(timer);
+  }, [playing]);
+
+  return <div className="ex-demo" aria-label="Illustrated exercise demonstration">
+    <div className="ex-demo-frame rehab-image-frame">
+      <Image unoptimized fill sizes="(max-width: 600px) 100vw, 600px"
+        src={`/rehab-demos/${exerciseKey}-${finish ? 2 : 1}.webp`}
+        alt={(finish ? frames[1] : frames[0]) ?? frames[0]} />
+    </div>
+    {dynamic ? <div className="rehab-image-controls">
+      <span>{finish ? "Finish position" : "Start position"}</span>
+      <button type="button" className="ghost-button" onClick={() => setPlayOverride(!playing)}>
+        {playing ? "Pause demo" : "Play demo"}
+      </button>
+      <button type="button" className="ghost-button" onClick={() => { setPlayOverride(false); setFinish(current => !current); }}>
+        {finish ? "Show start" : "Show finish"}
+      </button>
+    </div> : null}
+  </div>;
 }
 
 // ---------------------------------------------------------------------------
