@@ -403,7 +403,8 @@ def parse_import_row(row: dict[str, str]) -> tuple[dict[str, Any] | None, str | 
     url = (row.get("youtube_url") or "").strip()
     if not url:
         return None, None
-    key = normalize_exercise_key(row.get("exercise_key") or row.get("example_name"))
+    rehab = row.get("block_type") == "rehab"
+    key = normalize_exercise_key(row.get("exercise_key") or (None if rehab else row.get("example_name")))
     if not key:
         return None, "missing exercise_key"
     if len(key) > _MAX_KEY_LENGTH:
@@ -419,6 +420,11 @@ def parse_import_row(row: dict[str, str]) -> tuple[dict[str, Any] | None, str | 
         return None, "start_s / end_s must be whole seconds"
     if start_s < 0 or (end_s is not None and end_s <= start_s):
         return None, "end_s must be after start_s"
+    if rehab:
+        if not (row.get("start_s") or "").strip() or end_s is None or end_s > 30:
+            return None, "rehab requires explicit 0 <= start_s < end_s <= 30"
+        if (row.get("aliases") or "").strip():
+            return None, "rehab media requires an exact exercise_key without aliases"
     source = (row.get("source") or "curated").strip().lower() or "curated"
     if source not in {"curated", "coach"}:
         return None, f"source must be curated or coach, got {source!r}"
@@ -430,7 +436,7 @@ def parse_import_row(row: dict[str, str]) -> tuple[dict[str, Any] | None, str | 
         }
     )
     example = normalize_exercise_key(row.get("example_name"))
-    if example and example != key and example not in aliases:
+    if not rehab and example and example != key and example not in aliases:
         aliases.append(example)
     return (
         {
