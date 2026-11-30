@@ -720,6 +720,10 @@ export function notifyChatMessage(token: string, messageId: number): Promise<voi
 }
 
 /** Short links to the photos and voice notes on up to 30 chat messages, in one call. */
+export function getChatSessionDetails(token: string, messageId: number): Promise<SessionDetails> {
+  return readJson(`/api/chats/messages/${messageId}/session`, { token });
+}
+
 export function getChatFiles(token: string, messageIds: number[], signal?: AbortSignal): Promise<ChatFile[]> {
   return readJson<ChatFile[]>(`/api/chats/files?ids=${messageIds.join(",")}`, { token, signal });
 }

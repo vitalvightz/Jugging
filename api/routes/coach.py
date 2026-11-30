@@ -182,30 +182,62 @@ class _RuntimePlanReads:
         return self._store.get_plan_runtime_for_athlete(plan_id, athlete_id)
 
 
+def resolve_connected_fighter(store: AppStore, coach: ProfileRecord, fighter_id: str) -> ConnectedFighter:
+    connection = (store.get_accepted_coach_connection(coach.athlete_id, fighter_id)
+                  if coach.role in {"coach", "admin"} and coach.access_status == "approved" else None)
+    # Defend the boundary as well as the scoped query.
+    if (not connection or connection.get("status") != "accepted"
+            or str(connection.get("coach_id")) != coach.athlete_id
+            or str(connection.get("athlete_id")) != fighter_id):
+        raise HTTPException(status_code=404, detail="Fighter not found.")
+    row = store.get_profile(fighter_id)
+    athlete = _map_profile_row(row) if row else None
+    if athlete is None or athlete.role != "athlete" or athlete.access_status != "approved":
+        raise HTTPException(status_code=404, detail="Fighter not found.")
+    health = evaluate_profile_compliance(athlete).health_consent_granted
+    return ConnectedFighter(athlete, coach, health, health and connection.get("share_recovery") is True,
+                            health and connection.get("share_injuries") is True,
+                            health and connection.get("share_weight") is True,
+                            connection.get("allow_session_logging") is True,
+                            health and connection.get("share_media") is True)
+
+
+def coach_session_record(store: AppStore, fighter: ConnectedFighter, source: Literal["unlxck", "external"],
+                         entry_id: str, *, in_chat: bool = False, athlete_shared: bool = False) -> SessionDetails:
+    athlete_id = fighter.profile.athlete_id
+    share_injuries = fighter.share_injuries or (athlete_shared and fighter.health_consent)
+    details = session_details(store, athlete_id, source, entry_id,
+                              health_consent_granted=share_injuries, include_run_history=not in_chat)
+    session = {"history_editable": False, "takeaway": "", "notes": None, "modification_reason": None}
+    can_feedback = fighter.health_consent
+    message = details.message
+    blocks = details.blocks
+    if not share_injuries:
+        # Neither the title, an exercise name nor the notice may reveal
+        # unshared rehab work, including inside a mixed strength session.
+        blocks = [block for block in blocks if not _names_health(block.name)]
+        message = None if blocks else MISSING_DETAILS
+        row = store.get_session_completion_by_id(athlete_id, entry_id) if source == "unlxck" else None
+        if source == "unlxck" and (row is None or _is_health_session(row)):
+            can_feedback = False
+        if (row and _is_health_session(row)) or _names_health(details.session.title):
+            session.update(title=MASKED_TITLE, session_type=None)
+    return details.model_copy(update={
+        "coach_feedback_allowed": can_feedback and not in_chat,
+        "session": details.session.model_copy(update=session),
+        "blocks": [block.model_copy(update={"notes": None}) for block in blocks],
+        "sparring": details.sparring.model_copy(update={"notes": None}) if details.sparring else None,
+        "message": message,
+    })
+
+
 def build_coach_router(*, require_profile, get_store) -> APIRouter:
     router = APIRouter(tags=["coach"])
 
     def connected_fighter(athlete_id: UUID,
                           coach: ProfileRecord = Depends(require_profile),
                           store: AppStore = Depends(get_store)) -> ConnectedFighter:
-        fighter_id = str(athlete_id)
-        connection = (store.get_accepted_coach_connection(coach.athlete_id, fighter_id)
-                      if coach.role in {"coach", "admin"} and coach.access_status == "approved" else None)
-        # Defend the boundary as well as the scoped query.
-        if (not connection or connection.get("status") != "accepted"
-                or str(connection.get("coach_id")) != coach.athlete_id
-                or str(connection.get("athlete_id")) != fighter_id):
-            raise HTTPException(status_code=404, detail="Fighter not found.")
-        row = store.get_profile(fighter_id)
-        athlete = _map_profile_row(row) if row else None
-        if athlete is None or athlete.role != "athlete" or athlete.access_status != "approved":
-            raise HTTPException(status_code=404, detail="Fighter not found.")
-        health = evaluate_profile_compliance(athlete).health_consent_granted
-        return ConnectedFighter(athlete, coach, health, health and connection.get("share_recovery") is True,
-                                health and connection.get("share_injuries") is True,
-                                health and connection.get("share_weight") is True,
-                                connection.get("allow_session_logging") is True,
-                                health and connection.get("share_media") is True)
+        return resolve_connected_fighter(store, coach, str(athlete_id))
 
     def authored_plan(plan_id: UUID, fighter: ConnectedFighter = Depends(connected_fighter),
                       store: AppStore = Depends(get_store)):
@@ -427,30 +459,7 @@ def build_coach_router(*, require_profile, get_store) -> APIRouter:
     def fighter_session_details(source: Literal["unlxck", "external"], entry_id: UUID,
                                 fighter: ConnectedFighter = Depends(connected_fighter),
                                 store: AppStore = Depends(get_store)):
-        athlete_id = fighter.profile.athlete_id
-        details = session_details(store, athlete_id, source, str(entry_id),
-                                  health_consent_granted=fighter.share_injuries)
-        session = {"history_editable": False, "takeaway": "", "notes": None, "modification_reason": None}
-        can_feedback = fighter.health_consent
-        message = details.message
-        blocks = details.blocks
-        if not fighter.share_injuries:
-            # Neither the title, an exercise name nor the notice may reveal
-            # unshared rehab work, including inside a mixed strength session.
-            blocks = [block for block in blocks if not _names_health(block.name)]
-            message = None if blocks else MISSING_DETAILS
-            row = store.get_session_completion_by_id(athlete_id, str(entry_id)) if source == "unlxck" else None
-            if source == "unlxck" and (row is None or _is_health_session(row)):
-                can_feedback = False
-            if (row and _is_health_session(row)) or _names_health(details.session.title):
-                session.update(title=MASKED_TITLE, session_type=None)
-        return details.model_copy(update={
-            "coach_feedback_allowed": can_feedback,
-            "session": details.session.model_copy(update=session),
-            "blocks": [block.model_copy(update={"notes": None}) for block in blocks],
-            "sparring": details.sparring.model_copy(update={"notes": None}) if details.sparring else None,
-            "message": message,
-        })
+        return coach_session_record(store, fighter, source, str(entry_id))
 
     @router.get("/api/coach/fighters/{athlete_id}/weight", response_model=CoachFighterWeight)
     def fighter_weight(fighter: ConnectedFighter = Depends(connected_fighter),
