@@ -193,12 +193,11 @@ export function TodayScreen() {
   const trainingSummary = useMemo((): TrainingSummary | null => {
     if (!state) return null;
     const decision = resolveTodayDecision(state);
-    const prescription = state.live_prescription;
     return {
       tier: decision.authoritativeTier,
       held: decision.blocksCurrentSession,
-      prescription: JSON.stringify(prescription
-        ? [prescription.safety_hold ?? false, prescription.rehab_only ?? false, prescription.changes ?? []] : null),
+      // The revision covers the whole prescription; only today's session counts.
+      prescription: decision.sessionIsToday ? state.live_prescription?.revision ?? "" : "",
     };
   }, [state]);
   const mergedExerciseMedia = useMemo(

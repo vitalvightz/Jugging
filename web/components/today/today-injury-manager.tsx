@@ -595,7 +595,11 @@ export function TodayInjuryManager({
       // One fresh command after both writes, including a failed delayed answer.
       // Do not spend a full Today build between two parts of the same tap.
       if (injurySaved) {
-        if (await refreshInjury() && confirmation) setSavedConfirmation({ text: confirmation, before });
+        // Resolving the last injury without consent removes this panel on
+        // refresh, so that confirmation is shown now, without a training claim.
+        const panelLeaves = status === "resolved" && !healthConsentGranted && openInjuries.length === 1;
+        if (confirmation && panelLeaves) showToast(confirmation, { tone: "success" });
+        if (await refreshInjury() && confirmation && !panelLeaves) setSavedConfirmation({ text: confirmation, before });
       } else {
         writeInFlight.current = false;
         setPendingFlagId(null);
