@@ -170,6 +170,60 @@ def test_generic_strength_demo_does_not_require_combat_context():
     assert result.context_matches is True
 
 
+def _rehab_row(**overrides):
+    return _row(
+        **{
+            "block_type": "rehab",
+            "review_sport": "rehabilitation",
+            "review_context": "Seated, supported, no weight, comfortable range.",
+            "review_context_required": "true",
+            **overrides,
+        }
+    )
+
+
+def test_rehab_prompt_checks_prescription_instead_of_combat_context():
+    prompt = review.build_prompt(_rehab_row())
+    assert "REQUIRED REHAB CONTEXT" in prompt
+    assert "Seated, supported, no weight, comfortable range." in prompt
+    assert "first 30 seconds" in prompt
+    assert "one complete repetition" in prompt
+    assert "hold mechanics" in prompt
+    assert "REQUIRED SPORT CONTEXT" not in prompt
+    assert "two clean, complete reps" not in prompt
+
+
+@pytest.mark.parametrize(
+    ("start", "end", "context_matches", "verdict", "segment"),
+    [
+        ("00:00", "00:30", True, "match", (0, 30)),
+        ("00:12", "00:31", True, "partial", (None, None)),
+        ("00:42", "00:54", True, "partial", (None, None)),
+        ("00:00", "00:00", True, "partial", (None, None)),
+        ("00:04", "00:14", False, "partial", (4, 14)),
+    ],
+)
+def test_rehab_review_requires_exact_context_and_first_30_seconds(
+    start, end, context_matches, verdict, segment
+):
+    answer = _answer(segment_start=start, segment_end=end, context_matches=context_matches)
+    result = _reviewer({URL_A: answer}).review(URL_A, _rehab_row())
+    assert result.verdict == verdict
+    assert (result.start_s, result.end_s) == segment
+    assert review.is_strong_match(result) is (verdict == "match")
+
+
+def test_rehab_review_does_not_publish_candidate_or_segment():
+    row = _rehab_row()
+    result = _reviewer({URL_A: _answer(segment_start="00:04", segment_end="00:14")}).review(URL_A, row)
+    updated = review.apply_outcome(row, review.RowOutcome(best=result), model="test")
+    assert updated["ai_verdict"] == "match"
+    assert updated["ai_start_s"] == "4"
+    assert updated["ai_end_s"] == "14"
+    assert updated["suggested_url"] == URL_A
+    assert updated["youtube_url"] == updated["start_s"] == updated["end_s"] == ""
+
+
 # -- API calls -----------------------------------------------------------------
 
 
