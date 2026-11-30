@@ -262,15 +262,17 @@ function getInjuryType(injury: InjuryFlagRecord): string {
 
 // Resolve the icon for legacy display labels without changing the stored type.
 function displayedInjuryType(injury: InjuryFlagRecord, label: string, detail: string): InjuryIconType {
+  const canonical = injury.display_injury_type;
+  if (canonical === "infection" || canonical === "hernia" || canonical === "post_surgery") return canonical;
+  const recognized = recognizedTodayInjuryType(canonical);
+  if (recognized && TODAY_OTHER_INJURY_TYPES[recognized as TodayOtherInjuryType]?.serious) return recognized;
+
   const description = writeInjuryImpact(injury.description, "");
   const specific = readTodayOtherInjuryType(description);
   if (specific) return specific;
   const firstSegment = description.split(". ", 1)[0].trim().toLowerCase();
   if (firstSegment === "soreness" || firstSegment === "tightness" || firstSegment === "bruise") return firstSegment;
 
-  const canonical = injury.display_injury_type;
-  if (canonical === "infection" || canonical === "hernia" || canonical === "post_surgery") return canonical;
-  const recognized = recognizedTodayInjuryType(canonical);
   if (recognized) return recognized;
   if (canonical === null) return "other";
   const labels = [label, detail].map(value => normalizeInjuryLabel(value).toLowerCase());

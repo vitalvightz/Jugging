@@ -1,6 +1,7 @@
 "use client";
 
 import { formatRecognizedInjuryArea } from "@/components/injury-note-lookup";
+import anatomyAliases from "@/lib/body-map-aliases.generated.json";
 import Link from "next/link";
 import { ActionLink } from "@/components/action-link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -2091,12 +2092,12 @@ export function PlanIntakeForm() {
   }
 
   function hasAddedInjuryNoteSuggestion(suggestion: InjuryNoteSuggestion, side: string, area: string) {
-    const canonical = formatRecognizedInjuryArea(suggestion.location, side).toLowerCase();
-    return guidedInjuries.some(injury => {
-      if (!area) return injury.notes === suggestion.detail;
-      const existing = injury.area.trim().toLowerCase();
-      return existing === area.toLowerCase() || existing === canonical;
-    });
+    const aliases = anatomyAliases[suggestion.location as keyof typeof anatomyAliases] ?? [];
+    const equivalentAreas = [area, ...[suggestion.location, ...aliases].map(alias => formatRecognizedInjuryArea(alias, side))]
+      .map(value => value.toLowerCase());
+    return guidedInjuries.some(injury => area
+      ? equivalentAreas.includes(injury.area.trim().toLowerCase())
+      : injury.notes === suggestion.detail);
   }
 
   function addInjuryNoteSuggestion(suggestion: InjuryNoteSuggestion, side: string) {

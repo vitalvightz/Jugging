@@ -1857,6 +1857,8 @@ test("saved injuries show the canonical type icon and normalized highlight", () 
       description: "pulled it", canonical_location: "obliques", display_injury_type: "strain" },
     { ...BLISTER, id: "unknown", body_area: "Unrecognised", label: "Unrecognised",
       description: "", display_injury_type: null },
+    { ...BLISTER, id: "rupture", body_area: "Left Achilles", label: "Left Achilles rupture",
+      description: "pain. ruptured Achilles", display_injury_type: "tendon_rupture" },
   ]);
   try {
     const icons = [...container.querySelectorAll(".today-injury-summary-icon")];
@@ -1864,6 +1866,7 @@ test("saved injuries show the canonical type icon and normalized highlight", () 
     assert.ok(icons[0]?.querySelector('[data-icon="zap"]'));
     assert.equal(icons[1]?.querySelector(".anatomy-highlight"), null);
     assert.ok(icons[1]?.querySelector('[data-icon="ellipsis"]'));
+    assert.ok(icons[2]?.querySelector('[data-icon="unlink"]'));
   } finally {
     unmountMain(container, root);
   }
