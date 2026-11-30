@@ -14263,28 +14263,19 @@ html[data-theme="light"] {
   --shadow-stat: 0 0 #0000;
 }
 
-/* Light: flat silver with one blood spatter in the bottom-right corner. On
-   phones the tab bar frames it; wider screens put its core half off the
-   corner so the spray reaches into the page. */
+/* Light Velocity: the dark design in silver. Flat tones and hard edges
+   only, no colour or glow. */
 html[data-theme="light"] {
   background: #f1f2f4;
   color: var(--text-primary);
 }
 
 html[data-theme="light"] body::before {
-  background: url("/brand/spatter.svg") right -19vmin bottom -21vmin / 66vmin 66vmin no-repeat;
-}
-
-@media (min-width: 721px) {
-  html[data-theme="light"] body::before {
-    background-position: right calc(-48px - 52.8vmin) bottom calc(-48px - 52.8vmin);
-    background-size: 110vmin 110vmin;
-  }
+  background: linear-gradient(118deg, transparent 0 58%, #e7e9ec 58% 100%);
 }
 
 html[data-theme="light"] body::after {
-  background: none;
-  clip-path: none;
+  background: repeating-linear-gradient(118deg, rgba(23, 26, 33, 0.05) 0 1px, transparent 1px 9px);
 }
 
 html[data-theme="light"] .athlete-profile-role-badge {
