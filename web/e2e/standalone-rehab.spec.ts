@@ -8,6 +8,12 @@ async function setup(page: Page, baseURL: string, variant: keyof typeof fixtures
   await isolateFromNetwork(page, baseURL);
   const source = structuredClone(fixtures[variant]);
   const view = source.view as unknown as TodayCommandView;
+  if (variant === "available") {
+    const key = view.live_prescription!.session.blocks![0].exercise_key!;
+    view.exercise_media = { [`exercise:${key}`]: {
+      provider: "youtube", video_id: "AAAAAAAAAAA", start_s: 5, end_s: 9, source: "curated",
+    } };
+  }
   const profile = { ...source.profile, profile: { ...source.profile.profile,
     private_trial_ack_at: "2026-10-05T12:00:00Z" } };
   const now = new Date(`${view.today.training_day}T12:05:00Z`);
@@ -62,7 +68,9 @@ for (const width of [375, 1280]) {
     await access.click();
     const exercise = page.locator(`[id="${decodeURIComponent(target!.slice(1))}"]`);
     await expect(exercise).toBeVisible();
+    await expect(exercise.locator(".ex-row-thumb")).toBeVisible();
     await exercise.getByRole("button").first().click();
+    await expect(page.getByRole("dialog").getByRole("button", { name: /Play .* demo/ })).toBeVisible();
     await expect(page.getByRole("dialog").getByRole("region", { name: "How to perform" })).toBeVisible();
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Complete rehab as shown", exact: true }).click();
