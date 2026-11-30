@@ -2081,7 +2081,7 @@ for (const width of [320, 1280]) {
         } },
         recent_log: [{ date: "2026-11-14", kind: "rehab", label: "Hamstring rehab", felt: "same", next_day: "waiting" }],
       },
-      { injury_id: "injury-2", stage: null, live_stages: [], impact_rise: null,
+      { injury_id: "injury-2", stage: null, outcome: "medical_review", live_stages: [], impact_rise: null,
         display_injury_type: "sprain", canonical_location: "ankle", side: "right" },
     ] } }));
     await page.goto(`/coach/fighters/${fighterId}`);
@@ -2110,6 +2110,8 @@ for (const width of [320, 1280]) {
     await details.screenshot({ path: `test-results/coach-injury-details-${width}.png` });
     await details.getByRole("button", { name: /Progression checks/ }).click();
     const checks = page.getByRole("dialog", { name: "Progression requirements" });
+    await expect(checks.getByText("1/2 progression requirements met")).toBeVisible();
+    await expect(checks.getByText("Waiting for the athlete’s next-day check-in.", { exact: false })).toBeVisible();
     await expect(checks).toContainText("Next-day check-in");
     await expect(checks).toContainText("Hamstring rehab");
     await page.keyboard.press("Escape");
@@ -2118,6 +2120,10 @@ for (const width of [320, 1280]) {
     await page.keyboard.press("Escape");
     await expect(details).toHaveCount(0);
     await expect(trigger).toBeFocused();
+    await ankle.getByRole("button").click();
+    await expect(details).toContainText("Medical review required");
+    await expect(details).toContainText("The athlete should get this injury checked before training.");
+    await expect(details.locator(".injury-stage-meter")).toHaveCount(0);
   });
 }
 

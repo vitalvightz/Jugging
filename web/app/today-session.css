@@ -623,7 +623,7 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
   background: var(--border-strong);
 }
 
-.injury-stage-meter-steps > span[data-complete="true"]::before { background: #54bf91; }
+.injury-stage-meter-steps > span[data-complete="true"]::before { background: var(--success-ink); }
 .injury-stage-meter-steps > span[data-current="true"]::before { background: var(--progress-gold); }
 .injury-stage-meter-steps > span[data-current="true"] { color: var(--text-primary); font-weight: 600; }
 .injury-stage-name { display: block; margin-top: 5px; font-size: var(--type-label-sm); }

@@ -95,6 +95,21 @@ def test_history_and_details_show_recorded_work_without_private_notes(camp):
         assert method(f"{BASE}/training/history/unlxck/{row['id']}", headers=AS_COACH).status_code == 405
 
 
+def test_read_only_injury_rehab_hides_stage_for_skin_and_keeps_medical_review(camp):
+    client, store, _ = camp
+    skin = store.create_injury_flag(FIGHTER, dict(body_area="Left foot", description="Blister on left foot",
+                                                severity="mild", status="open", side="left"))
+    serious = store.create_injury_flag(FIGHTER, dict(body_area="Right knee", description="Knee fracture",
+                                                   severity="severe", status="open", side="right"))
+    response = client.get(BASE + "/injuries/rehab", headers=AS_COACH)
+    assert response.status_code == 200
+    rows = {row["injury_id"]: row for row in response.json()["injuries"]}
+    assert rows[skin["id"]]["stage"] is None
+    assert rows[skin["id"]]["progression"] is None
+    assert rows[serious["id"]]["stage"] is None
+    assert rows[serious["id"]]["outcome"] == "medical_review"
+
+
 @pytest.mark.parametrize("withhold", ["connection", "athlete"])
 def test_unshared_health_detail_stays_hidden(camp, withhold):
     client, store, connection = camp

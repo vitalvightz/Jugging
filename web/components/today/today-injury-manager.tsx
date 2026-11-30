@@ -1110,7 +1110,7 @@ export function TodayInjuryManager({
                     busy={isPending} onClose={() => { setDetailsId(null); if (surfaceFollowUp) setSurfaceFollowUpId(null); }}
                     onOpenChange={setDetailsCovered} lead={<>{typeIcon}{injuryLabel}</>}
                     area={injury.body_area} location={injury.canonical_location ?? injury.body_region} side={injury.side}
-                    decision={decision} context={<>
+                    decision={isSurface ? null : decision} context={<>
                       <p className="muted">{[injury.status === "monitoring" ? "Monitoring" : "Tracking", impactLabel].filter(Boolean).join(" · ")}</p>
                       {injury.impact_rise ? <p className="injury-impact-rise" role="note">{injuryImpactRiseText(injury.impact_rise)}</p> : null}
                       {!hasAction && nextRehabDay && !showCare

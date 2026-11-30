@@ -7,7 +7,7 @@ import { InjuryDetailSheet } from "./injury-detail-sheet";
 import { RehabHistory, RehabProgressStatus, RehabStageMeter } from "./rehab-progress-status";
 
 export function InjuryDetails({
-  area, location, side, lead, context, beforeProgress, decision, onOpenChange, inactive, children, ...sheet
+  area, location, side, lead, context, beforeProgress, decision, coach = false, onOpenChange, inactive, children, ...sheet
 }: Pick<ComponentProps<typeof InjuryDetailSheet>, "busy" | "inactive" | "onClose"> & {
   area: string;
   location?: string | null;
@@ -16,6 +16,7 @@ export function InjuryDetails({
   context?: ReactNode;
   beforeProgress?: ReactNode;
   decision?: InjuryFlagRecord["rehab_decision"];
+  coach?: boolean;
   onOpenChange?: (open: boolean) => void;
   children?: ReactNode;
 }) {
@@ -27,9 +28,13 @@ export function InjuryDetails({
         {context}
       </div>
       {beforeProgress}
-      {decision?.stage ? <>
-        <RehabStageMeter decision={decision} />
-        <RehabProgressStatus decision={decision} summaryVisible onOpenChange={open => {
+      {coach && decision?.outcome === "medical_review" ? <div className="today-injury-guidance" role="note">
+        <p><strong>Medical review required</strong></p>
+        <p>The athlete should get this injury checked before training.</p>
+      </div> : null}
+      {decision?.stage && decision.outcome !== "wound_care" && decision.outcome !== "medical_review" ? <>
+        <RehabStageMeter decision={decision} coach={coach} />
+        <RehabProgressStatus decision={decision} coach={coach} summaryVisible onOpenChange={open => {
           setChecksOpen(open);
           onOpenChange?.(open);
         }} />

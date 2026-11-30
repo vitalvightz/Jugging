@@ -1309,7 +1309,7 @@ function FighterOverview({
             </span>
             <InjuryChevron />
             </button>
-            {selectedInjury === injury.id ? <InjuryDetails onClose={() => setSelectedInjury(null)}
+            {selectedInjury === injury.id ? <InjuryDetails coach onClose={() => setSelectedInjury(null)}
               area={injury.body_area} location={rehab?.canonical_location} side={rehab?.side}
               lead={<>{typeIcon}{area}</>} context={<p className="muted">{status}</p>} decision={decision}>
               {rehab ? <section className="today-injury-guidance" aria-label="Clearance and restrictions">

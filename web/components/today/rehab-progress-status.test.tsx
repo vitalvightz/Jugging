@@ -293,6 +293,7 @@ test("missing elbow suitability shows the actual blocker once without another qu
     const dialog = document.querySelector('[role="dialog"]')!;
     const text = dialog.textContent ?? "";
     assert.equal(dialog.querySelectorAll(".injury-requirements li").length, 1);
+    assert.match(text, /0\/1 progression requirements met/);
     assert.match(text, /LOAD is on hold/);
     assert.match(text, /Your elbow records do not confirm grip, movement or exercise tolerance/);
     assert.doesNotMatch(text, /Report your clinician|Leave unassessed|timestamp|date|questionnaire|rehab engine/i);
