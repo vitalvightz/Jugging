@@ -30,6 +30,33 @@ def test_note_preview_handles_typos_negation_and_multiple_areas():
     assert preview_injury_note("No left knee pain") == []
 
 
+@pytest.mark.parametrize("note, location, injury_type", [
+    ("shoudler pain", "shoulder", "pain"),
+    ("Shoudler hurts", "shoulder", "pain"),
+    ("sore shoudler", "shoulder", "soreness"),
+    ("elbwo hurts", "elbow", "pain"),
+    ("kneee pain", "knee", "pain"),
+    ("sprained ankel", "ankle", "sprain"),
+    ("lower bakc pain", "lower back", "pain"),
+    ("my calff is tight", "calf", "tightness"),
+    ("groine strain", "groin", "strain"),
+    ("neck strian", "neck", "strain"),
+    ("biceps tendonitus", "biceps", "tendonitis"),
+    ("swolen kneee", "knee", "swelling"),
+    ("tight hip flexr", "hip flexor", "tightness"),
+])
+def test_note_preview_recovers_misspelt_area_and_type(note, location, injury_type):
+    [suggestion] = preview_injury_note(note)
+    assert (suggestion["location"], suggestion["injury_type"]) == (location, injury_type)
+    # The athlete's own wording is kept for the saved note.
+    assert suggestion["detail"] == note.lower()
+
+
+@pytest.mark.parametrize("note", ["no shoudler pain", "not sprianed", "denies kneee pain"])
+def test_note_preview_keeps_misspelt_negations_negated(note):
+    assert preview_injury_note(note) == []
+
+
 def test_note_preview_leaves_unknown_laterality_for_review():
     assert preview_injury_note("Shoulder hurts") == [
         {"location": "shoulder", "area": "shoulder", "side": "", "detail": "shoulder hurts", "trigger": None, "injury_type": "pain"},
