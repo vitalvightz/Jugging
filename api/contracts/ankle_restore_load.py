@@ -14,15 +14,17 @@ SOURCES = (
 
 def unsupported_ankle_presentation(injury):
     text = remove_negated_phrases(" ".join(str(injury.get(k) or "") for k in ("body_area", "description"))).lower()
+    # docs/ankle-sprain-load.md: medial/deltoid and high/syndesmotic sprains are
+    # outside the supported presentation.
     return bool(re.search(
-        r"\b(fracture|break|rupture|structural|unstable|instability|recurrent|giving way|gave way|numb\w*|tingling|deform\w*|cold|discolou?r\w*|cannot walk|unable to (?:walk|bear weight)|non[- ]weight[- ]bearing|bony tenderness)\b", text))
+        r"\b(medial|deltoid|syndesmo\w*|high[- ]ankle|fracture|break|rupture|structural|unstable|instability|recurrent|giving way|gave way|numb\w*|tingling|deform\w*|cold|discolou?r\w*|cannot walk|unable to (?:walk|bear weight)|non[- ]weight[- ]bearing|bony tenderness)\b", text))
 
 
-def seated_ankle_multi_injury_hold(injury, injuries):
-    """Both feet move: another active lower-leg/foot injury needs its own advice.
+def ankle_load_multi_injury_hold(injury, injuries):
+    """Hold ankle LOAD with another active lower-leg or foot injury.
 
-    Conservatively withhold the new bilateral option rather than borrow one
-    episode's permission for the other limb. No stored restriction is changed.
+    Keep the episode-level hold for seated and standing work until concurrent
+    injury eligibility is clinically validated.
     """
     from .rehab_assessment import assessment_identity
     if assessment_identity(injury) != ("ankle", "sprain"):

@@ -2524,7 +2524,9 @@ begin
   if coalesce(tg_argv[0], '') <> 'explicit_report' and tg_op = 'UPDATE'
      and new.status is not distinct from old.status
      and new.latest_reported_status is not distinct from old.latest_reported_status
-     and new.severity is not distinct from old.severity and new.episode_id = old.episode_id then
+     and new.severity is not distinct from old.severity
+     and new.severity_source is not distinct from old.severity_source
+     and new.episode_id = old.episode_id then
     return new;
   end if;
   insert into public.injury_episode_events (id, athlete_id, injury_id, injury_episode_id, event_type, payload)
@@ -2535,6 +2537,7 @@ begin
       new.athlete_id, new.id, new.episode_id, 'injury_checkin',
       jsonb_build_object('status', new.status, 'latest_reported_status', new.latest_reported_status,
                          'severity', new.severity, 'source', new.source,
+                         'severity_source', new.severity_source,
                          'explicit_report', coalesce(tg_argv[0], '') = 'explicit_report'))
     on conflict (id) do update set payload = excluded.payload || jsonb_build_object(
       'explicit_report', coalesce((injury_episode_events.payload->>'explicit_report')::boolean, false)

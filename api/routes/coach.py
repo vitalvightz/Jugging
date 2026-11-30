@@ -35,7 +35,7 @@ from api.contracts.training_day import current_training_day
 from api.routes.nutrition import _active_plan_fight_date
 from api.services.active_plan import resolve_active_plan
 from api.services.open_plan_timeline import project_open_structured_plan
-from api.models import NutritionBodyweightLogEntry, ProfileRecord, RehabStage
+from api.models import InjuryImpactRise, NutritionBodyweightLogEntry, ProfileRecord, RehabStage
 from api.nutrition_workspace import build_nutrition_workspace
 from api.plan_mappers import _map_profile_row
 from api.routes.today import _saved_history_session, history_sessions
@@ -90,9 +90,10 @@ class CoachPlannedSession(BaseModel):
 
 class CoachInjuryRehabStage(BaseModel):
     injury_id: str
-    stage: RehabStage
+    stage: RehabStage | None = None
     # The stages this injury's profile can reach, in ladder order.
     live_stages: list[RehabStage] = Field(default_factory=list)
+    impact_rise: InjuryImpactRise | None = None
 
 
 class CoachFighterInjuryRehab(BaseModel):

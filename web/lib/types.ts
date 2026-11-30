@@ -1139,6 +1139,10 @@ export type InjuryFlagRecord = {
       counts?: boolean | null }>;
     schedule?: { state: "due" | "recovery_day" | "already_completed" | "held" | "deferred" | "unsupported";
       reason: string; next_due_day?: string | null } | null } | null;
+  /** The episode's training impact went up recently. A flag only; it changes no stage. */
+  impact_rise?: import("./injury-impact").InjuryImpactRise | null;
+  /** A minor injury reported Better several times running. A prompt only. */
+  resolve_suggested?: boolean;
   clinician_clearance?: { episode_id: string; scopes: string[]; source: "athlete_reported"; externally_verified: false; rehabilitation_permission?: { schema_version: 1; level: "gentle_recovery" | "loading" | "sport_specific" | "not_cleared" } | null } | null;
   plan_id?: string | null;
   source: string;

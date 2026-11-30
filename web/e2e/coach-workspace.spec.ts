@@ -2063,13 +2063,15 @@ test("open injuries show the fighter's rehab stage", async ({ page, baseURL }) =
   ] };
   await fixture(page, baseURL!, "coach", false, {}, [injured]);
   await page.route("**/api/coach/fighters/*/injuries/rehab", route => route.fulfill({ json: { shared: true, injuries: [
-    { injury_id: "injury-1", stage: "restore", live_stages: ["calm", "restore"] },
+    { injury_id: "injury-1", stage: "restore", live_stages: ["calm", "restore"],
+      impact_rise: { from_impact: "not_limiting", to_impact: "limiting", changed_at: "2026-11-13T09:00:00+00:00" } },
   ] } }));
   await page.goto(`/coach/fighters/${fighterId}`);
   const recovery = page.locator("section").filter({ has: page.getByRole("heading", { name: "Recovery", exact: true }) });
   const hamstring = recovery.locator("li").filter({ hasText: "Left hamstring" });
   await expect(hamstring).toContainText("Rehab · Restore · Stage 2/2");
   await expect(hamstring.locator(".injury-stage-meter-steps > span")).toHaveCount(2);
+  await expect(hamstring).toContainText("⚠ Impact up since Fri 13 Nov: Not limiting me → Limiting me");
   // An injury without a resolved stage keeps its plain row.
-  await expect(recovery.locator("li").filter({ hasText: "Right ankle" })).not.toContainText("Rehab");
+  await expect(recovery.locator("li").filter({ hasText: "Right ankle" })).not.toContainText(/Rehab|Impact up/);
 });

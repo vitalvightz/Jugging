@@ -22,7 +22,7 @@ import { SegmentGroup } from "@/components/today/segment-group";
 import { useToast } from "@/components/toast-provider";
 import { submitTodayInjuryCheckin, submitInjuryEpisodeObservation } from "@/lib/api";
 import { normalizeInjuryLabel, resolveInjuryTypeLabel } from "@/lib/injury-display";
-import { INJURY_IMPACT_OPTIONS, readInjuryImpact, writeInjuryImpact, type InjuryImpact } from "@/lib/injury-impact";
+import { INJURY_IMPACT_OPTIONS, injuryImpactRiseText, readInjuryImpact, writeInjuryImpact, type InjuryImpact } from "@/lib/injury-impact";
 import { TODAY_INJURY_MAX_WORDS } from "@/lib/input-limits";
 import {
   NO_TODAY_INJURY_TYPE,
@@ -1077,6 +1077,7 @@ export function TodayInjuryManager({
                       <div>
                         <p className="injury-sheet-lead"><RegionThumbnail area={injury.body_area} location={injury.canonical_location ?? injury.body_region} laterality={injury.side} />{typeIcon}{injuryLabel}</p>
                         <p className="muted">{[injury.status === "monitoring" ? "Monitoring" : "Tracking", impactLabel].filter(Boolean).join(" · ")}</p>
+                        {injury.impact_rise ? <p className="injury-impact-rise" role="note">{injuryImpactRiseText(injury.impact_rise)}</p> : null}
                         {!hasAction && nextRehabDay && !showCare
                           ? <p className="muted">Next rehab · {formatNextDay(nextRehabDay)}</p> : null}
                       </div>
@@ -1114,6 +1115,8 @@ export function TodayInjuryManager({
                           setNewZone(""); setBodyMapVisible(false); setManualArea(false); setNotesOpen(false); setAddMissing(null);
                           setIsAddFormOpen(true);
                         }}>Edit injury <InjuryChevron /></button>
+                      {injury.resolve_suggested ? <p className="injury-resolve-suggestion" role="note">
+                        You’ve said it’s better three times running. If it’s settled, mark it resolved.</p> : null}
                       <button type="button" className="injury-detail-link injury-resolve-link" disabled={isLocked}
                         aria-haspopup="dialog" onClick={() => handleInjuryAction(injury, "resolved")}>Mark resolved</button>
                     </div>

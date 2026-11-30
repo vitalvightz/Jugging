@@ -128,7 +128,7 @@ test("a reopened injury note preserves the wording and adds suggestions to exist
     assert.deepEqual(requests, [{ note }]);
     assert.match(ui.host.textContent ?? "", /Triggered by bench/);
     assert.equal(ui.host.querySelectorAll(".injury-card-streamlined").length, 1);
-    await ui.press("Add left shoulder");
+    await ui.press("Add Left shoulder");
     assert.equal(ui.host.querySelectorAll(".injury-card-streamlined").length, 2);
     assert.match(ui.host.textContent ?? "", /Right knee/);
     assert.match(ui.host.textContent ?? "", /Left shoulder/);

@@ -649,9 +649,9 @@ def _with_injury_policy(injuries, *, store, athlete_id, phase="", current_checki
         observations = (observations_by_injury[str(injury["id"])] if observations_by_injury is not None
                         else episode_observations(store, athlete_id, injury))
         row = apply_episode_observations(injury, observations, as_of=as_of)
-        from api.contracts.ankle_restore_load import seated_ankle_multi_injury_hold
+        from api.contracts.ankle_restore_load import ankle_load_multi_injury_hold
         from api.contracts.shoulder_restore_load import wall_shoulder_multi_injury_hold
-        if seated_ankle_multi_injury_hold(row, injuries) or wall_shoulder_multi_injury_hold(row, injuries):
+        if ankle_load_multi_injury_hold(row, injuries) or wall_shoulder_multi_injury_hold(row, injuries):
             row["restriction_hold"] = True
         exposures = []
         history_truncated = False
@@ -1672,6 +1672,20 @@ def upsert_session_completion(
             raise HTTPException(409, "Refresh Today to use the current rehab session.")
         if saved_standalone and existing.get("plan_id") is not None:
             raise HTTPException(409, "session_completion_plan_mismatch")
+    # A saved occurrence can still carry ankle LOAD after the live resolver
+    # withdraws it. Preserve the review hold at the completion write boundary.
+    if (not is_retro_log and status_value in _TRAINING_COMPLETION_STATUSES and saved_occurrence
+            and not existing.get("started_at") and existing.get("status") not in {"started", "done", "modified"}):
+        ankle_blocks = [block for block in saved_occurrence.get("session", {}).get("blocks", [])
+                        if block.get("policy_id") == "ankle_sprain"
+                        and block.get("required_rehabilitation_level") in {"loading", "sport_specific"}]
+        if ankle_blocks:
+            from api.contracts.ankle_restore_load import ankle_load_multi_injury_hold
+            active = _open_injury_flags(store, athlete_id)
+            owners = {str(block.get("injury_id")) for block in ankle_blocks}
+            if any(str(injury.get("id")) in owners and ankle_load_multi_injury_hold(injury, active)
+                   for injury in active):
+                raise HTTPException(409, "Saved ankle rehab is on hold because another lower-leg or foot injury is active.")
     severe = None
     if not is_retro_log and status_value in _TRAINING_COMPLETION_STATUSES and not accepted_stop and not _completion_session_is_support(plan_row, training_day, session_id):
         severe = _active_severe_injury(_open_injury_flags(store, athlete_id))
@@ -2669,7 +2683,8 @@ def _open_injury_flags(store: AppStore, athlete_id: str) -> list[dict[str, Any]]
 
 
 def coach_injury_rehab_stages(store: AppStore, athlete_id: str) -> list[dict[str, Any]]:
-    """Each open injury's current rehab stage, for a connected coach.
+    """Each open injury's current rehab stage and any recent rise in its
+    training impact, for a connected coach.
 
     Read-only: unlike Today it never creates intake flags or schedules rehab.
     It runs the same stage and policy resolution Today does, so a coach sees
@@ -2688,12 +2703,15 @@ def coach_injury_rehab_stages(store: AppStore, athlete_id: str) -> list[dict[str
     rows = []
     for injury in injuries:
         decision = injury.get("rehab_decision") or {}
-        stage = decision.get("stage")
-        if (not stage or decision.get("outcome") == "wound_care"
+        if (decision.get("outcome") == "wound_care"
                 or (injury.get("surface_class") and injury.get("surface_class") != "non_surface")):
             continue
+        stage, rise = decision.get("stage"), injury.get("impact_rise")
+        if not stage and not rise:
+            continue
         rows.append({"injury_id": str(injury.get("id") or ""), "stage": stage,
-                     "live_stages": list(decision.get("live_stages") or [])})
+                     "live_stages": list(decision.get("live_stages") or []) if stage else [],
+                     "impact_rise": rise})
     return rows
 
 
