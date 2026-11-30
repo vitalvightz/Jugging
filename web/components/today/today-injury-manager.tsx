@@ -237,7 +237,7 @@ const BODY_MAP_SEVERITY_BY_FLAG: Record<InjuryFlagSeverity, BodyMapSeverity> = {
   severe: "high",
 };
 
-function getInjuryLabel(injury: InjuryFlagRecord): string {
+export function getInjuryLabel(injury: InjuryFlagRecord): string {
   // Prefer the server-computed label (built from the shared injury synonym
   // logic) so the card matches the reminder and never re-parses raw words.
   const serverLabel = injury.label?.trim();
@@ -258,6 +258,16 @@ function getInjuryType(injury: InjuryFlagRecord): string {
     bodyArea: injury.body_area,
     label: injury.label,
   });
+}
+
+/** The injury's region thumbnail with its type icon: one badge wherever an
+ * injury is listed (the Injuries card, the Skin Care Routine). */
+export function InjuryRegionIcon({ injury }: { injury: InjuryFlagRecord }) {
+  const label = getInjuryLabel(injury);
+  return <span className="today-injury-summary-icon" aria-hidden="true">
+    <RegionThumbnail area={injury.body_area} location={injury.canonical_location ?? injury.body_region} laterality={injury.side} />
+    <InjuryTypeIcon type={displayedInjuryType(injury, label, getInjuryType(injury))} />
+  </span>;
 }
 
 const injuryTypeOptions = TODAY_INJURY_TYPE_OPTIONS.map(option => ({
@@ -1012,7 +1022,7 @@ export function TodayInjuryManager({
                   <button type="button" className="today-injury-summary-row" aria-label={detailsLabel}
                     aria-describedby={subtitle || savedStatus ? summaryDescriptionId : undefined}
                     aria-haspopup="dialog" onClick={() => { setDetailsCovered(false); setDetailsId(injury.id); }}>
-                    <span className="today-injury-summary-icon" aria-hidden="true"><RegionThumbnail area={injury.body_area} location={injury.canonical_location ?? injury.body_region} laterality={injury.side} />{typeIcon}</span>
+                    <InjuryRegionIcon injury={injury} />
                     <span className="today-injury-summary-text">
                       <strong>{injuryLabel}</strong>
                       <span className="today-injury-summary-description" id={summaryDescriptionId}>

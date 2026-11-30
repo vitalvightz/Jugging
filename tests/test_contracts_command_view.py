@@ -193,6 +193,86 @@ class TestPrimarySafetyNotice:
             ],
         )
         assert view.today.primary_safety_notice is None
+        assert view.today.surface_care is None
+
+
+class TestSurfaceCare:
+    def test_lists_every_active_skin_injury_strongest_first(self):
+        view = build_command_view(
+            current_training_day=TODAY,
+            plan=PLAN,
+            open_injuries=[
+                {"id": "graze-1", "status": "open", "label": "Left elbow graze",
+                 "injury_type": "graze", "surface_class": "stable_surface"},
+                {"id": "ankle-1", "status": "open", "label": "Left ankle sprain",
+                 "surface_class": "non_surface"},
+                {"id": "cut-1", "status": "monitoring", "label": "Left eyebrow cut",
+                 "injury_type": "cut", "surface_class": "surface_no_contact"},
+                {"id": "old-cut", "status": "resolved", "label": "Old cut",
+                 "surface_class": "stable_surface"},
+            ],
+        )
+        care = view.today.surface_care
+        assert care is not None
+        assert [item.injury_id for item in care.items] == ["cut-1", "graze-1"]
+        assert care.status == "No contact"
+        assert care.items[1].stop_rule == "Stop if it opens or bleeds."
+        # Different restrictions are named per injury, each said once.
+        assert care.training_precautions == [
+            "Left eyebrow cut: no contact until the skin is closed and can be covered.",
+            "Left elbow graze: cover it before every session.",
+        ]
+        assert view.today.primary_safety_notice.injury_id == "cut-1"
+
+    def test_shared_precaution_is_said_once(self):
+        care = build_command_view(current_training_day=TODAY, plan=PLAN, open_injuries=[
+            {"id": "a", "status": "open", "label": "Heel blister", "injury_type": "blister", "surface_class": "stable_surface"},
+            {"id": "b", "status": "open", "label": "Knee graze", "injury_type": "graze", "surface_class": "stable_surface"},
+        ]).today.surface_care
+        assert care.training_precautions == ["Cover it before every session."]
+        assert care.daily_care[1].text == "Cover each one"
+
+    def test_no_active_skin_injury_sends_no_routine(self):
+        view = build_command_view(current_training_day=TODAY, plan=PLAN, open_injuries=[
+            {"id": "c", "status": "resolved", "label": "Cut", "surface_class": "stable_surface"}])
+        assert view.today.surface_care is None
+
+    def test_head_impact_leads_without_hiding_skin_care(self):
+        view = build_command_view(
+            current_training_day=TODAY,
+            plan=PLAN,
+            head_impact_today=True,
+            open_injuries=[{"id": "graze-1", "status": "open", "label": "Left elbow graze",
+                            "surface_class": "stable_surface"}],
+        )
+        assert view.today.primary_safety_notice.code == "head_impact_no_contact"
+        assert [item.injury_id for item in view.today.surface_care.items] == ["graze-1"]
+
+    def test_type_specific_care_for_every_surface_type(self):
+        from fightcamp.injury_taxonomy import INJURY_TAXONOMY
+        from fightcamp.surface_wound_safety import SURFACE_TYPE_CARE
+
+        surface_types = {key for key, rule in INJURY_TAXONOMY.items() if rule["category"] == "surface"}
+        # A new surface type must get its own care before it can ship.
+        assert surface_types == set(SURFACE_TYPE_CARE)
+        for injury_type in sorted(surface_types):
+            care = build_command_view(current_training_day=TODAY, plan=PLAN, open_injuries=[
+                {"id": "s", "status": "open", "label": f"Left hand {injury_type}",
+                 "injury_type": injury_type, "surface_class": "stable_surface"}]).today.surface_care
+            assert care.items[0].injury_type == injury_type
+            assert care.items[0].stop_rule == SURFACE_TYPE_CARE[injury_type]["stop"]
+            assert care.daily_care[1].text == SURFACE_TYPE_CARE[injury_type]["cover"]
+        blister = build_command_view(current_training_day=TODAY, plan=PLAN, open_injuries=[
+            {"id": "b", "status": "open", "label": "Heel blister", "injury_type": "blister",
+             "surface_class": "stable_surface"}]).today.surface_care
+        assert "Don't burst" in blister.items[0].stop_rule
+        assert any("keeps coming back" in line for line in blister.get_help)
+
+    def test_every_surface_class_has_a_training_precaution(self):
+        from api.contracts.command_view import _SURFACE_NOTICE_PRIORITY
+        from fightcamp.surface_wound_safety import SURFACE_TRAINING_PRECAUTION
+
+        assert set(SURFACE_TRAINING_PRECAUTION) == set(_SURFACE_NOTICE_PRIORITY)
 
 
 class TestRiskWatch:
@@ -275,6 +355,7 @@ class TestShape:
             "recommendation_confidence",
             "recommendation_confidence_note",
             "primary_safety_notice",
+            "surface_care",
             "warnings",
             "next_session",
             "session_scope",

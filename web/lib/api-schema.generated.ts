@@ -522,6 +522,7 @@ export type CommandViewToday = {
   recommendation_confidence: "high" | "low" | "moderate" | null;
   recommendation_confidence_note: string;
   primary_safety_notice: PrimarySafetyNotice | null;
+  surface_care: SurfaceCareRoutine | null;
   warnings: string[];
   next_session: Record<string, unknown>;
   session_scope: "next" | "none" | "today";
@@ -2976,6 +2977,41 @@ export type StructuredTrainingPlan = {
   progression_notes: string;
   deterministic_support: Record<string, unknown> | null;
   raw_markdown_fallback: string;
+};
+
+/** One skin injury inside the routine: its own instruction and stop rule. */
+export type SurfaceCareItem = {
+  injury_id: string;
+  label: string;
+  injury_type: string;
+  code: "skin_care" | "skin_local_protection" | "skin_medical_review" | "skin_no_contact";
+  status: string;
+  stop_rule: string;
+};
+
+/**
+ * Today's Skin Care Routine for every active skin injury.
+ *
+ * Built from the taxonomy surface type and the surface class of each injury,
+ * with copy from the reviewed wound guidance (fightcamp.surface_wound_safety).
+ * Independent of the readiness decision, so no day type hides it. Skin care
+ * is not rehab: no stage, load or exposure.
+ */
+export type SurfaceCareRoutine = {
+  status: string;
+  items: SurfaceCareItem[];
+  daily_care: SurfaceCareStep[];
+  training_precautions: string[];
+  contact_rule: string;
+  watch_for: string[];
+  get_help: string[];
+  urgent_help: string;
+};
+
+export type SurfaceCareStep = {
+  key: "clean" | "cover" | "protect";
+  label: string;
+  text: string;
 };
 
 /** Lift tempo phases. Values are seconds or a cue such as ``"X"``. */

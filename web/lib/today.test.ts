@@ -703,7 +703,9 @@ test("Today renders one recommendation and feedback prompt in the required DOM o
   // On wide screens the Watch that follows opens the supporting column, so
   // only that column's wrapper may sit between the two.
   assert.match(normalizedScreen,
-    /\{watchAfterSession \? null : readinessForm\}\n\s*\{sessionPanel\}\n\s*<\/div>\n\s*<div className=\{styles\.rail\}>\n\s*\{watchAfterSession \? readinessForm : null\}/);
+    /\{watchAfterSession \? null : readinessForm\}\n(?:\s*\{\/\*[^*]*\*\/\}\n\s*<SkinCareRoutine [^>]*\/>\n)?\s*\{sessionPanel\}\n\s*<\/div>\n\s*<div className=\{styles\.rail\}>\n\s*\{watchAfterSession \? readinessForm : null\}/);
+  // Skin care sits immediately before the session, beside rehab.
+  assert.match(normalizedScreen, /<SkinCareRoutine [^>]*\/>\n\s*\{sessionPanel\}/);
   // A training day leads with its session; safe replacement still puts it first.
   assert.ok(screen.includes("const watchAfterSession = resolvedDecision.useSafeReplacement"));
   assert.equal(sessionPanel.includes("TodayDecisionPanel"), false);
