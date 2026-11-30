@@ -143,6 +143,9 @@ def resolve_injury_policy(
         "blocked_regions": policy.blocked_regions, "blocked_tags": policy.blocked_tags,
         "contact_limit": policy.contact_limit,
     }
+    # The stages this injury profile can actually reach in the app, so the
+    # stage meter never promises stages that have no published exercises.
+    result["live_stages"] = list(policy.live_stages)
     if policy.policy_id == "shoulder_tendonitis":
         from .shoulder_restore_load import unsupported_shoulder_presentation
         if unsupported_shoulder_presentation(injury):

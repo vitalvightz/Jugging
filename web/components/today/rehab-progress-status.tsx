@@ -6,6 +6,10 @@ import { InjuryChevron, InjuryDetailSheet } from "./injury-detail-sheet";
 
 const STAGES = ["calm", "restore", "load", "dynamic", "return"] as const;
 const LABELS: Record<string, string> = { calm: "Calm", restore: "Restore", load: "Load", dynamic: "Dynamic", return: "Return" };
+const STAGE_MEANINGS: Record<string, string> = {
+  calm: "Protecting the area.", restore: "Comfortable movement.", load: "Strengthening.",
+  dynamic: "Faster, controlled movement.", return: "Sport-specific rehab.",
+};
 const REQUIREMENTS: Record<string, string> = {
   no_unresolved_setback: "Injury response", complete_history: "Complete rehab history",
   completed_reviewed_exposure: "Current-stage rehab", during_session_response: "Response after rehab",
@@ -233,22 +237,35 @@ export function RehabProgressStatus({ decision, statusLine, summaryVisible = fal
   </>;
 }
 
-/** The stage at a glance for an injury's summary row: "Restore", the
- * five-step meter, and where it goes next. Null when there is no stage. */
+/** The stages this injury can reach in UNLXCK. The engine's published stages
+ * are a prefix of the ladder; the current stage is always included. Without
+ * that information every stage is shown, as before. */
+function reachableStages(decision: InjuryFlagRecord["rehab_decision"]): readonly (typeof STAGES)[number][] {
+  const stage = decision?.stage;
+  const live = decision?.live_stages?.filter(value => STAGES.includes(value));
+  if (!live?.length) return STAGES;
+  const count = Math.max(live.length, stage && STAGES.includes(stage) ? STAGES.indexOf(stage) + 1 : 0);
+  return STAGES.slice(0, count);
+}
+
+/** The stage at a glance for an injury's summary row: "Restore", a meter of
+ * the stages this injury can reach, and where it goes next. Null when there
+ * is no stage. */
 export function RehabStageMeter({ decision, compact = false }: { decision: InjuryFlagRecord["rehab_decision"]; compact?: boolean }) {
   const stage = decision?.stage;
   if (!decision || !stage || !STAGES.includes(stage)) return null;
   const current = STAGES.indexOf(stage);
+  const stages = reachableStages(decision);
   const entry = compact ? null : rehabEntryExplanation(decision);
   const nextStep = compact ? null : rehabNextStep(decision);
   return <><span className="injury-stage-meter">
     <span className="injury-stage-meter-steps" aria-hidden="true">
-      {STAGES.map((value, index) => <span key={value} data-complete={index <= current}
+      {stages.map((value, index) => <span key={value} data-complete={index <= current}
         data-current={index === current || undefined} />)}
     </span>
     {!compact ? <span className="injury-stage-meter-text">
       <strong>{rehabStageLabel(decision, true)}</strong>
-      <span className="sr-only">CALM → RESTORE → LOAD → DYNAMIC → RETURN. Future stages depend on published exercises and eligibility.</span>
+      <span className="sr-only">{stages.map(value => value.toUpperCase()).join(" → ")}. Future stages depend on published exercises and eligibility.</span>
       {entry ? <span className="injury-stage-entry">{entry}</span> : null}
       {nextStep ? <span>{nextStep}</span> : null}
     </span> : null}
@@ -256,11 +273,8 @@ export function RehabStageMeter({ decision, compact = false }: { decision: Injur
     {!compact ? <details className="injury-stage-guide">
       <summary>What do the stages mean?</summary>
       <dl>
-        <div><dt>Calm</dt><dd>Protecting the area.</dd></div>
-        <div><dt>Restore</dt><dd>Comfortable movement.</dd></div>
-        <div><dt>Load</dt><dd>Strengthening.</dd></div>
-        <div><dt>Dynamic</dt><dd>Faster, controlled movement.</dd></div>
-        <div><dt>Return</dt><dd>Sport-specific rehab.</dd></div>
+        {STAGES.map(value => <div key={value} data-available={stages.includes(value)}><dt>{LABELS[value]}</dt>
+          <dd>{STAGE_MEANINGS[value]}{stages.includes(value) ? null : " Not available for this injury yet."}</dd></div>)}
       </dl>
     </details> : null}
   </>;
@@ -269,5 +283,5 @@ export function RehabStageMeter({ decision, compact = false }: { decision: Injur
 export function rehabStageLabel(decision: InjuryFlagRecord["rehab_decision"], withPosition = false): string | null {
   const stage = decision?.stage;
   if (!stage || !STAGES.includes(stage)) return null;
-  return withPosition ? `${LABELS[stage]} · Stage ${STAGES.indexOf(stage) + 1}/${STAGES.length}` : LABELS[stage];
+  return withPosition ? `${LABELS[stage]} · Stage ${STAGES.indexOf(stage) + 1}/${reachableStages(decision).length}` : LABELS[stage];
 }
