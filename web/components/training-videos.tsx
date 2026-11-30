@@ -151,7 +151,7 @@ type Recording = { stage: "recording"; seconds: number } | { stage: "preview"; w
  * removes anything; a coach sees them only while the athlete shares media
  * (enforced by the API), and can leave voice feedback and share PDFs.
  */
-export function TrainingVideos({ token, target, viewer = "athlete", athleteId, label, heading, only, limit = MAX_FILES, emptyText, allowAdding = true }: {
+export function TrainingVideos({ token, target, viewer = "athlete", athleteId, label, heading, only, limit = MAX_FILES, emptyText, allowAdding = true, allowRemoving = true }: {
   token: string; target: AttachmentTarget; viewer?: "athlete" | "coach"; athleteId?: string;
   /** What the files are for, used in accessible names ("Back squat"). */
   label: string;
@@ -165,6 +165,7 @@ export function TrainingVideos({ token, target, viewer = "athlete", athleteId, l
   emptyText?: string;
   /** The overview can show files without a second upload control. */
   allowAdding?: boolean;
+  allowRemoving?: boolean;
 }) {
   const [rows, setRows] = useState<TrainingAttachment[]>([]);
   const [kinds, setKinds] = useState<Kinds>(NONE);
@@ -502,7 +503,7 @@ export function TrainingVideos({ token, target, viewer = "athlete", athleteId, l
     {readingRow ? <PdfViewer name={readingRow.file?.name ?? "Document.pdf"} pages={readingRow.file?.pages ?? 1}
       load={() => photoUrl(readingRow)} onDownload={() => void open(readingRow)} onClose={() => setReading(null)} /> : null}
     {viewing && photos.some(photo => photo.id === viewing) ? <PhotoViewer photos={photos} startId={viewing} label={label}
-      load={photoUrl} onRemove={row => remove(row)} onClose={() => setViewing(null)} /> : null}
+      load={photoUrl} onRemove={allowRemoving ? row => remove(row) : undefined} onClose={() => setViewing(null)} /> : null}
     {visualOpen ? <div className={styles.player}>
       {visualOpen.media ? <PrivateVideoPlayer key={visualOpen.media.url ?? visualOpen.id} media={visualOpen.media} name={label} kind="Form check" /> : null}
       <div className={styles.playerSide}>
@@ -515,7 +516,7 @@ export function TrainingVideos({ token, target, viewer = "athlete", athleteId, l
               if (!fresh.media?.url) throw new Error("Video unavailable");
               return fresh.media.url;
             }} />}
-          {visualOpen.removable ? <button type="button" className={styles.textAction} onClick={() => void remove(visualOpen)}>
+          {allowRemoving && visualOpen.removable ? <button type="button" className={styles.textAction} onClick={() => void remove(visualOpen)}>
             Remove {NOUN[kindOf(visualOpen)].toLowerCase()}</button> : null}
           <button type="button" className={styles.textAction} onClick={() => { opening.current = null; setOpened(null); }}>Close</button>
         </div>
@@ -528,7 +529,7 @@ export function TrainingVideos({ token, target, viewer = "athlete", athleteId, l
           <div className={styles.noteHead}>
             <span className={styles.noteWho}>{who}</span>
             <span className={styles.noteDate}>{formatAppDate(row.created_at.slice(0, 10)).split(" ").slice(1, 3).join(" ")}</span>
-            {row.removable ? <button type="button" className={styles.noteRemove} onClick={() => void remove(row)}
+            {allowRemoving && row.removable ? <button type="button" className={styles.noteRemove} onClick={() => void remove(row)}
               aria-label={`Remove voice note ${numbered(row)}`}><TrashIcon /></button> : null}
           </div>
           <VoicePlayer id={row.id} durationMs={row.file?.duration_ms} tone={row.author === "coach" ? "coach" : "athlete"}
@@ -561,7 +562,7 @@ export function TrainingVideos({ token, target, viewer = "athlete", athleteId, l
             aria-label={`Download ${name}`} aria-busy={fetching === row.id || undefined} disabled={fetching === row.id}>
             <DownloadIcon /><span className={styles.docDownloadLabel}>Download</span>
           </button>
-          {row.removable ? <button type="button" className={styles.docRemove} onClick={() => void remove(row)}
+          {allowRemoving && row.removable ? <button type="button" className={styles.docRemove} onClick={() => void remove(row)}
             aria-label={`Remove ${name}`}><TrashIcon /></button>
             // Keeps Download lined up across rows that can't be removed.
             : <span className={styles.docRemove} aria-hidden="true" />}

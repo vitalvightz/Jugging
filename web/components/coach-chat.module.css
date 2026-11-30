@@ -507,6 +507,33 @@
   font-size: var(--type-body-sm);
 }
 
+button.card {
+  width: 100%;
+  min-height: 44px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
+  border-block: 0;
+  border-right: 0;
+  color: inherit;
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+button.card small {
+  grid-column: 1;
+}
+
+button.card svg {
+  grid-area: 1 / 2 / 3 / 3;
+  align-self: center;
+}
+
+button.card:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+
 .mine .replyQuote,
 .mine .card {
   border-left-color: #fff;
