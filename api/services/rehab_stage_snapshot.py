@@ -190,9 +190,9 @@ def resolve_open_injury_rehab_context(
         # Bind the parsed type for generation's strict owned-context check;
         # this supplies no subtype or clinician permission.
         context_by_identity[key]["policy_injury"]["injury_type"] = assessment_identity(flag)[1]
-        from api.contracts.ankle_restore_load import seated_ankle_multi_injury_hold
+        from api.contracts.ankle_restore_load import ankle_load_multi_injury_hold
         from api.contracts.shoulder_restore_load import wall_shoulder_multi_injury_hold
-        if seated_ankle_multi_injury_hold(flag, flags) or wall_shoulder_multi_injury_hold(flag, flags):
+        if ankle_load_multi_injury_hold(flag, flags) or wall_shoulder_multi_injury_hold(flag, flags):
             context_by_identity[key]["policy_injury"]["restriction_hold"] = True
         window = store.list_rehab_exposures(athlete_id, injury_id=injury_id, injury_episode_id=episode_id)
         context_by_identity[key]["rehab_exposures"] = exposure_rows_with_observations(window.rows, observations)

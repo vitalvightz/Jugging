@@ -183,3 +183,16 @@ def test_current_frozen_pin_accepts_only_unstarted_work():
     assert not evaluate_frozen_review(approval.pin, approval, work_state="started", as_of=NOW).can_accept
     with pytest.raises(ValueError, match="same explicit aware as_of"):
         evaluate_frozen_review(approval.pin, approval, work_state="unstarted", as_of=NOW + timedelta(seconds=1))
+
+
+def test_production_catalog_requires_a_reviewed_transition_for_live_load():
+    policies = load_clinical_policies()
+    assert len(policies) == 64
+    assert sum(len(p.prescriptions) for p in policies) == 214
+    assert len({rx.drill_id for p in policies for rx in p.prescriptions}) == 198
+    live_load = {p.policy_id for p in policies if "load" in p.live_stages}
+    promoted = {(p.policy_id, t.key) for p in policies for t in p.transitions if t.promotable}
+    assert len(live_load) == 44
+    assert promoted == {(policy_id, "restore->load") for policy_id in live_load}
+    assert live_load == {p.policy_id for p in policies if any(rx.stage == "load" for rx in p.prescriptions)}
+    assert {stage for p in policies for stage in p.live_stages} == {"calm", "restore", "load"}

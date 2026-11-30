@@ -3,36 +3,51 @@ import assert from "node:assert/strict";
 import pathways from "../../data/rehab_pathways.json";
 import { readFileSync } from "node:fs";
 import { getRehabExerciseGuide, getRehabQuickGuide } from "./rehab-exercise-guide";
+import shortCopy from "./rehab-short-copy.json";
 import type { StructuredBlock } from "./types";
 
 const wordCount = (value: string) => value.trim().split(/\s+/).length;
 
+function assertQuickGuide(block: StructuredBlock, id: string, instructions: string) {
+  const full = getRehabExerciseGuide(block);
+  const quick = getRehabQuickGuide(block, full);
+  if (shortCopy.some(entry => entry.id === id && entry.instructions === instructions)) {
+    assert.equal(quick.setup.length, 1, id);
+    assert.ok(wordCount(quick.setup[0]) <= 30, id);
+    assert.ok(wordCount(quick.setup[0]) < wordCount(instructions), id);
+  } else {
+    // New or revised prescriptions fall back to the approved source directions.
+    assert.ok(full.steps.length > 0, id);
+    assert.deepEqual(quick.setup, full.steps, id);
+    for (const sentence of full.steps) assert.ok(instructions.includes(sentence), id);
+    if (/^(?:Start only|Use only|Begin once)\b/.test(instructions)) {
+      assert.ok([...quick.setup, ...quick.limits, ...quick.warnings].some(line => instructions.startsWith(line)), id);
+    }
+  }
+  for (const source of [instructions, ...(block.stop_rules ?? [])]) {
+    if (/\burgent help\b/i.test(source)) assert.match(quick.warnings.join(" "), /urgent help/i, id);
+  }
+  if (full.safety.some(line => /^Stop\b/i.test(line))) {
+    assert.ok(quick.stop || quick.warnings.some(line => /^Stop\b/i.test(line)), id);
+  }
+}
+
 test("every active pathway prescription keeps movement or protection and visible safety guidance", () => {
   for (const profile of pathways.profiles.filter(profile => profile.status === "active")) {
     for (const prescription of profile.prescriptions) {
-      const quick = getRehabQuickGuide({
+      assertQuickGuide({
         block_type: "rehab", rehab_drill_id: prescription.drill_id,
         instructions: prescription.instructions, stop_rules: prescription.stop_when,
-      });
-      assert.equal(quick.setup.length, 1, prescription.drill_id);
-      assert.ok(wordCount(quick.setup.join(" ")) <= 30, prescription.drill_id);
-      assert.ok(wordCount(quick.setup.join(" ")) < wordCount(prescription.instructions), prescription.drill_id);
-      for (const source of [prescription.instructions, ...prescription.stop_when]) {
-        if (/\burgent help\b/i.test(source)) {
-          assert.match(quick.warnings.join(" "), /urgent help/i, prescription.drill_id);
-        }
-      }
+      }, prescription.drill_id, prescription.instructions);
     }
   }
 });
 
-test("published rehab bank entries also use one short direction", () => {
-  const bank: { drills: { id: string; notes: string; prescription?: unknown }[] }[] =
+test("published rehab bank entries keep authored quick copy or approved source directions", () => {
+  const bank: { drills: { id: string; notes: string; stop_when?: string[]; prescription?: unknown }[] }[] =
     JSON.parse(readFileSync("../data/rehab_bank.json", "utf8"));
   for (const drill of bank.flatMap(group => group.drills).filter(drill => drill.prescription)) {
-    const quick = getRehabQuickGuide({ rehab_drill_id: drill.id, instructions: drill.notes });
-    assert.equal(quick.setup.length, 1, drill.id);
-    assert.ok(wordCount(quick.setup[0]) <= 30, drill.id);
+    assertQuickGuide({ rehab_drill_id: drill.id, instructions: drill.notes, stop_rules: drill.stop_when }, drill.id, drill.notes);
   }
 });
 

@@ -61,6 +61,46 @@ def decide(reviewed, **kwargs):
     policy, bank, injury = reviewed
     return resolve_injury_policy(injury, policies=(policy,), bank=bank, **kwargs)
 
+
+def test_original_shipped_policies_are_sourced_active_and_self_paced(tmp_path):
+    # #2980/#2984/#2986 added source-dosed content. Retain the exact original
+    # self-paced rollout checks against their hash-checked publication history.
+    import json
+    from pathlib import Path
+    from fightcamp.rehab_protocols import get_rehab_bank
+    from tools.rehab_metadata_review_lib import before_bank_publication
+    source = Path(__file__).resolve().parents[1] / "data/rehab_pathways.json"
+    raw = before_bank_publication(json.loads(source.read_text()), "profiles")
+    dated_bank = before_bank_publication(get_rehab_bank(), "drills")
+    target = tmp_path / "original-pathways.json"
+    target.write_text(json.dumps(raw))
+    policies = load_clinical_policies(target, bank=dated_bank)
+    assert {p.region for p in policies} == {"chest", "ankle", "hamstring", "calf", "groin", "quads", "biceps", "triceps", "shoulder",
+                                          "knee", "toe", "wrist", "elbow", "hand", "fingers", "achilles", "forearm", "hip", "heel", "shin", "neck", "lower back"}
+    assert all(p.activation == "live" and p.status == "active" for p in policies)
+    assert all(p.sources and (p.dose is None if not p.required_rehabilitation_level else
+        policy.policy_id in {"achilles_tendonitis", "elbow_tendonitis", "ankle_sprain", "shoulder_tendonitis"} and p.stage == "load"
+        and p.clinical_criterion is None and p.required_rehabilitation_level == "loading"
+        and p.dose.model_dump(exclude_none=True) == {"sets":1,"reps":8 if policy.policy_id == "shoulder_tendonitis" else 10})
+        for policy in policies for p in policy.prescriptions)
+    from fightcamp.rehab_schema import CONTRACT_FIELDS, PAIN_CEILING_UNRESTRICTED
+    bank = {d["id"]: d for group in dated_bank for d in group["drills"]}
+    for policy in policies:
+        assert policy.version == {"chest_strain": 3, "ankle_sprain": 6, "achilles_tendonitis":3, "elbow_tendonitis":4, "shoulder_tendonitis":3}.get(policy.policy_id, 1)
+        for prescription in policy.prescriptions:
+            drill = bank[prescription.drill_id]
+            if policy.policy_id == "shoulder_tendonitis" and prescription.stage == "load":
+                assert drill["dose"] == {"sets": 1, "reps": 8} and drill["pain_ceiling"] is None
+            elif policy.policy_id in {"chest_strain", "ankle_sprain"}:
+                assert drill["pain_ceiling"] == PAIN_CEILING_UNRESTRICTED
+                assert all(drill.get(field) is not None for field in CONTRACT_FIELDS)
+            else:
+                # New baselines make no claim about numerical pain ceilings or dose.
+                assert drill["pain_ceiling"] is None and drill["dose"] is None
+    with pytest.raises(ValidationError):
+        ClinicalPolicy.model_validate({**policies[0].model_dump(), "content_hash": "a" * 64})
+
+
 def test_live_source_dosed_publication_preserves_authored_dose_and_integrity():
     from fightcamp.rehab_protocols import get_rehab_bank
     from fightcamp.rehab_publication import bank_prescription

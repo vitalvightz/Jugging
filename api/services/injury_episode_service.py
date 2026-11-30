@@ -110,13 +110,26 @@ def impact_rise(row: Mapping[str, Any], observations: list[dict], *, as_of: date
     current = _IMPACT_BY_SEVERITY.get(str(row.get("severity") or ""))
     if current is None or row.get("severity_source") == "surface_system":
         return None
-    history = sorted(((stamp, _IMPACT_BY_SEVERITY.get(str((e.get("payload") or {}).get("severity") or "")))
-                      for e in observations if e.get("event_type") == "injury_checkin"
-                      and (stamp := instant(e.get("created_at"))) and stamp <= as_of), key=lambda item: item[0])
+    from api.contracts.readiness_message import classify_injury_surface
+
+    # Legacy surface events can contain floors with no recorded provenance.
+    # Only use those events when the injury is outside the surface pathway.
+    is_surface = classify_injury_surface(row) != "non_surface"
+    history = []
+    for event in observations:
+        if event.get("event_type") != "injury_checkin":
+            continue
+        payload = event.get("payload") or {}
+        source = payload.get("severity_source")
+        if source == "surface_system" or (is_surface and "severity_source" not in payload):
+            continue
+        stamp = instant(event.get("created_at"))
+        impact = _IMPACT_BY_SEVERITY.get(str(payload.get("severity") or ""))
+        if stamp and stamp <= as_of and impact:
+            history.append((stamp, impact))
+    history.sort(key=lambda item: item[0])
     previous, changed_at = None, None
     for stamp, impact in history:
-        if impact is None:
-            continue
         if impact != current:
             previous, changed_at = impact, None
         elif changed_at is None:
@@ -143,8 +156,13 @@ def resolve_suggested(row: Mapping[str, Any], observations: list[dict], *, as_of
     reports = sorted(((stamp, (e.get("payload") or {}).get("latest_reported_status")) for e in observations
                       if e.get("event_type") == "injury_checkin" and (e.get("payload") or {}).get("explicit_report") is True
                       and (stamp := instant(e.get("created_at"))) and stamp <= as_of), key=lambda item: item[0])
-    recent = [status for _, status in reports[-RESOLVE_SUGGESTION_REPORTS:]]
-    return len(recent) == RESOLVE_SUGGESTION_REPORTS and all(status == "improving" for status in recent)
+    recent = reports[-RESOLVE_SUGGESTION_REPORTS:]
+    if len(recent) != RESOLVE_SUGGESTION_REPORTS or any(status != "improving" for _, status in recent):
+        return False
+    return not any(e.get("event_type") == "delayed_rehab_response"
+                   and (e.get("payload") or {}).get("response") == "worse"
+                   and (stamp := instant(e.get("created_at"))) and recent[0][0] <= stamp <= as_of
+                   for e in observations)
 
 
 def apply_episode_observations(injury: dict, observations: list[dict], *, as_of: datetime | None = None) -> dict:
