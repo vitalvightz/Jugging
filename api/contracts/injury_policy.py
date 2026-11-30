@@ -19,7 +19,9 @@ from fightcamp.rehab_selector import select_rehab_candidate, filter_rehab_candid
 from fightcamp.surface_wound_safety import sanitize_surface_guidance
 
 from .rehab_stage import resolve_rehab_stage
-from .rehab_progression import resolve_reviewed_progression, episode_setback_at, tolerated_prerequisite_ids, _instant
+from .rehab_progression import (
+    clinical_review_matches_episode, has_exercise_clearance, exercise_clearance_token, resolve_reviewed_progression, episode_setback_at, tolerated_prerequisite_ids, _instant,
+)
 from .clinician_clearance import effective_clinician_clearance, clinician_clears_baseline, permits_rehabilitation_stage, STAGE_REHABILITATION_PERMISSION
 from .rehab_assessment import AssessmentContext, input_definitions, read_assessment_input
 from .achilles_restore_load import review_achilles_restore_load
@@ -132,6 +134,10 @@ def resolve_injury_policy(
     if policy is None:
         return result
     result.update(policy_id=policy.policy_id, policy_version=policy.version, activation=policy.activation)
+    options = [{"id": exercise_clearance_token(policy, p), "instructions": p.instructions}
+               for p in policy.prescriptions if p.stage == "load" and p.requires_exercise_clearance]
+    if options:
+        result["load_clearance_options"] = options
     if policy.status == "retired":
         result.update(activation="retired", outcome="unsupported_prescription", prescription=None,
                       summary="No rehab exercises available for this stage yet.", reason_codes=["rehab_policy_retired"])
@@ -297,9 +303,17 @@ def resolve_injury_policy(
                     or not permits_rehabilitation_stage(injury, prescription.stage)):
                 result["reason_codes"] = ["reported_rehabilitation_permission_unavailable_or_held"]
                 return result
+        if prescription.requires_exercise_clearance and not has_exercise_clearance(injury, policy, prescription):
+            result["reason_codes"] = ["exercise_load_clearance_missing"]
+            return result
         if prescription.clinical_criterion:
             supplied = (clinical_review_inputs or {}).get(prescription.clinical_criterion)
-            if supplied is None:
+            transition = next((t for t in policy.transitions if t.to_stage == prescription.stage
+                               and any(r.checkpoint == prescription.clinical_criterion for r in t.requirements)), None)
+            if (supplied is None or transition is None
+                    or supplied.context.criterion_id != prescription.clinical_criterion
+                    or not clinical_review_matches_episode(supplied.context, injury, policy, transition, exposures,
+                        history_truncated=history_truncated, as_of=as_of)):
                 result["reason_codes"] = ["reviewed_selection_unavailable_or_held"]
                 return result
             evaluation = evaluate_clinical_review(supplied.context, supplied.reviews, as_of=as_of,

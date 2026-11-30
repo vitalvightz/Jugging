@@ -50,6 +50,8 @@ export function InjuryClearance({ injury, token, onRefresh, onOpenChange }: {
 }) {
   const [choosing, setChoosing] = useState(false);
   const [rehabLevel, setRehabLevel] = useState<"gentle_recovery" | "loading" | "sport_specific" | "not_cleared">("not_cleared");
+  const [approvedOption, setApprovedOption] = useState("");
+  const loadOptions = injury.rehab_decision?.load_clearance_options ?? [];
   const [trainingLevel, setTrainingLevel] = useState("rehab");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -65,10 +67,12 @@ export function InjuryClearance({ injury, token, onRefresh, onOpenChange }: {
     if (!injury.episode_id || busy) return;
     setBusy(true); setError("");
     try {
-      const key = `${injury.episode_id}:${scopes.join(",")}:${rehabLevel}`;
+      const option = (rehabLevel === "loading" || rehabLevel === "sport_specific")
+        && loadOptions.some(item => item.id === approvedOption) ? approvedOption : undefined;
+      const key = `${injury.episode_id}:${scopes.join(",")}:${rehabLevel}:${option ?? ""}`;
       if (pendingReport.current?.key !== key) pendingReport.current = { key, id: crypto.randomUUID() };
       await submitInjuryEpisodeObservation(token, { injury_id: injury.id, injury_episode_id: injury.episode_id,
-        event_type: "clinician_clearance_report", scopes, rehabilitation_permission: { schema_version: 1, level: rehabLevel }, report_id: pendingReport.current.id });
+        event_type: "clinician_clearance_report", scopes, rehabilitation_permission: { schema_version: 1, level: rehabLevel, ...(option ? { approved_load_option: option } : {}) }, report_id: pendingReport.current.id });
       await onRefresh();
       pendingReport.current = null;
       changeChoosing(false);
@@ -84,7 +88,7 @@ export function InjuryClearance({ injury, token, onRefresh, onOpenChange }: {
     <button type="button" className="injury-detail-link" aria-expanded={choosing} aria-haspopup="dialog"
       aria-label={clearance ? "Change clearance" : "Report clearance"}
       aria-describedby={reportedLevel ? `${clearanceEditorId}-reported-level` : undefined} disabled={busy}
-      onClick={() => { setRehabLevel(clearance?.rehabilitation_permission?.level ?? "not_cleared"); setTrainingLevel(clearance?.scopes.includes("contact") ? "contact" : clearance?.scopes.includes("training") ? "training" : "rehab"); setError(""); changeChoosing(true); }}>
+      onClick={() => { setApprovedOption(clearance?.rehabilitation_permission?.approved_load_option ?? ""); setRehabLevel(clearance?.rehabilitation_permission?.level ?? "not_cleared"); setTrainingLevel(clearance?.scopes.includes("contact") ? "contact" : clearance?.scopes.includes("training") ? "training" : "rehab"); setError(""); changeChoosing(true); }}>
       <span>Clearance</span>
       {reportedLevel ? <span id={`${clearanceEditorId}-reported-level`} className="injury-clearance-value">{reportedLevel}</span> : null}
       <InjuryChevron />
@@ -101,6 +105,17 @@ export function InjuryClearance({ injury, token, onRefresh, onOpenChange }: {
               {rehabLevel === value ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg> : null}
             </label>)}
           </fieldset>
+          {loadOptions.length > 0 && (rehabLevel === "loading" || rehabLevel === "sport_specific") ? (
+            <fieldset className="injury-permission-options" disabled={busy}>
+              <legend>Which exercise did your clinician approve?</legend>
+              <label><input type="radio" name={`${clearanceEditorId}-load-option`} checked={!approvedOption}
+                onChange={() => setApprovedOption("")} /> Unsure or none</label>
+              {loadOptions.map(item => <label key={item.id}>
+                <input type="radio" name={`${clearanceEditorId}-load-option`} checked={approvedOption === item.id}
+                  onChange={() => setApprovedOption(item.id)} /> {item.instructions}
+              </label>)}
+            </fieldset>
+          ) : null}
           <fieldset className="injury-permission-options" disabled={busy || !injury.episode_id || surface}>
             <legend>Training</legend>
             {([['rehab', 'Rehab only'], ['training', 'Non-contact training'], ['contact', 'Full training / contact']] as const).map(([value, label]) => <label key={value} data-selected={trainingLevel === value}>

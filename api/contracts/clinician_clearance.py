@@ -3,7 +3,7 @@ from collections.abc import Mapping, Sequence
 from typing import Literal
 import re
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from .injury_checkin import build_injury_label, injury_consequence_tier
 
@@ -21,6 +21,7 @@ class RehabilitationPermission(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
     schema_version: Literal[1] = 1
     level: Literal["gentle_recovery", "loading", "sport_specific", "not_cleared"]
+    approved_load_option: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
 
 
 def permits_rehabilitation_loading(injury: Mapping) -> bool:

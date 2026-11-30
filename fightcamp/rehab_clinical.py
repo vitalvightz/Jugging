@@ -73,11 +73,14 @@ class ClinicalPrescription(BaseModel):
     range_choice: str | None = None
     resistance: dict | None = None
     mandatory_restrictions: list[str] = Field(default_factory=list)
+    requires_exercise_clearance: Literal[True] | None = None
     prerequisite_drill_ids: list[str] = Field(default_factory=list)
 
     @model_serializer(mode="wrap")
     def preserve_baseline_shape(self, handler):
         raw = handler(self)
+        if self.requires_exercise_clearance is None:
+            raw.pop("requires_exercise_clearance", None)
         if self.clinical_criterion is None:
             raw.pop("clinical_criterion", None)
         if self.required_rehabilitation_level is None:

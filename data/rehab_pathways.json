@@ -365,6 +365,71 @@
       "description": "Reported loading permission for fingers contusion.",
       "required_input": "Current episode rehabilitation loading permission.",
       "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "shoulder_impingement_reported_load_permission_v1",
+      "description": "Reported loading permission for shoulder impingement.",
+      "required_input": "Current episode rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "hip_impingement_reported_load_permission_v1",
+      "description": "Reported loading permission for hip impingement.",
+      "required_input": "Current episode rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "ankle_impingement_reported_load_permission_v1",
+      "description": "Reported loading permission for ankle impingement.",
+      "required_input": "Current episode rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "elbow_impingement_reported_load_permission_v1",
+      "description": "Reported loading permission for elbow impingement.",
+      "required_input": "Current episode rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "wrist_impingement_reported_load_permission_v1",
+      "description": "Reported loading permission for wrist impingement.",
+      "required_input": "Current episode rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "biceps_tendonitis_reported_load_permission_v1",
+      "description": "Reported loading permission for biceps tendonitis.",
+      "required_input": "Current episode rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "forearm_tendonitis_reported_load_permission_v1",
+      "description": "Reported loading permission for forearm tendonitis.",
+      "required_input": "Current episode rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "wrist_tendonitis_reported_load_permission_v1",
+      "description": "Reported loading permission for wrist tendonitis.",
+      "required_input": "Current episode rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "hand_tendonitis_reported_load_permission_v1",
+      "description": "Reported loading permission for hand tendonitis.",
+      "required_input": "Current episode rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "fingers_tendonitis_reported_load_permission_v1",
+      "description": "Reported loading permission for fingers tendonitis.",
+      "required_input": "Current episode rehabilitation loading permission.",
+      "basis": "clinical"
+    },
+    {
+      "checkpoint_id": "reported_exercise_load_clearance_v1",
+      "description": "Reported clinician approval for the exact LOAD exercise and setup.",
+      "required_input": "clinician_clearance"
     }
   ],
   "families": [
@@ -1606,6 +1671,7 @@
       "region": "ankle",
       "injury_type": "instability",
       "evidence_sources": [
+        "https://www.berkshirehealthcare.nhs.uk/advice/ankle-sprains",
         "https://www.nhs.uk/conditions/sprains-and-strains/",
         "https://doi.org/10.2519/jospt.2021.0302",
         "https://www.rightdecisions.scot.nhs.uk/patient-information-leaflets/primary-community-services/physiotherapy/ankle-injuries/"
@@ -1660,6 +1726,43 @@
             "https://doi.org/10.2519/jospt.2021.0302",
             "https://www.rightdecisions.scot.nhs.uk/patient-information-leaflets/primary-community-services/physiotherapy/ankle-injuries/"
           ]
+        },
+        {
+          "drill_id": "ankle_instability_supported_double_leg_heel_raise",
+          "bank_hash": "affee3331a349ec78b358733369939ee13eeaa546d804be357204992cac75871",
+          "stage": "load",
+          "instructions": "Use only after the cause of giving way has been assessed and your clinician has cleared supported weight bearing and this exercise. Hold a counter, raise both heels together through a small range, then lower slowly. Stop if the ankle gives way.",
+          "dose": {
+            "sets": 1,
+            "reps": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain, swelling, weakness or other symptoms increase during or after work.",
+            "Stop for pain or worsening symptoms during or after the work.",
+            "Seek assessment for suspected rupture, loss of function, altered sensation, a hot red swollen area or fever."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://www.berkshirehealthcare.nhs.uk/advice/ankle-sprains",
+            "https://www.nhs.uk/conditions/sprains-and-strains/",
+            "https://doi.org/10.2519/jospt.2021.0302",
+            "https://www.rightdecisions.scot.nhs.uk/patient-information-leaflets/primary-community-services/physiotherapy/ankle-injuries/"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "fixed_setup_no_automatic_progression"
+          ],
+          "requires_exercise_clearance": true
         }
       ],
       "blocked_regions": [
@@ -1669,12 +1772,32 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Reported clinician approval for the exact LOAD exercise and setup.",
+          "add_requirements": [
+            {
+              "requirement_id": "reported_exercise_load_clearance_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "reported_exercise_load_clearance_v1",
+              "description": "Reported clinician approval for the exact LOAD exercise and setup.",
+              "sources": [
+                "https://www.berkshirehealthcare.nhs.uk/advice/ankle-sprains",
+                "https://www.nhs.uk/conditions/sprains-and-strains/",
+                "https://doi.org/10.2519/jospt.2021.0302",
+                "https://www.rightdecisions.scot.nhs.uk/patient-information-leaflets/primary-community-services/physiotherapy/ankle-injuries/"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "2e5b20a800a5b00f950a58618cc1452a4b85aa9c79f92a9a8f0e15352a2faf0d"
+      "content_hash": "14bd0f6bff956ffbc3b3f8773466b7da1d65700efae7e5788a87d0ab77a60857"
     },
     {
       "policy_id": "knee_instability",
@@ -1683,6 +1806,7 @@
       "region": "knee",
       "injury_type": "instability",
       "evidence_sources": [
+        "https://www.cuh.nhs.uk/patient-information/knee-exercises/",
         "https://www.nhs.uk/conditions/sprains-and-strains/",
         "https://www.hey.nhs.uk/patient-leaflet/soft-tissue-injury-knee/"
       ],
@@ -1734,6 +1858,42 @@
             "https://www.nhs.uk/conditions/sprains-and-strains/",
             "https://www.hey.nhs.uk/patient-leaflet/soft-tissue-injury-knee/"
           ]
+        },
+        {
+          "drill_id": "knee_instability_supported_mini_squat",
+          "bank_hash": "dd0e64264103aa822c18c073847705ae143df87f1a377011dec4d49e2240f92b",
+          "stage": "load",
+          "instructions": "Use only after the cause of instability has been assessed and your clinician has cleared this exercise. Hold a counter with both hands and keep both feet flat. Bend both knees slightly, then stand with control. Stop for giving way or locking.",
+          "dose": {
+            "sets": 1,
+            "reps": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain, swelling, weakness or other symptoms increase during or after work.",
+            "Stop for pain or worsening symptoms during or after the work.",
+            "Seek assessment for suspected rupture, loss of function, altered sensation, a hot red swollen area or fever."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://www.cuh.nhs.uk/patient-information/knee-exercises/",
+            "https://www.nhs.uk/conditions/sprains-and-strains/",
+            "https://www.hey.nhs.uk/patient-leaflet/soft-tissue-injury-knee/"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "fixed_setup_no_automatic_progression"
+          ],
+          "requires_exercise_clearance": true
         }
       ],
       "blocked_regions": [
@@ -1743,12 +1903,31 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Reported clinician approval for the exact LOAD exercise and setup.",
+          "add_requirements": [
+            {
+              "requirement_id": "reported_exercise_load_clearance_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "reported_exercise_load_clearance_v1",
+              "description": "Reported clinician approval for the exact LOAD exercise and setup.",
+              "sources": [
+                "https://www.cuh.nhs.uk/patient-information/knee-exercises/",
+                "https://www.nhs.uk/conditions/sprains-and-strains/",
+                "https://www.hey.nhs.uk/patient-leaflet/soft-tissue-injury-knee/"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "454632fb2718c04a3a7a63f41acc78e15307e082500878642301f5575265c59e"
+      "content_hash": "ca1c54a584e0b5a28efc6f621bc0157fcdf0a3144eacf21a699816e28a044aa3"
     },
     {
       "policy_id": "toe_sprain",
@@ -2009,7 +2188,8 @@
       "injury_type": "sprain",
       "evidence_sources": [
         "https://www.nhs.uk/conditions/sprains-and-strains/",
-        "https://www.nbt.nhs.uk/our-services/a-z-services/emergency-department/ed-miu-patient-information/elbow-injuries"
+        "https://www.nbt.nhs.uk/our-services/a-z-services/emergency-department/ed-miu-patient-information/elbow-injuries",
+        "https://www.uhsussex.nhs.uk/resources/elbow-soft-tissue-injury-sprain/"
       ],
       "prescriptions": [
         {
@@ -2059,6 +2239,43 @@
             "https://www.nhs.uk/conditions/sprains-and-strains/",
             "https://www.nbt.nhs.uk/our-services/a-z-services/emergency-department/ed-miu-patient-information/elbow-injuries"
           ]
+        },
+        {
+          "drill_id": "elbow_sprain_supported_sponge_grip",
+          "bank_hash": "34e2911a39bfdc6bedc599fd3dd1317146148ae5cbe28297a04285b291045718",
+          "stage": "load",
+          "instructions": "Use only after your clinician has identified the injured structure and cleared this specific movement, position and resistance. Support the forearm in neutral. Gently squeeze a soft sponge for five seconds, then release.",
+          "dose": {
+            "sets": 1,
+            "reps": 3,
+            "duration_seconds": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain, swelling, weakness or other symptoms increase during or after work.",
+            "Stop for pain or worsening symptoms during or after the work.",
+            "Seek assessment for suspected rupture, loss of function, altered sensation, a hot red swollen area or fever."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://www.uhsussex.nhs.uk/resources/elbow-soft-tissue-injury-sprain/",
+            "https://www.nhs.uk/conditions/sprains-and-strains/",
+            "https://www.nbt.nhs.uk/our-services/a-z-services/emergency-department/ed-miu-patient-information/elbow-injuries"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "fixed_setup_no_automatic_progression"
+          ],
+          "requires_exercise_clearance": true
         }
       ],
       "blocked_regions": [
@@ -2068,12 +2285,31 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Reported clinician approval for the exact LOAD exercise and setup.",
+          "add_requirements": [
+            {
+              "requirement_id": "reported_exercise_load_clearance_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "reported_exercise_load_clearance_v1",
+              "description": "Reported clinician approval for the exact LOAD exercise and setup.",
+              "sources": [
+                "https://www.uhsussex.nhs.uk/resources/elbow-soft-tissue-injury-sprain/",
+                "https://www.nhs.uk/conditions/sprains-and-strains/",
+                "https://www.nbt.nhs.uk/our-services/a-z-services/emergency-department/ed-miu-patient-information/elbow-injuries"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "69884f50873ee4ac463082eb46d835f06508c59ff1af4d0374de10a45e8e1e9b"
+      "content_hash": "973c413b8c9f427aadd51604ebbfe51891c2d7f824c2c703197317ed5816081a"
     },
     {
       "policy_id": "shoulder_sprain",
@@ -2210,6 +2446,7 @@
       "region": "shoulder",
       "injury_type": "instability",
       "evidence_sources": [
+        "https://www.uhdb.nhs.uk/shoulder-instabilitydislocation/",
         "https://www.nhs.uk/conditions/sprains-and-strains/",
         "https://msk-bexley.nhs.uk/conditions/shoulder-pain/shoulder-instability"
       ],
@@ -2261,6 +2498,43 @@
             "https://www.nhs.uk/conditions/sprains-and-strains/",
             "https://msk-bexley.nhs.uk/conditions/shoulder-pain/shoulder-instability"
           ]
+        },
+        {
+          "drill_id": "shoulder_instability_near_side_isometric_outward_press",
+          "bank_hash": "2f94ef94975fdffc8a4d20a98014f056e36cf7ca46b2c51b2ef22e5b9ba301c2",
+          "stage": "load",
+          "instructions": "Use only after your clinician has assessed the direction of instability and cleared this exercise. Keep the upper arm by your side and the elbow bent. Gently press the back of your hand outward into your other hand without moving the shoulder. Hold for five seconds. Stop if you feel apprehension or slipping.",
+          "dose": {
+            "sets": 1,
+            "reps": 3,
+            "duration_seconds": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain, swelling, weakness or other symptoms increase during or after work.",
+            "Stop for pain or worsening symptoms during or after the work.",
+            "Seek assessment for suspected rupture, loss of function, altered sensation, a hot red swollen area or fever."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://www.uhdb.nhs.uk/shoulder-instabilitydislocation/",
+            "https://www.nhs.uk/conditions/sprains-and-strains/",
+            "https://msk-bexley.nhs.uk/conditions/shoulder-pain/shoulder-instability"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "fixed_setup_no_automatic_progression"
+          ],
+          "requires_exercise_clearance": true
         }
       ],
       "blocked_regions": [
@@ -2270,12 +2544,31 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Reported clinician approval for the exact LOAD exercise and setup.",
+          "add_requirements": [
+            {
+              "requirement_id": "reported_exercise_load_clearance_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "reported_exercise_load_clearance_v1",
+              "description": "Reported clinician approval for the exact LOAD exercise and setup.",
+              "sources": [
+                "https://www.uhdb.nhs.uk/shoulder-instabilitydislocation/",
+                "https://www.nhs.uk/conditions/sprains-and-strains/",
+                "https://msk-bexley.nhs.uk/conditions/shoulder-pain/shoulder-instability"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "2254618f48d12919c0cf790431da60539137298c7df9e679c6f39ac70e507a7d"
+      "content_hash": "11439e4b8c0c82aebc75c3ef6c41f756d53d045efe21e8ce2755134582e6a4a0"
     },
     {
       "policy_id": "hand_sprain",
@@ -2810,7 +3103,7 @@
     },
     {
       "policy_id": "biceps_tendonitis",
-      "version": 1,
+      "version": 2,
       "region": "biceps",
       "injury_type": "tendonitis",
       "pathway_family": "tendon_rehab",
@@ -2866,6 +3159,41 @@
             "https://www.nhs.uk/conditions/tendonitis/",
             "https://msk-bexley.nhs.uk/conditions/shoulder-pain/biceps-tendinopathy"
           ]
+        },
+        {
+          "drill_id": "biceps_tendonitis_proximal_light_curl",
+          "bank_hash": "b7f2d9a0ee372450a610e90008bbc2cd3529cdb3ede0daf6e8efd61235c50be5",
+          "stage": "load",
+          "instructions": "Begin only after your clinician has confirmed the tendon and cleared this specific exercise. Use for a clinician-assessed proximal biceps tendon problem at the shoulder. Sit or stand upright, keep your elbow at your side and slowly bend and lower the arm with a 500 g bottle held palm up.",
+          "dose": {
+            "sets": 1,
+            "reps": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain, swelling, weakness or other symptoms increase during or after work.",
+            "Stop for pain or worsening symptoms during or after the work.",
+            "Seek assessment for suspected rupture, loss of function, altered sensation, a hot red swollen area or fever."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://www.nhs.uk/conditions/tendonitis/",
+            "https://msk-bexley.nhs.uk/conditions/shoulder-pain/biceps-tendinopathy"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "external_kg",
+            "kg": 0.5
+          },
+          "mandatory_restrictions": [
+            "clinician_confirmed_tendon_and_cleared_specific_movement",
+            "fixed_setup_no_automatic_progression"
+          ]
         }
       ],
       "blocked_regions": [
@@ -2877,23 +3205,42 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Reported current episode loading permission for clinician-assessed tendon symptoms.",
+          "add_requirements": [
+            {
+              "requirement_id": "biceps_tendonitis_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "biceps_tendonitis_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "sources": [
+                "https://www.nhs.uk/conditions/tendonitis/",
+                "https://msk-bexley.nhs.uk/conditions/shoulder-pain/biceps-tendinopathy"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "a2fd005486a524bbd5572a1d10459ec287d812391569d6390d1686e8e11cbaa8"
+      "content_hash": "ff6000e8eb73e6b6ac9ee7dbc6bcb74d7949567c0922974e37618f101ac251d1"
     },
     {
       "policy_id": "forearm_tendonitis",
-      "version": 1,
+      "version": 2,
       "region": "forearm",
       "injury_type": "tendonitis",
       "pathway_family": "tendon_rehab",
       "evidence_sources": [
         "https://www.nhs.uk/conditions/tendonitis/",
         "https://msk-bexley.nhs.uk/conditions/elbow-pain/tennis-elbow",
-        "https://www.cuh.nhs.uk/patient-information/hand-therapy-active-wrist-exercises/"
+        "https://www.cuh.nhs.uk/patient-information/hand-therapy-active-wrist-exercises/",
+        "https://www.cuh.nhs.uk/patient-information/hand-therapy-isometric-wrist-exercises/"
       ],
       "prescriptions": [
         {
@@ -2945,6 +3292,44 @@
             "https://msk-bexley.nhs.uk/conditions/elbow-pain/tennis-elbow",
             "https://www.cuh.nhs.uk/patient-information/hand-therapy-active-wrist-exercises/"
           ]
+        },
+        {
+          "drill_id": "forearm_tendonitis_extensor_neutral_hold",
+          "bank_hash": "a083c53b330cc10eff158453ed9c1b11cd43952ea3297e659a96c05ceb6fbcfb",
+          "stage": "load",
+          "instructions": "Begin only after your clinician has confirmed the tendon and cleared this specific exercise. Use for a clinician-assessed forearm extensor tendon problem. Rest your forearm palm down on a table. Gently try to lift the back of your hand against your other hand, with the wrist neutral and still. Hold for 5 seconds, then release.",
+          "dose": {
+            "sets": 1,
+            "reps": 3,
+            "duration_seconds": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain, swelling, weakness or other symptoms increase during or after work.",
+            "Stop for pain or worsening symptoms during or after the work.",
+            "Seek assessment for suspected rupture, loss of function, altered sensation, a hot red swollen area or fever."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://www.nhs.uk/conditions/tendonitis/",
+            "https://msk-bexley.nhs.uk/conditions/elbow-pain/tennis-elbow",
+            "https://www.cuh.nhs.uk/patient-information/hand-therapy-active-wrist-exercises/",
+            "https://www.cuh.nhs.uk/patient-information/hand-therapy-isometric-wrist-exercises/"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "clinician_confirmed_tendon_and_cleared_specific_movement",
+            "fixed_setup_no_automatic_progression"
+          ]
         }
       ],
       "blocked_regions": [
@@ -2954,12 +3339,32 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Reported current episode loading permission for clinician-assessed tendon symptoms.",
+          "add_requirements": [
+            {
+              "requirement_id": "forearm_tendonitis_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "forearm_tendonitis_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "sources": [
+                "https://www.nhs.uk/conditions/tendonitis/",
+                "https://msk-bexley.nhs.uk/conditions/elbow-pain/tennis-elbow",
+                "https://www.cuh.nhs.uk/patient-information/hand-therapy-active-wrist-exercises/",
+                "https://www.cuh.nhs.uk/patient-information/hand-therapy-isometric-wrist-exercises/"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "1f01cd56c364894c104f244477c5ccc22428f9f2ddf2ef31e18d57473a70f21a"
+      "content_hash": "69c094f4a06b387a18e37833edff2daca99c82525d13bfe90b75f32106c7d09e"
     },
     {
       "policy_id": "elbow_tendonitis",
@@ -3100,14 +3505,15 @@
     },
     {
       "policy_id": "wrist_tendonitis",
-      "version": 1,
+      "version": 2,
       "region": "wrist",
       "injury_type": "tendonitis",
       "pathway_family": "tendon_rehab",
       "evidence_sources": [
         "https://www.nhs.uk/conditions/tendonitis/",
         "https://www.cuh.nhs.uk/patient-information/hand-therapy-active-wrist-exercises/",
-        "https://www.mskdorset.nhs.uk/hand-and-wrist-pain/hand-and-wrist-pain-de-quervains-tenosynovitis/"
+        "https://www.mskdorset.nhs.uk/hand-and-wrist-pain/hand-and-wrist-pain-de-quervains-tenosynovitis/",
+        "https://www.cuh.nhs.uk/patient-information/hand-therapy-isometric-wrist-exercises/"
       ],
       "prescriptions": [
         {
@@ -3159,6 +3565,44 @@
             "https://www.cuh.nhs.uk/patient-information/hand-therapy-active-wrist-exercises/",
             "https://www.mskdorset.nhs.uk/hand-and-wrist-pain/hand-and-wrist-pain-de-quervains-tenosynovitis/"
           ]
+        },
+        {
+          "drill_id": "wrist_tendonitis_flexor_neutral_hold",
+          "bank_hash": "e0ba51b6493c1d8886598081157c22816eff2b1d7a772a67ab097558a877c9af",
+          "stage": "load",
+          "instructions": "Begin only after your clinician has confirmed the tendon and cleared this specific exercise. Use for a clinician-assessed wrist flexor tendon problem. Support the forearm palm up. Gently try to curl your palm against your other hand without moving the wrist. Hold for 5 seconds, then release.",
+          "dose": {
+            "sets": 1,
+            "reps": 3,
+            "duration_seconds": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain, swelling, weakness or other symptoms increase during or after work.",
+            "Stop for pain or worsening symptoms during or after the work.",
+            "Seek assessment for suspected rupture, loss of function, altered sensation, a hot red swollen area or fever."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://www.nhs.uk/conditions/tendonitis/",
+            "https://www.cuh.nhs.uk/patient-information/hand-therapy-active-wrist-exercises/",
+            "https://www.mskdorset.nhs.uk/hand-and-wrist-pain/hand-and-wrist-pain-de-quervains-tenosynovitis/",
+            "https://www.cuh.nhs.uk/patient-information/hand-therapy-isometric-wrist-exercises/"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "clinician_confirmed_tendon_and_cleared_specific_movement",
+            "fixed_setup_no_automatic_progression"
+          ]
         }
       ],
       "blocked_regions": [
@@ -3168,23 +3612,44 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Reported current episode loading permission for clinician-assessed tendon symptoms.",
+          "add_requirements": [
+            {
+              "requirement_id": "wrist_tendonitis_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "wrist_tendonitis_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "sources": [
+                "https://www.nhs.uk/conditions/tendonitis/",
+                "https://www.cuh.nhs.uk/patient-information/hand-therapy-active-wrist-exercises/",
+                "https://www.mskdorset.nhs.uk/hand-and-wrist-pain/hand-and-wrist-pain-de-quervains-tenosynovitis/",
+                "https://www.cuh.nhs.uk/patient-information/hand-therapy-isometric-wrist-exercises/"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "485a7768fa00b4957d69fe63a66f93f887cf30542465a7dc6d41998b7998580e"
+      "content_hash": "0b4233c6298a4b88df84857a88e540a25047753b71efd1ccac005c2edfbb08bc"
     },
     {
       "policy_id": "hand_tendonitis",
-      "version": 1,
+      "version": 2,
       "region": "hand",
       "injury_type": "tendonitis",
       "pathway_family": "tendon_rehab",
       "evidence_sources": [
         "https://www.nhs.uk/conditions/tendonitis/",
         "https://www.nth.nhs.uk/resources/hand-therapy-trigger-finger/",
-        "https://www.nth.nhs.uk/resources/hand-therapy-tendon-gliding-exercises/"
+        "https://www.nth.nhs.uk/resources/hand-therapy-tendon-gliding-exercises/",
+        "https://www.uhsussex.nhs.uk/resources/hand-exercises/"
       ],
       "prescriptions": [
         {
@@ -3236,6 +3701,43 @@
             "https://www.nth.nhs.uk/resources/hand-therapy-trigger-finger/",
             "https://www.nth.nhs.uk/resources/hand-therapy-tendon-gliding-exercises/"
           ]
+        },
+        {
+          "drill_id": "hand_tendonitis_gentle_flexor_grip",
+          "bank_hash": "57cc76a8a96da7276e3fe8ddf4785439b76d46bf61b6a8852a2c41985aa5a365",
+          "stage": "load",
+          "instructions": "Begin only after your clinician has confirmed the tendon and cleared this specific exercise. Use for a clinician-assessed hand flexor tendon problem cleared for gripping. Support the forearm, gently squeeze a soft ball and then release slowly.",
+          "dose": {
+            "sets": 1,
+            "reps": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain, swelling, weakness or other symptoms increase during or after work.",
+            "Stop for pain or worsening symptoms during or after the work.",
+            "Seek assessment for suspected rupture, loss of function, altered sensation, a hot red swollen area or fever."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://www.nhs.uk/conditions/tendonitis/",
+            "https://www.nth.nhs.uk/resources/hand-therapy-trigger-finger/",
+            "https://www.nth.nhs.uk/resources/hand-therapy-tendon-gliding-exercises/",
+            "https://www.uhsussex.nhs.uk/resources/hand-exercises/"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "clinician_confirmed_tendon_and_cleared_specific_movement",
+            "fixed_setup_no_automatic_progression"
+          ]
         }
       ],
       "blocked_regions": [
@@ -3245,23 +3747,44 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Reported current episode loading permission for clinician-assessed tendon symptoms.",
+          "add_requirements": [
+            {
+              "requirement_id": "hand_tendonitis_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "hand_tendonitis_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "sources": [
+                "https://www.nhs.uk/conditions/tendonitis/",
+                "https://www.nth.nhs.uk/resources/hand-therapy-trigger-finger/",
+                "https://www.nth.nhs.uk/resources/hand-therapy-tendon-gliding-exercises/",
+                "https://www.uhsussex.nhs.uk/resources/hand-exercises/"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "8ccb869790d5cedba25af876877d6ced34fb5822edc9fea82e759d974d1ba73d"
+      "content_hash": "5efd0507b802e1ee2ba95aa53e43faa2e5a7520cf19a49531757fd863b35039f"
     },
     {
       "policy_id": "fingers_tendonitis",
-      "version": 1,
+      "version": 2,
       "region": "fingers",
       "injury_type": "tendonitis",
       "pathway_family": "tendon_rehab",
       "evidence_sources": [
         "https://www.nhs.uk/conditions/tendonitis/",
         "https://www.nth.nhs.uk/resources/hand-therapy-trigger-finger/",
-        "https://www.nth.nhs.uk/resources/hand-therapy-tendon-gliding-exercises/"
+        "https://www.nth.nhs.uk/resources/hand-therapy-tendon-gliding-exercises/",
+        "https://msk-bexley.nhs.uk/conditions/hand-pain/strengthening-finger-exercises"
       ],
       "prescriptions": [
         {
@@ -3313,6 +3836,43 @@
             "https://www.nth.nhs.uk/resources/hand-therapy-trigger-finger/",
             "https://www.nth.nhs.uk/resources/hand-therapy-tendon-gliding-exercises/"
           ]
+        },
+        {
+          "drill_id": "fingers_tendonitis_gentle_band_spreads",
+          "bank_hash": "d7ee09daa651bd3490a5c8269caa6b9bf134309217e3558cbf0b085057c9502f",
+          "stage": "load",
+          "instructions": "Begin only after your clinician has confirmed the tendon and cleared this specific exercise. Use only when a hand clinician has identified the tendon and specifically cleared resisted finger spreading. Support your hand and spread the fingers a small distance using the light band and setup they showed you.",
+          "dose": {
+            "sets": 1,
+            "reps": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain, swelling, weakness or other symptoms increase during or after work.",
+            "Stop for pain or worsening symptoms during or after the work.",
+            "Seek assessment for suspected rupture, loss of function, altered sensation, a hot red swollen area or fever."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://www.nhs.uk/conditions/tendonitis/",
+            "https://www.nth.nhs.uk/resources/hand-therapy-trigger-finger/",
+            "https://www.nth.nhs.uk/resources/hand-therapy-tendon-gliding-exercises/",
+            "https://msk-bexley.nhs.uk/conditions/hand-pain/strengthening-finger-exercises"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "resistance_band",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "clinician_confirmed_tendon_and_cleared_specific_movement",
+            "fixed_setup_no_automatic_progression"
+          ]
         }
       ],
       "blocked_regions": [
@@ -3322,21 +3882,42 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Reported current episode loading permission for clinician-assessed tendon symptoms.",
+          "add_requirements": [
+            {
+              "requirement_id": "fingers_tendonitis_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "fingers_tendonitis_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "sources": [
+                "https://www.nhs.uk/conditions/tendonitis/",
+                "https://www.nth.nhs.uk/resources/hand-therapy-trigger-finger/",
+                "https://www.nth.nhs.uk/resources/hand-therapy-tendon-gliding-exercises/",
+                "https://msk-bexley.nhs.uk/conditions/hand-pain/strengthening-finger-exercises"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "cbcc30f9c5a99cb0c91420361f33361821ecde474ac41b5d00619aec57011fb5"
+      "content_hash": "36dd7905837407ca62087d11b426c4e99013587a0160c6472292667594e14649"
     },
     {
       "policy_id": "shoulder_impingement",
-      "version": 2,
+      "version": 3,
       "region": "shoulder",
       "injury_type": "impingement",
       "pathway_family": "joint_irritation_or_impingement",
       "evidence_sources": [
-        "https://www.rjah.nhs.uk/our-services/therapy/supported-self-care/rotator-cuff-related-shoulder-pain/"
+        "https://www.rjah.nhs.uk/our-services/therapy/supported-self-care/rotator-cuff-related-shoulder-pain/",
+        "https://www.cht.nhs.uk/services/clinical-services/physiotherapy-outpatients/shoulder/subacromial-pain"
       ],
       "prescriptions": [
         {
@@ -3382,6 +3963,41 @@
           "sources": [
             "https://www.rjah.nhs.uk/our-services/therapy/supported-self-care/rotator-cuff-related-shoulder-pain/"
           ]
+        },
+        {
+          "drill_id": "shoulder_impingement_gentle_outward_hold",
+          "bank_hash": "dc2002194549177e2b2019283f0ae2e1ace5f79514c80a23b17f63c7ebb8af53",
+          "stage": "load",
+          "instructions": "Start only after your clinician has assessed the impingement and cleared this movement and range. Keep the elbow bent against your side. Press the back of the affected hand gently into your other hand without moving the arm. Avoid lifting the elbow or working through a pinch. Hold for 5 seconds, then relax.",
+          "dose": {
+            "sets": 1,
+            "reps": 3,
+            "duration_seconds": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop for pinching, locking, giving way, weakness or symptoms that increase during or after work.",
+            "Stop if symptoms worsen during or after the movement. Seek assessment for catching, locking, loss of function, altered sensation, a hot swollen joint or fever."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://www.rjah.nhs.uk/our-services/therapy/supported-self-care/rotator-cuff-related-shoulder-pain/",
+            "https://www.cht.nhs.uk/services/clinical-services/physiotherapy-outpatients/shoulder/subacromial-pain"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "clinician_assessed_impingement_and_cleared_movement",
+            "no_pinch_end_range_or_automatic_progression"
+          ]
         }
       ],
       "blocked_regions": [
@@ -3391,22 +4007,41 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Current episode loading permission for clinician-assessed impingement.",
+          "add_requirements": [
+            {
+              "requirement_id": "shoulder_impingement_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "shoulder_impingement_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "sources": [
+                "https://www.rjah.nhs.uk/our-services/therapy/supported-self-care/rotator-cuff-related-shoulder-pain/",
+                "https://www.cht.nhs.uk/services/clinical-services/physiotherapy-outpatients/shoulder/subacromial-pain"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "8967a1eba4388da2c5ca6764b3b78e00ca000742d596bbc7b47486ae5bfb7f08"
+      "content_hash": "871af471fe6d3627d2df7f8bbe06633d2e0b4d8ab109e832bff51bf914274dba"
     },
     {
       "policy_id": "hip_impingement",
-      "version": 1,
+      "version": 2,
       "region": "hip",
       "injury_type": "impingement",
       "pathway_family": "joint_irritation_or_impingement",
       "evidence_sources": [
         "https://leedscommunityhealthcare.nhs.uk/our-services-a-z/musculoskeletal-msk/hip-problems/known-diagnosed-hip-problems/hip-femoroacetabular-impingement-fai/",
-        "https://pmc.ncbi.nlm.nih.gov/articles/PMC8349584/"
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC8349584/",
+        "https://s40764.pcdn.co/wp-content/uploads/sites/132/2023/04/Non-Operative-Hip-FAI-Protocol.pdf"
       ],
       "prescriptions": [
         {
@@ -3454,6 +4089,41 @@
             "https://leedscommunityhealthcare.nhs.uk/our-services-a-z/musculoskeletal-msk/hip-problems/known-diagnosed-hip-problems/hip-femoroacetabular-impingement-fai/",
             "https://pmc.ncbi.nlm.nih.gov/articles/PMC8349584/"
           ]
+        },
+        {
+          "drill_id": "hip_impingement_small_range_bridge",
+          "bank_hash": "909f1a58404aab87354792274fd09964f46628d318503480235c9ca967329a08",
+          "stage": "load",
+          "instructions": "Start only after your clinician has assessed the impingement and cleared this movement and range. Lie on your back with knees bent and feet flat. Lift both hips a little and lower slowly. Keep the starting hip bend and lift height comfortable and free of pinching.",
+          "dose": {
+            "sets": 1,
+            "reps": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop for pinching, locking, giving way, weakness or symptoms that increase during or after work.",
+            "Stop if symptoms worsen during or after the movement. Seek assessment for catching, locking, loss of function, altered sensation, a hot swollen joint or fever."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://leedscommunityhealthcare.nhs.uk/our-services-a-z/musculoskeletal-msk/hip-problems/known-diagnosed-hip-problems/hip-femoroacetabular-impingement-fai/",
+            "https://pmc.ncbi.nlm.nih.gov/articles/PMC8349584/",
+            "https://s40764.pcdn.co/wp-content/uploads/sites/132/2023/04/Non-Operative-Hip-FAI-Protocol.pdf"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "clinician_assessed_impingement_and_cleared_movement",
+            "no_pinch_end_range_or_automatic_progression"
+          ]
         }
       ],
       "blocked_regions": [
@@ -3463,16 +4133,35 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Current episode loading permission for clinician-assessed impingement.",
+          "add_requirements": [
+            {
+              "requirement_id": "hip_impingement_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "hip_impingement_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "sources": [
+                "https://leedscommunityhealthcare.nhs.uk/our-services-a-z/musculoskeletal-msk/hip-problems/known-diagnosed-hip-problems/hip-femoroacetabular-impingement-fai/",
+                "https://pmc.ncbi.nlm.nih.gov/articles/PMC8349584/",
+                "https://s40764.pcdn.co/wp-content/uploads/sites/132/2023/04/Non-Operative-Hip-FAI-Protocol.pdf"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "3142f5f8a3b5ba778f750ec17ea34ef9d0ce5f9fbdb2f74950ce81fbaea83fbc"
+      "content_hash": "fdebeaac6637762b8110132501f6570d52e244867c43e9ec309b09890be85cb5"
     },
     {
       "policy_id": "ankle_impingement",
-      "version": 1,
+      "version": 2,
       "region": "ankle",
       "injury_type": "impingement",
       "pathway_family": "joint_irritation_or_impingement",
@@ -3526,6 +4215,40 @@
             "https://msk-bexley.nhs.uk/conditions/foot-and-ankle-pain/anterior-front-ankle-impingement",
             "https://msk-bexley.nhs.uk/conditions/foot-and-ankle-pain/posterior-back-ankle-impingement"
           ]
+        },
+        {
+          "drill_id": "ankle_impingement_seated_light_band_press",
+          "bank_hash": "79e37da95163d37798560164c53d4cef0607470f65722ea65a5de2b68b848aea",
+          "stage": "load",
+          "instructions": "Start only after your clinician has assessed the impingement and cleared this movement and range. Use only for clinician-assessed front-of-ankle impingement cleared for this movement. Sit with the leg supported and use the clinician-selected light band. Point the foot a little then return to neutral. Avoid a pinch or either end range.",
+          "dose": {
+            "sets": 1,
+            "reps": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop for pinching, locking, giving way, weakness or symptoms that increase during or after work.",
+            "Stop if symptoms worsen during or after the movement. Seek assessment for catching, locking, loss of function, altered sensation, a hot swollen joint or fever."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://msk-bexley.nhs.uk/conditions/foot-and-ankle-pain/anterior-front-ankle-impingement",
+            "https://msk-bexley.nhs.uk/conditions/foot-and-ankle-pain/posterior-back-ankle-impingement"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "resistance_band",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "clinician_assessed_impingement_and_cleared_movement",
+            "no_pinch_end_range_or_automatic_progression"
+          ]
         }
       ],
       "blocked_regions": [
@@ -3535,21 +4258,40 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Current episode loading permission for clinician-assessed impingement.",
+          "add_requirements": [
+            {
+              "requirement_id": "ankle_impingement_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "ankle_impingement_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "sources": [
+                "https://msk-bexley.nhs.uk/conditions/foot-and-ankle-pain/anterior-front-ankle-impingement",
+                "https://msk-bexley.nhs.uk/conditions/foot-and-ankle-pain/posterior-back-ankle-impingement"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "88aa613a9c11d0ab579b901d4e2b893372f91ccc59a026bedf34ea61c03b3515"
+      "content_hash": "1f1cb9dbaade7b0419aa7b2886f4973075e90c6a79b92d3c8d8ca364a9f7c1f0"
     },
     {
       "policy_id": "elbow_impingement",
-      "version": 1,
+      "version": 2,
       "region": "elbow",
       "injury_type": "impingement",
       "pathway_family": "joint_irritation_or_impingement",
       "evidence_sources": [
-        "https://med.uth.edu/ortho/posterior-impingement-of-the-elbow/"
+        "https://med.uth.edu/ortho/posterior-impingement-of-the-elbow/",
+        "https://leedscommunityhealthcare.nhs.uk/our-services/a-z-services/musculoskeletal-msk/elbow-problems/known-diagnosed-elbow-problems/elbow-osteoarthritis/"
       ],
       "prescriptions": [
         {
@@ -3595,6 +4337,41 @@
           "sources": [
             "https://med.uth.edu/ortho/posterior-impingement-of-the-elbow/"
           ]
+        },
+        {
+          "drill_id": "elbow_impingement_gentle_midrange_hold",
+          "bank_hash": "e2233cbcddf20ec4843e182853718dc87c5ce6d3c0adb141dd4572d4c5c1629b",
+          "stage": "load",
+          "instructions": "Start only after your clinician has assessed the impingement and cleared this movement and range. Support the upper arm with the elbow comfortably bent. Gently try to bend the elbow into your other hand without moving it. Stay away from pinching or full straightening. Hold for 5 seconds, then relax.",
+          "dose": {
+            "sets": 1,
+            "reps": 3,
+            "duration_seconds": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop for pinching, locking, giving way, weakness or symptoms that increase during or after work.",
+            "Stop if symptoms worsen during or after the movement. Seek assessment for catching, locking, loss of function, altered sensation, a hot swollen joint or fever."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://med.uth.edu/ortho/posterior-impingement-of-the-elbow/",
+            "https://leedscommunityhealthcare.nhs.uk/our-services/a-z-services/musculoskeletal-msk/elbow-problems/known-diagnosed-elbow-problems/elbow-osteoarthritis/"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "clinician_assessed_impingement_and_cleared_movement",
+            "no_pinch_end_range_or_automatic_progression"
+          ]
         }
       ],
       "blocked_regions": [
@@ -3604,22 +4381,41 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Current episode loading permission for clinician-assessed impingement.",
+          "add_requirements": [
+            {
+              "requirement_id": "elbow_impingement_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "elbow_impingement_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "sources": [
+                "https://med.uth.edu/ortho/posterior-impingement-of-the-elbow/",
+                "https://leedscommunityhealthcare.nhs.uk/our-services/a-z-services/musculoskeletal-msk/elbow-problems/known-diagnosed-elbow-problems/elbow-osteoarthritis/"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "dc8d16c6678a8fec9857f450cdc89cba101d9d13b2eecd38dd9b58426193dd94"
+      "content_hash": "e0dddb55c06735d29d6c424d6487956252c13f39d028a966257f96d7e105ab48"
     },
     {
       "policy_id": "wrist_impingement",
-      "version": 2,
+      "version": 3,
       "region": "wrist",
       "injury_type": "impingement",
       "pathway_family": "joint_irritation_or_impingement",
       "evidence_sources": [
         "https://pmc.ncbi.nlm.nih.gov/articles/PMC9036339/",
-        "https://www.cuh.nhs.uk/patient-information/hand-therapy-active-wrist-exercises/"
+        "https://www.cuh.nhs.uk/patient-information/hand-therapy-active-wrist-exercises/",
+        "https://www.cuh.nhs.uk/patient-information/hand-therapy-isometric-wrist-exercises/"
       ],
       "prescriptions": [
         {
@@ -3662,6 +4458,42 @@
           "sources": [
             "https://www.cuh.nhs.uk/patient-information/hand-therapy-active-wrist-exercises/"
           ]
+        },
+        {
+          "drill_id": "wrist_impingement_neutral_isometric_hold",
+          "bank_hash": "73c239bee92437126ac997e17ecdfad765df6243cfae8bbad1d4adc8b4069bbb",
+          "stage": "load",
+          "instructions": "Start only after your clinician has assessed the impingement and cleared this movement and range. Rest your forearm on a table with your wrist straight. Gently try to lift the back of your hand against your other hand without moving the wrist. Avoid pressing bodyweight through the hand. Hold for 5 seconds, then relax.",
+          "dose": {
+            "sets": 1,
+            "reps": 3,
+            "duration_seconds": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop for pinching, locking, giving way, weakness or symptoms that increase during or after work.",
+            "Stop if symptoms worsen during or after the movement. Seek assessment for catching, locking, loss of function, altered sensation, a hot swollen joint or fever."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://pmc.ncbi.nlm.nih.gov/articles/PMC9036339/",
+            "https://www.cuh.nhs.uk/patient-information/hand-therapy-active-wrist-exercises/",
+            "https://www.cuh.nhs.uk/patient-information/hand-therapy-isometric-wrist-exercises/"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "clinician_assessed_impingement_and_cleared_movement",
+            "no_pinch_end_range_or_automatic_progression"
+          ]
         }
       ],
       "blocked_regions": [
@@ -3671,12 +4503,31 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Current episode loading permission for clinician-assessed impingement.",
+          "add_requirements": [
+            {
+              "requirement_id": "wrist_impingement_reported_load_permission_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "wrist_impingement_reported_load_permission_v1",
+              "description": "Reported current episode rehabilitation loading permission.",
+              "sources": [
+                "https://pmc.ncbi.nlm.nih.gov/articles/PMC9036339/",
+                "https://www.cuh.nhs.uk/patient-information/hand-therapy-active-wrist-exercises/",
+                "https://www.cuh.nhs.uk/patient-information/hand-therapy-isometric-wrist-exercises/"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "5aa5ad824f87634f71e47d3e74a4bd135d76fdc179f04e429ef9c4c5f133404e"
+      "content_hash": "ccbf76421d3b745f295b2b9a52ce6bb9e7c551928736240f8b37623911e9792c"
     },
     {
       "policy_id": "toe_hyperextension",
@@ -3685,6 +4536,7 @@
       "injury_type": "hyperextension",
       "pathway_family": "hyperextension_or_joint_trauma",
       "evidence_sources": [
+        "https://www.ortho.wustl.edu/content/Education/3691/Patient-Education/Educational-Materials/Plantar-Fasciitis-Exercises.aspx",
         "https://www.orthoinfo.org/diseases--conditions/turf-toe/",
         "https://www.nhs.uk/conditions/sprains-and-strains/"
       ],
@@ -3730,6 +4582,42 @@
           "sources": [
             "https://www.orthoinfo.org/diseases--conditions/turf-toe/"
           ]
+        },
+        {
+          "drill_id": "toe_hyperextension_towel_scrunches_toe_curls",
+          "bank_hash": "a61ec3b23357eb313cc2dac04a4fa7d59cb0aabeb9810b57aebade57527ac4b3",
+          "stage": "load",
+          "instructions": "Use only after your clinician has assessed the injured joint and cleared gentle toe curling against a towel. Sit with the heel down and gently gather a small fold of an unweighted towel. Release and reset without pulling the toe backwards.",
+          "dose": {
+            "sets": 1,
+            "reps": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain, swelling, weakness or other symptoms increase during or after work.",
+            "Stop for pain or worsening symptoms during or after the work.",
+            "Seek assessment for suspected rupture, loss of function, altered sensation, a hot red swollen area or fever."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://www.ortho.wustl.edu/content/Education/3691/Patient-Education/Educational-Materials/Plantar-Fasciitis-Exercises.aspx",
+            "https://www.orthoinfo.org/diseases--conditions/turf-toe/",
+            "https://www.nhs.uk/conditions/sprains-and-strains/"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "fixed_setup_no_automatic_progression"
+          ],
+          "requires_exercise_clearance": true
         }
       ],
       "blocked_regions": [
@@ -3739,12 +4627,31 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Reported clinician approval for the exact LOAD exercise and setup.",
+          "add_requirements": [
+            {
+              "requirement_id": "reported_exercise_load_clearance_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "reported_exercise_load_clearance_v1",
+              "description": "Reported clinician approval for the exact LOAD exercise and setup.",
+              "sources": [
+                "https://www.ortho.wustl.edu/content/Education/3691/Patient-Education/Educational-Materials/Plantar-Fasciitis-Exercises.aspx",
+                "https://www.orthoinfo.org/diseases--conditions/turf-toe/",
+                "https://www.nhs.uk/conditions/sprains-and-strains/"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "8fba584ccf5cef9c7a8c2522c05e1c5207e6a35e662d398910a2dff218c976ca"
+      "content_hash": "98136748f12e58f66d08a0977dc538a4b1def82e373576d9a3241763bcd9d21d"
     },
     {
       "policy_id": "fingers_hyperextension",
@@ -3754,7 +4661,8 @@
       "pathway_family": "hyperextension_or_joint_trauma",
       "evidence_sources": [
         "https://www.guysandstthomas.nhs.uk/health-information/volar-plate-injuries-finger",
-        "https://www.nhs.uk/conditions/sprains-and-strains/"
+        "https://www.nhs.uk/conditions/sprains-and-strains/",
+        "https://www.gatesheadhealth.nhs.uk/resources/simple-volar-plate-injury/"
       ],
       "prescriptions": [
         {
@@ -3798,6 +4706,43 @@
           "sources": [
             "https://www.guysandstthomas.nhs.uk/health-information/volar-plate-injuries-finger"
           ]
+        },
+        {
+          "drill_id": "fingers_hyperextension_supported_sponge_grip",
+          "bank_hash": "8f8c11b9e1e3e67300e0f380ca44488e49cff35367affb424c5871bca9951bca",
+          "stage": "load",
+          "instructions": "Use only after your clinician has identified the injured structure and cleared this specific movement, position and resistance. For clinician-confirmed simple volar plate injury. Support the forearm in neutral. Gently squeeze a soft sponge for five seconds, then release.",
+          "dose": {
+            "sets": 1,
+            "reps": 3,
+            "duration_seconds": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain, swelling, weakness or other symptoms increase during or after work.",
+            "Stop for pain or worsening symptoms during or after the work.",
+            "Seek assessment for suspected rupture, loss of function, altered sensation, a hot red swollen area or fever."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://www.gatesheadhealth.nhs.uk/resources/simple-volar-plate-injury/",
+            "https://www.guysandstthomas.nhs.uk/health-information/volar-plate-injuries-finger",
+            "https://www.nhs.uk/conditions/sprains-and-strains/"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "fixed_setup_no_automatic_progression"
+          ],
+          "requires_exercise_clearance": true
         }
       ],
       "blocked_regions": [
@@ -3807,12 +4752,31 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Reported clinician approval for the exact LOAD exercise and setup.",
+          "add_requirements": [
+            {
+              "requirement_id": "reported_exercise_load_clearance_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "reported_exercise_load_clearance_v1",
+              "description": "Reported clinician approval for the exact LOAD exercise and setup.",
+              "sources": [
+                "https://www.gatesheadhealth.nhs.uk/resources/simple-volar-plate-injury/",
+                "https://www.guysandstthomas.nhs.uk/health-information/volar-plate-injuries-finger",
+                "https://www.nhs.uk/conditions/sprains-and-strains/"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "c2eb9b8e7378312674cd97f87492dc37a62de6c3030b14abcfa3292f678f2fee"
+      "content_hash": "2394dde9ab51d2753ffbe05a93727b6c2f1f3faa6efca38c0e1e0bdf3d96f65c"
     },
     {
       "policy_id": "elbow_hyperextension",
@@ -3822,7 +4786,8 @@
       "pathway_family": "hyperextension_or_joint_trauma",
       "evidence_sources": [
         "https://ruh.nhs.uk/patients/patient_information/ORT047_Advice_after_a_soft_tissue_injury_of_the_elbow.pdf",
-        "https://www.nhs.uk/conditions/sprains-and-strains/"
+        "https://www.nhs.uk/conditions/sprains-and-strains/",
+        "https://www.uhsussex.nhs.uk/resources/elbow-soft-tissue-injury-sprain/"
       ],
       "prescriptions": [
         {
@@ -3866,6 +4831,43 @@
           "sources": [
             "https://ruh.nhs.uk/patients/patient_information/ORT047_Advice_after_a_soft_tissue_injury_of_the_elbow.pdf"
           ]
+        },
+        {
+          "drill_id": "elbow_hyperextension_supported_sponge_grip",
+          "bank_hash": "432580e275220b9b8c012e9abd97da3a79ad6e9ce326001371fffdafc936ea61",
+          "stage": "load",
+          "instructions": "Use only after your clinician has identified the injured structure and cleared this specific movement, position and resistance. Support the forearm in neutral. Gently squeeze a soft sponge for five seconds, then release.",
+          "dose": {
+            "sets": 1,
+            "reps": 3,
+            "duration_seconds": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain, swelling, weakness or other symptoms increase during or after work.",
+            "Stop for pain or worsening symptoms during or after the work.",
+            "Seek assessment for suspected rupture, loss of function, altered sensation, a hot red swollen area or fever."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://www.uhsussex.nhs.uk/resources/elbow-soft-tissue-injury-sprain/",
+            "https://ruh.nhs.uk/patients/patient_information/ORT047_Advice_after_a_soft_tissue_injury_of_the_elbow.pdf",
+            "https://www.nhs.uk/conditions/sprains-and-strains/"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "fixed_setup_no_automatic_progression"
+          ],
+          "requires_exercise_clearance": true
         }
       ],
       "blocked_regions": [
@@ -3875,12 +4877,31 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Reported clinician approval for the exact LOAD exercise and setup.",
+          "add_requirements": [
+            {
+              "requirement_id": "reported_exercise_load_clearance_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "reported_exercise_load_clearance_v1",
+              "description": "Reported clinician approval for the exact LOAD exercise and setup.",
+              "sources": [
+                "https://www.uhsussex.nhs.uk/resources/elbow-soft-tissue-injury-sprain/",
+                "https://ruh.nhs.uk/patients/patient_information/ORT047_Advice_after_a_soft_tissue_injury_of_the_elbow.pdf",
+                "https://www.nhs.uk/conditions/sprains-and-strains/"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "75a75570757e8c88aad8aac7e0a5c8856957b8867ab1986d962cb64adc523e54"
+      "content_hash": "ce1bd5daf2d33563a65dba26a21effc4d66b48ff49a7dee0024500e991dcefdc"
     },
     {
       "policy_id": "wrist_hyperextension",
@@ -3890,7 +4911,8 @@
       "pathway_family": "hyperextension_or_joint_trauma",
       "evidence_sources": [
         "https://www.hey.nhs.uk/patient-leaflet/soft-tissue-injury-wrist-hand/",
-        "https://www.nhs.uk/conditions/sprains-and-strains/"
+        "https://www.nhs.uk/conditions/sprains-and-strains/",
+        "https://www.cuh.nhs.uk/patient-information/hand-therapy-isometric-wrist-exercises/"
       ],
       "prescriptions": [
         {
@@ -3934,6 +4956,43 @@
           "sources": [
             "https://www.hey.nhs.uk/patient-leaflet/soft-tissue-injury-wrist-hand/"
           ]
+        },
+        {
+          "drill_id": "wrist_hyperextension_neutral_wrist_extension_hold",
+          "bank_hash": "74abf604f7acf5dc66f69e5dc4877ef578abb47864d373fb0dc0b44054cd250b",
+          "stage": "load",
+          "instructions": "Use only after your clinician has identified the injured structure and cleared this specific movement, position and resistance. Support the forearm palm down. Gently push the back of the hand against your other hand for five seconds without moving the wrist from neutral.",
+          "dose": {
+            "sets": 1,
+            "reps": 3,
+            "duration_seconds": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain, swelling, weakness or other symptoms increase during or after work.",
+            "Stop for pain or worsening symptoms during or after the work.",
+            "Seek assessment for suspected rupture, loss of function, altered sensation, a hot red swollen area or fever."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://www.cuh.nhs.uk/patient-information/hand-therapy-isometric-wrist-exercises/",
+            "https://www.hey.nhs.uk/patient-leaflet/soft-tissue-injury-wrist-hand/",
+            "https://www.nhs.uk/conditions/sprains-and-strains/"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "fixed_setup_no_automatic_progression"
+          ],
+          "requires_exercise_clearance": true
         }
       ],
       "blocked_regions": [
@@ -3943,12 +5002,31 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Reported clinician approval for the exact LOAD exercise and setup.",
+          "add_requirements": [
+            {
+              "requirement_id": "reported_exercise_load_clearance_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "reported_exercise_load_clearance_v1",
+              "description": "Reported clinician approval for the exact LOAD exercise and setup.",
+              "sources": [
+                "https://www.cuh.nhs.uk/patient-information/hand-therapy-isometric-wrist-exercises/",
+                "https://www.hey.nhs.uk/patient-leaflet/soft-tissue-injury-wrist-hand/",
+                "https://www.nhs.uk/conditions/sprains-and-strains/"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "efbbb3555937885055983b7ba467526cb6e20080ff40f905c5f0524bb60e0937"
+      "content_hash": "68e44e537b339fbda1ca0cbac8f129662fd9085d51be215a3644b3bbf9a6ffc8"
     },
     {
       "policy_id": "hand_hyperextension",
@@ -3958,7 +5036,8 @@
       "pathway_family": "hyperextension_or_joint_trauma",
       "evidence_sources": [
         "https://www.hey.nhs.uk/patient-leaflet/soft-tissue-injury-wrist-hand/",
-        "https://www.nhs.uk/conditions/sprains-and-strains/"
+        "https://www.nhs.uk/conditions/sprains-and-strains/",
+        "https://www.uhsussex.nhs.uk/resources/hand-exercises/"
       ],
       "prescriptions": [
         {
@@ -4002,6 +5081,43 @@
           "sources": [
             "https://www.hey.nhs.uk/patient-leaflet/soft-tissue-injury-wrist-hand/"
           ]
+        },
+        {
+          "drill_id": "hand_hyperextension_supported_sponge_grip",
+          "bank_hash": "3f764bf855cb8748c185e2c3d0346ba64352ea6c7c037441512a3108343baebf",
+          "stage": "load",
+          "instructions": "Use only after your clinician has identified the injured structure and cleared this specific movement, position and resistance. Support the forearm in neutral. Gently squeeze a soft sponge for five seconds, then release.",
+          "dose": {
+            "sets": 1,
+            "reps": 3,
+            "duration_seconds": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain, swelling, weakness or other symptoms increase during or after work.",
+            "Stop for pain or worsening symptoms during or after the work.",
+            "Seek assessment for suspected rupture, loss of function, altered sensation, a hot red swollen area or fever."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://www.uhsussex.nhs.uk/resources/hand-exercises/",
+            "https://www.hey.nhs.uk/patient-leaflet/soft-tissue-injury-wrist-hand/",
+            "https://www.nhs.uk/conditions/sprains-and-strains/"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "fixed_setup_no_automatic_progression"
+          ],
+          "requires_exercise_clearance": true
         }
       ],
       "blocked_regions": [
@@ -4011,12 +5127,31 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Reported clinician approval for the exact LOAD exercise and setup.",
+          "add_requirements": [
+            {
+              "requirement_id": "reported_exercise_load_clearance_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "reported_exercise_load_clearance_v1",
+              "description": "Reported clinician approval for the exact LOAD exercise and setup.",
+              "sources": [
+                "https://www.uhsussex.nhs.uk/resources/hand-exercises/",
+                "https://www.hey.nhs.uk/patient-leaflet/soft-tissue-injury-wrist-hand/",
+                "https://www.nhs.uk/conditions/sprains-and-strains/"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "cbb51c2c594a42c5249afc672af3f18d0b05da3284dc4a427094aa74d8e045a1"
+      "content_hash": "b9312abdf9f8db4c4a70f055f608f3e55ea14619d0f69d5dc75e7cc06bb55393"
     },
     {
       "policy_id": "shoulder_hyperextension",
@@ -4025,6 +5160,7 @@
       "injury_type": "hyperextension",
       "pathway_family": "hyperextension_or_joint_trauma",
       "evidence_sources": [
+        "https://www.uhdb.nhs.uk/shoulder-instabilitydislocation/",
         "https://www.gatesheadhealth.nhs.uk/resources/shoulder-injury/",
         "https://www.nhs.uk/conditions/sprains-and-strains/"
       ],
@@ -4070,6 +5206,43 @@
           "sources": [
             "https://www.gatesheadhealth.nhs.uk/resources/shoulder-injury/"
           ]
+        },
+        {
+          "drill_id": "shoulder_hyperextension_near_side_isometric_outward_press",
+          "bank_hash": "42b6aa99f592d46a3cab255834b2df32b02b94a1e0ee2e24fca98dba18586403",
+          "stage": "load",
+          "instructions": "Use only after your clinician has assessed the injured structure and cleared this position and direction. Keep your upper arm at your side and your elbow bent. Press the back of your hand gently into the other hand without moving the shoulder. Hold for five seconds. Stop if you feel apprehension or slipping.",
+          "dose": {
+            "sets": 1,
+            "reps": 3,
+            "duration_seconds": 5
+          },
+          "allowed_severities": [
+            "low"
+          ],
+          "stop_when": [
+            "Stop if pain, swelling, weakness or other symptoms increase during or after work.",
+            "Stop for pain or worsening symptoms during or after the work.",
+            "Seek assessment for suspected rupture, loss of function, altered sensation, a hot red swollen area or fever."
+          ],
+          "frequency": "scheduled_sessions",
+          "minimum_gap_days": 1,
+          "priority": 5,
+          "sources": [
+            "https://www.uhdb.nhs.uk/shoulder-instabilitydislocation/",
+            "https://www.gatesheadhealth.nhs.uk/resources/shoulder-injury/",
+            "https://www.nhs.uk/conditions/sprains-and-strains/"
+          ],
+          "required_rehabilitation_level": "loading",
+          "range_choice": "comfortable_within_clinician_restrictions",
+          "resistance": {
+            "mode": "bodyweight",
+            "kg": null
+          },
+          "mandatory_restrictions": [
+            "fixed_setup_no_automatic_progression"
+          ],
+          "requires_exercise_clearance": true
         }
       ],
       "blocked_regions": [
@@ -4079,12 +5252,31 @@
       "contact_limit": "none",
       "live_stages": [
         "calm",
-        "restore"
+        "restore",
+        "load"
       ],
-      "transition_overrides": {},
+      "transition_overrides": {
+        "restore->load": {
+          "reason": "Reported clinician approval for the exact LOAD exercise and setup.",
+          "add_requirements": [
+            {
+              "requirement_id": "reported_exercise_load_clearance_v1",
+              "kind": "functional_checkpoint",
+              "basis": "clinical",
+              "checkpoint": "reported_exercise_load_clearance_v1",
+              "description": "Reported clinician approval for the exact LOAD exercise and setup.",
+              "sources": [
+                "https://www.uhdb.nhs.uk/shoulder-instabilitydislocation/",
+                "https://www.gatesheadhealth.nhs.uk/resources/shoulder-injury/",
+                "https://www.nhs.uk/conditions/sprains-and-strains/"
+              ]
+            }
+          ]
+        }
+      },
       "status": "active",
       "activation": "live",
-      "content_hash": "28b8519026df433e8608777737555bd95c87cdf99113c2abbc4d1de444f26d1a"
+      "content_hash": "7c300fbee935195e257d7e8b63e031fc406d44a4c6c9d18f55fba2deb54e0d71"
     },
     {
       "policy_id": "heel_contusion",

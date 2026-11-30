@@ -256,15 +256,15 @@
   },
   {
     "drill_id": "toe_hyperextension_towel_scrunches_toe_curls",
-    "source_hash": "e553058557c233bd8c3f87c279dcffcebd2bcc3f9c130323fde6950aaa891710",
+    "source_hash": "cd8dd416e4ca9edde08fff9caec9b691d399bf8be14b5e10393de01fe0b87afc",
     "location": "toe",
     "injury_type": "hyperextension",
-    "name": "Towel Scrunches (Toe Curls)",
-    "notes": "GPP: Activate toe flexors and arch → SPP: Add towel weight or reps",
+    "name": "Seated light towel scrunch",
+    "notes": "Use only after your clinician has assessed the injured joint and cleared gentle toe curling against a towel. Sit with the heel down and gently gather a small fold of an unweighted towel. Release and reset without pulling the toe backwards.",
     "movement_archetype": "locomotion",
     "proposed": {
       "rehab_stage": null,
-      "function": "activation",
+      "function": "control",
       "equipment": null,
       "impact": null,
       "load": null,
@@ -1166,6 +1166,35 @@
     "review_version": 1
   },
   {
+    "drill_id": "ankle_impingement_seated_light_band_press",
+    "source_hash": "073b1e189109d43e6f23d2c6cd256fabf2ad4cc91edad685ed2f2f4d3bd89296",
+    "location": "ankle",
+    "injury_type": "impingement",
+    "name": "Seated light-band ankle press",
+    "notes": "Start only after your clinician has assessed the impingement and cleared this movement and range. Use only for clinician-assessed front-of-ankle impingement cleared for this movement. Sit with the leg supported and use the clinician-selected light band. Point the foot a little then return to neutral. Avoid a pinch or either end range.",
+    "movement_archetype": "banded_resistance",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "activation",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "ankle"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
     "drill_id": "ankle_impingement_recovery_support",
     "source_hash": "d6c10035ecb07fa1d07927b6f18c4d96705eb7f8eac5548e28deda908c66a078",
     "location": "ankle",
@@ -1726,6 +1755,35 @@
       "IMPACT_PROGRESSION_IN_NOTES"
     ],
     "review_state": "reviewed",
+    "review_version": 1
+  },
+  {
+    "drill_id": "ankle_instability_supported_double_leg_heel_raise",
+    "source_hash": "bebc32ea23069e21a4f55648a4dd4ae2b8d3720d788d661054ff8ed1cdf34ae3",
+    "location": "ankle",
+    "injury_type": "instability",
+    "name": "Supported double-leg heel raise",
+    "notes": "Use only after the cause of giving way has been assessed and your clinician has cleared supported weight bearing and this exercise. Hold a counter, raise both heels together through a small range, then lower slowly. Stop if the ankle gives way.",
+    "movement_archetype": "isometric",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "control",
+      "equipment": null,
+      "impact": "none",
+      "load": null,
+      "velocity": "low",
+      "target_regions": [
+        "ankle"
+      ],
+      "laterality_applicability": "bilateral_only",
+      "target_tissues": null,
+      "contraction_type": "isometric",
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
     "review_version": 1
   },
   {
@@ -3831,6 +3889,35 @@
     "review_version": 1
   },
   {
+    "drill_id": "knee_instability_supported_mini_squat",
+    "source_hash": "15fa1c904acb9dd1ddf0daa776f92cf50525af86112a51df25d08725796754b8",
+    "location": "knee",
+    "injury_type": "instability",
+    "name": "Counter-supported mini squat",
+    "notes": "Use only after the cause of instability has been assessed and your clinician has cleared this exercise. Hold a counter with both hands and keep both feet flat. Bend both knees slightly, then stand with control. Stop for giving way or locking.",
+    "movement_archetype": "isometric",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "control",
+      "equipment": null,
+      "impact": "none",
+      "load": null,
+      "velocity": "low",
+      "target_regions": [
+        "knee"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": "isometric",
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
     "drill_id": "achilles_tendonitis_eccentric_calf_drops_on_step_2",
     "source_hash": "dbbbd271dfd05d373a4c9cd5c115e42f41a526be3e64175cf613dfa9dcdcfd74",
     "location": "achilles",
@@ -3940,6 +4027,35 @@
       "contraction_type": null,
       "sport_specificity": "general_rehab",
       "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
+    "drill_id": "hip_impingement_small_range_bridge",
+    "source_hash": "2a9d50fa19005fed65bfcbafb2e486ca0783b5855ecc8b54443f0c746a60ed88",
+    "location": "hip",
+    "injury_type": "impingement",
+    "name": "Small-range double-leg bridge",
+    "notes": "Start only after your clinician has assessed the impingement and cleared this movement and range. Lie on your back with knees bent and feet flat. Lift both hips a little and lower slowly. Keep the starting hip bend and lift height comfortable and free of pinching.",
+    "movement_archetype": "unknown",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "activation",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "hip"
+      ],
+      "laterality_applicability": "bilateral_only",
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": null,
+      "contact_level": null,
       "evidence_notes": null
     },
     "flags": [],
@@ -12515,6 +12631,35 @@
     "review_version": 1
   },
   {
+    "drill_id": "shoulder_impingement_gentle_outward_hold",
+    "source_hash": "3eba3b8da8dc2d2ef702bdbefece09b9e93d34e055d6ee192f06889a0c8283fd",
+    "location": "shoulder",
+    "injury_type": "impingement",
+    "name": "Gentle isometric shoulder outward press",
+    "notes": "Start only after your clinician has assessed the impingement and cleared this movement and range. Keep the elbow bent against your side. Press the back of the affected hand gently into your other hand without moving the arm. Avoid lifting the elbow or working through a pinch. Hold for 5 seconds, then relax.",
+    "movement_archetype": "isometric",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "activation",
+      "equipment": null,
+      "impact": "none",
+      "load": null,
+      "velocity": "low",
+      "target_regions": [
+        "shoulder"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": "isometric",
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
     "drill_id": "shoulder_impingement_recovery_support",
     "source_hash": "a86679aa926336b7093a8fa7880ded9965b7730e2c3c320ef4c622561bff3f5c",
     "location": "shoulder",
@@ -12952,6 +13097,35 @@
       "LOAD_PROGRESSION_IN_NOTES"
     ],
     "review_state": "reviewed",
+    "review_version": 1
+  },
+  {
+    "drill_id": "shoulder_instability_near_side_isometric_outward_press",
+    "source_hash": "59d28953f34dcb21a484e3ff8482a62c19334a3e141b4e9e7a11d8ac21fac529",
+    "location": "shoulder",
+    "injury_type": "instability",
+    "name": "Near-side isometric outward press",
+    "notes": "Use only after your clinician has assessed the direction of instability and cleared this exercise. Keep the upper arm by your side and the elbow bent. Gently press the back of your hand outward into your other hand without moving the shoulder. Hold for five seconds. Stop if you feel apprehension or slipping.",
+    "movement_archetype": "isometric",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "control",
+      "equipment": null,
+      "impact": "none",
+      "load": null,
+      "velocity": "low",
+      "target_regions": [
+        "shoulder"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": "isometric",
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
     "review_version": 1
   },
   {
@@ -13527,6 +13701,35 @@
     },
     "flags": [],
     "review_state": "reviewed",
+    "review_version": 1
+  },
+  {
+    "drill_id": "shoulder_hyperextension_near_side_isometric_outward_press",
+    "source_hash": "eb0366b4b6b519b29083a390f04dcb1888bc02f2d814f7a8e795fbb39b5c35a2",
+    "location": "shoulder",
+    "injury_type": "hyperextension",
+    "name": "Near-side isometric outward press",
+    "notes": "Use only after your clinician has assessed the injured structure and cleared this position and direction. Keep your upper arm at your side and your elbow bent. Press the back of your hand gently into the other hand without moving the shoulder. Hold for five seconds. Stop if you feel apprehension or slipping.",
+    "movement_archetype": "isometric",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "control",
+      "equipment": null,
+      "impact": "none",
+      "load": null,
+      "velocity": "low",
+      "target_regions": [
+        "shoulder"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": "isometric",
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
     "review_version": 1
   },
   {
@@ -14987,6 +15190,35 @@
       "contraction_type": null,
       "sport_specificity": "general_rehab",
       "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
+    "drill_id": "biceps_tendonitis_proximal_light_curl",
+    "source_hash": "586edfb92ec092052971f8c6e244d1bbf108989509dbfbcfeefd9fb830d12dfe",
+    "location": "bicep",
+    "injury_type": "tendonitis",
+    "name": "Light biceps curl",
+    "notes": "Begin only after your clinician has confirmed the tendon and cleared this specific exercise. Use for a clinician-assessed proximal biceps tendon problem at the shoulder. Sit or stand upright, keep your elbow at your side and slowly bend and lower the arm with a 500 g bottle held palm up.",
+    "movement_archetype": "unknown",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "activation",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "biceps"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": null,
+      "contact_level": null,
       "evidence_notes": null
     },
     "flags": [],
@@ -17319,6 +17551,35 @@
     "review_version": 1
   },
   {
+    "drill_id": "forearm_tendonitis_extensor_neutral_hold",
+    "source_hash": "747345f56549c32866db6fced13d93c65b1c207d3d4b4cc25ec571eff95e6f31",
+    "location": "forearm",
+    "injury_type": "tendonitis",
+    "name": "Neutral forearm extensor hold",
+    "notes": "Begin only after your clinician has confirmed the tendon and cleared this specific exercise. Use for a clinician-assessed forearm extensor tendon problem. Rest your forearm palm down on a table. Gently try to lift the back of your hand against your other hand, with the wrist neutral and still. Hold for 5 seconds, then release.",
+    "movement_archetype": "isometric",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "control",
+      "equipment": null,
+      "impact": "none",
+      "load": null,
+      "velocity": "low",
+      "target_regions": [
+        "forearm"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": "isometric",
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
     "drill_id": "forearm_tendonitis_recovery_support",
     "source_hash": "2655b220d1fdf69a6f927e26ea111bcdff481ba3e9bcccf38389bab7c5de5e29",
     "location": "forearm",
@@ -17993,6 +18254,35 @@
     "review_version": 1
   },
   {
+    "drill_id": "elbow_sprain_supported_sponge_grip",
+    "source_hash": "755e07f4ccb46f234fe6c3ee28b45a9a76d0309289b4487c1c3645f21b911801",
+    "location": "elbow",
+    "injury_type": "sprain",
+    "name": "Supported sponge grip",
+    "notes": "Use only after your clinician has identified the injured structure and cleared this specific movement, position and resistance. Support the forearm in neutral. Gently squeeze a soft sponge for five seconds, then release.",
+    "movement_archetype": "unknown",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "control",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "elbow"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": null,
+      "contact_level": null,
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
     "drill_id": "elbow_tightness_forearm_wall_slides",
     "source_hash": "d78f5a01aa12a300ff844e97bee091ca1358df63a786269b11759b4a412dc370",
     "location": "elbow",
@@ -18428,6 +18718,35 @@
     "review_version": 1
   },
   {
+    "drill_id": "elbow_impingement_gentle_midrange_hold",
+    "source_hash": "fabded043a87d64efd84092e57334bcf4ba0e3abe5e2f8c789c13545e5b5514a",
+    "location": "elbow",
+    "injury_type": "impingement",
+    "name": "Gentle isometric elbow bend",
+    "notes": "Start only after your clinician has assessed the impingement and cleared this movement and range. Support the upper arm with the elbow comfortably bent. Gently try to bend the elbow into your other hand without moving it. Stay away from pinching or full straightening. Hold for 5 seconds, then relax.",
+    "movement_archetype": "isometric",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "activation",
+      "equipment": null,
+      "impact": "none",
+      "load": null,
+      "velocity": "low",
+      "target_regions": [
+        "elbow"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": "isometric",
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
     "drill_id": "elbow_impingement_recovery_support",
     "source_hash": "b77ab1a5c97a432ae321f395577e9e4df4ec4db8faff2619c80898f42ab12d2f",
     "location": "elbow",
@@ -18850,6 +19169,35 @@
     },
     "flags": [],
     "review_state": "reviewed",
+    "review_version": 1
+  },
+  {
+    "drill_id": "elbow_hyperextension_supported_sponge_grip",
+    "source_hash": "9d55c319616649106378dfdad3d8a6c3014f4a6cb382cde0df82c5da74b058aa",
+    "location": "elbow",
+    "injury_type": "hyperextension",
+    "name": "Supported sponge grip",
+    "notes": "Use only after your clinician has identified the injured structure and cleared this specific movement, position and resistance. Support the forearm in neutral. Gently squeeze a soft sponge for five seconds, then release.",
+    "movement_archetype": "unknown",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "control",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "elbow"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": null,
+      "contact_level": null,
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
     "review_version": 1
   },
   {
@@ -19334,6 +19682,35 @@
     "review_version": 1
   },
   {
+    "drill_id": "wrist_tendonitis_flexor_neutral_hold",
+    "source_hash": "fa9b80e3c9bb20409b7946be74e37883f7c74f21cf8ccaf9ed1c3ca7518a4048",
+    "location": "wrist",
+    "injury_type": "tendonitis",
+    "name": "Neutral wrist flexor hold",
+    "notes": "Begin only after your clinician has confirmed the tendon and cleared this specific exercise. Use for a clinician-assessed wrist flexor tendon problem. Support the forearm palm up. Gently try to curl your palm against your other hand without moving the wrist. Hold for 5 seconds, then release.",
+    "movement_archetype": "isometric",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "control",
+      "equipment": null,
+      "impact": "none",
+      "load": null,
+      "velocity": "low",
+      "target_regions": [
+        "wrist"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": "isometric",
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
     "drill_id": "wrist_tendonitis_recovery_support",
     "source_hash": "8b85f5e026cbca71c0145784009cf991dc3697713e8664a1365564481bc83996",
     "location": "wrist",
@@ -19503,6 +19880,35 @@
       "contraction_type": null,
       "sport_specificity": null,
       "contact_level": null,
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
+    "drill_id": "wrist_impingement_neutral_isometric_hold",
+    "source_hash": "6cf3a75ac85a34be08fb321b7b0087c95401ea634f3b892bfaf09e089251ecd1",
+    "location": "wrist",
+    "injury_type": "impingement",
+    "name": "Supported neutral wrist hold",
+    "notes": "Start only after your clinician has assessed the impingement and cleared this movement and range. Rest your forearm on a table with your wrist straight. Gently try to lift the back of your hand against your other hand without moving the wrist. Avoid pressing bodyweight through the hand. Hold for 5 seconds, then relax.",
+    "movement_archetype": "isometric",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "control",
+      "equipment": null,
+      "impact": "none",
+      "load": null,
+      "velocity": "low",
+      "target_regions": [
+        "wrist"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": "isometric",
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
       "evidence_notes": null
     },
     "flags": [],
@@ -19936,6 +20342,35 @@
     },
     "flags": [],
     "review_state": "reviewed",
+    "review_version": 1
+  },
+  {
+    "drill_id": "wrist_hyperextension_neutral_wrist_extension_hold",
+    "source_hash": "1884bd14ca6918ad41b994841e4449c452ef96a5a17e54e5233410abd303bf7e",
+    "location": "wrist",
+    "injury_type": "hyperextension",
+    "name": "Neutral wrist extension hold",
+    "notes": "Use only after your clinician has identified the injured structure and cleared this specific movement, position and resistance. Support the forearm palm down. Gently push the back of the hand against your other hand for five seconds without moving the wrist from neutral.",
+    "movement_archetype": "isometric",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "control",
+      "equipment": null,
+      "impact": "none",
+      "load": null,
+      "velocity": "low",
+      "target_regions": [
+        "wrist"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": "isometric",
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
     "review_version": 1
   },
   {
@@ -21916,6 +22351,35 @@
     "review_version": 1
   },
   {
+    "drill_id": "hand_tendonitis_gentle_flexor_grip",
+    "source_hash": "0496bdffeded0cebd762a8b499a641ea4fc884414e19187722b55d4a4c020871",
+    "location": "hand",
+    "injury_type": "tendonitis",
+    "name": "Gentle soft-ball grip",
+    "notes": "Begin only after your clinician has confirmed the tendon and cleared this specific exercise. Use for a clinician-assessed hand flexor tendon problem cleared for gripping. Support the forearm, gently squeeze a soft ball and then release slowly.",
+    "movement_archetype": "unknown",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "control",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "hand"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": null,
+      "contact_level": null,
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
     "drill_id": "hand_tendonitis_recovery_support",
     "source_hash": "37a46edb876e278586bc8ccf33038f128562c528fb28f66472359f3e2cf60513",
     "location": "hand",
@@ -22472,6 +22936,35 @@
     },
     "flags": [],
     "review_state": "reviewed",
+    "review_version": 1
+  },
+  {
+    "drill_id": "hand_hyperextension_supported_sponge_grip",
+    "source_hash": "3d64e422841d2fe933af4eec3b74c167e88f4110c05a1751ce269a03ab6abcf1",
+    "location": "hand",
+    "injury_type": "hyperextension",
+    "name": "Supported sponge grip",
+    "notes": "Use only after your clinician has identified the injured structure and cleared this specific movement, position and resistance. Support the forearm in neutral. Gently squeeze a soft sponge for five seconds, then release.",
+    "movement_archetype": "unknown",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "control",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "hand"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": null,
+      "contact_level": null,
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
     "review_version": 1
   },
   {
@@ -23583,6 +24076,35 @@
     "review_version": 1
   },
   {
+    "drill_id": "fingers_tendonitis_gentle_band_spreads",
+    "source_hash": "415d050b60842665515ecb0ef034f8708ff755427fbd8933b516a7a373521490",
+    "location": "fingers",
+    "injury_type": "tendonitis",
+    "name": "Gentle light-band finger spreads",
+    "notes": "Begin only after your clinician has confirmed the tendon and cleared this specific exercise. Use only when a hand clinician has identified the tendon and specifically cleared resisted finger spreading. Support your hand and spread the fingers a small distance using the light band and setup they showed you.",
+    "movement_archetype": "banded_resistance",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "control",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "fingers"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
+    "review_version": 1
+  },
+  {
     "drill_id": "fingers_tendonitis_recovery_support",
     "source_hash": "322343b3f3924471b154bfb144ff7c14b0fc97dfa689914b9be90e62c3352579",
     "location": "fingers",
@@ -24083,6 +24605,35 @@
     },
     "flags": [],
     "review_state": "reviewed",
+    "review_version": 1
+  },
+  {
+    "drill_id": "fingers_hyperextension_supported_sponge_grip",
+    "source_hash": "d94bdeab8b7eb518549f226a24c71b5da828f84f12b283f29d8f2e26e442cbe7",
+    "location": "fingers",
+    "injury_type": "hyperextension",
+    "name": "Supported sponge grip",
+    "notes": "Use only after your clinician has identified the injured structure and cleared this specific movement, position and resistance. For clinician-confirmed simple volar plate injury. Support the forearm in neutral. Gently squeeze a soft sponge for five seconds, then release.",
+    "movement_archetype": "external_load_strength",
+    "proposed": {
+      "rehab_stage": null,
+      "function": "control",
+      "equipment": null,
+      "impact": null,
+      "load": null,
+      "velocity": null,
+      "target_regions": [
+        "fingers"
+      ],
+      "laterality_applicability": null,
+      "target_tissues": null,
+      "contraction_type": null,
+      "sport_specificity": "general_rehab",
+      "contact_level": "none",
+      "evidence_notes": null
+    },
+    "flags": [],
+    "review_state": "needs_review",
     "review_version": 1
   },
   {

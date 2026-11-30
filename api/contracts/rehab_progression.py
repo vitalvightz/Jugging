@@ -21,7 +21,7 @@ import re
 from fightcamp.injury_negation import remove_negated_phrases
 from typing import Any, Mapping, Sequence
 
-from fightcamp.rehab_clinical import ClinicalPolicy
+from fightcamp.rehab_clinical import ClinicalPolicy, content_hash
 from fightcamp.rehab_pathways import PathwayTransition, TransitionRequirement
 
 from .rehab_evidence import (
@@ -158,6 +158,34 @@ def tolerated_prerequisite_ids(injury, policy, exposures, *, history_truncated=F
         and event.occurred_at <= as_of and recorded_at <= as_of
         and (setback is None or min(event.occurred_at, recorded_at) > setback)
     }
+
+
+def exercise_clearance_token(policy, prescription):
+    return content_hash([policy.content_hash, prescription.drill_id, prescription.bank_hash])
+
+
+def has_exercise_clearance(injury, policy, prescription):
+    if not permits_rehabilitation_loading(injury):
+        return False
+    permission = injury["clinician_clearance"]["rehabilitation_permission"]
+    return permission.get("approved_load_option") == exercise_clearance_token(policy, prescription)
+
+
+def clinical_review_matches_episode(context, injury, policy, transition, exposures, *, history_truncated, as_of):
+    assessed = AssessmentContext.from_injury(injury, as_of=as_of,
+        setback_at=episode_setback_at(injury, exposures), history_truncated=history_truncated)
+    return (
+        (context.athlete_id, context.injury_id, context.injury_episode_id, context.side,
+         context.profile_id, context.policy_version, context.policy_hash,
+         context.transition.from_stage, context.transition.to_stage) ==
+        (str(injury.get("athlete_id")), str(injury.get("id")), str(injury.get("episode_id")), injury.get("side"),
+         policy.policy_id, policy.version, policy.content_hash, transition.from_stage, transition.to_stage)
+        and not assessed.medical_hold
+        and assessed.history_complete
+        and injury.get("latest_reported_status") != "worse"
+        and injury.get("status") in {"open", "monitoring"}
+        and (not assessed.setback_at or context.current_packet.evidence_cutoff > assessed.setback_at)
+    )
 
 
 def evaluate_transition(transition: PathwayTransition, *, policy: ClinicalPolicy, injury: Mapping[str, Any],
@@ -302,7 +330,12 @@ def evaluate_transition(transition: PathwayTransition, *, policy: ClinicalPolicy
                     results.append(_result(requirement, PASS, "reported_permission_and_option_applicable"))
                 else:
                     results.append(_result(requirement, UNKNOWN, "rehabilitation_loading_not_reported"))
-            elif ((policy.injury_type in {"strain", "contusion"} or policy.pathway_family == "nonspecific_msk_symptoms"
+            elif requirement.checkpoint == "reported_exercise_load_clearance_v1" and transition.to_stage == "load":
+                allowed = any(p.stage == "load" and p.requires_exercise_clearance
+                              and has_exercise_clearance(injury, policy, p) for p in policy.prescriptions)
+                results.append(_result(requirement, PASS if allowed else UNKNOWN,
+                                       "exercise_load_clearance_reported" if allowed else "exercise_load_clearance_missing"))
+            elif ((policy.injury_type in {"strain", "contusion", "impingement", "tendonitis"} or policy.pathway_family == "nonspecific_msk_symptoms"
                    or policy.policy_id in {"shoulder_sprain", "toe_sprain", "hand_sprain"})
                     and requirement.checkpoint == f"{policy.policy_id}_reported_load_permission_v1"
                     and transition.to_stage == "load"):
@@ -325,20 +358,8 @@ def evaluate_transition(transition: PathwayTransition, *, policy: ClinicalPolicy
             elif clinical_review_input is not None and requirement.checkpoint == clinical_review_input.context.criterion_id:
                 supplied = clinical_review_input
                 context = supplied.context
-                assessed = AssessmentContext.from_injury(injury, as_of=as_of,
-                    setback_at=episode_setback_at(injury, exposures), history_truncated=history_truncated)
-                # An explicit shadow input cannot substitute a different engine
-                # subject, policy, transition or hide known safety/history gates.
-                matches = (context.athlete_id, context.injury_id, context.injury_episode_id, context.side,
-                           context.profile_id, context.policy_version, context.policy_hash,
-                           context.transition.from_stage, context.transition.to_stage) == (
-                           str(injury.get("athlete_id")), str(injury.get("id")), str(injury.get("episode_id")), injury.get("side"),
-                           policy.policy_id, policy.version, policy.content_hash, transition.from_stage, transition.to_stage)
-                setback = assessed.setback_at
-                unsafe = (assessed.medical_hold or not assessed.history_complete
-                          or injury.get("latest_reported_status") == "worse"
-                          or (setback and context.current_packet.evidence_cutoff <= setback))
-                if not matches or unsafe or injury.get("status") not in {"open", "monitoring"}:
+                if not clinical_review_matches_episode(context, injury, policy, transition, exposures,
+                                                       history_truncated=history_truncated, as_of=as_of):
                     results.append(_result(requirement, UNKNOWN, ReviewReason.ENGINE_CONTEXT.value))
                 else:
                     review = evaluate_clinical_review(context, supplied.reviews, as_of=as_of,

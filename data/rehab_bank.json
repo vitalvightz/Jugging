@@ -352,29 +352,38 @@
     "drills": [
       {
         "id": "toe_hyperextension_towel_scrunches_toe_curls",
-        "name": "Towel Scrunches (Toe Curls)",
-        "notes": "GPP: Activate toe flexors and arch → SPP: Add towel weight or reps",
-        "rehab_stage": null,
-        "function": "activation",
-        "equipment": null,
-        "dose": null,
-        "impact": null,
-        "load": null,
-        "velocity": null,
+        "name": "Seated light towel scrunch",
+        "notes": "Use only after your clinician has assessed the injured joint and cleared gentle toe curling against a towel. Sit with the heel down and gently gather a small fold of an unweighted towel. Release and reset without pulling the toe backwards.",
+        "rehab_stage": "load",
+        "function": "control",
+        "equipment": [],
+        "dose": {
+          "sets": 1,
+          "reps": 5
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
         "pain_ceiling": null,
-        "allowed_severities": null,
+        "allowed_severities": [
+          "low"
+        ],
         "progress_when": null,
         "regress_when": null,
-        "stop_when": null,
+        "stop_when": [
+          "Stop if pain, swelling, weakness or other symptoms increase during or after work.",
+          "Stop for pain or worsening symptoms during or after the work.",
+          "Seek assessment for suspected rupture, loss of function, altered sensation, a hot red swollen area or fever."
+        ],
         "target_regions": [
           "toe"
         ],
-        "laterality_applicability": "unknown",
-        "target_tissues": null,
-        "contraction_type": "unknown",
-        "sport_specificity": "unknown",
-        "contact_level": "unknown",
-        "evidence_notes": "Target region inherited from the canonical rehab-bank group; other classifications remain unreviewed."
+        "laterality_applicability": "side_specific",
+        "target_tissues": [],
+        "contraction_type": "mixed",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Regional movement reference: https://www.ortho.wustl.edu/content/Education/3691/Patient-Education/Educational-Materials/Plantar-Fasciitis-Exercises.aspx. Dose and cadence are app caps. Requires approval for this specific setup."
       },
       {
         "id": "toe_hyperextension_bottom_up_kettlebell_hold_toe_loaded",
@@ -1283,6 +1292,44 @@
         "evidence_notes": "Target region inherited from the canonical rehab-bank group; other classifications remain unreviewed."
       },
       {
+        "id": "ankle_impingement_seated_light_band_press",
+        "name": "Seated light-band ankle press",
+        "notes": "Start only after your clinician has assessed the impingement and cleared this movement and range. Use only for clinician-assessed front-of-ankle impingement cleared for this movement. Sit with the leg supported and use the clinician-selected light band. Point the foot a little then return to neutral. Avoid a pinch or either end range.",
+        "rehab_stage": "load",
+        "function": "activation",
+        "equipment": [
+          "resistance_band"
+        ],
+        "dose": {
+          "sets": 1,
+          "reps": 5
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop for pinching, locking, giving way, weakness or symptoms that increase during or after work.",
+          "Stop if symptoms worsen during or after the movement. Seek assessment for catching, locking, loss of function, altered sensation, a hot swollen joint or fever."
+        ],
+        "target_regions": [
+          "ankle"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [
+          "ankle joint region"
+        ],
+        "contraction_type": "mixed",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Regional movement or rehabilitation reference: https://msk-bexley.nhs.uk/conditions/foot-and-ankle-pain/anterior-front-ankle-impingement. The starter dose is an app limit. Clinician assessment and exercise clearance are required."
+      },
+      {
         "id": "ankle_impingement_recovery_support",
         "name": "Ankle impingement protection guidance",
         "notes": "Reduce provoking impact, hill running, deep loaded ankle bending and forceful tiptoe work. Pace ordinary walking and use individually advised supportive footwear. The app does not distinguish front from back ankle impingement, so do not force either end of ankle range or use band traction to clear a pinch. Stop if symptoms worsen during or after the movement. Seek assessment for catching, locking, loss of function, altered sensation, a hot swollen joint or fever.",
@@ -1814,6 +1861,41 @@
         "sport_specificity": "general_rehab",
         "contact_level": "none",
         "evidence_notes": "Sources: https://www.nhs.uk/conditions/sprains-and-strains/, https://doi.org/10.2519/jospt.2021.0302, https://www.rightdecisions.scot.nhs.uk/patient-information-leaflets/primary-community-services/physiotherapy/ankle-injuries/. Fixed protective baseline only; no numeric dose or return clearance. Low/moderate eligibility and session allocation cadence are existing product safety/scheduling rules, not a clinical diagnosis or exercise dose."
+      },
+      {
+        "id": "ankle_instability_supported_double_leg_heel_raise",
+        "name": "Supported double-leg heel raise",
+        "notes": "Use only after the cause of giving way has been assessed and your clinician has cleared supported weight bearing and this exercise. Hold a counter, raise both heels together through a small range, then lower slowly. Stop if the ankle gives way.",
+        "rehab_stage": "load",
+        "function": "control",
+        "equipment": [],
+        "dose": {
+          "sets": 1,
+          "reps": 5
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop if pain, swelling, weakness or other symptoms increase during or after work.",
+          "Stop for pain or worsening symptoms during or after the work.",
+          "Seek assessment for suspected rupture, loss of function, altered sensation, a hot red swollen area or fever."
+        ],
+        "target_regions": [
+          "ankle"
+        ],
+        "laterality_applicability": "not_applicable",
+        "target_tissues": [],
+        "contraction_type": "mixed",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Regional movement reference: https://www.berkshirehealthcare.nhs.uk/advice/ankle-sprains. Dose and cadence are app caps. Requires approval for this specific setup."
       }
     ]
   },
@@ -3994,6 +4076,41 @@
         "sport_specificity": "general_rehab",
         "contact_level": "none",
         "evidence_notes": "Sources: https://www.nhs.uk/conditions/sprains-and-strains/, https://www.hey.nhs.uk/patient-leaflet/soft-tissue-injury-knee/. Fixed protective baseline only; no numeric dose or return clearance. Low/moderate eligibility and session allocation cadence are existing product safety/scheduling rules, not a clinical diagnosis or exercise dose."
+      },
+      {
+        "id": "knee_instability_supported_mini_squat",
+        "name": "Counter-supported mini squat",
+        "notes": "Use only after the cause of instability has been assessed and your clinician has cleared this exercise. Hold a counter with both hands and keep both feet flat. Bend both knees slightly, then stand with control. Stop for giving way or locking.",
+        "rehab_stage": "load",
+        "function": "control",
+        "equipment": [],
+        "dose": {
+          "sets": 1,
+          "reps": 5
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop if pain, swelling, weakness or other symptoms increase during or after work.",
+          "Stop for pain or worsening symptoms during or after the work.",
+          "Seek assessment for suspected rupture, loss of function, altered sensation, a hot red swollen area or fever."
+        ],
+        "target_regions": [
+          "knee"
+        ],
+        "laterality_applicability": "not_applicable",
+        "target_tissues": [],
+        "contraction_type": "mixed",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Regional movement reference: https://www.cuh.nhs.uk/patient-information/knee-exercises/. Dose and cadence are app caps. Requires approval for this specific setup."
       }
     ]
   },
@@ -4119,6 +4236,44 @@
         "sport_specificity": "unknown",
         "contact_level": "unknown",
         "evidence_notes": "Target region inherited from the canonical rehab-bank group; other classifications remain unreviewed."
+      },
+      {
+        "id": "hip_impingement_small_range_bridge",
+        "name": "Small-range double-leg bridge",
+        "notes": "Start only after your clinician has assessed the impingement and cleared this movement and range. Lie on your back with knees bent and feet flat. Lift both hips a little and lower slowly. Keep the starting hip bend and lift height comfortable and free of pinching.",
+        "rehab_stage": "load",
+        "function": "activation",
+        "equipment": [],
+        "dose": {
+          "sets": 1,
+          "reps": 5
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": [],
+        "regress_when": [
+          "Stop and return to conservative guidance if symptoms worsen."
+        ],
+        "stop_when": [
+          "Stop for pinching, locking, giving way, weakness or symptoms that increase during or after work.",
+          "Stop if symptoms worsen during or after the movement. Seek assessment for catching, locking, loss of function, altered sensation, a hot swollen joint or fever."
+        ],
+        "target_regions": [
+          "hip"
+        ],
+        "laterality_applicability": "bilateral_only",
+        "target_tissues": [
+          "hip joint region"
+        ],
+        "contraction_type": "mixed",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Regional movement or rehabilitation reference: https://s40764.pcdn.co/wp-content/uploads/sites/132/2023/04/Non-Operative-Hip-FAI-Protocol.pdf. The starter dose is an app limit. Clinician assessment and exercise clearance are required."
       },
       {
         "id": "hip_impingement_recovery_support",
@@ -12874,6 +13029,43 @@
         "evidence_notes": "Target region inherited from the canonical rehab-bank group; other classifications remain unreviewed."
       },
       {
+        "id": "shoulder_impingement_gentle_outward_hold",
+        "name": "Gentle isometric shoulder outward press",
+        "notes": "Start only after your clinician has assessed the impingement and cleared this movement and range. Keep the elbow bent against your side. Press the back of the affected hand gently into your other hand without moving the arm. Avoid lifting the elbow or working through a pinch. Hold for 5 seconds, then relax.",
+        "rehab_stage": "load",
+        "function": "activation",
+        "equipment": [],
+        "dose": {
+          "sets": 1,
+          "reps": 3,
+          "duration_seconds": 5
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop for pinching, locking, giving way, weakness or symptoms that increase during or after work.",
+          "Stop if symptoms worsen during or after the movement. Seek assessment for catching, locking, loss of function, altered sensation, a hot swollen joint or fever."
+        ],
+        "target_regions": [
+          "shoulder"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [
+          "shoulder joint and rotator cuff region"
+        ],
+        "contraction_type": "isometric",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Regional movement or rehabilitation reference: https://www.cht.nhs.uk/services/clinical-services/physiotherapy-outpatients/shoulder/subacromial-pain. The starter dose is an app limit. Clinician assessment and exercise clearance are required."
+      },
+      {
         "id": "shoulder_impingement_recovery_support",
         "name": "Shoulder impingement protection guidance",
         "notes": "Reduce provoking overhead reaching, heavy pressing and movement behind the body. Keep ordinary comfortable activity rather than immobilizing the shoulder routinely. Support the arm comfortably when resting. Follow individual movement restrictions. Stop if symptoms worsen during or after the movement. Seek assessment for catching, locking, loss of function, altered sensation, a hot swollen joint or fever.",
@@ -13285,6 +13477,42 @@
         "sport_specificity": "general_rehab",
         "contact_level": "none",
         "evidence_notes": "Sources: https://www.nhs.uk/conditions/sprains-and-strains/, https://msk-bexley.nhs.uk/conditions/shoulder-pain/shoulder-instability. Fixed protective baseline only; no numeric dose or return clearance. Low/moderate eligibility and session allocation cadence are existing product safety/scheduling rules, not a clinical diagnosis or exercise dose."
+      },
+      {
+        "id": "shoulder_instability_near_side_isometric_outward_press",
+        "name": "Near-side isometric outward press",
+        "notes": "Use only after your clinician has assessed the direction of instability and cleared this exercise. Keep the upper arm by your side and the elbow bent. Gently press the back of your hand outward into your other hand without moving the shoulder. Hold for five seconds. Stop if you feel apprehension or slipping.",
+        "rehab_stage": "load",
+        "function": "control",
+        "equipment": [],
+        "dose": {
+          "sets": 1,
+          "reps": 3,
+          "duration_seconds": 5
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop if pain, swelling, weakness or other symptoms increase during or after work.",
+          "Stop for pain or worsening symptoms during or after the work.",
+          "Seek assessment for suspected rupture, loss of function, altered sensation, a hot red swollen area or fever."
+        ],
+        "target_regions": [
+          "shoulder"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [],
+        "contraction_type": "isometric",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Regional movement reference: https://www.uhdb.nhs.uk/shoulder-instabilitydislocation/. Dose and cadence are app caps. Requires approval for this specific setup."
       }
     ]
   },
@@ -13974,6 +14202,42 @@
         "sport_specificity": "general_rehab",
         "contact_level": "none",
         "evidence_notes": "Sources: https://www.gatesheadhealth.nhs.uk/resources/shoulder-injury/, https://www.nhs.uk/conditions/sprains-and-strains/. Protective advice only, not an injured-joint exercise, diagnosis, healing claim or clearance. No dose, pain ceiling, severity grading, support duration, ROM target or progression threshold inferred. Product low/moderate eligibility and scheduled cadence are retained. Structural stability and individual protection status are not captured, so RESTORE and advanced stages remain closed."
+      },
+      {
+        "id": "shoulder_hyperextension_near_side_isometric_outward_press",
+        "name": "Near-side isometric outward press",
+        "notes": "Use only after your clinician has assessed the injured structure and cleared this position and direction. Keep your upper arm at your side and your elbow bent. Press the back of your hand gently into the other hand without moving the shoulder. Hold for five seconds. Stop if you feel apprehension or slipping.",
+        "rehab_stage": "load",
+        "function": "control",
+        "equipment": [],
+        "dose": {
+          "sets": 1,
+          "reps": 3,
+          "duration_seconds": 5
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop if pain, swelling, weakness or other symptoms increase during or after work.",
+          "Stop for pain or worsening symptoms during or after the work.",
+          "Seek assessment for suspected rupture, loss of function, altered sensation, a hot red swollen area or fever."
+        ],
+        "target_regions": [
+          "shoulder"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [],
+        "contraction_type": "isometric",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Regional movement reference: https://www.uhdb.nhs.uk/shoulder-instabilitydislocation/. Dose and cadence are app caps. Requires approval for this specific setup."
       }
     ]
   },
@@ -15527,6 +15791,43 @@
         "sport_specificity": "unknown",
         "contact_level": "unknown",
         "evidence_notes": "Target region inherited from the canonical rehab-bank group; other classifications remain unreviewed."
+      },
+      {
+        "id": "biceps_tendonitis_proximal_light_curl",
+        "name": "Light biceps curl",
+        "notes": "Begin only after your clinician has confirmed the tendon and cleared this specific exercise. Use for a clinician-assessed proximal biceps tendon problem at the shoulder. Sit or stand upright, keep your elbow at your side and slowly bend and lower the arm with a 500 g bottle held palm up.",
+        "rehab_stage": "load",
+        "function": "activation",
+        "equipment": [],
+        "dose": {
+          "sets": 1,
+          "reps": 5
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop if pain, swelling, weakness or other symptoms increase during or after work.",
+          "Stop for pain or worsening symptoms during or after the work.",
+          "Seek assessment for suspected rupture, loss of function, altered sensation, a hot red swollen area or fever."
+        ],
+        "target_regions": [
+          "biceps"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [
+          "biceps tendons"
+        ],
+        "contraction_type": "mixed",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Regional movement reference: https://msk-bexley.nhs.uk/conditions/shoulder-pain/biceps-tendinopathy. The starting dose is an app cap. Requires clinician confirmation of the affected tendon and the exact movement."
       },
       {
         "id": "biceps_tendonitis_recovery_support",
@@ -17976,6 +18277,44 @@
         "evidence_notes": "Target region inherited from the canonical rehab-bank group; other classifications remain unreviewed."
       },
       {
+        "id": "forearm_tendonitis_extensor_neutral_hold",
+        "name": "Neutral forearm extensor hold",
+        "notes": "Begin only after your clinician has confirmed the tendon and cleared this specific exercise. Use for a clinician-assessed forearm extensor tendon problem. Rest your forearm palm down on a table. Gently try to lift the back of your hand against your other hand, with the wrist neutral and still. Hold for 5 seconds, then release.",
+        "rehab_stage": "load",
+        "function": "control",
+        "equipment": [],
+        "dose": {
+          "sets": 1,
+          "reps": 3,
+          "duration_seconds": 5
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop if pain, swelling, weakness or other symptoms increase during or after work.",
+          "Stop for pain or worsening symptoms during or after the work.",
+          "Seek assessment for suspected rupture, loss of function, altered sensation, a hot red swollen area or fever."
+        ],
+        "target_regions": [
+          "forearm"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [
+          "forearm flexor and extensor tendons"
+        ],
+        "contraction_type": "isometric",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Regional movement reference: https://www.cuh.nhs.uk/patient-information/hand-therapy-isometric-wrist-exercises/. The starting dose is an app cap. Requires clinician confirmation of the affected tendon and the exact movement."
+      },
+      {
         "id": "forearm_tendonitis_recovery_support",
         "name": "Forearm tendon load-management guidance",
         "notes": "Reduce activities that aggravate the affected tendon and keep the area comfortably supported. Avoid heavy lifting, strong gripping or twisting that worsens symptoms; do not repeatedly test the painful tendon. Keep ordinary comfortable movement as symptoms allow rather than applying a universal prolonged-rest timetable. Follow any clinician-directed restrictions. Sudden severe pain, a snap or pop with loss of function, suspected rupture, a hot red swollen area, fever or altered sensation needs medical assessment. Reduce provocative grip and repetitive hand loading; follow any individual splint advice without changing prescribed protection.",
@@ -18627,6 +18966,42 @@
         "sport_specificity": "general_rehab",
         "contact_level": "none",
         "evidence_notes": "Sources: https://www.nhs.uk/conditions/sprains-and-strains/, https://www.nbt.nhs.uk/our-services/a-z-services/emergency-department/ed-miu-patient-information/elbow-injuries. Fixed protective baseline only; no numeric dose or return clearance. Low/moderate eligibility and session allocation cadence are existing product safety/scheduling rules, not a clinical diagnosis or exercise dose."
+      },
+      {
+        "id": "elbow_sprain_supported_sponge_grip",
+        "name": "Supported sponge grip",
+        "notes": "Use only after your clinician has identified the injured structure and cleared this specific movement, position and resistance. Support the forearm in neutral. Gently squeeze a soft sponge for five seconds, then release.",
+        "rehab_stage": "load",
+        "function": "control",
+        "equipment": [],
+        "dose": {
+          "sets": 1,
+          "reps": 3,
+          "duration_seconds": 5
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop if pain, swelling, weakness or other symptoms increase during or after work.",
+          "Stop for pain or worsening symptoms during or after the work.",
+          "Seek assessment for suspected rupture, loss of function, altered sensation, a hot red swollen area or fever."
+        ],
+        "target_regions": [
+          "elbow"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [],
+        "contraction_type": "isometric",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Regional movement reference: https://www.uhsussex.nhs.uk/resources/elbow-soft-tissue-injury-sprain/. Dose and session cadence are app caps."
       }
     ]
   },
@@ -19109,6 +19484,43 @@
         "evidence_notes": "Target region inherited from the canonical rehab-bank group; other classifications remain unreviewed."
       },
       {
+        "id": "elbow_impingement_gentle_midrange_hold",
+        "name": "Gentle isometric elbow bend",
+        "notes": "Start only after your clinician has assessed the impingement and cleared this movement and range. Support the upper arm with the elbow comfortably bent. Gently try to bend the elbow into your other hand without moving it. Stay away from pinching or full straightening. Hold for 5 seconds, then relax.",
+        "rehab_stage": "load",
+        "function": "activation",
+        "equipment": [],
+        "dose": {
+          "sets": 1,
+          "reps": 3,
+          "duration_seconds": 5
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop for pinching, locking, giving way, weakness or symptoms that increase during or after work.",
+          "Stop if symptoms worsen during or after the movement. Seek assessment for catching, locking, loss of function, altered sensation, a hot swollen joint or fever."
+        ],
+        "target_regions": [
+          "elbow"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [
+          "elbow joint region"
+        ],
+        "contraction_type": "isometric",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Regional movement or rehabilitation reference: https://leedscommunityhealthcare.nhs.uk/our-services/a-z-services/musculoskeletal-msk/elbow-problems/known-diagnosed-elbow-problems/elbow-osteoarthritis/. The starter dose is an app limit. Clinician assessment and exercise clearance are required."
+      },
+      {
         "id": "elbow_impingement_recovery_support",
         "name": "Elbow impingement protection guidance",
         "notes": "Reduce provoking forceful elbow straightening, repetitive throwing, heavy triceps work and pressing. Rest from activities that reproduce the pinch and follow individual restrictions. Persistent catching, locking or a mechanical block needs assessment rather than repeated attempts to force movement. Stop if symptoms worsen during or after the movement. Seek assessment for catching, locking, loss of function, altered sensation, a hot swollen joint or fever.",
@@ -19538,6 +19950,42 @@
         "sport_specificity": "general_rehab",
         "contact_level": "none",
         "evidence_notes": "Sources: https://ruh.nhs.uk/patients/patient_information/ORT047_Advice_after_a_soft_tissue_injury_of_the_elbow.pdf, https://www.nhs.uk/conditions/sprains-and-strains/. Protective advice only, not an injured-joint exercise, diagnosis, healing claim or clearance. No dose, pain ceiling, severity grading, support duration, ROM target or progression threshold inferred. Product low/moderate eligibility and scheduled cadence are retained. Structural stability and individual protection status are not captured, so RESTORE and advanced stages remain closed."
+      },
+      {
+        "id": "elbow_hyperextension_supported_sponge_grip",
+        "name": "Supported sponge grip",
+        "notes": "Use only after your clinician has identified the injured structure and cleared this specific movement, position and resistance. Support the forearm in neutral. Gently squeeze a soft sponge for five seconds, then release.",
+        "rehab_stage": "load",
+        "function": "control",
+        "equipment": [],
+        "dose": {
+          "sets": 1,
+          "reps": 3,
+          "duration_seconds": 5
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop if pain, swelling, weakness or other symptoms increase during or after work.",
+          "Stop for pain or worsening symptoms during or after the work.",
+          "Seek assessment for suspected rupture, loss of function, altered sensation, a hot red swollen area or fever."
+        ],
+        "target_regions": [
+          "elbow"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [],
+        "contraction_type": "isometric",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Regional movement reference: https://www.uhsussex.nhs.uk/resources/elbow-soft-tissue-injury-sprain/. Dose and session cadence are app caps."
       }
     ]
   },
@@ -20039,6 +20487,44 @@
         "evidence_notes": "Target region inherited from the canonical rehab-bank group; other classifications remain unreviewed."
       },
       {
+        "id": "wrist_tendonitis_flexor_neutral_hold",
+        "name": "Neutral wrist flexor hold",
+        "notes": "Begin only after your clinician has confirmed the tendon and cleared this specific exercise. Use for a clinician-assessed wrist flexor tendon problem. Support the forearm palm up. Gently try to curl your palm against your other hand without moving the wrist. Hold for 5 seconds, then release.",
+        "rehab_stage": "load",
+        "function": "control",
+        "equipment": [],
+        "dose": {
+          "sets": 1,
+          "reps": 3,
+          "duration_seconds": 5
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop if pain, swelling, weakness or other symptoms increase during or after work.",
+          "Stop for pain or worsening symptoms during or after the work.",
+          "Seek assessment for suspected rupture, loss of function, altered sensation, a hot red swollen area or fever."
+        ],
+        "target_regions": [
+          "wrist"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [
+          "wrist and forearm tendons"
+        ],
+        "contraction_type": "isometric",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Regional movement reference: https://www.cuh.nhs.uk/patient-information/hand-therapy-isometric-wrist-exercises/. The starting dose is an app cap. Requires clinician confirmation of the affected tendon and the exact movement."
+      },
+      {
         "id": "wrist_tendonitis_recovery_support",
         "name": "Wrist tendon load-management guidance",
         "notes": "Reduce activities that aggravate the affected tendon and keep the area comfortably supported. Avoid heavy lifting, strong gripping or twisting that worsens symptoms; do not repeatedly test the painful tendon. Keep ordinary comfortable movement as symptoms allow rather than applying a universal prolonged-rest timetable. Follow any clinician-directed restrictions. Sudden severe pain, a snap or pop with loss of function, suspected rupture, a hot red swollen area, fever or altered sensation needs medical assessment. Reduce provocative grip and repetitive hand loading; follow any individual splint advice without changing prescribed protection.",
@@ -20216,6 +20702,43 @@
         "sport_specificity": "general_rehab",
         "contact_level": "none",
         "evidence_notes": "Movement or regional reference: https://www.cuh.nhs.uk/patient-information/hand-therapy-active-wrist-exercises/. Comfortable unloaded movement only, following any individual restrictions."
+      },
+      {
+        "id": "wrist_impingement_neutral_isometric_hold",
+        "name": "Supported neutral wrist hold",
+        "notes": "Start only after your clinician has assessed the impingement and cleared this movement and range. Rest your forearm on a table with your wrist straight. Gently try to lift the back of your hand against your other hand without moving the wrist. Avoid pressing bodyweight through the hand. Hold for 5 seconds, then relax.",
+        "rehab_stage": "load",
+        "function": "control",
+        "equipment": [],
+        "dose": {
+          "sets": 1,
+          "reps": 3,
+          "duration_seconds": 5
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop for pinching, locking, giving way, weakness or symptoms that increase during or after work.",
+          "Stop if symptoms worsen during or after the movement. Seek assessment for catching, locking, loss of function, altered sensation, a hot swollen joint or fever."
+        ],
+        "target_regions": [
+          "wrist"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [
+          "wrist joint region"
+        ],
+        "contraction_type": "isometric",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Regional movement or rehabilitation reference: https://www.cuh.nhs.uk/patient-information/hand-therapy-isometric-wrist-exercises/. The starter dose is an app limit. Clinician assessment and exercise clearance are required."
       },
       {
         "id": "wrist_impingement_recovery_support",
@@ -20632,6 +21155,42 @@
         "sport_specificity": "general_rehab",
         "contact_level": "none",
         "evidence_notes": "Sources: https://www.hey.nhs.uk/patient-leaflet/soft-tissue-injury-wrist-hand/, https://www.nhs.uk/conditions/sprains-and-strains/. Protective advice only, not an injured-joint exercise, diagnosis, healing claim or clearance. No dose, pain ceiling, severity grading, support duration, ROM target or progression threshold inferred. Product low/moderate eligibility and scheduled cadence are retained. Structural stability and individual protection status are not captured, so RESTORE and advanced stages remain closed."
+      },
+      {
+        "id": "wrist_hyperextension_neutral_wrist_extension_hold",
+        "name": "Neutral wrist extension hold",
+        "notes": "Use only after your clinician has identified the injured structure and cleared this specific movement, position and resistance. Support the forearm palm down. Gently push the back of the hand against your other hand for five seconds without moving the wrist from neutral.",
+        "rehab_stage": "load",
+        "function": "control",
+        "equipment": [],
+        "dose": {
+          "sets": 1,
+          "reps": 3,
+          "duration_seconds": 5
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop if pain, swelling, weakness or other symptoms increase during or after work.",
+          "Stop for pain or worsening symptoms during or after the work.",
+          "Seek assessment for suspected rupture, loss of function, altered sensation, a hot red swollen area or fever."
+        ],
+        "target_regions": [
+          "wrist"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [],
+        "contraction_type": "isometric",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Regional movement reference: https://www.cuh.nhs.uk/patient-information/hand-therapy-isometric-wrist-exercises/. Dose and session cadence are app caps."
       }
     ]
   },
@@ -22713,6 +23272,45 @@
         "evidence_notes": "Target region inherited from the canonical rehab-bank group; other classifications remain unreviewed."
       },
       {
+        "id": "hand_tendonitis_gentle_flexor_grip",
+        "name": "Gentle soft-ball grip",
+        "notes": "Begin only after your clinician has confirmed the tendon and cleared this specific exercise. Use for a clinician-assessed hand flexor tendon problem cleared for gripping. Support the forearm, gently squeeze a soft ball and then release slowly.",
+        "rehab_stage": "load",
+        "function": "control",
+        "equipment": [
+          "soft_ball"
+        ],
+        "dose": {
+          "sets": 1,
+          "reps": 5
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop if pain, swelling, weakness or other symptoms increase during or after work.",
+          "Stop for pain or worsening symptoms during or after the work.",
+          "Seek assessment for suspected rupture, loss of function, altered sensation, a hot red swollen area or fever."
+        ],
+        "target_regions": [
+          "hand"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [
+          "hand flexor tendons"
+        ],
+        "contraction_type": "mixed",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Regional movement reference: https://www.uhsussex.nhs.uk/resources/hand-exercises/. The starting dose is an app cap. Requires clinician confirmation of the affected tendon and the exact movement."
+      },
+      {
         "id": "hand_tendonitis_recovery_support",
         "name": "Hand tendon load-management guidance",
         "notes": "Reduce activities that aggravate the affected tendon and keep the area comfortably supported. Avoid heavy lifting, strong gripping or twisting that worsens symptoms; do not repeatedly test the painful tendon. Keep ordinary comfortable movement as symptoms allow rather than applying a universal prolonged-rest timetable. Follow any clinician-directed restrictions. Sudden severe pain, a snap or pop with loss of function, suspected rupture, a hot red swollen area, fever or altered sensation needs medical assessment. Reduce provocative grip and repetitive hand loading; follow any individual splint advice without changing prescribed protection.",
@@ -23280,6 +23878,42 @@
         "sport_specificity": "general_rehab",
         "contact_level": "none",
         "evidence_notes": "Sources: https://www.hey.nhs.uk/patient-leaflet/soft-tissue-injury-wrist-hand/, https://www.nhs.uk/conditions/sprains-and-strains/. Protective advice only, not an injured-joint exercise, diagnosis, healing claim or clearance. No dose, pain ceiling, severity grading, support duration, ROM target or progression threshold inferred. Product low/moderate eligibility and scheduled cadence are retained. Structural stability and individual protection status are not captured, so RESTORE and advanced stages remain closed."
+      },
+      {
+        "id": "hand_hyperextension_supported_sponge_grip",
+        "name": "Supported sponge grip",
+        "notes": "Use only after your clinician has identified the injured structure and cleared this specific movement, position and resistance. Support the forearm in neutral. Gently squeeze a soft sponge for five seconds, then release.",
+        "rehab_stage": "load",
+        "function": "control",
+        "equipment": [],
+        "dose": {
+          "sets": 1,
+          "reps": 3,
+          "duration_seconds": 5
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop if pain, swelling, weakness or other symptoms increase during or after work.",
+          "Stop for pain or worsening symptoms during or after the work.",
+          "Seek assessment for suspected rupture, loss of function, altered sensation, a hot red swollen area or fever."
+        ],
+        "target_regions": [
+          "hand"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [],
+        "contraction_type": "isometric",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Regional movement reference: https://www.uhsussex.nhs.uk/resources/hand-exercises/. Dose and session cadence are app caps."
       }
     ]
   },
@@ -24407,6 +25041,45 @@
         "evidence_notes": "Target region inherited from the canonical rehab-bank group; other classifications remain unreviewed."
       },
       {
+        "id": "fingers_tendonitis_gentle_band_spreads",
+        "name": "Gentle light-band finger spreads",
+        "notes": "Begin only after your clinician has confirmed the tendon and cleared this specific exercise. Use only when a hand clinician has identified the tendon and specifically cleared resisted finger spreading. Support your hand and spread the fingers a small distance using the light band and setup they showed you.",
+        "rehab_stage": "load",
+        "function": "control",
+        "equipment": [
+          "resistance_band"
+        ],
+        "dose": {
+          "sets": 1,
+          "reps": 5
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop if pain, swelling, weakness or other symptoms increase during or after work.",
+          "Stop for pain or worsening symptoms during or after the work.",
+          "Seek assessment for suspected rupture, loss of function, altered sensation, a hot red swollen area or fever."
+        ],
+        "target_regions": [
+          "fingers"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [
+          "finger tendons"
+        ],
+        "contraction_type": "mixed",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Regional movement reference: https://msk-bexley.nhs.uk/conditions/hand-pain/strengthening-finger-exercises. The starting dose is an app cap. Requires clinician confirmation of the affected tendon and the exact movement."
+      },
+      {
         "id": "fingers_tendonitis_recovery_support",
         "name": "Fingers tendon load-management guidance",
         "notes": "Reduce activities that aggravate the affected tendon and keep the area comfortably supported. Avoid heavy lifting, strong gripping or twisting that worsens symptoms; do not repeatedly test the painful tendon. Keep ordinary comfortable movement as symptoms allow rather than applying a universal prolonged-rest timetable. Follow any clinician-directed restrictions. Sudden severe pain, a snap or pop with loss of function, suspected rupture, a hot red swollen area, fever or altered sensation needs medical assessment. Reduce provocative grip and repetitive hand loading; follow any individual splint advice without changing prescribed protection.",
@@ -24911,6 +25584,42 @@
         "sport_specificity": "general_rehab",
         "contact_level": "none",
         "evidence_notes": "Sources: https://www.guysandstthomas.nhs.uk/health-information/volar-plate-injuries-finger, https://www.nhs.uk/conditions/sprains-and-strains/. Protective advice only, not an injured-joint exercise, diagnosis, healing claim or clearance. No dose, pain ceiling, severity grading, support duration, ROM target or progression threshold inferred. Product low/moderate eligibility and scheduled cadence are retained. Structural stability and individual protection status are not captured, so RESTORE and advanced stages remain closed."
+      },
+      {
+        "id": "fingers_hyperextension_supported_sponge_grip",
+        "name": "Supported sponge grip",
+        "notes": "Use only after your clinician has identified the injured structure and cleared this specific movement, position and resistance. For clinician-confirmed simple volar plate injury. Support the forearm in neutral. Gently squeeze a soft sponge for five seconds, then release.",
+        "rehab_stage": "load",
+        "function": "control",
+        "equipment": [],
+        "dose": {
+          "sets": 1,
+          "reps": 3,
+          "duration_seconds": 5
+        },
+        "impact": "none",
+        "load": "low",
+        "velocity": "low",
+        "pain_ceiling": null,
+        "allowed_severities": [
+          "low"
+        ],
+        "progress_when": null,
+        "regress_when": null,
+        "stop_when": [
+          "Stop if pain, swelling, weakness or other symptoms increase during or after work.",
+          "Stop for pain or worsening symptoms during or after the work.",
+          "Seek assessment for suspected rupture, loss of function, altered sensation, a hot red swollen area or fever."
+        ],
+        "target_regions": [
+          "fingers"
+        ],
+        "laterality_applicability": "side_specific",
+        "target_tissues": [],
+        "contraction_type": "isometric",
+        "sport_specificity": "general_rehab",
+        "contact_level": "none",
+        "evidence_notes": "Regional movement reference: https://www.gatesheadhealth.nhs.uk/resources/simple-volar-plate-injury/. Dose and session cadence are app caps."
       }
     ]
   },

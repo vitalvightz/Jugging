@@ -66,7 +66,7 @@ def record_episode_observation(store, *, athlete_id: str, observation: InjuryEpi
             raise HTTPException(422, "Select what your clinician cleared you for.")
         payload = {"scopes": sorted(set(observation.scopes)), "source": "athlete_reported", "externally_verified": False}
         if observation.rehabilitation_permission is not None:
-            payload["rehabilitation_permission"] = observation.rehabilitation_permission.model_dump(mode="json")
+            payload["rehabilitation_permission"] = observation.rehabilitation_permission.model_dump(mode="json", exclude_none=True)
         key = f"clearance:{athlete_id}:{observation.injury_id}:{observation.injury_episode_id}:{observation.report_id}"
     else:
         if not observation.exposure_id or not observation.response or observation.scopes or observation.rehabilitation_permission:
