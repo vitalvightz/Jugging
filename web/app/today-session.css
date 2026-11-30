@@ -553,11 +553,16 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
 @media (prefers-reduced-motion: no-preference) {
   .today-injury-summary-row .anatomy-highlight,
   .injury-sheet-lead .anatomy-highlight {
-    animation: injury-region-pulse 1.8s ease-in-out 2;
+    paint-order: stroke fill;
+    vector-effect: non-scaling-stroke;
+    stroke: color-mix(in srgb, var(--brand-red) 72%, var(--text-primary));
+    animation: injury-region-pulse 950ms ease-out 180ms 2 both;
   }
 }
 @keyframes injury-region-pulse {
-  50% { fill-opacity: 0.72; }
+  0% { stroke-width: 0; stroke-opacity: 0; }
+  20% { stroke-opacity: 0.85; }
+  100% { stroke-width: 5px; stroke-opacity: 0; }
 }
 .today-injury-summary-icon > .injury-anatomy { width: 100%; height: 100%; border-radius: inherit; }
 .today-injury-summary-icon > .today-injury-type-icon {
