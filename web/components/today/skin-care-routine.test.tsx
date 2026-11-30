@@ -22,7 +22,7 @@ const routine = (items: TodaySurfaceCareRoutine["items"]): TodaySurfaceCareRouti
   training_precautions: ["Left eyebrow cut: no contact until the skin is closed and can be covered.", "Right heel blister: cover it before every session."],
   contact_rule: "Covering it does not clear contact; clinician and contact restrictions still apply.",
   watch_for: ["Spreading redness", "Heat or swelling", "Pus or fever", "Worsening pain"],
-  get_help: ["If any of these appear, or pain or swelling keeps increasing.", "If it is very painful or keeps coming back."],
+  get_help: ["Seek medical help for signs of infection, worsening pain or swelling.", "If it is very painful or keeps coming back."],
   urgent_help: "Get urgent help for uncontrolled bleeding.",
 });
 const cut = { injury_id: "cut-1", label: "Left eyebrow cut", injury_type: "cut", code: "skin_no_contact" as const, status: "No contact",
