@@ -74,8 +74,8 @@ export function CoachFeedback({ token, athleteId, source, targetId, exerciseRef 
       <div className={`field ${styles.field}`}>
         <label htmlFor={fieldId}>Feedback</label>
         <textarea id={fieldId} required maxLength={1500} rows={3} value={draft} placeholder="What should they keep or change?"
-          onChange={event => setDraft(event.target.value)} />
-        {draft.length > 1200 ? <small className={styles.count}>{draft.length}/1500</small> : null}
+          aria-describedby={draft.length > 1200 ? `${fieldId}-count` : undefined} onChange={event => setDraft(event.target.value)} />
+        {draft.length > 1200 ? <small id={`${fieldId}-count`} className={styles.count}>{draft.length}/1500</small> : null}
       </div>
       <div className={styles.formActions}>
         <button type="submit" className="cta" disabled={busy || !draft.trim()}>{busy ? "Saving…" : "Save feedback"}</button>

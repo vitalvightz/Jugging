@@ -399,15 +399,17 @@ def test_injury_rehab_stage_matches_what_the_athlete_sees_and_reads_only(camp):
     client, store, _ = camp
     injury = _hamstring(store)
     today = client.get("/api/today", headers={"Authorization": "Bearer fighter-token"}).json()["open_injuries"]
-    decision = next(row for row in today if row["id"] == injury["id"])["rehab_decision"]
+    athlete_row = next(row for row in today if row["id"] == injury["id"])
+    decision = athlete_row["rehab_decision"]
+    # The coach's icon inputs match Today's, and the fixture really has them.
+    assert athlete_row["display_injury_type"] and athlete_row["canonical_location"] and athlete_row["side"] == "left"
     before = deepcopy((store.injury_flags, store.session_completions))
 
     response = client.get(BASE + "/injuries/rehab", headers=AS_COACH)
     assert response.status_code == 200
     assert response.json() == {"shared": True, "injuries": [
         {"injury_id": injury["id"], "stage": decision["stage"], "live_stages": decision["live_stages"], "impact_rise": None,
-         **{key: next(row for row in today if row["id"] == injury["id"]).get(key)
-            for key in ("display_injury_type", "canonical_location", "side")}}]}
+         **{key: athlete_row[key] for key in ("display_injury_type", "canonical_location", "side")}}]}
     assert before == (store.injury_flags, store.session_completions)
     assert client.get(f"/api/coach/fighters/{STRANGER}/injuries/rehab", headers=AS_COACH).status_code == 404
     assert client.get(BASE + "/injuries/rehab", headers={"Authorization": "Bearer stranger-token"}).status_code == 404

@@ -1957,7 +1957,8 @@ test("on a phone the fighter profile is a short list: sections start closed with
   // The coach's own choice wins, and is remembered for this fighter.
   await sparring.locator("summary").click();
   await expect.poll(open).toEqual([]);
-  expect(await page.evaluate(id => window.localStorage.getItem(`coach-fold:${id}:sparring`), fighterId)).toBe("closed");
+  // The fold saves on its toggle event, which lands after the click resolves.
+  await expect.poll(() => page.evaluate(id => window.localStorage.getItem(`coach-fold:${id}:sparring`), fighterId)).toBe("closed");
   await page.reload();
   await expect(page.locator("#training-history summary")).toBeVisible();
   await expect.poll(open).toEqual([]);
