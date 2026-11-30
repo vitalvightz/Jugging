@@ -513,7 +513,7 @@
 .checkInReadings { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .checkInReadings > span { white-space: nowrap; }
 @media (max-width: 359px) { .checkInList { grid-template-columns: minmax(0, 1fr); } }
-@media (min-width: 900px) { .checkInList { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .checkInList { grid-template-columns: repeat(3, minmax(0, 1fr)); } .checkInList[data-collapsed] > li:nth-child(n + 4) { display: none; } }
 .checkInList + :global(.ghost-button) { margin-top: 12px; }
 
 /* Open injuries: Today's body-map thumbnail beside each injury. */

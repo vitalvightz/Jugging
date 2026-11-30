@@ -1278,7 +1278,7 @@ function FighterOverview({
         </div>
         {f.share_recovery ? <>
           <h3>Recent check-ins</h3>
-          {checkIns.length ? <CheckIns rows={allCheckIns ? checkIns : checkIns.slice(0, 3)} /> : <p className={styles.empty}>No check-ins recorded.</p>}
+          {checkIns.length ? <CheckIns rows={allCheckIns ? checkIns : checkIns.slice(0, 4)} collapsed={!allCheckIns} /> : <p className={styles.empty}>No check-ins recorded.</p>}
           {checkIns.length > 3 ? <button type="button" className="ghost-button" aria-expanded={allCheckIns} onClick={() => setAllCheckIns(!allCheckIns)}>{allCheckIns ? "Show recent check-ins" : "View all check-ins"}</button> : null}
         </> : <p className={styles.muted}>Recovery check-ins: Not shared</p>}
       </section></FoldableSection>
@@ -1291,8 +1291,8 @@ function FighterOverview({
   );
 }
 
-function CheckIns({ rows }: { rows: ReturnType<typeof groupCoachCheckIns> }) {
-  return <ul className={styles.checkInList}>{rows.map(row => <li key={row.day}>
+function CheckIns({ rows, collapsed }: { rows: ReturnType<typeof groupCoachCheckIns>; collapsed?: boolean }) {
+  return <ul className={styles.checkInList} data-collapsed={collapsed || undefined}>{rows.map(row => <li key={row.day}>
     <strong>{formatAppDate(row.day)}</strong>
     <span className={styles.checkInReadings}>{coachCheckInValues(row.readings).map(value => <span key={value.label} data-recovery-tone={value.tone}>{value.label}</span>)}</span>
   </li>)}</ul>;
