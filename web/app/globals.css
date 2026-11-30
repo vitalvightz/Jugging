@@ -18116,6 +18116,19 @@ html[data-theme="light"] .loading-operational-item {
   overflow: hidden;
   background: #000;
 }
+.rehab-image-frame {
+  background: #edf2f7;
+}
+.rehab-image-frame img {
+  object-fit: contain;
+}
+.rehab-image-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  font-size: 0.8rem;
+}
 /* Portrait demo (exercise_media.orientation = "portrait"). The frame is 9:16,
    centred, and capped by height so the cues under it stay on screen. Nothing
    here applies when the attribute is absent, so landscape and undetected

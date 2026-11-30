@@ -95,7 +95,7 @@ import {
 import { GlossaryTooltip } from "@/components/glossary-tooltip";
 import { glossaryEntry } from "@/lib/glossary";
 import { WhyTooltip } from "@/components/why-tooltip";
-import { ExerciseDemo, ExerciseMediaProvider, useExerciseMedia } from "@/components/exercise-demo";
+import { ExerciseDemo, ExerciseMediaProvider, RehabImageDemo, hasRehabImageDemo, useExerciseMedia } from "@/components/exercise-demo";
 import { RehabExerciseGuide, RehabExerciseLimits, RehabPrescription } from "@/components/rehab-prescription";
 import { PrivateExerciseMediaProvider, PrescribedPrivateVideo, PrescribedPrivateVideoThumbnail } from "@/components/private-exercise-video";
 import { weightRecommendation } from "@/lib/weight-recommendation";
@@ -941,7 +941,7 @@ export function ExerciseRow({
           >
             <span className="ex-row-title">{block.exercise_code ? `${block.exercise_code} — ` : ""}{title}</span>
             {block.group_type ? <span className="sp-tag">{block.group_type.replace(/_/g, " ")}</span> : null}
-            {media || block.private_media_id || block.community_revision_id ? <span className="sr-only"> Has demo video.</span> : null}
+            {media || block.private_media_id || block.community_revision_id ? <span className="sr-only"> Has demo video.</span> : bankedRehab && hasRehabImageDemo(block.exercise_key) ? <span className="sr-only"> Has illustrated demo.</span> : null}
           </button>
           {!compact ? metadata : null}
           {!open ? <ExerciseProgressionPreview block={block} /> : null}
@@ -1060,7 +1060,8 @@ function RehabDemo({ block, media, title }: { block: StructuredBlock; media: Ret
   if (block.private_media_id || block.community_revision_id) {
     return <PrescribedPrivateVideo id={block.private_media_id || block.community_revision_id!} community={!block.private_media_id} name={title} />;
   }
-  return media ? <ExerciseDemo media={media} exerciseName={title} guidanceAbove /> : null;
+  return media ? <ExerciseDemo media={media} exerciseName={title} guidanceAbove />
+    : <RehabImageDemo exerciseKey={block.exercise_key} />;
 }
 
 /** Exercise detail for Today. Safety remains visible outside disclosures. */
