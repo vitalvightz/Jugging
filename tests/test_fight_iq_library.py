@@ -70,7 +70,10 @@ def test_rotation_filters_and_exhausts_the_difficulty_pool(label, style, maturit
     athlete = extract_tactical_style({"sport": " Boxing ", "style": label, "competitive_maturity": maturity})
     eligible = {
         q.key for q in load_fight_iq_bank().questions
-        if (q.sport, q.style) == ("boxing", style) and q.difficulty in suitable
+        if q.difficulty in suitable and (
+            (q.sport, q.style) == ("boxing", style)
+            or (q.sport == "cross_sport" and q.style in (style, "generic"))
+        )
     }
     cycle_start = date.fromordinal(2 * len(eligible))
     assert select_fight_iq(athlete, cycle_start)[0].difficulty == difficulty

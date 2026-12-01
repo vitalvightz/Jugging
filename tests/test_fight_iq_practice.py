@@ -37,12 +37,16 @@ def test_practice_is_the_athletes_watch_rotation():
         assert served.options[served.correct_index] == question.options[question.correct_index]
 
 
-def test_uncovered_styles_fall_back_to_the_whole_bank():
+def test_athletes_without_a_sport_or_style_still_get_questions():
     store = _store_with_plan()
     store.plans[PLAN]["planning_brief"] = {}
     practice = build_fight_iq_practice(store, athlete_id=ATHLETE, athlete_timezone="", tactical_style=[])
-    assert practice.scope in {"sport", "all"}
     assert practice.questions
+    # The bank's universal questions cover them; otherwise fall back to the whole bank.
+    if practice.scope == "style":
+        assert all(question.key.startswith("cross_sport.") for question in practice.questions)
+    else:
+        assert practice.scope == "all"
 
 
 def test_the_watch_rotation_is_unchanged():
