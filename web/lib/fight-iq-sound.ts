@@ -122,12 +122,17 @@ export async function playPick() {
 /** The end of a set: the round timer's boxing-ring bell, rendered once and
  * played through Fight IQ's audio so it follows the Fight IQ sound switch. */
 let bell: Promise<Float32Array> | null = null;
-export async function playRoundBell() {
+/** `live` is checked once the bell is ready, so it never rings after the
+ * results screen has gone. */
+export async function playRoundBell(live: () => boolean) {
   const sound = await audio();
-  if (!sound) return;
+  if (!sound || !live()) return;
   const { ctx, out } = sound;
-  bell ??= renderTimerClip("bell", ctx.sampleRate);
-  const clip = await bell;
+  // A failed render is not cached: the next set tries again.
+  bell ??= renderTimerClip("bell", ctx.sampleRate).catch(error => { bell = null; throw error; });
+  let clip: Float32Array;
+  try { clip = await bell; } catch { return; }
+  if (!live()) return;
   const buffer = ctx.createBuffer(1, clip.length, ctx.sampleRate);
   buffer.getChannelData(0).set(clip);
   const source = ctx.createBufferSource();

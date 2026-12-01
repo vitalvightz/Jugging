@@ -192,9 +192,10 @@ export function FightIQSetResults({ kicker, correct, answered, markers, takeaway
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let frame = 0;
+    let onScreen = true;
     const land = () => {
       setShown(percent);
-      if (soundOn()) void playRoundBell();
+      if (soundOn()) void playRoundBell(() => onScreen && soundOn());
       if (!reduce) navigator.vibrate?.(accuracy >= 0.6 ? [UNLOCK_HAPTIC_MS, 60, UNLOCK_HAPTIC_MS] : UNLOCK_HAPTIC_MS);
     };
     // Let the mark unlock first, then reveal the score and count it up.
@@ -211,7 +212,7 @@ export function FightIQSetResults({ kicker, correct, answered, markers, takeaway
       };
       frame = window.requestAnimationFrame(count);
     }, reduce ? 0 : Math.round(UNLOCK_TIMELINE.durationMs * 0.6));
-    return () => { clearTimeout(timer); window.cancelAnimationFrame(frame); };
+    return () => { onScreen = false; clearTimeout(timer); window.cancelAnimationFrame(frame); };
   }, [accuracy, percent]);
   return <div className={styles.arena}>
     <div className={styles.bar}><strong>UNLXCK / IQ</strong></div>
