@@ -6119,6 +6119,516 @@
       "correct_index": 0,
       "explanation": "The location metric describes positioning, while the exchange outcomes expose weaknesses in how that positioning was used.",
       "takeaway": "Audit outcomes, not appearances."
+    },
+    {
+      "key": "mma.generic.001",
+      "sport": "mma",
+      "style": "generic",
+      "category": "opponent_assessment",
+      "difficulty": "foundational",
+      "title": "The first minute",
+      "question": "An unfamiliar opponent changes stance twice without attacking. What is the most useful early information to gather?",
+      "options": [
+        "Which stance they spend the most seconds in",
+        "Which stance resembles their previous opponent's stance",
+        "Which attacks and defensive reactions follow each stance"
+      ],
+      "correct_index": 2,
+      "explanation": "Stance changes matter most when they alter the available threats or reactions.",
+      "takeaway": "Read the action behind the stance."
+    },
+    {
+      "key": "mma.generic.002",
+      "sport": "mma",
+      "style": "generic",
+      "category": "opponent_assessment",
+      "difficulty": "foundational",
+      "title": "The distance test",
+      "question": "Your first three attacks fall short even though the opponent barely moves. What should you check before increasing power?",
+      "options": [
+        "Whether your combination contains enough strikes",
+        "Whether your starting distance allows the chosen attack to reach",
+        "Whether your rear hand generates sufficient rotation"
+      ],
+      "correct_index": 1,
+      "explanation": "Power cannot compensate for an attack launched from outside its effective reach.",
+      "takeaway": "Check reach before increasing effort."
+    },
+    {
+      "key": "mma.generic.003",
+      "sport": "mma",
+      "style": "generic",
+      "category": "opponent_assessment",
+      "difficulty": "intermediate",
+      "title": "A credible pattern",
+      "question": "An opponent reacts to your shoulder feint once but ignores it twice. What is the strongest conclusion?",
+      "options": [
+        "Their defence against every feint is weak",
+        "The response is not yet reliable enough to build a committed attack around",
+        "The initial reaction proves their preferred defence"
+      ],
+      "correct_index": 1,
+      "explanation": "A single reaction may reflect timing or context rather than a stable habit.",
+      "takeaway": "Confirm a pattern before relying on it."
+    },
+    {
+      "key": "mma.generic.004",
+      "sport": "mma",
+      "style": "generic",
+      "category": "opponent_assessment",
+      "difficulty": "intermediate",
+      "title": "The missing context",
+      "question": "Fight footage shows an opponent repeatedly attempting takedowns while behind. What should you avoid assuming?",
+      "options": [
+        "That their takedowns can be defended",
+        "That their wrestling deserves preparation",
+        "That they will choose the same approach when the score situation differs"
+      ],
+      "correct_index": 2,
+      "explanation": "Behaviour observed under urgency may not represent normal tactical preferences.",
+      "takeaway": "Study the situation as well as the action."
+    },
+    {
+      "key": "mma.generic.005",
+      "sport": "mma",
+      "style": "generic",
+      "category": "opponent_assessment",
+      "difficulty": "advanced",
+      "title": "Conditional tendencies",
+      "question": "Your opponent defends well when fresh but makes mistakes after long exchanges. How should your corner interpret the footage?",
+      "options": [
+        "Separate early and late exchange behaviour before choosing a response",
+        "Average both periods and select one fixed response",
+        "Treat late mistakes as their normal technical baseline"
+      ],
+      "correct_index": 0,
+      "explanation": "Fatigue and exchange length can change available options, so overall averages may hide important differences.",
+      "takeaway": "Identify when a tendency appears."
+    },
+    {
+      "key": "mma.generic.006",
+      "sport": "mma",
+      "style": "generic",
+      "category": "defensive_priorities",
+      "difficulty": "foundational",
+      "title": "An interrupted combination",
+      "question": "Your opponent steps inside your combination and you lose sight of their hands. What is the immediate priority?",
+      "options": [
+        "Finish the planned combination at its original speed",
+        "Switch to a longer combination to regain initiative",
+        "Recover defensive awareness and a stable position"
+      ],
+      "correct_index": 2,
+      "explanation": "Completing a planned sequence is secondary to recovering awareness when the exchange changes.",
+      "takeaway": "Defend the actual exchange, not the planned one."
+    },
+    {
+      "key": "mma.generic.007",
+      "sport": "mma",
+      "style": "generic",
+      "category": "defensive_priorities",
+      "difficulty": "foundational",
+      "title": "Unclear contact",
+      "question": "Your glove briefly catches in the fence during a scramble. What should you do?",
+      "options": [
+        "Release it and recover legal control",
+        "Keep the grip until both fighters regain balance",
+        "Use it only to prevent falling rather than to attack"
+      ],
+      "correct_index": 0,
+      "explanation": "The fence cannot be grasped to gain support or control under standard MMA rules.",
+      "takeaway": "Use legal contact, even under pressure."
+    },
+    {
+      "key": "mma.generic.008",
+      "sport": "mma",
+      "style": "generic",
+      "category": "defensive_priorities",
+      "difficulty": "intermediate",
+      "title": "Defence without a reset",
+      "question": "You successfully defend an attack but finish facing away from your opponent. What is still missing?",
+      "options": [
+        "An immediate increase in attack volume",
+        "A controlled recovery that restores awareness of the opponent",
+        "A longer retreat in the same direction"
+      ],
+      "correct_index": 1,
+      "explanation": "Avoiding the first attack does not resolve the exchange if you cannot see the next threat.",
+      "takeaway": "Defence includes the recovery."
+    },
+    {
+      "key": "mma.generic.009",
+      "sport": "mma",
+      "style": "generic",
+      "category": "defensive_priorities",
+      "difficulty": "advanced",
+      "title": "The apparent safe zone",
+      "question": "Your opponent rarely attacks while you stand at a particular distance, but has begun using feints there. What is the best adjustment?",
+      "options": [
+        "Assume the original distance remains safe until a clean attack lands",
+        "Move closer every time they feint to prevent further deception",
+        "Treat the distance as contested and reassess their new behaviour"
+      ],
+      "correct_index": 2,
+      "explanation": "A previously safe position can become less reliable as an opponent develops new threats.",
+      "takeaway": "Safety depends on behaviour, not distance alone."
+    },
+    {
+      "key": "mma.generic.010",
+      "sport": "mma",
+      "style": "generic",
+      "category": "defensive_priorities",
+      "difficulty": "advanced",
+      "title": "The second problem",
+      "question": "A defensive movement consistently avoids the initial strike but leaves you unable to respond to the opponent's follow-up. How should you evaluate it?",
+      "options": [
+        "Keep the defence because it reliably stops the first strike",
+        "Judge the defence only by how much energy it saves",
+        "Assess the full sequence and revise the defence if the follow-up remains exposed"
+      ],
+      "correct_index": 2,
+      "explanation": "Defensive effectiveness must include the position and options it leaves afterwards.",
+      "takeaway": "Evaluate the whole defensive sequence."
+    },
+    {
+      "key": "mma.generic.011",
+      "sport": "mma",
+      "style": "generic",
+      "category": "phase_awareness",
+      "difficulty": "foundational",
+      "title": "The changing contest",
+      "question": "A standing exchange becomes a clinch unexpectedly. What should determine your next decision?",
+      "options": [
+        "The position and threats that exist now",
+        "The strike you intended to throw before contact",
+        "The fighting style listed on your profile"
+      ],
+      "correct_index": 0,
+      "explanation": "A change of phase changes which actions are immediately available.",
+      "takeaway": "Respond to the current position."
+    },
+    {
+      "key": "mma.generic.012",
+      "sport": "mma",
+      "style": "generic",
+      "category": "phase_awareness",
+      "difficulty": "foundational",
+      "title": "Stable before active",
+      "question": "You arrive on the ground during an untidy scramble with neither fighter clearly controlling the position. What matters first?",
+      "options": [
+        "Establish a stable position and identify immediate threats",
+        "Increase ground-strike volume before the position settles",
+        "Attempt your favourite submission regardless of alignment"
+      ],
+      "correct_index": 0,
+      "explanation": "A stable position improves the ability to assess threats and choose appropriate legal actions.",
+      "takeaway": "Establish control before forcing offence."
+    },
+    {
+      "key": "mma.generic.013",
+      "sport": "mma",
+      "style": "generic",
+      "category": "phase_awareness",
+      "difficulty": "intermediate",
+      "title": "The return to standing",
+      "question": "Both fighters rise from a scramble but you are still adjusting your stance. What should guide the next exchange?",
+      "options": [
+        "Your actual readiness to defend and move",
+        "The fact that you stood up before the opponent",
+        "The amount of time you spent on the ground"
+      ],
+      "correct_index": 0,
+      "explanation": "Returning to the feet does not automatically restore balance or defensive readiness.",
+      "takeaway": "Standing up is not the same as resetting."
+    },
+    {
+      "key": "mma.generic.014",
+      "sport": "mma",
+      "style": "generic",
+      "category": "phase_awareness",
+      "difficulty": "intermediate",
+      "title": "The unused option",
+      "question": "You are succeeding in a phase you did not originally intend to fight in. What should guide whether you leave it?",
+      "options": [
+        "The current effectiveness and risk of staying versus changing phase",
+        "Your pre-fight preference alone",
+        "Whether you have used every phase during the round"
+      ],
+      "correct_index": 0,
+      "explanation": "A tactical plan should adapt to opportunities rather than require a fixed distribution of phases.",
+      "takeaway": "Use what is working, not what looks balanced."
+    },
+    {
+      "key": "mma.generic.015",
+      "sport": "mma",
+      "style": "generic",
+      "category": "phase_awareness",
+      "difficulty": "advanced",
+      "title": "The transition audit",
+      "question": "Your recorded sparring shows successful initial actions but poor outcomes immediately after changes of phase. What deserves targeted review?",
+      "options": [
+        "Only the technical execution of the first action",
+        "Only the total time spent in each phase",
+        "The decisions and positioning between the two phases"
+      ],
+      "correct_index": 2,
+      "explanation": "A successful action may lose its value during the transition if the next position is poorly managed.",
+      "takeaway": "Train the connection between phases."
+    },
+    {
+      "key": "mma.generic.016",
+      "sport": "mma",
+      "style": "generic",
+      "category": "scoring_and_rules",
+      "difficulty": "foundational",
+      "title": "What wins a round?",
+      "question": "Under ABC-style MMA judging, what normally takes priority over simply occupying the centre?",
+      "options": [
+        "The effectiveness of legal striking and grappling",
+        "The total distance travelled forward",
+        "The amount of time spent facing the opponent"
+      ],
+      "correct_index": 0,
+      "explanation": "Judging prioritises effective legal offence rather than location or movement alone.",
+      "takeaway": "Make position produce effective action."
+    },
+    {
+      "key": "mma.generic.017",
+      "sport": "mma",
+      "style": "generic",
+      "category": "scoring_and_rules",
+      "difficulty": "intermediate",
+      "title": "Different kinds of success",
+      "question": "One fighter has effective grappling offence while the other lands effective strikes. Under ABC-style judging, what is the appropriate comparison?",
+      "options": [
+        "Automatically favour striking because it is easier to count",
+        "Automatically favour grappling because it changes the phase",
+        "Compare the effectiveness and impact of both fighters' legal actions"
+      ],
+      "correct_index": 2,
+      "explanation": "Both striking and grappling are assessed by their effectiveness, not by a fixed hierarchy between them.",
+      "takeaway": "Compare outcomes across phases."
+    },
+    {
+      "key": "mma.generic.018",
+      "sport": "mma",
+      "style": "generic",
+      "category": "scoring_and_rules",
+      "difficulty": "intermediate",
+      "title": "The rule briefing",
+      "question": "You are competing under an amateur ruleset different from your usual promotion. What is the best preparation?",
+      "options": [
+        "Confirm the legal techniques and scoring criteria for this specific event",
+        "Assume professional unified rules apply unless warned during the bout",
+        "Use the rules from your most recent competition"
+      ],
+      "correct_index": 0,
+      "explanation": "Amateur and professional restrictions can differ, and event-specific rules govern legal actions.",
+      "takeaway": "Know the rules before the bell."
+    },
+    {
+      "key": "mma.generic.019",
+      "sport": "mma",
+      "style": "generic",
+      "category": "scoring_and_rules",
+      "difficulty": "advanced",
+      "title": "A numerical lead",
+      "question": "A live statistic shows you landed more strikes than the opponent. Why might the judges still favour them?",
+      "options": [
+        "Judges must prefer the fighter who attempted fewer strikes",
+        "A numerical lead matters only in the final round",
+        "Their legal actions may have produced greater effective impact"
+      ],
+      "correct_index": 2,
+      "explanation": "Strike totals do not fully describe the effectiveness of actions or other relevant offence.",
+      "takeaway": "Counts are evidence, not the verdict."
+    },
+    {
+      "key": "mma.generic.020",
+      "sport": "mma",
+      "style": "generic",
+      "category": "scoring_and_rules",
+      "difficulty": "advanced",
+      "title": "The equal-offence tiebreak",
+      "question": "Under ABC-style judging, when should effective aggression and then fighting-area control influence a round decision?",
+      "options": [
+        "Whenever one fighter spends longer advancing",
+        "When the higher-priority criteria do not separate the fighters",
+        "Whenever the two fighters attempt similar numbers of strikes"
+      ],
+      "correct_index": 1,
+      "explanation": "Secondary judging criteria are applied in order only when the preceding criteria fail to distinguish the fighters.",
+      "takeaway": "Understand the order of the criteria."
+    },
+    {
+      "key": "mma.generic.021",
+      "sport": "mma",
+      "style": "generic",
+      "category": "round_management",
+      "difficulty": "foundational",
+      "title": "The corner message",
+      "question": "Your corner gives three corrections between rounds and you can remember only one clearly. What should you prioritise?",
+      "options": [
+        "The most technically complicated instruction",
+        "The correction that would create the greatest variety of attacks",
+        "The most important correction addressing the current tactical problem"
+      ],
+      "correct_index": 2,
+      "explanation": "A clear, actionable priority is more useful than trying to recall several competing instructions under pressure.",
+      "takeaway": "Carry one useful cue into the round."
+    },
+    {
+      "key": "mma.generic.022",
+      "sport": "mma",
+      "style": "generic",
+      "category": "round_management",
+      "difficulty": "foundational",
+      "title": "The unexpected pace",
+      "question": "Your opponent starts much faster than you anticipated. What should you avoid doing automatically?",
+      "options": [
+        "Reassessing how much space you have",
+        "Matching their output regardless of your own position and readiness",
+        "Checking whether their attacks are effective"
+      ],
+      "correct_index": 1,
+      "explanation": "Matching pace without considering the situation can create unnecessary fatigue and errors.",
+      "takeaway": "Choose your pace rather than inherit theirs."
+    },
+    {
+      "key": "mma.generic.023",
+      "sport": "mma",
+      "style": "generic",
+      "category": "round_management",
+      "difficulty": "intermediate",
+      "title": "The noisy corner",
+      "question": "You hear contradictory instructions from spectators and your corner. Which information should guide your adjustment?",
+      "options": [
+        "The instruction repeated by the largest number of spectators",
+        "Relevant observations from your designated corner and your own awareness",
+        "The loudest instruction regardless of its source"
+      ],
+      "correct_index": 1,
+      "explanation": "A reliable corner can provide actionable observations, while crowd noise is not dependable tactical evidence.",
+      "takeaway": "Filter noise before changing the plan."
+    },
+    {
+      "key": "mma.generic.024",
+      "sport": "mma",
+      "style": "generic",
+      "category": "round_management",
+      "difficulty": "advanced",
+      "title": "The deceptive recovery",
+      "question": "Between rounds your breathing settles, but your last exchanges showed declining coordination. How should you interpret the recovery?",
+      "options": [
+        "Settled breathing proves that your earlier output can be repeated",
+        "Coordination errors become irrelevant once the next round begins",
+        "Breathing alone does not establish that technical readiness has returned"
+      ],
+      "correct_index": 2,
+      "explanation": "Different signs of fatigue can recover at different rates; movement quality remains important.",
+      "takeaway": "Assess readiness beyond breathing."
+    },
+    {
+      "key": "mma.generic.025",
+      "sport": "mma",
+      "style": "generic",
+      "category": "round_management",
+      "difficulty": "advanced",
+      "title": "The narrow adjustment",
+      "question": "Your corner believes the round was close and identifies one recurring error. What is the most defensible next-round plan?",
+      "options": [
+        "Address that error while pursuing effective offence within your capabilities",
+        "Completely replace your approach because the previous round was uncertain",
+        "Assume you are ahead and limit all offensive decisions"
+      ],
+      "correct_index": 0,
+      "explanation": "A close round is uncertain; a targeted correction preserves working elements while improving the next round.",
+      "takeaway": "Adjust what evidence supports."
+    },
+    {
+      "key": "mma.generic.026",
+      "sport": "mma",
+      "style": "generic",
+      "category": "learning_and_preparation",
+      "difficulty": "foundational",
+      "title": "A useful drill",
+      "question": "A new drill looks impressive but never requires you to react to a partner. What is missing if the goal is tactical decision-making?",
+      "options": [
+        "A longer demonstration of the same movement",
+        "Relevant cues and opportunities to make decisions",
+        "A more complex fixed sequence"
+      ],
+      "correct_index": 1,
+      "explanation": "Decision-making practice needs information that changes the response, not just repetition of movement.",
+      "takeaway": "Practise reading as well as moving."
+    },
+    {
+      "key": "mma.generic.027",
+      "sport": "mma",
+      "style": "generic",
+      "category": "learning_and_preparation",
+      "difficulty": "intermediate",
+      "title": "The edited highlight",
+      "question": "A highlight reel shows ten successful attacks with no failed attempts. What would improve your analysis?",
+      "options": [
+        "Count how many of the highlights use the same technique",
+        "Review full exchanges including unsuccessful attempts and opponent responses",
+        "Select the most dramatic highlight as the main model"
+      ],
+      "correct_index": 1,
+      "explanation": "Selected successes hide the circumstances and costs of failed choices.",
+      "takeaway": "Study failures alongside successes."
+    },
+    {
+      "key": "mma.generic.028",
+      "sport": "mma",
+      "style": "generic",
+      "category": "learning_and_preparation",
+      "difficulty": "intermediate",
+      "title": "Transfer to MMA",
+      "question": "You perform well in a drill that excludes all other phases of MMA. What is the best next test of tactical transfer?",
+      "options": [
+        "A harder version of the same isolated drill with no new cues",
+        "A controlled drill that restores relevant competing threats",
+        "A test based only on the speed of the isolated movement"
+      ],
+      "correct_index": 1,
+      "explanation": "An isolated skill may need different timing and decisions when other legal threats are present.",
+      "takeaway": "Restore context before judging transfer."
+    },
+    {
+      "key": "mma.generic.029",
+      "sport": "mma",
+      "style": "generic",
+      "category": "learning_and_preparation",
+      "difficulty": "advanced",
+      "title": "The misleading session score",
+      "question": "You win more sparring exchanges after a rule change that removes an important opponent option. What can you reasonably conclude?",
+      "options": [
+        "Your overall MMA decision-making has definitely improved",
+        "Performance improved under the new constraint, but transfer remains unproven",
+        "Your opponent's removed option was never tactically important"
+      ],
+      "correct_index": 1,
+      "explanation": "Changing constraints changes the task; improvement in that task does not prove improvement in unrestricted MMA.",
+      "takeaway": "Separate drill success from competitive transfer."
+    },
+    {
+      "key": "mma.generic.030",
+      "sport": "mma",
+      "style": "generic",
+      "category": "learning_and_preparation",
+      "difficulty": "advanced",
+      "title": "The learning bottleneck",
+      "question": "Video shows you recognise a cue correctly but respond too late under realistic pressure. What should the next practice block target?",
+      "options": [
+        "The link between recognising the cue and selecting a timely response",
+        "More verbal explanations of a cue you already recognise",
+        "More repetitions of unrelated techniques at the same intensity"
+      ],
+      "correct_index": 0,
+      "explanation": "Recognition and timely execution are distinct skills; practice should target the identified bottleneck.",
+      "takeaway": "Train the missing link, not the whole system."
     }
   ]
 }
