@@ -1389,6 +1389,21 @@ export type FeedbackRecord = {
   updated_at: string;
 };
 
+export type FightIQPractice = {
+  scope: "all" | "sport" | "style";
+  questions: FightIQPracticeQuestion[];
+};
+
+export type FightIQPracticeQuestion = {
+  key: string;
+  options: [string, string, string];
+  correct_index: 0 | 1 | 2;
+  explanation: string;
+  takeaway: string;
+  title: string;
+  question: string;
+};
+
 /**
  * What a coach may open from a fighter's media: nothing at all unless the
  * fighter shares media with this coach, and only records that still exist.
@@ -1811,6 +1826,7 @@ export type ManualStage2SubmissionRequest = {
 export type MeResponse = {
   profile: ProfileRecord;
   effective_admin: boolean;
+  fight_iq_access: boolean;
   latest_intake: Record<string, unknown> | null;
   latest_plan: PlanSummary | null;
   plan_count: number;

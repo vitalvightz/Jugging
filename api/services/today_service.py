@@ -23,7 +23,7 @@ import uuid
 from contextlib import contextmanager
 from contextvars import ContextVar
 from datetime import date, datetime, timezone, timedelta
-from typing import Any, Callable, Iterator, Mapping, NamedTuple, Sequence
+from typing import Any, Callable, Iterator, Literal, Mapping, NamedTuple, Sequence
 
 from fastapi import HTTPException, status
 from pydantic import ValidationError
@@ -40,7 +40,7 @@ from api.contracts.injury_policy import resolve_injury_policy, reconcile_session
 from api.contracts.clinician_clearance import effective_clinician_clearance
 from api.services.injury_episode_service import apply_episode_observations, episode_observations, delayed_rehab_prompts, exposure_rows_with_observations
 
-from api.contracts.command_view import CommandView, DailyWatch, DailyWatchQuestion, RiskWatchItem, build_command_view, make_risk
+from api.contracts.command_view import CommandView, DailyWatch, DailyWatchQuestion, FightIQPractice, FightIQPracticeQuestion, RiskWatchItem, build_command_view, make_risk
 from api.contracts.completion import (
     TERMINAL_COMPLETION_STATUSES,
     SessionCompletionRecord,
@@ -2371,10 +2371,9 @@ def _structured_today(plan_row: Mapping[str, Any], training_day: str) -> _Struct
     return _StructuredToday([], dated is None)
 
 
-def _daily_tactical_study(plan_row: Mapping[str, Any], training_day: str, phase: str) -> DailyWatch | None:
+def _plan_athlete_model(plan_row: Mapping[str, Any]) -> dict[str, Any] | None:
+    """The plan's athlete model (sport, style, maturity), or None without a sport."""
     from api.plan_mappers import _decode_structured_text
-    from fightcamp.fight_iq_library import select_fight_iq
-    from fightcamp.tactical_watch_library import extract_tactical_style, ordered_phase_bank, watch_metadata
 
     brief = _decode_structured_text(plan_row.get("planning_brief")) or {}
     model = brief.get("athlete_model")
@@ -2390,6 +2389,53 @@ def _daily_tactical_study(plan_row: Mapping[str, Any], training_day: str, phase:
             "sport": metadata.get("sport") or context.get("sport_profile"),
         }
     if not model.get("sport"):
+        return None
+    return model
+
+
+def build_fight_iq_practice(
+    store: AppStore, *, athlete_id: str, athlete_timezone: str | None, tactical_style: list[str] | None = None,
+) -> FightIQPractice:
+    """Open Fight IQ practice: the athlete's whole Watch rotation, not one question a day.
+
+    Falls back to the athlete's sport, then the whole bank, so a style the bank
+    does not cover yet still has something to practise.
+    """
+    from fightcamp.fight_iq_library import _ANSWER_ORDERS, fight_iq_practice_set, load_fight_iq_bank
+    from fightcamp.tactical_watch_library import extract_tactical_style
+
+    training_day = resolve_training_day(athlete_timezone, now=None)
+    plan_row = resolve_active_plan(store, athlete_id, current_training_day=training_day, auto_activate=False).plan
+    model = (_plan_athlete_model(plan_row) if plan_row else None) or {"tactical_style": tactical_style or []}
+    style = extract_tactical_style(model)
+
+    scope: Literal["style", "sport", "all"] = "style"
+    selected = fight_iq_practice_set(style)
+    if not selected:
+        bank = load_fight_iq_bank().questions
+        same_sport = [question for question in bank if style.sport and question.sport == style.sport]
+        scope = "sport" if same_sport else "all"
+        selected = [
+            (question, _ANSWER_ORDERS[position % len(_ANSWER_ORDERS)])
+            for position, question in enumerate(same_sport or bank)
+        ]
+    return FightIQPractice(scope=scope, questions=[
+        FightIQPracticeQuestion(
+            key=question.key, title=question.title, question=question.question,
+            options=(question.options[order[0]], question.options[order[1]], question.options[order[2]]),
+            correct_index=order.index(question.correct_index),
+            explanation=question.explanation, takeaway=question.takeaway,
+        )
+        for question, order in selected
+    ])
+
+
+def _daily_tactical_study(plan_row: Mapping[str, Any], training_day: str, phase: str) -> DailyWatch | None:
+    from fightcamp.fight_iq_library import select_fight_iq
+    from fightcamp.tactical_watch_library import extract_tactical_style, ordered_phase_bank, watch_metadata
+
+    model = _plan_athlete_model(plan_row)
+    if model is None:
         return None
 
     day_date = date.fromisoformat(training_day)

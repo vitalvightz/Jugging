@@ -314,6 +314,16 @@ def is_effective_admin_profile(profile: Any, store: "AppStore") -> bool:
     return role == "admin" and store.is_admin_email(str(email or ""))
 
 
+def has_fight_iq_access(profile: Any, store: "AppStore") -> bool:
+    """Open Fight IQ practice: effective admins plus the UNLXCK_FIGHT_IQ_EMAILS
+    test allowlist. Everyone else still meets Fight IQ through Today's Watch."""
+    if is_effective_admin_profile(profile, store):
+        return True
+    email = str((profile.get("email") if isinstance(profile, dict) else getattr(profile, "email", None)) or "")
+    allowed = {item.strip().lower() for item in os.getenv("UNLXCK_FIGHT_IQ_EMAILS", "").split(",") if item.strip()}
+    return bool(email.strip()) and email.strip().lower() in allowed
+
+
 def _signup_date_of_birth(user: AuthenticatedUser) -> str | None:
     """The date of birth declared at signup, when it is usable and 13+.
 

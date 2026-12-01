@@ -39,7 +39,7 @@ from .models import (
     UsernameRateLimitInfo,
     WeeklySchedule,
 )
-from .store import AppStore, is_effective_admin_profile
+from .store import AppStore, has_fight_iq_access, is_effective_admin_profile
 from .structured_card_lifecycle import (
     STRUCTURED_CARD_ATTEMPT_STARTED_AT_KEY,
     STRUCTURED_CARD_BUILD_STALE_AFTER,
@@ -87,6 +87,7 @@ def _build_me_response(profile: ProfileRecord, store: AppStore) -> MeResponse:
     return MeResponse(
         profile=profile,
         effective_admin=is_effective_admin_profile(profile, store),
+        fight_iq_access=has_fight_iq_access(profile, store),
         latest_intake=latest_intake.get("intake") if latest_intake else None,
         latest_plan=latest_plan,
         plan_count=len(plans),
