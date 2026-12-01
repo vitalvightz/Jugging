@@ -84,6 +84,32 @@ export async function playAnswer(correct: boolean) {
   }
 }
 
+/** The heartbeat while a question waits: calm at first, quickening the longer
+ * the athlete takes, capped so it builds pressure without turning frantic. */
+export function heartbeatBpm(elapsedMs: number): number {
+  return Math.min(112, 68 + Math.max(0, elapsedMs) / 1000 * 2);
+}
+
+/** Unlock Fight IQ audio from a tap that leads into a question, so the
+ * heartbeat (started from a timer, not a tap) can play. Call before any await. */
+export function unlockFightIQAudio() {
+  try { context = unlockAudioContext(context); } catch { /* audio is best effort */ }
+}
+
+/** One heartbeat: a low "lub" then a softer "dub", a little harder as it
+ * quickens. `live` is checked once audio is ready, so a beat that waited on an
+ * unlock never lands after lock-in, sound off or backgrounding. */
+export async function playHeartbeat(bpm: number, live: () => boolean) {
+  const sound = await audio();
+  if (!sound || !live()) return;
+  const { ctx, out } = sound;
+  const at = ctx.currentTime + 0.01;
+  const strain = Math.min(1, Math.max(0, (bpm - 68) / 44));
+  const peak = 0.32 + strain * 0.18;
+  tone(ctx, out, { at, hz: 62, to: 42, peak, attack: 0.008, length: 0.16 });
+  tone(ctx, out, { at: at + 0.15, hz: 56, to: 40, peak: peak * 0.7, attack: 0.008, length: 0.14 });
+}
+
 /** Picking an option before it is locked in: a short, quiet tick. */
 export async function playPick() {
   const sound = await audio();

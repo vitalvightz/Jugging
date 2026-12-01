@@ -5,7 +5,7 @@ import type { DailyWatchQuestion } from "@/lib/api-schema.generated";
 import { UNLOCK_HAPTIC_MS, UNLOCK_TIMELINE } from "@/lib/brand/unlxck-mark";
 import { UnlxckMark } from "@/components/brand/unlxck-mark";
 import { verdict, type MarkerState } from "@/lib/fight-iq-practice";
-import { playAnswer, playPick, playSetComplete, setSoundOn, soundOn, subscribeSound } from "@/lib/fight-iq-sound";
+import { heartbeatBpm, playAnswer, playHeartbeat, playPick, playSetComplete, setSoundOn, soundOn, subscribeSound } from "@/lib/fight-iq-sound";
 import styles from "./daily-watch-preview.module.css";
 
 const MARKER_LABEL: Record<MarkerState, string> = {
@@ -44,6 +44,26 @@ export function FightIQArena({ quiz, title, question, selected, onAnswer, label 
   const sound = useSyncExternalStore(subscribeSound, soundOn, () => true);
   // Two steps: pick an option (changeable), then lock it in.
   const [picked, setPicked] = useState<number | null>(null);
+  // Pressure while the question waits: a heartbeat that quickens until the
+  // answer is locked in. Follows the sound switch; silent in the background.
+  const waiting = sound && selected < 0;
+  // When this question began (the arena is keyed per question), so toggling
+  // sound off and on carries on the ramp rather than restarting it.
+  const askedAt = useRef<number | null>(null);
+  useEffect(() => {
+    if (!waiting) return;
+    askedAt.current ??= performance.now();
+    const started = askedAt.current;
+    let live = true;
+    let timer = 0;
+    const beat = () => {
+      const bpm = heartbeatBpm(performance.now() - started);
+      if (!document.hidden) void playHeartbeat(bpm, () => live && !document.hidden);
+      timer = window.setTimeout(beat, 60_000 / bpm);
+    };
+    timer = window.setTimeout(beat, 500);
+    return () => { live = false; window.clearTimeout(timer); };
+  }, [waiting]);
   const result = selected >= 0 && !impact;
   const correct = selected === quiz.correct_index;
   const heading = useRef<HTMLHeadingElement>(null);

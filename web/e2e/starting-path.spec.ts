@@ -801,9 +801,12 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [1280, "dark"]
     expect((await new AxeBuilder({ page }).include('[role="dialog"]').analyze()).violations).toEqual([]);
     const sounds = dialog.getByRole("button", { name: /^Sound (on|off)$/ });
     await expect(sounds).toHaveAccessibleName("Sound on");
+    // Notes heard before sound is switched off (the waiting heartbeat) are fine.
+    let notesBeforeSoundOff = 0;
     if (appearance === "light") {
       await sounds.click();
       await expect(sounds).toHaveAccessibleName("Sound off");
+      notesBeforeSoundOff = await page.evaluate(() => (JSON.parse(sessionStorage.getItem("test-fight-iq-notes") ?? "[]") as number[]).length);
     }
     const lockIn = dialog.getByRole("button", { name: "Lxck in answer" });
     await expect(lockIn).toBeDisabled();
@@ -829,7 +832,8 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [1280, "dark"]
     const notes = (await page.evaluate(() => JSON.parse(sessionStorage.getItem("test-fight-iq-notes") ?? "[]") as number[]))
       .map(Math.round);
     if (appearance === "light") {
-      expect(notes).toEqual([]);
+      // Nothing plays once sound is off: no heartbeat and no answer sound.
+      expect(notes.slice(notesBeforeSoundOff)).toEqual([]);
     } else if (answerIndex === 1) {
       // A correct read rings a bright high note.
       expect(notes).toContain(988);
