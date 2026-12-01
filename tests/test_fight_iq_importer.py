@@ -83,9 +83,16 @@ def test_duplicate_text_against_existing_bank(import_files):
     assert bank.read_bytes() == before
 
 
-@pytest.mark.parametrize("failure", [None, "pytest", "commit", "push", "pr"])
+@pytest.mark.parametrize(("failure", "has_importer_tests"), [
+    (None, True),
+    (None, False),
+    ("pytest", True),
+    ("commit", True),
+    ("push", True),
+    ("pr", True),
+])
 def test_pr_uses_current_main_without_touching_callers_checkout(
-    import_files, tmp_path, monkeypatch, capsys, failure
+    import_files, tmp_path, monkeypatch, capsys, failure, has_importer_tests
 ):
     bank, _, question, original = import_files
     root = tmp_path / "repo"
@@ -102,7 +109,15 @@ def test_pr_uses_current_main_without_touching_callers_checkout(
     git("init", "-b", "Main")
     git("config", "user.name", "Importer Test")
     git("config", "user.email", "importer@example.invalid")
-    git("add", "data/fight_iq_bank.json")
+    library_test = "tests/test_fight_iq_library.py"
+    importer_test = "tests/test_fight_iq_importer.py"
+    expected_tests = [library_test]
+    if has_importer_tests:
+        expected_tests.append(importer_test)
+    (root / "tests").mkdir()
+    for path in expected_tests:
+        (root / path).touch()
+    git("add", "data/fight_iq_bank.json", "tests")
     git("commit", "-m", "Original bank")
     git("branch", "operator")
     git("init", "--bare", str(remote))
@@ -127,6 +142,8 @@ def test_pr_uses_current_main_without_touching_callers_checkout(
             step = "pr" if command[1:3] == ("pr", "create") else "auth"
         elif command[0] == sys.executable:
             step = "pytest"
+            assert list(command[4:]) == expected_tests
+            assert all((kwargs["cwd"] / path).is_file() for path in expected_tests)
             (kwargs["cwd"] / "test-generated.txt").touch()
         else:
             step = command[1]
