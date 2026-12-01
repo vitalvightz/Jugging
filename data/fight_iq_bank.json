@@ -8159,6 +8159,516 @@
       "correct_index": 1,
       "explanation": "Improved outcomes with fewer attempts suggest better efficiency, but session conditions can influence the comparison.",
       "takeaway": "Validate improvement against comparable conditions."
+    },
+    {
+      "key": "kickboxing.hybrid.001",
+      "sport": "kickboxing",
+      "style": "hybrid",
+      "category": "mode_selection",
+      "difficulty": "foundational",
+      "title": "Choose the role",
+      "question": "You usually lead exchanges, but your opponent repeatedly initiates from too far away. Which role is most worth testing?",
+      "options": [
+        "Increase your own opening volume to keep them reacting.",
+        "Draw their initiative and respond when a genuine opening appears.",
+        "Match their distance while continuing to lead each exchange."
+      ],
+      "correct_index": 1,
+      "explanation": "Their premature initiation creates opportunities without requiring you to force exchanges.",
+      "takeaway": "Choose the role that suits the opponent."
+    },
+    {
+      "key": "kickboxing.hybrid.002",
+      "sport": "kickboxing",
+      "style": "hybrid",
+      "category": "mode_selection",
+      "difficulty": "foundational",
+      "title": "Different strengths",
+      "question": "Your kicks are more accurate at long range, while your partner is more comfortable exchanging punches inside. What should shape your starting plan?",
+      "options": [
+        "Keep the contest mainly at your effective kicking range.",
+        "Begin with inside exchanges to test your weaker range.",
+        "Alternate long and short exchanges equally to remain unpredictable."
+      ],
+      "correct_index": 0,
+      "explanation": "A hybrid style does not require equal use of every range; it allows you to favour a productive one.",
+      "takeaway": "Versatility is a choice, not a quota."
+    },
+    {
+      "key": "kickboxing.hybrid.003",
+      "sport": "kickboxing",
+      "style": "hybrid",
+      "category": "mode_selection",
+      "difficulty": "intermediate",
+      "title": "Pressure with purpose",
+      "question": "An opponent gives ground easily but scores whenever you follow them into a fast exchange. Which goal best suits a hybrid fighter?",
+      "options": [
+        "Increase combination length whenever they retreat.",
+        "Give up centre ring to avoid their counters entirely.",
+        "Take space while retaining the option to stop and defend."
+      ],
+      "correct_index": 2,
+      "explanation": "Territorial pressure can be useful without committing to every exchange the opponent offers.",
+      "takeaway": "Take space without surrendering choice."
+    },
+    {
+      "key": "kickboxing.hybrid.004",
+      "sport": "kickboxing",
+      "style": "hybrid",
+      "category": "mode_selection",
+      "difficulty": "intermediate",
+      "title": "Mode mismatch",
+      "question": "Your opponent has begun initiating instead of retreating, yet your forward-pressure plan still assumes they will give ground. What is the most useful revision?",
+      "options": [
+        "Switch permanently to retreating counters.",
+        "Keep the original pressure plan until the round ends.",
+        "Prepare a response to their new initiative before continuing pressure."
+      ],
+      "correct_index": 2,
+      "explanation": "The change calls for a conditional adjustment rather than a fixed commitment to either style.",
+      "takeaway": "Update your plan when behaviour changes."
+    },
+    {
+      "key": "kickboxing.hybrid.005",
+      "sport": "kickboxing",
+      "style": "hybrid",
+      "category": "mode_selection",
+      "difficulty": "advanced",
+      "title": "Reversible choice",
+      "question": "You have two productive approaches, but the opponent has just changed rhythm and neither has been tested against it. How should you proceed?",
+      "options": [
+        "Select the approach that produced the biggest moment earlier.",
+        "Use a brief, balanced exchange to gather evidence before committing.",
+        "Alternate approaches on every exchange to cover both possibilities."
+      ],
+      "correct_index": 1,
+      "explanation": "A low-commitment test gives information while preserving the ability to change course.",
+      "takeaway": "When evidence is weak, preserve options."
+    },
+    {
+      "key": "kickboxing.hybrid.006",
+      "sport": "kickboxing",
+      "style": "hybrid",
+      "category": "linking_ranges",
+      "difficulty": "foundational",
+      "title": "Range sequence",
+      "question": "Your opponent moves from punching range to kicking range during a combination. What should determine your next action?",
+      "options": [
+        "The range and balance available after their movement.",
+        "The technique you intended to finish with.",
+        "The combination your coach originally called."
+      ],
+      "correct_index": 0,
+      "explanation": "Movement changes which techniques are available; the planned sequence is less important than the live position.",
+      "takeaway": "Respond to the range you have."
+    },
+    {
+      "key": "kickboxing.hybrid.007",
+      "sport": "kickboxing",
+      "style": "hybrid",
+      "category": "linking_ranges",
+      "difficulty": "intermediate",
+      "title": "Changing gears",
+      "question": "You score at long range, then both fighters close the gap. What makes a transition into shorter work reliable?",
+      "options": [
+        "Maintaining the same hand speed regardless of position.",
+        "A stable stance and a clear opportunity at the new range.",
+        "Immediately switching to your highest-output combination."
+      ],
+      "correct_index": 1,
+      "explanation": "The ability to use another range depends on arriving in a position that supports both offence and defence.",
+      "takeaway": "Position enables transitions."
+    },
+    {
+      "key": "kickboxing.hybrid.008",
+      "sport": "kickboxing",
+      "style": "hybrid",
+      "category": "linking_ranges",
+      "difficulty": "intermediate",
+      "title": "Shared stance",
+      "question": "Your kick-heavy stance and punch-heavy stance both work, but changing between them leaves you briefly unable to defend. What should you train?",
+      "options": [
+        "Faster changes of stance without changing the drill structure.",
+        "Longer blocks in each stance before switching.",
+        "Controlled transitions that retain balance and defensive readiness."
+      ],
+      "correct_index": 2,
+      "explanation": "The weakness lies between the two positions, not necessarily within either one.",
+      "takeaway": "Train the bridge between skills."
+    },
+    {
+      "key": "kickboxing.hybrid.009",
+      "sport": "kickboxing",
+      "style": "hybrid",
+      "category": "linking_ranges",
+      "difficulty": "advanced",
+      "title": "Distance after contact",
+      "question": "Your first action lands, but the opponent shifts sideways and your second action now has a poor line. What is the better decision?",
+      "options": [
+        "Reassess alignment before extending the sequence.",
+        "Keep the second action but increase its speed.",
+        "Automatically switch to a different striking weapon."
+      ],
+      "correct_index": 0,
+      "explanation": "A change of technique alone cannot solve an unsuitable line or distance.",
+      "takeaway": "Reassess before extending."
+    },
+    {
+      "key": "kickboxing.hybrid.010",
+      "sport": "kickboxing",
+      "style": "hybrid",
+      "category": "linking_ranges",
+      "difficulty": "advanced",
+      "title": "False transition",
+      "question": "You repeatedly switch from kicking to punching when your opponent steps closer, but their step is often a feint. What should determine the switch?",
+      "options": [
+        "Confirmation that the distance has actually changed enough.",
+        "A fixed delay after the first movement.",
+        "The initial direction of their lead foot."
+      ],
+      "correct_index": 0,
+      "explanation": "Early cues are informative but do not always represent a completed change in range.",
+      "takeaway": "Separate a cue from a confirmed change."
+    },
+    {
+      "key": "kickboxing.hybrid.011",
+      "sport": "kickboxing",
+      "style": "hybrid",
+      "category": "initiative_management",
+      "difficulty": "foundational",
+      "title": "Two jobs",
+      "question": "What is the difference between leading an exchange and countering?",
+      "options": [
+        "Leading means moving forward; countering means moving backwards.",
+        "Leading uses combinations; countering uses individual strikes.",
+        "Leading initiates the exchange; countering responds to an opening created by the opponent."
+      ],
+      "correct_index": 2,
+      "explanation": "Initiative describes who creates the exchange, not a required direction or number of actions.",
+      "takeaway": "Initiative is not foot direction."
+    },
+    {
+      "key": "kickboxing.hybrid.012",
+      "sport": "kickboxing",
+      "style": "hybrid",
+      "category": "initiative_management",
+      "difficulty": "foundational",
+      "title": "Useful variation",
+      "question": "You begin every round with the same fast start and opponents increasingly anticipate it. What is the most useful adjustment?",
+      "options": [
+        "Change your preferred stance at the opening bell.",
+        "Vary your opening tempo while retaining clear scoring intentions.",
+        "Start every future round slowly instead."
+      ],
+      "correct_index": 1,
+      "explanation": "Changing a predictable timing pattern can help without replacing it with another fixed pattern.",
+      "takeaway": "Vary timing for a reason."
+    },
+    {
+      "key": "kickboxing.hybrid.013",
+      "sport": "kickboxing",
+      "style": "hybrid",
+      "category": "initiative_management",
+      "difficulty": "intermediate",
+      "title": "Reply or restart",
+      "question": "You defend an attack, but no immediate scoring opportunity remains. What should you do?",
+      "options": [
+        "Reset and create a fresh exchange when appropriate.",
+        "Force a reply before the opponent initiates again.",
+        "Wait for the opponent to attack again regardless of the round situation."
+      ],
+      "correct_index": 0,
+      "explanation": "A missed counter window does not require an immediate attack or permanent loss of initiative.",
+      "takeaway": "A reset is not surrender."
+    },
+    {
+      "key": "kickboxing.hybrid.014",
+      "sport": "kickboxing",
+      "style": "hybrid",
+      "category": "initiative_management",
+      "difficulty": "advanced",
+      "title": "Competing cues",
+      "question": "An opponent reacts strongly to your movement but barely reacts to your hand feints. What is the best next experiment?",
+      "options": [
+        "Combine every movement with a hand feint to disguise the pattern.",
+        "Repeat the hand feint faster until it becomes effective.",
+        "Use the movement cue selectively and observe whether the response remains consistent."
+      ],
+      "correct_index": 2,
+      "explanation": "Testing the more meaningful cue can distinguish a reliable reaction from a coincidence.",
+      "takeaway": "Let observed reactions guide variation."
+    },
+    {
+      "key": "kickboxing.hybrid.015",
+      "sport": "kickboxing",
+      "style": "hybrid",
+      "category": "initiative_management",
+      "difficulty": "advanced",
+      "title": "Predictable alternation",
+      "question": "You alternate leading and countering on successive exchanges. Your opponent starts anticipating which role comes next. What should replace this pattern?",
+      "options": [
+        "Change roles every third exchange instead.",
+        "Choose initiative based on the live opening and opponent behaviour.",
+        "Keep one role for a full round before switching."
+      ],
+      "correct_index": 1,
+      "explanation": "Mechanical alternation remains predictable even when the interval changes.",
+      "takeaway": "Adapt to events, not a counting rule."
+    },
+    {
+      "key": "kickboxing.hybrid.016",
+      "sport": "kickboxing",
+      "style": "hybrid",
+      "category": "opponent_adaptation",
+      "difficulty": "foundational",
+      "title": "One exchange",
+      "question": "Your first attempt at a different style fails against a new opponent. What is the most reasonable conclusion?",
+      "options": [
+        "Keep using the new style until it succeeds.",
+        "One exchange is insufficient to establish that the style is ineffective.",
+        "Return to your usual style for the remainder of the bout."
+      ],
+      "correct_index": 1,
+      "explanation": "An isolated outcome may reflect timing, execution or the opponent rather than the whole tactical approach.",
+      "takeaway": "Treat one exchange as information, not proof."
+    },
+    {
+      "key": "kickboxing.hybrid.017",
+      "sport": "kickboxing",
+      "style": "hybrid",
+      "category": "opponent_adaptation",
+      "difficulty": "foundational",
+      "title": "Stable advantage",
+      "question": "Your opponent changes stance, but your reliable scoring opportunities remain available. What is the best response?",
+      "options": [
+        "Retain the effective approach while monitoring what the stance change alters.",
+        "Mirror their stance change to maintain a familiar matchup.",
+        "Immediately switch from initiating to countering."
+      ],
+      "correct_index": 0,
+      "explanation": "A stance change matters when it alters relevant opportunities or risks, not merely because it occurred.",
+      "takeaway": "Adapt to consequences, not appearances."
+    },
+    {
+      "key": "kickboxing.hybrid.018",
+      "sport": "kickboxing",
+      "style": "hybrid",
+      "category": "opponent_adaptation",
+      "difficulty": "intermediate",
+      "title": "Different problem",
+      "question": "Your approach works against a mobile partner but fails against a stationary partner who blocks well. How should your coach interpret this?",
+      "options": [
+        "The approach is unsuitable for hybrid fighters.",
+        "The approach needs more repetition against the mobile partner.",
+        "The approach solves one opponent behaviour better than the other."
+      ],
+      "correct_index": 2,
+      "explanation": "Different opponents create different problems; training must expose whether a solution transfers.",
+      "takeaway": "Match solutions to problems."
+    },
+    {
+      "key": "kickboxing.hybrid.019",
+      "sport": "kickboxing",
+      "style": "hybrid",
+      "category": "opponent_adaptation",
+      "difficulty": "intermediate",
+      "title": "Mixed feedback",
+      "question": "Your last sequence scored cleanly twice, but each time your opponent recovered first and regained initiative. What is worth testing?",
+      "options": [
+        "Whether a longer sequence keeps them occupied for more time.",
+        "Whether a shorter or better-balanced finish preserves the scoring benefit.",
+        "Whether switching to a counter-only approach removes the problem."
+      ],
+      "correct_index": 1,
+      "explanation": "The sequence has offensive value but its ending creates a cost. Test the ending before abandoning the whole approach.",
+      "takeaway": "Keep what works; repair what costs you."
+    },
+    {
+      "key": "kickboxing.hybrid.020",
+      "sport": "kickboxing",
+      "style": "hybrid",
+      "category": "opponent_adaptation",
+      "difficulty": "advanced",
+      "title": "Changing evidence",
+      "question": "Your corner wants you to switch styles after a lost round, but footage shows your chosen range worked until your accuracy declined. What is the more precise adjustment?",
+      "options": [
+        "Increase the volume of the original approach to compensate for misses.",
+        "Move to a different range to make the opponent relearn your style.",
+        "Address the loss of accuracy and reassess range only if the advantage disappears."
+      ],
+      "correct_index": 2,
+      "explanation": "A deteriorating execution quality is not necessarily evidence that the original tactical choice was wrong.",
+      "takeaway": "Diagnose execution before replacing strategy."
+    },
+    {
+      "key": "kickboxing.hybrid.021",
+      "sport": "kickboxing",
+      "style": "hybrid",
+      "category": "competitive_tradeoffs",
+      "difficulty": "foundational",
+      "title": "Meaningful activity",
+      "question": "Under a scoring system that prioritises effective legal strikes, what is the purpose of switching styles?",
+      "options": [
+        "To improve scoring opportunities without unnecessary defensive concessions.",
+        "To show judges a wider range of techniques.",
+        "To spend equal time attacking and defending."
+      ],
+      "correct_index": 0,
+      "explanation": "Variety has competitive value when it improves the effectiveness of legal work.",
+      "takeaway": "Variety serves performance."
+    },
+    {
+      "key": "kickboxing.hybrid.022",
+      "sport": "kickboxing",
+      "style": "hybrid",
+      "category": "competitive_tradeoffs",
+      "difficulty": "intermediate",
+      "title": "Rules first",
+      "question": "Your hybrid game includes techniques from several striking sports. What should you establish before competition?",
+      "options": [
+        "Which techniques your opponent is least familiar with.",
+        "Which techniques worked best in your last sparring session.",
+        "Which techniques and forms of contact are legal in this event."
+      ],
+      "correct_index": 2,
+      "explanation": "A technically useful action is not a competitive option if the current rules prohibit it.",
+      "takeaway": "Rules define your available tools."
+    },
+    {
+      "key": "kickboxing.hybrid.023",
+      "sport": "kickboxing",
+      "style": "hybrid",
+      "category": "competitive_tradeoffs",
+      "difficulty": "intermediate",
+      "title": "Corner message",
+      "question": "Between rounds your coach identifies two problems, but there is time to concentrate on only one. Which instruction is most useful?",
+      "options": [
+        "A clear adjustment tied to the largest recurring scoring or defensive problem.",
+        "A reminder to use all of your available styles.",
+        "A new combination for each possible opponent response."
+      ],
+      "correct_index": 0,
+      "explanation": "A prioritised task is easier to execute under pressure than several simultaneous changes.",
+      "takeaway": "Fix the biggest recurring problem first."
+    },
+    {
+      "key": "kickboxing.hybrid.024",
+      "sport": "kickboxing",
+      "style": "hybrid",
+      "category": "competitive_tradeoffs",
+      "difficulty": "advanced",
+      "title": "Energy price",
+      "question": "A high-output approach and a measured approach produce similar clean scoring early in the bout, but the first sharply reduces your later defensive quality. Which is the better baseline?",
+      "options": [
+        "Alternate complete rounds between both approaches.",
+        "The measured approach, retaining higher output for appropriate opportunities.",
+        "The high-output approach, because early scoring is already proven."
+      ],
+      "correct_index": 1,
+      "explanation": "When effectiveness is similar, the approach with less future defensive cost offers a better sustainable starting point.",
+      "takeaway": "Compare scoring with its energy cost."
+    },
+    {
+      "key": "kickboxing.hybrid.025",
+      "sport": "kickboxing",
+      "style": "hybrid",
+      "category": "competitive_tradeoffs",
+      "difficulty": "advanced",
+      "title": "Score uncertainty",
+      "question": "Your corner is unsure of the score. One approach creates many low-quality exchanges; another creates fewer but clearly effective legal actions with sound recovery. What should guide your choice?",
+      "options": [
+        "Choose higher exchange volume to make the round look busier.",
+        "Avoid changing anything until the score becomes certain.",
+        "Prioritise the effective approach while staying active enough for the round situation."
+      ],
+      "correct_index": 2,
+      "explanation": "Uncertain scoring does not make ineffective activity more valuable; effective work and defensive responsibility still matter.",
+      "takeaway": "Manage uncertainty with effective work."
+    },
+    {
+      "key": "kickboxing.hybrid.026",
+      "sport": "kickboxing",
+      "style": "hybrid",
+      "category": "integrated_training",
+      "difficulty": "foundational",
+      "title": "Choice practice",
+      "question": "Which supervised drill best develops the ability to switch between two styles?",
+      "options": [
+        "A fixed sequence alternating styles after every strike.",
+        "A partner presents either of two realistic situations, and you choose the appropriate response.",
+        "Two separate pad rounds, each devoted to one style."
+      ],
+      "correct_index": 1,
+      "explanation": "A choice drill connects perception with action instead of rehearsing only preselected movements.",
+      "takeaway": "Practise choosing, not just switching."
+    },
+    {
+      "key": "kickboxing.hybrid.027",
+      "sport": "kickboxing",
+      "style": "hybrid",
+      "category": "integrated_training",
+      "difficulty": "foundational",
+      "title": "Review the reason",
+      "question": "Your coach tags a style switch in video review. Which extra information makes that tag useful?",
+      "options": [
+        "The preceding opponent behaviour and the outcome of the switch.",
+        "The number of techniques you know in each style.",
+        "The total duration of the entire training session."
+      ],
+      "correct_index": 0,
+      "explanation": "A switch can only be assessed properly when its trigger and consequence are understood.",
+      "takeaway": "Record why a change happened."
+    },
+    {
+      "key": "kickboxing.hybrid.028",
+      "sport": "kickboxing",
+      "style": "hybrid",
+      "category": "integrated_training",
+      "difficulty": "intermediate",
+      "title": "Progressive uncertainty",
+      "question": "You make good decisions in a drill with two announced options but struggle when both can occur without warning. What should the next progression introduce?",
+      "options": [
+        "Full-intensity sparring with no defined learning goal.",
+        "Unannounced choices at a manageable pace.",
+        "More techniques while keeping every choice announced."
+      ],
+      "correct_index": 1,
+      "explanation": "Removing the announcement adds the relevant uncertainty without simultaneously overwhelming the athlete.",
+      "takeaway": "Increase decision difficulty gradually."
+    },
+    {
+      "key": "kickboxing.hybrid.029",
+      "sport": "kickboxing",
+      "style": "hybrid",
+      "category": "integrated_training",
+      "difficulty": "advanced",
+      "title": "Decision or execution",
+      "question": "A video shows you selecting an appropriate response but repeatedly failing to complete it because your stance is unstable. What should training target first?",
+      "options": [
+        "Recognition of more opponent cues.",
+        "More frequent switches between styles.",
+        "Execution from the relevant starting position."
+      ],
+      "correct_index": 2,
+      "explanation": "The decision is already appropriate; the limiting factor is the ability to carry it out.",
+      "takeaway": "Separate decision errors from execution errors."
+    },
+    {
+      "key": "kickboxing.hybrid.030",
+      "sport": "kickboxing",
+      "style": "hybrid",
+      "category": "integrated_training",
+      "difficulty": "advanced",
+      "title": "Transfer test",
+      "question": "A hybrid drill improves your switch rate, but in sparring the extra switches produce no scoring benefit and more defensive errors. What is the best evaluation?",
+      "options": [
+        "The drill improved switching frequency but has not shown useful competitive transfer.",
+        "The sparring sample should be ignored because it was less controlled.",
+        "The drill succeeded because switching frequency was its direct target."
+      ],
+      "correct_index": 0,
+      "explanation": "More changes are not inherently better; transfer requires improvements in relevant performance outcomes.",
+      "takeaway": "Measure the quality of decisions, not their quantity."
     }
   ]
 }
