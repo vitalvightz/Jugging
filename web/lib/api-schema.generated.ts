@@ -1826,7 +1826,6 @@ export type ManualStage2SubmissionRequest = {
 export type MeResponse = {
   profile: ProfileRecord;
   effective_admin: boolean;
-  fight_iq_access: boolean;
   latest_intake: Record<string, unknown> | null;
   latest_plan: PlanSummary | null;
   plan_count: number;

@@ -12,7 +12,7 @@ const questions = [1, 2].map(n => ({
   takeaway: `Takeaway ${n}.`,
 }));
 
-async function setup(page: Page, baseURL: string, access: boolean) {
+async function setup(page: Page, baseURL: string) {
   await isolateFromNetwork(page, baseURL);
   const storageKey = `sb-${new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://stub.supabase.co").hostname.split(".")[0]}-auth-token`;
   await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [storageKey, JSON.stringify({
@@ -20,7 +20,6 @@ async function setup(page: Page, baseURL: string, access: boolean) {
     expires_in: 86400, expires_at: Math.floor(Date.now() / 1000) + 86400,
     user: { id: "athlete-1", email: "fighter@example.com", aud: "authenticated", role: "authenticated", app_metadata: {}, user_metadata: {} },
   })]);
-  let practiceReads = 0;
   await page.route("**/api/**", async route => {
     const endpoint = new URL(route.request().url()).pathname;
     const json = (body: unknown, status = 200) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
@@ -29,28 +28,15 @@ async function setup(page: Page, baseURL: string, access: boolean) {
         technical_style: ["boxing"], tactical_style: [], stance: "orthodox", professional_status: "amateur", record: "",
         athlete_timezone: "Europe/London", athlete_locale: "en", appearance_mode: "dark", nutrition_profile: {},
         date_of_birth: "1995-01-01", meets_minimum_age: true, is_minor: false, terms_accepted: true, health_consent_granted: true },
-      fight_iq_access: access, plan_count: 0, latest_plan: null, latest_intake: null, username_rate_limit: {} });
+      plan_count: 0, latest_plan: null, latest_intake: null, username_rate_limit: {} });
     }
-    if (endpoint === "/api/fight-iq") {
-      practiceReads += 1;
-      return access ? json({ scope: "style", questions }) : json({ detail: "Fight IQ is not available yet" }, 403);
-    }
+    if (endpoint === "/api/fight-iq") return json({ scope: "style", questions });
     return json({});
   });
-  return { practiceReads: () => practiceReads };
 }
 
-test("athletes outside the test group are sent to Today's Watch", async ({ page, baseURL }) => {
-  const api = await setup(page, baseURL!, false);
-  await page.goto("/fight-iq");
-  await expect(page.getByText("Fight IQ questions show up in Today's Watch.")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Go to Today" })).toBeVisible();
-  await expect(page.locator('a[href="/fight-iq"]')).toHaveCount(0);
-  expect(api.practiceReads()).toBe(0);
-});
-
-test("the test group practises the whole rotation and resumes where they left off", async ({ page, baseURL }) => {
-  await setup(page, baseURL!, true);
+test("athletes practise the whole rotation and resume where they left off", async ({ page, baseURL }) => {
+  await setup(page, baseURL!);
   await page.goto("/fight-iq");
   await expect(page.getByRole("heading", { name: "Read number 1" })).toBeVisible();
   await expect(page.getByText("Practice · 1 / 2")).toBeVisible();
@@ -75,7 +61,7 @@ test("the test group practises the whole rotation and resumes where they left of
 
 test("phones reach Fight IQ from Home, since they have no sidebar", async ({ page, baseURL }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await mockAthlete(page, baseURL!, { fightIQAccess: true });
+  await mockAthlete(page, baseURL!);
   await page.goto("/");
   await expect(screens.homeReady(page)).toBeVisible();
   const link = page.getByRole("link", { name: /Fight IQ: practise your fight reads/ });
@@ -86,10 +72,3 @@ test("phones reach Fight IQ from Home, since they have no sidebar", async ({ pag
   await expect(link).toHaveAttribute("href", "/fight-iq");
 });
 
-test("phones outside the test group see no Fight IQ link on Home", async ({ page, baseURL }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await mockAthlete(page, baseURL!);
-  await page.goto("/");
-  await expect(screens.homeReady(page)).toBeVisible();
-  await expect(page.locator('a[href="/fight-iq"]')).toHaveCount(0);
-});

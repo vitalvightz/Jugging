@@ -108,7 +108,7 @@ from api.services.today_readiness_boundary import (
     submit_today_injury_checkin,
     upsert_session_completion,
 )
-from api.store import AppStore, has_fight_iq_access
+from api.store import AppStore
 
 logger = logging.getLogger(__name__)
 PENDING_REHAB_COMPLETION_LIMIT = 500
@@ -638,9 +638,6 @@ def build_today_router(*, require_profile, get_store) -> APIRouter:
         profile: ProfileRecord = Depends(require_profile),
         store: AppStore = Depends(get_store),
     ) -> FightIQPractice:
-        # Test rollout: everyone else meets Fight IQ only through Today's Watch.
-        if not has_fight_iq_access(profile, store):
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Fight IQ is not available yet")
         response.headers["Cache-Control"] = "private, no-store"
         return build_fight_iq_practice(
             store,

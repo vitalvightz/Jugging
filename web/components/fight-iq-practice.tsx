@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { FightIQPractice } from "@/lib/api-schema.generated";
 import { getFightIQPractice } from "@/lib/api";
@@ -24,20 +23,18 @@ function writeAnswers(athleteId: string, answers: Answers) {
   try { window.localStorage.setItem(`${PRACTICE_KEY}:${athleteId}`, JSON.stringify(answers)); } catch { /* in-memory only */ }
 }
 
-/** Open Fight IQ practice: the whole question rotation, not one a day.
- * Test rollout: admins and an allowlist; everyone else meets Fight IQ in Today's Watch. */
+/** Open Fight IQ practice: the whole question rotation, not one a day. */
 export function FightIQPracticeScreen() {
   const { session, me, isMeHydrated } = useAppSession();
   const token = session?.access_token;
   const athleteId = me?.profile.athlete_id;
-  const allowed = me?.fight_iq_access === true;
   const [practice, setPractice] = useState<FightIQPractice | null>(null);
   const [failed, setFailed] = useState(false);
   const [answers, setAnswers] = useState<Answers>({});
   const [index, setIndex] = useState<number | null>(null);
 
   useEffect(() => {
-    if (!token || !allowed || !athleteId) return;
+    if (!token || !athleteId) return;
     const controller = new AbortController();
     getFightIQPractice(token, controller.signal).then(value => {
       const saved = readAnswers(athleteId);
@@ -48,21 +45,9 @@ export function FightIQPracticeScreen() {
       setIndex(next >= 0 ? next : value.questions.length);
     }).catch(() => { if (!controller.signal.aborted) setFailed(true); });
     return () => controller.abort();
-  }, [token, allowed, athleteId]);
+  }, [token, athleteId]);
 
   if (!isMeHydrated) return <LoadingCard label="Loading Fight IQ" />;
-
-  if (!allowed) {
-    return (
-      <section className="panel today-shell today-empty-state">
-        <div className="today-hero-copy">
-          <h1>Fight IQ</h1>
-          <p className="muted">Fight IQ questions show up in Today&apos;s Watch. Check in to unlxck today&apos;s.</p>
-        </div>
-        <div className="today-action-row"><Link href="/today" className="cta">Go to Today</Link></div>
-      </section>
-    );
-  }
 
   if (failed) {
     return (

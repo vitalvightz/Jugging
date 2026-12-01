@@ -170,7 +170,7 @@ export function listFighterTrainingAttachments(token: string, athleteId: string,
     `/api/coach/fighters/${encodeURIComponent(athleteId)}/training/attachments?${attachmentQuery(target)}`, { token, signal });
 }
 
-/** Open Fight IQ practice. 403 outside the test group (admins + allowlist). */
+/** Open Fight IQ practice: the athlete's whole question rotation. */
 export function getFightIQPractice(token: string, signal?: AbortSignal) {
   return readJson<FightIQPractice>("/api/fight-iq", { token, signal });
 }

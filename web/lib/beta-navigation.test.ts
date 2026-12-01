@@ -6,7 +6,6 @@ import {
   isStandaloneNutritionPath,
   showsMobileTabBar,
   SIDE_NAV_ITEMS,
-  withFightIQ,
 } from "./beta-navigation.ts";
 
 test("bottom nav shows Overview, Today, Plan, History and Timer", () => {
@@ -33,7 +32,7 @@ test("bottom nav never links to the standalone Nutrition route", () => {
 test("side menu keeps Camp Setup without exposing Progress", () => {
   assert.deepEqual(
     SIDE_NAV_ITEMS.map((item) => item.label),
-    ["Overview", "Today", "Plan", "History", "Coach chat", "Round timer", "Weight tracker", "Camp Setup", "Settings"],
+    ["Overview", "Today", "Plan", "History", "Coach chat", "Round timer", "Fight IQ", "Weight tracker", "Camp Setup", "Settings"],
   );
 });
 
@@ -85,9 +84,7 @@ test("coach tabs keep authentication and consent gates free of navigation", () =
   assert.equal(showsMobileTabBar("/coach", false, true), false);
 });
 
-test("Fight IQ appears after the round timer only for the test group", () => {
-  assert.deepEqual(withFightIQ(SIDE_NAV_ITEMS, false).map((item) => item.href), SIDE_NAV_ITEMS.map((item) => item.href));
-  const hrefs = withFightIQ(SIDE_NAV_ITEMS, true).map((item) => item.href);
+test("Fight IQ sits right after the round timer in the side menu", () => {
+  const hrefs = SIDE_NAV_ITEMS.map((item) => item.href);
   assert.equal(hrefs[hrefs.indexOf("/timer") + 1], "/fight-iq");
-  assert.equal(hrefs.length, SIDE_NAV_ITEMS.length + 1);
 });

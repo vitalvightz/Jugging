@@ -1,4 +1,4 @@
-"""Open Fight IQ practice (/fight-iq): admins and the test allowlist only."""
+"""Open Fight IQ practice (/fight-iq), available to every signed-in athlete."""
 
 from datetime import date
 
@@ -8,31 +8,17 @@ from tests.support import _build_client
 from tests.test_today_service import ATHLETE, PLAN, _monday_rest_tuesday_training_brief, _store_with_plan
 from api.services.today_service import build_fight_iq_practice
 
-ATHLETE_HEADERS = {"Authorization": "Bearer athlete-token"}
-ADMIN_HEADERS = {"Authorization": "Bearer admin-token"}
 
-
-def test_athletes_outside_the_test_group_are_refused(monkeypatch):
-    monkeypatch.delenv("UNLXCK_FIGHT_IQ_EMAILS", raising=False)
+def test_every_signed_in_athlete_can_practise():
     client, _, _ = _build_client()
-    assert client.get("/api/me", headers=ATHLETE_HEADERS).json()["fight_iq_access"] is False
-    assert client.get("/api/fight-iq", headers=ATHLETE_HEADERS).status_code == 403
-
-
-def test_admins_have_access_without_the_allowlist(monkeypatch):
-    monkeypatch.delenv("UNLXCK_FIGHT_IQ_EMAILS", raising=False)
-    client, _, _ = _build_client()
-    assert client.get("/api/me", headers=ADMIN_HEADERS).json()["fight_iq_access"] is True
-    response = client.get("/api/fight-iq", headers=ADMIN_HEADERS)
+    response = client.get("/api/fight-iq", headers={"Authorization": "Bearer athlete-token"})
     assert response.status_code == 200
     assert response.json()["questions"]
 
 
-def test_allowlisted_athletes_have_access(monkeypatch):
-    monkeypatch.setenv("UNLXCK_FIGHT_IQ_EMAILS", " someone@else.test , ARI@example.com ")
+def test_signed_out_requests_are_refused():
     client, _, _ = _build_client()
-    assert client.get("/api/me", headers=ATHLETE_HEADERS).json()["fight_iq_access"] is True
-    assert client.get("/api/fight-iq", headers=ATHLETE_HEADERS).status_code == 200
+    assert client.get("/api/fight-iq").status_code == 401
 
 
 def test_practice_is_the_athletes_watch_rotation():
@@ -62,7 +48,6 @@ def test_the_watch_rotation_is_unchanged():
     style = extract_tactical_style({"sport": "boxing", "tactical_style": "distance striker"})
     rotation = fight_iq_rotation(style)
     day = date(2026, 6, 23)
-    turn = day.toordinal() // 2
     question, _ = select_fight_iq(style, day)
-    assert question == rotation[turn % len(rotation)]
+    assert question == rotation[(day.toordinal() // 2) % len(rotation)]
     assert select_fight_iq(style, date(2026, 6, 22)) is None
