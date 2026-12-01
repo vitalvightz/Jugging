@@ -240,7 +240,9 @@
 @keyframes recenter { 25% { transform: translateX(-6px) rotate(-5deg); } 65% { transform: translateX(2px) rotate(2deg); } }
 
 /* Fight IQ practice: five answer markers and the set results screen. */
-.markers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 12px 0 18px; padding: 0; list-style: none; }
+/* Scoped to .briefing so the briefing's own ordered-list rule (margin 0,
+   24px indent) cannot squeeze or offset the bar. */
+.briefing .markers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 18px 0 28px; padding: 0; list-style: none; }
 .briefing .markers li { height: 8px; padding: 0; border-radius: 4px; background: var(--border-default); }
 /* The app's XP gold, with a band of light that sweeps across it. The gold
    stays put; only the sheen travels, staggered so it ripples marker to marker. */
@@ -257,7 +259,7 @@
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .unlock { display: grid; place-items: center; min-height: clamp(120px, 18vh, 170px); color: var(--brand-red);
   background: radial-gradient(ellipse at center, color-mix(in srgb, var(--brand-red) 18%, transparent), transparent 66%); }
-.briefing h1.score { margin: 12px 0 0; font: 800 clamp(64px, 18vw, 112px)/.95 var(--font-display); letter-spacing: -.06em; }
+.briefing h1.score { margin: 4px 0 0; font: 800 clamp(64px, 18vw, 112px)/.95 var(--font-display); letter-spacing: -.06em; }
 @media (prefers-reduced-motion: no-preference) {
   .markers li { transition: background-color 220ms ease; }
   .markers li[data-state="current"] { animation: marker-pulse 1.4s ease-in-out infinite; }
