@@ -432,7 +432,7 @@ export function TodayScreen() {
     || (resolvedDecision.sessionIsToday && !sessionLogged && completion !== "skipped");
   // Settle the form before centering an earned Watch so the lock stays in view.
   const readinessForm = state.today.daily_watch && (showCheckin || watchJustSaved || state.today.daily_watch_unlocked) ? (
-    <DailyWatchPreview key={`${me?.profile.athlete_id ?? ""}:${state.today.training_day}`} athleteId={me?.profile.athlete_id}
+    <DailyWatchPreview key={`${me?.profile.athlete_id ?? ""}:${state.today.training_day}:${state.today.daily_watch.fight_iq?.key ?? ""}`} athleteId={me?.profile.athlete_id}
       day={state.today.training_day} watch={state.today.daily_watch}
       onPreviewSession={state.today.daily_watch_unlocked && hasPlan && !fightDay && !state.today.daily_watch.is_recovery_day && resolvedDecision.hasSession && resolvedDecision.sessionIsToday
         ? () => setWatchSessionDay(state.today.training_day) : undefined}

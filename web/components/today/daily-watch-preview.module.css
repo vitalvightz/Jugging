@@ -160,3 +160,42 @@
 .briefing li { padding-left: 8px; line-height: 1.5; }
 .briefing li::marker { color: var(--text-secondary); font: 600 var(--type-meta) var(--font-mono); }
 .briefing > button { margin-top: auto; min-height: 48px; }
+
+.options { display: grid; gap: 8px; }
+.option {
+  display: grid;
+  gap: 4px;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  font: inherit;
+  line-height: 1.4;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.option[aria-disabled] { cursor: default; }
+.option:not([aria-disabled]):hover { border-color: var(--text-secondary); }
+.option:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+.option[data-result="correct"] { --answer-ink: var(--success-ink); }
+.option[data-result="incorrect"] { --answer-ink: var(--danger-ink); }
+.option[data-result] {
+  border-color: var(--answer-ink);
+  background: color-mix(in srgb, var(--answer-ink) 9%, var(--bg-panel));
+}
+.option span { color: var(--answer-ink); font-size: var(--type-body-sm); font-weight: 700; }
+.result p { margin: 0; max-width: 60ch; line-height: 1.5; }
+.result p + h2 { margin-top: 20px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .option { transition: border-color 160ms ease, background-color 160ms ease; }
+  .result { animation: reveal-result 180ms ease-out; }
+}
+
+@keyframes reveal-result {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}

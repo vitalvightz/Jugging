@@ -14,7 +14,19 @@ const longWatch = {
   insight: "Use the first exchanges to gather specific information instead of trying to solve the entire matchup immediately.",
 };
 
-async function setup(page: Page, baseURL: string, options: { path?: string | null; failSave?: boolean; failMe?: boolean; failToday?: boolean; terms?: boolean; plan?: boolean; consent?: boolean; rejectConsent?: boolean; failConsent?: boolean; manualHistory?: TrainingHistorySession[]; sharedHistory?: TrainingHistorySession[]; activePlan?: boolean; scheduledSession?: "today" | "next"; dailyWatch?: boolean; recoveryDay?: boolean; legacyWatch?: boolean; appearance?: "light" | "dark"; sports?: string[]; loggedSession?: boolean; startableSession?: boolean; startedSession?: boolean } = {}) {
+const fightIQ = {
+  title: "The scoring edge",
+  insight: "Where should you look to reset after scoring?",
+  fight_iq: {
+    key: "boxing.distance_striker.001",
+    options: ["Far out of range", "At the edge of your jab range", "Where both jabs can land"],
+    correct_index: 1,
+    explanation: "You have a useful reach advantage at that distance.",
+    takeaway: "Keep a scoring threat without giving up your range.",
+  },
+};
+
+async function setup(page: Page, baseURL: string, options: { path?: string | null; failSave?: boolean; failMe?: boolean; failToday?: boolean; terms?: boolean; plan?: boolean; consent?: boolean; rejectConsent?: boolean; failConsent?: boolean; manualHistory?: TrainingHistorySession[]; sharedHistory?: TrainingHistorySession[]; activePlan?: boolean; scheduledSession?: "today" | "next"; dailyWatch?: boolean; fightIQ?: boolean; recoveryDay?: boolean; legacyWatch?: boolean; appearance?: "light" | "dark"; sports?: string[]; loggedSession?: boolean; startableSession?: boolean; startedSession?: boolean } = {}) {
   await isolateFromNetwork(page, baseURL);
   const storageKey = `sb-${new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://stub.supabase.co").hostname.split(".")[0]}-auth-token`;
   await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [storageKey, JSON.stringify({
@@ -60,7 +72,7 @@ async function setup(page: Page, baseURL: string, options: { path?: string | nul
     if (endpoint === "/api/today") return options.failToday ? json({ detail: "Unavailable" }, 503) : json({
       active_plan: options.activePlan ? { id: "plan-9", name: "Autumn camp", phase: "GPP", fight_date: "2026-12-12" } : {},
       today: { training_day: "2026-10-18", warnings: [], next_session: {}, completion_status: options.loggedSession ? "done" : options.startedSession ? "started" : "not_started", session_scope: "none",
-        ...(options.dailyWatch ? { daily_watch_unlocked: Boolean(checkin), daily_watch: options.legacyWatch ? { title: longWatch.title, insight: longWatch.insight } : { ...longWatch, is_recovery_day: options.recoveryDay } } : {}),
+        ...(options.dailyWatch ? { daily_watch_unlocked: Boolean(checkin), daily_watch: options.fightIQ ? fightIQ : options.legacyWatch ? { title: longWatch.title, insight: longWatch.insight } : { ...longWatch, is_recovery_day: options.recoveryDay } } : {}),
         ...(options.scheduledSession ? { next_session: { title: "Hard sparring", session_relation: options.scheduledSession, ...(options.startableSession ? { session_id: "sparring-1" } : {}) }, session_scope: options.scheduledSession } : {}),
         ...(checkin ? { recommendation_state: checkin.recommendation_state, decision_tier: checkin.decision_tier, recommendation_reason: checkin.recommendation_reason }
           : { recommendation_state: "not_checked_in", decision_tier: "not_checked_in" }) },
@@ -716,6 +728,78 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [390, "dark"],
     }
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(open).toBeVisible();
+  });
+}
+
+for (const [width, appearance] of [[320, "dark"], [320, "light"], [1280, "dark"], [1280, "light"]] as const) {
+  test(`Fight IQ unlocks, answers and revisits at ${width}px in ${appearance}`, async ({ page, baseURL }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await page.emulateMedia({ reducedMotion: width === 320 ? "reduce" : "no-preference" });
+    await setup(page, baseURL!, { activePlan: true, plan: true, path: "plan_first",
+      dailyWatch: true, fightIQ: true, appearance, scheduledSession: "today", startableSession: true });
+    await page.goto("/today");
+    const watch = page.getByRole("region", { name: "Today's Watch" });
+    const open = watch.getByRole("button", { name: "Open today's Watch" });
+    const dialog = page.getByRole("dialog", { name: "Today's Watch" });
+    const options = dialog.getByRole("group", { name: fightIQ.insight }).getByRole("button");
+    const preview = dialog.getByRole("button", { name: "Preview today’s session" });
+    const answerIndex = width === 320 ? 0 : 1;
+    const selected = options.nth(answerIndex);
+    const result = dialog.getByRole("status");
+    const answerKey = "unlxck:watch-answer:v1:athlete-1:2026-10-18:boxing.distance_striker.001";
+
+    await page.evaluate(answer => {
+      for (const [athlete, day, key] of [
+        ["another-athlete", "2026-10-18", "boxing.distance_striker.001"],
+        ["athlete-1", "2026-10-17", "boxing.distance_striker.001"],
+        ["athlete-1", "2026-10-18", "boxing.distance_striker.002"],
+      ]) {
+        localStorage.setItem(`unlxck:watch-answer:v1:${athlete}:${day}:${key}`, answer);
+      }
+    }, fightIQ.fight_iq.options[1]);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", appearance);
+    await expect(watch.getByRole("link", { name: /Check in to unlxck/ })).toBeVisible();
+    await expect(watch.getByRole("heading", { name: fightIQ.title })).toHaveCount(0);
+    await expect(open).toHaveCount(0);
+    await page.getByRole("button", { name: "Submit check-in" }).click();
+    await expect(watch.getByText("Answer today’s question")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Start session", exact: true })).toBeVisible();
+
+    await open.click();
+    await expect(options).toHaveText(fightIQ.fight_iq.options);
+    await expect(dialog.getByRole("heading", { name: "Explanation" })).toHaveCount(0);
+    await preview.click();
+    await expect(page.getByRole("dialog")).toContainText("Hard sparring");
+    await page.getByRole("button", { name: "Back to Today" }).click();
+    await expect(watch).not.toHaveAttribute("data-studied");
+    expect(await page.evaluate(key => localStorage.getItem(key), answerKey)).toBeNull();
+
+    await open.click();
+    await expect(preview).toBeEnabled();
+    expect((await new AxeBuilder({ page }).include('[role="dialog"]').analyze()).violations).toEqual([]);
+    await selected.focus();
+    await page.keyboard.press("Enter");
+    await expect(result).toContainText(answerIndex === 1 ? "Correct." : "Incorrect. Correct answer:");
+    await expect(options.nth(1)).toHaveAttribute("data-result", "correct");
+    if (answerIndex === 0) await expect(selected).toHaveAttribute("data-result", "incorrect");
+    await expect(dialog.locator('button[aria-disabled="true"]')).toHaveCount(3);
+    await expect(dialog.getByText(fightIQ.fight_iq.explanation)).toBeVisible();
+    await expect(dialog.getByText(fightIQ.fight_iq.takeaway)).toBeVisible();
+    await expect(selected).toBeFocused();
+    await page.keyboard.press("Space");
+    expect(await page.evaluate(key => localStorage.getItem(key), answerKey)).toBe(fightIQ.fight_iq.options[answerIndex]);
+    expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect((await new AxeBuilder({ page }).include('[role="dialog"]').analyze()).violations).toEqual([]);
+
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(open).toBeFocused();
+    await page.reload();
+    await expect(watch.getByText("View your result →")).toBeVisible();
+    await open.click();
+    await expect(options.nth(answerIndex)).toContainText("Your answer");
+    await expect(dialog.getByText(fightIQ.fight_iq.takeaway)).toBeVisible();
+    await page.screenshot({ path: test.info().outputPath("fight-iq-result.png"), animations: "disabled" });
   });
 }
 

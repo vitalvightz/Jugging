@@ -326,12 +326,21 @@ def resolve_decision_tier(
     return tier
 
 
+class DailyWatchQuestion(BaseModel):
+    key: str
+    options: tuple[str, str, str]
+    correct_index: Literal[0, 1, 2]
+    explanation: str
+    takeaway: str
+
+
 class DailyWatch(BaseModel):
     is_recovery_day: bool = False
     title: str
     insight: str
     objective: str | None = None
     instructions: list[str] = Field(default_factory=list)
+    fight_iq: DailyWatchQuestion | None = None
 
 
 class CommandViewToday(BaseModel):
