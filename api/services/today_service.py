@@ -40,7 +40,7 @@ from api.contracts.injury_policy import resolve_injury_policy, reconcile_session
 from api.contracts.clinician_clearance import effective_clinician_clearance
 from api.services.injury_episode_service import apply_episode_observations, episode_observations, delayed_rehab_prompts, exposure_rows_with_observations
 
-from api.contracts.command_view import CommandView, DailyWatch, RiskWatchItem, build_command_view, make_risk
+from api.contracts.command_view import CommandView, DailyWatch, DailyWatchQuestion, RiskWatchItem, build_command_view, make_risk
 from api.contracts.completion import (
     TERMINAL_COMPLETION_STATUSES,
     SessionCompletionRecord,
@@ -2373,6 +2373,7 @@ def _structured_today(plan_row: Mapping[str, Any], training_day: str) -> _Struct
 
 def _daily_tactical_study(plan_row: Mapping[str, Any], training_day: str, phase: str) -> DailyWatch | None:
     from api.plan_mappers import _decode_structured_text
+    from fightcamp.fight_iq_library import select_fight_iq
     from fightcamp.tactical_watch_library import extract_tactical_style, ordered_phase_bank, watch_metadata
 
     brief = _decode_structured_text(plan_row.get("planning_brief")) or {}
@@ -2391,12 +2392,32 @@ def _daily_tactical_study(plan_row: Mapping[str, Any], training_day: str, phase:
     if not model.get("sport"):
         return None
 
-    bank = ordered_phase_bank(extract_tactical_style(model), phase)
-    if not bank:
-        return None
-
+    day_date = date.fromisoformat(training_day)
+    style = extract_tactical_style(model)
     matched = _structured_day_for_training_day(plan_row, training_day)
     day = matched[0] if matched else {}
+    recovery = day.get("day_type") in {"rest", "recovery"}
+    try:
+        selection = select_fight_iq(style, day_date)
+    except (OSError, ValidationError):
+        logger.exception("Could not load the Fight IQ bank")
+        selection = None
+    if selection:
+        question, order = selection
+        first, second, third = order
+        return DailyWatch(
+            is_recovery_day=recovery, title=question.title, insight=question.question,
+            fight_iq=DailyWatchQuestion(
+                key=question.key,
+                options=(question.options[first], question.options[second], question.options[third]),
+                correct_index=order.index(question.correct_index),
+                explanation=question.explanation, takeaway=question.takeaway,
+            ),
+        )
+
+    bank = ordered_phase_bank(style, phase)
+    if not bank:
+        return None
     scheduled_names = {
         _clean_text(block.get("display_name")).casefold()
         for session in _iter_mapping_items(day.get("sessions"))
@@ -2406,11 +2427,11 @@ def _daily_tactical_study(plan_row: Mapping[str, Any], training_day: str, phase:
     # Keep specific studies ahead of generic ones and use the server's day
     # so refreshing Today or changing the check-in cannot reroll the choice.
     preferred = tuple(study for study in bank if study.style == bank[0].style)
-    daily_index = date.fromisoformat(training_day).toordinal() % len(preferred)
+    daily_index = day_date.toordinal() % len(preferred)
     study = next((study for study in bank if study.name.casefold() in scheduled_names), preferred[daily_index])
     content = watch_metadata(study)["tactical_watch"]
     return DailyWatch(
-        is_recovery_day=day.get("day_type") in {"rest", "recovery"},
+        is_recovery_day=recovery,
         title=content["name"], insight=content["why"],
         objective=content["mindset"]["intent"] or None, instructions=content["instructions"],
     )
