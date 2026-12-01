@@ -2039,6 +2039,516 @@
       "correct_index": 2,
       "explanation": "The uncertainty calls for effective scoring, not passive protection or a riskier format that has already failed. Use the exchange pattern that has produced better results.",
       "takeaway": "Resolve uncertainty through your best scoring pattern."
+    },
+    {
+      "key": "mma.pressure_fighter.001",
+      "sport": "mma",
+      "style": "pressure_fighter",
+      "category": "cage_cutting",
+      "difficulty": "foundational",
+      "title": "Close the exit",
+      "question": "A mobile opponent repeatedly escapes around the fence when you follow their path. What should change?",
+      "options": [
+        "Follow closer at the same angle",
+        "Move across the available exit while staying balanced",
+        "Increase straight-line acceleration"
+      ],
+      "correct_index": 1,
+      "explanation": "Cutting space reduces the distance you must chase.",
+      "takeaway": "Control space before increasing speed."
+    },
+    {
+      "key": "mma.pressure_fighter.002",
+      "sport": "mma",
+      "style": "pressure_fighter",
+      "category": "cage_cutting",
+      "difficulty": "intermediate",
+      "title": "Centre advantage",
+      "question": "An opponent circles back toward open space as you advance. Which position best preserves pressure?",
+      "options": [
+        "Move directly beside them along the fence",
+        "Retreat to the opposite side of the cage",
+        "Stay between them and the open centre"
+      ],
+      "correct_index": 2,
+      "explanation": "Keeping the central route occupied limits their easy reset.",
+      "takeaway": "Protect the centre while advancing."
+    },
+    {
+      "key": "mma.pressure_fighter.003",
+      "sport": "mma",
+      "style": "pressure_fighter",
+      "category": "cage_cutting",
+      "difficulty": "advanced",
+      "title": "Changing direction",
+      "question": "Your opponent reverses direction whenever you take a large lateral step. What is the best adjustment?",
+      "options": [
+        "Use smaller steps and respond to their movement",
+        "Commit earlier to the same large step",
+        "Switch to continuous forward sprinting"
+      ],
+      "correct_index": 0,
+      "explanation": "Smaller steps preserve the ability to change direction.",
+      "takeaway": "Stay mobile enough to react."
+    },
+    {
+      "key": "mma.pressure_fighter.004",
+      "sport": "mma",
+      "style": "pressure_fighter",
+      "category": "cage_cutting",
+      "difficulty": "foundational",
+      "title": "Fence distance",
+      "question": "Your opponent is near the fence but you are too close to react to their lateral escape. What should you do?",
+      "options": [
+        "Restore a workable distance before cutting the next exit",
+        "Close the remaining gap immediately",
+        "Move parallel to the fence without adjusting distance"
+      ],
+      "correct_index": 0,
+      "explanation": "A workable gap gives you room to react without losing balance.",
+      "takeaway": "Do not confuse proximity with control."
+    },
+    {
+      "key": "mma.pressure_fighter.005",
+      "sport": "mma",
+      "style": "pressure_fighter",
+      "category": "cage_cutting",
+      "difficulty": "intermediate",
+      "title": "False containment",
+      "question": "You have the opponent near the fence, but they consistently escape during your lengthy attacks. What should you prioritise?",
+      "options": [
+        "Longer exchanges to keep their guard occupied",
+        "A wider stance throughout each exchange",
+        "Shorter exchanges with position recovery between them"
+      ],
+      "correct_index": 2,
+      "explanation": "Recovering position between exchanges keeps pressure sustainable.",
+      "takeaway": "Reset your base before pursuing again."
+    },
+    {
+      "key": "mma.pressure_fighter.006",
+      "sport": "mma",
+      "style": "pressure_fighter",
+      "category": "protected_entries",
+      "difficulty": "intermediate",
+      "title": "Entry balance",
+      "question": "You advance into striking range with your feet nearly crossing. What matters most?",
+      "options": [
+        "Increase punching volume to cover the crossed feet",
+        "Restore a stable stance before committing",
+        "Lean farther forward to maintain reach"
+      ],
+      "correct_index": 1,
+      "explanation": "A stable base supports both defence and changes of direction.",
+      "takeaway": "Enter with a usable stance."
+    },
+    {
+      "key": "mma.pressure_fighter.007",
+      "sport": "mma",
+      "style": "pressure_fighter",
+      "category": "protected_entries",
+      "difficulty": "advanced",
+      "title": "Mixed threats",
+      "question": "An opponent alternates straight strikes with takedown attempts as you advance. Which approach is most adaptable?",
+      "options": [
+        "Maintain a balanced stance that allows both striking defence and grappling defence",
+        "Adopt a very long stance exclusively for striking",
+        "Commit to a low stance for every approach"
+      ],
+      "correct_index": 0,
+      "explanation": "A balanced stance preserves responses to different threats.",
+      "takeaway": "Do not defend one threat at the expense of every other."
+    },
+    {
+      "key": "mma.pressure_fighter.008",
+      "sport": "mma",
+      "style": "pressure_fighter",
+      "category": "protected_entries",
+      "difficulty": "foundational",
+      "title": "Entry timing",
+      "question": "Your opponent intercepts every predictable forward step. What should you vary first?",
+      "options": [
+        "The power of your first attack",
+        "The width of every step",
+        "The timing of your approaches"
+      ],
+      "correct_index": 2,
+      "explanation": "Changing timing tests whether their interception depends on a predictable rhythm.",
+      "takeaway": "Break predictable rhythms."
+    },
+    {
+      "key": "mma.pressure_fighter.009",
+      "sport": "mma",
+      "style": "pressure_fighter",
+      "category": "protected_entries",
+      "difficulty": "intermediate",
+      "title": "Range check",
+      "question": "You repeatedly initiate exchanges from outside your effective range and become extended. What should you adjust?",
+      "options": [
+        "Increase the length of every attack",
+        "Establish usable distance before committing",
+        "Keep the same distance but increase speed"
+      ],
+      "correct_index": 1,
+      "explanation": "Starting within usable range reduces unnecessary reaching.",
+      "takeaway": "Earn the range first."
+    },
+    {
+      "key": "mma.pressure_fighter.010",
+      "sport": "mma",
+      "style": "pressure_fighter",
+      "category": "protected_entries",
+      "difficulty": "advanced",
+      "title": "Recover the guard",
+      "question": "Your first action is successful but you routinely lose your defensive posture during the follow-up. What is the priority?",
+      "options": [
+        "Add another action before recovering",
+        "Recover defensive posture between actions",
+        "Reduce foot movement during the entire exchange"
+      ],
+      "correct_index": 1,
+      "explanation": "Defensive recovery preserves the ability to respond as the exchange changes.",
+      "takeaway": "Finish each action ready for the next."
+    },
+    {
+      "key": "mma.pressure_fighter.011",
+      "sport": "mma",
+      "style": "pressure_fighter",
+      "category": "phase_transitions",
+      "difficulty": "advanced",
+      "title": "Transition choice",
+      "question": "Your opponent consistently maintains a stable base through your wrestling entries. What should guide your next attempt?",
+      "options": [
+        "The number of seconds since your last attempt",
+        "A fixed sequence regardless of their response",
+        "A change in their balance or available position"
+      ],
+      "correct_index": 2,
+      "explanation": "Transitions should respond to opportunities rather than a preset schedule.",
+      "takeaway": "Read the position before changing phase."
+    },
+    {
+      "key": "mma.pressure_fighter.012",
+      "sport": "mma",
+      "style": "pressure_fighter",
+      "category": "phase_transitions",
+      "difficulty": "foundational",
+      "title": "Phase flexibility",
+      "question": "You planned to wrestle but are consistently more effective in open striking exchanges. What is the best decision?",
+      "options": [
+        "Retain the effective phase while reassessing the wrestling opportunity",
+        "Force wrestling to follow the original plan",
+        "Stop initiating exchanges until the opponent wrestles"
+      ],
+      "correct_index": 0,
+      "explanation": "The game plan should adapt to observed effectiveness.",
+      "takeaway": "Use the plan as a guide, not a script."
+    },
+    {
+      "key": "mma.pressure_fighter.013",
+      "sport": "mma",
+      "style": "pressure_fighter",
+      "category": "phase_transitions",
+      "difficulty": "intermediate",
+      "title": "Aborted attempt",
+      "question": "A wrestling exchange stalls and your position is deteriorating, with a safe disengagement available. What is preferable?",
+      "options": [
+        "Continue the same attempt until time expires",
+        "Increase effort without changing position",
+        "Disengage and recover a usable position"
+      ],
+      "correct_index": 2,
+      "explanation": "An unsuccessful attempt need not become a prolonged disadvantage.",
+      "takeaway": "Recognise when an exchange has stopped paying."
+    },
+    {
+      "key": "mma.pressure_fighter.014",
+      "sport": "mma",
+      "style": "pressure_fighter",
+      "category": "phase_transitions",
+      "difficulty": "advanced",
+      "title": "After the takedown",
+      "question": "You complete a takedown but the opponent immediately begins recovering their position. What is the priority?",
+      "options": [
+        "Establish stable legal control before advancing",
+        "Celebrate the takedown by immediately releasing contact",
+        "Treat the takedown itself as proof of lasting control"
+      ],
+      "correct_index": 0,
+      "explanation": "A change of position does not guarantee subsequent control.",
+      "takeaway": "Assess what the takedown actually produced."
+    },
+    {
+      "key": "mma.pressure_fighter.015",
+      "sport": "mma",
+      "style": "pressure_fighter",
+      "category": "phase_transitions",
+      "difficulty": "foundational",
+      "title": "Return to standing",
+      "question": "Your opponent returns to standing and you no longer have a secure connection. What should you assess first?",
+      "options": [
+        "Whether another takedown would look impressive",
+        "Whether your current balance and position permit a safe continuation",
+        "Whether your original sequence has been completed"
+      ],
+      "correct_index": 1,
+      "explanation": "The new position changes the available options.",
+      "takeaway": "Reassess after every phase change."
+    },
+    {
+      "key": "mma.pressure_fighter.016",
+      "sport": "mma",
+      "style": "pressure_fighter",
+      "category": "fence_control",
+      "difficulty": "foundational",
+      "title": "Fence reversal",
+      "question": "You are pressing an opponent against the fence but they begin turning you toward it. What should you prioritise?",
+      "options": [
+        "Increase forward force regardless of alignment",
+        "Ignore the turn while maintaining the same grip",
+        "Restore your own balance and positional control"
+      ],
+      "correct_index": 2,
+      "explanation": "Forward effort cannot substitute for stable position.",
+      "takeaway": "Control your own base before controlling theirs."
+    },
+    {
+      "key": "mma.pressure_fighter.017",
+      "sport": "mma",
+      "style": "pressure_fighter",
+      "category": "fence_control",
+      "difficulty": "intermediate",
+      "title": "Legal control",
+      "question": "Your opponent begins escaping along the fence. Which response remains legal?",
+      "options": [
+        "Grip the cage mesh to prevent the escape",
+        "Reposition using permitted body contact and footwork",
+        "Hook fingers into the mesh for leverage"
+      ],
+      "correct_index": 1,
+      "explanation": "Using the fence mesh as a grip is prohibited.",
+      "takeaway": "Use legal contact, not cage grips."
+    },
+    {
+      "key": "mma.pressure_fighter.018",
+      "sport": "mma",
+      "style": "pressure_fighter",
+      "category": "fence_control",
+      "difficulty": "advanced",
+      "title": "Static clinch",
+      "question": "You spend long periods holding the opponent at the fence without effective offence. What should you reassess?",
+      "options": [
+        "Whether the position is producing meaningful legal offence",
+        "Whether the hold feels physically demanding",
+        "Whether the opponent has spent longer against the fence"
+      ],
+      "correct_index": 0,
+      "explanation": "Location alone does not establish effective offence.",
+      "takeaway": "Judge control by its outcome."
+    },
+    {
+      "key": "mma.pressure_fighter.019",
+      "sport": "mma",
+      "style": "pressure_fighter",
+      "category": "fence_control",
+      "difficulty": "foundational",
+      "title": "Grip fatigue",
+      "question": "Your arms are tiring in a static fence exchange and the opponent remains stable. What is the best adjustment?",
+      "options": [
+        "Reduce unnecessary tension and reassess the position",
+        "Increase grip effort throughout the exchange",
+        "Maintain maximum tension until the round ends"
+      ],
+      "correct_index": 0,
+      "explanation": "Unproductive muscular effort can reduce later performance.",
+      "takeaway": "Spend effort where it changes the position."
+    },
+    {
+      "key": "mma.pressure_fighter.020",
+      "sport": "mma",
+      "style": "pressure_fighter",
+      "category": "fence_control",
+      "difficulty": "intermediate",
+      "title": "Broken connection",
+      "question": "The referee separates a stalled clinch and returns both fighters to open space. What is your immediate task?",
+      "options": [
+        "Resume the prior clinch without assessing range",
+        "Re-establish stance and assess distance",
+        "Assume the opponent will remain stationary"
+      ],
+      "correct_index": 1,
+      "explanation": "A referee reset creates a new tactical situation.",
+      "takeaway": "Treat resets as new exchanges."
+    },
+    {
+      "key": "mma.pressure_fighter.021",
+      "sport": "mma",
+      "style": "pressure_fighter",
+      "category": "defensive_responsibility",
+      "difficulty": "intermediate",
+      "title": "Retreating opponent",
+      "question": "An opponent is moving backward but landing cleaner legal strikes than you. What should you change?",
+      "options": [
+        "Increase forward movement without changing defence",
+        "Prioritise centre occupancy over every exchange",
+        "Improve defensive quality and effective offence rather than simply pursuing"
+      ],
+      "correct_index": 2,
+      "explanation": "Forward movement does not outweigh superior effective offence.",
+      "takeaway": "Pressure must produce results."
+    },
+    {
+      "key": "mma.pressure_fighter.022",
+      "sport": "mma",
+      "style": "pressure_fighter",
+      "category": "defensive_responsibility",
+      "difficulty": "advanced",
+      "title": "Defensive fatigue",
+      "question": "Late in a round your posture deteriorates and you cannot respond reliably to counters. What is the best immediate adjustment?",
+      "options": [
+        "Maintain the same pace to hide fatigue",
+        "Reduce exchange intensity and restore defensive organisation",
+        "Increase attack length to discourage replies"
+      ],
+      "correct_index": 1,
+      "explanation": "Restoring defensive organisation reduces avoidable exposure.",
+      "takeaway": "Protect decision quality when tired."
+    },
+    {
+      "key": "mma.pressure_fighter.023",
+      "sport": "mma",
+      "style": "pressure_fighter",
+      "category": "defensive_responsibility",
+      "difficulty": "foundational",
+      "title": "Overcommitment",
+      "question": "You repeatedly lose balance after ambitious attacks, even when they connect. What should guide your adjustment?",
+      "options": [
+        "Use actions you can recover from reliably",
+        "Increase effort to make every attack decisive",
+        "Accept lost balance as the normal cost of pressure"
+      ],
+      "correct_index": 0,
+      "explanation": "A successful action can still create a poor subsequent position.",
+      "takeaway": "Evaluate the whole exchange."
+    },
+    {
+      "key": "mma.pressure_fighter.024",
+      "sport": "mma",
+      "style": "pressure_fighter",
+      "category": "defensive_responsibility",
+      "difficulty": "intermediate",
+      "title": "Changing threat",
+      "question": "Your opponent changes from striking to wrestling as you pressure them. What should you prioritise?",
+      "options": [
+        "Continue the original striking sequence regardless",
+        "Focus exclusively on maintaining forward movement",
+        "Recognise the phase change and organise the appropriate defence"
+      ],
+      "correct_index": 2,
+      "explanation": "Defensive needs change with the opponent’s actions.",
+      "takeaway": "Respond to the actual threat."
+    },
+    {
+      "key": "mma.pressure_fighter.025",
+      "sport": "mma",
+      "style": "pressure_fighter",
+      "category": "defensive_responsibility",
+      "difficulty": "advanced",
+      "title": "Safety signal",
+      "question": "During a hard training round your partner taps while you are maintaining grappling pressure. What is the correct response?",
+      "options": [
+        "Hold until the coach confirms the tap",
+        "Reduce pressure but continue the exchange",
+        "Release immediately and check your partner"
+      ],
+      "correct_index": 2,
+      "explanation": "A tap ends the exchange immediately in training.",
+      "takeaway": "Respect the tap without delay."
+    },
+    {
+      "key": "mma.pressure_fighter.026",
+      "sport": "mma",
+      "style": "pressure_fighter",
+      "category": "pace_management",
+      "difficulty": "advanced",
+      "title": "Winning the exchange",
+      "question": "You have occupied the centre for most of a round, but your opponent has clearly produced more effective legal offence. Under standard MMA scoring what matters first?",
+      "options": [
+        "The opponent’s advantage in effective striking and grappling",
+        "Your longer occupation of the centre",
+        "Your greater number of forward steps"
+      ],
+      "correct_index": 0,
+      "explanation": "Effective offence takes priority over aggression and location in standard judging.",
+      "takeaway": "Do not mistake territory for a winning round."
+    },
+    {
+      "key": "mma.pressure_fighter.027",
+      "sport": "mma",
+      "style": "pressure_fighter",
+      "category": "pace_management",
+      "difficulty": "foundational",
+      "title": "Effort budget",
+      "question": "Your most exhausting exchanges produce little progress, while shorter ones consistently work. What should you favour?",
+      "options": [
+        "Equal effort across both exchange types",
+        "The productive shorter exchanges",
+        "The exhausting exchanges because they look aggressive"
+      ],
+      "correct_index": 1,
+      "explanation": "Effort should be allocated according to tactical return.",
+      "takeaway": "Measure effectiveness, not exertion."
+    },
+    {
+      "key": "mma.pressure_fighter.028",
+      "sport": "mma",
+      "style": "pressure_fighter",
+      "category": "pace_management",
+      "difficulty": "intermediate",
+      "title": "Corner feedback",
+      "question": "Your coach identifies one repeated entry error between rounds. What is the most useful response?",
+      "options": [
+        "Focus on correcting that error and observe the result",
+        "Replace your entire game plan immediately",
+        "Ignore the feedback until the final round"
+      ],
+      "correct_index": 0,
+      "explanation": "One actionable adjustment is easier to evaluate under pressure.",
+      "takeaway": "Make the next round a clear tactical test."
+    },
+    {
+      "key": "mma.pressure_fighter.029",
+      "sport": "mma",
+      "style": "pressure_fighter",
+      "category": "pace_management",
+      "difficulty": "advanced",
+      "title": "Uncertain score",
+      "question": "Your corner believes the fight is close but does not know the judges’ scores. What assumption should guide your next round?",
+      "options": [
+        "Assume centre control has secured the previous rounds",
+        "Continue seeking effective legal offence without assuming a lead",
+        "Treat the estimated score as an official result"
+      ],
+      "correct_index": 1,
+      "explanation": "Unofficial score estimates remain uncertain.",
+      "takeaway": "Fight the round in front of you."
+    },
+    {
+      "key": "mma.pressure_fighter.030",
+      "sport": "mma",
+      "style": "pressure_fighter",
+      "category": "pace_management",
+      "difficulty": "foundational",
+      "title": "Sustainable initiative",
+      "question": "Your opponent is recovering between exchanges and your own breathing is becoming laboured. What is the best way to manage the pace?",
+      "options": [
+        "Match every retreat with maximum acceleration",
+        "Stop assessing the opponent until breathing settles",
+        "Maintain organised movement and choose exchanges you can recover from"
+      ],
+      "correct_index": 2,
+      "explanation": "Purposeful movement and selective effort preserve later options.",
+      "takeaway": "Control pace without surrendering awareness."
     }
   ]
 }
