@@ -9689,6 +9689,516 @@
       "correct_index": 0,
       "explanation": "Fatigue measures demand, not skill acquisition. Comparable performance evidence better addresses the learning goal.",
       "takeaway": "Evaluate learning through performance."
+    },
+    {
+      "key": "cross_sport.generic.001",
+      "sport": "cross_sport",
+      "style": "generic",
+      "category": "perceptual_awareness",
+      "difficulty": "foundational",
+      "title": "Reliable information",
+      "question": "An opponent makes several convincing feints before committing to an attack. Which information is most useful for deciding whether to respond?",
+      "options": [
+        "The number of feints they have used in the round",
+        "Changes in movement and distance consistent with a real attack",
+        "The apparent speed of their first movement"
+      ],
+      "correct_index": 1,
+      "explanation": "Several relevant cues together can distinguish commitment from deception better than an isolated movement.",
+      "takeaway": "Read connected cues."
+    },
+    {
+      "key": "cross_sport.generic.002",
+      "sport": "cross_sport",
+      "style": "generic",
+      "category": "perceptual_awareness",
+      "difficulty": "foundational",
+      "title": "Attention under pressure",
+      "question": "During a competitive exchange you become fixated on one part of the opponent's body and miss other movements. What is the better adjustment?",
+      "options": [
+        "Use a visual focus that lets you pick up relevant movement around it",
+        "Focus exclusively on the limb that attacked last",
+        "Shift your gaze to each limb as it moves"
+      ],
+      "correct_index": 0,
+      "explanation": "A stable visual focus can help gather information from multiple movements; the best focus depends on the task.",
+      "takeaway": "See the whole exchange."
+    },
+    {
+      "key": "cross_sport.generic.003",
+      "sport": "cross_sport",
+      "style": "generic",
+      "category": "perceptual_awareness",
+      "difficulty": "intermediate",
+      "title": "Pattern or coincidence",
+      "question": "An opponent has used the same response twice. How should you treat this information?",
+      "options": [
+        "As a reliable prediction for the remainder of the round",
+        "As unusable information until it happens at least five times",
+        "As a working hypothesis to test against their next response"
+      ],
+      "correct_index": 2,
+      "explanation": "A small sample is useful but uncertain. Further observations should update the prediction.",
+      "takeaway": "Expect patterns without assuming them."
+    },
+    {
+      "key": "cross_sport.generic.004",
+      "sport": "cross_sport",
+      "style": "generic",
+      "category": "perceptual_awareness",
+      "difficulty": "intermediate",
+      "title": "Conflicting signals",
+      "question": "Video suggests an opponent usually initiates after a particular movement, but in the bout that movement precedes several different actions. Which evidence deserves priority?",
+      "options": [
+        "The latest single action because it is the most recent",
+        "The historical pattern because the footage contains more exchanges",
+        "The live combination of cues and the opponent's current behaviour"
+      ],
+      "correct_index": 2,
+      "explanation": "Preparation informs expectations, but current information should refine them rather than override every cue.",
+      "takeaway": "Update the read in real time."
+    },
+    {
+      "key": "cross_sport.generic.005",
+      "sport": "cross_sport",
+      "style": "generic",
+      "category": "perceptual_awareness",
+      "difficulty": "advanced",
+      "title": "Hidden information",
+      "question": "Two opponents have identical attack frequencies in footage but different relationships between preparatory movements and attacks. What better informs anticipation training?",
+      "options": [
+        "The total frequency of each attack across their bouts",
+        "The timing and reliability of those movement-action relationships",
+        "The average duration of every exchange"
+      ],
+      "correct_index": 1,
+      "explanation": "Knowing when an action tends to occur is more informative for anticipation than frequency alone.",
+      "takeaway": "Study conditional patterns."
+    },
+    {
+      "key": "cross_sport.generic.006",
+      "sport": "cross_sport",
+      "style": "generic",
+      "category": "decision_quality",
+      "difficulty": "foundational",
+      "title": "Good decision, bad result",
+      "question": "A well-chosen action fails because the opponent makes an unusually good adjustment. What should you review first?",
+      "options": [
+        "Whether the decision was justified by information available at the time",
+        "Whether a different action would have succeeded in hindsight",
+        "Whether the action produced the expected result"
+      ],
+      "correct_index": 0,
+      "explanation": "A sensible decision can fail. Reviewing the information available avoids confusing outcome with decision quality.",
+      "takeaway": "Judge decisions, not just results."
+    },
+    {
+      "key": "cross_sport.generic.007",
+      "sport": "cross_sport",
+      "style": "generic",
+      "category": "decision_quality",
+      "difficulty": "intermediate",
+      "title": "Available options",
+      "question": "You notice an opportunity but cannot act on it without losing your balance. What should guide your choice?",
+      "options": [
+        "Attempt the highest-value action before the chance disappears",
+        "Select an action you can execute with control in your current position",
+        "Wait for the same opportunity even if your position changes"
+      ],
+      "correct_index": 1,
+      "explanation": "An apparent opportunity is only useful if the athlete can act on it within their current physical constraints.",
+      "takeaway": "Choose what is actually available."
+    },
+    {
+      "key": "cross_sport.generic.008",
+      "sport": "cross_sport",
+      "style": "generic",
+      "category": "decision_quality",
+      "difficulty": "advanced",
+      "title": "Speed versus accuracy",
+      "question": "You respond quickly to most cues but often choose the wrong action. What improvement should take priority?",
+      "options": [
+        "Delay every decision until the opponent has finished acting",
+        "Make every response faster regardless of the cue",
+        "Improve discrimination between cues while retaining appropriate response speed"
+      ],
+      "correct_index": 2,
+      "explanation": "Fast responses have little value if they repeatedly mismatch the situation. Train accuracy and speed together.",
+      "takeaway": "React appropriately, not merely quickly."
+    },
+    {
+      "key": "cross_sport.generic.009",
+      "sport": "cross_sport",
+      "style": "generic",
+      "category": "decision_quality",
+      "difficulty": "advanced",
+      "title": "Changing the plan",
+      "question": "Your prepared approach works early, but the opponent adapts and its success rate drops. What is the best next step?",
+      "options": [
+        "Test an alternative that addresses the specific adjustment",
+        "Abandon the entire game plan for an unrelated approach",
+        "Repeat the original plan at higher intensity before reconsidering"
+      ],
+      "correct_index": 0,
+      "explanation": "Identify what changed and adapt proportionately; there is no need to discard everything that still works.",
+      "takeaway": "Change what stopped working."
+    },
+    {
+      "key": "cross_sport.generic.010",
+      "sport": "cross_sport",
+      "style": "generic",
+      "category": "decision_quality",
+      "difficulty": "advanced",
+      "title": "Risk-sensitive choices",
+      "question": "Two available actions offer similar expected scoring value, but one has a much larger downside if it fails. With a comfortable lead and little time left, what is the better default?",
+      "options": [
+        "Choose the lower-risk action while continuing legitimate engagement",
+        "Avoid all engagement until the contest ends",
+        "Choose the higher-risk action because the scoring upside is similar"
+      ],
+      "correct_index": 0,
+      "explanation": "The value of an action depends on the competitive situation as well as its potential reward. A lead is not a reason to break rules or stop competing.",
+      "takeaway": "Match risk to the situation."
+    },
+    {
+      "key": "cross_sport.generic.011",
+      "sport": "cross_sport",
+      "style": "generic",
+      "category": "emotional_control",
+      "difficulty": "foundational",
+      "title": "Recovering attention",
+      "question": "After a disputed call, you keep thinking about the official while the contest resumes. What should you prioritise?",
+      "options": [
+        "Reconstruct the incident before committing to another action",
+        "Increase effort to compensate for the decision",
+        "Return attention to the immediate task and follow official instructions"
+      ],
+      "correct_index": 2,
+      "explanation": "Attention spent on the past is unavailable for current decisions. Address disputes through appropriate channels.",
+      "takeaway": "Return to the next task."
+    },
+    {
+      "key": "cross_sport.generic.012",
+      "sport": "cross_sport",
+      "style": "generic",
+      "category": "emotional_control",
+      "difficulty": "foundational",
+      "title": "Useful self-talk",
+      "question": "You feel nervous before competition. Which cue is most useful just before the start?",
+      "options": [
+        "A demand to feel completely calm before starting",
+        "A short controllable task cue you have practised",
+        "A detailed explanation of everything that could go wrong"
+      ],
+      "correct_index": 1,
+      "explanation": "A familiar task cue can direct attention without requiring anxiety to disappear.",
+      "takeaway": "Focus on controllable actions."
+    },
+    {
+      "key": "cross_sport.generic.013",
+      "sport": "cross_sport",
+      "style": "generic",
+      "category": "emotional_control",
+      "difficulty": "intermediate",
+      "title": "Frustration after failure",
+      "question": "A familiar skill fails twice and you feel compelled to prove it still works. What should determine your next choice?",
+      "options": [
+        "Whether attempting it again would restore confidence",
+        "Whether the current opportunity actually suits that skill",
+        "Whether avoiding it for the rest of the contest would prevent embarrassment"
+      ],
+      "correct_index": 1,
+      "explanation": "Frustration can bias selection toward proving a point rather than solving the competitive problem.",
+      "takeaway": "Solve the problem, not your pride."
+    },
+    {
+      "key": "cross_sport.generic.014",
+      "sport": "cross_sport",
+      "style": "generic",
+      "category": "emotional_control",
+      "difficulty": "intermediate",
+      "title": "Arousal mismatch",
+      "question": "Your usual energising routine leaves you rushing decisions before today's contest. What is the most useful adjustment?",
+      "options": [
+        "Use a rehearsed settling routine and a simple task cue",
+        "Remove every part of the warm-up routine",
+        "Add more energising cues to overcome the rushed feeling"
+      ],
+      "correct_index": 0,
+      "explanation": "Arousal needs differ between situations. Adjust the routine in response to its effect rather than assume more activation is always helpful.",
+      "takeaway": "Regulate for the task."
+    },
+    {
+      "key": "cross_sport.generic.015",
+      "sport": "cross_sport",
+      "style": "generic",
+      "category": "emotional_control",
+      "difficulty": "advanced",
+      "title": "Pressure and information",
+      "question": "Late in a close contest you notice yourself consciously analysing every step of an established skill. What is a reasonable adjustment?",
+      "options": [
+        "Expand the internal technical checklist to prevent mistakes",
+        "Stop using the skill until there is time for detailed analysis",
+        "Return to a familiar external task cue and use the trained movement"
+      ],
+      "correct_index": 2,
+      "explanation": "Excessive conscious control can interfere with well-learned skills under pressure. Familiar task cues may help restore fluency.",
+      "takeaway": "Trust trained execution."
+    },
+    {
+      "key": "cross_sport.generic.016",
+      "sport": "cross_sport",
+      "style": "generic",
+      "category": "competitive_management",
+      "difficulty": "foundational",
+      "title": "Clock awareness",
+      "question": "You are unsure how much time remains in a round. What is the most useful preparation for the next round?",
+      "options": [
+        "Agree on clear legal time cues with your coach and practise responding to them",
+        "Use the same pace throughout regardless of the clock",
+        "Rely on your perceived effort to estimate elapsed time"
+      ],
+      "correct_index": 0,
+      "explanation": "Time awareness supports decisions; practised cues reduce the need to guess while competing.",
+      "takeaway": "Know the time context."
+    },
+    {
+      "key": "cross_sport.generic.017",
+      "sport": "cross_sport",
+      "style": "generic",
+      "category": "competitive_management",
+      "difficulty": "foundational",
+      "title": "Uncertain score",
+      "question": "You believe the contest is close, but the official score is not available. What should guide your approach?",
+      "options": [
+        "Protect the assumed lead by reducing meaningful engagement",
+        "Treat the uncertain score as a definite deficit",
+        "Continue effective legal work without assuming a lead or forcing reckless risks"
+      ],
+      "correct_index": 2,
+      "explanation": "Without reliable scoring information, maintaining purposeful work is more defensible than acting on an invented score.",
+      "takeaway": "Compete under uncertainty."
+    },
+    {
+      "key": "cross_sport.generic.018",
+      "sport": "cross_sport",
+      "style": "generic",
+      "category": "competitive_management",
+      "difficulty": "intermediate",
+      "title": "Fatigue signals",
+      "question": "Your effort remains high but accuracy and positioning deteriorate. Which observation should inform your adjustment?",
+      "options": [
+        "The opponent's output alone because your effort is unchanged",
+        "The decline in execution quality as well as perceived effort",
+        "Your effort level alone because it reflects commitment"
+      ],
+      "correct_index": 1,
+      "explanation": "High effort does not guarantee effective performance. Execution quality helps indicate whether an adjustment is needed.",
+      "takeaway": "Measure effective work."
+    },
+    {
+      "key": "cross_sport.generic.019",
+      "sport": "cross_sport",
+      "style": "generic",
+      "category": "competitive_management",
+      "difficulty": "intermediate",
+      "title": "Coaching bandwidth",
+      "question": "Your coach offers several technical corrections during a short break. Which approach best supports execution?",
+      "options": [
+        "Memorise all corrections and alternate them during each exchange",
+        "Select the most complex correction because it may offer the greatest improvement",
+        "Prioritise one or two relevant cues linked to the immediate problem"
+      ],
+      "correct_index": 2,
+      "explanation": "Limited time and attention favour a small number of actionable priorities over an exhaustive checklist.",
+      "takeaway": "Reduce the cue load."
+    },
+    {
+      "key": "cross_sport.generic.020",
+      "sport": "cross_sport",
+      "style": "generic",
+      "category": "competitive_management",
+      "difficulty": "advanced",
+      "title": "Opponent tempo shift",
+      "question": "The opponent increases activity late in the contest, but much of it is ineffective. What should determine your response?",
+      "options": [
+        "Reduce your activity automatically because their effort is unsustainable",
+        "The actual threats, scoring situation and your ability to maintain quality",
+        "Match their activity level to prevent the appearance of inactivity"
+      ],
+      "correct_index": 1,
+      "explanation": "Activity is not the same as effectiveness. Respond to meaningful changes rather than mirror every change in pace.",
+      "takeaway": "Respond to threat, not noise."
+    },
+    {
+      "key": "cross_sport.generic.021",
+      "sport": "cross_sport",
+      "style": "generic",
+      "category": "practice_transfer",
+      "difficulty": "foundational",
+      "title": "Learning versus performing",
+      "question": "A drill looks excellent when the partner follows a fixed sequence, but the skill disappears in open practice. What should be added?",
+      "options": [
+        "Controlled variation in the partner's behaviour requiring a genuine decision",
+        "More repetitions of the identical sequence at the same speed",
+        "A more detailed explanation without changing the drill"
+      ],
+      "correct_index": 0,
+      "explanation": "Predictable repetition can develop execution, but transfer also requires selecting actions from relevant information.",
+      "takeaway": "Train the decision too."
+    },
+    {
+      "key": "cross_sport.generic.022",
+      "sport": "cross_sport",
+      "style": "generic",
+      "category": "practice_transfer",
+      "difficulty": "intermediate",
+      "title": "Useful difficulty",
+      "question": "A training task is so difficult that you rarely identify the intended cue. What should your coach change?",
+      "options": [
+        "Remove the cue entirely and practise movement alone",
+        "Keep the difficulty unchanged until you adapt",
+        "Simplify the task enough to recognise the cue, then gradually restore complexity"
+      ],
+      "correct_index": 2,
+      "explanation": "A manageable progression can preserve the decision problem while making successful learning possible.",
+      "takeaway": "Scale difficulty, preserve purpose."
+    },
+    {
+      "key": "cross_sport.generic.023",
+      "sport": "cross_sport",
+      "style": "generic",
+      "category": "practice_transfer",
+      "difficulty": "advanced",
+      "title": "Feedback timing",
+      "question": "You rely on your coach to tell you whether every practice decision was correct. What change can build independence?",
+      "options": [
+        "Assess your own decision before receiving selected feedback",
+        "Ask for faster feedback before every new attempt",
+        "Remove all feedback for the remainder of the training block"
+      ],
+      "correct_index": 0,
+      "explanation": "Self-assessment followed by targeted feedback helps develop independent error detection.",
+      "takeaway": "Learn to judge your own work."
+    },
+    {
+      "key": "cross_sport.generic.024",
+      "sport": "cross_sport",
+      "style": "generic",
+      "category": "practice_transfer",
+      "difficulty": "advanced",
+      "title": "Transfer test",
+      "question": "Your accuracy improves on a video-based anticipation exercise. What is the best next assessment?",
+      "options": [
+        "Compare video completion times with your training partners",
+        "Test whether decisions improve during controlled representative partner practice",
+        "Increase the video difficulty and use the new score as proof of transfer"
+      ],
+      "correct_index": 1,
+      "explanation": "Improvement on the training task does not establish transfer to physical performance. Assess the skill in its intended setting.",
+      "takeaway": "Test where the skill matters."
+    },
+    {
+      "key": "cross_sport.generic.025",
+      "sport": "cross_sport",
+      "style": "generic",
+      "category": "practice_transfer",
+      "difficulty": "advanced",
+      "title": "Fatigue practice",
+      "question": "A coach wants to assess decision quality under fatigue without turning practice into an uncontrolled contest. Which design is most appropriate?",
+      "options": [
+        "Use unrestricted hard sparring and count only successful actions",
+        "Use controlled fatigue and standardised decision tasks with safety limits",
+        "Test decision quality exclusively when fully rested"
+      ],
+      "correct_index": 1,
+      "explanation": "A controlled design can examine fatigue-related changes while limiting unnecessary risk and confounding factors.",
+      "takeaway": "Test fatigue without losing control."
+    },
+    {
+      "key": "cross_sport.generic.026",
+      "sport": "cross_sport",
+      "style": "generic",
+      "category": "performance_review",
+      "difficulty": "foundational",
+      "title": "Review the exchange",
+      "question": "Your coach asks what happened during a failed sequence. What is the most informative starting point?",
+      "options": [
+        "Describe how frustrated you felt about the result",
+        "Describe only the action that failed",
+        "Describe the situation, your read and your response"
+      ],
+      "correct_index": 2,
+      "explanation": "Separating information, choice and execution helps locate the actual problem.",
+      "takeaway": "Review the whole decision."
+    },
+    {
+      "key": "cross_sport.generic.027",
+      "sport": "cross_sport",
+      "style": "generic",
+      "category": "performance_review",
+      "difficulty": "foundational",
+      "title": "Useful statistics",
+      "question": "Two sessions have the same number of successful actions, but one contains far more attempts. What else should you examine?",
+      "options": [
+        "Success relative to attempts and the difficulty of the opportunities",
+        "Total session duration alone",
+        "The number of actions completed during the warm-up"
+      ],
+      "correct_index": 0,
+      "explanation": "Counts alone hide efficiency and context; both matter when interpreting performance.",
+      "takeaway": "Put numbers in context."
+    },
+    {
+      "key": "cross_sport.generic.028",
+      "sport": "cross_sport",
+      "style": "generic",
+      "category": "performance_review",
+      "difficulty": "intermediate",
+      "title": "Comparing sessions",
+      "question": "Your performance appears worse against a more skilled training partner. What is the fairest interpretation?",
+      "options": [
+        "Assume the session was better because the opponent was stronger",
+        "Consider the change in task difficulty before concluding that your skill declined",
+        "Assume your ability declined because fewer actions succeeded"
+      ],
+      "correct_index": 1,
+      "explanation": "Performance measures depend on the challenge faced. A different opponent can change outcomes without a change in ability.",
+      "takeaway": "Account for the challenge."
+    },
+    {
+      "key": "cross_sport.generic.029",
+      "sport": "cross_sport",
+      "style": "generic",
+      "category": "performance_review",
+      "difficulty": "intermediate",
+      "title": "Testing a correction",
+      "question": "You change three tactical habits at once and results improve. How can you better identify which change helped?",
+      "options": [
+        "Test the most relevant changes separately in comparable situations where practical",
+        "Keep all three changes and credit the one that felt easiest",
+        "Use the final result to conclude that all three changes were necessary"
+      ],
+      "correct_index": 0,
+      "explanation": "Multiple simultaneous changes make attribution difficult. Comparable targeted tests can strengthen the inference.",
+      "takeaway": "Isolate what makes a difference."
+    },
+    {
+      "key": "cross_sport.generic.030",
+      "sport": "cross_sport",
+      "style": "generic",
+      "category": "performance_review",
+      "difficulty": "advanced",
+      "title": "Small-sample trap",
+      "question": "A new approach succeeds in three consecutive attempts during one session. What is the strongest conclusion?",
+      "options": [
+        "It should replace the previous approach until it fails three times",
+        "It is superior to your previous approach in competition",
+        "It is promising and deserves further testing across representative conditions"
+      ],
+      "correct_index": 2,
+      "explanation": "Three successes provide useful evidence but do not establish general effectiveness across opponents or situations.",
+      "takeaway": "Treat early success as evidence, not proof."
     }
   ]
 }
