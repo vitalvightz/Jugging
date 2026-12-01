@@ -86,22 +86,41 @@ def main() -> None:
         if args.check:
             return
 
-        if args.pr:
-            branch = "content/fight-iq-" + datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S-%f")
-            run("git", "switch", "-c", branch)
+        if not args.pr:
+            write_bank(bank, content)
+            print(f"Updated {bank}")
+            return
 
-        write_bank(bank, content)
-        if args.pr:
+        branch = "content/fight-iq-" + datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S-%f")
+        run("git", "switch", "-c", branch)
+        committed = pushed = False
+        try:
+            write_bank(bank, content)
             run(sys.executable, "-m", "pytest", "-q", "tests/test_fight_iq_library.py", "tests/test_fight_iq_importer.py")
             run("git", "add", "data/fight_iq_bank.json")
             title = f"Add {added} Fight IQ questions"
             run("git", "commit", "-m", title)
+            committed = True
             run("git", "push", "-u", "origin", branch)
+            pushed = True
             run("gh", "pr", "create", "--base", "Main", "--head", branch, "--title", title,
                 "--body", f"Append {added} validated questions ({total} total). Existing content and runtime logic unchanged. Focused tests passed. Tactical content must be reviewed before merge.")
+        except (OSError, ValueError, subprocess.CalledProcessError, KeyboardInterrupt):
+            if committed:
+                print(f"Saved import branch: {branch}", file=sys.stderr)
+                if not pushed:
+                    print(f"Retry push: git push -u origin {branch}", file=sys.stderr)
+                print(f"Check PR: gh pr view {branch}", file=sys.stderr)
+                print(f"If no PR exists: gh pr create --base Main --head {branch} --fill", file=sys.stderr)
+            raise
+        finally:
+            # Only discard our generated bank change, never unrelated files.
+            # Keep committed imports (including failed pushes) available for retry.
+            if not committed:
+                run("git", "restore", "--source=HEAD", "--staged", "--worktree", "--", "data/fight_iq_bank.json")
             run("git", "switch", "Main")
-        else:
-            print(f"Updated {bank}")
+            if not committed:
+                run("git", "branch", "-d", branch)
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         parser.exit(1, f"Import stopped: {exc}\n")
 
