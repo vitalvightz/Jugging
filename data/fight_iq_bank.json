@@ -4589,6 +4589,516 @@
       "correct_index": 2,
       "explanation": "A credible grappling threat can create striking opportunities without requiring every entry to become a shot.",
       "takeaway": "Let one threat create another."
+    },
+    {
+      "key": "mma.hybrid.001",
+      "sport": "mma",
+      "style": "hybrid",
+      "category": "phase_selection",
+      "difficulty": "foundational",
+      "title": "Range choice",
+      "question": "You can match an opponent in both striking and wrestling, but your clean strikes are landing while your shots are being defended. What should guide your next exchange?",
+      "options": [
+        "Alternate striking and wrestling equally",
+        "Continue exploiting the striking advantage while retaining the wrestling threat",
+        "Prioritise wrestling until its success rate matches striking"
+      ],
+      "correct_index": 1,
+      "explanation": "Versatility means selecting productive exchanges, not dividing time equally across disciplines.",
+      "takeaway": "Choose the advantage, not a quota."
+    },
+    {
+      "key": "mma.hybrid.002",
+      "sport": "mma",
+      "style": "hybrid",
+      "category": "phase_selection",
+      "difficulty": "foundational",
+      "title": "Transition posture",
+      "question": "After a kick the opponent closes distance before you regain your stance. What should you prioritise?",
+      "options": [
+        "Start another kick to maintain initiative",
+        "Commit to a takedown before planting your feet",
+        "Recover balanced posture and assess the incoming contact"
+      ],
+      "correct_index": 2,
+      "explanation": "A stable stance supports both striking defence and grappling responses.",
+      "takeaway": "Finish each action ready for the next phase."
+    },
+    {
+      "key": "mma.hybrid.003",
+      "sport": "mma",
+      "style": "hybrid",
+      "category": "phase_selection",
+      "difficulty": "foundational",
+      "title": "Changing levels",
+      "question": "An opponent reacts to your level changes but does not react to your hand feints. Which threat is currently more useful for creating a reaction?",
+      "options": [
+        "The hand feint at greater speed",
+        "The credible level change",
+        "A longer combination before testing either reaction"
+      ],
+      "correct_index": 1,
+      "explanation": "The observed response identifies which threat currently influences their decisions.",
+      "takeaway": "Build combinations around observed reactions."
+    },
+    {
+      "key": "mma.hybrid.004",
+      "sport": "mma",
+      "style": "hybrid",
+      "category": "phase_selection",
+      "difficulty": "foundational",
+      "title": "Phase preference",
+      "question": "Your opponent is a stronger wrestler but is struggling with your movement in open space. Where should you seek exchanges?",
+      "options": [
+        "The fence where movement is restricted",
+        "Open space with room to disengage",
+        "Neutral clinches to test their wrestling"
+      ],
+      "correct_index": 1,
+      "explanation": "Open space preserves the movement advantage described in the scenario.",
+      "takeaway": "Choose a location that supports your strengths."
+    },
+    {
+      "key": "mma.hybrid.005",
+      "sport": "mma",
+      "style": "hybrid",
+      "category": "phase_selection",
+      "difficulty": "foundational",
+      "title": "Contact decision",
+      "question": "You enter striking range and the opponent closes into a balanced clinch before your combination develops. What is the better response?",
+      "options": [
+        "Finish the planned punches at the original range",
+        "Immediately attempt a throw without assessing grips",
+        "Address the clinch position before choosing offence"
+      ],
+      "correct_index": 2,
+      "explanation": "The distance and available actions have changed; the original striking plan may no longer fit.",
+      "takeaway": "Respond to the current phase."
+    },
+    {
+      "key": "mma.hybrid.006",
+      "sport": "mma",
+      "style": "hybrid",
+      "category": "transition_basics",
+      "difficulty": "foundational",
+      "title": "Threat credibility",
+      "question": "Your opponent has stopped reacting to your takedown feints after several exchanges without real attempts. What is the best adjustment?",
+      "options": [
+        "Use a genuine entry when a suitable opportunity appears",
+        "Repeat the same feint more frequently",
+        "Replace every feint with a committed shot"
+      ],
+      "correct_index": 0,
+      "explanation": "A feint loses influence when the opponent no longer believes the underlying threat.",
+      "takeaway": "Keep threats credible without forcing them."
+    },
+    {
+      "key": "mma.hybrid.007",
+      "sport": "mma",
+      "style": "hybrid",
+      "category": "transition_basics",
+      "difficulty": "foundational",
+      "title": "Defensive reset",
+      "question": "You break a clinch cleanly but the opponent remains within punching range. What should you do before starting a new attack?",
+      "options": [
+        "Reestablish guard and distance awareness",
+        "Look down to check your stance",
+        "Immediately throw your longest kick"
+      ],
+      "correct_index": 0,
+      "explanation": "Disengaging from grappling does not automatically end striking range.",
+      "takeaway": "Treat the break as an active exchange."
+    },
+    {
+      "key": "mma.hybrid.008",
+      "sport": "mma",
+      "style": "hybrid",
+      "category": "transition_basics",
+      "difficulty": "foundational",
+      "title": "Available offence",
+      "question": "You defend a takedown and both fighters return to standing with no clear opening. Which decision is most sound?",
+      "options": [
+        "Rebuild a useful position before initiating offence",
+        "Force a counter because the defence scored",
+        "Shoot immediately to equalise attempts"
+      ],
+      "correct_index": 0,
+      "explanation": "Defence itself is not scored under ABC criteria and does not guarantee a counter opportunity.",
+      "takeaway": "Earn offence after defence."
+    },
+    {
+      "key": "mma.hybrid.009",
+      "sport": "mma",
+      "style": "hybrid",
+      "category": "transition_basics",
+      "difficulty": "foundational",
+      "title": "Ground choice",
+      "question": "You gain top position but your opponent has a credible submission threat and your posture is compromised. Which priority comes first?",
+      "options": [
+        "Increase strike volume to compensate",
+        "Advance position without addressing the threat",
+        "Resolve the immediate threat before resuming offence"
+      ],
+      "correct_index": 2,
+      "explanation": "A submission threat can make otherwise productive offence unsafe.",
+      "takeaway": "Resolve immediate threats before switching tasks."
+    },
+    {
+      "key": "mma.hybrid.010",
+      "sport": "mma",
+      "style": "hybrid",
+      "category": "transition_basics",
+      "difficulty": "foundational",
+      "title": "Corner feedback",
+      "question": "Your corner says the opponent is winning prolonged clinches but losing short striking exchanges. What is the clearest round objective?",
+      "options": [
+        "Increase clinch duration to improve control time",
+        "Split the round evenly between both phases",
+        "Create short striking exchanges and avoid unnecessary extended clinches"
+      ],
+      "correct_index": 2,
+      "explanation": "The feedback identifies a specific favourable exchange rather than a need for equal phase exposure.",
+      "takeaway": "Translate feedback into a concrete objective."
+    },
+    {
+      "key": "mma.hybrid.011",
+      "sport": "mma",
+      "style": "hybrid",
+      "category": "reaction_management",
+      "difficulty": "intermediate",
+      "title": "Competing reactions",
+      "question": "Your opponent retreats from punches but steps forward to meet your level change. What should inform the order of your threats?",
+      "options": [
+        "Which reaction creates the better opportunity at the current distance",
+        "Which technique you intended to use before the round",
+        "Which threat has the higher historical success rate alone"
+      ],
+      "correct_index": 0,
+      "explanation": "The immediate response and position determine which follow-up is available.",
+      "takeaway": "Sequence threats using live information."
+    },
+    {
+      "key": "mma.hybrid.012",
+      "sport": "mma",
+      "style": "hybrid",
+      "category": "reaction_management",
+      "difficulty": "intermediate",
+      "title": "Exit selection",
+      "question": "You can disengage from a neutral clinch, but the only direct backward route leads to the fence. What should you assess?",
+      "options": [
+        "Whether a faster backward step reaches the fence sooner",
+        "Whether a lateral exit can restore open space safely",
+        "Whether staying attached always prevents strikes"
+      ],
+      "correct_index": 1,
+      "explanation": "An exit that preserves space can offer a better next exchange than one that traps you.",
+      "takeaway": "Evaluate where the exit ends."
+    },
+    {
+      "key": "mma.hybrid.013",
+      "sport": "mma",
+      "style": "hybrid",
+      "category": "reaction_management",
+      "difficulty": "intermediate",
+      "title": "Stance compromise",
+      "question": "A wider stance improves your takedown defence but makes your current kicking game slower. Opponent shots have become less frequent. What should you test?",
+      "options": [
+        "Retain the widest stance regardless of range",
+        "Adopt your pure kickboxing stance for the rest of the bout",
+        "A modest stance adjustment while monitoring renewed shot threats"
+      ],
+      "correct_index": 2,
+      "explanation": "A stance should adapt to changing threats without ignoring the possibility that they return.",
+      "takeaway": "Adjust stance proportionally to the threat."
+    },
+    {
+      "key": "mma.hybrid.014",
+      "sport": "mma",
+      "style": "hybrid",
+      "category": "reaction_management",
+      "difficulty": "intermediate",
+      "title": "Takedown value",
+      "question": "Two takedowns produce immediate stand-ups, while your standing combinations are effective. What should influence the next tactical decision?",
+      "options": [
+        "The actual effect and cost of each exchange",
+        "The number of takedowns alone",
+        "The time spent attempting each takedown"
+      ],
+      "correct_index": 0,
+      "explanation": "A takedown count does not automatically outweigh more effective striking.",
+      "takeaway": "Measure outcomes rather than activity counts."
+    },
+    {
+      "key": "mma.hybrid.015",
+      "sport": "mma",
+      "style": "hybrid",
+      "category": "reaction_management",
+      "difficulty": "intermediate",
+      "title": "Opponent recovery",
+      "question": "Your opponent escapes bottom position but needs several steps to regain balanced striking posture. You are also recovering your stance. What should determine whether you engage?",
+      "options": [
+        "The fact that the opponent was recently underneath",
+        "Your own readiness and whether an opening remains",
+        "The desire to prevent any pause in action"
+      ],
+      "correct_index": 1,
+      "explanation": "A transition window is useful only if you are able to act without sacrificing your own balance.",
+      "takeaway": "Check readiness on both sides."
+    },
+    {
+      "key": "mma.hybrid.016",
+      "sport": "mma",
+      "style": "hybrid",
+      "category": "adaptive_tradeoffs",
+      "difficulty": "intermediate",
+      "title": "Energy tradeoff",
+      "question": "A prolonged wrestling exchange has tired both fighters, and the opponent now struggles to maintain clinch pressure. Your own grip is also fading. What should guide your phase choice?",
+      "options": [
+        "Continue wrestling solely because their grip is fading",
+        "Compare which available exchange you can still execute effectively",
+        "Switch to striking solely because wrestling is tiring"
+      ],
+      "correct_index": 1,
+      "explanation": "Relative fatigue matters alongside your remaining technical capacity.",
+      "takeaway": "Choose the phase you can still perform well."
+    },
+    {
+      "key": "mma.hybrid.017",
+      "sport": "mma",
+      "style": "hybrid",
+      "category": "adaptive_tradeoffs",
+      "difficulty": "intermediate",
+      "title": "False feedback",
+      "question": "Your opponent briefly smiles after a strike but their movement and defensive reactions remain unchanged. What should guide your assessment?",
+      "options": [
+        "Observable changes in function and subsequent exchanges",
+        "Their facial expression alone",
+        "The force you intended to deliver"
+      ],
+      "correct_index": 0,
+      "explanation": "Facial expressions are ambiguous; changes in performance provide more useful tactical information.",
+      "takeaway": "Read function rather than expressions."
+    },
+    {
+      "key": "mma.hybrid.018",
+      "sport": "mma",
+      "style": "hybrid",
+      "category": "adaptive_tradeoffs",
+      "difficulty": "intermediate",
+      "title": "Mixed practice",
+      "question": "In sparring your striking and wrestling work separately but transitions repeatedly break down. What practice is most specific?",
+      "options": [
+        "Separate technical drills with more repetitions alone",
+        "Live constrained rounds that reward successful transitions between phases",
+        "Longer conditioning rounds without transition objectives"
+      ],
+      "correct_index": 1,
+      "explanation": "Practising the link under realistic reactions targets the missing skill more directly.",
+      "takeaway": "Train the connection, not only the components."
+    },
+    {
+      "key": "mma.hybrid.019",
+      "sport": "mma",
+      "style": "hybrid",
+      "category": "adaptive_tradeoffs",
+      "difficulty": "intermediate",
+      "title": "Position versus output",
+      "question": "Your opponent has a neutral fence clinch with little offence. You can disengage safely into a range where you have scored. Which choice suits the evidence?",
+      "options": [
+        "Remain in the clinch to accumulate shared control time",
+        "Return to the productive striking range",
+        "Attempt a low-confidence throw to change position"
+      ],
+      "correct_index": 1,
+      "explanation": "The useful phase is the one that offers effective offence at acceptable risk.",
+      "takeaway": "Do not confuse contact time with advantage."
+    },
+    {
+      "key": "mma.hybrid.020",
+      "sport": "mma",
+      "style": "hybrid",
+      "category": "adaptive_tradeoffs",
+      "difficulty": "intermediate",
+      "title": "Timing variation",
+      "question": "Your opponent begins defending the second action in your strike-to-grapple sequences before it starts. What is the useful experiment?",
+      "options": [
+        "Increase the speed of the identical sequence only",
+        "Remove every second action from your game",
+        "Vary the sequence timing and observe whether their early defence persists"
+      ],
+      "correct_index": 2,
+      "explanation": "Early defensive commitment may reflect recognition of a pattern rather than the speed of its execution.",
+      "takeaway": "Change the timing before abandoning the threat."
+    },
+    {
+      "key": "mma.hybrid.021",
+      "sport": "mma",
+      "style": "hybrid",
+      "category": "round_decisions",
+      "difficulty": "advanced",
+      "title": "Scoring conflict",
+      "question": "One fighter lands fewer but substantially more impactful legal strikes; the other spends longer controlling position without comparable offence. Under ABC criteria what has priority?",
+      "options": [
+        "The longer control duration",
+        "The greater number of phase changes",
+        "The more effective legal offence"
+      ],
+      "correct_index": 2,
+      "explanation": "Effective striking and grappling take precedence over control when an offensive advantage is identifiable.",
+      "takeaway": "Control is not a substitute for impact."
+    },
+    {
+      "key": "mma.hybrid.022",
+      "sport": "mma",
+      "style": "hybrid",
+      "category": "round_decisions",
+      "difficulty": "advanced",
+      "title": "Adaptation evidence",
+      "question": "Your first two takedowns succeeded against an opponent who now changes stance whenever you approach. What should you infer?",
+      "options": [
+        "The original entry remains equally reliable",
+        "Their new stance proves wrestling is no longer viable",
+        "Their adjustment may have changed the entry conditions; reassess before committing"
+      ],
+      "correct_index": 2,
+      "explanation": "Past success does not establish current availability after a defensive adaptation.",
+      "takeaway": "Update your read when the opponent changes."
+    },
+    {
+      "key": "mma.hybrid.023",
+      "sport": "mma",
+      "style": "hybrid",
+      "category": "round_decisions",
+      "difficulty": "advanced",
+      "title": "Round uncertainty",
+      "question": "Your corner believes the round is close and you have two plausible offensive routes: a reliable striking exchange or a speculative takedown that could concede position. Which is the better default?",
+      "options": [
+        "The takedown because a phase change is more visible",
+        "Neither because a close round rewards inactivity",
+        "The reliable striking exchange, given the stated risk difference"
+      ],
+      "correct_index": 2,
+      "explanation": "When both routes are legal and available, the more reliable productive option avoids unnecessary positional risk.",
+      "takeaway": "Prefer credible offence over speculative activity."
+    },
+    {
+      "key": "mma.hybrid.024",
+      "sport": "mma",
+      "style": "hybrid",
+      "category": "round_decisions",
+      "difficulty": "advanced",
+      "title": "Defence transfer",
+      "question": "You consistently defend shots in open space but struggle when striking exchanges carry you backwards to the fence. What is the higher-priority tactical change?",
+      "options": [
+        "Improve the positioning that precedes the fence shot",
+        "Increase open-space sprawl repetitions alone",
+        "Reduce striking output regardless of position"
+      ],
+      "correct_index": 0,
+      "explanation": "The problem occurs at a different location and transition than the defence you already execute well.",
+      "takeaway": "Fix the conditions that create the problem."
+    },
+    {
+      "key": "mma.hybrid.025",
+      "sport": "mma",
+      "style": "hybrid",
+      "category": "round_decisions",
+      "difficulty": "advanced",
+      "title": "Decision under fatigue",
+      "question": "Late in the fight your transitions become slower but your isolated techniques stay accurate. What should you simplify?",
+      "options": [
+        "Use shorter sequences with fewer unnecessary phase changes",
+        "Add more linked attacks to compensate for slower transitions",
+        "Switch disciplines after every successful action"
+      ],
+      "correct_index": 0,
+      "explanation": "Complex sequences impose additional coordination demands when the links are deteriorating.",
+      "takeaway": "Simplify the links when execution declines."
+    },
+    {
+      "key": "mma.hybrid.026",
+      "sport": "mma",
+      "style": "hybrid",
+      "category": "performance_integration",
+      "difficulty": "advanced",
+      "title": "Training diagnosis",
+      "question": "You land well in boxing sparring and win wrestling rounds, but lose mixed rounds because you hesitate during phase changes. What is the most relevant performance measure?",
+      "options": [
+        "Total punches in boxing-only rounds",
+        "Total takedowns in wrestling-only rounds",
+        "Successful decisions and outcomes immediately after transitions"
+      ],
+      "correct_index": 2,
+      "explanation": "Isolated performance measures cannot fully diagnose a problem that appears between disciplines.",
+      "takeaway": "Measure the skill where it fails."
+    },
+    {
+      "key": "mma.hybrid.027",
+      "sport": "mma",
+      "style": "hybrid",
+      "category": "performance_integration",
+      "difficulty": "advanced",
+      "title": "Control conversion",
+      "question": "You repeatedly secure a dominant ground position but lose it when attempting offence. What should you review first?",
+      "options": [
+        "The relationship between offensive actions and positional stability",
+        "Whether the position is worth more than striking by definition",
+        "Whether simply increasing offensive speed solves the issue"
+      ],
+      "correct_index": 0,
+      "explanation": "Productive control requires offence that does not unnecessarily compromise the position.",
+      "takeaway": "Make offence and control compatible."
+    },
+    {
+      "key": "mma.hybrid.028",
+      "sport": "mma",
+      "style": "hybrid",
+      "category": "performance_integration",
+      "difficulty": "advanced",
+      "title": "Opponent profile",
+      "question": "An opponent wins striking exchanges at long range and wrestling exchanges at the fence, but has difficulty in brief neutral clinches. What should your plan investigate?",
+      "options": [
+        "Whether long-range striking can be forced through volume",
+        "Whether short clinch exchanges can provide productive offence and safe exits",
+        "Whether fence wrestling can be sustained through effort"
+      ],
+      "correct_index": 1,
+      "explanation": "A hybrid strategy can exploit a narrower favourable phase rather than contesting every strength.",
+      "takeaway": "Search for the opponent's weakest exchange."
+    },
+    {
+      "key": "mma.hybrid.029",
+      "sport": "mma",
+      "style": "hybrid",
+      "category": "performance_integration",
+      "difficulty": "advanced",
+      "title": "Competing objectives",
+      "question": "Your corner requests more effective offence, but your recent phase changes repeatedly sacrifice advantageous positions. What should your next-round task be?",
+      "options": [
+        "Increase the total number of transitions",
+        "Increase productive offence within stable positions before forcing transitions",
+        "Keep positions unchanged without offensive attempts"
+      ],
+      "correct_index": 1,
+      "explanation": "A transition is a means to improve an exchange, not a scoring objective in itself.",
+      "takeaway": "Transition for a reason."
+    },
+    {
+      "key": "mma.hybrid.030",
+      "sport": "mma",
+      "style": "hybrid",
+      "category": "performance_integration",
+      "difficulty": "advanced",
+      "title": "Plan revision",
+      "question": "Your initial plan relied on wrestling to create striking openings, but the opponent now ignores level feints and your direct striking remains effective. What is the best strategic revision?",
+      "options": [
+        "Use direct striking while reassessing credible grappling opportunities",
+        "Continue the original sequence until they react",
+        "Abandon grappling defence to improve striking commitment"
+      ],
+      "correct_index": 0,
+      "explanation": "The plan should respond to observed effectiveness while retaining protection against other threats.",
+      "takeaway": "Keep the goal; change the route."
     }
   ]
 }
