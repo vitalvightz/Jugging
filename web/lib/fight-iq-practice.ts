@@ -40,11 +40,25 @@ export function summariseAreas(
   return { areas, best, workOn };
 }
 
-/** The questions this athlete answered on `day`, in order. */
-export type DailyLog = { day: string; keys: string[] };
+/** The questions this athlete answered on `day`, in order, and how many of
+ * them a dismissed set summary already covered ("Keep going"). */
+export type DailyLog = { day: string; keys: string[]; seen?: number };
 
 export function answeredToday(stored: DailyLog | null, day: string): string[] {
   return stored?.day === day ? stored.keys : [];
+}
+
+/** Today's log with one more answer. Starts fresh when the stored log is from
+ * an earlier day, so a page left open past midnight begins a new set. */
+export function appendToday(stored: DailyLog | null, day: string, key: string): DailyLog {
+  return stored?.day === day ? { ...stored, keys: [...stored.keys, key] } : { day, keys: [key] };
+}
+
+/** Open on a set's summary only when a set just ended and it was not dismissed. */
+export function shouldRest(stored: DailyLog | null, day: string): boolean {
+  const keys = answeredToday(stored, day);
+  const seen = stored?.day === day ? stored.seen ?? 0 : 0;
+  return keys.length > 0 && keys.length % SET_SIZE === 0 && seen < keys.length;
 }
 
 /**
@@ -76,4 +90,49 @@ export function setName(answeredBeforeThisSet: number): "Today's set" | "Bonus s
 export function localDay(now: Date = new Date()): string {
   const pad = (value: number) => String(value).padStart(2, "0");
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+/** The athlete's calendar day in their saved timezone (the device's if unset
+ * or unknown), so the daily set turns over at the athlete's midnight. */
+export function athleteDay(timeZone: string | null | undefined, now: Date = new Date()): string {
+  if (timeZone) {
+    try {
+      return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+    } catch { /* unknown zone: fall back to the device */ }
+  }
+  return localDay(now);
+}
+
+/** Keep only saved answers that are still one of their question's options. */
+export function validAnswers(
+  saved: Readonly<Record<string, unknown>>,
+  questions: readonly { key: string; options: readonly string[] }[],
+): Record<string, string> {
+  const kept: Record<string, string> = {};
+  for (const question of questions) {
+    const value = saved[question.key];
+    if (typeof value === "string" && question.options.includes(value)) kept[question.key] = value;
+  }
+  return kept;
+}
+
+/** A full run's score plus the exact question set it was scored on. */
+export type LastRun = { correct: number; total: number; signature?: string };
+
+export function runSignature(scope: string, keys: readonly string[]): string {
+  return `${scope}:${keys.join(",")}`;
+}
+
+/** Change against the previous run, only when both runs used the same questions. */
+export function improvementLine(correct: number, total: number, signature: string, last: LastRun | null): string | null {
+  if (!last || last.total !== total || last.signature !== signature) return null;
+  const change = correct - last.correct;
+  if (change > 0) return `Up ${change} on your last run.`;
+  if (change < 0) return `${-change} fewer than your last run.`;
+  return "Same as your last run.";
+}
+
+/** The summary emblem: a tick for half or better, otherwise the neutral mark. */
+export function summaryOutcome(correct: number, answered: number): "correct" | "ready" {
+  return answered > 0 && correct * 2 >= answered ? "correct" : "ready";
 }

@@ -105,18 +105,25 @@ export function FightIQArena({ quiz, title, question, selected, onAnswer, label 
 export type FightIQArea = { category: string; label: string; correct: number; answered: number };
 
 /** A finished set or run, in the arena's own frame: score, verdict, then each area. */
-export function FightIQSummary({ kicker, heading, score, note, best, workOn, areas, children }: {
-  kicker: string; heading: string; score: string; note: string;
+export function FightIQSummary({ kicker, heading, score, outcome, note, best, workOn, areas, children }: {
+  kicker: string; heading: string; score: string; outcome: "correct" | "ready"; note: string;
   best: FightIQArea | null; workOn: FightIQArea | null; areas: FightIQArea[]; children: ReactNode;
 }) {
+  // Like a question's result, move focus to the new heading so keyboard and
+  // screen-reader users land on the summary rather than losing their place.
+  const title = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => title.current?.focus());
+    return () => window.cancelAnimationFrame(frame);
+  }, [heading]);
   return <div className={styles.arena}>
     <div className={styles.bar}><strong>UNLXCK / IQ</strong></div>
-    <Emblem outcome="correct" />
+    <Emblem outcome={outcome} />
     <div className={styles.meta}><span>{kicker}</span><span>Completed</span></div>
     <div className={styles.rule} data-complete="true" />
     <div className={styles.result}>
       <p className={styles.meta}>{score}</p>
-      <h1>{heading}</h1>
+      <h1 ref={title} tabIndex={-1}>{heading}</h1>
       <p>{note}</p>
       {best && <><h2>Best</h2><p className={styles.right}>{best.label}</p></>}
       {workOn && <><h2>Work on</h2><p className={styles.takeaway}>{workOn.label}</p></>}

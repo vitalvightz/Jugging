@@ -62,6 +62,8 @@ test("five questions make today's set, then a summary by area", async ({ page, b
   await page.getByRole("button", { name: "Finish set" }).click();
 
   await expect(page.getByRole("heading", { name: "Done for today" })).toBeVisible();
+  // Focus moves to the summary, as it does to a question's result.
+  await expect(page.getByRole("heading", { name: "Done for today" })).toBeFocused();
   await expect(page.getByText("3 of 5 correct")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Best" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Best" }).locator("xpath=following-sibling::p[1]")).toHaveText("Range management");
@@ -76,6 +78,9 @@ test("five questions make today's set, then a summary by area", async ({ page, b
   await page.reload();
   await expect(page.getByRole("heading", { name: "Done for today" })).toBeVisible();
   await page.getByRole("button", { name: "Keep going" }).click();
+  await expect(page.getByText("Bonus set · 1 of 5")).toBeVisible();
+  // Keep going is remembered: a reload stays on the question.
+  await page.reload();
   await expect(page.getByText("Bonus set · 1 of 5")).toBeVisible();
   await answer(page, 6, true);
   await page.getByRole("button", { name: "Next" }).click();
