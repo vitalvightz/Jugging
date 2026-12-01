@@ -344,7 +344,8 @@ class FightIQPracticeQuestion(DailyWatchQuestion):
 
 class FightIQPractice(BaseModel):
     # "style": the athlete's own sport and style rotation (what the Watch draws
-    # from); "sport": the rest of their sport; "all": no sport is known yet.
+    # from); "sport": their sport's questions, when their style has none;
+    # "all": the whole bank, when neither their style nor sport has questions.
     scope: Literal["style", "sport", "all"]
     questions: list[FightIQPracticeQuestion] = Field(default_factory=list)
 
