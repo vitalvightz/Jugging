@@ -2401,13 +2401,16 @@ def build_fight_iq_practice(
     Falls back to the athlete's sport, then the whole bank, so a style the bank
     does not cover yet still has something to practise.
     """
-    from fightcamp.fight_iq_library import _ANSWER_ORDERS, fight_iq_practice_set, load_fight_iq_bank
+    from fightcamp.fight_iq_library import fight_iq_practice_set, load_fight_iq_bank, with_answer_orders
     from fightcamp.tactical_watch_library import extract_tactical_style
 
     training_day = resolve_training_day(athlete_timezone, now=None)
     plan_row = resolve_active_plan(store, athlete_id, current_training_day=training_day, auto_activate=False).plan
-    model = (_plan_athlete_model(plan_row) if plan_row else None) or {"tactical_style": tactical_style or []}
+    model = (_plan_athlete_model(plan_row) if plan_row else None) or {}
     style = extract_tactical_style(model)
+    if style == "generic" and tactical_style:
+        # The plan knows the sport but not the style: take the profile's style.
+        style = extract_tactical_style({**model, "tactical_style": tactical_style})
 
     scope: Literal["style", "sport", "all"] = "style"
     selected = fight_iq_practice_set(style)
@@ -2415,10 +2418,7 @@ def build_fight_iq_practice(
         bank = load_fight_iq_bank().questions
         same_sport = [question for question in bank if style.sport and question.sport == style.sport]
         scope = "sport" if same_sport else "all"
-        selected = [
-            (question, _ANSWER_ORDERS[position % len(_ANSWER_ORDERS)])
-            for position, question in enumerate(same_sport or bank)
-        ]
+        selected = with_answer_orders(same_sport or bank)
     return FightIQPractice(scope=scope, questions=[
         FightIQPracticeQuestion(
             key=question.key, title=question.title, question=question.question,

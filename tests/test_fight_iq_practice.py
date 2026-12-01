@@ -56,3 +56,37 @@ def test_the_watch_rotation_is_unchanged():
     question, _ = select_fight_iq(style, day)
     assert question == rotation[(day.toordinal() // 2) % len(rotation)]
     assert select_fight_iq(style, date(2026, 6, 22)) is None
+
+
+def test_a_plan_without_a_style_uses_the_profile_style():
+    store = _store_with_plan()
+    brief = _monday_rest_tuesday_training_brief()
+    brief["athlete_model"] = {"sport": "boxing"}
+    store.plans[PLAN]["planning_brief"] = brief
+    practice = build_fight_iq_practice(store, athlete_id=ATHLETE, athlete_timezone="", tactical_style=["distance striker"])
+    style = extract_tactical_style({"sport": "boxing", "tactical_style": "distance striker"})
+    assert [q.key for q in practice.questions] == [q.key for q in fight_iq_rotation(style)]
+
+
+def test_an_uncovered_style_falls_back_to_its_sport(monkeypatch):
+    import fightcamp.fight_iq_library as library
+
+    monkeypatch.setattr(library, "fight_iq_practice_set", lambda style: [])
+    store = _store_with_plan()
+    brief = _monday_rest_tuesday_training_brief()
+    brief["athlete_model"] = {"sport": "boxing", "tactical_style": "distance striker"}
+    store.plans[PLAN]["planning_brief"] = brief
+    practice = build_fight_iq_practice(store, athlete_id=ATHLETE, athlete_timezone="")
+    assert practice.scope == "sport"
+    assert practice.questions and all(q.key.startswith("boxing.") for q in practice.questions)
+
+
+def test_with_no_sport_and_no_covered_style_the_whole_bank_is_served(monkeypatch):
+    import fightcamp.fight_iq_library as library
+
+    monkeypatch.setattr(library, "fight_iq_practice_set", lambda style: [])
+    store = _store_with_plan()
+    store.plans[PLAN]["planning_brief"] = {}
+    practice = build_fight_iq_practice(store, athlete_id=ATHLETE, athlete_timezone="")
+    assert practice.scope == "all"
+    assert len(practice.questions) == len(library.load_fight_iq_bank().questions)

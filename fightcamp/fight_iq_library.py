@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date
 from functools import lru_cache
 from itertools import permutations, zip_longest
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Sequence
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
@@ -92,14 +92,21 @@ def fight_iq_rotation(style: TacticalStyleSelection) -> list[FightIQQuestion]:
     return [question for group in zip_longest(*tiers) for question in group if question is not None]
 
 
+def with_answer_orders(
+    questions: Sequence[FightIQQuestion],
+) -> list[tuple[FightIQQuestion, tuple[int, int, int]]]:
+    """Pair each question with a fixed answer order, so the right answer moves."""
+    return [
+        (question, _ANSWER_ORDERS[position % len(_ANSWER_ORDERS)])
+        for position, question in enumerate(questions)
+    ]
+
+
 def fight_iq_practice_set(
     style: TacticalStyleSelection,
 ) -> list[tuple[FightIQQuestion, tuple[int, int, int]]]:
     """The full rotation for open practice, each with a fixed answer order."""
-    return [
-        (question, _ANSWER_ORDERS[position % len(_ANSWER_ORDERS)])
-        for position, question in enumerate(fight_iq_rotation(style))
-    ]
+    return with_answer_orders(fight_iq_rotation(style))
 
 
 def select_fight_iq(
