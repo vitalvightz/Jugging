@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { DailyWatchQuestion } from "@/lib/api-schema.generated";
 import { UNLOCK_HAPTIC_MS } from "@/lib/brand/unlxck-mark";
 import styles from "./daily-watch-preview.module.css";
@@ -99,5 +99,35 @@ export function FightIQArena({ quiz, title, question, selected, onAnswer, label 
         })}
       </div><p className={styles.note}>One decision. No time limit.</p>
     </>}
+  </div>;
+}
+
+export type FightIQArea = { category: string; label: string; correct: number; answered: number };
+
+/** A finished set or run, in the arena's own frame: score, verdict, then each area. */
+export function FightIQSummary({ kicker, heading, score, note, best, workOn, areas, children }: {
+  kicker: string; heading: string; score: string; note: string;
+  best: FightIQArea | null; workOn: FightIQArea | null; areas: FightIQArea[]; children: ReactNode;
+}) {
+  return <div className={styles.arena}>
+    <div className={styles.bar}><strong>UNLXCK / IQ</strong></div>
+    <Emblem outcome="correct" />
+    <div className={styles.meta}><span>{kicker}</span><span>Completed</span></div>
+    <div className={styles.rule} data-complete="true" />
+    <div className={styles.result}>
+      <p className={styles.meta}>{score}</p>
+      <h1>{heading}</h1>
+      <p>{note}</p>
+      {best && <><h2>Best</h2><p className={styles.right}>{best.label}</p></>}
+      {workOn && <><h2>Work on</h2><p className={styles.takeaway}>{workOn.label}</p></>}
+      {areas.length > 0 && <><h2>By area</h2>
+        <ul className={styles.areas} aria-label="Accuracy by area">
+          {areas.map(area => <li key={area.category}>
+            <div className={styles.meta}><span>{area.label}</span><span>{area.correct} of {area.answered}</span></div>
+            <div className={styles.rule} style={{ "--rule-fill": `${Math.round((area.correct / area.answered) * 100)}%` } as CSSProperties} />
+          </li>)}
+        </ul></>}
+    </div>
+    {children}
   </div>;
 }

@@ -215,13 +215,17 @@
 .hero svg[data-outcome="correct"], .right { color: var(--success-ink); }
 .hero svg[data-outcome="incorrect"] { color: var(--danger-ink); }
 .rule { height: 3px; margin: 12px 0 18px; background: var(--border-default); }
-.rule::before { content: ""; display: block; width: 35%; height: 100%; background: var(--brand-red); }
+.rule::before { content: ""; display: block; width: var(--rule-fill, 35%); height: 100%; background: var(--brand-red); }
 .rule[data-complete="true"]::before { width: 100%; }
 .arena .options { margin-top: 20px; }
 .arena .option { grid-template-columns: 32px 1fr; align-items: center; gap: 12px; min-height: 60px; }
 .option b { text-align: center; padding: 4px; border: 1px solid var(--border-default); border-radius: 6px; }
 .option span { display: block; }
 .note { text-align: center; margin: 16px 0 0; }
+.areas { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.areas .rule { margin: 4px 0 8px; }
+.briefing .areas li { padding-left: 0; }
+.arena > :global(.today-action-row), .arena > :global(.cta) { margin-top: 20px; }
 .takeaway { border-inline-start: 3px solid var(--brand-red); padding-inline-start: 12px; font-size: 1.15rem; font-weight: 700; }
 @media (prefers-reduced-motion: no-preference) {
   .hero svg[data-outcome="ready"] .sights { transform-origin: center; animation: sight 2.4s ease-in-out 2; }

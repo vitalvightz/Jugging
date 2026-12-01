@@ -62,10 +62,14 @@ test("five questions make today's set, then a summary by area", async ({ page, b
   await page.getByRole("button", { name: "Finish set" }).click();
 
   await expect(page.getByRole("heading", { name: "Done for today" })).toBeVisible();
-  const areas = page.getByRole("region", { name: "Accuracy by area" });
-  await expect(areas).toContainText("Best: Range management");
-  await expect(areas).toContainText("Work on: Pace management");
-  await expect(areas.getByRole("listitem").first()).toContainText("Range management3 of 3");
+  await expect(page.getByText("3 of 5 correct")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Best" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Best" }).locator("xpath=following-sibling::p[1]")).toHaveText("Range management");
+  await expect(page.getByRole("heading", { name: "Work on" }).locator("xpath=following-sibling::p[1]")).toHaveText("Pace management");
+  const areas = page.getByRole("list", { name: "Accuracy by area" });
+  await expect(areas.getByRole("listitem").first()).toContainText("Range management");
+  await expect(areas.getByRole("listitem").first()).toContainText("3 of 3");
+  await page.waitForTimeout(600);
   await page.screenshot({ path: test.info().outputPath("fight-iq-set-done.png"), fullPage: true });
 
   // Coming back the same day opens on the summary.
@@ -77,7 +81,8 @@ test("five questions make today's set, then a summary by area", async ({ page, b
   await page.getByRole("button", { name: "Next" }).click();
   await answer(page, 7, true);
   await page.getByRole("button", { name: "See results" }).click();
-  await expect(page.getByRole("heading", { name: "5 of 7 correct" })).toBeVisible();
+  await expect(page.getByText("5 of 7 correct")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Run complete" })).toBeVisible();
   await expect(page.getByText(/last run/)).toHaveCount(0);
 
   // A second run reports the change against the first.
@@ -92,8 +97,8 @@ test("five questions make today's set, then a summary by area", async ({ page, b
       await page.getByRole("button", { name: n === 7 ? "See results" : "Next" }).click();
     }
   }
-  await expect(page.getByRole("heading", { name: "7 of 7 correct" })).toBeVisible();
-  await expect(page.getByText("Up 2 on your last run.")).toBeVisible();
+  await expect(page.getByText("7 of 7 correct")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Up 2 on your last run." })).toBeVisible();
 });
 
 test("phones reach Fight IQ from Home, since they have no sidebar", async ({ page, baseURL }) => {

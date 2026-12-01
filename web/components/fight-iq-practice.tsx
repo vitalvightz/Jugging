@@ -4,12 +4,11 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { FightIQPractice } from "@/lib/api-schema.generated";
 import { getFightIQPractice } from "@/lib/api";
-import { answeredToday, lastSet, localDay, SET_SIZE, setName, setProgress, summariseAreas, type AreaSummary, type DailyLog } from "@/lib/fight-iq-practice";
+import { answeredToday, lastSet, localDay, SET_SIZE, setName, setProgress, summariseAreas, type DailyLog } from "@/lib/fight-iq-practice";
 import { useAppSession } from "@/components/auth-provider";
 import { LoadingCard } from "@/components/auth-guard";
-import { FightIQArena } from "@/components/today/fight-iq-arena";
+import { FightIQArena, FightIQSummary } from "@/components/today/fight-iq-arena";
 import styles from "@/components/today/daily-watch-preview.module.css";
-import areaStyles from "./fight-iq-practice.module.css";
 
 const PRACTICE_KEY = "unlxck:fight-iq-practice:v1";
 
@@ -66,31 +65,6 @@ function writeJson(key: string, value: unknown) {
 const isRecord = (value: unknown) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 const isDailyLog = (value: unknown) => isRecord(value)
   && typeof (value as DailyLog).day === "string" && Array.isArray((value as DailyLog).keys);
-
-function AreaBreakdown({ summary }: { summary: AreaSummary }) {
-  if (!summary.areas.length) return null;
-  return (
-    <section className={areaStyles.areas} aria-label="Accuracy by area">
-      {(summary.best || summary.workOn) && (
-        <p className={areaStyles.verdict}>
-          {summary.best && <span><b>Best:</b> {summary.best.label}</span>}
-          {summary.workOn && <span><b>Work on:</b> {summary.workOn.label}</span>}
-        </p>
-      )}
-      <ul>
-        {summary.areas.map(area => (
-          <li key={area.category} data-focus={area === summary.workOn || undefined}>
-            <span>{area.label}</span>
-            <span className={areaStyles.count}>{area.correct} of {area.answered}</span>
-            <span className={areaStyles.bar} aria-hidden="true">
-              <span style={{ width: `${Math.round((area.correct / area.answered) * 100)}%` }} />
-            </span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
 
 /** Open Fight IQ practice: the athlete's whole rotation, served in daily sets
  * of five with accuracy by area. Kept on this device, like the Watch's answer. */
@@ -153,15 +127,13 @@ export function FightIQPracticeScreen() {
     const setCorrect = finished.filter(key => results[key]).length;
     return (
       <section className={`panel today-preview-screen ${styles.briefing} ${styles.arenaShell}`}>
-        <header>
-          <p className="today-preview-meta">{setName(todayKeys.length - finished.length)}</p>
-          <h1>{firstSet ? "Done for today" : "Bonus set done"}</h1>
-          <p className={styles.mission}>{setCorrect} of {finished.length} correct</p>
-          <p className={styles.insight}>Come back tomorrow for a new set, or keep going now.</p>
-        </header>
-        <AreaBreakdown summary={areas} />
-        <button type="button" className="cta" onClick={startSet}>Keep going</button>
-        <Link href="/" className={areaStyles.secondary}>Back to Home</Link>
+        <FightIQSummary kicker={setName(todayKeys.length - finished.length)} heading={firstSet ? "Done for today" : "Bonus set done"}
+          score={`${setCorrect} of ${finished.length} correct`} note="Come back tomorrow for a new set, or keep going now." {...areas}>
+          <div className="today-action-row">
+            <button type="button" className="cta" onClick={startSet}>Keep going</button>
+            <Link href="/" className="secondary-button">Back to Home</Link>
+          </div>
+        </FightIQSummary>
       </section>
     );
   }
@@ -170,13 +142,8 @@ export function FightIQPracticeScreen() {
     const improvement = improvementLine(correct, total, readLastRun(athleteId));
     return (
       <section className={`panel today-preview-screen ${styles.briefing} ${styles.arenaShell}`}>
-        <header>
-          <p className="today-preview-meta">Fight IQ practice</p>
-          <h1>{correct} of {total} correct</h1>
-          {improvement && <p className={styles.mission}>{improvement}</p>}
-          <p className={styles.insight}>Every miss you fix here is one less wrong call in a fight.</p>
-        </header>
-        <AreaBreakdown summary={areas} />
+        <FightIQSummary kicker="Full run" heading={improvement ?? "Run complete"} score={`${correct} of ${total} correct`}
+          note="Every miss you fix here is one less wrong call in a fight." {...areas}>
         <button type="button" className="cta" onClick={() => {
           writeLastRun(athleteId, { correct, total });
           writeAnswers(athleteId, {});
@@ -184,6 +151,7 @@ export function FightIQPracticeScreen() {
           setIndex(0);
           startSet();
         }}>Run it back</button>
+        </FightIQSummary>
       </section>
     );
   }
