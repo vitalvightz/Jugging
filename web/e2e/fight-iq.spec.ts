@@ -55,8 +55,18 @@ test("athletes practise the whole rotation and resume where they left off", asyn
   await expect(page.getByRole("heading", { name: "Read. Adapt." })).toBeVisible();
   await page.getByRole("button", { name: "See results" }).click();
   await expect(page.getByRole("heading", { name: "1 of 2 correct" })).toBeVisible();
+  await expect(page.getByText("Every miss you fix here is one less wrong call in a fight.")).toBeVisible();
+  await expect(page.getByText(/last run/)).toHaveCount(0);
   await page.getByRole("button", { name: "Run it back" }).click();
   await expect(page.getByRole("heading", { name: "Read number 1" })).toBeVisible();
+
+  // Second run: both right, so the results show the improvement.
+  await page.getByRole("button", { name: /Edge of jab range 1/ }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: /Edge of jab range 2/ }).click();
+  await page.getByRole("button", { name: "See results" }).click();
+  await expect(page.getByRole("heading", { name: "2 of 2 correct" })).toBeVisible();
+  await expect(page.getByText("Up 1 on your last run.")).toBeVisible();
 });
 
 test("phones reach Fight IQ from Home, since they have no sidebar", async ({ page, baseURL }) => {
@@ -64,7 +74,7 @@ test("phones reach Fight IQ from Home, since they have no sidebar", async ({ pag
   await mockAthlete(page, baseURL!);
   await page.goto("/");
   await expect(screens.homeReady(page)).toBeVisible();
-  const link = page.getByRole("link", { name: /Train Fight IQ/ });
+  const link = page.getByRole("link", { name: /Fight IQ: make smarter calls in the ring/ });
   await expect(link).toBeVisible();
   await link.scrollIntoViewIfNeeded();
   await page.waitForTimeout(800);

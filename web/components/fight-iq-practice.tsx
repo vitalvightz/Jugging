@@ -19,6 +19,28 @@ function readAnswers(athleteId: string): Answers {
   } catch { return {}; }
 }
 
+type LastRun = { correct: number; total: number };
+
+function readLastRun(athleteId: string): LastRun | null {
+  try {
+    const value = JSON.parse(window.localStorage.getItem(`${PRACTICE_KEY}:last:${athleteId}`) ?? "null");
+    return value && Number.isInteger(value.correct) && Number.isInteger(value.total) ? value as LastRun : null;
+  } catch { return null; }
+}
+
+function writeLastRun(athleteId: string, run: LastRun) {
+  try { window.localStorage.setItem(`${PRACTICE_KEY}:last:${athleteId}`, JSON.stringify(run)); } catch { /* in-memory only */ }
+}
+
+/** Improvement over the previous full run, never a made-up score. */
+function improvementLine(correct: number, total: number, last: LastRun | null): string | null {
+  if (!last || last.total !== total) return null;
+  const change = correct - last.correct;
+  if (change > 0) return `Up ${change} on your last run.`;
+  if (change < 0) return `${-change} fewer than your last run.`;
+  return "Same as your last run.";
+}
+
 function writeAnswers(athleteId: string, answers: Answers) {
   try { window.localStorage.setItem(`${PRACTICE_KEY}:${athleteId}`, JSON.stringify(answers)); } catch { /* in-memory only */ }
 }
@@ -64,14 +86,17 @@ export function FightIQPracticeScreen() {
   const correct = answered.filter(question => question.options.indexOf(answers[question.key]) === question.correct_index).length;
 
   if (index >= total) {
+    const improvement = improvementLine(correct, total, readLastRun(athleteId));
     return (
       <section className={`panel today-preview-screen ${styles.briefing} ${styles.arenaShell}`}>
         <header>
           <p className="today-preview-meta">Fight IQ practice</p>
           <h1>{correct} of {total} correct</h1>
-          <p className={styles.insight}>That&apos;s every question for your style. Run it back to fix the ones you missed.</p>
+          {improvement && <p className={styles.mission}>{improvement}</p>}
+          <p className={styles.insight}>Every miss you fix here is one less wrong call in a fight.</p>
         </header>
         <button type="button" className="cta" onClick={() => {
+          writeLastRun(athleteId, { correct, total });
           writeAnswers(athleteId, {});
           setAnswers({});
           setIndex(0);
