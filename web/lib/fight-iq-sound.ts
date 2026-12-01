@@ -80,6 +80,15 @@ export async function playAnswer(correct: boolean) {
   }
 }
 
+/** Picking an option before it is locked in: a short, quiet tick. */
+export async function playPick() {
+  const sound = await audio();
+  if (!sound) return;
+  const { ctx, out } = sound;
+  const at = ctx.currentTime + 0.005;
+  tone(ctx, out, { at, hz: 1600, to: 1200, type: "triangle", peak: 0.06, attack: 0.002, length: 0.04 });
+}
+
 /** The end of a set: a bell-like run up to a held chord. A strong set climbs
  * higher and rings longer; a rough one stays short and low-key. */
 export async function playSetComplete(accuracy: number) {

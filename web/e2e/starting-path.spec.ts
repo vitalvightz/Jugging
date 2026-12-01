@@ -805,7 +805,17 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [1280, "dark"]
       await sounds.click();
       await expect(sounds).toHaveAccessibleName("Sound off");
     }
+    const lockIn = dialog.getByRole("button", { name: "Lxck in answer" });
+    await expect(lockIn).toBeDisabled();
+    // Picking only selects: the other option can still be chosen before locking in.
+    await options.nth(2).click();
+    await expect(options.nth(2)).toHaveAttribute("aria-pressed", "true");
     await selected.focus();
+    await page.keyboard.press("Enter");
+    await expect(selected).toHaveAttribute("aria-pressed", "true");
+    await expect(options.nth(2)).toHaveAttribute("aria-pressed", "false");
+    await expect(dialog.getByRole("heading", { name: fightIQ.title })).toBeVisible();
+    await lockIn.focus();
     await page.keyboard.press("Enter");
     if (width === 1280) {
       await expect(dialog.locator('svg[data-outcome="correct"]')).toBeVisible();

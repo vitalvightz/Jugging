@@ -18,6 +18,7 @@ const questions = CATEGORIES.map((category, i) => ({
 async function answer(page: Page, n: number, right: boolean) {
   await expect(page.getByRole("heading", { name: `Read number ${n}` })).toBeVisible();
   await page.getByRole("button", { name: `${right ? "Right" : "Wrong"} ${n}`, exact: true }).click();
+  await page.getByRole("button", { name: "Lxck in answer" }).click();
 }
 
 async function setup(page: Page, baseURL: string) {

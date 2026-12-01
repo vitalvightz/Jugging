@@ -5,7 +5,7 @@ import type { DailyWatchQuestion } from "@/lib/api-schema.generated";
 import { UNLOCK_HAPTIC_MS, UNLOCK_TIMELINE } from "@/lib/brand/unlxck-mark";
 import { UnlxckMark } from "@/components/brand/unlxck-mark";
 import { verdict, type MarkerState } from "@/lib/fight-iq-practice";
-import { playAnswer, playSetComplete, setSoundOn, soundOn } from "@/lib/fight-iq-sound";
+import { playAnswer, playPick, playSetComplete, setSoundOn, soundOn } from "@/lib/fight-iq-sound";
 import styles from "./daily-watch-preview.module.css";
 
 const MARKER_LABEL: Record<MarkerState, string> = {
@@ -41,6 +41,8 @@ export function FightIQArena({ quiz, title, question, selected, onAnswer, label 
 }) {
   const [impact, setImpact] = useState(false);
   const [sound, setSound] = useState(soundOn);
+  // Two steps: pick an option (changeable), then lock it in.
+  const [picked, setPicked] = useState<number | null>(null);
   const result = selected >= 0 && !impact;
   const correct = selected === quiz.correct_index;
   const heading = useRef<HTMLHeadingElement>(null);
@@ -54,6 +56,13 @@ export function FightIQArena({ quiz, title, question, selected, onAnswer, label 
     const frame = window.requestAnimationFrame(() => heading.current?.focus());
     return () => window.cancelAnimationFrame(frame);
   }, [result]);
+
+  function pick(index: number) {
+    if (selected >= 0 || index === picked) return;
+    setPicked(index);
+    if (sound) void playPick();
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) navigator.vibrate?.(8);
+  }
 
   function choose(index: number) {
     if (!onAnswer(quiz.options[index])) return;
@@ -87,13 +96,20 @@ export function FightIQArena({ quiz, title, question, selected, onAnswer, label 
       <div className={styles.options} role="group" aria-labelledby="fight-iq-question">
         {quiz.options.map((option, index) => {
           const outcome = selected < 0 ? undefined : index === quiz.correct_index ? "correct" : index === selected ? "incorrect" : undefined;
+          const isPicked = selected < 0 && picked === index;
           return <button key={option} type="button" className={styles.option} aria-disabled={selected >= 0 || undefined}
-            data-result={outcome} onClick={() => choose(index)}>
+            aria-pressed={selected < 0 ? isPicked : undefined} data-picked={isPicked || undefined}
+            data-result={outcome} onClick={() => pick(index)}>
             <b aria-hidden="true">{String.fromCharCode(65 + index)}</b><div>{option}
               {outcome && <span>{outcome === "correct" ? "Correct answer" : "Your answer · Incorrect"}</span>}</div>
           </button>;
         })}
       </div><p className={styles.note}>One decision. No time limit.</p>
+      <button type="button" className={`cta ${styles.lockIn}`} disabled={picked === null}
+        onClick={() => { if (picked !== null) choose(picked); }}>
+        Lxck in answer
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+      </button>
     </>}
   </div>;
 }

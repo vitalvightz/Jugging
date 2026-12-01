@@ -250,7 +250,8 @@
   background-position: 100% 0;
 }
 .markers li[data-state="correct"] { box-shadow: 0 0 10px rgba(214, 175, 106, .22); }
-.markers li[data-state="incorrect"] { background: color-mix(in srgb, var(--danger-ink) 28%, var(--border-default)); }
+/* Misses: neutral charcoal, filled but uncoloured, distinct from the empty track. */
+.markers li[data-state="incorrect"] { background: color-mix(in srgb, var(--text-primary) 22%, var(--bg-panel)); }
 .briefing h1.score { color: transparent; -webkit-background-clip: text; background-clip: text; }
 .markers li[data-state="current"] { background: color-mix(in srgb, var(--brand-red) 55%, var(--border-default)); }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -272,4 +273,18 @@
   .markers li:nth-child(4) { animation-delay: .36s; }
   .markers li:nth-child(5) { animation-delay: .48s; }
   .briefing h1.score { animation-delay: .6s; }
+}
+
+/* Lxck in: a picked option is outlined in brand red until it is locked in. */
+.option[data-picked] {
+  border-color: var(--brand-red);
+  background: color-mix(in srgb, var(--brand-red) 12%, var(--bg-panel));
+}
+.option[data-picked] b { border-color: var(--brand-red); }
+.lockIn { position: relative; width: 100%; min-height: 52px; margin-top: 20px; letter-spacing: .04em; text-transform: uppercase; }
+.lockIn svg { position: absolute; inset-inline-end: 18px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%);
+  fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.lockIn:disabled { opacity: .45; cursor: default; }
+@media (prefers-reduced-motion: no-preference) {
+  .option[data-picked] { transition: border-color 120ms ease, background-color 120ms ease; }
 }
