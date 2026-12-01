@@ -234,6 +234,9 @@
 .briefing .areas li { padding-left: 0; }
 .arena > :global(.today-action-row), .arena > :global(.cta) { margin-top: 20px; }
 .takeaway { border-inline-start: 3px solid var(--brand-red); padding-inline-start: 12px; font-size: 1.15rem; font-weight: 700; }
+/* Still-encrypted glyphs stay at full strength (readable contrast); the
+   scramble itself reads as locked. */
+.takeaway :global(.unlock-glitch[data-state="locked"]) { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
   /* Idle motion that never moves the emblem: the glow breathes, the sights
      breathe in and out, and a light runs round the frame. */

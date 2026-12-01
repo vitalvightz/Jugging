@@ -1,7 +1,7 @@
 // Fight IQ sound: synthesised with Web Audio (no files to load), short and
 // punchy like a hit landing. Audio never delays or blocks the result.
 
-import { unlockAudioContext } from "@/lib/session-timer/audio";
+import { renderTimerClip, unlockAudioContext } from "@/lib/session-timer/audio";
 
 let context: AudioContext | null = null;
 let master: GainNode | undefined;
@@ -119,25 +119,27 @@ export async function playPick() {
   tone(ctx, out, { at, hz: 1600, to: 1200, type: "triangle", peak: 0.06, attack: 0.002, length: 0.04 });
 }
 
-/** The end of a set: a bell-like run up to a held chord. A strong set climbs
- * higher and rings longer; a rough one stays short and low-key. */
-export async function playSetComplete(accuracy: number) {
+/** The end of a set: the round timer's boxing-ring bell, rendered once and
+ * played through Fight IQ's audio so it follows the Fight IQ sound switch. */
+let bell: Promise<Float32Array> | null = null;
+/** `live` is checked once the bell is ready, so it never rings after the
+ * results screen has gone. */
+export async function playRoundBell(live: () => boolean) {
   const sound = await audio();
-  if (!sound) return;
+  if (!sound || !live()) return;
   const { ctx, out } = sound;
-  const at = ctx.currentTime + 0.02;
-  const strong = accuracy >= 0.6;
-  hit(ctx, out, { at, hz: 1800, peak: 0.45, length: 0.06 });
-  tone(ctx, out, { at, hz: 140, to: 50, peak: 0.4, length: 0.2 });
-  const run = strong ? [523.25, 659.25, 783.99, 1046.5] : [392, 523.25];
-  run.forEach((hz, index) => {
-    tone(ctx, out, { at: at + 0.09 * (index + 1), hz, type: "triangle", peak: 0.18, length: 0.25 });
-  });
-  const hold = at + 0.09 * (run.length + 1);
-  for (const hz of strong ? [523.25, 659.25, 783.99, 1046.5] : [392, 523.25]) {
-    tone(ctx, out, { at: hold, hz, type: "triangle", peak: 0.09, attack: 0.02, length: strong ? 1.1 : 0.5 });
-    tone(ctx, out, { at: hold, hz: hz * 2, peak: 0.02, attack: 0.02, length: strong ? 0.9 : 0.4 });
-  }
+  // A failed render is not cached: the next set tries again.
+  bell ??= renderTimerClip("bell", ctx.sampleRate).catch(error => { bell = null; throw error; });
+  let clip: Float32Array;
+  try { clip = await bell; } catch { return; }
+  if (!live()) return;
+  const buffer = ctx.createBuffer(1, clip.length, ctx.sampleRate);
+  buffer.getChannelData(0).set(clip);
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  source.connect(out);
+  source.onended = () => source.disconnect();
+  source.start();
 }
 
 const SOUND_KEY = "unlxck:fight-iq:sound";

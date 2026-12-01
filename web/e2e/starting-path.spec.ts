@@ -827,7 +827,9 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [1280, "dark"]
     await expect(options).toHaveCount(0);
     await expect(dialog.getByText(fightIQ.fight_iq.options[1], { exact: true })).toBeVisible();
     await expect(dialog.getByText(fightIQ.fight_iq.explanation)).toBeVisible();
-    await expect(dialog.getByText(fightIQ.fight_iq.takeaway)).toBeVisible();
+    // The takeaway is read out straight away and decrypts on screen a beat later.
+    await expect(dialog.locator(".sr-only", { hasText: fightIQ.fight_iq.takeaway })).toHaveCount(1);
+    await expect(dialog.locator(".unlock-glitch")).toHaveText(fightIQ.fight_iq.takeaway, { timeout: 5000 });
     expect(await page.evaluate(key => localStorage.getItem(key), answerKey)).toBe(blockAnswerWrite ? staleAnswer : fightIQ.fight_iq.options[answerIndex]);
     const notes = (await page.evaluate(() => JSON.parse(sessionStorage.getItem("test-fight-iq-notes") ?? "[]") as number[]))
       .map(Math.round);
@@ -853,7 +855,7 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [1280, "dark"]
     await open.click();
     await expect(verdict).toBeFocused();
     await expect(dialog.getByText(fightIQ.fight_iq.options[answerIndex], { exact: true })).toBeVisible();
-    await expect(dialog.getByText(fightIQ.fight_iq.takeaway)).toBeVisible();
+    await expect(dialog.locator(".unlock-glitch")).toHaveText(fightIQ.fight_iq.takeaway, { timeout: 5000 });
     await page.screenshot({ path: test.info().outputPath("fight-iq-result.png"), animations: "disabled" });
   });
 }

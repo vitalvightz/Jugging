@@ -175,3 +175,15 @@ export function setTakeaway<T extends { key: string; takeaway: string }>(
   const last = setQuestions.at(-1);
   return last ? { takeaway: last.takeaway, missed: false } : null;
 }
+
+
+// Bank keys are "sport.style.number"; these read as words, never raw keys.
+const SPORT_NAMES: Record<string, string> = { cross_sport: "Combat", mma: "MMA" };
+const STYLE_NAMES: Record<string, string> = { generic: "All styles" };
+
+/** The sport and style a question belongs to, for display ("Combat / All styles"). */
+export function questionTag(key: string): { sport: string; style: string; number: string } {
+  const [sport = "", style = "", number = ""] = key.split(".");
+  const words = (value: string) => value.replaceAll("_", " ");
+  return { sport: SPORT_NAMES[sport] ?? words(sport), style: STYLE_NAMES[style] ?? words(style), number };
+}
