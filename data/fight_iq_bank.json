@@ -3059,6 +3059,516 @@
       "correct_index": 1,
       "explanation": "A close round is uncertain; effective offence and defensive responsibility remain important.",
       "takeaway": "Do not confuse perceived advantage with a secured round."
+    },
+    {
+      "key": "mma.distance_striker.001",
+      "sport": "mma",
+      "style": "distance_striker",
+      "category": "range_management",
+      "difficulty": "foundational",
+      "title": "Two ranges",
+      "question": "Your jab reaches the opponent but their lead-leg kick also reaches you. What should define your reset?",
+      "options": [
+        "A distance and stance that account for both threats",
+        "The edge of punching range alone",
+        "The distance at which your rear hand lands"
+      ],
+      "correct_index": 0,
+      "explanation": "Punching reach does not define kicking reach. Your reset must account for the opponent’s available attacks.",
+      "takeaway": "Measure range against the whole ruleset."
+    },
+    {
+      "key": "mma.distance_striker.002",
+      "sport": "mma",
+      "style": "distance_striker",
+      "category": "defensive_readiness",
+      "difficulty": "foundational",
+      "title": "Exit lane",
+      "question": "You score a straight punch near the fence with open space to your side. Where should you reset?",
+      "options": [
+        "Towards open space while maintaining balance",
+        "Straight backwards towards the fence",
+        "Directly in front of the opponent at the same distance"
+      ],
+      "correct_index": 0,
+      "explanation": "Open space gives you room to respond to another advance without relying on the fence.",
+      "takeaway": "Keep room behind your next position."
+    },
+    {
+      "key": "mma.distance_striker.003",
+      "sport": "mma",
+      "style": "distance_striker",
+      "category": "cage_positioning",
+      "difficulty": "foundational",
+      "title": "Kick recovery",
+      "question": "Your opponent advances as you recover from a long kick. What should you prioritise?",
+      "options": [
+        "Adding another kick before planting",
+        "Leaning away with your kicking leg extended",
+        "Recovering your stance before the next attack"
+      ],
+      "correct_index": 2,
+      "explanation": "A stable stance restores your ability to move and defend a follow-up.",
+      "takeaway": "Finish the recovery, not just the kick."
+    },
+    {
+      "key": "mma.distance_striker.004",
+      "sport": "mma",
+      "style": "distance_striker",
+      "category": "stance_matchups",
+      "difficulty": "foundational",
+      "title": "Range probe",
+      "question": "You cannot tell whether your opponent can reach you with a step-in attack. What is a useful first adjustment?",
+      "options": [
+        "Probe with a low-commitment feint from a balanced stance",
+        "Commit to a long combination to measure reach",
+        "Wait stationary at the edge of their reach"
+      ],
+      "correct_index": 0,
+      "explanation": "A feint can reveal a reaction without requiring you to commit your weight to an attack.",
+      "takeaway": "Gather information cheaply."
+    },
+    {
+      "key": "mma.distance_striker.005",
+      "sport": "mma",
+      "style": "distance_striker",
+      "category": "tactical_adaptation",
+      "difficulty": "foundational",
+      "title": "Crowded kick",
+      "question": "Your opponent has moved too close for your usual long kick. What should guide your response?",
+      "options": [
+        "Force the kick by leaning farther back",
+        "Use the same kick at higher speed",
+        "Choose a response suited to the current distance"
+      ],
+      "correct_index": 2,
+      "explanation": "A preferred attack is not automatically suitable when the distance changes.",
+      "takeaway": "Let distance select the tool."
+    },
+    {
+      "key": "mma.distance_striker.006",
+      "sport": "mma",
+      "style": "distance_striker",
+      "category": "round_management",
+      "difficulty": "foundational",
+      "title": "Level awareness",
+      "question": "The opponent repeatedly changes level as you extend your jab. What should you change?",
+      "options": [
+        "Extend the jab farther to hold them away",
+        "Retreat upright after every jab",
+        "Keep your jab recovery and stance ready for a takedown response"
+      ],
+      "correct_index": 2,
+      "explanation": "A level change can signal a wrestling threat; balanced recovery preserves defensive options.",
+      "takeaway": "Strike without surrendering your base."
+    },
+    {
+      "key": "mma.distance_striker.007",
+      "sport": "mma",
+      "style": "distance_striker",
+      "category": "range_management",
+      "difficulty": "foundational",
+      "title": "Fence warning",
+      "question": "Your heels approach the fence while you retreat from a combination. What should you look for?",
+      "options": [
+        "An available lateral exit before space disappears",
+        "Another straight retreat",
+        "A longer punching exchange in place"
+      ],
+      "correct_index": 0,
+      "explanation": "Recognising the boundary early gives you more options than reacting once trapped.",
+      "takeaway": "Notice the cage before reaching it."
+    },
+    {
+      "key": "mma.distance_striker.008",
+      "sport": "mma",
+      "style": "distance_striker",
+      "category": "defensive_readiness",
+      "difficulty": "foundational",
+      "title": "Stance matchup",
+      "question": "An opposite-stance opponent contests the outside lead-foot position. What matters most?",
+      "options": [
+        "Whether your position gives a safe scoring line and exit",
+        "Winning outside foot position at any cost",
+        "Matching their stance immediately"
+      ],
+      "correct_index": 0,
+      "explanation": "Foot position is useful only when it improves the actual exchange without compromising balance.",
+      "takeaway": "Position serves the exchange."
+    },
+    {
+      "key": "mma.distance_striker.009",
+      "sport": "mma",
+      "style": "distance_striker",
+      "category": "cage_positioning",
+      "difficulty": "foundational",
+      "title": "Kick selection",
+      "question": "Your opponent catches you off balance after repeated body kicks. What is the first adjustment?",
+      "options": [
+        "Throw every body kick harder",
+        "Increase the number of consecutive kicks",
+        "Reduce predictable commitment and recover stance reliably"
+      ],
+      "correct_index": 2,
+      "explanation": "Repeated compromised recoveries give the opponent opportunities regardless of kick power.",
+      "takeaway": "Make recovery dependable."
+    },
+    {
+      "key": "mma.distance_striker.010",
+      "sport": "mma",
+      "style": "distance_striker",
+      "category": "stance_matchups",
+      "difficulty": "foundational",
+      "title": "Hand fighting",
+      "question": "An advancing opponent repeatedly reaches for your lead hand. What should you avoid?",
+      "options": [
+        "Changing the timing of your lead hand",
+        "Resetting when the hand is contested",
+        "Leaving the arm extended without a plan to recover it"
+      ],
+      "correct_index": 2,
+      "explanation": "An extended contested arm can limit your ability to respond to the next threat.",
+      "takeaway": "Keep the lead hand available."
+    },
+    {
+      "key": "mma.distance_striker.011",
+      "sport": "mma",
+      "style": "distance_striker",
+      "category": "tactical_adaptation",
+      "difficulty": "intermediate",
+      "title": "Double threat",
+      "question": "A wrestler begins reacting to your jab feints with level changes rather than punches. What is the best adjustment?",
+      "options": [
+        "Treat every reaction as a punching opening",
+        "Use that reaction to choose a balanced follow-up or reset",
+        "Increase forward commitment on every feint"
+      ],
+      "correct_index": 1,
+      "explanation": "The response reveals a different threat from the one expected; the next action should reflect it.",
+      "takeaway": "Read the reaction you get."
+    },
+    {
+      "key": "mma.distance_striker.012",
+      "sport": "mma",
+      "style": "distance_striker",
+      "category": "round_management",
+      "difficulty": "intermediate",
+      "title": "Changing tempo",
+      "question": "Your opponent times your retreat whenever you throw a single long strike. What should you vary?",
+      "options": [
+        "Only the power of the strike",
+        "Only the height of your guard",
+        "The timing and direction of your recovery"
+      ],
+      "correct_index": 2,
+      "explanation": "A predictable recovery can be exploited even when the initial strike succeeds.",
+      "takeaway": "Vary the reset as well as the attack."
+    },
+    {
+      "key": "mma.distance_striker.013",
+      "sport": "mma",
+      "style": "distance_striker",
+      "category": "range_management",
+      "difficulty": "intermediate",
+      "title": "Centre access",
+      "question": "You hold the centre but an opponent keeps steering you towards one fence panel. What is the better objective?",
+      "options": [
+        "Preserve access to multiple exits",
+        "Stand on the exact centre mark regardless of their position",
+        "Circle continuously in the direction they encourage"
+      ],
+      "correct_index": 0,
+      "explanation": "Centre control is valuable because of available space, not because of a fixed location.",
+      "takeaway": "Protect usable space."
+    },
+    {
+      "key": "mma.distance_striker.014",
+      "sport": "mma",
+      "style": "distance_striker",
+      "category": "defensive_readiness",
+      "difficulty": "intermediate",
+      "title": "False distance",
+      "question": "Your opponent falls short with punches but reaches you with a sudden wrestling entry. What did your range assessment miss?",
+      "options": [
+        "Their stationary punching reach",
+        "Your own maximum kicking height",
+        "Their ability to cover distance with a different attack"
+      ],
+      "correct_index": 2,
+      "explanation": "Different attacks cover distance differently, so judging safety by punches alone is insufficient.",
+      "takeaway": "Assess entry range, not just reach."
+    },
+    {
+      "key": "mma.distance_striker.015",
+      "sport": "mma",
+      "style": "distance_striker",
+      "category": "cage_positioning",
+      "difficulty": "intermediate",
+      "title": "Check and reset",
+      "question": "You defend a low kick but your opponent immediately advances. What should determine your next action?",
+      "options": [
+        "The fact that you defended the first attack",
+        "Your recovered balance and the new distance",
+        "A fixed counter chosen before the exchange"
+      ],
+      "correct_index": 1,
+      "explanation": "A successful defence does not guarantee the next attack is available.",
+      "takeaway": "Reassess after each defence."
+    },
+    {
+      "key": "mma.distance_striker.016",
+      "sport": "mma",
+      "style": "distance_striker",
+      "category": "stance_matchups",
+      "difficulty": "intermediate",
+      "title": "Open side",
+      "question": "An opponent shifts stance after you circle successfully. What should you do before repeating the route?",
+      "options": [
+        "Repeat the route because it worked once",
+        "Switch stance automatically",
+        "Reassess their new attack lines and available space"
+      ],
+      "correct_index": 2,
+      "explanation": "A stance change can alter the threats on either side of your exit.",
+      "takeaway": "Update your read when stance changes."
+    },
+    {
+      "key": "mma.distance_striker.017",
+      "sport": "mma",
+      "style": "distance_striker",
+      "category": "tactical_adaptation",
+      "difficulty": "intermediate",
+      "title": "Long exchange",
+      "question": "Your first long strike scores but the opponent closes distance before the next. What is the best decision?",
+      "options": [
+        "Adapt the follow-up to the new range or disengage",
+        "Finish the planned long-range sequence unchanged",
+        "Extend each subsequent strike farther"
+      ],
+      "correct_index": 0,
+      "explanation": "The first strike changes the exchange; the remaining sequence must fit the new position.",
+      "takeaway": "Do not fight the previous distance."
+    },
+    {
+      "key": "mma.distance_striker.018",
+      "sport": "mma",
+      "style": "distance_striker",
+      "category": "round_management",
+      "difficulty": "intermediate",
+      "title": "Feint cost",
+      "question": "Your feints draw no reaction and you are tiring from large movements. What should you test?",
+      "options": [
+        "More exaggerated movements at the same rate",
+        "Smaller credible probes with clear observation",
+        "A complete pause in information gathering"
+      ],
+      "correct_index": 1,
+      "explanation": "A useful probe produces information at a manageable cost; size alone does not make it credible.",
+      "takeaway": "Spend less energy to learn more."
+    },
+    {
+      "key": "mma.distance_striker.019",
+      "sport": "mma",
+      "style": "distance_striker",
+      "category": "range_management",
+      "difficulty": "intermediate",
+      "title": "Retreat rhythm",
+      "question": "An opponent waits for your second backward step before advancing again. What should you examine?",
+      "options": [
+        "Whether your first step needs more speed only",
+        "Whether a predictable reset rhythm is exposing you",
+        "Whether your guard needs to be higher only"
+      ],
+      "correct_index": 1,
+      "explanation": "The timing of the second step may be the cue the opponent uses.",
+      "takeaway": "Break predictable movement patterns."
+    },
+    {
+      "key": "mma.distance_striker.020",
+      "sport": "mma",
+      "style": "distance_striker",
+      "category": "defensive_readiness",
+      "difficulty": "intermediate",
+      "title": "Lead leg load",
+      "question": "Your opponent attacks the lead leg whenever you settle heavily after punching. What should you review?",
+      "options": [
+        "Punch power alone",
+        "Weight distribution and recovery after the punch",
+        "The number of punches in your warm-up"
+      ],
+      "correct_index": 1,
+      "explanation": "Heavy predictable loading can limit movement and defensive options after a strike.",
+      "takeaway": "Recover a mobile base."
+    },
+    {
+      "key": "mma.distance_striker.021",
+      "sport": "mma",
+      "style": "distance_striker",
+      "category": "cage_positioning",
+      "difficulty": "advanced",
+      "title": "Layered pressure",
+      "question": "The opponent alternates short punching advances with deeper wrestling entries. Your usual reset handles only the punches. What should guide adaptation?",
+      "options": [
+        "A longer version of the same upright retreat",
+        "A fixed counter to the first punch every time",
+        "A reset that preserves options against both entry types"
+      ],
+      "correct_index": 2,
+      "explanation": "The opponent is exploiting a gap between two defensive demands; the reset must address both.",
+      "takeaway": "Build responses to overlapping threats."
+    },
+    {
+      "key": "mma.distance_striker.022",
+      "sport": "mma",
+      "style": "distance_striker",
+      "category": "stance_matchups",
+      "difficulty": "advanced",
+      "title": "Boundary tradeoff",
+      "question": "You can land another long strike but doing so would leave you close to the fence with limited exits. What is the better assessment?",
+      "options": [
+        "Weigh the scoring opportunity against the resulting position",
+        "Always take the available strike",
+        "Always abandon any attack near the fence"
+      ],
+      "correct_index": 0,
+      "explanation": "The value of a strike depends partly on what position it leaves you in; neither blanket rule fits every exchange.",
+      "takeaway": "Price the next position into the attack."
+    },
+    {
+      "key": "mma.distance_striker.023",
+      "sport": "mma",
+      "style": "distance_striker",
+      "category": "tactical_adaptation",
+      "difficulty": "advanced",
+      "title": "Changing reads",
+      "question": "Early in the round your opponent retreats from feints; later they advance through them. What should you infer?",
+      "options": [
+        "The original reaction is no longer reliable and needs retesting",
+        "The feints must still work if repeated enough",
+        "The opponent has necessarily become fatigued"
+      ],
+      "correct_index": 0,
+      "explanation": "Observed behaviour has changed, but its cause is uncertain. Test the new response before relying on it.",
+      "takeaway": "Update the model, not the assumption."
+    },
+    {
+      "key": "mma.distance_striker.024",
+      "sport": "mma",
+      "style": "distance_striker",
+      "category": "round_management",
+      "difficulty": "advanced",
+      "title": "Effective control",
+      "question": "You spend most of the round at your preferred distance but the opponent lands the more effective attacks. What needs changing?",
+      "options": [
+        "Maintain distance because it guarantees the round",
+        "Convert range control into effective offence while limiting their scoring",
+        "Increase movement without changing scoring opportunities"
+      ],
+      "correct_index": 1,
+      "explanation": "Under standard MMA judging, effective striking and grappling take priority over control alone.",
+      "takeaway": "Range is a means, not a score."
+    },
+    {
+      "key": "mma.distance_striker.025",
+      "sport": "mma",
+      "style": "distance_striker",
+      "category": "range_management",
+      "difficulty": "advanced",
+      "title": "Late round base",
+      "question": "Fatigue makes your stance narrow after each long combination. What is the most useful immediate adjustment?",
+      "options": [
+        "Maintain combination length but reduce guard movement",
+        "Increase retreat speed without changing stance",
+        "Shorten commitments and restore a stable base between exchanges"
+      ],
+      "correct_index": 2,
+      "explanation": "Fatigue reduces the margin for error; shorter commitments can preserve defensive readiness.",
+      "takeaway": "Protect movement quality under fatigue."
+    },
+    {
+      "key": "mma.distance_striker.026",
+      "sport": "mma",
+      "style": "distance_striker",
+      "category": "defensive_readiness",
+      "difficulty": "advanced",
+      "title": "Opponent adaptation",
+      "question": "The opponent stops chasing your lateral exits and instead waits to intercept your return. What should you reassess?",
+      "options": [
+        "The timing and location of your re-entry",
+        "Only the speed of the original exit",
+        "Whether you should always remain outside range"
+      ],
+      "correct_index": 0,
+      "explanation": "The danger has shifted from the exit to the return, so the adaptation should address that transition.",
+      "takeaway": "Identify which transition is being read."
+    },
+    {
+      "key": "mma.distance_striker.027",
+      "sport": "mma",
+      "style": "distance_striker",
+      "category": "cage_positioning",
+      "difficulty": "advanced",
+      "title": "Mixed signals",
+      "question": "A feint draws a hand reaction but the opponent's feet remain ready to advance. What is the safest interpretation?",
+      "options": [
+        "The opponent is fully committed to defending high",
+        "The hand reaction alone does not establish a safe opening",
+        "The opponent cannot initiate a takedown"
+      ],
+      "correct_index": 1,
+      "explanation": "Upper-body reactions do not necessarily reveal lower-body commitment.",
+      "takeaway": "Read the whole posture."
+    },
+    {
+      "key": "mma.distance_striker.028",
+      "sport": "mma",
+      "style": "distance_striker",
+      "category": "stance_matchups",
+      "difficulty": "advanced",
+      "title": "Distance dilemma",
+      "question": "You have room to retreat but repeated retreats are giving the opponent initiative without scoring opportunities of your own. What should you develop?",
+      "options": [
+        "More distance on every retreat",
+        "Resets that preserve a credible scoring threat",
+        "A rule to never retreat again"
+      ],
+      "correct_index": 1,
+      "explanation": "Useful distance management supports offence and defence; retreat alone may concede initiative.",
+      "takeaway": "Stay able to score after resetting."
+    },
+    {
+      "key": "mma.distance_striker.029",
+      "sport": "mma",
+      "style": "distance_striker",
+      "category": "tactical_adaptation",
+      "difficulty": "advanced",
+      "title": "Round adjustment",
+      "question": "Your corner identifies that your long attacks score but the opponent wins the exchanges immediately afterwards. What should the next round prioritise?",
+      "options": [
+        "Replacing every successful long attack",
+        "Improving the transition from scoring to defensive readiness",
+        "Increasing the volume of the same sequences"
+      ],
+      "correct_index": 1,
+      "explanation": "The identified weakness is the transition, not necessarily the initial attack.",
+      "takeaway": "Fix the losing part of the exchange."
+    },
+    {
+      "key": "mma.distance_striker.030",
+      "sport": "mma",
+      "style": "distance_striker",
+      "category": "round_management",
+      "difficulty": "advanced",
+      "title": "Competing demands",
+      "question": "Your opponent threatens kicks at long range and wrestling when you close. Neither distance is consistently safe. What is the best framework?",
+      "options": [
+        "Stay at maximum range regardless of their kicking success",
+        "Choose distance dynamically based on observed threats and your available responses",
+        "Close distance permanently to remove the kicks"
+      ],
+      "correct_index": 1,
+      "explanation": "No single distance eliminates all threats. The useful range changes with the opponent’s behaviour and your options.",
+      "takeaway": "Manage relative advantage, not an absolute safe zone."
     }
   ]
 }
