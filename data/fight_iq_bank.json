@@ -5609,6 +5609,516 @@
       "correct_index": 0,
       "explanation": "An exchange-level review captures effectiveness and defensive consequences that raw activity cannot distinguish.",
       "takeaway": "Measure exchange outcomes, not just frequency."
+    },
+    {
+      "key": "kickboxing.pressure_fighter.001",
+      "sport": "kickboxing",
+      "style": "pressure_fighter",
+      "category": "ring_control",
+      "difficulty": "foundational",
+      "title": "Cutting the ring",
+      "question": "Your opponent circles away whenever you advance in a straight line. What change best limits their escape?",
+      "options": [
+        "Follow their arc at the same distance until they stop.",
+        "Step diagonally to occupy their likely exit while maintaining striking range.",
+        "Increase the length of each forward step."
+      ],
+      "correct_index": 1,
+      "explanation": "An intercepting step reduces available space without requiring you to outrun the opponent.",
+      "takeaway": "Close the exit, not just the distance."
+    },
+    {
+      "key": "kickboxing.pressure_fighter.002",
+      "sport": "kickboxing",
+      "style": "pressure_fighter",
+      "category": "ring_control",
+      "difficulty": "foundational",
+      "title": "Space behind you",
+      "question": "You have moved your opponent toward the ropes but your own feet are crossing as you follow. What matters most before attacking?",
+      "options": [
+        "Throw a long combination to compensate for your narrow base.",
+        "Complete the lateral chase before resetting your feet.",
+        "Restore a stable stance while keeping the opponent in front of you."
+      ],
+      "correct_index": 2,
+      "explanation": "Balanced feet allow you to attack, defend kicks and respond to a sudden direction change.",
+      "takeaway": "Position is useful only when you can act from it."
+    },
+    {
+      "key": "kickboxing.pressure_fighter.003",
+      "sport": "kickboxing",
+      "style": "pressure_fighter",
+      "category": "ring_control",
+      "difficulty": "intermediate",
+      "title": "Corner escape",
+      "question": "A cornered opponent consistently escapes to your left after blocking your first punch. What adjustment makes your pressure more purposeful?",
+      "options": [
+        "Increase the number of straight punches before moving laterally.",
+        "Move closer along the same entry line to reduce punching distance.",
+        "Position yourself to cover that exit before restarting the exchange."
+      ],
+      "correct_index": 2,
+      "explanation": "The repeated exit gives you information about where to position next; more punches alone do not close the lane.",
+      "takeaway": "Use repeated escapes as positioning feedback."
+    },
+    {
+      "key": "kickboxing.pressure_fighter.004",
+      "sport": "kickboxing",
+      "style": "pressure_fighter",
+      "category": "ring_control",
+      "difficulty": "intermediate",
+      "title": "Half-step pressure",
+      "question": "Your opponent retreats whenever you take a small forward step but counters when you lunge. How can you exploit the contrast?",
+      "options": [
+        "Maintain the same outside distance until they initiate.",
+        "Alternate long lunges with stationary resets.",
+        "Advance in short balanced steps and attack when a useful opening appears."
+      ],
+      "correct_index": 2,
+      "explanation": "Their retreat is already giving you space; lunging unnecessarily exposes you to counters.",
+      "takeaway": "Take free ground without overcommitting."
+    },
+    {
+      "key": "kickboxing.pressure_fighter.005",
+      "sport": "kickboxing",
+      "style": "pressure_fighter",
+      "category": "ring_control",
+      "difficulty": "advanced",
+      "title": "False corner",
+      "question": "An opponent repeatedly backs into a corner, then pivots out as you commit to a combination. They have scored on your turn twice. What is the best adjustment?",
+      "options": [
+        "Start the combination earlier so it finishes before reaching the corner.",
+        "Use a longer combination to keep them defending throughout the pivot.",
+        "Delay the committed combination until you have covered their pivot and retained balance."
+      ],
+      "correct_index": 2,
+      "explanation": "The corner is not a genuine trap if their preferred exit remains available; attacking prematurely can surrender your positional advantage.",
+      "takeaway": "Confirm containment before committing."
+    },
+    {
+      "key": "kickboxing.pressure_fighter.006",
+      "sport": "kickboxing",
+      "style": "pressure_fighter",
+      "category": "entry_management",
+      "difficulty": "foundational",
+      "title": "Kick-ready stance",
+      "question": "You advance behind a tight boxing guard and repeatedly absorb legal low kicks. What should change?",
+      "options": [
+        "Raise your gloves higher and maintain the same heavy lead leg.",
+        "Keep your stance mobile enough to defend kicks while advancing behind your hands.",
+        "Take larger steps so you reach punching range sooner."
+      ],
+      "correct_index": 1,
+      "explanation": "A hand guard does not protect the legs; pressure needs a base that supports kick defence.",
+      "takeaway": "Advance with your whole defence available."
+    },
+    {
+      "key": "kickboxing.pressure_fighter.007",
+      "sport": "kickboxing",
+      "style": "pressure_fighter",
+      "category": "entry_management",
+      "difficulty": "foundational",
+      "title": "Front kick barrier",
+      "question": "A retreating opponent uses a front kick to interrupt every direct approach. What is the better response?",
+      "options": [
+        "Settle your weight forward earlier to shorten your next step.",
+        "Practise a guarded defence or angle change before continuing forward.",
+        "Increase your punching output during the same direct entry."
+      ],
+      "correct_index": 1,
+      "explanation": "Addressing the range barrier first avoids repeating an entry the opponent is already controlling.",
+      "takeaway": "Solve the barrier before closing distance."
+    },
+    {
+      "key": "kickboxing.pressure_fighter.008",
+      "sport": "kickboxing",
+      "style": "pressure_fighter",
+      "category": "entry_management",
+      "difficulty": "intermediate",
+      "title": "Entry rhythm",
+      "question": "Your opponent times a counter kick to the third step of your approach. Which change tests whether their timing is predictable?",
+      "options": [
+        "Vary the number and tempo of approach steps while staying balanced.",
+        "Keep the three-step rhythm but change your finishing punch.",
+        "Take three faster steps on every entry."
+      ],
+      "correct_index": 0,
+      "explanation": "Changing the approach rhythm challenges their timing cue without requiring a riskier attack.",
+      "takeaway": "Do not announce your arrival with a fixed rhythm."
+    },
+    {
+      "key": "kickboxing.pressure_fighter.009",
+      "sport": "kickboxing",
+      "style": "pressure_fighter",
+      "category": "entry_management",
+      "difficulty": "advanced",
+      "title": "Early commitment",
+      "question": "Your opponent reacts to your shoulder feint with a kick check but remains stationary when you merely step forward. What does this suggest about your next entry?",
+      "options": [
+        "Stop feinting because a check is a defensive success.",
+        "Use the feint selectively to draw a reaction, then choose an entry based on their actual response.",
+        "Assume every shoulder feint guarantees an opening and commit immediately."
+      ],
+      "correct_index": 1,
+      "explanation": "The feint provides evidence of a defensive habit, not a guaranteed opening; the next action should depend on what happens.",
+      "takeaway": "A reaction is information, not permission."
+    },
+    {
+      "key": "kickboxing.pressure_fighter.010",
+      "sport": "kickboxing",
+      "style": "pressure_fighter",
+      "category": "entry_management",
+      "difficulty": "advanced",
+      "title": "Range mismatch",
+      "question": "Your punches are falling short, but your kicks land when you enter without reaching. The opponent counters stretched punches. What is the better pressure plan?",
+      "options": [
+        "Extend your punching stance until the lead hand reaches.",
+        "Use the effective kicking range to build pressure and close further only when balanced.",
+        "Replace all kicks with double jabs to establish closer range."
+      ],
+      "correct_index": 1,
+      "explanation": "You can apply pressure from effective kicking distance without forcing a poorly supported punching entry.",
+      "takeaway": "Pressure begins at usable range."
+    },
+    {
+      "key": "kickboxing.pressure_fighter.011",
+      "sport": "kickboxing",
+      "style": "pressure_fighter",
+      "category": "combination_quality",
+      "difficulty": "foundational",
+      "title": "Combination recovery",
+      "question": "After every three-punch combination you finish upright with your feet planted and get caught by a return kick. What should you practise?",
+      "options": [
+        "Finish combinations in a stance that allows an immediate defence or reset.",
+        "Add a fourth punch before recovering your stance.",
+        "Throw the same three punches with more forward momentum."
+      ],
+      "correct_index": 0,
+      "explanation": "A combination is incomplete if its recovery leaves you unable to respond to the next threat.",
+      "takeaway": "Finish ready for the return."
+    },
+    {
+      "key": "kickboxing.pressure_fighter.012",
+      "sport": "kickboxing",
+      "style": "pressure_fighter",
+      "category": "combination_quality",
+      "difficulty": "foundational",
+      "title": "Clean work",
+      "question": "You throw eight strikes against a high guard, but only one lands cleanly. A shorter sequence has been more accurate. What should guide your next attempt?",
+      "options": [
+        "Prefer the more accurate sequence and adapt it to the defensive reaction.",
+        "Maintain eight strikes because higher output establishes pressure.",
+        "Make every strike equally powerful to improve the longer sequence."
+      ],
+      "correct_index": 0,
+      "explanation": "Effective offence depends on quality and context, not simply the number of attempts.",
+      "takeaway": "Count useful actions, not just attempts."
+    },
+    {
+      "key": "kickboxing.pressure_fighter.013",
+      "sport": "kickboxing",
+      "style": "pressure_fighter",
+      "category": "combination_quality",
+      "difficulty": "intermediate",
+      "title": "Punch-to-kick balance",
+      "question": "Your punch combination leaves your weight too far forward to deliver a balanced follow-up kick. What should you prioritise?",
+      "options": [
+        "Extend the punching sequence so the opponent cannot interrupt.",
+        "Throw the kick sooner while your weight is still travelling forward.",
+        "Restore a usable base before adding the kick."
+      ],
+      "correct_index": 2,
+      "explanation": "A follow-up technique needs a position from which it can be performed with control and recovered safely.",
+      "takeaway": "Link techniques through balance."
+    },
+    {
+      "key": "kickboxing.pressure_fighter.014",
+      "sport": "kickboxing",
+      "style": "pressure_fighter",
+      "category": "combination_quality",
+      "difficulty": "intermediate",
+      "title": "Changing the target",
+      "question": "In a low-kick bout your opponent reliably blocks repeated attacks to the same level. How should you approach the next combination?",
+      "options": [
+        "Vary legal scoring targets according to the defence you observe.",
+        "Change stance before each attack regardless of the reaction.",
+        "Keep attacking the same level but lengthen the combination."
+      ],
+      "correct_index": 0,
+      "explanation": "Changing legal targets can challenge a stable defensive pattern; a new stance is not automatically necessary.",
+      "takeaway": "Let the guard guide your variation."
+    },
+    {
+      "key": "kickboxing.pressure_fighter.015",
+      "sport": "kickboxing",
+      "style": "pressure_fighter",
+      "category": "combination_quality",
+      "difficulty": "advanced",
+      "title": "Productive sequence",
+      "question": "Your long combinations force the opponent backward but leave you open to clean counters; two-strike bursts score without the same return. Which adaptation fits the evidence?",
+      "options": [
+        "Use shorter scoring bursts and reassess position between them.",
+        "Preserve long combinations because retreat proves they are effective.",
+        "Split the long combination into two halves without changing the pause or position."
+      ],
+      "correct_index": 0,
+      "explanation": "The shorter burst currently offers a better exchange outcome; retreat alone does not establish successful offence.",
+      "takeaway": "Judge the full exchange, including the return."
+    },
+    {
+      "key": "kickboxing.pressure_fighter.016",
+      "sport": "kickboxing",
+      "style": "pressure_fighter",
+      "category": "defensive_pressure",
+      "difficulty": "foundational",
+      "title": "Defensive pause",
+      "question": "Your opponent stops retreating and sets their feet while you are closing in. What is the soundest immediate response?",
+      "options": [
+        "Continue the planned combination from your current distance.",
+        "Stay balanced and reassess the threat before committing.",
+        "Accelerate because they are no longer moving away."
+      ],
+      "correct_index": 1,
+      "explanation": "A settled opponent may be ready to attack; a brief reassessment preserves options.",
+      "takeaway": "Recognise when retreat turns into resistance."
+    },
+    {
+      "key": "kickboxing.pressure_fighter.017",
+      "sport": "kickboxing",
+      "style": "pressure_fighter",
+      "category": "defensive_pressure",
+      "difficulty": "intermediate",
+      "title": "Check and reset",
+      "question": "You successfully check a low kick, but your next forward step is rushed and you lose balance. What should you change?",
+      "options": [
+        "Keep the checking leg raised until the opponent retreats.",
+        "Re-establish stance after the check before resuming pressure.",
+        "Make the forward step longer to regain lost ground."
+      ],
+      "correct_index": 1,
+      "explanation": "A successful defence only creates an opportunity if you recover enough control to use it.",
+      "takeaway": "Defend, recover, then advance."
+    },
+    {
+      "key": "kickboxing.pressure_fighter.018",
+      "sport": "kickboxing",
+      "style": "pressure_fighter",
+      "category": "defensive_pressure",
+      "difficulty": "intermediate",
+      "title": "Counter window",
+      "question": "You keep getting countered during the pause between a punch combination and a kick. What is the most useful training adjustment?",
+      "options": [
+        "Remove all kicks from combinations regardless of the opponent.",
+        "Drill the transition and defensive recovery against a partner allowed to counter.",
+        "Increase the power of the final punch while keeping the same pause."
+      ],
+      "correct_index": 1,
+      "explanation": "A representative drill reveals whether timing, distance or balance creates the opening instead of assuming one cause.",
+      "takeaway": "Test the vulnerable transition."
+    },
+    {
+      "key": "kickboxing.pressure_fighter.019",
+      "sport": "kickboxing",
+      "style": "pressure_fighter",
+      "category": "defensive_pressure",
+      "difficulty": "advanced",
+      "title": "Guard overload",
+      "question": "Your opponent's return attacks alternate between straight punches and low kicks. A tighter shell reduced punches but increased clean kicks against you. What should guide your adjustment?",
+      "options": [
+        "Widen your stance permanently to make your base feel stronger.",
+        "Keep the tighter shell because punches were the original problem.",
+        "Combine hand protection with a stance and distance that permit leg defence."
+      ],
+      "correct_index": 2,
+      "explanation": "A defensive solution that transfers exposure to another legal attack is incomplete.",
+      "takeaway": "Measure defence across the entire exchange."
+    },
+    {
+      "key": "kickboxing.pressure_fighter.020",
+      "sport": "kickboxing",
+      "style": "pressure_fighter",
+      "category": "defensive_pressure",
+      "difficulty": "advanced",
+      "title": "Exit denial versus safety",
+      "question": "You can block an opponent's escape by taking a wide step, but the step leaves you unable to defend their immediate return kick. What is the better decision?",
+      "options": [
+        "Commit to the step and rely on your hand guard.",
+        "Accept a temporary escape and rebuild containment from a defensible stance.",
+        "Take the wide step because conceding space is always worse."
+      ],
+      "correct_index": 1,
+      "explanation": "Ring control is not worth sacrificing your ability to defend and recover; containment can be rebuilt.",
+      "takeaway": "Never buy position with predictable exposure."
+    },
+    {
+      "key": "kickboxing.pressure_fighter.021",
+      "sport": "kickboxing",
+      "style": "pressure_fighter",
+      "category": "pace_management",
+      "difficulty": "foundational",
+      "title": "Active recovery",
+      "question": "You have just completed a demanding exchange and your opponent has backed out of range. How can you recover without abandoning pressure?",
+      "options": [
+        "Maintain a balanced presence and use the brief gap to settle your breathing.",
+        "Immediately chase with another maximum-effort combination.",
+        "Retreat to the opposite corner regardless of their position."
+      ],
+      "correct_index": 0,
+      "explanation": "Lower-intensity moments can support recovery while preserving useful positioning.",
+      "takeaway": "Recover without surrendering awareness."
+    },
+    {
+      "key": "kickboxing.pressure_fighter.022",
+      "sport": "kickboxing",
+      "style": "pressure_fighter",
+      "category": "pace_management",
+      "difficulty": "foundational",
+      "title": "Effort versus result",
+      "question": "You feel busy because you are always moving forward, but most of your attacks miss. What should you monitor?",
+      "options": [
+        "Total forward steps per round.",
+        "Clean scoring actions and the returns you concede.",
+        "Time spent moving faster than the opponent."
+      ],
+      "correct_index": 1,
+      "explanation": "Movement is a means of creating productive exchanges, not a direct measure of scoring success.",
+      "takeaway": "Measure what your pressure achieves."
+    },
+    {
+      "key": "kickboxing.pressure_fighter.023",
+      "sport": "kickboxing",
+      "style": "pressure_fighter",
+      "category": "pace_management",
+      "difficulty": "intermediate",
+      "title": "Burst discipline",
+      "question": "Your output falls sharply after every prolonged flurry. Shorter bursts allow you to maintain accuracy. What is the better round strategy?",
+      "options": [
+        "Use shorter bursts with controlled resets between useful opportunities.",
+        "Reduce all strikes to the same low intensity throughout.",
+        "Keep long flurries but reserve them for the first half of the round."
+      ],
+      "correct_index": 0,
+      "explanation": "The observed response supports managing burst length rather than abandoning meaningful offence.",
+      "takeaway": "Spend effort where it produces results."
+    },
+    {
+      "key": "kickboxing.pressure_fighter.024",
+      "sport": "kickboxing",
+      "style": "pressure_fighter",
+      "category": "pace_management",
+      "difficulty": "advanced",
+      "title": "Late-round fatigue",
+      "question": "Your coach notices that your kick recovery slows late in rounds while your punching defence stays reliable. What is the best immediate adjustment?",
+      "options": [
+        "Replace all kicks with continuous maximum-effort punching.",
+        "Maintain the original kick frequency regardless of recovery speed.",
+        "Use controlled actions you can recover from and choose kicks selectively."
+      ],
+      "correct_index": 2,
+      "explanation": "Fatigue changes which actions remain reliable; adapting selection can preserve both offence and defence.",
+      "takeaway": "Adjust to current execution, not the original plan."
+    },
+    {
+      "key": "kickboxing.pressure_fighter.025",
+      "sport": "kickboxing",
+      "style": "pressure_fighter",
+      "category": "pace_management",
+      "difficulty": "advanced",
+      "title": "Opponent tempo",
+      "question": "Your opponent alternates quiet movement with sudden high-output bursts. You exhaust yourself trying to match both phases. What is a better response?",
+      "options": [
+        "Increase activity during every quiet phase regardless of distance.",
+        "Match every acceleration to avoid appearing passive.",
+        "Keep controlled positional pressure and choose your own bursts according to openings."
+      ],
+      "correct_index": 2,
+      "explanation": "You need not mirror the opponent's expenditure; the aim is useful work at a sustainable tempo.",
+      "takeaway": "Control your pace instead of borrowing theirs."
+    },
+    {
+      "key": "kickboxing.pressure_fighter.026",
+      "sport": "kickboxing",
+      "style": "pressure_fighter",
+      "category": "competitive_decisions",
+      "difficulty": "foundational",
+      "title": "Ruleset first",
+      "question": "You move from a low-kick competition to a K-1 event with different clinch restrictions. What should determine your close-range options?",
+      "options": [
+        "The specific event's legal techniques and referee instructions.",
+        "The opponent's willingness to remain in close contact.",
+        "The clinch habits that worked under your previous rules."
+      ],
+      "correct_index": 0,
+      "explanation": "Kickboxing formats differ in what they permit, so a familiar tactic may not be legal in a new event.",
+      "takeaway": "Pressure must fit the actual rules."
+    },
+    {
+      "key": "kickboxing.pressure_fighter.027",
+      "sport": "kickboxing",
+      "style": "pressure_fighter",
+      "category": "competitive_decisions",
+      "difficulty": "intermediate",
+      "title": "Trailing on points",
+      "question": "Under a confirmed clean-hit scoring format, your coach reports that you are behind despite controlling centre ring. What should change?",
+      "options": [
+        "Turn positional control into clean legal scoring actions while retaining defence.",
+        "Increase attempted strikes even if most are blocked.",
+        "Spend more time occupying centre ring without changing attack selection."
+      ],
+      "correct_index": 0,
+      "explanation": "Position alone does not make up a deficit in a clean-hit scoring format.",
+      "takeaway": "Convert control into scoreable work."
+    },
+    {
+      "key": "kickboxing.pressure_fighter.028",
+      "sport": "kickboxing",
+      "style": "pressure_fighter",
+      "category": "competitive_decisions",
+      "difficulty": "intermediate",
+      "title": "Between-round feedback",
+      "question": "Your coach says the opponent escapes your pressure after the first exchange, not before it. What is the most useful adjustment to test?",
+      "options": [
+        "Increase first-exchange intensity without changing the exit.",
+        "Replace your initial entry even though it has been working.",
+        "Change your post-combination positioning and observe their next exit."
+      ],
+      "correct_index": 2,
+      "explanation": "The reported problem occurs after the entry, so changing the recovery position addresses the relevant phase.",
+      "takeaway": "Fix the phase that is failing."
+    },
+    {
+      "key": "kickboxing.pressure_fighter.029",
+      "sport": "kickboxing",
+      "style": "pressure_fighter",
+      "category": "competitive_decisions",
+      "difficulty": "advanced",
+      "title": "Leading without retreating",
+      "question": "Your coach believes you are ahead, but your opponent is becoming more aggressive. Your brief scoring bursts have been reliable. What approach best protects your advantage?",
+      "options": [
+        "Increase every exchange's length to discourage their aggression.",
+        "Stop initiating and retreat for the entire remaining round.",
+        "Retain selective offence and balanced positioning without forcing exchanges."
+      ],
+      "correct_index": 2,
+      "explanation": "A likely lead is not guaranteed; maintaining effective defence and selective offence avoids unnecessary changes.",
+      "takeaway": "Protect the advantage without becoming inactive."
+    },
+    {
+      "key": "kickboxing.pressure_fighter.030",
+      "sport": "kickboxing",
+      "style": "pressure_fighter",
+      "category": "competitive_decisions",
+      "difficulty": "advanced",
+      "title": "Pressure evaluation",
+      "question": "Video shows you occupied centre ring for most of the round but landed fewer clean strikes and conceded more counters than your opponent. What is the most defensible conclusion?",
+      "options": [
+        "Your positional pressure needs better conversion and defensive recovery.",
+        "Your centre-ring time establishes that the strategy was successful.",
+        "Your forward movement should be increased before evaluating technique."
+      ],
+      "correct_index": 0,
+      "explanation": "The location metric describes positioning, while the exchange outcomes expose weaknesses in how that positioning was used.",
+      "takeaway": "Audit outcomes, not appearances."
     }
   ]
 }
