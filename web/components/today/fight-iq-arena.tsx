@@ -130,7 +130,7 @@ export function FightIQArena({ quiz, title, question, selected, onAnswer, label 
               {outcome && <span>{outcome === "correct" ? "Correct answer" : "Your answer · Incorrect"}</span>}</div>
           </button>;
         })}
-      </div><p className={styles.note}>One decision. No time limit.</p>
+      </div><p className={styles.note}>One decision. Make it count.</p>
       {selected < 0 && <button type="button" className={`cta ${styles.lockIn}`} disabled={picked === null}
         onClick={() => { if (picked !== null) choose(picked); }}>
         Lxck in answer
