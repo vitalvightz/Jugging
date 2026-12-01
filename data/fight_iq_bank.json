@@ -5099,6 +5099,516 @@
       "correct_index": 0,
       "explanation": "The plan should respond to observed effectiveness while retaining protection against other threats.",
       "takeaway": "Keep the goal; change the route."
+    },
+    {
+      "key": "mma.brawler.001",
+      "sport": "mma",
+      "style": "brawler",
+      "category": "pocket_selection",
+      "difficulty": "foundational",
+      "title": "Choosing the pocket",
+      "question": "Your opponent is strongest at long range, but you have been more accurate during brief close-range exchanges. What is the best use of that information?",
+      "options": [
+        "Stay chest-to-chest for as much of the round as possible.",
+        "Match their long-range output before using your inside game.",
+        "Create opportunities for brief pocket exchanges without forcing prolonged trades."
+      ],
+      "correct_index": 2,
+      "explanation": "Your observed advantage is specific to brief exchanges, not every form of close contact.",
+      "takeaway": "Choose the exchange you win."
+    },
+    {
+      "key": "mma.brawler.002",
+      "sport": "mma",
+      "style": "brawler",
+      "category": "pocket_selection",
+      "difficulty": "foundational",
+      "title": "Crowded hands",
+      "question": "Both fighters are so close that their punches are being smothered. You have no secure clinch grip. What should you recognise?",
+      "options": [
+        "You are outside your useful punching space and need a controlled adjustment.",
+        "You need to increase the speed of the same punches.",
+        "You have established a dominant clinch by closing distance."
+      ],
+      "correct_index": 0,
+      "explanation": "Close proximity alone does not provide effective striking space or clinch control.",
+      "takeaway": "Close range still has different ranges."
+    },
+    {
+      "key": "mma.brawler.003",
+      "sport": "mma",
+      "style": "brawler",
+      "category": "pocket_selection",
+      "difficulty": "intermediate",
+      "title": "The changing matchup",
+      "question": "You usually win hook exchanges, but this opponent repeatedly ties you up before either fighter lands. What is the better assessment?",
+      "options": [
+        "The tied-up exchanges prove your punching advantage is working.",
+        "Your preferred pocket is becoming a clinch; adapt or reset accordingly.",
+        "The next exchange should be longer to establish your usual rhythm."
+      ],
+      "correct_index": 1,
+      "explanation": "The opponent is changing the phase before your preferred offence develops.",
+      "takeaway": "Recognise when the pocket disappears."
+    },
+    {
+      "key": "mma.brawler.004",
+      "sport": "mma",
+      "style": "brawler",
+      "category": "pocket_selection",
+      "difficulty": "intermediate",
+      "title": "The quiet beat",
+      "question": "An opponent plants to trade whenever you increase your tempo. Your best exchanges have occurred when you begin from a quieter rhythm. What should you retain?",
+      "options": [
+        "Build a faster opening rhythm to match their commitment.",
+        "Use rhythm changes rather than announcing every exchange with acceleration.",
+        "Maintain one moderate tempo to avoid disrupting your own timing."
+      ],
+      "correct_index": 1,
+      "explanation": "A predictable increase in tempo can give the opponent time to prepare their response.",
+      "takeaway": "Do not advertise the exchange."
+    },
+    {
+      "key": "mma.brawler.005",
+      "sport": "mma",
+      "style": "brawler",
+      "category": "pocket_selection",
+      "difficulty": "advanced",
+      "title": "The misleading sample",
+      "question": "You win one extended exchange but lose four shorter exchanges against the same opponent. What is the soundest corner adjustment?",
+      "options": [
+        "Examine why the successful exchange differed before making it your default.",
+        "Extend every exchange because your biggest success came late.",
+        "Remove close-range striking entirely because most exchanges were lost."
+      ],
+      "correct_index": 0,
+      "explanation": "A single successful exchange does not establish a repeatable advantage. Context matters more than the highlight.",
+      "takeaway": "Repeat the conditions, not the highlight."
+    },
+    {
+      "key": "mma.brawler.006",
+      "sport": "mma",
+      "style": "brawler",
+      "category": "exchange_control",
+      "difficulty": "foundational",
+      "title": "Available hand",
+      "question": "During an exchange, one glove is occupied defending and the other is ready. What matters before attempting a reply?",
+      "options": [
+        "Whether both hands can begin the next combination together.",
+        "Whether the reply matches the opponent’s last punch in power.",
+        "Whether the reply can be made without sacrificing balance or necessary protection."
+      ],
+      "correct_index": 2,
+      "explanation": "Defensive responsibilities and balance determine whether an immediate reply is appropriate.",
+      "takeaway": "A free hand is not always a free shot."
+    },
+    {
+      "key": "mma.brawler.007",
+      "sport": "mma",
+      "style": "brawler",
+      "category": "exchange_control",
+      "difficulty": "foundational",
+      "title": "Small gloves",
+      "question": "Your usual boxing shell leaves gaps against MMA gloves. What should you change in training?",
+      "options": [
+        "Keep the same shell but rely on increased glove pressure.",
+        "Combine active defensive movement with a guard suited to smaller gloves.",
+        "Use a wider guard to cover more space without changing your movement."
+      ],
+      "correct_index": 1,
+      "explanation": "Smaller gloves change coverage; static protection alone may not transfer reliably from boxing.",
+      "takeaway": "Adapt defence to the equipment."
+    },
+    {
+      "key": "mma.brawler.008",
+      "sport": "mma",
+      "style": "brawler",
+      "category": "exchange_control",
+      "difficulty": "intermediate",
+      "title": "The unfinished turn",
+      "question": "You land a clean punch, but the opponent is already starting their reply. What should determine whether you add another punch?",
+      "options": [
+        "The number of punches in your planned combination.",
+        "Whether your first punch was your strongest punch.",
+        "The timing and defensive requirements of their reply."
+      ],
+      "correct_index": 2,
+      "explanation": "An exchange is interactive; a planned sequence must adapt when the opponent interrupts it.",
+      "takeaway": "Their turn can interrupt yours."
+    },
+    {
+      "key": "mma.brawler.009",
+      "sport": "mma",
+      "style": "brawler",
+      "category": "exchange_control",
+      "difficulty": "advanced",
+      "title": "Same result different cost",
+      "question": "Two exchange patterns land equally well. One leaves you exposed to immediate counters while the other ends in stable positions. Which should become your default?",
+      "options": [
+        "The stable pattern, unless changing circumstances justify the extra risk.",
+        "The exposed pattern because it appears more aggressive to judges.",
+        "Alternate equally to keep your output unpredictable."
+      ],
+      "correct_index": 0,
+      "explanation": "When offensive results are comparable, lower defensive cost is a meaningful advantage.",
+      "takeaway": "Compare net exchange value."
+    },
+    {
+      "key": "mma.brawler.010",
+      "sport": "mma",
+      "style": "brawler",
+      "category": "exchange_control",
+      "difficulty": "advanced",
+      "title": "False improvement",
+      "question": "Your exchange volume increases, but video shows that your opponent now lands more clean replies per exchange. What should your coach investigate first?",
+      "options": [
+        "Whether the added actions are reducing defensive readiness or shot selection.",
+        "Whether your total output can increase again to offset the replies.",
+        "Whether the opponent’s overall movement speed has decreased."
+      ],
+      "correct_index": 0,
+      "explanation": "Higher output can conceal deteriorating exchange efficiency. Review how the additional actions change the interaction.",
+      "takeaway": "More activity is not necessarily progress."
+    },
+    {
+      "key": "mma.brawler.011",
+      "sport": "mma",
+      "style": "brawler",
+      "category": "wrestling_awareness",
+      "difficulty": "foundational",
+      "title": "Two threats",
+      "question": "You are preparing to trade punches, but your opponent regularly changes levels during exchanges. Which stance requirement becomes especially important?",
+      "options": [
+        "Adopt the narrowest stance that permits quick punches.",
+        "Use the widest stationary stance that prevents forward movement.",
+        "Maintain a base that allows both striking and a defensive wrestling response."
+      ],
+      "correct_index": 2,
+      "explanation": "MMA striking positions must leave usable responses to wrestling as well as punches.",
+      "takeaway": "Keep a second defensive option."
+    },
+    {
+      "key": "mma.brawler.012",
+      "sport": "mma",
+      "style": "brawler",
+      "category": "wrestling_awareness",
+      "difficulty": "intermediate",
+      "title": "The lost base",
+      "question": "In close exchanges, you repeatedly finish with your weight far beyond your feet. Your opponent then initiates wrestling. What should your coach prioritise?",
+      "options": [
+        "Adding more punching actions before the opponent can wrestle.",
+        "Rebuilding the striking pattern so you recover a functional base sooner.",
+        "Starting each combination with a deeper forward lean."
+      ],
+      "correct_index": 1,
+      "explanation": "Overextension reduces the ability to move and respond to a change of phase.",
+      "takeaway": "Your base connects both phases."
+    },
+    {
+      "key": "mma.brawler.013",
+      "sport": "mma",
+      "style": "brawler",
+      "category": "wrestling_awareness",
+      "difficulty": "intermediate",
+      "title": "Hands change jobs",
+      "question": "A punch exchange becomes a clinch and your opponent establishes a strong connection. What is the immediate priority?",
+      "options": [
+        "Recognise the new phase and restore a defensible position before resuming offence.",
+        "Continue the original punch combination from the new position.",
+        "Treat the connection as a brief pause and wait for a natural break."
+      ],
+      "correct_index": 0,
+      "explanation": "Once grips and body position change, the original striking plan may no longer be appropriate.",
+      "takeaway": "Change the task when the phase changes."
+    },
+    {
+      "key": "mma.brawler.014",
+      "sport": "mma",
+      "style": "brawler",
+      "category": "wrestling_awareness",
+      "difficulty": "advanced",
+      "title": "The cost of a trade",
+      "question": "You are narrowly winning standing exchanges, but several end with you conceding long periods of effective ground offence. What should your next-round plan account for?",
+      "options": [
+        "The standing success alone because it is your preferred phase.",
+        "The full sequence, including what happens after the standing exchange.",
+        "The number of completed combinations rather than their aftermath."
+      ],
+      "correct_index": 1,
+      "explanation": "A favourable moment can lead to an unfavourable sequence. MMA outcomes depend on more than the initial striking exchange.",
+      "takeaway": "Judge the whole sequence."
+    },
+    {
+      "key": "mma.brawler.015",
+      "sport": "mma",
+      "style": "brawler",
+      "category": "wrestling_awareness",
+      "difficulty": "advanced",
+      "title": "Conditional commitment",
+      "question": "An opponent has twice threatened wrestling during your exchanges but abandoned it when you recovered your position early. What conclusion is justified?",
+      "options": [
+        "Their wrestling threat can now be ignored because neither attempt finished.",
+        "Your preferred response should change after every threat to stay unpredictable.",
+        "Early positional recovery is worth retaining while continuing to assess the threat."
+      ],
+      "correct_index": 2,
+      "explanation": "Repeated abandonment suggests recovery may be useful, but does not prove the wrestling threat has disappeared.",
+      "takeaway": "Respect threats even when they fail."
+    },
+    {
+      "key": "mma.brawler.016",
+      "sport": "mma",
+      "style": "brawler",
+      "category": "cage_awareness",
+      "difficulty": "foundational",
+      "title": "Room behind",
+      "question": "You are trading near the fence and have not checked your position since entering the exchange. What should you reassess during the next safe pause?",
+      "options": [
+        "Only how many clean punches you landed.",
+        "Whether the opponent is standing in their preferred stance.",
+        "Available space and routes to a stable position."
+      ],
+      "correct_index": 2,
+      "explanation": "The cage limits movement and can turn an otherwise manageable exchange into a positional problem.",
+      "takeaway": "Know the space you have left."
+    },
+    {
+      "key": "mma.brawler.017",
+      "sport": "mma",
+      "style": "brawler",
+      "category": "cage_awareness",
+      "difficulty": "foundational",
+      "title": "A boundary is not control",
+      "question": "Your opponent is close to the cage, but has balanced feet and can move in either direction. What does their position establish?",
+      "options": [
+        "A dominant position as long as you remain in front of them.",
+        "A limited environment, but not automatic control or an offensive advantage.",
+        "A guaranteed advantage in every close-range exchange."
+      ],
+      "correct_index": 1,
+      "explanation": "Proximity to the boundary does not establish control without effective positioning or offence.",
+      "takeaway": "A boundary is an opportunity, not a result."
+    },
+    {
+      "key": "mma.brawler.018",
+      "sport": "mma",
+      "style": "brawler",
+      "category": "cage_awareness",
+      "difficulty": "intermediate",
+      "title": "The square reset",
+      "question": "After a close exchange near the fence, you repeatedly reset facing the opponent with no room behind you. What should you improve?",
+      "options": [
+        "Your ability to regain usable space during safe resets.",
+        "Your ability to hold the same position for longer.",
+        "Your ability to restart the exchange before either fighter moves."
+      ],
+      "correct_index": 0,
+      "explanation": "The quality of the next exchange depends partly on the position left by the previous one.",
+      "takeaway": "Reset into a usable position."
+    },
+    {
+      "key": "mma.brawler.019",
+      "sport": "mma",
+      "style": "brawler",
+      "category": "cage_awareness",
+      "difficulty": "intermediate",
+      "title": "The shared corner",
+      "question": "Both fighters drift into the same narrow section of cage during a trade. Neither has established effective control. What should guide your decision?",
+      "options": [
+        "Which fighter initiated the trade.",
+        "Which fighter is normally more comfortable at close range.",
+        "Your actual balance, available space and the opponent’s position."
+      ],
+      "correct_index": 2,
+      "explanation": "The live position is more informative than the starting action or a preferred fighting style.",
+      "takeaway": "Read the position, not the label."
+    },
+    {
+      "key": "mma.brawler.020",
+      "sport": "mma",
+      "style": "brawler",
+      "category": "cage_awareness",
+      "difficulty": "advanced",
+      "title": "A favourable reset denied",
+      "question": "Your close exchanges score well in open space, but near the fence you cannot recover between them. What is the most appropriate tactical diagnosis?",
+      "options": [
+        "Your open-space striking mechanics have necessarily deteriorated.",
+        "The environment is removing your usual reset; adapt the exchange or position.",
+        "Your conditioning is the primary cause because all cage exchanges are tiring."
+      ],
+      "correct_index": 1,
+      "explanation": "The same actions can produce different outcomes when the available recovery space changes.",
+      "takeaway": "The cage changes the cost of the exchange."
+    },
+    {
+      "key": "mma.brawler.021",
+      "sport": "mma",
+      "style": "brawler",
+      "category": "effort_management",
+      "difficulty": "foundational",
+      "title": "Tension between trades",
+      "question": "Your shoulders and forearms tire rapidly even during pauses in pocket exchanges. What should you review in technical practice?",
+      "options": [
+        "Unnecessary muscular tension while maintaining appropriate readiness.",
+        "Whether every punch is being thrown at maximum effort.",
+        "Whether your guard can be held with greater continuous tension."
+      ],
+      "correct_index": 0,
+      "explanation": "Excess tension can consume energy without improving readiness. Relaxation must still preserve protection.",
+      "takeaway": "Stay ready without staying rigid."
+    },
+    {
+      "key": "mma.brawler.022",
+      "sport": "mma",
+      "style": "brawler",
+      "category": "effort_management",
+      "difficulty": "intermediate",
+      "title": "Recovering the rhythm",
+      "question": "Your breathing becomes rushed after a sustained exchange, although you remain alert and coordinated. A controlled reset is available. What is preferable?",
+      "options": [
+        "Begin another extended exchange to maintain momentum.",
+        "Hold your breath until the opponent commits to another attack.",
+        "Use the reset to recover your rhythm and reassess your next action."
+      ],
+      "correct_index": 2,
+      "explanation": "A brief controlled reset can restore useful coordination and decision-making without requiring another high-effort exchange.",
+      "takeaway": "Recover to act well, not just to rest."
+    },
+    {
+      "key": "mma.brawler.023",
+      "sport": "mma",
+      "style": "brawler",
+      "category": "effort_management",
+      "difficulty": "intermediate",
+      "title": "The fading pattern",
+      "question": "Your first exchanges are accurate, but later ones become less precise at the same pace. What should guide an immediate adjustment?",
+      "options": [
+        "Reduce unnecessary actions and retain the most reliable parts of your game.",
+        "Retain the same volume but increase effort on the final action.",
+        "Replace every established combination with unfamiliar patterns."
+      ],
+      "correct_index": 0,
+      "explanation": "Fatigue can alter execution. Simplifying the demand is often preferable to adding complexity.",
+      "takeaway": "Protect quality when output fades."
+    },
+    {
+      "key": "mma.brawler.024",
+      "sport": "mma",
+      "style": "brawler",
+      "category": "effort_management",
+      "difficulty": "advanced",
+      "title": "Intensity distribution",
+      "question": "You have two productive exchange lengths. The longer version produces slightly more offence but requires much longer recovery. What should your corner compare?",
+      "options": [
+        "Offence within the longest exchange without counting the reset.",
+        "Effective offence and defensive cost across the whole round, including recovery.",
+        "Peak intensity regardless of how often it can be repeated."
+      ],
+      "correct_index": 1,
+      "explanation": "The value of an exchange depends on its contribution to the round, not solely on its isolated output.",
+      "takeaway": "Price the recovery as well as the action."
+    },
+    {
+      "key": "mma.brawler.025",
+      "sport": "mma",
+      "style": "brawler",
+      "category": "effort_management",
+      "difficulty": "advanced",
+      "title": "Training the missing decision",
+      "question": "In sparring you perform well during prearranged combinations but repeatedly make poor decisions when exchanges become unpredictable. What practice adjustment best addresses the gap?",
+      "options": [
+        "Increase repetitions of the same fixed combinations at higher speed.",
+        "Replace all technical practice with maximal conditioning intervals.",
+        "Use controlled, representative decision-making drills with variable partner responses."
+      ],
+      "correct_index": 2,
+      "explanation": "The observed gap concerns selecting actions under uncertainty, not simply executing memorised movements.",
+      "takeaway": "Train the decision as well as the movement."
+    },
+    {
+      "key": "mma.brawler.026",
+      "sport": "mma",
+      "style": "brawler",
+      "category": "competitive_judgement",
+      "difficulty": "foundational",
+      "title": "Visible aggression",
+      "question": "You initiate most close exchanges but the opponent produces clearly more effective offence. Under standard MMA judging, what is the primary consideration?",
+      "options": [
+        "Effective legal striking and grappling, rather than who started more exchanges.",
+        "The number of exchanges initiated by each fighter.",
+        "Which fighter maintained a visibly aggressive posture."
+      ],
+      "correct_index": 0,
+      "explanation": "Effective fighting takes priority over aggression when judging a round.",
+      "takeaway": "Initiative must produce results."
+    },
+    {
+      "key": "mma.brawler.027",
+      "sport": "mma",
+      "style": "brawler",
+      "category": "competitive_judgement",
+      "difficulty": "foundational",
+      "title": "Training stoppage",
+      "question": "During a sparring exchange your partner becomes unsteady and appears confused. What should you do?",
+      "options": [
+        "Continue at reduced intensity to see whether they recover.",
+        "Stop the exchange and alert the coach for appropriate medical assessment.",
+        "Ask them to finish the remaining combination before checking."
+      ],
+      "correct_index": 1,
+      "explanation": "Possible concussion signs require immediate removal from contact and appropriate assessment, not further sparring.",
+      "takeaway": "Training stops when safety is uncertain."
+    },
+    {
+      "key": "mma.brawler.028",
+      "sport": "mma",
+      "style": "brawler",
+      "category": "competitive_judgement",
+      "difficulty": "intermediate",
+      "title": "The crowd reaction",
+      "question": "The crowd responds loudly to your exchanges, but your corner reports that most of your punches were blocked. Which feedback is more useful?",
+      "options": [
+        "The crowd response because it reflects how decisive the exchanges appeared.",
+        "The total number of punches thrown because it is easiest to measure.",
+        "The observed quality and effectiveness of the actions, verified through review."
+      ],
+      "correct_index": 2,
+      "explanation": "Audience excitement and activity counts do not reliably indicate effective offence.",
+      "takeaway": "Separate excitement from effectiveness."
+    },
+    {
+      "key": "mma.brawler.029",
+      "sport": "mma",
+      "style": "brawler",
+      "category": "competitive_judgement",
+      "difficulty": "advanced",
+      "title": "Close round uncertainty",
+      "question": "Your corner thinks the round was close. You feel that one memorable exchange secured it. What should guide the next round?",
+      "options": [
+        "Assume the memorable exchange decided the round and reduce all initiative.",
+        "Treat the score as uncertain and pursue repeatable effective offence with sound defence.",
+        "Assume the round was lost and seek extended trades regardless of position."
+      ],
+      "correct_index": 1,
+      "explanation": "One vivid event can bias recall. Without official scores, a productive adaptable plan is preferable to certainty.",
+      "takeaway": "Do not confuse memory with the scorecard."
+    },
+    {
+      "key": "mma.brawler.030",
+      "sport": "mma",
+      "style": "brawler",
+      "category": "competitive_judgement",
+      "difficulty": "advanced",
+      "title": "The review metric",
+      "question": "You want to measure whether your pocket fighting improved over four bouts. Which review method is most informative?",
+      "options": [
+        "Compare effective offence, clean replies conceded and adverse phase transitions per exchange.",
+        "Compare the total number of pocket exchanges initiated.",
+        "Compare only the number of rounds spent mainly at close range."
+      ],
+      "correct_index": 0,
+      "explanation": "An exchange-level review captures effectiveness and defensive consequences that raw activity cannot distinguish.",
+      "takeaway": "Measure exchange outcomes, not just frequency."
     }
   ]
 }
