@@ -8669,6 +8669,516 @@
       "correct_index": 0,
       "explanation": "More changes are not inherently better; transfer requires improvements in relevant performance outcomes.",
       "takeaway": "Measure the quality of decisions, not their quantity."
+    },
+    {
+      "key": "kickboxing.generic.001",
+      "sport": "kickboxing",
+      "style": "generic",
+      "category": "rules_and_scoring",
+      "difficulty": "foundational",
+      "title": "The neutral corner",
+      "question": "Under ABC professional kickboxing rules, your opponent is knocked down and the referee directs you away. What should you do?",
+      "options": [
+        "Return to your own corner for tactical feedback.",
+        "Go to the neutral corner and await the restart.",
+        "Stay at striking range until the count begins."
+      ],
+      "correct_index": 1,
+      "explanation": "The referee manages the count and directs the standing fighter to a neutral corner.",
+      "takeaway": "Follow the official, not the momentum."
+    },
+    {
+      "key": "kickboxing.generic.002",
+      "sport": "kickboxing",
+      "style": "generic",
+      "category": "rules_and_scoring",
+      "difficulty": "intermediate",
+      "title": "Impact before totals",
+      "question": "Under ABC professional rules, neither fighter scores a knockdown. One lands more light scoring strikes, while the other produces clearly greater cumulative effective impact. Which criterion takes priority?",
+      "options": [
+        "Total clean scoring strikes.",
+        "Time spent controlling the centre.",
+        "Cumulative effective impact."
+      ],
+      "correct_index": 2,
+      "explanation": "After knockdowns, cumulative effective impact precedes clean strike count in the ABC criteria.",
+      "takeaway": "Know the scoring hierarchy."
+    },
+    {
+      "key": "kickboxing.generic.003",
+      "sport": "kickboxing",
+      "style": "generic",
+      "category": "rules_and_scoring",
+      "difficulty": "advanced",
+      "title": "The interrupted round",
+      "question": "In a three-round ABC professional bout, an accidental foul stops the contest after the second round has been completed. Which outcome is provided for if one fighter leads on the scorecards?",
+      "options": [
+        "A technical decision using the applicable scorecards.",
+        "A no decision because the scheduled rounds were not completed.",
+        "A technical knockout for the fighter who can continue."
+      ],
+      "correct_index": 0,
+      "explanation": "Once the bout is official, an injury from an accidental foul that ends it is resolved through the scorecards under these rules.",
+      "takeaway": "Know when a bout becomes official."
+    },
+    {
+      "key": "kickboxing.generic.004",
+      "sport": "kickboxing",
+      "style": "generic",
+      "category": "rules_and_scoring",
+      "difficulty": "foundational",
+      "title": "The missing mouthpiece",
+      "question": "Your mouthpiece comes loose during a competitive round. Who decides when action is paused to replace it?",
+      "options": [
+        "Your corner.",
+        "You, by stepping away from the exchange.",
+        "The referee."
+      ],
+      "correct_index": 2,
+      "explanation": "The referee controls stoppages and arranges replacement at an appropriate opportunity.",
+      "takeaway": "Only the official authorises the pause."
+    },
+    {
+      "key": "kickboxing.generic.005",
+      "sport": "kickboxing",
+      "style": "generic",
+      "category": "rules_and_scoring",
+      "difficulty": "intermediate",
+      "title": "Slip or knockdown",
+      "question": "An opponent falls during an exchange and you cannot tell whether a strike caused it. What is the correct response?",
+      "options": [
+        "Obey the referee and do not strike the grounded opponent.",
+        "Assume it was a slip and continue attacking.",
+        "Signal for a count before moving away."
+      ],
+      "correct_index": 0,
+      "explanation": "The referee determines whether a fall is a slip or knockdown; striking a downed opponent is illegal under ABC rules.",
+      "takeaway": "Never decide the count yourself."
+    },
+    {
+      "key": "kickboxing.generic.006",
+      "sport": "kickboxing",
+      "style": "generic",
+      "category": "defensive_awareness",
+      "difficulty": "intermediate",
+      "title": "The blocked kick",
+      "question": "You regularly block body kicks but lose balance immediately afterwards. Which problem should your coach address first?",
+      "options": [
+        "The number of counters attempted before the block finishes.",
+        "Your ability to remain stable and ready after the block.",
+        "The variety of blocks used during the round."
+      ],
+      "correct_index": 1,
+      "explanation": "Blocking contact does not complete the defensive task if you cannot maintain balance or respond to the next action.",
+      "takeaway": "Defence includes the recovery position."
+    },
+    {
+      "key": "kickboxing.generic.007",
+      "sport": "kickboxing",
+      "style": "generic",
+      "category": "defensive_awareness",
+      "difficulty": "foundational",
+      "title": "Eyes during exchanges",
+      "question": "When a partner throws a combination in controlled sparring, what visual habit best supports reading the next action?",
+      "options": [
+        "Maintain a broad view of their upper body and movement.",
+        "Track the glove nearest your face throughout.",
+        "Look down at their feet whenever a kick is possible."
+      ],
+      "correct_index": 0,
+      "explanation": "A broad visual focus helps retain information about multiple limbs rather than committing attention to one moving target.",
+      "takeaway": "Read the whole opponent."
+    },
+    {
+      "key": "kickboxing.generic.008",
+      "sport": "kickboxing",
+      "style": "generic",
+      "category": "defensive_awareness",
+      "difficulty": "advanced",
+      "title": "The uncertain defence",
+      "question": "Video shows you conceding contact after a defensive movement, but the initial attack was avoided. Which review question is most informative?",
+      "options": [
+        "Which initial defence has the highest success rate in isolation?",
+        "How many strikes did you throw during the full exchange?",
+        "What changed in your position between the first defence and the next attack?"
+      ],
+      "correct_index": 2,
+      "explanation": "The initial action worked; the subsequent loss of position is the specific problem to investigate.",
+      "takeaway": "Find where the defence actually failed."
+    },
+    {
+      "key": "kickboxing.generic.009",
+      "sport": "kickboxing",
+      "style": "generic",
+      "category": "defensive_awareness",
+      "difficulty": "advanced",
+      "title": "Competing defensive cues",
+      "question": "A partner deliberately makes the same shoulder movement before several different attacks. Which training design best tests whether you are reading useful information?",
+      "options": [
+        "Repeat each follow-up in a separate predictable block.",
+        "Randomise the follow-up and assess responses to later distinguishing cues.",
+        "Score your response speed to the common shoulder movement alone."
+      ],
+      "correct_index": 1,
+      "explanation": "A shared early cue cannot reliably distinguish the attacks; representative variation tests whether decisions use additional information.",
+      "takeaway": "Test the cue, not just the reaction."
+    },
+    {
+      "key": "kickboxing.generic.010",
+      "sport": "kickboxing",
+      "style": "generic",
+      "category": "defensive_awareness",
+      "difficulty": "foundational",
+      "title": "Equipment interruption",
+      "question": "Your shin guard shifts during partner sparring and no longer covers the intended area. What should you do?",
+      "options": [
+        "Reduce your own kicking until the round ends.",
+        "Pause with your partner and refit it before continuing.",
+        "Continue at the same pace but avoid checking kicks."
+      ],
+      "correct_index": 1,
+      "explanation": "Equipment that no longer fits properly changes the safety of partner practice and should be corrected before resuming.",
+      "takeaway": "Reset equipment before resuming contact."
+    },
+    {
+      "key": "kickboxing.generic.011",
+      "sport": "kickboxing",
+      "style": "generic",
+      "category": "offence_evaluation",
+      "difficulty": "advanced",
+      "title": "The denominator",
+      "question": "In two matched sparring rounds, you land 12 clean strikes from 40 attempts and then 12 from 24. What can you conclude from these figures alone?",
+      "options": [
+        "Accuracy improved while clean strike output stayed the same.",
+        "The second round necessarily scored better under impact-based rules.",
+        "Your defensive efficiency improved by the same proportion."
+      ],
+      "correct_index": 0,
+      "explanation": "The second round uses fewer attempts for the same clean output; neither impact nor defensive success is established by those totals.",
+      "takeaway": "Separate accuracy from effectiveness."
+    },
+    {
+      "key": "kickboxing.generic.012",
+      "sport": "kickboxing",
+      "style": "generic",
+      "category": "offence_evaluation",
+      "difficulty": "intermediate",
+      "title": "The missing reply",
+      "question": "Your first strike in a combination often lands cleanly, but the rest seldom reaches the moving partner. What should you evaluate?",
+      "options": [
+        "Whether the original combination contains enough different techniques.",
+        "Whether the opening strike is thrown with maximum effort.",
+        "Whether each follow-up still matches the available distance."
+      ],
+      "correct_index": 2,
+      "explanation": "The partner can change position after the opening strike, making the remaining preplanned actions inappropriate.",
+      "takeaway": "Reassess between actions."
+    },
+    {
+      "key": "kickboxing.generic.013",
+      "sport": "kickboxing",
+      "style": "generic",
+      "category": "offence_evaluation",
+      "difficulty": "foundational",
+      "title": "What the pad measures",
+      "question": "A pad session sounds louder than last week. What does this establish about your competitive scoring?",
+      "options": [
+        "Your scoring effectiveness has risen if the pad holder is unchanged.",
+        "Your competitive accuracy has improved because contact sounds sharper.",
+        "Nothing definite without evidence of legal, effective contact against resistance."
+      ],
+      "correct_index": 2,
+      "explanation": "Sound depends on the pad, contact and delivery, and does not establish performance against an opponent.",
+      "takeaway": "Pad feedback is not a scorecard."
+    },
+    {
+      "key": "kickboxing.generic.014",
+      "sport": "kickboxing",
+      "style": "generic",
+      "category": "offence_evaluation",
+      "difficulty": "intermediate",
+      "title": "The incomplete statistic",
+      "question": "Your coach records only the number of kicks you throw. Which additional measure best clarifies whether that work was productive?",
+      "options": [
+        "The number of different kicks you attempted.",
+        "The proportion that landed cleanly on permitted targets.",
+        "The total seconds spent preparing each combination."
+      ],
+      "correct_index": 1,
+      "explanation": "Attempt counts describe activity; clean legal contact adds information about execution. Impact still needs separate evaluation.",
+      "takeaway": "Count outcomes as well as attempts."
+    },
+    {
+      "key": "kickboxing.generic.015",
+      "sport": "kickboxing",
+      "style": "generic",
+      "category": "offence_evaluation",
+      "difficulty": "advanced",
+      "title": "The opponent effect",
+      "question": "Your clean-strike percentage rises sharply against a new sparring partner. Which comparison best tests genuine improvement?",
+      "options": [
+        "Repeat matched tasks against comparable resistance and review several sessions.",
+        "Compare the new percentage directly with your previous hardest round.",
+        "Use the new percentage as your baseline regardless of partner behaviour."
+      ],
+      "correct_index": 0,
+      "explanation": "Partner skill, task and resistance can influence success independently of your development.",
+      "takeaway": "Control the comparison before claiming progress."
+    },
+    {
+      "key": "kickboxing.generic.016",
+      "sport": "kickboxing",
+      "style": "generic",
+      "category": "round_management",
+      "difficulty": "foundational",
+      "title": "One clear instruction",
+      "question": "Your corner gives you several adjustments between rounds. What is a useful way to prepare for the restart?",
+      "options": [
+        "Try to remember each instruction with equal priority.",
+        "Confirm the highest-priority adjustment and its cue.",
+        "Choose whichever instruction requires the most effort."
+      ],
+      "correct_index": 1,
+      "explanation": "A clear cue and priority are easier to act on under time pressure than competing instructions.",
+      "takeaway": "Carry one usable priority into the round."
+    },
+    {
+      "key": "kickboxing.generic.017",
+      "sport": "kickboxing",
+      "style": "generic",
+      "category": "round_management",
+      "difficulty": "intermediate",
+      "title": "The effort log",
+      "question": "Your perceived effort rises across rounds while clean output falls. What is the best first interpretation?",
+      "options": [
+        "Your aerobic fitness is definitely the limiting factor.",
+        "The falling output proves you should have started faster.",
+        "Output is becoming harder to sustain; investigate fatigue and opponent resistance."
+      ],
+      "correct_index": 2,
+      "explanation": "Effort and output together flag a change in performance but do not identify its cause without context.",
+      "takeaway": "Treat fatigue data as a signal, not a diagnosis."
+    },
+    {
+      "key": "kickboxing.generic.018",
+      "sport": "kickboxing",
+      "style": "generic",
+      "category": "round_management",
+      "difficulty": "advanced",
+      "title": "Different round lengths",
+      "question": "Your previous bouts used two-minute rounds; the next event uses three-minute rounds. What should you change in preparation?",
+      "options": [
+        "Practise the new work and recovery schedule while monitoring quality across rounds.",
+        "Keep the old schedule and rely on harder finishing bursts.",
+        "Increase every training session by the same percentage."
+      ],
+      "correct_index": 0,
+      "explanation": "Competition format changes pacing demands, but extending every session is unnecessary. Representative rounds help test sustainable quality.",
+      "takeaway": "Match the format, not every workout."
+    },
+    {
+      "key": "kickboxing.generic.019",
+      "sport": "kickboxing",
+      "style": "generic",
+      "category": "round_management",
+      "difficulty": "intermediate",
+      "title": "The corner estimate",
+      "question": "Your corner thinks the last round was close but has no official scores. Which response is most appropriate?",
+      "options": [
+        "Treat the estimated margin as an official deficit.",
+        "Conserve effort as though the round was already won.",
+        "Use the feedback to improve clear legal scoring without assuming the result."
+      ],
+      "correct_index": 2,
+      "explanation": "Corner assessments are useful but uncertain; they should guide actions rather than be treated as confirmed scorecards.",
+      "takeaway": "Act on evidence, not imagined scores."
+    },
+    {
+      "key": "kickboxing.generic.020",
+      "sport": "kickboxing",
+      "style": "generic",
+      "category": "round_management",
+      "difficulty": "foundational",
+      "title": "The rest interval",
+      "question": "During a supervised round break, which behaviour best supports readiness for the next round?",
+      "options": [
+        "Spend the break rehearsing full-speed combinations.",
+        "Settle your breathing, listen to the corner and prepare for the restart.",
+        "Use the entire break debating the previous exchange."
+      ],
+      "correct_index": 1,
+      "explanation": "The interval is for recovery and concise feedback, not extra work or prolonged analysis.",
+      "takeaway": "Recover and refocus."
+    },
+    {
+      "key": "kickboxing.generic.021",
+      "sport": "kickboxing",
+      "style": "generic",
+      "category": "opponent_assessment",
+      "difficulty": "advanced",
+      "title": "The highlight bias",
+      "question": "An opponent scouting montage contains only successful attacks. What additional footage is most useful for evaluating their typical decisions?",
+      "options": [
+        "Unedited rounds including failed attempts and defensive exchanges.",
+        "More slow-motion replays of the successful attacks.",
+        "A montage of their highest-volume rounds only."
+      ],
+      "correct_index": 0,
+      "explanation": "Highlights select unusual successes and omit the context needed to estimate how often actions work or fail.",
+      "takeaway": "Scout ordinary exchanges, not just highlights."
+    },
+    {
+      "key": "kickboxing.generic.022",
+      "sport": "kickboxing",
+      "style": "generic",
+      "category": "opponent_assessment",
+      "difficulty": "foundational",
+      "title": "The southpaw label",
+      "question": "A new partner adopts the opposite stance to yours. What does that fact alone tell you?",
+      "options": [
+        "Their starting orientation, not their preferred tactics or skill.",
+        "They are most likely to use a counter-striking strategy.",
+        "Their rear-side techniques are necessarily more accurate."
+      ],
+      "correct_index": 0,
+      "explanation": "Stance describes orientation, while tendencies and competence must be observed separately.",
+      "takeaway": "A stance is information, not a prediction."
+    },
+    {
+      "key": "kickboxing.generic.023",
+      "sport": "kickboxing",
+      "style": "generic",
+      "category": "opponent_assessment",
+      "difficulty": "intermediate",
+      "title": "Changing resistance",
+      "question": "A partner lets your drill work easily at first, then begins defending realistically. Your success drops. What is the best interpretation?",
+      "options": [
+        "The technique has become less effective regardless of context.",
+        "The task became more demanding, so compare performance at equivalent resistance.",
+        "The initial practice should be discarded because it was cooperative."
+      ],
+      "correct_index": 1,
+      "explanation": "Increasing resistance changes the difficulty of the task; cooperative practice and live application measure different stages.",
+      "takeaway": "Compare like with like."
+    },
+    {
+      "key": "kickboxing.generic.024",
+      "sport": "kickboxing",
+      "style": "generic",
+      "category": "opponent_assessment",
+      "difficulty": "foundational",
+      "title": "An unfamiliar opponent",
+      "question": "Before a controlled technical spar with someone new, which information should you establish?",
+      "options": [
+        "Their preferred combination and expected round score.",
+        "Whether their stance matches your usual training partners.",
+        "The agreed rules, contact level and training objective."
+      ],
+      "correct_index": 2,
+      "explanation": "Shared boundaries make the session safe and ensure both partners practise the intended task.",
+      "takeaway": "Agree the task before the round."
+    },
+    {
+      "key": "kickboxing.generic.025",
+      "sport": "kickboxing",
+      "style": "generic",
+      "category": "opponent_assessment",
+      "difficulty": "advanced",
+      "title": "The changing sample",
+      "question": "A fighter looks less active in their final rounds, but those rounds mostly come from bouts they were comfortably winning. What should you avoid concluding?",
+      "options": [
+        "That round context should be included in the review.",
+        "That comparable score situations are useful for analysis.",
+        "That late inactivity proves poor conditioning."
+      ],
+      "correct_index": 2,
+      "explanation": "A tactical choice can produce the same activity pattern as fatigue; score context and other evidence are needed to distinguish them.",
+      "takeaway": "Do not confuse strategy with capacity."
+    },
+    {
+      "key": "kickboxing.generic.026",
+      "sport": "kickboxing",
+      "style": "generic",
+      "category": "practice_design",
+      "difficulty": "intermediate",
+      "title": "Two training goals",
+      "question": "Your coach wants to improve decision speed and technical precision. Which session design best helps identify which is limiting performance?",
+      "options": [
+        "Measure execution in a simple task, then add a genuine choice and compare.",
+        "Use only unpredictable rounds and record total success.",
+        "Use only rehearsed sequences and time the fastest repetition."
+      ],
+      "correct_index": 0,
+      "explanation": "Separating a simple execution task from a choice task helps identify where performance declines, though it does not isolate every cause.",
+      "takeaway": "Separate decision demands from execution."
+    },
+    {
+      "key": "kickboxing.generic.027",
+      "sport": "kickboxing",
+      "style": "generic",
+      "category": "practice_design",
+      "difficulty": "advanced",
+      "title": "The retention check",
+      "question": "A new drill produces immediate improvement when your coach supplies a cue before each attempt. Which test best checks whether learning persists?",
+      "options": [
+        "Repeat the drill immediately with the same cue.",
+        "Repeat the task later without the cue and assess independent performance.",
+        "Increase the number of cues until success is consistent."
+      ],
+      "correct_index": 1,
+      "explanation": "Immediate performance with support can overstate learning; a later uncued test helps assess retention.",
+      "takeaway": "Test what remains without coaching."
+    },
+    {
+      "key": "kickboxing.generic.028",
+      "sport": "kickboxing",
+      "style": "generic",
+      "category": "practice_design",
+      "difficulty": "foundational",
+      "title": "The agreed intensity",
+      "question": "Your partner increases contact beyond the agreed level during technical sparring. What is the best response?",
+      "options": [
+        "Pause, re-establish the contact limit and involve the coach if needed.",
+        "Match the new intensity so the exchange stays competitive.",
+        "Switch to passive defence for the remainder of the round."
+      ],
+      "correct_index": 0,
+      "explanation": "Technical sparring depends on shared contact limits. Escalating or continuing under unsafe conditions undermines the task.",
+      "takeaway": "Protect the training agreement."
+    },
+    {
+      "key": "kickboxing.generic.029",
+      "sport": "kickboxing",
+      "style": "generic",
+      "category": "practice_design",
+      "difficulty": "intermediate",
+      "title": "The single camera",
+      "question": "A front-facing video makes your foot positions difficult to distinguish. How should you improve the review?",
+      "options": [
+        "Increase playback speed to see the overall rhythm.",
+        "Infer the hidden foot position from the number of strikes landed.",
+        "Use an additional angle that reveals the relevant movement."
+      ],
+      "correct_index": 2,
+      "explanation": "A view that obscures the movement cannot reliably establish what happened; another angle can improve observation.",
+      "takeaway": "Improve the evidence before correcting."
+    },
+    {
+      "key": "kickboxing.generic.030",
+      "sport": "kickboxing",
+      "style": "generic",
+      "category": "practice_design",
+      "difficulty": "advanced",
+      "title": "The transfer problem",
+      "question": "Your partner-choice drill improves over a month, but open sparring performance does not. What is the next useful coaching step?",
+      "options": [
+        "Increase repetitions of the same drill without changing its demands.",
+        "Identify which information or constraints differ between the drill and open sparring.",
+        "Replace technical practice entirely with unrestricted sparring."
+      ],
+      "correct_index": 1,
+      "explanation": "Improvement within a task may not transfer when opponent choices, distance or timing differ from the competition-like environment.",
+      "takeaway": "Investigate the gap between practice and performance."
     }
   ]
 }
