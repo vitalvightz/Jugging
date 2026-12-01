@@ -3569,6 +3569,516 @@
       "correct_index": 1,
       "explanation": "No single distance eliminates all threats. The useful range changes with the opponent’s behaviour and your options.",
       "takeaway": "Manage relative advantage, not an absolute safe zone."
+    },
+    {
+      "key": "mma.clinch_fighter.001",
+      "sport": "mma",
+      "style": "clinch_fighter",
+      "category": "clinch_entry",
+      "difficulty": "foundational",
+      "title": "Protected arrival",
+      "question": "An opponent backs away and throws a straight punch whenever you reach for a collar tie. What should precede your next clinch attempt?",
+      "options": [
+        "A wider stance before reaching from outside",
+        "A longer reach for the neck",
+        "A guarded entry behind a credible strike or feint"
+      ],
+      "correct_index": 2,
+      "explanation": "A protected entry reduces the time spent reaching without control.",
+      "takeaway": "Earn contact before seeking control."
+    },
+    {
+      "key": "mma.clinch_fighter.002",
+      "sport": "mma",
+      "style": "clinch_fighter",
+      "category": "inside_control",
+      "difficulty": "foundational",
+      "title": "Inside lane",
+      "question": "Both fighters have one arm inside and one outside. Your opponent begins gaining an underhook on the free side. What should you contest?",
+      "options": [
+        "Inside arm position while keeping your base",
+        "A higher grip on their wrist alone",
+        "A second outside grip around their shoulders"
+      ],
+      "correct_index": 0,
+      "explanation": "Inside position can limit their ability to turn or elevate your torso.",
+      "takeaway": "Win the inside lane without sacrificing balance."
+    },
+    {
+      "key": "mma.clinch_fighter.003",
+      "sport": "mma",
+      "style": "clinch_fighter",
+      "category": "posture",
+      "difficulty": "foundational",
+      "title": "Head and hips",
+      "question": "Your head is pulled down during a standing clinch and your feet remain underneath you. What is your first priority?",
+      "options": [
+        "Recover posture using frames and foot position",
+        "Pull harder on their neck from the bent position",
+        "Reach lower for both legs immediately"
+      ],
+      "correct_index": 0,
+      "explanation": "Posture restores your ability to see, balance and defend transitions.",
+      "takeaway": "Restore posture before attacking."
+    },
+    {
+      "key": "mma.clinch_fighter.004",
+      "sport": "mma",
+      "style": "clinch_fighter",
+      "category": "fence_control",
+      "difficulty": "foundational",
+      "title": "Fence arrival",
+      "question": "You guide an opponent towards the fence but they still have space to circle. What should your next step achieve?",
+      "options": [
+        "Reach across their body before moving your feet",
+        "Close their available exit while retaining a stable stance",
+        "Bring both feet together to shorten the distance"
+      ],
+      "correct_index": 1,
+      "explanation": "Positioning limits escape without requiring a desperate grip.",
+      "takeaway": "Control the exit before tightening the grip."
+    },
+    {
+      "key": "mma.clinch_fighter.005",
+      "sport": "mma",
+      "style": "clinch_fighter",
+      "category": "disengagement",
+      "difficulty": "foundational",
+      "title": "Clean release",
+      "question": "The opponent breaks your grip and both fighters regain striking space. What should you do?",
+      "options": [
+        "Recover your guard and stance as contact ends",
+        "Reach immediately for the same grip with both hands",
+        "Remain square while watching their hands"
+      ],
+      "correct_index": 0,
+      "explanation": "The transition out of contact exposes both fighters to strikes.",
+      "takeaway": "Defend the break as an exchange."
+    },
+    {
+      "key": "mma.clinch_fighter.006",
+      "sport": "mma",
+      "style": "clinch_fighter",
+      "category": "striking",
+      "difficulty": "foundational",
+      "title": "Stable knees",
+      "question": "You have a legal body knee available but your opponent is actively turning you. What should come first?",
+      "options": [
+        "Release your controlling arm to increase knee power",
+        "Throw the knee while hopping after them",
+        "Stabilise your position before lifting a foot"
+      ],
+      "correct_index": 2,
+      "explanation": "A knee temporarily reduces your base and can make a turn easier.",
+      "takeaway": "Balance before striking on one leg."
+    },
+    {
+      "key": "mma.clinch_fighter.007",
+      "sport": "mma",
+      "style": "clinch_fighter",
+      "category": "energy_management",
+      "difficulty": "foundational",
+      "title": "Grip economy",
+      "question": "You are squeezing a static clinch but the opponent is not moving or conceding position. What should change?",
+      "options": [
+        "Release all contact whenever resistance increases",
+        "Use enough grip to retain control and seek a productive action",
+        "Increase squeezing effort until the round ends"
+      ],
+      "correct_index": 1,
+      "explanation": "Constant maximal tension consumes energy without necessarily improving position.",
+      "takeaway": "Spend effort on positional gains."
+    },
+    {
+      "key": "mma.clinch_fighter.008",
+      "sport": "mma",
+      "style": "clinch_fighter",
+      "category": "rules",
+      "difficulty": "foundational",
+      "title": "Legal control",
+      "question": "Your opponent is escaping along the fence and your hand brushes the mesh. What is the legal response?",
+      "options": [
+        "Reposition your feet and use legal body contact",
+        "Grip the mesh until your other hand secures control",
+        "Hook fingers through the mesh briefly"
+      ],
+      "correct_index": 0,
+      "explanation": "Grabbing the fence is a foul under unified MMA rules.",
+      "takeaway": "Control the opponent, not the cage."
+    },
+    {
+      "key": "mma.clinch_fighter.009",
+      "sport": "mma",
+      "style": "clinch_fighter",
+      "category": "balance",
+      "difficulty": "foundational",
+      "title": "Base width",
+      "question": "Your opponent repeatedly moves you sideways when your feet cross in the clinch. What should you correct?",
+      "options": [
+        "Increase upper-body pulling force",
+        "Move with uncrossed steps and a recoverable base",
+        "Keep your feet fixed and lean against the movement"
+      ],
+      "correct_index": 1,
+      "explanation": "Crossed feet can reduce the ability to resist lateral force.",
+      "takeaway": "Move your base with the exchange."
+    },
+    {
+      "key": "mma.clinch_fighter.010",
+      "sport": "mma",
+      "style": "clinch_fighter",
+      "category": "defensive_readiness",
+      "difficulty": "foundational",
+      "title": "Wrist threat",
+      "question": "The opponent frees a hand near your head while you hold a body grip. What should you account for?",
+      "options": [
+        "Only whether their feet are square",
+        "Only the strength of your body grip",
+        "Their available strike and your defensive position"
+      ],
+      "correct_index": 2,
+      "explanation": "A body grip does not automatically remove striking threats.",
+      "takeaway": "Track the free hand."
+    },
+    {
+      "key": "mma.clinch_fighter.011",
+      "sport": "mma",
+      "style": "clinch_fighter",
+      "category": "clinch_entry",
+      "difficulty": "intermediate",
+      "title": "Underhook reversal",
+      "question": "Your back is on the fence and you gain an underhook but your opponent still controls your head position. What should you seek next?",
+      "options": [
+        "Step both feet outside your opponent's stance at once",
+        "Improve head and foot position before attempting the turn",
+        "Force the turn using the underhook alone"
+      ],
+      "correct_index": 1,
+      "explanation": "An underhook is useful but does not guarantee leverage without supporting position.",
+      "takeaway": "Build the turn with your whole body."
+    },
+    {
+      "key": "mma.clinch_fighter.012",
+      "sport": "mma",
+      "style": "clinch_fighter",
+      "category": "inside_control",
+      "difficulty": "intermediate",
+      "title": "Strike window",
+      "question": "Your opponent blocks your short punches by controlling both wrists. What is the best adjustment?",
+      "options": [
+        "Throw wider punches through the same grips",
+        "Recover a useful hand position before choosing a strike",
+        "Lean backwards to increase punching distance while held"
+      ],
+      "correct_index": 1,
+      "explanation": "Hand control limits available striking lines; changing position creates a better opportunity.",
+      "takeaway": "Free the striking line first."
+    },
+    {
+      "key": "mma.clinch_fighter.013",
+      "sport": "mma",
+      "style": "clinch_fighter",
+      "category": "posture",
+      "difficulty": "intermediate",
+      "title": "Level change",
+      "question": "An opponent widens their base and lowers their hips as you threaten a body-lock takedown. What should guide your response?",
+      "options": [
+        "Choose a different attack or reset based on their new base",
+        "Repeat the same lift with greater effort",
+        "Commit to lifting before improving your grip"
+      ],
+      "correct_index": 0,
+      "explanation": "A defensive change alters the leverage available for the original attack.",
+      "takeaway": "Attack the position that exists now."
+    },
+    {
+      "key": "mma.clinch_fighter.014",
+      "sport": "mma",
+      "style": "clinch_fighter",
+      "category": "fence_control",
+      "difficulty": "intermediate",
+      "title": "Fence escape",
+      "question": "You are pinned against the fence with a stable stance but no inside control. Which action best prepares an escape?",
+      "options": [
+        "Turn your back before clearing their grips",
+        "Recover inside position and create an angle",
+        "Push straight back against the fence"
+      ],
+      "correct_index": 1,
+      "explanation": "Inside control and an angle can create space without exposing your back unnecessarily.",
+      "takeaway": "Build an exit before taking it."
+    },
+    {
+      "key": "mma.clinch_fighter.015",
+      "sport": "mma",
+      "style": "clinch_fighter",
+      "category": "disengagement",
+      "difficulty": "intermediate",
+      "title": "Failed trip",
+      "question": "Your attempted trip fails and your opponent regains both feet. You remain upright with contact. What should you do?",
+      "options": [
+        "Recover your base and reassess the next opening",
+        "Continue pulling in the original direction regardless of resistance",
+        "Repeat the trip before your feet recover"
+      ],
+      "correct_index": 0,
+      "explanation": "A failed attack changes balance and may create a counter opportunity for the opponent.",
+      "takeaway": "Reset leverage after a failed attack."
+    },
+    {
+      "key": "mma.clinch_fighter.016",
+      "sport": "mma",
+      "style": "clinch_fighter",
+      "category": "striking",
+      "difficulty": "intermediate",
+      "title": "Head pressure",
+      "question": "Your opponent uses head position to turn your face away while controlling an arm. What is the better adjustment?",
+      "options": [
+        "Recover alignment with legal frames and footwork",
+        "Twist your neck harder against the pressure",
+        "Ignore the head position and pull their arm"
+      ],
+      "correct_index": 0,
+      "explanation": "Alignment helps restore vision and reduces the leverage used to turn your upper body.",
+      "takeaway": "Fix alignment rather than fighting with the neck."
+    },
+    {
+      "key": "mma.clinch_fighter.017",
+      "sport": "mma",
+      "style": "clinch_fighter",
+      "category": "energy_management",
+      "difficulty": "intermediate",
+      "title": "Hand fighting",
+      "question": "You win a wrist grip but your opponent immediately replaces it with inside control. What should you prioritise?",
+      "options": [
+        "Hold the wrist with both hands regardless of torso position",
+        "Follow the wrist even if your elbow flares away",
+        "Maintain useful inside position rather than chasing the same wrist"
+      ],
+      "correct_index": 2,
+      "explanation": "A grip is valuable only if it supports the wider positional objective.",
+      "takeaway": "Value position over possession of a hand."
+    },
+    {
+      "key": "mma.clinch_fighter.018",
+      "sport": "mma",
+      "style": "clinch_fighter",
+      "category": "rules",
+      "difficulty": "intermediate",
+      "title": "Clinch denial",
+      "question": "An opponent frames against your shoulders whenever you close distance. What is the better response?",
+      "options": [
+        "Drive straight through the frame with your head down",
+        "Reach over both frames from the same distance",
+        "Address the frame and change the entry angle"
+      ],
+      "correct_index": 2,
+      "explanation": "Frames manage distance; changing the line of entry can reduce their effectiveness.",
+      "takeaway": "Solve the frame before forcing contact."
+    },
+    {
+      "key": "mma.clinch_fighter.019",
+      "sport": "mma",
+      "style": "clinch_fighter",
+      "category": "balance",
+      "difficulty": "intermediate",
+      "title": "Fence scoring",
+      "question": "You hold an opponent against the fence but they land the cleaner legal strikes. What should you change?",
+      "options": [
+        "Increase grip pressure without changing the exchange",
+        "Create effective offence while defending their strikes",
+        "Maintain the hold because fence time guarantees the round"
+      ],
+      "correct_index": 1,
+      "explanation": "Effective striking and grappling take priority over control alone in MMA judging.",
+      "takeaway": "Make control produce effective offence."
+    },
+    {
+      "key": "mma.clinch_fighter.020",
+      "sport": "mma",
+      "style": "clinch_fighter",
+      "category": "defensive_readiness",
+      "difficulty": "intermediate",
+      "title": "Transition choice",
+      "question": "You secure a takedown but the opponent begins standing immediately using the fence. What should guide your next decision?",
+      "options": [
+        "Retain safe control or disengage according to the available position",
+        "Force the original takedown grip regardless of their movement",
+        "Release your base to chase a submission immediately"
+      ],
+      "correct_index": 0,
+      "explanation": "A changing position requires reassessment rather than attachment to the original technique.",
+      "takeaway": "Follow the transition, not the original plan."
+    },
+    {
+      "key": "mma.clinch_fighter.021",
+      "sport": "mma",
+      "style": "clinch_fighter",
+      "category": "clinch_entry",
+      "difficulty": "advanced",
+      "title": "Reaction chain",
+      "question": "Your opponent consistently pulls their hips back when you threaten a takedown from the clinch, opening striking space. What should you test?",
+      "options": [
+        "A legal strike in the opening while maintaining defensive readiness",
+        "A deeper commitment to the same takedown regardless of distance",
+        "A prolonged squeeze without using the reaction"
+      ],
+      "correct_index": 0,
+      "explanation": "The defensive reaction may create a different offensive opportunity.",
+      "takeaway": "Use the reaction to choose the next attack."
+    },
+    {
+      "key": "mma.clinch_fighter.022",
+      "sport": "mma",
+      "style": "clinch_fighter",
+      "category": "inside_control",
+      "difficulty": "advanced",
+      "title": "Turn timing",
+      "question": "An opponent resists your turn by stepping hard in the opposite direction. What is the best next decision?",
+      "options": [
+        "Release both grips and turn independently",
+        "Keep forcing the original turn at maximum effort",
+        "Reassess whether their weight shift creates another controlled direction"
+      ],
+      "correct_index": 2,
+      "explanation": "A change in weight distribution can alter which direction is available.",
+      "takeaway": "Let resistance inform the next direction."
+    },
+    {
+      "key": "mma.clinch_fighter.023",
+      "sport": "mma",
+      "style": "clinch_fighter",
+      "category": "posture",
+      "difficulty": "advanced",
+      "title": "Counter trip awareness",
+      "question": "You are preparing an inside trip but feel your supporting leg being challenged. What should take priority?",
+      "options": [
+        "Lift your supporting foot to accelerate the trip",
+        "Recover a stable base before committing further",
+        "Pull harder while leaving the supporting leg exposed"
+      ],
+      "correct_index": 1,
+      "explanation": "A compromised supporting leg can turn your attack into a counter opportunity.",
+      "takeaway": "Protect the base that makes the attack possible."
+    },
+    {
+      "key": "mma.clinch_fighter.024",
+      "sport": "mma",
+      "style": "clinch_fighter",
+      "category": "fence_control",
+      "difficulty": "advanced",
+      "title": "Layered defence",
+      "question": "An opponent alternates short strikes and level changes from a loose clinch. What is the most useful defensive approach?",
+      "options": [
+        "Keep both hands low throughout the exchange",
+        "Maintain adaptable posture and hand position that address both threats",
+        "Commit both hands high whenever a strike is shown"
+      ],
+      "correct_index": 1,
+      "explanation": "Overcommitting to either threat can expose the other.",
+      "takeaway": "Defend the transition between threats."
+    },
+    {
+      "key": "mma.clinch_fighter.025",
+      "sport": "mma",
+      "style": "clinch_fighter",
+      "category": "disengagement",
+      "difficulty": "advanced",
+      "title": "False opening",
+      "question": "The opponent repeatedly offers an underhook lane then turns you as you reach deeply for it. What should change?",
+      "options": [
+        "Abandon all inside control for the rest of the round",
+        "Enter with better base and test the reaction before committing",
+        "Reach deeper and faster on every attempt"
+      ],
+      "correct_index": 1,
+      "explanation": "An apparent opening may be used to provoke an overextended entry.",
+      "takeaway": "Verify the opening before investing position."
+    },
+    {
+      "key": "mma.clinch_fighter.026",
+      "sport": "mma",
+      "style": "clinch_fighter",
+      "category": "striking",
+      "difficulty": "advanced",
+      "title": "Control tradeoff",
+      "question": "You can maintain fence control with a strong grip or attempt a strike that would release your only useful underhook. What should determine your choice?",
+      "options": [
+        "Never strike while holding an underhook",
+        "Always release the underhook to maximise strike volume",
+        "Whether the striking opportunity justifies the positional risk"
+      ],
+      "correct_index": 2,
+      "explanation": "The value of a strike depends on its opportunity and the control surrendered.",
+      "takeaway": "Price the positional cost of offence."
+    },
+    {
+      "key": "mma.clinch_fighter.027",
+      "sport": "mma",
+      "style": "clinch_fighter",
+      "category": "energy_management",
+      "difficulty": "advanced",
+      "title": "Fatigue signal",
+      "question": "Late in the round your clinch entries remain effective but your posture collapses during extended holds. What is the best adaptation?",
+      "options": [
+        "Use shorter productive exchanges and recover posture between them",
+        "Increase maximal grip tension to compensate",
+        "Extend each hold to build more fatigue resistance during the bout"
+      ],
+      "correct_index": 0,
+      "explanation": "Shorter exchanges can preserve useful work when sustained posture deteriorates.",
+      "takeaway": "Adjust duration when control quality falls."
+    },
+    {
+      "key": "mma.clinch_fighter.028",
+      "sport": "mma",
+      "style": "clinch_fighter",
+      "category": "rules",
+      "difficulty": "advanced",
+      "title": "Exit prediction",
+      "question": "The opponent usually punches immediately after separating from your clinch. How should you change your release?",
+      "options": [
+        "Release both hands and step straight back without a guard",
+        "Hold the clinch indefinitely regardless of position",
+        "Plan a guarded exit with an angle when available"
+      ],
+      "correct_index": 2,
+      "explanation": "A predictable break attack can be addressed by preparing defence before release.",
+      "takeaway": "Plan the exit before letting go."
+    },
+    {
+      "key": "mma.clinch_fighter.029",
+      "sport": "mma",
+      "style": "clinch_fighter",
+      "category": "balance",
+      "difficulty": "advanced",
+      "title": "Opponent adjustment",
+      "question": "Your opponent stops accepting fence exchanges and begins circling early when you approach. What should you change?",
+      "options": [
+        "Chase their shoulders with extended arms",
+        "Increase clinch grip strength before contact is established",
+        "Use positioning and credible threats to limit exits before seeking contact"
+      ],
+      "correct_index": 2,
+      "explanation": "The problem has shifted from holding contact to obtaining it.",
+      "takeaway": "Adapt the entry when the opponent adapts the exit."
+    },
+    {
+      "key": "mma.clinch_fighter.030",
+      "sport": "mma",
+      "style": "clinch_fighter",
+      "category": "defensive_readiness",
+      "difficulty": "advanced",
+      "title": "Round decision",
+      "question": "You are unsure whether you are ahead late in a close round and have stable fence control without effective offence. What should guide your next action?",
+      "options": [
+        "Force a high-risk takedown regardless of the opponent's base",
+        "Assume the hold has secured the round",
+        "Seek a credible scoring opportunity without abandoning defensive control"
+      ],
+      "correct_index": 2,
+      "explanation": "Control alone is not a reliable substitute for effective offence, and uncertainty does not justify reckless commitment.",
+      "takeaway": "Create scoring value without gambling position."
     }
   ]
 }
