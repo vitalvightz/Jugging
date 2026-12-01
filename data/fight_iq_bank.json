@@ -9179,6 +9179,516 @@
       "correct_index": 1,
       "explanation": "Improvement within a task may not transfer when opponent choices, distance or timing differ from the competition-like environment.",
       "takeaway": "Investigate the gap between practice and performance."
+    },
+    {
+      "key": "boxing.generic.031",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "judging_nuance",
+      "difficulty": "foundational",
+      "title": "The ten-point system",
+      "question": "Under the ten-point must system, does a boxer receive ten points for every clean punch landed?",
+      "options": [
+        "Yes, each clean punch contributes ten points.",
+        "Only punches landed during the final minute receive ten points.",
+        "No, judges award a round score based on the round as a whole."
+      ],
+      "correct_index": 2,
+      "explanation": "The ten-point must system scores the round, not individual punches on a ten-point scale.",
+      "takeaway": "Understand how the round is scored."
+    },
+    {
+      "key": "boxing.generic.032",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "judging_nuance",
+      "difficulty": "foundational",
+      "title": "A loud reaction",
+      "question": "The crowd cheers a punch that visibly misses. What should a boxer use to evaluate the exchange?",
+      "options": [
+        "Whether a legal scoring blow actually connected.",
+        "The intensity of the crowd reaction.",
+        "Whether the opponent looked uncomfortable afterward."
+      ],
+      "correct_index": 0,
+      "explanation": "Audience noise is not evidence of a legal scoring blow. Review the contact and surrounding action.",
+      "takeaway": "Do not confuse noise with scoring."
+    },
+    {
+      "key": "boxing.generic.033",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "judging_nuance",
+      "difficulty": "intermediate",
+      "title": "Two different rulebooks",
+      "question": "You are moving from amateur to professional boxing. What should you check before interpreting a closely contested round?",
+      "options": [
+        "The number of clean punches needed to guarantee a round.",
+        "The judging criteria and regulations of the new contest.",
+        "Whether the same number of rounds will make your previous scoring strategy transferable."
+      ],
+      "correct_index": 1,
+      "explanation": "Different organisations and contest formats can apply different criteria and priorities. No fixed punch count guarantees a round.",
+      "takeaway": "Learn the rules of the actual contest."
+    },
+    {
+      "key": "boxing.generic.034",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "judging_nuance",
+      "difficulty": "intermediate",
+      "title": "The interrupted round",
+      "question": "A referee deducts a point from you during a close round. How should you incorporate that into your corner discussion?",
+      "options": [
+        "Assume the deduction automatically determines the whole bout.",
+        "Distinguish your performance in the round from the penalty and adjust legally.",
+        "Evaluate the round as if the deduction had not happened."
+      ],
+      "correct_index": 1,
+      "explanation": "A deduction can change the score independently of boxing quality. The corner should consider both and correct the infringement.",
+      "takeaway": "Account for penalties without losing your tactical focus."
+    },
+    {
+      "key": "boxing.generic.035",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "judging_nuance",
+      "difficulty": "advanced",
+      "title": "Three separate rounds",
+      "question": "On review, you clearly win two rounds narrowly but lose a third heavily. Why is adding all the landed punches across the bout insufficient to determine the result?",
+      "options": [
+        "Judges score individual rounds and the margins or deductions can matter.",
+        "The total punch count is relevant only in the last round.",
+        "A decisive single round automatically outweighs two narrow rounds."
+      ],
+      "correct_index": 0,
+      "explanation": "Round-based scoring depends on the individual round scores, not a single cumulative punch total.",
+      "takeaway": "Analyse round scores before aggregate statistics."
+    },
+    {
+      "key": "boxing.generic.036",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "ring_geometry",
+      "difficulty": "foundational",
+      "title": "A usable exit",
+      "question": "Your back is near a corner and a partner is in front of you during technical sparring. What should you notice before moving?",
+      "options": [
+        "Which direction you usually move in centre ring.",
+        "How far you can step straight backward before reaching the ropes.",
+        "Where there is open space and whether your partner can intercept it."
+      ],
+      "correct_index": 2,
+      "explanation": "The corner limits movement in more than one direction. Space and the partner’s position determine which exit is viable.",
+      "takeaway": "Recognise the available space first."
+    },
+    {
+      "key": "boxing.generic.037",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "ring_geometry",
+      "difficulty": "intermediate",
+      "title": "Moving without escape",
+      "question": "You circle for several seconds but remain the same distance from the ropes. What does this suggest?",
+      "options": [
+        "Your movement has necessarily prevented the opponent from controlling space.",
+        "Movement has not yet improved your ring position.",
+        "You need to increase the number of steps in the same direction."
+      ],
+      "correct_index": 1,
+      "explanation": "Movement should be evaluated by the space and options it creates, not just its duration.",
+      "takeaway": "Measure movement by its effect."
+    },
+    {
+      "key": "boxing.generic.038",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "ring_geometry",
+      "difficulty": "intermediate",
+      "title": "The crossed line",
+      "question": "During a footwork drill, your feet repeatedly cross and you struggle to stop when your partner changes direction. What should the coach assess first?",
+      "options": [
+        "Whether you can complete the same route faster without a partner.",
+        "Whether a longer step would cover more ground.",
+        "Whether the chosen footwork preserves balance and the ability to redirect."
+      ],
+      "correct_index": 2,
+      "explanation": "Being able to stop and redirect matters in a changing exchange. Speed without balance may reduce usable options.",
+      "takeaway": "Keep movement adaptable."
+    },
+    {
+      "key": "boxing.generic.039",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "ring_geometry",
+      "difficulty": "advanced",
+      "title": "The apparent centre",
+      "question": "Your opponent stands near centre ring, but you consistently have open exits and they struggle to follow your movement. How should you assess ring control?",
+      "options": [
+        "Assess who dictates usable space and exchange conditions, not just centre occupancy.",
+        "Award control automatically to the boxer nearest the geometric centre.",
+        "Use the total distance travelled as the main measure."
+      ],
+      "correct_index": 0,
+      "explanation": "Physical location is only part of spatial control. The ability to dictate effective movement and exchanges provides additional context.",
+      "takeaway": "Control is functional, not just geographical."
+    },
+    {
+      "key": "boxing.generic.040",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "ring_geometry",
+      "difficulty": "advanced",
+      "title": "When the ropes help",
+      "question": "In a supervised drill, a boxer near the ropes remains balanced, has a clear lateral exit and is scoring effectively. What is the best coaching assessment?",
+      "options": [
+        "Require a return to centre before allowing any further scoring action.",
+        "Treat the successful exchanges as proof that staying on the ropes is always preferable.",
+        "Evaluate the actual scoring, defensive risk and exit options before demanding a reset."
+      ],
+      "correct_index": 2,
+      "explanation": "Position carries risk, but its tactical value depends on the actual conditions. Neither a fixed positional rule nor one successful sequence is sufficient.",
+      "takeaway": "Judge position together with its risks."
+    },
+    {
+      "key": "boxing.generic.041",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "exchange_evaluation",
+      "difficulty": "foundational",
+      "title": "A defended finish",
+      "question": "Your coach counts a combination as complete only when you regain a balanced guard. Why?",
+      "options": [
+        "The exchange includes the ability to defend after attacking.",
+        "Regaining guard adds another scoring punch to the combination.",
+        "It ensures every combination must end with a retreat."
+      ],
+      "correct_index": 0,
+      "explanation": "Finishing a combination in a defensible position is part of executing it effectively. It does not add a scoring blow or mandate a particular exit.",
+      "takeaway": "An exchange does not end at the last punch."
+    },
+    {
+      "key": "boxing.generic.042",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "exchange_evaluation",
+      "difficulty": "foundational",
+      "title": "The second glance",
+      "question": "On video, a punch seems to land cleanly from one angle but the glove may have blocked it. What should you do?",
+      "options": [
+        "Check another angle if available or label the contact uncertain.",
+        "Record it as clean because it appeared to land first.",
+        "Record it as blocked because there is any uncertainty."
+      ],
+      "correct_index": 0,
+      "explanation": "Unclear footage does not justify a confident classification. Consistent uncertainty labels protect the reliability of review.",
+      "takeaway": "Do not manufacture certainty from poor footage."
+    },
+    {
+      "key": "boxing.generic.043",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "exchange_evaluation",
+      "difficulty": "intermediate",
+      "title": "First versus final action",
+      "question": "A boxer lands the first punch in five exchanges but concedes clean returns in four. What should their coach review?",
+      "options": [
+        "Only the speed of the opening punch.",
+        "The complete exchange, including what happens after the first connection.",
+        "Only whether the boxer initiated the exchange."
+      ],
+      "correct_index": 1,
+      "explanation": "An initial scoring action is useful, but subsequent responses affect the total exchange outcome. Review both sides of the sequence.",
+      "takeaway": "Evaluate the whole exchange."
+    },
+    {
+      "key": "boxing.generic.044",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "exchange_evaluation",
+      "difficulty": "advanced",
+      "title": "A change in defence count",
+      "question": "Your defence count falls in round two while the opponent also attempts fewer punches. Which metric best helps determine whether your defence actually improved?",
+      "options": [
+        "The absolute number of defensive movements alone.",
+        "Your own punch attempts divided by defensive movements.",
+        "Successful defences and clean concessions relative to the attacks faced."
+      ],
+      "correct_index": 2,
+      "explanation": "Defensive activity depends partly on the attacks faced. Opportunity-adjusted measures and clean concessions make comparisons more meaningful.",
+      "takeaway": "Compare defence against the opportunities it faced."
+    },
+    {
+      "key": "boxing.generic.045",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "exchange_evaluation",
+      "difficulty": "advanced",
+      "title": "The combination average",
+      "question": "Your single punches score consistently, but the third and fourth punches in longer combinations are frequently blocked. What is the most informative review?",
+      "options": [
+        "Compare only the total number of combinations thrown.",
+        "Break down outcomes by punch position within combinations and the context of each attempt.",
+        "Compare the average number of punches per combination regardless of contact."
+      ],
+      "correct_index": 1,
+      "explanation": "An aggregate can hide where effectiveness declines. Sequence-level review helps identify which parts of an attack need adjustment.",
+      "takeaway": "Find where the sequence loses effectiveness."
+    },
+    {
+      "key": "boxing.generic.046",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "competitive_pacing",
+      "difficulty": "foundational",
+      "title": "The breathing reset",
+      "question": "During a supervised low-intensity round, you notice you hold your breath during combinations. What should you practise?",
+      "options": [
+        "Coordinating breathing with actions while maintaining comfortable recovery between exchanges.",
+        "Holding your breath until every combination finishes.",
+        "Increasing the pace to get the combination over with sooner."
+      ],
+      "correct_index": 0,
+      "explanation": "Unnecessary breath-holding can make a manageable task more demanding. Breathing practice should support relaxed, controlled execution.",
+      "takeaway": "Practise breathing as part of the skill."
+    },
+    {
+      "key": "boxing.generic.047",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "competitive_pacing",
+      "difficulty": "intermediate",
+      "title": "The pace mismatch",
+      "question": "Your opponent starts much faster than your usual pace. Your corner wants you to remain effective across the bout. What should guide your response?",
+      "options": [
+        "Matching the opponent’s punch frequency for the rest of the round.",
+        "Maintaining your usual punch frequency even when the exchange conditions change.",
+        "The scoring opportunities, defensive demands and effort you can sustain."
+      ],
+      "correct_index": 2,
+      "explanation": "Pacing is responsive to the contest. Neither copying the opponent nor rigidly following a preset rate ensures effective performance.",
+      "takeaway": "Respond to the contest, not a fixed tempo."
+    },
+    {
+      "key": "boxing.generic.048",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "competitive_pacing",
+      "difficulty": "intermediate",
+      "title": "The late-round drift",
+      "question": "Your punch attempts remain steady late in a round, but your recoveries become slower and less balanced. What is the most relevant concern?",
+      "options": [
+        "Your pacing is unchanged because the punch count is stable.",
+        "Your accuracy must improve because the number of punches has not changed.",
+        "Your technical quality and defensive readiness are falling despite stable output."
+      ],
+      "correct_index": 2,
+      "explanation": "Stable output can conceal changes in movement and defensive quality. Observe how execution changes under fatigue.",
+      "takeaway": "Track quality under fatigue, not just volume."
+    },
+    {
+      "key": "boxing.generic.049",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "competitive_pacing",
+      "difficulty": "advanced",
+      "title": "Energy spent without exchanges",
+      "question": "You feel unusually tired after a round with few punches. Video shows frequent unnecessary bouncing and repeated direction changes. What should you investigate?",
+      "options": [
+        "Only your punching power, because movement cannot explain fatigue.",
+        "The energy cost and tactical benefit of movement between exchanges.",
+        "Whether you should throw more punches to match your movement rate."
+      ],
+      "correct_index": 1,
+      "explanation": "Boxing involves continuous movement as well as punching. Non-scoring activity can have a meaningful cost without always providing a tactical benefit.",
+      "takeaway": "Make movement earn its energy cost."
+    },
+    {
+      "key": "boxing.generic.050",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "competitive_pacing",
+      "difficulty": "advanced",
+      "title": "The early surge",
+      "question": "A planned opening burst creates a clear scoring advantage but leaves you less able to defend in the middle of the round. What should your coach assess?",
+      "options": [
+        "Whether the early benefit outweighs the later loss of effective performance.",
+        "Whether the burst creates the highest opening punch count.",
+        "Whether the burst should be removed solely because it produces fatigue."
+      ],
+      "correct_index": 0,
+      "explanation": "A pacing strategy should be assessed across its full time course. Early success and later defensive decline both matter.",
+      "takeaway": "Evaluate the complete cost of a pace decision."
+    },
+    {
+      "key": "boxing.generic.051",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "rules_and_safety",
+      "difficulty": "foundational",
+      "title": "After a knockdown",
+      "question": "You score a knockdown in a sanctioned bout. What is your responsibility while the referee assesses your opponent?",
+      "options": [
+        "Return to your own corner and wait for your coach’s direction.",
+        "Follow the referee’s direction and wait for permission to resume.",
+        "Prepare to resume as soon as your opponent stands."
+      ],
+      "correct_index": 1,
+      "explanation": "The referee controls the count, positioning and restart. Standing up does not itself authorise further boxing.",
+      "takeaway": "Let the referee control the restart."
+    },
+    {
+      "key": "boxing.generic.052",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "rules_and_safety",
+      "difficulty": "foundational",
+      "title": "Equipment problem",
+      "question": "Your mouthguard becomes dislodged during a supervised sparring exchange. What should you do?",
+      "options": [
+        "Stop the drill and notify the coach so it can be corrected.",
+        "Finish the exchange while holding it with your teeth.",
+        "Move away briefly and continue before checking it."
+      ],
+      "correct_index": 0,
+      "explanation": "Protective equipment must function correctly. Technical practice can be paused and safely restarted after correction.",
+      "takeaway": "Correct equipment problems before continuing."
+    },
+    {
+      "key": "boxing.generic.053",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "rules_and_safety",
+      "difficulty": "intermediate",
+      "title": "An accidental clash",
+      "question": "An accidental head clash occurs in a bout and the referee calls time. What is your immediate priority?",
+      "options": [
+        "Decide whether the clash was intentional and argue your case immediately.",
+        "Treat the interruption as an ordinary break and begin moving into position to restart.",
+        "Follow instructions and allow the officials to assess the situation."
+      ],
+      "correct_index": 2,
+      "explanation": "Officials determine the appropriate response to a clash, including medical assessment if required. A boxer should cooperate rather than assume a restart.",
+      "takeaway": "Follow the official assessment."
+    },
+    {
+      "key": "boxing.generic.054",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "rules_and_safety",
+      "difficulty": "intermediate",
+      "title": "The warning pattern",
+      "question": "A referee warns you twice for the same infringement. What should your corner prioritise?",
+      "options": [
+        "Reduce your overall activity while retaining the same action.",
+        "Identify and correct the specific action causing the warning.",
+        "Change your ring position but leave the warned technique unchanged."
+      ],
+      "correct_index": 1,
+      "explanation": "Repeated infringement can lead to penalties or disqualification. Address the action itself rather than making unrelated changes.",
+      "takeaway": "Correct the behaviour that risks penalties."
+    },
+    {
+      "key": "boxing.generic.055",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "rules_and_safety",
+      "difficulty": "advanced",
+      "title": "A compromised boxer",
+      "question": "During sparring, your partner becomes confused and unsteady after contact. The round is nearly finished. What is the correct action?",
+      "options": [
+        "Complete the round at a lower intensity and reassess afterward.",
+        "Give the partner a brief rest and restart if they say they feel ready.",
+        "Stop immediately, alert the coach and arrange prompt medical assessment."
+      ],
+      "correct_index": 2,
+      "explanation": "Confusion and unsteadiness following contact are possible concussion signs. Continuing or relying on immediate self-assessment is unsafe.",
+      "takeaway": "Suspected concussion means stop and seek assessment."
+    },
+    {
+      "key": "boxing.generic.056",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "coaching_and_review",
+      "difficulty": "foundational",
+      "title": "One observable goal",
+      "question": "Your coach asks you to improve a technical sparring round. Which goal is easiest to evaluate?",
+      "options": [
+        "Regain a stable stance after each completed exchange.",
+        "Look more confident throughout the round.",
+        "Become a more complete boxer by the end of the session."
+      ],
+      "correct_index": 0,
+      "explanation": "A specific observable behaviour provides a clearer feedback target than a broad subjective aim.",
+      "takeaway": "Choose a goal you can observe."
+    },
+    {
+      "key": "boxing.generic.057",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "coaching_and_review",
+      "difficulty": "intermediate",
+      "title": "A biased highlight reel",
+      "question": "You review only clips where your combinations succeeded. What should you add to understand your performance?",
+      "options": [
+        "More successful clips from the same round.",
+        "Comparable failed attempts and the exchanges that followed.",
+        "Highlights from a boxer who uses a similar style."
+      ],
+      "correct_index": 1,
+      "explanation": "Selecting only successes hides the circumstances associated with failure. Comparable unsuccessful attempts provide useful contrast.",
+      "takeaway": "Review failures as well as highlights."
+    },
+    {
+      "key": "boxing.generic.058",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "coaching_and_review",
+      "difficulty": "advanced",
+      "title": "The coach disagreement",
+      "question": "Two coaches code the same round and disagree frequently on whether punches landed cleanly. What should happen before comparing athletes using those data?",
+      "options": [
+        "Average the two totals and use them without further checks.",
+        "Agree on coding definitions and test whether independent ratings become consistent.",
+        "Use the higher count when the footage appears unclear."
+      ],
+      "correct_index": 1,
+      "explanation": "Unreliable measurement can produce misleading comparisons. Clear definitions and agreement checks improve the quality of feedback.",
+      "takeaway": "Standardise measurement before ranking performance."
+    },
+    {
+      "key": "boxing.generic.059",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "coaching_and_review",
+      "difficulty": "advanced",
+      "title": "The changing partner",
+      "question": "A new defensive habit appears successful against one predictable partner but disappears against several different partners. What should the next practice block assess?",
+      "options": [
+        "Whether more repetitions against the predictable partner increase success further.",
+        "Whether the habit looks cleaner in a fixed shadowboxing sequence.",
+        "Whether the habit transfers to varied, controlled opponent behaviours."
+      ],
+      "correct_index": 2,
+      "explanation": "Performance against one partner may reflect familiarity rather than a robust skill. Safe variation tests whether the behaviour generalises.",
+      "takeaway": "Test adaptability beyond one partner."
+    },
+    {
+      "key": "boxing.generic.060",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "coaching_and_review",
+      "difficulty": "foundational",
+      "title": "Separate effort from execution",
+      "question": "After a hard technical session, you feel exhausted. What is the best evidence that the targeted boxing skill improved?",
+      "options": [
+        "Observable improvement in the skill during a comparable drill.",
+        "A higher level of exhaustion than last time.",
+        "A longer session than the previous one."
+      ],
+      "correct_index": 0,
+      "explanation": "Fatigue measures demand, not skill acquisition. Comparable performance evidence better addresses the learning goal.",
+      "takeaway": "Evaluate learning through performance."
     }
   ]
 }
