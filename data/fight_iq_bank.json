@@ -2549,6 +2549,516 @@
       "correct_index": 2,
       "explanation": "Purposeful movement and selective effort preserve later options.",
       "takeaway": "Control pace without surrendering awareness."
+    },
+    {
+      "key": "mma.counter_striker.001",
+      "sport": "mma",
+      "style": "counter_striker",
+      "category": "attack_recognition",
+      "difficulty": "foundational",
+      "title": "Reading commitment",
+      "question": "A rival flicks a jab without shifting weight, then steps in behind a second jab. Which cue best supports a committed counter?",
+      "options": [
+        "The first glove twitch",
+        "The forward step and closing distance",
+        "The sound of the first jab"
+      ],
+      "correct_index": 1,
+      "explanation": "A change in distance gives better evidence of an actual entry than a glove twitch alone.",
+      "takeaway": "Read the entry, not just the hands."
+    },
+    {
+      "key": "mma.counter_striker.002",
+      "sport": "mma",
+      "style": "counter_striker",
+      "category": "attack_recognition",
+      "difficulty": "intermediate",
+      "title": "False opening",
+      "question": "An opponent drops their lead hand but remains outside your reach. What is the best response?",
+      "options": [
+        "Probe the distance without committing",
+        "Launch a full rear straight",
+        "Step into a prolonged exchange"
+      ],
+      "correct_index": 0,
+      "explanation": "An apparent opening is not necessarily reachable or safe to attack.",
+      "takeaway": "Check reach before taking the bait."
+    },
+    {
+      "key": "mma.counter_striker.003",
+      "sport": "mma",
+      "style": "counter_striker",
+      "category": "attack_recognition",
+      "difficulty": "advanced",
+      "title": "Exit recognition",
+      "question": "A rival finishes a kick and immediately regains stance outside your reach. What should you do?",
+      "options": [
+        "Chase with a long combination",
+        "Throw a stationary counter from the same spot",
+        "Reset rather than force a late reply"
+      ],
+      "correct_index": 2,
+      "explanation": "The original counter window has closed; chasing creates a new exchange.",
+      "takeaway": "Recognise when the window closes."
+    },
+    {
+      "key": "mma.counter_striker.004",
+      "sport": "mma",
+      "style": "counter_striker",
+      "category": "attack_recognition",
+      "difficulty": "foundational",
+      "title": "Repeated rhythm",
+      "question": "An opponent always pauses after a light jab before stepping in with a harder straight. What should you test?",
+      "options": [
+        "A fixed counter to every light jab",
+        "A retreat on every first jab",
+        "A feint during the pause while staying ready to defend"
+      ],
+      "correct_index": 2,
+      "explanation": "A controlled probe tests whether the pause predicts a genuine commitment.",
+      "takeaway": "Test patterns before relying on them."
+    },
+    {
+      "key": "mma.counter_striker.005",
+      "sport": "mma",
+      "style": "counter_striker",
+      "category": "attack_recognition",
+      "difficulty": "intermediate",
+      "title": "Changing evidence",
+      "question": "A rival has twice entered behind a jab but now changes level on the same initial cue. What should change?",
+      "options": [
+        "Counter the initial cue harder",
+        "Delay commitment until the attack becomes clearer",
+        "Ignore the level change and maintain the original timing"
+      ],
+      "correct_index": 1,
+      "explanation": "The shared initial cue no longer reliably distinguishes a strike from a takedown entry.",
+      "takeaway": "Update your read when the pattern changes."
+    },
+    {
+      "key": "mma.counter_striker.006",
+      "sport": "mma",
+      "style": "counter_striker",
+      "category": "counter_execution",
+      "difficulty": "advanced",
+      "title": "Safe reply",
+      "question": "You evade a straight but finish with your feet crossed. What comes first?",
+      "options": [
+        "Recover a stable stance",
+        "Throw the longest available counter",
+        "Continue turning away while punching"
+      ],
+      "correct_index": 0,
+      "explanation": "A stable base supports both striking and takedown defence.",
+      "takeaway": "Balance precedes the reply."
+    },
+    {
+      "key": "mma.counter_striker.007",
+      "sport": "mma",
+      "style": "counter_striker",
+      "category": "counter_execution",
+      "difficulty": "foundational",
+      "title": "Guard recovery",
+      "question": "Your counter lands but your opponent remains in range and starts another punch. What is the priority?",
+      "options": [
+        "Watch whether the counter hurt them",
+        "Recover your guard and defend the next attack",
+        "Load another power punch immediately"
+      ],
+      "correct_index": 1,
+      "explanation": "Landing does not end the exchange or remove the next threat.",
+      "takeaway": "Finish the defence after scoring."
+    },
+    {
+      "key": "mma.counter_striker.008",
+      "sport": "mma",
+      "style": "counter_striker",
+      "category": "counter_execution",
+      "difficulty": "intermediate",
+      "title": "Short window",
+      "question": "A rival overreaches briefly before recovering their stance. Which reply best fits a narrow opening?",
+      "options": [
+        "A long combination requiring several steps",
+        "A delayed power shot after they reset",
+        "A compact counter followed by a reset"
+      ],
+      "correct_index": 2,
+      "explanation": "A short opening favours a reply that can be completed before recovery.",
+      "takeaway": "Match the reply to the available time."
+    },
+    {
+      "key": "mma.counter_striker.009",
+      "sport": "mma",
+      "style": "counter_striker",
+      "category": "counter_execution",
+      "difficulty": "advanced",
+      "title": "Kick recovery",
+      "question": "You check a low kick but the opponent steps forward behind punches before your checking foot settles. What should guide your reply?",
+      "options": [
+        "Restore your base and address the incoming punches",
+        "Return a kick immediately from the raised leg",
+        "Commit to a wide hook before landing"
+      ],
+      "correct_index": 0,
+      "explanation": "The follow-up changes the immediate threat while your base is incomplete.",
+      "takeaway": "Defend the second action, not just the first."
+    },
+    {
+      "key": "mma.counter_striker.010",
+      "sport": "mma",
+      "style": "counter_striker",
+      "category": "counter_execution",
+      "difficulty": "foundational",
+      "title": "Exit selection",
+      "question": "After a clean counter, your usual exit leads toward the fence and the opponent is already moving to intercept it. What should you choose?",
+      "options": [
+        "A balanced exit into the remaining open space",
+        "The habitual exit at greater speed",
+        "A stationary exchange until they stop advancing"
+      ],
+      "correct_index": 0,
+      "explanation": "The best exit depends on current space and interception risk, not habit.",
+      "takeaway": "Read the exit before committing to it."
+    },
+    {
+      "key": "mma.counter_striker.011",
+      "sport": "mma",
+      "style": "counter_striker",
+      "category": "wrestling_awareness",
+      "difficulty": "intermediate",
+      "title": "Level awareness",
+      "question": "An opponent ducks under your jab and reaches toward your hips. What should take priority?",
+      "options": [
+        "Finishing your planned punching combination",
+        "Stepping forward with a high kick",
+        "Takedown defence and balance"
+      ],
+      "correct_index": 2,
+      "explanation": "A developing takedown changes the immediate defensive priority.",
+      "takeaway": "Respond to the actual threat."
+    },
+    {
+      "key": "mma.counter_striker.012",
+      "sport": "mma",
+      "style": "counter_striker",
+      "category": "wrestling_awareness",
+      "difficulty": "advanced",
+      "title": "Hands and hips",
+      "question": "A rival threatens shots whenever you extend both hands in combination. What adjustment is most useful?",
+      "options": [
+        "Extend the combination to discourage entries",
+        "Use shorter attacks with a recoverable stance",
+        "Adopt a permanently upright narrow stance"
+      ],
+      "correct_index": 1,
+      "explanation": "Shorter commitments allow faster recovery to defend changes of level.",
+      "takeaway": "Keep your base available."
+    },
+    {
+      "key": "mma.counter_striker.013",
+      "sport": "mma",
+      "style": "counter_striker",
+      "category": "wrestling_awareness",
+      "difficulty": "foundational",
+      "title": "Feint discipline",
+      "question": "A rival repeatedly feints a takedown to draw your hands down before punching. What should you practise?",
+      "options": [
+        "Dropping both hands on every level change",
+        "Ignoring every level change",
+        "Proportionate reactions while maintaining head protection"
+      ],
+      "correct_index": 2,
+      "explanation": "A measured response preserves protection while allowing genuine shots to be defended.",
+      "takeaway": "Respect feints without overreacting."
+    },
+    {
+      "key": "mma.counter_striker.014",
+      "sport": "mma",
+      "style": "counter_striker",
+      "category": "wrestling_awareness",
+      "difficulty": "intermediate",
+      "title": "Counter selection",
+      "question": "A rival finishes a missed punch with hips close and hands reaching for a body lock. Which decision fits?",
+      "options": [
+        "Address the clinch threat before committing to another strike",
+        "Throw a long rear kick from the crowded position",
+        "Lean backward while continuing to punch"
+      ],
+      "correct_index": 0,
+      "explanation": "Close hip contact changes the available striking space and wrestling risk.",
+      "takeaway": "Reassess range after the miss."
+    },
+    {
+      "key": "mma.counter_striker.015",
+      "sport": "mma",
+      "style": "counter_striker",
+      "category": "wrestling_awareness",
+      "difficulty": "advanced",
+      "title": "Layered threat",
+      "question": "Your rear-hand counter lands when the opponent jabs, but they now use that jab to hide a shot underneath it. What is the best adaptation?",
+      "options": [
+        "Increase rear-hand commitment on every jab",
+        "Vary the reply and retain a base for shot defence",
+        "Stop reacting to all jabs"
+      ],
+      "correct_index": 1,
+      "explanation": "The old counter is now being used to create a wrestling opportunity.",
+      "takeaway": "Avoid predictable commitments."
+    },
+    {
+      "key": "mma.counter_striker.016",
+      "sport": "mma",
+      "style": "counter_striker",
+      "category": "cage_positioning",
+      "difficulty": "foundational",
+      "title": "Centre reset",
+      "question": "You score a counter near the fence and the opponent briefly backs away. What position should you seek?",
+      "options": [
+        "The same fence position by choice",
+        "Open space with a balanced stance",
+        "A straight chase into their reset"
+      ],
+      "correct_index": 1,
+      "explanation": "Open space restores movement options and reduces immediate fence pressure.",
+      "takeaway": "Use the reset to regain space."
+    },
+    {
+      "key": "mma.counter_striker.017",
+      "sport": "mma",
+      "style": "counter_striker",
+      "category": "cage_positioning",
+      "difficulty": "intermediate",
+      "title": "Fence warning",
+      "question": "Your back is approaching the fence while the opponent has not yet entered striking range. What should you prioritise?",
+      "options": [
+        "Reposition before the exit narrows",
+        "Wait for contact before moving",
+        "Retreat straight until touching the fence"
+      ],
+      "correct_index": 0,
+      "explanation": "Early repositioning preserves more escape routes than waiting for contact.",
+      "takeaway": "Move before space disappears."
+    },
+    {
+      "key": "mma.counter_striker.018",
+      "sport": "mma",
+      "style": "counter_striker",
+      "category": "cage_positioning",
+      "difficulty": "advanced",
+      "title": "Clinch reset",
+      "question": "An opponent pins you against the fence after your counter. What is the immediate objective?",
+      "options": [
+        "Throw wide punches regardless of arm position",
+        "Turn your back to create separation",
+        "Recover posture and establish useful inside control"
+      ],
+      "correct_index": 2,
+      "explanation": "Posture and inside control support safe defence and eventual separation.",
+      "takeaway": "Earn the exit through position."
+    },
+    {
+      "key": "mma.counter_striker.019",
+      "sport": "mma",
+      "style": "counter_striker",
+      "category": "cage_positioning",
+      "difficulty": "foundational",
+      "title": "Blocked route",
+      "question": "A rival leaves one apparent lateral exit but steps across it whenever you move. What should you test?",
+      "options": [
+        "A faster version of the same predictable exit",
+        "A small directional feint before committing to an exit",
+        "A straight retreat into the fence"
+      ],
+      "correct_index": 1,
+      "explanation": "A probe can reveal whether the opponent is pre-empting your escape.",
+      "takeaway": "Make the opponent reveal the interception."
+    },
+    {
+      "key": "mma.counter_striker.020",
+      "sport": "mma",
+      "style": "counter_striker",
+      "category": "cage_positioning",
+      "difficulty": "intermediate",
+      "title": "Fence tradeoff",
+      "question": "You can land a counter by retreating straight, but doing so leaves you pinned against a strong wrestler. What should guide the decision?",
+      "options": [
+        "Always take the immediate scoring chance",
+        "Avoid every counter near the fence",
+        "Prefer a scoring opportunity that preserves an exit"
+      ],
+      "correct_index": 2,
+      "explanation": "The value of a strike must be weighed against the position it creates.",
+      "takeaway": "Score without surrendering position unnecessarily."
+    },
+    {
+      "key": "mma.counter_striker.021",
+      "sport": "mma",
+      "style": "counter_striker",
+      "category": "reaction_creation",
+      "difficulty": "advanced",
+      "title": "Initiative",
+      "question": "An opponent refuses to lead and you are losing time waiting. What should you introduce?",
+      "options": [
+        "Low-commitment probes to create reactions",
+        "Continue waiting without changing anything",
+        "Rush into maximum-effort combinations"
+      ],
+      "correct_index": 0,
+      "explanation": "Probes create information and potential counter opportunities without abandoning defence.",
+      "takeaway": "Create the reaction when none is offered."
+    },
+    {
+      "key": "mma.counter_striker.022",
+      "sport": "mma",
+      "style": "counter_striker",
+      "category": "reaction_creation",
+      "difficulty": "foundational",
+      "title": "Range probe",
+      "question": "Your feint causes a rival to retreat beyond your reach every time. What does this suggest?",
+      "options": [
+        "Throw the same counter regardless of distance",
+        "Make every feint a full-power attack",
+        "Use the reaction to gain space rather than force an immediate counter"
+      ],
+      "correct_index": 2,
+      "explanation": "Retreat is useful positional information even when no strike is available.",
+      "takeaway": "Not every reaction requires a strike."
+    },
+    {
+      "key": "mma.counter_striker.023",
+      "sport": "mma",
+      "style": "counter_striker",
+      "category": "reaction_creation",
+      "difficulty": "intermediate",
+      "title": "Reaction choice",
+      "question": "A rival parries your lead-hand probe but remains balanced and ready to shoot. What is the best next step?",
+      "options": [
+        "Assume the parry guarantees a clean power shot",
+        "Use another controlled action to test their response",
+        "Step in with both feet close together"
+      ],
+      "correct_index": 1,
+      "explanation": "A parry alone does not remove other defensive options or wrestling threats.",
+      "takeaway": "Treat reactions as evidence, not guarantees."
+    },
+    {
+      "key": "mma.counter_striker.024",
+      "sport": "mma",
+      "style": "counter_striker",
+      "category": "reaction_creation",
+      "difficulty": "advanced",
+      "title": "Counter trap",
+      "question": "An opponent deliberately repeats a familiar entry but now keeps the opposite hand ready to intercept your usual counter. What should you change?",
+      "options": [
+        "Vary your timing or target after confirming the new opening",
+        "Repeat your usual counter with more force",
+        "Ignore the spare hand because the entry looks familiar"
+      ],
+      "correct_index": 0,
+      "explanation": "The entry pattern can stay the same while the defensive response changes.",
+      "takeaway": "Read the whole exchange."
+    },
+    {
+      "key": "mma.counter_striker.025",
+      "sport": "mma",
+      "style": "counter_striker",
+      "category": "reaction_creation",
+      "difficulty": "foundational",
+      "title": "Adaptation loop",
+      "question": "Your feint initially draws a hard counter, but after several repetitions the rival stops responding. What is the best decision?",
+      "options": [
+        "Change the probe and reassess their response",
+        "Keep repeating the same feint at the same rhythm",
+        "Commit to the old counter without a reaction"
+      ],
+      "correct_index": 0,
+      "explanation": "Opponents adapt; a previously useful cue may stop producing the same opening.",
+      "takeaway": "Refresh the information before committing."
+    },
+    {
+      "key": "mma.counter_striker.026",
+      "sport": "mma",
+      "style": "counter_striker",
+      "category": "round_management",
+      "difficulty": "intermediate",
+      "title": "Scoring reality",
+      "question": "You make a rival miss repeatedly but land almost nothing yourself. What should you improve?",
+      "options": [
+        "Assume evasions alone win the round",
+        "Convert safe openings into effective offence",
+        "Increase movement without seeking scoring chances"
+      ],
+      "correct_index": 1,
+      "explanation": "Effective offence matters more to judging than avoidance alone.",
+      "takeaway": "Make defence produce scoring opportunities."
+    },
+    {
+      "key": "mma.counter_striker.027",
+      "sport": "mma",
+      "style": "counter_striker",
+      "category": "round_management",
+      "difficulty": "advanced",
+      "title": "Fatigue cue",
+      "question": "Late in a round your counters become wide and your stance takes longer to recover. What should you adjust?",
+      "options": [
+        "Throw more long combinations to compensate",
+        "Stand still and rely only on reflexes",
+        "Reduce unnecessary commitment and choose clearer openings"
+      ],
+      "correct_index": 2,
+      "explanation": "Simpler, selective replies reduce the demands of recovering under fatigue.",
+      "takeaway": "Preserve quality when tired."
+    },
+    {
+      "key": "mma.counter_striker.028",
+      "sport": "mma",
+      "style": "counter_striker",
+      "category": "round_management",
+      "difficulty": "foundational",
+      "title": "Urgency",
+      "question": "Your corner believes you are behind and the opponent is content to wait. What is the best change?",
+      "options": [
+        "Wait exclusively for a perfect counter",
+        "Abandon defence to maximise volume",
+        "Increase purposeful initiative while keeping defensive structure"
+      ],
+      "correct_index": 2,
+      "explanation": "A likely deficit calls for creating effective offence rather than waiting indefinitely.",
+      "takeaway": "Raise initiative, not recklessness."
+    },
+    {
+      "key": "mma.counter_striker.029",
+      "sport": "mma",
+      "style": "counter_striker",
+      "category": "round_management",
+      "difficulty": "intermediate",
+      "title": "Risk balance",
+      "question": "You have scored cleanly but the opponent is now forcing wrestling exchanges that drain your energy. What should you prioritise?",
+      "options": [
+        "Re-establish a range where you can defend and score efficiently",
+        "Accept every clinch to prove control",
+        "Throw maximum-effort counters at every approach"
+      ],
+      "correct_index": 0,
+      "explanation": "Efficient positioning can reduce costly exchanges while preserving offence.",
+      "takeaway": "Manage the cost of each exchange."
+    },
+    {
+      "key": "mma.counter_striker.030",
+      "sport": "mma",
+      "style": "counter_striker",
+      "category": "round_management",
+      "difficulty": "advanced",
+      "title": "Uncertain round",
+      "question": "The round has been close and the opponent increases activity in the final minute. What should guide your response?",
+      "options": [
+        "Retreat exclusively because earlier counters looked clean",
+        "Seek effective scoring opportunities without assuming a lead",
+        "Match every attack regardless of quality"
+      ],
+      "correct_index": 1,
+      "explanation": "A close round is uncertain; effective offence and defensive responsibility remain important.",
+      "takeaway": "Do not confuse perceived advantage with a secured round."
     }
   ]
 }
