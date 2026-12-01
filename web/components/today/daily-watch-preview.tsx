@@ -4,8 +4,9 @@ import { useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProper
 import type { DailyWatch } from "@/lib/api-schema.generated";
 import { UnlxckMark } from "@/components/brand/unlxck-mark";
 import { useFadeThrough } from "@/components/fade-through";
-import { UNLOCK_HAPTIC_MS, UNLOCK_TIMELINE } from "@/lib/brand/unlxck-mark";
+import { UNLOCK_TIMELINE } from "@/lib/brand/unlxck-mark";
 import { InjuryDetailSheet } from "./injury-detail-sheet";
+import { FightIQArena } from "./fight-iq-arena";
 import styles from "./daily-watch-preview.module.css";
 
 const STUDIED_KEY = "unlxck:watch-studied:v1";
@@ -50,14 +51,14 @@ export function DailyWatchPreview({ watch, day, athleteId, locked, saving, revea
   const studied = quiz ? answered : stored || openedNow;
 
   function answer(option: string) {
-    if (!quiz || answered) return;
+    if (!quiz || answered) return false;
     const existing = readAnswer(answerKey);
-    if (existing !== null && quiz.options.includes(existing)) return;
+    if (existing !== null && quiz.options.includes(existing)) return false;
     if (answerKey) {
       try { window.localStorage.setItem(answerKey, option); } catch { /* retain the result in memory */ }
     }
     setAnswerNow(option);
-    navigator.vibrate?.(UNLOCK_HAPTIC_MS);
+    return true;
   }
   const fadeThrough = useFadeThrough();
   const cover = useRef<HTMLDivElement>(null);
@@ -105,53 +106,22 @@ export function DailyWatchPreview({ watch, day, athleteId, locked, saving, revea
       {open && !locked && (
         <InjuryDetailSheet title="Today's Watch" variant="screen" closeLabel="Back to Today"
           panelClassName={styles.screen} onClose={() => fadeThrough(() => setOpen(false))}>
-          <div className={`today-preview-screen ${styles.briefing}`}>
-            <header>
-              <p className="today-preview-meta">{quiz ? "Fight IQ" : "Film study"}</p>
+          <div className={`today-preview-screen ${styles.briefing} ${quiz ? styles.arenaShell : ""}`}>
+            {quiz ? <FightIQArena quiz={quiz} title={watch.title} question={watch.insight}
+              selected={selected} onAnswer={answer} /> : <><header>
+              <p className="today-preview-meta">Film study</p>
               <h1>{watch.title}</h1>
-              <p className={styles.insight} id={quiz ? "fight-iq-question" : undefined}>{watch.insight}</p>
+              <p className={styles.insight}>{watch.insight}</p>
             </header>
-            {quiz && (
-              <>
-                <div className={styles.options} role="group" aria-labelledby="fight-iq-question">
-                  {quiz.options.map((option, index) => {
-                    const correct = answered && index === quiz.correct_index;
-                    const chosen = index === selected;
-                    return (
-                      <button key={option} type="button" className={styles.option}
-                        aria-disabled={answered || undefined} tabIndex={answered && !chosen ? -1 : undefined}
-                        data-result={correct ? "correct" : chosen ? "incorrect" : undefined}
-                        onClick={() => answer(option)}>
-                        {option}
-                        {correct && <span>{chosen ? "Correct · Your answer" : "Correct answer"}</span>}
-                        {chosen && !correct && <span>Your answer · Incorrect</span>}
-                      </button>
-                    );
-                  })}
-                </div>
-                <div role="status" className="sr-only">
-                  {answered && (selected === quiz.correct_index
-                    ? "Correct."
-                    : `Incorrect. Correct answer: ${quiz.options[quiz.correct_index]}`)}
-                </div>
-                {answered && (
-                  <section className={styles.result}>
-                    <h2>Explanation</h2>
-                    <p>{quiz.explanation}</p>
-                    <h2>Practical takeaway</h2>
-                    <p className={styles.mission}>{quiz.takeaway}</p>
-                  </section>
-                )}
-              </>
-            )}
-            {!quiz && watch.objective && (
+            {watch.objective && (
               <section><h2>Your mission</h2><p className={styles.mission}>{watch.objective}</p></section>
             )}
-            {!quiz && Boolean(watch.instructions?.length) && (
+            {Boolean(watch.instructions?.length) && (
               <section><h2>Tactical cues</h2><ol>
                 {watch.instructions.map((cue, index) => <li key={index}>{cue}</li>)}
               </ol></section>
             )}
+            </>}
             <button type="button" className="cta" onClick={() => fadeThrough(() => {
               setOpen(false);
               onPreviewSession?.();

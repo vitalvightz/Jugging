@@ -1,12 +1,4 @@
 {
-  "sources": {
-    "boxing_canada_competition_introduction_2025": "https://boxingcanada.org/wp-content/uploads/2025/06/Competition-Introduction-manual-EN.pdf#page=66",
-    "england_boxing_coaching_handbook_2022": "https://www.englandboxing.org/wp-content/uploads/2022/03/EB_Boxing-Coaching-Handbook-Part-1_v8-002.pdf#page=73",
-    "england_boxing_coaching_handbook_2026": "https://www.englandboxing.org/wp-content/uploads/2026/02/EB_Boxing-Coaching-Handbook-Part-1_09_02_26.pdf#page=68",
-    "fight_site_usyk_joshua_initiative": "https://www.thefight-site.com/home/oleksandr-usyk-vs-anthony-joshua-lessons-in-initiative",
-    "sky_sports_usyk_joshua_analysis": "https://www.skysports.com/boxing/news/12183/12413511/oleksandr-usyk-attempts-to-mesmerise-anthony-joshua-but-can-knockout-power-overcome-perfect-skills",
-    "usa_boxing_elite_selection_2025": "https://assets.contentstack.io/v3/assets/blteb7d012fc7ebef7f/bltd3325cf9a7278af6/68016b06e7161ea355a2a341/2025_Elite_High_Performance_Team_Selection_Procedures_-_Final_-_Amended_4.15.25.pdf#page=7"
-  },
   "questions": [
     {
       "key": "boxing.distance_striker.001",
@@ -23,11 +15,7 @@
       ],
       "correct_index": 0,
       "explanation": "You have a useful reach advantage at that distance. Resetting there keeps your next attack available without giving away the same opportunity.",
-      "takeaway": "Keep a scoring threat without giving up your range.",
-      "source_ids": [
-        "england_boxing_coaching_handbook_2026",
-        "boxing_canada_competition_introduction_2025"
-      ]
+      "takeaway": "Keep a scoring threat without giving up your range."
     },
     {
       "key": "boxing.distance_striker.002",
@@ -44,10 +32,7 @@
       ],
       "correct_index": 0,
       "explanation": "Moving your base toward the target lets you reach without sacrificing the ability to defend or move again.",
-      "takeaway": "Move your feet to gain range.",
-      "source_ids": [
-        "england_boxing_coaching_handbook_2026"
-      ]
+      "takeaway": "Move your feet to gain range."
     },
     {
       "key": "boxing.distance_striker.003",
@@ -64,11 +49,7 @@
       ],
       "correct_index": 1,
       "explanation": "A small retreat has created a brief scoring opportunity without taking you out of the exchange. Extra retreat can waste that window.",
-      "takeaway": "Make the smallest defensive movement that works.",
-      "source_ids": [
-        "boxing_canada_competition_introduction_2025",
-        "sky_sports_usyk_joshua_analysis"
-      ]
+      "takeaway": "Make the smallest defensive movement that works."
     },
     {
       "key": "boxing.distance_striker.004",
@@ -85,11 +66,7 @@
       ],
       "correct_index": 2,
       "explanation": "Your usual long range favours their reach. A guarded, disguised entry lets you seek a distance where your own punches can land.",
-      "takeaway": "Choose the range that favours your tools, not your label.",
-      "source_ids": [
-        "boxing_canada_competition_introduction_2025",
-        "usa_boxing_elite_selection_2025"
-      ]
+      "takeaway": "Choose the range that favours your tools, not your label."
     },
     {
       "key": "boxing.distance_striker.005",
@@ -106,11 +83,7 @@
       ],
       "correct_index": 2,
       "explanation": "They are exploiting your repeated recovery pattern. Changing that pattern removes the reliable cue rather than merely altering the first punch.",
-      "takeaway": "Treat the reset as part of the exchange.",
-      "source_ids": [
-        "boxing_canada_competition_introduction_2025",
-        "fight_site_usyk_joshua_initiative"
-      ]
+      "takeaway": "Treat the reset as part of the exchange."
     },
     {
       "key": "boxing.distance_striker.006",
@@ -127,12 +100,7 @@
       ],
       "correct_index": 0,
       "explanation": "The lead jab lets you test reach and observe the response without committing to a larger rear-hand attack.",
-      "takeaway": "Use the jab to collect information.",
-      "source_ids": [
-        "england_boxing_coaching_handbook_2026",
-        "usa_boxing_elite_selection_2025",
-        "england_boxing_coaching_handbook_2022"
-      ]
+      "takeaway": "Use the jab to collect information."
     },
     {
       "key": "boxing.distance_striker.007",
@@ -149,11 +117,7 @@
       ],
       "correct_index": 1,
       "explanation": "A credible fake can expose whether the defensive movement is tied to your lead-hand cue, without requiring a committed punch.",
-      "takeaway": "Test the reaction before building the attack.",
-      "source_ids": [
-        "boxing_canada_competition_introduction_2025",
-        "usa_boxing_elite_selection_2025"
-      ]
+      "takeaway": "Test the reaction before building the attack."
     },
     {
       "key": "boxing.distance_striker.008",
@@ -170,11 +134,7 @@
       ],
       "correct_index": 2,
       "explanation": "Short, purposeful contact can occupy attention while repositioning. Prolonged static contact has already allowed this opponent to dictate the exchange.",
-      "takeaway": "Use the lead hand to support movement, not replace it.",
-      "source_ids": [
-        "fight_site_usyk_joshua_initiative",
-        "boxing_canada_competition_introduction_2025"
-      ]
+      "takeaway": "Use the lead hand to support movement, not replace it."
     },
     {
       "key": "boxing.distance_striker.009",
@@ -191,11 +151,7 @@
       ],
       "correct_index": 2,
       "explanation": "The stated opening occurs during lead-hand recovery. Restoring your guard addresses that opening without needing to change the scoring punch.",
-      "takeaway": "Finish the jab in a defensible position.",
-      "source_ids": [
-        "england_boxing_coaching_handbook_2026",
-        "england_boxing_coaching_handbook_2022"
-      ]
+      "takeaway": "Finish the jab in a defensible position."
     },
     {
       "key": "boxing.distance_striker.010",
@@ -212,11 +168,7 @@
       ],
       "correct_index": 1,
       "explanation": "Removing the actual punch isolates the visual signal. This helps distinguish a reaction to the cue from a reaction to contact.",
-      "takeaway": "Isolate the cue before assuming the response.",
-      "source_ids": [
-        "boxing_canada_competition_introduction_2025",
-        "fight_site_usyk_joshua_initiative"
-      ]
+      "takeaway": "Isolate the cue before assuming the response."
     },
     {
       "key": "boxing.distance_striker.011",
@@ -233,11 +185,7 @@
       ],
       "correct_index": 0,
       "explanation": "A lateral reset changes the relationship between you and the expected return. Maintaining your stance keeps defence and another action available.",
-      "takeaway": "Leave the line, not your balance.",
-      "source_ids": [
-        "england_boxing_coaching_handbook_2026",
-        "fight_site_usyk_joshua_initiative"
-      ]
+      "takeaway": "Leave the line, not your balance."
     },
     {
       "key": "boxing.distance_striker.012",
@@ -254,10 +202,7 @@
       ],
       "correct_index": 0,
       "explanation": "A consistent base helps you stop, redirect or punch without needing an extra recovery step.",
-      "takeaway": "Keep a usable stance throughout movement.",
-      "source_ids": [
-        "england_boxing_coaching_handbook_2026"
-      ]
+      "takeaway": "Keep a usable stance throughout movement."
     },
     {
       "key": "boxing.distance_striker.013",
@@ -274,11 +219,7 @@
       ],
       "correct_index": 2,
       "explanation": "A preparatory threat changes what the opponent must read. Repeating the same visible entry gives them the same timing cue.",
-      "takeaway": "An advantageous angle still needs a safe entry.",
-      "source_ids": [
-        "fight_site_usyk_joshua_initiative",
-        "boxing_canada_competition_introduction_2025"
-      ]
+      "takeaway": "An advantageous angle still needs a safe entry."
     },
     {
       "key": "boxing.distance_striker.014",
@@ -295,11 +236,7 @@
       ],
       "correct_index": 0,
       "explanation": "The opponent has shown a slower directional response. Moving into available side space makes that delay useful while preserving your own mobility.",
-      "takeaway": "Make the opponent solve a new position.",
-      "source_ids": [
-        "boxing_canada_competition_introduction_2025",
-        "fight_site_usyk_joshua_initiative"
-      ]
+      "takeaway": "Make the opponent solve a new position."
     },
     {
       "key": "boxing.distance_striker.015",
@@ -316,10 +253,7 @@
       ],
       "correct_index": 1,
       "explanation": "A stance that is excessively wide can restrict the next action. Shorter steps help retain the ability to defend, attack or redirect.",
-      "takeaway": "Finish movement ready for the next decision.",
-      "source_ids": [
-        "england_boxing_coaching_handbook_2026"
-      ]
+      "takeaway": "Finish movement ready for the next decision."
     },
     {
       "key": "boxing.distance_striker.016",
@@ -336,11 +270,7 @@
       ],
       "correct_index": 0,
       "explanation": "The first step is being used to provoke a predictable action. Distinguishing the probe from the real commitment reduces the value of the setup.",
-      "takeaway": "Do not spend your response on every threat.",
-      "source_ids": [
-        "boxing_canada_competition_introduction_2025",
-        "fight_site_usyk_joshua_initiative"
-      ]
+      "takeaway": "Do not spend your response on every threat."
     },
     {
       "key": "boxing.distance_striker.017",
@@ -357,12 +287,7 @@
       ],
       "correct_index": 2,
       "explanation": "The jab can interrupt the approach at a distance that suits you. Waiting until close range removes that particular advantage.",
-      "takeaway": "Meet the approach at your effective range.",
-      "source_ids": [
-        "england_boxing_coaching_handbook_2026",
-        "usa_boxing_elite_selection_2025",
-        "england_boxing_coaching_handbook_2022"
-      ]
+      "takeaway": "Meet the approach at your effective range."
     },
     {
       "key": "boxing.distance_striker.018",
@@ -379,12 +304,7 @@
       ],
       "correct_index": 1,
       "explanation": "Interrupting the first entry has not ended the pressure. Repositioning as you recover makes the follow-up entry less predictable.",
-      "takeaway": "A successful interception still needs a reset.",
-      "source_ids": [
-        "england_boxing_coaching_handbook_2026",
-        "boxing_canada_competition_introduction_2025",
-        "england_boxing_coaching_handbook_2022"
-      ]
+      "takeaway": "A successful interception still needs a reset."
     },
     {
       "key": "boxing.distance_striker.019",
@@ -401,11 +321,7 @@
       ],
       "correct_index": 1,
       "explanation": "They have a reliable answer to the existing cue. Altering both the cue and your position prevents the same exchange from unfolding automatically.",
-      "takeaway": "Change the setup when the opponent has solved it.",
-      "source_ids": [
-        "boxing_canada_competition_introduction_2025",
-        "usa_boxing_elite_selection_2025"
-      ]
+      "takeaway": "Change the setup when the opponent has solved it."
     },
     {
       "key": "boxing.distance_striker.020",
@@ -422,12 +338,7 @@
       ],
       "correct_index": 0,
       "explanation": "A brief retreat by the opponent is not necessarily a usable scoring window. Re-establishing a sound base prevents an unnecessary loss of control.",
-      "takeaway": "Do not chase a reaction beyond usable range.",
-      "source_ids": [
-        "england_boxing_coaching_handbook_2026",
-        "boxing_canada_competition_introduction_2025",
-        "england_boxing_coaching_handbook_2022"
-      ]
+      "takeaway": "Do not chase a reaction beyond usable range."
     },
     {
       "key": "boxing.distance_striker.021",
@@ -444,10 +355,7 @@
       ],
       "correct_index": 2,
       "explanation": "Moving early preserves options. Waiting for the boundary to stop you makes the exit more difficult.",
-      "takeaway": "Protect open space before you run out of it.",
-      "source_ids": [
-        "boxing_canada_competition_introduction_2025"
-      ]
+      "takeaway": "Protect open space before you run out of it."
     },
     {
       "key": "boxing.distance_striker.022",
@@ -464,11 +372,7 @@
       ],
       "correct_index": 2,
       "explanation": "The opponent is controlling where you intend to go, not just your current position. Changing direction while space remains avoids the predicted route.",
-      "takeaway": "Read the escape route as well as the opponent.",
-      "source_ids": [
-        "boxing_canada_competition_introduction_2025",
-        "fight_site_usyk_joshua_initiative"
-      ]
+      "takeaway": "Read the escape route as well as the opponent."
     },
     {
       "key": "boxing.distance_striker.023",
@@ -485,11 +389,7 @@
       ],
       "correct_index": 0,
       "explanation": "Their premature commitment creates an opportunity elsewhere. Redirecting before they recover makes use of that positional error.",
-      "takeaway": "Use their anticipation to create space.",
-      "source_ids": [
-        "boxing_canada_competition_introduction_2025",
-        "fight_site_usyk_joshua_initiative"
-      ]
+      "takeaway": "Use their anticipation to create space."
     },
     {
       "key": "boxing.distance_striker.024",
@@ -506,11 +406,7 @@
       ],
       "correct_index": 1,
       "explanation": "Open space is useful only when you remain oriented and able to respond. Resetting with options prevents another unnecessary retreat.",
-      "takeaway": "Open space is a resource, not a destination.",
-      "source_ids": [
-        "boxing_canada_competition_introduction_2025",
-        "england_boxing_coaching_handbook_2026"
-      ]
+      "takeaway": "Open space is a resource, not a destination."
     },
     {
       "key": "boxing.distance_striker.025",
@@ -527,11 +423,7 @@
       ],
       "correct_index": 1,
       "explanation": "The objective now includes recovering points. More purposeful attacks can address that need while retaining the strengths of your style.",
-      "takeaway": "Range control must serve the scoring objective.",
-      "source_ids": [
-        "boxing_canada_competition_introduction_2025",
-        "usa_boxing_elite_selection_2025"
-      ]
+      "takeaway": "Range control must serve the scoring objective."
     },
     {
       "key": "boxing.distance_striker.026",
@@ -548,11 +440,7 @@
       ],
       "correct_index": 2,
       "explanation": "They are using your rhythm as a trigger. Varying the timing makes that trigger less dependable.",
-      "takeaway": "Break the timing cue, not just the punching pattern.",
-      "source_ids": [
-        "boxing_canada_competition_introduction_2025",
-        "fight_site_usyk_joshua_initiative"
-      ]
+      "takeaway": "Break the timing cue, not just the punching pattern."
     },
     {
       "key": "boxing.distance_striker.027",
@@ -569,11 +457,7 @@
       ],
       "correct_index": 1,
       "explanation": "Changing the interval between exchanges can take advantage of a temporary lapse in readiness, provided your own position supports another action.",
-      "takeaway": "Decide when the next exchange begins.",
-      "source_ids": [
-        "usa_boxing_elite_selection_2025",
-        "fight_site_usyk_joshua_initiative"
-      ]
+      "takeaway": "Decide when the next exchange begins."
     },
     {
       "key": "boxing.distance_striker.028",
@@ -590,11 +474,7 @@
       ],
       "correct_index": 0,
       "explanation": "A change in speed or timing challenges the opponent’s established read without requiring a completely new technique.",
-      "takeaway": "Give the same tool a different rhythm.",
-      "source_ids": [
-        "usa_boxing_elite_selection_2025",
-        "boxing_canada_competition_introduction_2025"
-      ]
+      "takeaway": "Give the same tool a different rhythm."
     },
     {
       "key": "boxing.distance_striker.029",
@@ -611,11 +491,7 @@
       ],
       "correct_index": 1,
       "explanation": "A fake only creates uncertainty when the real action remains a believable possibility. Mixing the two makes ignoring the cue less reliable.",
-      "takeaway": "A feint needs a credible threat behind it.",
-      "source_ids": [
-        "boxing_canada_competition_introduction_2025",
-        "usa_boxing_elite_selection_2025"
-      ]
+      "takeaway": "A feint needs a credible threat behind it."
     },
     {
       "key": "boxing.distance_striker.030",
@@ -632,11 +508,7 @@
       ],
       "correct_index": 2,
       "explanation": "Taking initiative can interrupt their preferred rhythm without requiring you to abandon distance. It makes them respond rather than act freely.",
-      "takeaway": "Control pace with decisions, not constant output.",
-      "source_ids": [
-        "fight_site_usyk_joshua_initiative",
-        "usa_boxing_elite_selection_2025"
-      ]
+      "takeaway": "Control pace with decisions, not constant output."
     },
     {
       "key": "boxing.counter_striker.001",
@@ -653,8 +525,7 @@
       ],
       "correct_index": 1,
       "explanation": "The relationship between the entry step and jab gives you a useful timing cue. Confirm the pattern rather than reacting to every step.",
-      "takeaway": "Read the entry, not just the glove.",
-      "source_ids": []
+      "takeaway": "Read the entry, not just the glove."
     },
     {
       "key": "boxing.counter_striker.002",
@@ -671,8 +542,7 @@
       ],
       "correct_index": 0,
       "explanation": "A shoulder twitch can be a feint. Combine it with distance and actual punch movement before committing to a full defensive action.",
-      "takeaway": "Distinguish a signal from a commitment.",
-      "source_ids": []
+      "takeaway": "Distinguish a signal from a commitment."
     },
     {
       "key": "boxing.counter_striker.003",
@@ -689,8 +559,7 @@
       ],
       "correct_index": 2,
       "explanation": "The step provides additional evidence that the attack can reach you. It is more useful here than a shared preliminary motion, although it is not a guarantee.",
-      "takeaway": "Read cues in combination.",
-      "source_ids": []
+      "takeaway": "Read cues in combination."
     },
     {
       "key": "boxing.counter_striker.004",
@@ -707,8 +576,7 @@
       ],
       "correct_index": 1,
       "explanation": "The first jab may be preparation for another. Recognising the sequence helps you choose a safer moment to respond.",
-      "takeaway": "Read the whole attack pattern.",
-      "source_ids": []
+      "takeaway": "Read the whole attack pattern."
     },
     {
       "key": "boxing.counter_striker.005",
@@ -725,8 +593,7 @@
       ],
       "correct_index": 0,
       "explanation": "A repeated sequence informs preparation, not certainty. Stay balanced and ready for either the follow-up or an early opening.",
-      "takeaway": "Anticipate without guessing.",
-      "source_ids": []
+      "takeaway": "Anticipate without guessing."
     },
     {
       "key": "boxing.counter_striker.006",
@@ -743,8 +610,7 @@
       ],
       "correct_index": 1,
       "explanation": "A credible but low-commitment entry can invite the jab while preserving your ability to defend or withdraw.",
-      "takeaway": "Invite the reaction without overcommitting.",
-      "source_ids": []
+      "takeaway": "Invite the reaction without overcommitting."
     },
     {
       "key": "boxing.counter_striker.007",
@@ -761,8 +627,7 @@
       ],
       "correct_index": 0,
       "explanation": "The step can become a deliberate invitation, provided you preserve balance and enough space to respond.",
-      "takeaway": "Make movement purposeful.",
-      "source_ids": []
+      "takeaway": "Make movement purposeful."
     },
     {
       "key": "boxing.counter_striker.008",
@@ -779,8 +644,7 @@
       ],
       "correct_index": 2,
       "explanation": "A reaction seen at an unrealistic distance may not transfer. Test it against credible threats and keep your own guard intact.",
-      "takeaway": "Test the reaction under realistic conditions.",
-      "source_ids": []
+      "takeaway": "Test the reaction under realistic conditions."
     },
     {
       "key": "boxing.counter_striker.009",
@@ -797,8 +661,7 @@
       ],
       "correct_index": 2,
       "explanation": "A feint loses credibility when it always predicts the same outcome. Variation restores uncertainty and makes reactions more informative.",
-      "takeaway": "Make the threat credible again.",
-      "source_ids": []
+      "takeaway": "Make the threat credible again."
     },
     {
       "key": "boxing.counter_striker.010",
@@ -815,8 +678,7 @@
       ],
       "correct_index": 0,
       "explanation": "An opponent has less reason to react to an action that cannot reach them. Appropriate distance makes the invitation meaningful.",
-      "takeaway": "Range makes a feint believable.",
-      "source_ids": []
+      "takeaway": "Range makes a feint believable."
     },
     {
       "key": "boxing.counter_striker.011",
@@ -833,8 +695,7 @@
       ],
       "correct_index": 2,
       "explanation": "The unnecessary pause gives the opponent time to recover. Practise a compact response that flows from a balanced defence.",
-      "takeaway": "Remove the gap between defence and response.",
-      "source_ids": []
+      "takeaway": "Remove the gap between defence and response."
     },
     {
       "key": "boxing.counter_striker.012",
@@ -851,8 +712,7 @@
       ],
       "correct_index": 1,
       "explanation": "The observed continuation makes your current opening unreliable. Changing the response window reduces the chance of being caught during the sequence.",
-      "takeaway": "Counter the opening, not the punch count.",
-      "source_ids": []
+      "takeaway": "Counter the opening, not the punch count."
     },
     {
       "key": "boxing.counter_striker.013",
@@ -869,8 +729,7 @@
       ],
       "correct_index": 0,
       "explanation": "A miss does not automatically create a reachable opening. Footwork can restore range without sacrificing balance.",
-      "takeaway": "Defend at a range you can respond from.",
-      "source_ids": []
+      "takeaway": "Defend at a range you can respond from."
     },
     {
       "key": "boxing.counter_striker.014",
@@ -887,8 +746,7 @@
       ],
       "correct_index": 0,
       "explanation": "A pause may be part of the attack's rhythm. Confirm whether it is a recovery or preparation before committing.",
-      "takeaway": "A pause is not necessarily an opening.",
-      "source_ids": []
+      "takeaway": "A pause is not necessarily an opening."
     },
     {
       "key": "boxing.counter_striker.015",
@@ -905,8 +763,7 @@
       ],
       "correct_index": 2,
       "explanation": "Variable partner feeds require you to identify the actual sequence rather than memorise a beat.",
-      "takeaway": "Train decisions, not just timing patterns.",
-      "source_ids": []
+      "takeaway": "Train decisions, not just timing patterns."
     },
     {
       "key": "boxing.counter_striker.016",
@@ -923,8 +780,7 @@
       ],
       "correct_index": 1,
       "explanation": "An evasion that compromises balance limits the next action. A compact defence should leave you able to respond or exit.",
-      "takeaway": "Finish the defence ready to move.",
-      "source_ids": []
+      "takeaway": "Finish the defence ready to move."
     },
     {
       "key": "boxing.counter_striker.017",
@@ -941,8 +797,7 @@
       ],
       "correct_index": 0,
       "explanation": "Early lateral movement prevents the available space from disappearing and gives you more choices after defending.",
-      "takeaway": "Protect your exit before it closes.",
-      "source_ids": []
+      "takeaway": "Protect your exit before it closes."
     },
     {
       "key": "boxing.counter_striker.018",
@@ -959,8 +814,7 @@
       ],
       "correct_index": 2,
       "explanation": "A preferred exit is only useful if it remains available. Read the ring and the opponent's position instead of repeating a predictable route.",
-      "takeaway": "Let available space choose the exit.",
-      "source_ids": []
+      "takeaway": "Let available space choose the exit."
     },
     {
       "key": "boxing.counter_striker.019",
@@ -977,8 +831,7 @@
       ],
       "correct_index": 2,
       "explanation": "A small deflection is enough if it redirects the punch. Extra movement can create unnecessary openings and delay your next action.",
-      "takeaway": "Deflect only as much as necessary.",
-      "source_ids": []
+      "takeaway": "Deflect only as much as necessary."
     },
     {
       "key": "boxing.counter_striker.020",
@@ -995,8 +848,7 @@
       ],
       "correct_index": 1,
       "explanation": "Limited space reduces the usefulness of a backward evasion. A compact response with a route away from pressure better fits the situation.",
-      "takeaway": "Match your defence to available space.",
-      "source_ids": []
+      "takeaway": "Match your defence to available space."
     },
     {
       "key": "boxing.counter_striker.021",
@@ -1013,8 +865,7 @@
       ],
       "correct_index": 0,
       "explanation": "A trap needs a believable threat and a response you can safely exploit. A scripted follow-up becomes easier to read.",
-      "takeaway": "Build a trap around information, not choreography.",
-      "source_ids": []
+      "takeaway": "Build a trap around information, not choreography."
     },
     {
       "key": "boxing.counter_striker.022",
@@ -1031,8 +882,7 @@
       ],
       "correct_index": 0,
       "explanation": "A feint that produces no useful reaction has not created the intended opening. Preserve your options instead of forcing the sequence.",
-      "takeaway": "No reaction is information too.",
-      "source_ids": []
+      "takeaway": "No reaction is information too."
     },
     {
       "key": "boxing.counter_striker.023",
@@ -1049,8 +899,7 @@
       ],
       "correct_index": 2,
       "explanation": "Comparing related actions helps establish whether the opponent responds to preparation or actual commitment.",
-      "takeaway": "Find what triggers their response.",
-      "source_ids": []
+      "takeaway": "Find what triggers their response."
     },
     {
       "key": "boxing.counter_striker.024",
@@ -1067,8 +916,7 @@
       ],
       "correct_index": 1,
       "explanation": "Changing the expected continuation tests whether their defence is tied to the pattern. Staying protected limits risk if the read is wrong.",
-      "takeaway": "Establish a pattern before changing it.",
-      "source_ids": []
+      "takeaway": "Establish a pattern before changing it."
     },
     {
       "key": "boxing.counter_striker.025",
@@ -1085,8 +933,7 @@
       ],
       "correct_index": 2,
       "explanation": "A visible opening is only useful if it is reachable. An uncontrolled attempt to close distance can expose you to a response.",
-      "takeaway": "An opening must be reachable.",
-      "source_ids": []
+      "takeaway": "An opening must be reachable."
     },
     {
       "key": "boxing.counter_striker.026",
@@ -1103,8 +950,7 @@
       ],
       "correct_index": 1,
       "explanation": "A shorter response suits the observed window and preserves your ability to defend the next exchange.",
-      "takeaway": "Match counter length to the available time.",
-      "source_ids": []
+      "takeaway": "Match counter length to the available time."
     },
     {
       "key": "boxing.counter_striker.027",
@@ -1121,8 +967,7 @@
       ],
       "correct_index": 2,
       "explanation": "The exchange has not ended simply because your response succeeded. Plan the position you finish in as well as the action itself.",
-      "takeaway": "Finish the exchange, not just the punch.",
-      "source_ids": []
+      "takeaway": "Finish the exchange, not just the punch."
     },
     {
       "key": "boxing.counter_striker.028",
@@ -1139,8 +984,7 @@
       ],
       "correct_index": 1,
       "explanation": "Preserving a usable stance is more valuable than forcing a low-quality response from the wrong range.",
-      "takeaway": "Not every defence needs a counter.",
-      "source_ids": []
+      "takeaway": "Not every defence needs a counter."
     },
     {
       "key": "boxing.counter_striker.029",
@@ -1157,8 +1001,7 @@
       ],
       "correct_index": 1,
       "explanation": "The response must fit the distance and position that actually exist. A familiar technique may no longer be suitable.",
-      "takeaway": "Choose the counter that fits the range.",
-      "source_ids": []
+      "takeaway": "Choose the counter that fits the range."
     },
     {
       "key": "boxing.counter_striker.030",
@@ -1175,8 +1018,7 @@
       ],
       "correct_index": 0,
       "explanation": "A counter-striker still needs to influence the exchange. Controlled initiative creates opportunities when the opponent will not provide them voluntarily.",
-      "takeaway": "Counter-striking is not passive waiting.",
-      "source_ids": []
+      "takeaway": "Counter-striking is not passive waiting."
     }
   ]
 }

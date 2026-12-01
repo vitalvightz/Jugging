@@ -199,3 +199,38 @@
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+.arenaShell:global(.today-preview-screen) { max-width: 560px; margin-inline: auto; padding-top: 12px; }
+.arena { width: 100%; }
+.bar, .meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.bar, .meta, .note { color: var(--text-secondary); font: 600 12px/1.5 var(--font-mono); }
+.bar { border-bottom: 1px solid var(--border-default); letter-spacing: .2em; }
+.bar button { background: transparent; color: var(--text-primary); border: 0; min-height: 44px; cursor: pointer; }
+.meta { text-transform: uppercase; }
+.hero {
+  display: grid; place-items: center; min-height: clamp(110px, 17vh, 160px);
+  background: radial-gradient(ellipse at center, rgba(200,16,54,.15), transparent 66%);
+}
+.hero svg { width: 105px; height: 105px; color: #d82c4c; }
+.hero svg[data-outcome="correct"], .right { color: var(--success-ink); }
+.hero svg[data-outcome="incorrect"] { color: var(--danger-ink); }
+.rule { height: 3px; margin: 12px 0 18px; background: var(--border-default); }
+.rule::before { content: ""; display: block; width: 35%; height: 100%; background: #d82c4c; }
+.rule[data-complete="true"]::before { width: 100%; }
+.arena .options { margin-top: 20px; }
+.arena .option { grid-template-columns: 32px 1fr; align-items: center; gap: 12px; min-height: 60px; }
+.option b { text-align: center; padding: 4px; border: 1px solid var(--border-default); border-radius: 6px; }
+.option span { display: block; }
+.note { text-align: center; margin: 16px 0 0; }
+.takeaway { border-inline-start: 3px solid #d82c4c; padding-inline-start: 12px; font-size: 1.15rem; font-weight: 700; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero svg[data-outcome="ready"] .sights { transform-origin: center; animation: sight 2.4s ease-in-out 2; }
+  .hero svg[data-outcome="correct"] { animation: confirm .45s ease-out; }
+  .check { stroke-dasharray: 1; animation: draw .35s ease-out; }
+  .hero svg[data-outcome="incorrect"] { animation: recenter .46s ease-out; }
+  .rule::before { transition: width .32s ease; }
+}
+@keyframes sight { 50% { transform: scale(.88); } }
+@keyframes confirm { from { transform: scale(.88); } 55% { transform: scale(1.09); } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes recenter { 25% { transform: translateX(-6px) rotate(-5deg); } 65% { transform: translateX(2px) rotate(2deg); } }

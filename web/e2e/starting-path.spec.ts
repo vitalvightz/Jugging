@@ -735,6 +735,14 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [1280, "dark"]
   test(`Fight IQ unlocks, answers and revisits at ${width}px in ${appearance}`, async ({ page, baseURL }) => {
     await page.setViewportSize({ width, height: 740 });
     await page.emulateMedia({ reducedMotion: width === 320 ? "reduce" : "no-preference" });
+    await page.addInitScript(() => {
+      const start = OscillatorNode.prototype.start;
+      OscillatorNode.prototype.start = function (when) {
+        const notes = JSON.parse(sessionStorage.getItem("test-fight-iq-notes") ?? "[]") as number[];
+        sessionStorage.setItem("test-fight-iq-notes", JSON.stringify([...notes, this.frequency.value]));
+        start.call(this, when);
+      };
+    });
     await setup(page, baseURL!, { activePlan: true, plan: true, path: "plan_first",
       dailyWatch: true, fightIQ: true, appearance, scheduledSession: "today", startableSession: true });
     await page.goto("/today");
@@ -745,7 +753,7 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [1280, "dark"]
     const preview = dialog.getByRole("button", { name: "Preview today’s session" });
     const answerIndex = width === 320 ? 0 : 1;
     const selected = options.nth(answerIndex);
-    const result = dialog.getByRole("status");
+    const verdict = dialog.getByRole("heading", { name: answerIndex === 1 ? "Sharp read." : "Read. Adapt." });
     const answerKey = "unlxck:watch-answer:v1:athlete-1:2026-10-18:boxing.distance_striker.001";
 
     await page.evaluate(answer => {
@@ -766,7 +774,8 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [1280, "dark"]
     await expect(page.getByRole("button", { name: "Start session", exact: true })).toBeVisible();
 
     await open.click();
-    await expect(options).toHaveText(fightIQ.fight_iq.options);
+    await expect(options).toHaveCount(3);
+    await expect(options).toContainText(fightIQ.fight_iq.options);
     await expect(dialog.getByRole("heading", { name: "Explanation" })).toHaveCount(0);
     await preview.click();
     await expect(page.getByRole("dialog")).toContainText("Hard sparring");
@@ -777,17 +786,21 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [1280, "dark"]
     await open.click();
     await expect(preview).toBeEnabled();
     expect((await new AxeBuilder({ page }).include('[role="dialog"]').analyze()).violations).toEqual([]);
+    const sounds = dialog.getByRole("button", { name: "Answer sounds" });
+    if (appearance === "light") await sounds.click();
     await selected.focus();
     await page.keyboard.press("Enter");
-    await expect(result).toContainText(answerIndex === 1 ? "Correct." : "Incorrect. Correct answer:");
-    await expect(options.nth(1)).toHaveAttribute("data-result", "correct");
-    if (answerIndex === 0) await expect(selected).toHaveAttribute("data-result", "incorrect");
-    await expect(dialog.locator('button[aria-disabled="true"]')).toHaveCount(3);
+    if (width === 1280) {
+      await expect(dialog.locator('svg[data-outcome="correct"]')).toBeVisible();
+    }
+    await expect(verdict).toBeFocused();
+    await expect(options).toHaveCount(0);
+    await expect(dialog.getByText(fightIQ.fight_iq.options[1], { exact: true })).toBeVisible();
     await expect(dialog.getByText(fightIQ.fight_iq.explanation)).toBeVisible();
     await expect(dialog.getByText(fightIQ.fight_iq.takeaway)).toBeVisible();
-    await expect(selected).toBeFocused();
-    await page.keyboard.press("Space");
     expect(await page.evaluate(key => localStorage.getItem(key), answerKey)).toBe(fightIQ.fight_iq.options[answerIndex]);
+    expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem("test-fight-iq-notes") ?? "[]")))
+      .toEqual(appearance === "light" ? [] : [440, answerIndex === 1 ? 660 : 330]);
     expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     expect((await new AxeBuilder({ page }).include('[role="dialog"]').analyze()).violations).toEqual([]);
 
@@ -797,7 +810,8 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [1280, "dark"]
     await page.reload();
     await expect(watch.getByText("View your result →")).toBeVisible();
     await open.click();
-    await expect(options.nth(answerIndex)).toContainText("Your answer");
+    await expect(verdict).toBeVisible();
+    await expect(dialog.getByText(fightIQ.fight_iq.options[answerIndex], { exact: true })).toBeVisible();
     await expect(dialog.getByText(fightIQ.fight_iq.takeaway)).toBeVisible();
     await page.screenshot({ path: test.info().outputPath("fight-iq-result.png"), animations: "disabled" });
   });

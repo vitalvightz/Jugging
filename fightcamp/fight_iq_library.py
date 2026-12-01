@@ -7,7 +7,7 @@ from functools import lru_cache
 from itertools import permutations
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl, StringConstraints, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from .config import DATA_DIR
 from .tactical_watch_library import SPORT_OWNERSHIP_TOKENS, STYLE_FAMILIES, TacticalStyleSelection
@@ -39,8 +39,6 @@ class FightIQQuestion(BaseModel):
     correct_index: Annotated[int, Field(ge=0, le=2)]
     explanation: BankText
     takeaway: BankText
-    # Some entries in the supplied bank have no source IDs.
-    source_ids: tuple[BankText, ...]
 
     @model_validator(mode="after")
     def validate_question(self) -> FightIQQuestion:
@@ -56,17 +54,14 @@ class FightIQQuestion(BaseModel):
 class FightIQBank(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    sources: dict[BankText, HttpUrl]
     questions: tuple[FightIQQuestion, ...]
 
     @model_validator(mode="after")
-    def validate_registry(self) -> FightIQBank:
+    def validate_keys(self) -> FightIQBank:
         seen = set()
         for question in self.questions:
             if question.key in seen:
                 raise ValueError(f"Duplicate Fight IQ key: {question.key}")
-            if not self.sources.keys() >= set(question.source_ids):
-                raise ValueError(f"Unknown Fight IQ source: {question.key}")
             seen.add(question.key)
         return self
 

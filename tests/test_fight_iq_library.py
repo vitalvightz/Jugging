@@ -35,7 +35,7 @@ def test_bank_rejects_invalid_questions(invalid):
         FightIQBank.model_validate_json(json.dumps(bank))
 
 
-def test_bank_validates_shared_sources_and_unique_keys():
+def test_bank_validates_unique_keys():
     bank = json.loads((DATA_DIR / "fight_iq_bank.json").read_bytes())
     assert len(load_fight_iq_bank().questions) >= 60
     bank["questions"].append(bank["questions"][0])
