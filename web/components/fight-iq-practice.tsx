@@ -1,16 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { FightIQPractice } from "@/lib/api-schema.generated";
 import { getFightIQPractice } from "@/lib/api";
 import {
-  answeredToday, appendToday, athleteDay, improvementLine, lastSet, runSignature, SET_SIZE, setName, setProgress,
-  shouldRest, summariseAreas, summaryOutcome, validAnswers, type DailyLog, type LastRun,
+  answeredToday, appendToday, athleteDay, currentSetKeys, improvementLine, lastSet, runSignature, SET_SIZE, setMarkers, setName,
+  setProgress, setTakeaway, shouldRest, summariseAreas, summaryOutcome, validAnswers, type DailyLog, type LastRun,
 } from "@/lib/fight-iq-practice";
 import { useAppSession } from "@/components/auth-provider";
 import { LoadingCard } from "@/components/auth-guard";
-import { FightIQArena, FightIQSummary } from "@/components/today/fight-iq-arena";
+import { FightIQArena, FightIQSetResults, FightIQSummary } from "@/components/today/fight-iq-arena";
+import { InjuryDetailSheet } from "@/components/today/injury-detail-sheet";
 import styles from "@/components/today/daily-watch-preview.module.css";
 
 const PRACTICE_KEY = "unlxck:fight-iq-practice:v1";
@@ -56,6 +58,19 @@ type Loaded = {
   resting: boolean;
 };
 
+const TOP_ID = "fight-iq-top";
+
+/** Full screen, like the Watch's Fight IQ: no app header or tab bar mid-set. */
+function Immersive({ children }: { children: ReactNode }) {
+  const router = useRouter();
+  return (
+    <InjuryDetailSheet title="Fight IQ" variant="screen" closeLabel="Back to Home" panelClassName={styles.screen}
+      onClose={() => router.push("/")}>
+      <div id={TOP_ID} className={`today-preview-screen ${styles.briefing} ${styles.arenaShell}`}>{children}</div>
+    </InjuryDetailSheet>
+  );
+}
+
 /** Open Fight IQ practice: the athlete's whole rotation, served in daily sets
  * of five with accuracy by area. Kept on this device, like the Watch's answer. */
 export function FightIQPracticeScreen() {
@@ -95,48 +110,52 @@ export function FightIQPracticeScreen() {
     return () => controller.abort();
   }, [athleteId, hasToken, timeZone]);
 
-  if (!isMeHydrated) return <LoadingCard label="Loading Fight IQ" />;
+  if (!isMeHydrated) return <Immersive><LoadingCard label="Loading Fight IQ" /></Immersive>;
 
   if (athleteId && failedFor === athleteId) {
     return (
-      <section className="panel today-shell today-empty-state">
+      <Immersive>
         <div className="today-hero-copy"><h1>Fight IQ</h1><p className="muted">Couldn&apos;t load Fight IQ. Try again in a moment.</p></div>
-      </section>
+      </Immersive>
     );
   }
 
   // Never render (or act on) another athlete's practice after an account switch.
-  if (!athleteId || !loaded || loaded.owner !== athleteId) return <LoadingCard label="Loading Fight IQ" />;
+  if (!athleteId || !loaded || loaded.owner !== athleteId) return <Immersive><LoadingCard label="Loading Fight IQ" /></Immersive>;
 
   const { practice, answers, results, index, resting } = loaded;
   const ids = storageKeys(athleteId);
   const day = athleteDay(timeZone);
   const todayKeys = answeredToday(readLog(athleteId), day);
   const total = practice.questions.length;
+  const byKey = new Map(practice.questions.map(question => [question.key, question]));
   const correct = practice.questions.filter(question => question.options.indexOf(answers[question.key] ?? "") === question.correct_index).length;
   const areas = summariseAreas(practice.questions, results);
-  const update = (patch: Partial<Loaded>) => setLoaded({ ...loaded, ...patch });
+  const update = (patch: Partial<Loaded>) => {
+    setLoaded({ ...loaded, ...patch });
+    // The full screen scrolls itself, not the window.
+    document.getElementById(TOP_ID)?.scrollIntoView({ block: "start" });
+  };
 
   if (resting && index < total) {
     const finished = lastSet(todayKeys);
     const setCorrect = finished.filter(key => results[key]).length;
+    const setQuestions = finished.flatMap(key => byKey.get(key) ?? []);
     return (
-      <section className={`panel today-preview-screen ${styles.briefing} ${styles.arenaShell}`}>
-        <FightIQSummary kicker={setName(todayKeys.length - finished.length)} heading={todayKeys.length <= SET_SIZE ? "Done for today" : "Bonus set done"}
-          score={`${setCorrect} of ${finished.length} correct`} outcome={summaryOutcome(setCorrect, finished.length)}
-          note="Come back tomorrow for a new set, or keep going now." {...areas}>
+      <Immersive>
+        <FightIQSetResults kicker={`${setName(todayKeys.length - finished.length)} complete`} correct={setCorrect} answered={finished.length}
+          markers={setMarkers(finished, results)} takeaway={setTakeaway(setQuestions, results)} workOn={areas.workOn}>
           <div className="today-action-row">
             <button type="button" className="cta" onClick={() => {
-              // Remember the dismissal so a reload does not bring the summary back.
+              // Remember the dismissal so a reload does not bring the results back.
               const log = readJson<DailyLog | null>(ids.day, isDailyLog, null);
               if (log?.day === day) writeJson(ids.day, { ...log, seen: log.keys.length });
               update({ resting: false });
-              window.scrollTo({ top: 0 });
-            }}>Keep going</button>
-            <Link href="/" className="secondary-button">Back to Home</Link>
+            }}>{todayKeys.length <= SET_SIZE ? "Bonus set" : "Another set"}</button>
+            <Link href="/" className="secondary-button">Done for today</Link>
           </div>
-        </FightIQSummary>
-      </section>
+        </FightIQSetResults>
+      </Immersive>
     );
   }
 
@@ -144,17 +163,16 @@ export function FightIQPracticeScreen() {
     const signature = runSignature(practice.scope, practice.questions.map(question => question.key));
     const improvement = improvementLine(correct, total, signature, readJson<LastRun | null>(ids.last, isLastRun, null));
     return (
-      <section className={`panel today-preview-screen ${styles.briefing} ${styles.arenaShell}`}>
+      <Immersive>
         <FightIQSummary kicker="Full run" heading={improvement ?? "Run complete"} score={`${correct} of ${total} correct`}
           outcome={summaryOutcome(correct, total)} note="Every miss you fix here is one less wrong call in a fight." {...areas}>
           <button type="button" className="cta" onClick={() => {
             writeJson(ids.last, { correct, total, signature });
             writeJson(ids.answers, {});
             update({ answers: {}, index: 0, resting: false });
-            window.scrollTo({ top: 0 });
           }}>Run it back</button>
         </FightIQSummary>
-      </section>
+      </Immersive>
     );
   }
 
@@ -171,23 +189,23 @@ export function FightIQPracticeScreen() {
     writeJson(ids.results, nextResults);
     // Re-read the stored log so a page left open past midnight starts today fresh.
     writeJson(ids.day, appendToday(readJson<DailyLog | null>(ids.day, isDailyLog, null), athleteDay(timeZone), quiz.key));
-    update({ answers: nextAnswers, results: nextResults });
+    setLoaded({ ...loaded!, answers: nextAnswers, results: nextResults });
     return true;
   }
 
   return (
-    <section className={`panel today-preview-screen ${styles.briefing} ${styles.arenaShell}`}>
-      <FightIQArena key={quiz.key} quiz={quiz} title={quiz.title} question={quiz.question}
-        selected={selected} onAnswer={answer} label={`${progress.name} · ${progress.position} of ${SET_SIZE}`} />
+    <Immersive>
+      <FightIQArena key={quiz.key} quiz={quiz} title={quiz.title} question={quiz.question} selected={selected} onAnswer={answer}
+        label={`${progress.name} · ${progress.position} of ${SET_SIZE}`} turn={progress.position - 1}
+        markers={setMarkers(currentSetKeys(todayKeys, quiz.key), results)} />
       {practice.scope !== "style" && (
         <p className={styles.note}>Questions for your style are coming. Until then, these are from {practice.scope === "sport" ? "your sport" : "every sport"}.</p>
       )}
       {selected >= 0 && (
-        <button type="button" className="cta" onClick={() => {
-          update({ index: index + 1, resting: progress.complete && !last });
-          window.scrollTo({ top: 0 });
-        }}>{last ? "See results" : progress.complete ? "Finish set" : "Next"}</button>
+        <button type="button" className="cta" onClick={() => update({ index: index + 1, resting: progress.complete && !last })}>
+          {last ? "See results" : progress.complete ? "See your results" : "Next"}
+        </button>
       )}
-    </section>
+    </Immersive>
   );
 }

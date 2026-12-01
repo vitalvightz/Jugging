@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { answeredToday, appendToday, areaLabel, athleteDay, improvementLine, lastSet, localDay, runSignature, setName, setProgress, shouldRest, summariseAreas, summaryOutcome, validAnswers } from "./fight-iq-practice.ts";
+import { answeredToday, appendToday, areaLabel, athleteDay, improvementLine, lastSet, localDay, runSignature, setName, setProgress, shouldRest, summariseAreas, summaryOutcome, validAnswers, currentSetKeys, setMarkers, verdict, setTakeaway } from "./fight-iq-practice.ts";
 
 const questions = [
   { key: "a1", category: "range_management" },
@@ -101,4 +101,28 @@ test("the summary only shows a tick for half or better", () => {
   assert.equal(summaryOutcome(2, 5), "ready");
   assert.equal(summaryOutcome(0, 30), "ready");
   assert.equal(summaryOutcome(0, 0), "ready");
+});
+
+test("the set's five markers fill in as answers land", () => {
+  assert.deepEqual(currentSetKeys(["a", "b", "c", "d", "e", "f"], "g"), ["f"]);
+  assert.deepEqual(currentSetKeys(["a", "b", "c", "d", "e"], "e"), ["a", "b", "c", "d", "e"]);
+  assert.deepEqual(currentSetKeys(["a", "b"], "c"), ["a", "b"]);
+  assert.deepEqual(setMarkers(["a", "b"], { a: true, b: false }), ["correct", "incorrect", "current", "upcoming", "upcoming"]);
+  assert.deepEqual(setMarkers(["a", "b", "c", "d", "e"], { a: true, b: true, c: true, d: true, e: false }),
+    ["correct", "correct", "correct", "correct", "incorrect"]);
+});
+
+test("verdicts vary across a set and the Watch keeps its line", () => {
+  assert.equal(verdict(true), "Sharp read.");
+  assert.equal(verdict(false), "Read. Adapt.");
+  const set = [0, 1, 2, 3, 4].map(turn => verdict(true, turn));
+  assert.equal(new Set(set).size, 5);
+  assert.equal(new Set([0, 1, 2, 3, 4].map(turn => verdict(false, turn))).size, 5);
+});
+
+test("the takeaway comes from the first miss, or the last question on a clean set", () => {
+  const qs = [{ key: "a", takeaway: "A" }, { key: "b", takeaway: "B" }, { key: "c", takeaway: "C" }];
+  assert.deepEqual(setTakeaway(qs, { a: true, b: false, c: false }), { takeaway: "B", missed: true });
+  assert.deepEqual(setTakeaway(qs, { a: true, b: true, c: true }), { takeaway: "C", missed: false });
+  assert.equal(setTakeaway([], {}), null);
 });

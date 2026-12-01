@@ -238,3 +238,21 @@
 @keyframes confirm { from { transform: scale(.88); } 55% { transform: scale(1.09); } }
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes recenter { 25% { transform: translateX(-6px) rotate(-5deg); } 65% { transform: translateX(2px) rotate(2deg); } }
+
+/* Fight IQ practice: five answer markers and the set results screen. */
+.markers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 12px 0 18px; padding: 0; list-style: none; }
+.briefing .markers li { height: 6px; padding: 0; border-radius: 3px; background: var(--border-default); }
+.markers li[data-state="correct"] { background: var(--success-ink); }
+.markers li[data-state="incorrect"] { background: var(--danger-ink); }
+.markers li[data-state="current"] { background: color-mix(in srgb, var(--brand-red) 55%, var(--border-default)); }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.unlock { display: grid; place-items: center; min-height: clamp(120px, 18vh, 170px); color: var(--brand-red);
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--brand-red) 18%, transparent), transparent 66%); }
+.briefing h1.score { margin: 12px 0 0; font: 800 clamp(64px, 18vw, 112px)/.95 var(--font-display); letter-spacing: -.06em; }
+@media (prefers-reduced-motion: no-preference) {
+  .markers li { transition: background-color 220ms ease; }
+  .markers li[data-state="current"] { animation: marker-pulse 1.4s ease-in-out infinite; }
+  .result:not([data-revealed]) .score { opacity: 0; transform: translateY(8px) scale(.96); }
+  .result .score { transition: opacity 240ms ease-out, transform 320ms cubic-bezier(.2, 1.4, .4, 1); }
+}
+@keyframes marker-pulse { 50% { opacity: .45; } }

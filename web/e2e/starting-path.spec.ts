@@ -816,8 +816,18 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [1280, "dark"]
     await expect(dialog.getByText(fightIQ.fight_iq.explanation)).toBeVisible();
     await expect(dialog.getByText(fightIQ.fight_iq.takeaway)).toBeVisible();
     expect(await page.evaluate(key => localStorage.getItem(key), answerKey)).toBe(blockAnswerWrite ? staleAnswer : fightIQ.fight_iq.options[answerIndex]);
-    expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem("test-fight-iq-notes") ?? "[]")))
-      .toEqual(appearance === "light" ? [] : [440, answerIndex === 1 ? 660 : 330]);
+    const notes = (await page.evaluate(() => JSON.parse(sessionStorage.getItem("test-fight-iq-notes") ?? "[]") as number[]))
+      .map(Math.round);
+    if (appearance === "light") {
+      expect(notes).toEqual([]);
+    } else if (answerIndex === 1) {
+      // A correct read rings a bright high note.
+      expect(notes).toContain(988);
+    } else {
+      // A miss lands as a low thud, with no bright note.
+      expect(notes).toContain(120);
+      expect(notes).not.toContain(988);
+    }
     expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     expect((await new AxeBuilder({ page }).include('[role="dialog"]').analyze()).violations).toEqual([]);
 
