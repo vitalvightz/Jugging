@@ -14,7 +14,7 @@ import { shouldShowAdminPanelLink } from "@/lib/admin-nav-visibility";
 import { getShellSurface, isAuthSurfaceRoute, shouldShowBrandTopbar } from "@/lib/app-surface";
 import { isSafeAvatarImageUrl } from "@/lib/avatar-image-url";
 import { PhoneChatButton } from "@/components/phone-chat-button";
-import { showsMobileTabBar, SIDE_NAV_ITEMS, COACH_NAV_ITEMS, isCoachWorkspace, withFightIQ } from "@/lib/beta-navigation";
+import { showsMobileTabBar, SIDE_NAV_ITEMS, COACH_NAV_ITEMS, isCoachWorkspace } from "@/lib/beta-navigation";
 import { isNavToggleCondensed } from "@/lib/nav-toggle-scroll";
 import { lockOverlayScroll } from "@/lib/overlay-scroll-lock";
 import { useCoachMode } from "@/lib/coach-mode";
@@ -391,7 +391,7 @@ export function AppNav() {
     "/onboarding": { label: t("campSetup"), meta: t("campSetupMeta") },
     "/settings": { label: t("settings"), meta: t("settingsMeta") },
   };
-  const athleteLinks = withFightIQ(SIDE_NAV_ITEMS, me?.fight_iq_access === true).map((item) => ({ ...item, ...navCopy[item.href] }));
+  const athleteLinks = SIDE_NAV_ITEMS.map((item) => ({ ...item, ...navCopy[item.href] }));
   const coachLink = { href: "/coach", label: "Coach workspace", meta: "Fighters & preparation" };
   // Athletes reach Coach access from Settings; it is not a daily destination.
   const coachWorkspace = isCoachWorkspace(pathname, me?.profile.role);

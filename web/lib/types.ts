@@ -958,8 +958,6 @@ export type GenerationJobResponse = {
 export type MeResponse = {
   profile: ProfileRecord;
   effective_admin?: boolean;
-  // Open Fight IQ practice (/fight-iq): admins and the test allowlist only.
-  fight_iq_access?: boolean;
   latest_intake?: PlanRequest | null;
   latest_plan?: PlanSummary | null;
   plan_count: number;
