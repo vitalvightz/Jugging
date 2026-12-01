@@ -48,19 +48,19 @@ export function FightIQArena({ quiz, title, question, selected, onAnswer }: {
   const result = selected >= 0 && !impact;
   const correct = selected === quiz.correct_index;
   const heading = useRef<HTMLHeadingElement>(null);
-  const justAnswered = useRef(false);
   useEffect(() => {
     if (!impact) return;
     const timer = window.setTimeout(() => setImpact(false), 520);
     return () => clearTimeout(timer);
   }, [impact]);
   useEffect(() => {
-    if (result && justAnswered.current) heading.current?.focus();
+    if (!result) return;
+    const frame = window.requestAnimationFrame(() => heading.current?.focus());
+    return () => window.cancelAnimationFrame(frame);
   }, [result]);
 
   function choose(index: number) {
     if (!onAnswer(quiz.options[index])) return;
-    justAnswered.current = true;
     if (sound) void playAnswer(index === quiz.correct_index);
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setImpact(true);
@@ -71,7 +71,7 @@ export function FightIQArena({ quiz, title, question, selected, onAnswer }: {
   const [sport, style, number] = quiz.key.split(".");
   return <div className={styles.arena}>
     <div className={styles.bar}><strong>UNLXCK / IQ</strong>
-      <button type="button" aria-label="Answer sounds" aria-pressed={sound} onClick={() => {
+      <button type="button" aria-pressed={sound} onClick={() => {
         setSound(!sound);
         try { localStorage.setItem("unlxck:fight-iq:sound", sound ? "off" : "on"); } catch { /* in-memory preference */ }
       }}>Sound {sound ? "on" : "off"}</button></div>

@@ -799,8 +799,12 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [1280, "dark"]
     await open.click();
     await expect(preview).toBeEnabled();
     expect((await new AxeBuilder({ page }).include('[role="dialog"]').analyze()).violations).toEqual([]);
-    const sounds = dialog.getByRole("button", { name: "Answer sounds" });
-    if (appearance === "light") await sounds.click();
+    const sounds = dialog.getByRole("button", { name: /^Sound (on|off)$/ });
+    await expect(sounds).toHaveAccessibleName("Sound on");
+    if (appearance === "light") {
+      await sounds.click();
+      await expect(sounds).toHaveAccessibleName("Sound off");
+    }
     await selected.focus();
     await page.keyboard.press("Enter");
     if (width === 1280) {
@@ -823,7 +827,7 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [1280, "dark"]
     if (!blockAnswerWrite) await page.reload();
     await expect(watch.getByText("View your result →")).toBeVisible();
     await open.click();
-    await expect(verdict).toBeVisible();
+    await expect(verdict).toBeFocused();
     await expect(dialog.getByText(fightIQ.fight_iq.options[answerIndex], { exact: true })).toBeVisible();
     await expect(dialog.getByText(fightIQ.fight_iq.takeaway)).toBeVisible();
     await page.screenshot({ path: test.info().outputPath("fight-iq-result.png"), animations: "disabled" });
