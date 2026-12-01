@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FightIQPractice } from "@/lib/api-schema.generated";
 import { getFightIQPractice } from "@/lib/api";
-import { answeredToday, lastSet, localDay, SET_SIZE, setName, setProgress, summariseAreas, type DailyLog } from "@/lib/fight-iq-practice";
+import {
+  answeredToday, appendToday, athleteDay, improvementLine, lastSet, runSignature, SET_SIZE, setName, setProgress,
+  shouldRest, summariseAreas, summaryOutcome, validAnswers, type DailyLog, type LastRun,
+} from "@/lib/fight-iq-practice";
 import { useAppSession } from "@/components/auth-provider";
 import { LoadingCard } from "@/components/auth-guard";
 import { FightIQArena, FightIQSummary } from "@/components/today/fight-iq-arena";
@@ -13,40 +16,6 @@ import styles from "@/components/today/daily-watch-preview.module.css";
 const PRACTICE_KEY = "unlxck:fight-iq-practice:v1";
 
 type Answers = Record<string, string>;
-
-function readAnswers(athleteId: string): Answers {
-  try {
-    const value = JSON.parse(window.localStorage.getItem(`${PRACTICE_KEY}:${athleteId}`) ?? "{}");
-    return value && typeof value === "object" && !Array.isArray(value) ? value as Answers : {};
-  } catch { return {}; }
-}
-
-type LastRun = { correct: number; total: number };
-
-function readLastRun(athleteId: string): LastRun | null {
-  try {
-    const value = JSON.parse(window.localStorage.getItem(`${PRACTICE_KEY}:last:${athleteId}`) ?? "null");
-    return value && Number.isInteger(value.correct) && Number.isInteger(value.total) ? value as LastRun : null;
-  } catch { return null; }
-}
-
-function writeLastRun(athleteId: string, run: LastRun) {
-  try { window.localStorage.setItem(`${PRACTICE_KEY}:last:${athleteId}`, JSON.stringify(run)); } catch { /* in-memory only */ }
-}
-
-/** Improvement over the previous full run, never a made-up score. */
-function improvementLine(correct: number, total: number, last: LastRun | null): string | null {
-  if (!last || last.total !== total) return null;
-  const change = correct - last.correct;
-  if (change > 0) return `Up ${change} on your last run.`;
-  if (change < 0) return `${-change} fewer than your last run.`;
-  return "Same as your last run.";
-}
-
-function writeAnswers(athleteId: string, answers: Answers) {
-  try { window.localStorage.setItem(`${PRACTICE_KEY}:${athleteId}`, JSON.stringify(answers)); } catch { /* in-memory only */ }
-}
-
 // Each question's latest result, kept across runs, so area accuracy reflects
 // how the athlete reads that area now rather than their first attempt.
 type Results = Record<string, boolean>;
@@ -65,6 +34,27 @@ function writeJson(key: string, value: unknown) {
 const isRecord = (value: unknown) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 const isDailyLog = (value: unknown) => isRecord(value)
   && typeof (value as DailyLog).day === "string" && Array.isArray((value as DailyLog).keys);
+const isLastRun = (value: unknown) => isRecord(value)
+  && Number.isInteger((value as LastRun).correct) && Number.isInteger((value as LastRun).total);
+
+const storageKeys = (athleteId: string) => ({
+  answers: `${PRACTICE_KEY}:${athleteId}`,
+  results: `${PRACTICE_KEY}:results:${athleteId}`,
+  day: `${PRACTICE_KEY}:day:${athleteId}`,
+  last: `${PRACTICE_KEY}:last:${athleteId}`,
+});
+
+const readLog = (athleteId: string) => readJson<DailyLog | null>(storageKeys(athleteId).day, isDailyLog, null);
+
+/** Everything the screen shows, owned by the athlete it was loaded for. */
+type Loaded = {
+  owner: string;
+  practice: FightIQPractice;
+  answers: Answers;
+  results: Results;
+  index: number;
+  resting: boolean;
+};
 
 /** Open Fight IQ practice: the athlete's whole rotation, served in daily sets
  * of five with accuracy by area. Kept on this device, like the Watch's answer. */
@@ -72,36 +62,42 @@ export function FightIQPracticeScreen() {
   const { session, me, isMeHydrated } = useAppSession();
   const token = session?.access_token;
   const athleteId = me?.profile.athlete_id;
-  const [practice, setPractice] = useState<FightIQPractice | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [answers, setAnswers] = useState<Answers>({});
-  const [index, setIndex] = useState<number | null>(null);
-  const [results, setResults] = useState<Results>({});
-  const [todayKeys, setTodayKeys] = useState<string[]>([]);
-  const [resting, setResting] = useState(false);
+  const timeZone = me?.profile.athlete_timezone;
+  const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [failedFor, setFailedFor] = useState<string | null>(null);
+  // A refreshed access token must not reload the practice (and move the athlete
+  // off the result they are reading), so the load reads the token from a ref.
+  const tokenRef = useRef(token);
+  useEffect(() => { tokenRef.current = token; }, [token]);
+  const hasToken = Boolean(token);
 
   useEffect(() => {
-    if (!token || !athleteId) return;
+    const current = tokenRef.current;
+    if (!current || !athleteId) return;
     const controller = new AbortController();
-    getFightIQPractice(token, controller.signal).then(value => {
-      const saved = readAnswers(athleteId);
-      const logged = answeredToday(readJson<DailyLog | null>(`${PRACTICE_KEY}:day:${athleteId}`, isDailyLog, null), localDay());
-      setPractice(value);
-      setAnswers(saved);
-      setResults(readJson<Results>(`${PRACTICE_KEY}:results:${athleteId}`, isRecord, {}));
-      setTodayKeys(logged);
-      // A set just finished: open on its summary, with the option to keep going.
-      setResting(logged.length > 0 && logged.length % SET_SIZE === 0);
-      // Pick up at the first question not answered yet.
-      const next = value.questions.findIndex(question => !(question.key in saved));
-      setIndex(next >= 0 ? next : value.questions.length);
-    }).catch(() => { if (!controller.signal.aborted) setFailed(true); });
+    getFightIQPractice(current, controller.signal).then(practice => {
+      // A response for an athlete who has since signed out or switched is dropped.
+      if (controller.signal.aborted) return;
+      const ids = storageKeys(athleteId);
+      const answers = validAnswers(readJson<Record<string, unknown>>(ids.answers, isRecord, {}), practice.questions);
+      const next = practice.questions.findIndex(question => !(question.key in answers));
+      setFailedFor(null);
+      setLoaded({
+        owner: athleteId,
+        practice,
+        answers,
+        results: readJson<Results>(ids.results, isRecord, {}),
+        index: next >= 0 ? next : practice.questions.length,
+        // A set just finished and was not dismissed: open on its summary.
+        resting: shouldRest(readLog(athleteId), athleteDay(timeZone)),
+      });
+    }).catch(() => { if (!controller.signal.aborted) setFailedFor(athleteId); });
     return () => controller.abort();
-  }, [token, athleteId]);
+  }, [athleteId, hasToken, timeZone]);
 
   if (!isMeHydrated) return <LoadingCard label="Loading Fight IQ" />;
 
-  if (failed) {
+  if (athleteId && failedFor === athleteId) {
     return (
       <section className="panel today-shell today-empty-state">
         <div className="today-hero-copy"><h1>Fight IQ</h1><p className="muted">Couldn&apos;t load Fight IQ. Try again in a moment.</p></div>
@@ -109,28 +105,34 @@ export function FightIQPracticeScreen() {
     );
   }
 
-  if (!practice || index === null || !athleteId) return <LoadingCard label="Loading Fight IQ" />;
+  // Never render (or act on) another athlete's practice after an account switch.
+  if (!athleteId || !loaded || loaded.owner !== athleteId) return <LoadingCard label="Loading Fight IQ" />;
 
+  const { practice, answers, results, index, resting } = loaded;
+  const ids = storageKeys(athleteId);
+  const day = athleteDay(timeZone);
+  const todayKeys = answeredToday(readLog(athleteId), day);
   const total = practice.questions.length;
-  const answered = practice.questions.filter(question => question.key in answers);
-  const correct = answered.filter(question => question.options.indexOf(answers[question.key]) === question.correct_index).length;
+  const correct = practice.questions.filter(question => question.options.indexOf(answers[question.key] ?? "") === question.correct_index).length;
   const areas = summariseAreas(practice.questions, results);
-
-  function startSet() {
-    setResting(false);
-    window.scrollTo({ top: 0 });
-  }
+  const update = (patch: Partial<Loaded>) => setLoaded({ ...loaded, ...patch });
 
   if (resting && index < total) {
     const finished = lastSet(todayKeys);
-    const firstSet = todayKeys.length <= SET_SIZE;
     const setCorrect = finished.filter(key => results[key]).length;
     return (
       <section className={`panel today-preview-screen ${styles.briefing} ${styles.arenaShell}`}>
-        <FightIQSummary kicker={setName(todayKeys.length - finished.length)} heading={firstSet ? "Done for today" : "Bonus set done"}
-          score={`${setCorrect} of ${finished.length} correct`} note="Come back tomorrow for a new set, or keep going now." {...areas}>
+        <FightIQSummary kicker={setName(todayKeys.length - finished.length)} heading={todayKeys.length <= SET_SIZE ? "Done for today" : "Bonus set done"}
+          score={`${setCorrect} of ${finished.length} correct`} outcome={summaryOutcome(setCorrect, finished.length)}
+          note="Come back tomorrow for a new set, or keep going now." {...areas}>
           <div className="today-action-row">
-            <button type="button" className="cta" onClick={startSet}>Keep going</button>
+            <button type="button" className="cta" onClick={() => {
+              // Remember the dismissal so a reload does not bring the summary back.
+              const log = readJson<DailyLog | null>(ids.day, isDailyLog, null);
+              if (log?.day === day) writeJson(ids.day, { ...log, seen: log.keys.length });
+              update({ resting: false });
+              window.scrollTo({ top: 0 });
+            }}>Keep going</button>
             <Link href="/" className="secondary-button">Back to Home</Link>
           </div>
         </FightIQSummary>
@@ -139,18 +141,18 @@ export function FightIQPracticeScreen() {
   }
 
   if (index >= total) {
-    const improvement = improvementLine(correct, total, readLastRun(athleteId));
+    const signature = runSignature(practice.scope, practice.questions.map(question => question.key));
+    const improvement = improvementLine(correct, total, signature, readJson<LastRun | null>(ids.last, isLastRun, null));
     return (
       <section className={`panel today-preview-screen ${styles.briefing} ${styles.arenaShell}`}>
         <FightIQSummary kicker="Full run" heading={improvement ?? "Run complete"} score={`${correct} of ${total} correct`}
-          note="Every miss you fix here is one less wrong call in a fight." {...areas}>
-        <button type="button" className="cta" onClick={() => {
-          writeLastRun(athleteId, { correct, total });
-          writeAnswers(athleteId, {});
-          setAnswers({});
-          setIndex(0);
-          startSet();
-        }}>Run it back</button>
+          outcome={summaryOutcome(correct, total)} note="Every miss you fix here is one less wrong call in a fight." {...areas}>
+          <button type="button" className="cta" onClick={() => {
+            writeJson(ids.last, { correct, total, signature });
+            writeJson(ids.answers, {});
+            update({ answers: {}, index: 0, resting: false });
+            window.scrollTo({ top: 0 });
+          }}>Run it back</button>
         </FightIQSummary>
       </section>
     );
@@ -158,21 +160,18 @@ export function FightIQPracticeScreen() {
 
   const quiz = practice.questions[index];
   const selected = quiz.options.indexOf(answers[quiz.key] ?? "");
-
   const progress = setProgress(todayKeys, quiz.key);
   const last = index + 1 >= total;
 
   function answer(option: string) {
-    if (!athleteId || quiz.key in answers) return false;
-    const next = { ...answers, [quiz.key]: option };
+    if (quiz.key in answers) return false;
+    const nextAnswers = { ...answers, [quiz.key]: option };
     const nextResults = { ...results, [quiz.key]: quiz.options.indexOf(option) === quiz.correct_index };
-    writeAnswers(athleteId, next);
-    writeJson(`${PRACTICE_KEY}:results:${athleteId}`, nextResults);
-    const nextToday = [...todayKeys, quiz.key];
-    writeJson(`${PRACTICE_KEY}:day:${athleteId}`, { day: localDay(), keys: nextToday });
-    setAnswers(next);
-    setResults(nextResults);
-    setTodayKeys(nextToday);
+    writeJson(ids.answers, nextAnswers);
+    writeJson(ids.results, nextResults);
+    // Re-read the stored log so a page left open past midnight starts today fresh.
+    writeJson(ids.day, appendToday(readJson<DailyLog | null>(ids.day, isDailyLog, null), athleteDay(timeZone), quiz.key));
+    update({ answers: nextAnswers, results: nextResults });
     return true;
   }
 
@@ -185,8 +184,7 @@ export function FightIQPracticeScreen() {
       )}
       {selected >= 0 && (
         <button type="button" className="cta" onClick={() => {
-          setIndex(index + 1);
-          if (progress.complete && !last) setResting(true);
+          update({ index: index + 1, resting: progress.complete && !last });
           window.scrollTo({ top: 0 });
         }}>{last ? "See results" : progress.complete ? "Finish set" : "Next"}</button>
       )}

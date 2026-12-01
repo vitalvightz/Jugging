@@ -386,6 +386,7 @@ export function AppNav() {
     "/plans": { label: t("plan"), meta: t("planMeta") },
     "/history": { label: t("history"), meta: t("historyMeta") },
     "/timer": { label: t("timer"), meta: t("timerMeta") },
+    "/fight-iq": { label: t("fightIq"), meta: t("fightIqMeta") },
     "/chat": { label: t("coachChat"), meta: t("coachChatMeta") },
     "/nutrition": { label: t("weight"), meta: t("weightMeta") },
     "/onboarding": { label: t("campSetup"), meta: t("campSetupMeta") },

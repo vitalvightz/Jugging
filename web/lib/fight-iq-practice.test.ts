@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { answeredToday, areaLabel, lastSet, localDay, setName, setProgress, summariseAreas } from "./fight-iq-practice.ts";
+import { answeredToday, appendToday, areaLabel, athleteDay, improvementLine, lastSet, localDay, runSignature, setName, setProgress, shouldRest, summariseAreas, summaryOutcome, validAnswers } from "./fight-iq-practice.ts";
 
 const questions = [
   { key: "a1", category: "range_management" },
@@ -57,4 +57,48 @@ test("set progress survives a reload because it comes from today's answers", () 
   assert.deepEqual(setProgress([...keys, "q4", "q5"], "q6"), { name: "Bonus set", position: 1, complete: false });
   assert.deepEqual(lastSet(["q1", "q2", "q3", "q4", "q5", "q6"]), ["q6"]);
   assert.deepEqual(lastSet(["q1", "q2", "q3", "q4", "q5"]), ["q1", "q2", "q3", "q4", "q5"]);
+});
+
+test("a log from yesterday starts fresh instead of carrying over", () => {
+  assert.deepEqual(appendToday({ day: "2026-11-30", keys: ["a", "b"], seen: 2 }, "2026-12-01", "c"), { day: "2026-12-01", keys: ["c"] });
+  assert.deepEqual(appendToday({ day: "2026-12-01", keys: ["a"] }, "2026-12-01", "b"), { day: "2026-12-01", keys: ["a", "b"] });
+});
+
+test("a finished set's summary stays dismissed after Keep going", () => {
+  const five = ["a", "b", "c", "d", "e"];
+  assert.equal(shouldRest({ day: "d", keys: five }, "d"), true);
+  assert.equal(shouldRest({ day: "d", keys: five, seen: 5 }, "d"), false);
+  assert.equal(shouldRest({ day: "d", keys: five.slice(0, 4) }, "d"), false);
+  assert.equal(shouldRest({ day: "yesterday", keys: five }, "d"), false);
+});
+
+test("the day follows the athlete's timezone, falling back to the device", () => {
+  const now = new Date("2026-12-01T23:30:00Z");
+  assert.equal(athleteDay("Europe/London", now), "2026-12-01");
+  assert.equal(athleteDay("Asia/Tokyo", now), "2026-12-02");
+  assert.equal(athleteDay("America/Los_Angeles", now), "2026-12-01");
+  assert.equal(athleteDay("Not/AZone", now), localDay(now));
+  assert.equal(athleteDay("", now), localDay(now));
+});
+
+test("saved answers that no longer match an option are dropped", () => {
+  const questions = [{ key: "a", options: ["x", "y", "z"] }, { key: "b", options: ["x", "y", "z"] }];
+  assert.deepEqual(validAnswers({ a: "y", b: "old wording", c: "x", d: 3 }, questions), { a: "y" });
+});
+
+test("runs are compared only on the same question set", () => {
+  const signature = runSignature("style", ["a", "b"]);
+  assert.equal(improvementLine(5, 7, signature, { correct: 3, total: 7, signature }), "Up 2 on your last run.");
+  assert.equal(improvementLine(3, 7, signature, { correct: 5, total: 7, signature }), "2 fewer than your last run.");
+  assert.equal(improvementLine(5, 7, signature, { correct: 5, total: 7, signature }), "Same as your last run.");
+  assert.equal(improvementLine(5, 7, signature, { correct: 3, total: 7, signature: runSignature("style", ["b", "a"]) }), null);
+  assert.equal(improvementLine(5, 7, signature, { correct: 3, total: 7 }), null);
+  assert.equal(improvementLine(5, 7, signature, null), null);
+});
+
+test("the summary only shows a tick for half or better", () => {
+  assert.equal(summaryOutcome(3, 5), "correct");
+  assert.equal(summaryOutcome(2, 5), "ready");
+  assert.equal(summaryOutcome(0, 30), "ready");
+  assert.equal(summaryOutcome(0, 0), "ready");
 });
