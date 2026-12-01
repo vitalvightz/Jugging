@@ -185,6 +185,18 @@ select {
     opacity var(--transition-fast);
 }
 
+/* No browser focus ring (Safari's blue box) from a tap, or from the app moving
+   focus to a heading, panel or dialog so screen readers announce it. Keyboard
+   focus keeps the brand ring below. */
+:focus:not(:focus-visible),
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,

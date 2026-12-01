@@ -24,6 +24,7 @@ export function FightIQMarkers({ states }: { states: readonly MarkerState[] }) {
 function Emblem({ outcome }: { outcome: "ready" | "correct" | "incorrect" }) {
   return <div className={styles.hero} aria-hidden="true"><svg viewBox="0 0 120 120" fill="none" data-outcome={outcome}>
     <path d="M60 5 107 32v56l-47 27-47-27V32Z" stroke="var(--border-default)" />
+    <path className={styles.scan} pathLength="1" d="M60 5 107 32v56l-47 27-47-27V32Z" stroke="currentColor" strokeWidth="1.5" />
     <path d="M60 14 99 37v46l-39 23-39-23V37Z" fill="var(--bg-panel)" stroke="currentColor" strokeWidth="2" />
     <path className={styles.sights} d="M34 46V34h12m28 0h12v12m0 28v12H74m-28 0H34V74" stroke="var(--text-secondary)" strokeWidth="2" />
     {outcome === "ready" && <path d="m40 65 19-23v15h21L61 80V65Z" fill="currentColor" />}
@@ -178,7 +179,7 @@ export function FightIQSetResults({ kicker, correct, answered, markers, takeaway
     <div className={styles.meta}><span>{kicker}</span><span>{correct} of {answered} correct</span></div>
     <FightIQMarkers states={markers} />
     <div className={styles.result} data-revealed={revealed || undefined}>
-      <h1 ref={title} tabIndex={-1} className={styles.score}>{Math.round(accuracy * 100)}%</h1>
+      <h1 ref={title} tabIndex={-1} className={styles.score}>{Math.round(accuracy * 100)}<span className={styles.percent}>%</span></h1>
       <p className={styles.meta}>Accuracy</p>
       {takeaway && <><h2>{takeaway.missed ? "Take into training" : "Keep doing this"}</h2>
         <p className={styles.takeaway}>{takeaway.takeaway}</p></>}
