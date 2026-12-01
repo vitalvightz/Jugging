@@ -756,6 +756,19 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [1280, "dark"]
     const verdict = dialog.getByRole("heading", { name: answerIndex === 1 ? "Sharp read." : "Read. Adapt." });
     const answerKey = "unlxck:watch-answer:v1:athlete-1:2026-10-18:boxing.distance_striker.001";
 
+    const blockAnswerWrite = width === 320 && appearance === "light";
+    const staleAnswer = "An option from a previous version";
+    await page.evaluate(({ answerKey, staleAnswer, blockAnswerWrite }) => {
+      localStorage.setItem(answerKey, staleAnswer);
+      if (blockAnswerWrite) {
+        const setItem = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (key, value) {
+          if (key === answerKey) throw new DOMException("Storage full", "QuotaExceededError");
+          setItem.call(this, key, value);
+        };
+      }
+    }, { answerKey, staleAnswer, blockAnswerWrite });
+
     await page.evaluate(answer => {
       for (const [athlete, day, key] of [
         ["another-athlete", "2026-10-18", "boxing.distance_striker.001"],
@@ -781,7 +794,7 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [1280, "dark"]
     await expect(page.getByRole("dialog")).toContainText("Hard sparring");
     await page.getByRole("button", { name: "Back to Today" }).click();
     await expect(watch).not.toHaveAttribute("data-studied");
-    expect(await page.evaluate(key => localStorage.getItem(key), answerKey)).toBeNull();
+    expect(await page.evaluate(key => localStorage.getItem(key), answerKey)).toBe(staleAnswer);
 
     await open.click();
     await expect(preview).toBeEnabled();
@@ -798,7 +811,7 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [1280, "dark"]
     await expect(dialog.getByText(fightIQ.fight_iq.options[1], { exact: true })).toBeVisible();
     await expect(dialog.getByText(fightIQ.fight_iq.explanation)).toBeVisible();
     await expect(dialog.getByText(fightIQ.fight_iq.takeaway)).toBeVisible();
-    expect(await page.evaluate(key => localStorage.getItem(key), answerKey)).toBe(fightIQ.fight_iq.options[answerIndex]);
+    expect(await page.evaluate(key => localStorage.getItem(key), answerKey)).toBe(blockAnswerWrite ? staleAnswer : fightIQ.fight_iq.options[answerIndex]);
     expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem("test-fight-iq-notes") ?? "[]")))
       .toEqual(appearance === "light" ? [] : [440, answerIndex === 1 ? 660 : 330]);
     expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
@@ -807,7 +820,7 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [1280, "dark"]
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
     await expect(open).toBeFocused();
-    await page.reload();
+    if (!blockAnswerWrite) await page.reload();
     await expect(watch.getByText("View your result →")).toBeVisible();
     await open.click();
     await expect(verdict).toBeVisible();

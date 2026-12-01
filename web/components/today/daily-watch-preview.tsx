@@ -12,9 +12,12 @@ import styles from "./daily-watch-preview.module.css";
 const STUDIED_KEY = "unlxck:watch-studied:v1";
 const ANSWER_KEY = "unlxck:watch-answer:v1";
 
-function readAnswer(key: string | undefined): string | null {
-  if (!key) return null;
-  try { return window.localStorage.getItem(key); } catch { return null; }
+function readAnswer(key: string | undefined, options: readonly string[] | undefined): string | null {
+  if (!key || !options) return null;
+  try {
+    const value = window.localStorage.getItem(key);
+    return value !== null && options.includes(value) ? value : null;
+  } catch { return null; }
 }
 
 /** The day's Watch counts as viewed once its briefing is opened. Kept on this
@@ -43,7 +46,7 @@ export function DailyWatchPreview({ watch, day, athleteId, locked, saving, revea
   const [openedNow, setOpenedNow] = useState(false);
   const quiz = watch.fight_iq;
   const answerKey = quiz && day && athleteId ? `${ANSWER_KEY}:${athleteId}:${day}:${quiz.key}` : undefined;
-  const savedAnswer = useSyncExternalStore(subscribeStorage, () => readAnswer(answerKey), () => null);
+  const savedAnswer = useSyncExternalStore(subscribeStorage, () => readAnswer(answerKey, quiz?.options), () => null);
   const [answerNow, setAnswerNow] = useState<string | null>(null);
   // Store the answer text so a saved choice keeps its meaning if order changes.
   const selected = quiz?.options.indexOf(savedAnswer ?? answerNow ?? "") ?? -1;
@@ -52,8 +55,7 @@ export function DailyWatchPreview({ watch, day, athleteId, locked, saving, revea
 
   function answer(option: string) {
     if (!quiz || answered) return false;
-    const existing = readAnswer(answerKey);
-    if (existing !== null && quiz.options.includes(existing)) return false;
+    if (readAnswer(answerKey, quiz.options) !== null) return false;
     if (answerKey) {
       try { window.localStorage.setItem(answerKey, option); } catch { /* retain the result in memory */ }
     }

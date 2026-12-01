@@ -47,7 +47,7 @@
         "Take another full step back before deciding",
         "Return the jab while the opening is available"
       ],
-      "correct_index": 1,
+      "correct_index": 2,
       "explanation": "A small retreat has created a brief scoring opportunity without taking you out of the exchange. Extra retreat can waste that window.",
       "takeaway": "Make the smallest defensive movement that works."
     },
@@ -81,7 +81,7 @@
         "Start your attack from farther away but reset identically",
         "Make the first jab harder and keep the same reset"
       ],
-      "correct_index": 2,
+      "correct_index": 0,
       "explanation": "They are exploiting your repeated recovery pattern. Changing that pattern removes the reliable cue rather than merely altering the first punch.",
       "takeaway": "Treat the reset as part of the exchange."
     },
@@ -98,7 +98,7 @@
         "Begin with a wide lead hook",
         "Probe with a balanced lead jab"
       ],
-      "correct_index": 0,
+      "correct_index": 2,
       "explanation": "The lead jab lets you test reach and observe the response without committing to a larger rear-hand attack.",
       "takeaway": "Use the jab to collect information."
     },
@@ -115,7 +115,7 @@
         "Drive a stronger jab into the sweeping glove",
         "Show a jab feint and observe the sweep"
       ],
-      "correct_index": 1,
+      "correct_index": 2,
       "explanation": "A credible fake can expose whether the defensive movement is tied to your lead-hand cue, without requiring a committed punch.",
       "takeaway": "Test the reaction before building the attack."
     },
@@ -132,7 +132,7 @@
         "Use brief legal lead-hand contact, then change the angle",
         "Spend longer contesting the lead glove before moving"
       ],
-      "correct_index": 2,
+      "correct_index": 1,
       "explanation": "Short, purposeful contact can occupy attention while repositioning. Prolonged static contact has already allowed this opponent to dictate the exchange.",
       "takeaway": "Use the lead hand to support movement, not replace it."
     },
@@ -166,7 +166,7 @@
         "Throw a faster real jab at the same target",
         "Show the same opening motion without releasing a jab"
       ],
-      "correct_index": 1,
+      "correct_index": 2,
       "explanation": "Removing the actual punch isolates the visual signal. This helps distinguish a reaction to the cue from a reaction to contact.",
       "takeaway": "Isolate the cue before assuming the response."
     },
@@ -200,7 +200,7 @@
         "Restore normal stance width with each movement",
         "Increase the bounce between each lateral step"
       ],
-      "correct_index": 0,
+      "correct_index": 1,
       "explanation": "A consistent base helps you stop, redirect or punch without needing an extra recovery step.",
       "takeaway": "Keep a usable stance throughout movement."
     },
@@ -217,7 +217,7 @@
         "Disguise the step with a different lead-hand threat",
         "Make the same outside step wider and faster"
       ],
-      "correct_index": 2,
+      "correct_index": 1,
       "explanation": "A preparatory threat changes what the opponent must read. Repeating the same visible entry gives them the same timing cue.",
       "takeaway": "An advantageous angle still needs a safe entry."
     },
@@ -234,7 +234,7 @@
         "Hold your current position and exchange at mid-range",
         "Change direction into open space and regain your stance"
       ],
-      "correct_index": 0,
+      "correct_index": 2,
       "explanation": "The opponent has shown a slower directional response. Moving into available side space makes that delay useful while preserving your own mobility.",
       "takeaway": "Make the opponent solve a new position."
     },
@@ -268,7 +268,7 @@
         "Retreat at the same speed on both steps",
         "Reserve the committed response for the genuine entry"
       ],
-      "correct_index": 0,
+      "correct_index": 2,
       "explanation": "The first step is being used to provoke a predictable action. Distinguishing the probe from the real commitment reduces the value of the setup.",
       "takeaway": "Do not spend your response on every threat."
     },
@@ -285,7 +285,7 @@
         "Step in to trade short punches first",
         "Wait for them to arrive at close range"
       ],
-      "correct_index": 2,
+      "correct_index": 0,
       "explanation": "The jab can interrupt the approach at a distance that suits you. Waiting until close range removes that particular advantage.",
       "takeaway": "Meet the approach at your effective range."
     },
@@ -336,7 +336,7 @@
         "Regain a balanced position before following",
         "Throw a second jab to keep them occupied"
       ],
-      "correct_index": 0,
+      "correct_index": 1,
       "explanation": "A brief retreat by the opponent is not necessarily a usable scoring window. Re-establishing a sound base prevents an unnecessary loss of control.",
       "takeaway": "Do not chase a reaction beyond usable range."
     },
@@ -353,7 +353,7 @@
         "Stay in place until the opponent reaches punching range",
         "Take both remaining backward steps first"
       ],
-      "correct_index": 2,
+      "correct_index": 0,
       "explanation": "Moving early preserves options. Waiting for the boundary to stop you makes the exit more difficult.",
       "takeaway": "Protect open space before you run out of it."
     },
@@ -387,7 +387,7 @@
         "Use the early reaction to redirect into the open lane",
         "Pause until they recover their central position"
       ],
-      "correct_index": 0,
+      "correct_index": 1,
       "explanation": "Their premature commitment creates an opportunity elsewhere. Redirecting before they recover makes use of that positional error.",
       "takeaway": "Use their anticipation to create space."
     },
@@ -421,7 +421,7 @@
         "Increase the distance after every exchange",
         "Re-enter behind varied lead-hand setups and reset after scoring"
       ],
-      "correct_index": 1,
+      "correct_index": 2,
       "explanation": "The objective now includes recovering points. More purposeful attacks can address that need while retaining the strengths of your style.",
       "takeaway": "Range control must serve the scoring objective."
     },
@@ -438,7 +438,7 @@
         "Vary the interval and use credible false starts",
         "Increase the force of every regularly timed jab"
       ],
-      "correct_index": 2,
+      "correct_index": 1,
       "explanation": "They are using your rhythm as a trigger. Varying the timing makes that trigger less dependable.",
       "takeaway": "Break the timing cue, not just the punching pattern."
     },
@@ -455,7 +455,7 @@
         "Match their pause before beginning the next exchange",
         "Use the pause to draw their next attack"
       ],
-      "correct_index": 1,
+      "correct_index": 0,
       "explanation": "Changing the interval between exchanges can take advantage of a temporary lapse in readiness, provided your own position supports another action.",
       "takeaway": "Decide when the next exchange begins."
     },
@@ -472,7 +472,7 @@
         "Change the delivery tempo while retaining balance",
         "Repeat the same jab from a wider stance"
       ],
-      "correct_index": 0,
+      "correct_index": 1,
       "explanation": "A change in speed or timing challenges the opponent’s established read without requiring a completely new technique.",
       "takeaway": "Give the same tool a different rhythm."
     },
@@ -506,7 +506,7 @@
         "Use purposeful lead-hand probes and varied movement first",
         "Wait for the next acceleration before acting"
       ],
-      "correct_index": 2,
+      "correct_index": 1,
       "explanation": "Taking initiative can interrupt their preferred rhythm without requiring you to abandon distance. It makes them respond rather than act freely.",
       "takeaway": "Control pace with decisions, not constant output."
     },

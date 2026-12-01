@@ -43,18 +43,38 @@ def test_bank_validates_unique_keys():
         FightIQBank.model_validate_json(json.dumps(bank))
 
 
-@pytest.mark.parametrize(("label", "style", "maturity", "difficulty"), [
-    ("Out Boxer", "distance_striker", "", "foundational"),
-    ("Counter Puncher", "counter_striker", "novice_amateur", "foundational"),
-    ("Out Boxer", "distance_striker", "experienced_amateur", "intermediate"),
-    ("Counter Puncher", "counter_striker", "established_pro", "advanced"),
+@pytest.mark.parametrize(("style", "audited_indices"), [
+    ("distance_striker", (
+        0, 0, 2, 2, 0, 2, 2, 1, 2, 2, 0, 1, 1, 2, 1,
+        2, 0, 1, 1, 1, 0, 2, 1, 1, 2, 1, 0, 1, 1, 1,
+    )),
+    ("counter_striker", (
+        1, 0, 2, 1, 0, 1, 0, 2, 2, 0, 2, 1, 0, 0, 2,
+        1, 0, 2, 2, 1, 0, 0, 2, 1, 2, 1, 2, 1, 1, 0,
+    )),
 ])
-def test_rotation_filters_and_exhausts_the_difficulty_pool(label, style, maturity, difficulty):
+def test_boxing_answer_indices_match_manual_content_audit(style, audited_indices):
+    by_key = {question.key: question for question in load_fight_iq_bank().questions}
+    for number, expected_index in enumerate(audited_indices, start=1):
+        key = f"boxing.{style}.{number:03d}"
+        assert by_key[key].correct_index == expected_index, key
+
+
+@pytest.mark.parametrize(("label", "style", "maturity", "difficulty", "suitable"), [
+    ("Out Boxer", "distance_striker", "", "foundational", {"foundational", "intermediate"}),
+    ("Counter Puncher", "counter_striker", "novice_amateur", "foundational", {"foundational", "intermediate"}),
+    ("Out Boxer", "distance_striker", "experienced_amateur", "intermediate", {"foundational", "intermediate"}),
+    ("Counter Puncher", "counter_striker", "established_pro", "advanced", {"foundational", "intermediate", "advanced"}),
+])
+def test_rotation_filters_and_exhausts_the_difficulty_pool(label, style, maturity, difficulty, suitable):
     athlete = extract_tactical_style({"sport": " Boxing ", "style": label, "competitive_maturity": maturity})
     eligible = {
         q.key for q in load_fight_iq_bank().questions
-        if (q.sport, q.style, q.difficulty) == ("boxing", style, difficulty)
+        if (q.sport, q.style) == ("boxing", style) and q.difficulty in suitable
     }
+    cycle_start = date.fromordinal(2 * len(eligible))
+    assert select_fight_iq(athlete, cycle_start)[0].difficulty == difficulty
+    assert select_fight_iq(athlete, cycle_start + timedelta(days=2))[0].difficulty != difficulty
     seen = set()
     correct_positions = set()
     for turn in range(len(eligible)):
@@ -103,3 +123,26 @@ def test_unavailable_bank_leaves_the_briefing_available(monkeypatch):
     plan = {"planning_brief": {"athlete_model": {"sport": "boxing", "tactical_style": "counter striker"}}}
     watch = _daily_tactical_study(plan, QUIZ_DAY.isoformat(), "GPP")
     assert watch.fight_iq is None and watch.instructions
+
+
+def test_cross_sport_questions_extend_eligible_pool_without_leaking_other_sports(monkeypatch):
+    bank = load_fight_iq_bank()
+    boxing = next(q for q in bank.questions if q.style == "distance_striker" and q.difficulty == "foundational")
+    universal = boxing.model_copy(update={"key": "cross_sport.generic.001", "sport": "cross_sport", "style": "generic"})
+    shared_style = boxing.model_copy(update={"key": "cross_sport.distance_striker.001", "sport": "cross_sport"})
+    other_sport = boxing.model_copy(update={"key": "mma.distance_striker.001", "sport": "mma"})
+    fixture = FightIQBank.model_validate_json(FightIQBank(
+        questions=(boxing, universal, shared_style, other_sport),
+    ).model_dump_json())
+    monkeypatch.setattr("fightcamp.fight_iq_library.load_fight_iq_bank", lambda: fixture)
+
+    for sport, style, expected in [
+        ("boxing", "distance striker", {boxing.key, universal.key, shared_style.key}),
+        ("mma", "distance striker", {other_sport.key, universal.key, shared_style.key}),
+        ("kickboxing", "counter striker", {universal.key}),
+    ]:
+        athlete = extract_tactical_style({"sport": sport, "tactical_style": style})
+        assert {
+            select_fight_iq(athlete, QUIZ_DAY + timedelta(days=2 * turn))[0].key
+            for turn in range(len(expected))
+        } == expected

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import date
 from functools import lru_cache
-from itertools import permutations
+from itertools import permutations, zip_longest
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
@@ -14,7 +14,11 @@ from .tactical_watch_library import SPORT_OWNERSHIP_TOKENS, STYLE_FAMILIES, Tact
 
 BankText = Annotated[str, StringConstraints(pattern=r"\S")]
 Difficulty = Literal["foundational", "intermediate", "advanced"]
-_DIFFICULTY_ORDER = ("foundational", "intermediate", "advanced")
+_SUITABLE_TIERS: dict[Difficulty, tuple[Difficulty, ...]] = {
+    "foundational": ("foundational", "intermediate"),
+    "intermediate": ("intermediate", "foundational"),
+    "advanced": ("advanced", "intermediate", "foundational"),
+}
 _DIFFICULTY_BY_MATURITY: dict[str, Difficulty] = {
     "developing_amateur": "intermediate",
     "experienced_amateur": "intermediate",
@@ -42,7 +46,7 @@ class FightIQQuestion(BaseModel):
 
     @model_validator(mode="after")
     def validate_question(self) -> FightIQQuestion:
-        if self.sport not in SPORT_OWNERSHIP_TOKENS or self.sport == "cross_sport":
+        if self.sport not in SPORT_OWNERSHIP_TOKENS:
             raise ValueError(f"Unknown Fight IQ sport: {self.sport}")
         if self.style not in STYLE_FAMILIES:
             raise ValueError(f"Unknown Fight IQ style: {self.style}")
@@ -81,13 +85,17 @@ def select_fight_iq(
     preferred = _DIFFICULTY_BY_MATURITY.get(style.competitive_maturity, "foundational")
     matching = [
         question for question in load_fight_iq_bank().questions
-        if question.sport == style.sport and question.style == style
+        if (question.sport == style.sport and question.style == style)
+        or (question.sport == "cross_sport" and question.style in (style, "generic"))
     ]
-    # Use the closest available tier at or below experience. A calendar-based
-    # cycle shows every question in that pool before repeating, across plans.
-    for difficulty in reversed(_DIFFICULTY_ORDER[:_DIFFICULTY_ORDER.index(preferred) + 1]):
-        eligible = [question for question in matching if question.difficulty == difficulty]
-        if eligible:
-            cycle, position = divmod(turn, len(eligible))
-            return eligible[position], _ANSWER_ORDERS[(cycle + position) % len(_ANSWER_ORDERS)]
-    return None
+    # Start each group with the preferred tier and work in other suitable
+    # questions. Foundational athletes can stretch into intermediate material.
+    tiers = [
+        [question for question in matching if question.difficulty == difficulty]
+        for difficulty in _SUITABLE_TIERS[preferred]
+    ]
+    rotation = [question for group in zip_longest(*tiers) for question in group if question is not None]
+    if not rotation:
+        return None
+    cycle, position = divmod(turn, len(rotation))
+    return rotation[position], _ANSWER_ORDERS[(cycle + position) % len(_ANSWER_ORDERS)]
