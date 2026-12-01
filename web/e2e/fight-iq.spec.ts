@@ -46,6 +46,14 @@ async function setup(page: Page, baseURL: string) {
 
 test("five questions make a set that ends on its own results screen", async ({ page, baseURL }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  // Count long audio clips started: the round bell is one, the unlock blip is not.
+  await page.addInitScript(() => {
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args: Parameters<AudioBufferSourceNode["start"]>) {
+      if ((this.buffer?.duration ?? 0) > 0.5) (window as unknown as { bells: number }).bells = ((window as unknown as { bells?: number }).bells ?? 0) + 1;
+      return start.apply(this, args);
+    };
+  });
   await setup(page, baseURL!);
   await page.goto("/fight-iq");
   const dialog = page.getByRole("dialog", { name: "Fight IQ" });
@@ -92,6 +100,9 @@ test("five questions make a set that ends on its own results screen", async ({ p
   // The set's own results: accuracy, the five markers, one thing to train.
   await expect(dialog.getByRole("heading", { name: "60%" })).toBeVisible();
   await expect(dialog.getByRole("heading", { name: "60%" })).toBeFocused();
+  // The score counts up and lands on the final value with the round bell.
+  await expect(dialog.getByRole("heading", { name: "60%" })).toHaveText("60%");
+  await expect.poll(() => page.evaluate(() => (window as unknown as { bells?: number }).bells ?? 0)).toBeGreaterThan(0);
   await expect(dialog.getByText("Today's set complete")).toBeVisible();
   await expect(dialog.getByText("3 of 5 correct")).toBeVisible();
   await expect(markers.nth(4)).toHaveAttribute("data-state", "incorrect");

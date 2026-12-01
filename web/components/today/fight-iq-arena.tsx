@@ -4,8 +4,9 @@ import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, 
 import type { DailyWatchQuestion } from "@/lib/api-schema.generated";
 import { UNLOCK_HAPTIC_MS, UNLOCK_TIMELINE } from "@/lib/brand/unlxck-mark";
 import { UnlxckMark } from "@/components/brand/unlxck-mark";
-import { verdict, type MarkerState } from "@/lib/fight-iq-practice";
-import { heartbeatBpm, playAnswer, playHeartbeat, playPick, playSetComplete, setSoundOn, soundOn, subscribeSound } from "@/lib/fight-iq-sound";
+import { questionTag, verdict, type MarkerState } from "@/lib/fight-iq-practice";
+import { UnlockGlitchText } from "@/components/unlock-glitch-text";
+import { heartbeatBpm, playAnswer, playHeartbeat, playPick, playRoundBell, setSoundOn, soundOn, subscribeSound } from "@/lib/fight-iq-sound";
 import styles from "./daily-watch-preview.module.css";
 
 const MARKER_LABEL: Record<MarkerState, string> = {
@@ -94,14 +95,14 @@ export function FightIQArena({ quiz, title, question, selected, onAnswer, label 
     }
   }
 
-  const [sport, style, number] = quiz.key.split(".");
+  const { sport, style, number } = questionTag(quiz.key);
   return <div className={styles.arena}>
     <div className={styles.bar}><strong>UNLXCK / IQ</strong>
       <button type="button" aria-pressed={sound} onClick={() => {
         setSoundOn(!sound);
       }}>Sound {sound ? "on" : "off"}</button></div>
     <Emblem outcome={selected < 0 ? "ready" : correct ? "correct" : "incorrect"} />
-    <div className={styles.meta}><span>{sport} / {style?.replaceAll("_", " ")}</span><span>{markers ? label : result ? "Completed" : label}</span></div>
+    <div className={styles.meta}><span>{sport} / {style}</span><span>{markers ? label : result ? "Completed" : label}</span></div>
     {markers ? <FightIQMarkers states={markers} /> : <div className={styles.rule} data-complete={result} />}
     {result ? <div className={styles.result}>
       <p className={styles.meta}>{correct ? "Correct decision" : "Not quite"}</p>
@@ -109,7 +110,12 @@ export function FightIQArena({ quiz, title, question, selected, onAnswer, label 
       {!correct && <><h2>Your decision</h2><p>{quiz.options[selected]}</p></>}
       <h2>Correct decision</h2><p className={styles.right}>{quiz.options[quiz.correct_index]}</p>
       <h2>The reason</h2><p>{quiz.explanation}</p>
-      <h2>Take into training</h2><p className={styles.takeaway}>{quiz.takeaway}</p>
+      {/* The lesson decrypts a beat after the verdict lands, so it reads as the
+          payoff. Screen readers get the plain text straight away. */}
+      <h2>Take into training</h2><p className={styles.takeaway}>
+        <span className="sr-only">{quiz.takeaway}</span>
+        <UnlockGlitchText text={quiz.takeaway} delayMs={1500} durationMs={1200} />
+      </p>
     </div> : <>
       <p className={styles.meta}>Fight IQ{number && ` / ${number.replace(/^0+(?=\d{2})/, "")}`}</p>
       <h1>{title}</h1><p id="fight-iq-question" className={styles.insight}>{question}</p>
@@ -125,11 +131,11 @@ export function FightIQArena({ quiz, title, question, selected, onAnswer, label 
           </button>;
         })}
       </div><p className={styles.note}>One decision. No time limit.</p>
-      <button type="button" className={`cta ${styles.lockIn}`} disabled={picked === null}
+      {selected < 0 && <button type="button" className={`cta ${styles.lockIn}`} disabled={picked === null}
         onClick={() => { if (picked !== null) choose(picked); }}>
         Lxck in answer
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
-      </button>
+      </button>}
     </>}
   </div>;
 }
@@ -178,19 +184,35 @@ export function FightIQSetResults({ kicker, correct, answered, markers, takeaway
   takeaway: { takeaway: string; missed: boolean } | null; workOn: FightIQArea | null; children: ReactNode;
 }) {
   const accuracy = answered ? correct / answered : 0;
+  const percent = Math.round(accuracy * 100);
   const title = useRef<HTMLHeadingElement>(null);
   const [revealed, setRevealed] = useState(false);
+  // The score counts up from 0, and the round bell rings as it lands.
+  const [shown, setShown] = useState(0);
   useEffect(() => {
-    // Let the mark unlock first, then land the score with the fanfare.
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let frame = 0;
+    const land = () => {
+      setShown(percent);
+      if (soundOn()) void playRoundBell();
+      if (!reduce) navigator.vibrate?.(accuracy >= 0.6 ? [UNLOCK_HAPTIC_MS, 60, UNLOCK_HAPTIC_MS] : UNLOCK_HAPTIC_MS);
+    };
+    // Let the mark unlock first, then reveal the score and count it up.
     const timer = window.setTimeout(() => {
       setRevealed(true);
-      if (soundOn()) void playSetComplete(accuracy);
-      if (!reduce) navigator.vibrate?.(accuracy >= 0.6 ? [UNLOCK_HAPTIC_MS, 60, UNLOCK_HAPTIC_MS] : UNLOCK_HAPTIC_MS);
       window.requestAnimationFrame(() => title.current?.focus());
+      if (reduce || percent === 0) return land();
+      const start = performance.now();
+      const count = (now: number) => {
+        const t = Math.min(1, (now - start) / 900);
+        if (t >= 1) return land();
+        setShown(Math.round(percent * (1 - (1 - t) ** 3)));
+        frame = window.requestAnimationFrame(count);
+      };
+      frame = window.requestAnimationFrame(count);
     }, reduce ? 0 : Math.round(UNLOCK_TIMELINE.durationMs * 0.6));
-    return () => clearTimeout(timer);
-  }, [accuracy]);
+    return () => { clearTimeout(timer); window.cancelAnimationFrame(frame); };
+  }, [accuracy, percent]);
   return <div className={styles.arena}>
     <div className={styles.bar}><strong>UNLXCK / IQ</strong></div>
     <div className={styles.unlock} aria-hidden="true">
@@ -199,7 +221,10 @@ export function FightIQSetResults({ kicker, correct, answered, markers, takeaway
     <div className={styles.meta}><span>{kicker}</span><span>{correct} of {answered} correct</span></div>
     <FightIQMarkers states={markers} />
     <div className={styles.result} data-revealed={revealed || undefined}>
-      <h1 ref={title} tabIndex={-1} className={styles.score}>{Math.round(accuracy * 100)}<span className={styles.percent}>%</span></h1>
+      {/* Named by the final score, so the count-up is never read out mid-way. */}
+      <h1 ref={title} tabIndex={-1} className={styles.score} aria-label={`${percent}%`}>
+        {shown}<span className={styles.percent}>%</span>
+      </h1>
       <p className={styles.meta}>Accuracy</p>
       {takeaway && <><h2>{takeaway.missed ? "Take into training" : "Keep doing this"}</h2>
         <p className={styles.takeaway}>{takeaway.takeaway}</p></>}
