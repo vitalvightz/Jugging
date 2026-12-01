@@ -10199,6 +10199,516 @@
       "correct_index": 2,
       "explanation": "Three successes provide useful evidence but do not establish general effectiveness across opponents or situations.",
       "takeaway": "Treat early success as evidence, not proof."
+    },
+    {
+      "key": "boxing.clinch_fighter.001",
+      "sport": "boxing",
+      "style": "clinch_fighter",
+      "category": "clinch_legality",
+      "difficulty": "foundational",
+      "title": "Contact is not control",
+      "question": "Both boxers accidentally come chest to chest and neither can punch freely. What is your immediate objective?",
+      "options": [
+        "Recover a balanced position and disengage legally",
+        "Keep the contact until the referee intervenes",
+        "Lean forward to prevent the opponent moving"
+      ],
+      "correct_index": 0,
+      "explanation": "Incidental contact can occur, but deliberately maintaining a hold is a foul. A balanced separation restores legal boxing.",
+      "takeaway": "Restore space without holding."
+    },
+    {
+      "key": "boxing.clinch_fighter.002",
+      "sport": "boxing",
+      "style": "clinch_fighter",
+      "category": "clinch_legality",
+      "difficulty": "foundational",
+      "title": "The free glove",
+      "question": "You have one arm wrapped around your opponent and your other glove is free. Is a punch with the free glove legal?",
+      "options": [
+        "Yes, provided the target is above the belt",
+        "Yes, if the referee has not called break",
+        "No, holding and hitting is prohibited"
+      ],
+      "correct_index": 2,
+      "explanation": "A legal target does not excuse holding the opponent while punching.",
+      "takeaway": "Release before boxing legally."
+    },
+    {
+      "key": "boxing.clinch_fighter.003",
+      "sport": "boxing",
+      "style": "clinch_fighter",
+      "category": "clinch_legality",
+      "difficulty": "intermediate",
+      "title": "A clean separation",
+      "question": "The referee has not intervened, but your gloves have become tangled with the opponent's. Which response best preserves legal action?",
+      "options": [
+        "Keep the entanglement and wait for an opening",
+        "Withdraw your own arms without pulling or twisting theirs",
+        "Use your shoulder to force the opponent away"
+      ],
+      "correct_index": 1,
+      "explanation": "Removing your own arms avoids turning accidental contact into wrestling or pushing.",
+      "takeaway": "Untangle rather than wrestle."
+    },
+    {
+      "key": "boxing.clinch_fighter.004",
+      "sport": "boxing",
+      "style": "clinch_fighter",
+      "category": "clinch_legality",
+      "difficulty": "intermediate",
+      "title": "The referee's warning",
+      "question": "You receive a caution for repeatedly leaning on your opponent during inside exchanges. What is the most direct adjustment?",
+      "options": [
+        "Support your own weight and avoid maintaining body contact",
+        "Spend less time at close range but retain the same posture",
+        "Ask the corner whether the caution will affect the score"
+      ],
+      "correct_index": 0,
+      "explanation": "The caution identifies an illegal behaviour rather than close range itself. Correcting the posture addresses the problem.",
+      "takeaway": "Stay responsible for your own balance."
+    },
+    {
+      "key": "boxing.clinch_fighter.005",
+      "sport": "boxing",
+      "style": "clinch_fighter",
+      "category": "clinch_legality",
+      "difficulty": "advanced",
+      "title": "Penalty exposure",
+      "question": "Late in a close contest, the referee has already warned you about holding. Your usual close-range approach frequently ends with locked arms. What is the best tactical change?",
+      "options": [
+        "Retain the close-range plan but shorten each hold",
+        "Wait for the referee to separate you more often",
+        "Use legal free-hand exchanges and earlier disengagement, or change range"
+      ],
+      "correct_index": 2,
+      "explanation": "A further foul can jeopardise a close result. The plan must preserve effective boxing without relying on prohibited contact.",
+      "takeaway": "Remove the foul risk from the strategy."
+    },
+    {
+      "key": "boxing.clinch_fighter.006",
+      "sport": "boxing",
+      "style": "clinch_fighter",
+      "category": "inside_positioning",
+      "difficulty": "foundational",
+      "title": "Room to box",
+      "question": "At close range, your elbows are crowded and your gloves cannot travel cleanly. What should determine whether you continue the exchange?",
+      "options": [
+        "Whether you can maintain the same distance",
+        "Whether there is enough space for a legal, controlled punch",
+        "Whether the opponent is throwing more punches"
+      ],
+      "correct_index": 1,
+      "explanation": "Inside work needs usable space and legal contact. Being close does not automatically make an attack practical.",
+      "takeaway": "Close range still needs room to work."
+    },
+    {
+      "key": "boxing.clinch_fighter.007",
+      "sport": "boxing",
+      "style": "clinch_fighter",
+      "category": "inside_positioning",
+      "difficulty": "foundational",
+      "title": "A stable base",
+      "question": "You keep stumbling into your partner at the end of a supervised inside-boxing drill. What should your coach correct first?",
+      "options": [
+        "Your balance and foot placement",
+        "The number of punches you attempt",
+        "The power of your final punch"
+      ],
+      "correct_index": 0,
+      "explanation": "Stable foot placement lets you support your own weight and stop without relying on your partner.",
+      "takeaway": "Own your balance before adding speed."
+    },
+    {
+      "key": "boxing.clinch_fighter.008",
+      "sport": "boxing",
+      "style": "clinch_fighter",
+      "category": "inside_positioning",
+      "difficulty": "intermediate",
+      "title": "Too crowded",
+      "question": "Your opponent moves closer as you begin a long combination, leaving little room for its remaining punches. What is the best response?",
+      "options": [
+        "Finish the rehearsed sequence at a slower speed",
+        "Maintain the same punching path with less force",
+        "Abandon the unsuitable sequence and recover a usable distance"
+      ],
+      "correct_index": 2,
+      "explanation": "The available distance determines whether a movement remains functional. Forcing a rehearsed sequence can sacrifice balance and legal contact.",
+      "takeaway": "Let space determine the action."
+    },
+    {
+      "key": "boxing.clinch_fighter.009",
+      "sport": "boxing",
+      "style": "clinch_fighter",
+      "category": "inside_positioning",
+      "difficulty": "advanced",
+      "title": "The disappearing lane",
+      "question": "You have a usable punching lane at the start of an inside exchange, but the opponent turns and the target is no longer legal. What is the best decision?",
+      "options": [
+        "Complete the punch with reduced force",
+        "Cancel the punch and reassess the new position",
+        "Keep the original trajectory but shorten the movement"
+      ],
+      "correct_index": 1,
+      "explanation": "A legal scoring opportunity can disappear during an exchange. The ability to cancel an action is part of good decision-making.",
+      "takeaway": "Do not finish an action just because it started."
+    },
+    {
+      "key": "boxing.clinch_fighter.010",
+      "sport": "boxing",
+      "style": "clinch_fighter",
+      "category": "inside_positioning",
+      "difficulty": "advanced",
+      "title": "A costly entry",
+      "question": "Video shows you enter close range without conceding, but arrive with crossed feet and cannot defend effectively. Which correction has the highest priority?",
+      "options": [
+        "Increase the speed of the entry",
+        "Add a longer combination after arriving",
+        "Improve the entry's finishing stance before increasing output"
+      ],
+      "correct_index": 2,
+      "explanation": "The entry is incomplete if its finishing position prevents defence or movement. Fix the positional weakness before increasing workload.",
+      "takeaway": "Measure an entry by the position it creates."
+    },
+    {
+      "key": "boxing.clinch_fighter.011",
+      "sport": "boxing",
+      "style": "clinch_fighter",
+      "category": "defensive_awareness",
+      "difficulty": "foundational",
+      "title": "Head contact",
+      "question": "During supervised close-range practice, accidental head clashes recur. What should the pair do?",
+      "options": [
+        "Continue at the same speed but use larger gloves",
+        "Stop the drill and have the coach assess the clashes and positioning",
+        "Stay closer together to minimise movement"
+      ],
+      "correct_index": 1,
+      "explanation": "Repeated head clashes require stopping the drill and checking for injury. Resume only when appropriate, with corrected positioning and reduced intensity.",
+      "takeaway": "Stop repeating unsafe contact."
+    },
+    {
+      "key": "boxing.clinch_fighter.012",
+      "sport": "boxing",
+      "style": "clinch_fighter",
+      "category": "defensive_awareness",
+      "difficulty": "foundational",
+      "title": "Compact defence",
+      "question": "At close range your coach notices that exaggerated defensive movements leave you off balance. What should you practise?",
+      "options": [
+        "Controlled defensive movements that preserve your stance",
+        "Larger movements with a slower return",
+        "Holding your partner during the movement"
+      ],
+      "correct_index": 0,
+      "explanation": "Defensive actions should leave you able to see, balance and respond. Large movements are not inherently better.",
+      "takeaway": "Defend without losing your base."
+    },
+    {
+      "key": "boxing.clinch_fighter.013",
+      "sport": "boxing",
+      "style": "clinch_fighter",
+      "category": "defensive_awareness",
+      "difficulty": "intermediate",
+      "title": "The missing hand",
+      "question": "In a technical sparring drill, your partner frequently makes clean legal contact when both your gloves are occupied. What should the next drill assess?",
+      "options": [
+        "Whether your combination can be lengthened",
+        "Whether your partner attacks at a consistent rhythm",
+        "Whether your free defensive options remain available during the exchange"
+      ],
+      "correct_index": 2,
+      "explanation": "The issue is unavailable defence during contact, not simply the number of punches attempted. A supervised drill can expose the relevant choices.",
+      "takeaway": "Keep defence available while working inside."
+    },
+    {
+      "key": "boxing.clinch_fighter.014",
+      "sport": "boxing",
+      "style": "clinch_fighter",
+      "category": "defensive_awareness",
+      "difficulty": "intermediate",
+      "title": "Vision in traffic",
+      "question": "You lose sight of the opponent's movement whenever gloves and shoulders crowd your view. What is the most useful supervised practice adjustment?",
+      "options": [
+        "Reduce the complexity and rebuild visual tracking under controlled contact",
+        "Use a fixed attack sequence to remove uncertainty",
+        "Increase contact duration until the position feels familiar"
+      ],
+      "correct_index": 0,
+      "explanation": "A reduced-complexity drill gives you time to recognise cues and maintain awareness before restoring variability.",
+      "takeaway": "Build awareness before adding complexity."
+    },
+    {
+      "key": "boxing.clinch_fighter.015",
+      "sport": "boxing",
+      "style": "clinch_fighter",
+      "category": "defensive_awareness",
+      "difficulty": "advanced",
+      "title": "Defence without a return",
+      "question": "You defend the first action in a close exchange but concede when you force a follow-up from an unstable position. Which performance measure best diagnoses the problem?",
+      "options": [
+        "Number of first actions defended",
+        "How often a successful defence ends with a safe, usable next position",
+        "Number of follow-up attempts"
+      ],
+      "correct_index": 1,
+      "explanation": "An initial defence can succeed while the following decision fails. Reviewing the finishing position separates these issues.",
+      "takeaway": "Evaluate the complete defensive sequence."
+    },
+    {
+      "key": "boxing.clinch_fighter.016",
+      "sport": "boxing",
+      "style": "clinch_fighter",
+      "category": "disengagement_and_restart",
+      "difficulty": "foundational",
+      "title": "Stop means stop",
+      "question": "A referee calls stop while you are at close range. What should happen next?",
+      "options": [
+        "Finish the movement if it has already begun",
+        "Continue defending and counter if the opponent moves",
+        "Cease boxing immediately and follow the referee's instructions"
+      ],
+      "correct_index": 2,
+      "explanation": "A stoppage overrides tactical intentions. Boxing resumes only in accordance with the referee's commands.",
+      "takeaway": "Commands override opportunity."
+    },
+    {
+      "key": "boxing.clinch_fighter.017",
+      "sport": "boxing",
+      "style": "clinch_fighter",
+      "category": "disengagement_and_restart",
+      "difficulty": "intermediate",
+      "title": "After the break",
+      "question": "The referee separates you and your opponent. What should you prioritise when boxing is permitted to resume?",
+      "options": [
+        "Repeat the final action from before the break",
+        "Re-establish balance and awareness of the new distance",
+        "Return immediately to the previous inside position"
+      ],
+      "correct_index": 1,
+      "explanation": "A referee separation changes the spatial relationship. A new exchange calls for a fresh assessment.",
+      "takeaway": "Treat a restart as a new situation."
+    },
+    {
+      "key": "boxing.clinch_fighter.018",
+      "sport": "boxing",
+      "style": "clinch_fighter",
+      "category": "disengagement_and_restart",
+      "difficulty": "intermediate",
+      "title": "The blocked exit",
+      "question": "During a supervised drill, you plan to leave close range but your intended route is no longer open. What should guide the next decision?",
+      "options": [
+        "Choose an available legal route that preserves balance",
+        "Complete the planned exit even if your feet cross",
+        "Stay in contact until the original route reopens"
+      ],
+      "correct_index": 0,
+      "explanation": "An exit is only useful when it is available and controllable. A fixed route can become unsuitable as positions change.",
+      "takeaway": "Choose the exit that exists."
+    },
+    {
+      "key": "boxing.clinch_fighter.019",
+      "sport": "boxing",
+      "style": "clinch_fighter",
+      "category": "disengagement_and_restart",
+      "difficulty": "advanced",
+      "title": "Reset evidence",
+      "question": "You repeatedly win brief inside exchanges but concede clean scores immediately after separation. Which part of video review deserves priority?",
+      "options": [
+        "The first punch that began each exchange",
+        "The overall number of close-range exchanges",
+        "The period from disengagement until your stance and guard are restored"
+      ],
+      "correct_index": 2,
+      "explanation": "The demonstrated weakness occurs in the transition out of contact. Isolating that window helps identify the relevant correction.",
+      "takeaway": "Review the exit as part of the exchange."
+    },
+    {
+      "key": "boxing.clinch_fighter.020",
+      "sport": "boxing",
+      "style": "clinch_fighter",
+      "category": "disengagement_and_restart",
+      "difficulty": "advanced",
+      "title": "Two recovery problems",
+      "question": "Your corner observes that you sometimes lose balance when leaving close range and sometimes pause after a referee restart. The first problem accounts for most conceded scores. What should the next round's instruction emphasise?",
+      "options": [
+        "Address both errors with equal emphasis",
+        "Correct the balance loss on voluntary exits first",
+        "Focus on referee restarts because they are easier to rehearse"
+      ],
+      "correct_index": 1,
+      "explanation": "The largest demonstrated source of lost exchanges deserves the first correction. A focused instruction is easier to apply and evaluate.",
+      "takeaway": "Prioritise the error that costs the most."
+    },
+    {
+      "key": "boxing.clinch_fighter.021",
+      "sport": "boxing",
+      "style": "clinch_fighter",
+      "category": "competitive_judgement",
+      "difficulty": "foundational",
+      "title": "Inside is a choice",
+      "question": "Your opponent prefers close range but your cleanest scoring occurs when you have more room. Must you match their preferred distance?",
+      "options": [
+        "No, choose a range that supports effective legal boxing",
+        "Yes, to demonstrate control",
+        "Yes, if your own style is listed as clinch fighter"
+      ],
+      "correct_index": 0,
+      "explanation": "Style describes a preference, not an obligation. Effective choices depend on the actual matchup.",
+      "takeaway": "Do not let a style label dictate every exchange."
+    },
+    {
+      "key": "boxing.clinch_fighter.022",
+      "sport": "boxing",
+      "style": "clinch_fighter",
+      "category": "competitive_judgement",
+      "difficulty": "foundational",
+      "title": "Effort without credit",
+      "question": "A long stretch of close contact produces no clean punches from either boxer. What can you conclude about that period?",
+      "options": [
+        "The boxer moving forward automatically won it",
+        "The boxer applying more physical effort won it",
+        "Contact alone does not establish scoring superiority"
+      ],
+      "correct_index": 2,
+      "explanation": "Judging considers effective legal boxing; mere contact does not establish a scoring advantage.",
+      "takeaway": "Judge the outcome, not the struggle."
+    },
+    {
+      "key": "boxing.clinch_fighter.023",
+      "sport": "boxing",
+      "style": "clinch_fighter",
+      "category": "competitive_judgement",
+      "difficulty": "intermediate",
+      "title": "The energy bill",
+      "question": "Your corner notices that prolonged, unproductive inside exchanges are tiring you faster than productive shorter ones. Which objective best addresses this?",
+      "options": [
+        "Reduce time spent in unproductive contact while preserving legal scoring opportunities",
+        "Reduce all close-range work equally",
+        "Maintain contact but lower your punching rate"
+      ],
+      "correct_index": 0,
+      "explanation": "Energy spent without useful outcomes can undermine later performance. Shorter productive exchanges may preserve effort without abandoning the preferred range.",
+      "takeaway": "Spend energy on effective work."
+    },
+    {
+      "key": "boxing.clinch_fighter.024",
+      "sport": "boxing",
+      "style": "clinch_fighter",
+      "category": "competitive_judgement",
+      "difficulty": "intermediate",
+      "title": "A misleading advantage",
+      "question": "You spend more time at close range than your opponent, but they land cleaner legal punches during those periods. What should the corner change first?",
+      "options": [
+        "Increase the total time spent inside",
+        "Improve the quality of exchanges rather than the amount of contact",
+        "Use the same approach for another round to confirm the time advantage"
+      ],
+      "correct_index": 1,
+      "explanation": "Time at a preferred distance is not proof of effectiveness. Review the actual scoring and defensive outcomes.",
+      "takeaway": "Range ownership is not round ownership."
+    },
+    {
+      "key": "boxing.clinch_fighter.025",
+      "sport": "boxing",
+      "style": "clinch_fighter",
+      "category": "competitive_judgement",
+      "difficulty": "advanced",
+      "title": "Competing objectives",
+      "question": "Your corner believes the bout is close. Your inside work is legal but rarely creates scores, while another range has produced clearer results. What is the strongest decision?",
+      "options": [
+        "Stay inside because familiarity reduces uncertainty",
+        "Divide the remaining time equally between both ranges",
+        "Allocate more exchanges to the range producing effective scores while maintaining defensive control"
+      ],
+      "correct_index": 2,
+      "explanation": "A close contest calls for effective choices based on observed outcomes, not equal use of styles or loyalty to a preference.",
+      "takeaway": "Use the approach that is working today."
+    },
+    {
+      "key": "boxing.clinch_fighter.026",
+      "sport": "boxing",
+      "style": "clinch_fighter",
+      "category": "practice_transfer",
+      "difficulty": "foundational",
+      "title": "Practice agreement",
+      "question": "You are starting a partner drill for close-range boxing. What should be agreed before increasing the intensity?",
+      "options": [
+        "Only the round duration",
+        "Permitted contact, the task objective and a clear stop signal",
+        "The number of punches each partner must land"
+      ],
+      "correct_index": 1,
+      "explanation": "A clear objective and agreed contact limits make the drill safer and easier to assess.",
+      "takeaway": "Set boundaries before adding pressure."
+    },
+    {
+      "key": "boxing.clinch_fighter.027",
+      "sport": "boxing",
+      "style": "clinch_fighter",
+      "category": "practice_transfer",
+      "difficulty": "advanced",
+      "title": "Separate the variables",
+      "question": "In two supervised inside-boxing drills, both your foot placement and partner movement changed. Legal disengagement improved, but the coach cannot tell why. What is the best follow-up test?",
+      "options": [
+        "Repeat both changes together at higher intensity",
+        "Return to the original drill and measure total attempts",
+        "Compare each change separately under matched conditions"
+      ],
+      "correct_index": 2,
+      "explanation": "Changing both variables obscures which one helped. Matched comparisons can guide the next progression without increasing contact intensity.",
+      "takeaway": "Isolate the cause before prescribing a correction."
+    },
+    {
+      "key": "boxing.clinch_fighter.028",
+      "sport": "boxing",
+      "style": "clinch_fighter",
+      "category": "practice_transfer",
+      "difficulty": "intermediate",
+      "title": "From compliant to variable",
+      "question": "You perform a legal disengagement well when the partner stays still, but struggle when the partner moves normally. What is the next useful progression?",
+      "options": [
+        "Introduce controlled, variable partner movement with a clear task",
+        "Return permanently to static repetitions",
+        "Increase the force of the movement against a static partner"
+      ],
+      "correct_index": 0,
+      "explanation": "Progressive variability tests whether the skill transfers to a changing exchange without unnecessary escalation of contact.",
+      "takeaway": "Train the choice, not only the rehearsal."
+    },
+    {
+      "key": "boxing.clinch_fighter.029",
+      "sport": "boxing",
+      "style": "clinch_fighter",
+      "category": "practice_transfer",
+      "difficulty": "advanced",
+      "title": "Useful feedback",
+      "question": "You compare three close-range drills: one has many attempts but few clean actions, one has consistent clean actions and stable balance, and one has the most clean actions but frequent fouls. What should determine the next progression?",
+      "options": [
+        "The drill with the most clean actions regardless of fouls",
+        "Legal effectiveness and positional control, not attempt count alone",
+        "The drill with the fewest attempts regardless of outcomes"
+      ],
+      "correct_index": 1,
+      "explanation": "A useful progression must preserve legal action, defensive responsibility and control while improving effectiveness.",
+      "takeaway": "Advance quality before intensity."
+    },
+    {
+      "key": "boxing.clinch_fighter.030",
+      "sport": "boxing",
+      "style": "clinch_fighter",
+      "category": "practice_transfer",
+      "difficulty": "advanced",
+      "title": "Transfer under fatigue",
+      "question": "A boxer maintains legal posture early in technical practice but begins leaning and holding as fatigue rises. What is the best next training decision?",
+      "options": [
+        "Reduce the task demand to maintain legal technique, then progress it gradually",
+        "Keep the same workload and count fewer fouls as progress",
+        "Increase the intensity so the boxer adapts to the same fatigue sooner"
+      ],
+      "correct_index": 0,
+      "explanation": "Fatigue can change movement quality. Graded exposure with clear technical standards develops repeatable performance without rehearsing fouls.",
+      "takeaway": "Make quality repeatable under manageable fatigue."
     }
   ]
 }
