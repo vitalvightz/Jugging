@@ -174,7 +174,7 @@ export function FightIQSetResults({ kicker, correct, answered, markers, takeaway
   return <div className={styles.arena}>
     <div className={styles.bar}><strong>UNLXCK / IQ</strong></div>
     <div className={styles.unlock} aria-hidden="true">
-      <UnlxckMark size={96} unlocked animate duration={UNLOCK_TIMELINE.durationMs} />
+      <UnlxckMark size={86} unlocked animate duration={UNLOCK_TIMELINE.durationMs} />
     </div>
     <div className={styles.meta}><span>{kicker}</span><span>{correct} of {answered} correct</span></div>
     <FightIQMarkers states={markers} />
