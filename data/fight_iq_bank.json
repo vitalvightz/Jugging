@@ -77,8 +77,8 @@
       "title": "The false reset",
       "question": "Near the ropes, a shorter boxer steps in as you pull straight back after your jab. They only turn once your back foot lands. Which way out?",
       "options": [
-        "Step sideways once their feet finish turning",
-        "Short diagonal step back while they’re still stepping in",
+        "Step sideways once their feet have finished turning",
+        "Short diagonal back while they’re still stepping",
         "Long step straight back, then turn off the line"
       ],
       "correct_index": 1,
@@ -349,9 +349,9 @@
       "title": "The closing corner",
       "question": "Two steps from the corner, their front foot points down the rope line, but their back foot hasn’t caught up. Which move uses your time best?",
       "options": [
-        "Step diagonally towards centre straight away",
-        "Step back again to see what they do",
-        "Circle away along the ropes"
+        "Step diagonally towards centre now",
+        "Step back again to see what they do next",
+        "Circle away along the ropes, away from their front foot"
       ],
       "correct_index": 0,
       "explanation": "Centre is the side they haven’t squared up to. Circling goes where their front foot points. Stepping back gives them time while you lose room.",
@@ -383,8 +383,8 @@
       "title": "The decoy exit",
       "question": "On the ropes, they block the exit you show. A shoulder fake doesn’t move them; a full step does, but leaves you too stretched to switch back. How do you escape?",
       "options": [
-        "Take the full step, switch as their back foot lands",
-        "Shift your weight slightly, switch as their front foot commits",
+        "Take the full step, switching as their back foot lands",
+        "Shift your weight slightly; switch as they commit",
         "Repeat the shoulder fake, but twice as fast"
       ],
       "correct_index": 1,
@@ -400,9 +400,9 @@
       "title": "Centre with intent",
       "question": "You’ve escaped the ropes. Your coach asks what makes a good long-range reset. Which answer is best?",
       "options": [
-        "Facing them in stance, near jab range, with exits both ways",
-        "In the centre, out of range of both jabs",
-        "A full step further away, along the ropes"
+        "Facing them in stance, near jab range, both exits open",
+        "In the centre of the ring, out of range of both jabs",
+        "A full step further away from them, along the ropes"
       ],
       "correct_index": 0,
       "explanation": "A good reset means your jab is ready, your feet set and both ways open. The centre alone says nothing about range. Along the ropes, one side stays closed.",
@@ -434,9 +434,9 @@
       "title": "The predictable interval",
       "question": "You jab after two bounces, and they step in just after the second. Dropping a bounce stops them but spoils your sense of distance. How do you test it?",
       "options": [
-        "Swap the second bounce for a bigger step",
-        "Do the two bounces further back",
-        "Keep both bounces, but vary the pause before the jab"
+        "Swap the second bounce for a bigger step forward",
+        "Do the same two bounces from further back",
+        "Keep both bounces; vary the pause"
       ],
       "correct_index": 2,
       "explanation": "Keeping the bounces protects your distance check, while changing the pause tests whether that’s their cue. The other options change your distance or footwork too.",
@@ -451,8 +451,8 @@
       "title": "The automatic reset",
       "question": "After exchanges, a southpaw gives you one quiet beat. In the centre you can use it; on the ropes their front foot still blocks your exit. How do you use it?",
       "options": [
-        "Attack in the centre; win back space on the ropes",
-        "Step forward in both places to attack",
+        "Attack in the centre; win space on the ropes",
+        "Step forward and attack on it in both places",
         "Wait in the centre; attack on the ropes"
       ],
       "correct_index": 0,
@@ -485,9 +485,9 @@
       "title": "Feints that lose value",
       "question": "In round one your shoulder feint froze them. By round three they ignore it and attack as it settles. How do you make them respect it again?",
       "options": [
-        "Feint earlier and keep it empty",
-        "Feint less and wait for a reaction",
-        "Use the same shoulder movement for real jabs"
+        "Feint earlier in the exchange and keep it empty",
+        "Feint less often and wait for a reaction",
+        "Throw real jabs off the same movement"
       ],
       "correct_index": 2,
       "explanation": "A real jab behind the movement makes it worth defending again. Feinting earlier gives them more time to spot it. Feinting less still costs them nothing.",
@@ -621,8 +621,8 @@
       "title": "The backward step",
       "question": "In a drill, your partner follows your small steps back with a jab. Where should you finish so you can read their next move?",
       "options": [
-        "Same distance, wider stance",
-        "A full step further away",
+        "The same distance, but in a wider stance",
+        "A full step further away, out of both ranges",
         "Just out of jab range, normal stance"
       ],
       "correct_index": 2,
@@ -639,8 +639,8 @@
       "question": "In the centre, they knock away your jab feint with a long parry. On the ropes, they use the same parry to hide a straight. Where do you first try countering it?",
       "options": [
         "On the ropes, as the straight commits their weight",
-        "In both places, with a short counter",
-        "In the centre, guarding against the straight on the ropes"
+        "In both places, with the same short counter",
+        "In the centre, where no straight follows"
       ],
       "correct_index": 2,
       "explanation": "The centre is the cleaner test because no straight follows there. On the ropes, the straight is an extra threat. Countering the same way in both places ignores it.",
@@ -741,8 +741,8 @@
       "question": "If their back heel lifts during the pause in their jab-straight, your counter gets hit. If it stays planted, they usually reset. What decides your counter?",
       "options": [
         "How fast their jab comes back",
-        "How long the pause lasts",
-        "Whether their back foot stays planted"
+        "How long the pause between punches lasts",
+        "Whether their back foot stays down"
       ],
       "correct_index": 2,
       "explanation": "Their back foot shows whether a straight is loaded. A long pause can still hide one. A fast-returning jab tells you about the front hand, not the straight.",
@@ -757,9 +757,9 @@
       "title": "Changing rhythm",
       "question": "You counter double jabs on the pads, but mistime a delayed second jab in sparring. Which drill tests whether you’re reading the combination?",
       "options": [
-        "Mix singles and doubles, varying the second jab",
+        "Mix singles and doubles at random",
         "Only doubles, getting faster each round",
-        "Singles and doubles in a set order"
+        "Singles and doubles in a set order, same timing"
       ],
       "correct_index": 0,
       "explanation": "Mixing what follows the same first jab forces you to read it. Faster doubles only train speed. A set order lets you guess the pattern.",
@@ -791,9 +791,9 @@
       "title": "Closing space",
       "question": "Your opponent follows each of your steps back with two steps forward. Your first step back opened a side lane; the second took you near the ropes. When do you turn?",
       "options": [
-        "After the first step back, while the lane’s open",
-        "Before stepping back at all",
-        "After the second step back"
+        "After the first step, while the lane’s open",
+        "Before stepping back at all, from your starting range",
+        "After the second step, as their front foot lands"
       ],
       "correct_index": 0,
       "explanation": "Your first step makes space and opens a lane. Waiting for the second loses it near the ropes. Turning before you’ve made space risks crossing a live punch.",
@@ -825,9 +825,9 @@
       "title": "The wide parry",
       "question": "You catch the jab, but push it so far across that you can’t see the straight coming. How do you keep the catch useful?",
       "options": [
-        "Step back and use the same wide catch",
+        "Step back first, then use the same wide catch",
         "Catch further forward with the same sweep",
-        "Use a small push and bring your glove straight back"
+        "Push it a little and bring the glove back"
       ],
       "correct_index": 2,
       "explanation": "A small push moves the jab without taking your glove away for long. Catching further out moves it away sooner. Stepping back leaves the same gap.",
@@ -859,8 +859,8 @@
       "title": "A familiar trap",
       "question": "Your opponent now waits for the straight behind your jab feint and sets up their counter. How do you test that while keeping your scoring chance?",
       "options": [
-        "Same feint, faster straight",
-        "Same feint, hold the straight until they counter",
+        "Same feint, with a faster straight behind it",
+        "Same feint; hold the straight for their counter",
         "Swap the feint for a real double jab"
       ],
       "correct_index": 1,
@@ -894,8 +894,8 @@
       "question": "A long opponent counters some jabs and some foot feints. You think the trigger is how close your front foot lands, even with no punch. How do you test it?",
       "options": [
         "A slow short step against a fast deep step",
-        "The same step with and without a jab",
-        "The same step from two spots, one landing in range"
+        "The same step, with and without a jab",
+        "The same step from two starting spots"
       ],
       "correct_index": 2,
       "explanation": "Two starting spots change where you land without changing the step. Adding a jab tests the punch instead. Changing speed and depth together tells you nothing clear.",
@@ -912,7 +912,7 @@
       "options": [
         "Start with a straight, then your usual jab rhythm",
         "Throw a faster second jab on the same line",
-        "Throw jab one, then show the second beat without punching"
+        "Jab once, then fake the second beat"
       ],
       "correct_index": 2,
       "explanation": "Keeping jab one and the timing the same means the only change is the missing second jab. A faster jab might beat the sweep but proves nothing. A straight changes the signal.",
@@ -928,7 +928,7 @@
       "question": "A southpaw raises their guard at your feint, opening their body. But their back hand is loaded and you’re a full step away. When is the opening worth taking?",
       "options": [
         "When they look at your head after the feint",
-        "When one balanced step reaches it before their back hand",
+        "When one step reaches it before their back hand",
         "When their elbows spread wider at your feint"
       ],
       "correct_index": 1,
@@ -995,8 +995,8 @@
       "title": "A change of range",
       "question": "A new opponent steps in behind single punches and finishes close. Your usual long straight needed more space. How do you choose your counter now?",
       "options": [
-        "Step back first to make room for your straight",
-        "Read where they finish and use the shortest counter that fits",
+        "Step back first to make room for your usual straight",
+        "Read where they finish; use the shortest fit",
         "Throw a shorter version of your straight every time"
       ],
       "correct_index": 1,
@@ -1013,7 +1013,7 @@
       "question": "You’re probably behind with a round left. They jab, step out to their back side, and rarely answer a full attack. How do you score most?",
       "options": [
         "Charge in with long combinations every time",
-        "Draw the jab with a step, then attack in short bursts",
+        "Draw the jab with a step, then short bursts",
         "Let them lead and wait for one big counter"
       ],
       "correct_index": 1,
@@ -1150,7 +1150,7 @@
       "options": [
         "One deep step from long range, jabbing at the end",
         "Pause after the first step behind a high guard",
-        "Cover the first step and time the second off their reaction"
+        "Cover step one; time step two off their reaction"
       ],
       "correct_index": 2,
       "explanation": "Covering and linking your steps gives them no still target and lets you pull out. Pausing gives them their signal. One deep step loses your chance to adjust.",
@@ -1165,9 +1165,9 @@
       "title": "Break the entry script",
       "question": "Your double jab gains ground, but they now slip and counter your second jab every time. How do you keep the first jab and change what they’re timing?",
       "options": [
-        "Keep the first jab and use the second beat to read them",
-        "Throw two quick jabs before they slip",
-        "Keep both jabs but aim them lower"
+        "Keep jab one and read them on beat two",
+        "Throw both jabs quicker, before their slip starts",
+        "Keep both jabs, but aim the second one lower"
       ],
       "correct_index": 0,
       "explanation": "Keeping the first jab lets you see their slip without throwing the jab they’re timing. Aiming lower keeps the same beat. A faster double is still a pattern.",
@@ -1250,7 +1250,7 @@
       "title": "Find the angle",
       "question": "Inside, their high guard catches your short straight. They turn when your shoulders turn, but their feet are slow to follow a small side step. What do you try?",
       "options": [
-        "Step across their line and look again from the new angle",
+        "Step across their line, then look again",
         "Turn your shoulders and throw a faster straight",
         "Take a full step back and rebuild the same attack"
       ],
@@ -1386,9 +1386,9 @@
       "title": "Guard on the way in",
       "question": "When you jab on the way in, your partner fires a back-hand straight at your head. What should your back glove do while you jab?",
       "options": [
-        "Move forward to block the middle",
-        "Drop towards your ribs, ready to lift",
-        "Stay at your guard, ready for their straight"
+        "Move forward to block the middle of their guard",
+        "Drop towards your ribs, ready to lift after the jab",
+        "Stay at your guard for their straight"
       ],
       "correct_index": 2,
       "explanation": "Keeping your back glove up guards the line they’re punching down. Sending it forward removes your defence. Dropping it guards the wrong target.",
@@ -1421,8 +1421,8 @@
       "question": "Your opponent used to back off, but now fires a short straight as your front foot lands. If you show the step and wait, they still retreat. You’re behind. How do you use this?",
       "options": [
         "Step in faster on the same timing",
-        "Show the step, draw the straight, then counter it",
-        "Stay at range and trade without stepping"
+        "Show the step, then counter the straight",
+        "Stay at range and trade without stepping in"
       ],
       "correct_index": 1,
       "explanation": "Showing the step tests whether they’ll punch or retreat, and you’re ready for both. Stepping faster still lands on their beat. Staying at range gives up the pressure.",
@@ -1438,8 +1438,8 @@
       "question": "After your combination, they fire a straight down the line of your last punch. A diagonal opens as your glove comes back. What should your finish focus on?",
       "options": [
         "Pull straight back in a tight guard",
-        "Step onto the diagonal as your glove returns",
-        "Add a jab before choosing your exit"
+        "Step onto the diagonal as you recover",
+        "Add a jab before choosing which way to leave"
       ],
       "correct_index": 1,
       "explanation": "Moving as you recover takes you off the line they’re timing. Pulling straight back keeps you on it. An extra jab delays your exit into their window.",
@@ -1454,8 +1454,8 @@
       "title": "Pressure at a sustainable pace",
       "question": "Your opponent gives ground when you press but rarely opens their guard, and you’re tiring faster than them. How should you pressure next round?",
       "options": [
-        "Same work rate, softer punches",
-        "Hold good positions with light threats; commit when a gap opens",
+        "Same work rate, but softer punches to save energy",
+        "Hold position with light threats; commit on a gap",
         "One long burst on the ropes, then back off to rest"
       ],
       "correct_index": 1,
@@ -1488,9 +1488,9 @@
       "title": "The opponent’s breather",
       "question": "In a light pressure drill, your partner steps out to reset. You must keep ring position without more contact. What do you do?",
       "options": [
-        "Take a balanced step to win the inside route",
-        "Rush in to touch their gloves",
-        "Back off and let them restart"
+        "A balanced step to win the inside route",
+        "Rush in to touch their gloves before they settle",
+        "Back off to the ropes and let them restart"
       ],
       "correct_index": 0,
       "explanation": "Taking the inside route keeps position without contact. Touching gloves turns it into an exchange. Backing off gives away the space you’re meant to control.",
@@ -1573,9 +1573,9 @@
       "title": "Separate the evidence",
       "question": "Your corner saw your cleaner single shots, but a second camera shows your opponent blocking and countering late in exchanges. TV stats favour their volume. What review settles the round best?",
       "options": [
-        "Only look at clear opening punches from the corner’s view",
-        "Only look at the longest exchanges, favouring clean finishes",
-        "Score every full exchange, including counters, defence and unclear hits"
+        "Only clear opening punches, from the corner’s view",
+        "Only the longest exchanges, favouring clean finishes",
+        "Every full exchange, counters and defence included"
       ],
       "correct_index": 2,
       "explanation": "Coding the whole exchange checks both your clean singles and their later scores. An opening-shot sample tends to miss the return. Selecting only long exchanges misses the short ones that might favour you.",
@@ -1675,7 +1675,7 @@
       "title": "A changing picture",
       "question": "You parry an orthodox jab and start your usual return. Before you throw, they switch to southpaw as they step out. What should change your decision?",
       "options": [
-        "Where their new back hand can reach, and if your line’s open",
+        "Where their new back hand can reach",
         "How far their front glove travelled on the first jab",
         "Which stance they usually start the round in"
       ],
@@ -1694,7 +1694,7 @@
       "options": [
         "Stay on your line and wait for them to recover",
         "Take a bigger outside step and throw your back hand",
-        "Show the outside step, then probe inside while they’re wide"
+        "Show the outside step; probe inside"
       ],
       "correct_index": 2,
       "explanation": "The fake draws their wide step, and a light probe tests the gap while you can still recover. A bigger outside step means more risk. Waiting throws away the opening.",
@@ -1777,9 +1777,9 @@
       "title": "Test the alternative",
       "question": "Their punch output has dropped, but they still make a quick guarded turn whenever you approach. Your corner is unsure whether they are tiring or inviting the lead. What should you test?",
       "options": [
-        "Show the same probe twice and compare their recovery",
-        "Throw a lot more for a whole exchange",
-        "Wait out of range and count their attacks"
+        "Show the same probe twice; compare their recovery",
+        "Throw a lot more for a whole exchange and see what happens",
+        "Wait out of range and count how often they attack"
       ],
       "correct_index": 0,
       "explanation": "A repeated probe tests how they move and recover, at little risk. Throwing a lot more can spring the trap. Waiting shows if they’ll attack, not how they handle a threat.",
@@ -1811,9 +1811,9 @@
       "title": "Protect the opening",
       "question": "On the pads, your spare glove drops while you throw a back-hand straight. Your coach can throw a light counter. Which drill tests the part that’s failing?",
       "options": [
-        "Shorten the combination and check the reset at the end",
-        "Throw the straight slower and check its accuracy",
-        "Same combination, blocking the coach’s counter with your spare glove"
+        "Shorten the combination and check both hands reset at the end",
+        "Throw the straight slower and check where it hits the pad",
+        "Same combination; block the coach’s counter"
       ],
       "correct_index": 2,
       "explanation": "The return cue tests availability of the spare glove during the problem punch. An end-of-combination check can miss the earlier drop. Pad accuracy says little about defence while the shot is out.",
@@ -1829,8 +1829,8 @@
       "question": "On the ropes, stepping back beats the jab but leaves no room. Their short hook covers the near lane, and the far diagonal only opens after the hook. How do you keep an exit?",
       "options": [
         "Take the near lane straight after the jab",
-        "Defend tight, cover the hook, then take the far diagonal",
-        "Step back and turn as you hit the ropes"
+        "Defend tight, then take the far diagonal",
+        "Step back and turn as your back foot hits the ropes"
       ],
       "correct_index": 1,
       "explanation": "Compact defence saves room and the later turn uses the lane once it opens. The straight retreat spends the space you need for turning. The immediate near-side move enters the hook lane you already identified.",
@@ -1845,9 +1845,9 @@
       "title": "Two threats",
       "question": "A partner alternates head and body leads from the same starting posture. Your high guard handles the head shot but your elbow opens late for the body. Which drill change fits the error?",
       "options": [
-        "Throw only body shots and drop both gloves before each one",
-        "Use a set head-body pattern and make both defences bigger",
-        "Mix the targets randomly and keep covered until the line is clear"
+        "Only body shots, with both gloves dropped before each",
+        "A set head-body pattern, with bigger defences",
+        "Mix targets at random; stay covered"
       ],
       "correct_index": 2,
       "explanation": "Variable feeds retain the need to read the target and expose the timing problem. A fixed pattern lets you anticipate by counting. Body-only practice removes the head threat that makes early guard movement costly.",
@@ -1879,7 +1879,7 @@
       "title": "One instruction",
       "question": "Your exit keeps getting timed. Replay shows your entry still scores when their back glove is high, but you lose most points on the way out. You have one round. What changes?",
       "options": [
-        "Keep the scoring entry when it works, and change the exit first",
+        "Keep the entry that scores; change the exit",
         "Change both your entry and your exit on every attempt",
         "Change your entry every time and leave the exit as it is"
       ],
@@ -1897,7 +1897,7 @@
       "question": "A partner drill fails twice on the same return. You have one replay angle and one coaching cue to take into the next attempt. What should you inspect first?",
       "options": [
         "How fast the glove moves after it passes the target",
-        "The distance and where your partner is as the counter starts",
+        "The distance as the counter starts",
         "How many reps worked earlier in the drill"
       ],
       "correct_index": 1,
@@ -2083,7 +2083,7 @@
       "title": "Changing direction",
       "question": "A wrestler backs away along the fence. Plant both feet to block them and they switch and shoot as you turn; take a small step and they keep circling. How do you cut them off?",
       "options": [
-        "Take a short cut-off step and stay light to match them",
+        "A short cut-off step, staying light",
         "Block the lane with both feet, ready to sprawl",
         "Follow with a long jab and turn once it lands"
       ],
@@ -2169,8 +2169,8 @@
       "question": "Your opponent knees when you drop for an early takedown. When your jab lands, they back up tall. A jab feint makes them reach, but their knee stays ready. When should you shoot?",
       "options": [
         "Straight in, during the pause before your jab",
-        "On the feint, as their glove first leaves their guard",
-        "After the jab makes them step back, before they reset their feet"
+        "On the feint, as their glove leaves their guard",
+        "After the jab moves them back, before they reset"
       ],
       "correct_index": 2,
       "explanation": "When they step back, they lose the base for the knee, so the shot is safer. A hand reaching on the feint doesn’t take the knee away.",
@@ -2204,7 +2204,7 @@
       "options": [
         "Take a long step back once both hands are home",
         "Add a short back hand, then bring both hands home",
-        "Bring your spare hand back and square up to read their level"
+        "Spare hand home; square up to read their level"
       ],
       "correct_index": 2,
       "explanation": "A hand home and a solid stance let you meet the shot while staying in range. Another punch leaves both hands out. Stepping back gives up the cage position.",
@@ -2423,7 +2423,7 @@
       "title": "Overcommitment",
       "question": "They shoot on your burst only when your back shoulder stays turned through punch three. They block the first two, but freeze if you show the third without turning through. How do you keep control?",
       "options": [
-        "Show the third beat briefly and stay balanced to meet their reaction",
+        "Show the third beat briefly, staying balanced",
         "Make punch three shorter but keep the same shoulder turn",
         "Move the third punch to the start of each burst"
       ],
@@ -2543,8 +2543,8 @@
       "question": "Your long bursts win ground early. Later, they read your full rest and shoot as you step back in. Short bursts keep you light, but they won’t back off without a threat. What rhythm works?",
       "options": [
         "Keep a steady medium work rate with the same entry timing",
-        "Mix short scoring bursts with light threats, restarting when their stance changes",
-        "Keep the opening burst, then take one longer rest before restarting"
+        "Short bursts and light threats, restarting off their stance",
+        "Keep the opening burst, then one longer rest before restarting"
       ],
       "correct_index": 1,
       "explanation": "Light threats hold your ground in quiet moments and change their cue for your next step. A longer rest still signals your reset. A steady pace keeps your entry predictable.",
@@ -2577,7 +2577,7 @@
       "question": "A southpaw leaves their body open on a shallow step, but fires a straight when your head drops towards it. The same opening appears after they miss a jab. Which opening should you test first?",
       "options": [
         "The quiet moment before either cue, while the body is open",
-        "The missed jab’s recovery, while their back hand is still set back",
+        "As the missed jab comes back",
         "The shallow step, if you take a shorter path to the body"
       ],
       "correct_index": 1,
@@ -2627,9 +2627,9 @@
       "title": "Changing evidence",
       "question": "A southpaw answered your jab feint with a kick in the centre, then a takedown after switching stance by the fence. Back in the centre, they kicked again. What should your corner report?",
       "options": [
-        "The takedown is their new answer",
-        "It’s one pattern, so lean back against both",
-        "Each reaction by stance and position, tested before concluding"
+        "The takedown is their new answer to the feint",
+        "It’s one pattern, so lean back against both reactions",
+        "Each reaction by stance and place, then test it"
       ],
       "correct_index": 2,
       "explanation": "Both reactions are real, but stance and position changed together. The takedown didn’t replace the kick. Leaning back may avoid the kick but leaves you badly placed for the takedown.",
@@ -2763,7 +2763,7 @@
       "title": "Feint discipline",
       "question": "Your opponent dips to draw your hands down. On a real takedown, their back foot drives their hips forward after the same dip. You’re near the cage. What should trigger your full defence?",
       "options": [
-        "Stay balanced through the dip; commit when their hips come in",
+        "Stay balanced; commit when their hips come in",
         "Commit on every dip so the real shot can’t beat you",
         "Keep both hands high and wait for contact at your hips"
       ],
@@ -2797,9 +2797,9 @@
       "title": "Layered threat",
       "question": "A wrestler shows a low kick, then either kicks or shoots, shooting when you lift your leg early. Their kicking foot stays light until the two split. What do you do?",
       "options": [
-        "Lift your check every time, then sprawl",
-        "Adjust range, feet down, and only check a real kick",
-        "Counter their front side early"
+        "Lift your check every time, then sprawl if they shoot",
+        "Feet down; check only a real kick",
+        "Counter their front side early, before they choose"
       ],
       "correct_index": 1,
       "explanation": "Keeping both feet down protects your base and saves the check until you know it’s a kick. Checking early hands them the single-leg. Countering early commits you before you can tell.",
@@ -2916,9 +2916,9 @@
       "title": "Range probe",
       "question": "Your opponent only backs off your jab once your front foot reaches a certain distance. How do you find that distance without committing to a jab?",
       "options": [
-        "Vary jab speed from the same spot",
-        "A half-step from two spots, without punching",
-        "A low kick from further out"
+        "Vary your jab speed from the same starting spot",
+        "A half-step from two spots, no punch",
+        "A low kick from further out, watching their feet"
       ],
       "correct_index": 1,
       "explanation": "The two marks test whether the same step crossing the gap draws a retreat. Jab speed changes the strike, not the position cue. A different strike and range introduce two more variables.",
@@ -2968,8 +2968,8 @@
       "question": "A big shoulder feint draws a kick. A small feint draws a clinch, but only when you pause. You have room to move sideways first. What tests the key factor?",
       "options": [
         "Keep the pause and vary feint size by distance",
-        "Swap both feints for a real jab",
-        "Keep the small feint; compare moving sideways with pausing"
+        "Swap both feints for a real jab and compare",
+        "Small feint; compare sidestepping with pausing"
       ],
       "correct_index": 2,
       "explanation": "Keeping the small cue and changing its finish can show whether the pause invites the tie. A real jab tests a different commitment. Varying size and distance together cannot isolate the timed pause.",
@@ -3018,9 +3018,9 @@
       "title": "Urgency",
       "question": "You’re probably behind going into the last round. They win from outside with low kicks, but answer your short jab entry with a straight you read well. How do you take more risk wisely?",
       "options": [
-        "Make every attack a deep combination",
-        "Use short jab entries to draw the straight, then counter",
-        "Stay outside and wait for a bigger attack"
+        "Make every attack a deep combination to raise output",
+        "Short jab entries to draw the straight, then counter",
+        "Stay outside and wait for them to try something bigger"
       ],
       "correct_index": 1,
       "explanation": "Measured entries create repeatable openings in the time left. Deep bursts add exposure without ensuring a readable return. Waiting for a different lead relies on them changing a successful plan.",
@@ -3137,9 +3137,9 @@
       "title": "Crowded kick",
       "question": "They smother your back kick by stepping in behind a high guard. They stay put when you jab, but move back when you fake the kick. How do you find the kick?",
       "options": [
-        "Jab and kick on the same line",
-        "A shorter kick from close range",
-        "Fake, take the angle as they reset, then kick"
+        "Jab and kick on the same line before their guard changes",
+        "Throw a shorter kick from close range instead",
+        "Fake, take the angle as they reset, kick"
       ],
       "correct_index": 2,
       "explanation": "The fake moves them back, and the angle gives a new line from a steady stance. The same line lets them smother it. A shorter kick doesn’t fix your access.",
@@ -3188,8 +3188,8 @@
       "title": "Stance matchup",
       "question": "In southpaw, you win the outside foot against an orthodox opponent. Their back hand is covered, but they threaten your front leg with a low kick. How do you use the angle?",
       "options": [
-        "Step back inside and throw the back hand",
-        "Use the angle briefly, then free your leg as you reset",
+        "Step back inside and throw your back hand there",
+        "Use the angle briefly, then free your leg",
         "Plant deeper outside and feint the back hand"
       ],
       "correct_index": 1,
@@ -3206,8 +3206,8 @@
       "question": "Your back foot is a step from the cage. A round kick can reach, but your partner clinches before your foot returns. A front-hand strike can cover a side step. What keeps your distance?",
       "options": [
         "Kick now and bring your foot back faster",
-        "Cover a side step with the front hand, then kick",
-        "Start a two-strike burst with the kick"
+        "Cover a side step, then kick",
+        "Start a two-strike burst that ends with the kick"
       ],
       "correct_index": 1,
       "explanation": "The lead and side step restore space with less commitment. A quicker kick still leaves limited room if they crowd you. A burst spends more time on the original line where the clinch starts.",
@@ -3241,7 +3241,7 @@
       "options": [
         "Commit to a high guard and stay on the same line",
         "Lift your leg to check early, ready to move after",
-        "Stay balanced on a small angle with your front leg ready"
+        "Balanced, on a small angle"
       ],
       "correct_index": 2,
       "explanation": "A balanced angle preserves both movement and a check. High cover alone does not address either lower threat. An early check spends the base before you know whether they will close instead.",
@@ -3494,9 +3494,9 @@
       "title": "Opponent adaptation",
       "question": "The opponent begins blocking your long lead, but only when you start from the same footprint. What change best tests whether positioning is the issue?",
       "options": [
-        "Use the same lead from a slightly different, balanced starting angle",
-        "Change the strike and distance at the same time",
-        "Keep the footprint and throw the lead faster twice in a row"
+        "The same lead from a slightly different angle",
+        "Change the strike and the distance at the same time",
+        "Same footprint, throwing the lead faster twice in a row"
       ],
       "correct_index": 0,
       "explanation": "Changing the angle alone tests whether the old line drove the response. More speed tests a different variable. A different strike and gap make the cause harder to identify.",
@@ -3562,9 +3562,9 @@
       "title": "Competing demands",
       "question": "You may be behind late. They catch your long combinations and clinch you at the fence, but are open to single shots while turning in open space. What’s the plan?",
       "options": [
-        "Stay on the outside and try one heavy shot",
+        "Stay on the outside and wait for one heavy shot",
         "Throw longer bursts whenever they give ground",
-        "More short exchanges in open space, resetting before the cage"
+        "More short exchanges, out before the cage"
       ],
       "correct_index": 2,
       "explanation": "Short exchanges create several chances and avoid where they’re strongest. Longer bursts lead to the clinch. Waiting for one heavy shot makes a late score unlikely.",
@@ -3596,9 +3596,9 @@
       "title": "Inside lane",
       "question": "At the fence you have one inside arm but your partner's shoulder is between your chest and their torso. You want to turn them without squeezing harder. Which priority is most useful?",
       "options": [
-        "Pull their near wrist across, same angle",
-        "Line up shoulder and feet, then turn with the arm",
-        "Grip tighter and turn from your hips"
+        "Pull their near wrist across, keeping your angle",
+        "Line up shoulder and feet, then turn",
+        "Grip tighter and turn from your hips alone"
       ],
       "correct_index": 1,
       "explanation": "Alignment lets the inside position change their balance. Wrist control can limit a hand but leaves the blocking shoulder. A tighter grip cannot turn a partner through the same obstruction by itself.",
@@ -3647,8 +3647,8 @@
       "title": "Clean release",
       "question": "A fence tie-up ends with your light inside frame. Pulling straight back got you kneed; staying square invited a reversal. Their back-side lane opens when their near shoulder comes forward. How do you break away?",
       "options": [
-        "Turn into the free lane behind your frame, then guard up",
-        "Leave straight back early, gloves up",
+        "Turn into the free lane behind your frame",
+        "Leave straight back early with your gloves up",
         "Stay chest to chest until they finish turning"
       ],
       "correct_index": 0,
@@ -3681,9 +3681,9 @@
       "title": "Grip economy",
       "question": "Your forearms tire at the fence. On video the opponent stays blocked when your chest and head are aligned, even as your fingers relax. How should you ration the grip?",
       "options": [
-        "Swap ties often at the same squeeze",
-        "Grip hard and move your feet less",
-        "Relax while stable; squeeze only when they escape"
+        "Swap ties often, keeping the same squeeze on each",
+        "Grip hard all the time and move your feet less",
+        "Relax when stable; squeeze when they move"
       ],
       "correct_index": 2,
       "explanation": "A lighter grip uses the structure already controlling the position. Fewer foot adjustments can degrade that structure and make gripping harder. Changing ties spends energy and can hand over useful alignment.",
@@ -3817,8 +3817,8 @@
       "title": "Failed trip",
       "question": "Your trip stalls when they widen their stance. Finishing it means leaning past your near foot, and they can counter-trip if you overreach. A guarded side exit is open. What do you do?",
       "options": [
-        "Stop, rebuild your base, and reconnect from a good angle",
-        "Switch legs straight away, weight still forward",
+        "Stop, rebuild your base, reconnect",
+        "Switch legs straight away, with your weight still forward",
         "Keep the trip going to tire their wide stance"
       ],
       "correct_index": 0,
@@ -3988,8 +3988,8 @@
       "question": "After a tie-up, they relax their near hand to invite a straight exit, then grab your hips. Their far foot blocks one exit, but a small turn is open. What do you do?",
       "options": [
         "Take the small turn; let go once your feet follow",
-        "Pull straight out faster",
-        "Stay square and land a longer strike"
+        "Pull straight out faster than their hand can return",
+        "Stay square and land a longer strike before leaving"
       ],
       "correct_index": 0,
       "explanation": "The small turn clears their path to your hips before you let go. Pulling straight out uses the route they reconnect on. A longer strike from square uses up your base.",
@@ -4072,9 +4072,9 @@
       "title": "Round decision",
       "question": "The round is close. Fence control has done little, and they grab your hips when you stay square. You’ve landed short strikes after breaking away at an angle. What’s your priority?",
       "options": [
-        "Hold on to rack up control time",
+        "Hold on to rack up control time on the fence",
         "Step straight back and try one big jab",
-        "Short attacks from inside, then exit at an angle"
+        "Short attacks inside, then exit at an angle"
       ],
       "correct_index": 2,
       "explanation": "Short attacks plus the angled exit create effect and stop their grab. Holding on gives them chances for little reward. Stepping straight back drops your good angle.",
@@ -4090,7 +4090,7 @@
       "question": "In a coached takedown drill, your partner jabs, then resets their feet. You’re a step too far away when their glove first moves. What gives you a better moment to shoot?",
       "options": [
         "Wait until you’ve both fully reset, then shoot on a count",
-        "Wait until your front step can reach while they’re still resetting",
+        "When your step can reach as they reset",
         "Shoot from where you are while their glove is still out"
       ],
       "correct_index": 1,
@@ -4106,9 +4106,9 @@
       "title": "Head position",
       "question": "On live entries your head ends outside your support foot, and the defender turns you before your other foot can follow. You can still reach the leg. Which correction targets their first defence?",
       "options": [
-        "Same angle, but reach lower for the leg",
-        "Shorten your approach, head over your stepping foot",
-        "Head where it is, back foot round faster"
+        "Keep the same angle but reach lower for the leg",
+        "Shorter approach, head over your stepping foot",
+        "Keep your head there and bring your back foot round faster"
       ],
       "correct_index": 1,
       "explanation": "A supported torso makes the first contact harder to steer. A lower reach asks more of the stretched position. Faster recovery afterward starts after they have already won the turn.",
@@ -4123,9 +4123,9 @@
       "title": "Fence finish",
       "question": "At the fence, they block your takedown with a wide stance. As they free their near foot, their far side turns from the wall. Your arms are tiring. What do you try?",
       "options": [
-        "Keep driving until their stance narrows",
+        "Keep driving until their stance finally narrows",
         "Let go and reach lower before their foot lands",
-        "Follow their step onto the open angle while connected"
+        "Follow their step onto the open angle"
       ],
       "correct_index": 2,
       "explanation": "Changing angle uses their weight shift and avoids another draining push. Driving steadily plays into their wide stance. Letting go to reach lower drops the grip you need to follow their turn.",
@@ -4157,9 +4157,9 @@
       "title": "Landing control",
       "question": "You land a takedown by the cage. Their knees point to the wall and their forearm posts behind them. Chase their shoulders and they sit up. What comes first?",
       "options": [
-        "Follow their shoulders and settle on top",
-        "Step round their outside leg first",
-        "Keep hip contact and turn their base from the wall"
+        "Follow their shoulders and settle your weight on top",
+        "Step round their outside leg before anything else",
+        "Keep hip contact; turn them from the wall"
       ],
       "correct_index": 2,
       "explanation": "Turning their base stops them using the wall without risking top position. Chasing the shoulders lets them sit up. Stepping round early lets their hips turn back to the wall.",
@@ -4210,7 +4210,7 @@
       "options": [
         "Go straight for the submission to stop the turn",
         "Let go and race to a top position before they settle",
-        "Follow their shoulder turn and lock back on before attacking"
+        "Follow the turn and stay locked on"
       ],
       "correct_index": 2,
       "explanation": "Staying locked on stops the escape that ends your control. A submission here costs you the grip. Letting go gives up the back before you’ve lost it.",
@@ -4259,9 +4259,9 @@
       "title": "Passing posture",
       "question": "In guard-passing practice, you lose balance every time you reach ahead with both hands. The partner can then pull you forward. Which first correction keeps the drill useful?",
       "options": [
-        "Fix your posture, keeping a hand or foot ready to post",
-        "Move your knees faster, both hands reaching",
-        "Reach lower with both hands"
+        "Fix your posture, a hand or foot ready to post",
+        "Move your knees faster while both hands keep reaching",
+        "Reach lower with both hands to cut their leverage"
       ],
       "correct_index": 0,
       "explanation": "Posture and support remove the immediate balance problem. A lower reach can still leave both hands occupied. Faster knees do not restore weight control while you lean.",
@@ -4497,9 +4497,9 @@
       "title": "Strike balance",
       "question": "A clean strike from top makes them shift their hips. Lift both hands again and they can build a base; just follow and you miss a strike. You’re ahead late on. What works best?",
       "options": [
-        "Strike again straight away",
-        "Stay supported as they move; strike once stable",
-        "Switch sides mid-move and strike"
+        "Strike again straight away to stop them rising",
+        "Stay supported, then strike once stable",
+        "Switch sides as they move and strike from there"
       ],
       "correct_index": 1,
       "explanation": "Staying supported protects top position and keeps attacks ready once their escape ends. Striking straight away removes your support. Switching sides mid-move risks your balance.",
@@ -4531,9 +4531,9 @@
       "title": "Fatigue management",
       "question": "Late in a round you can keep top with light weight shifts. Large passes leave you breathing hard and briefly let the opponent turn. What should you change first?",
       "options": [
-        "Slower big passes, same commitment",
-        "Small attacks from a stable base; pass on clear openings",
-        "More passes, no short attacks between"
+        "Make the big passes slower, with the same commitment",
+        "Attack small from a stable base; pass when it opens",
+        "Pass more often and drop the short attacks between"
       ],
       "correct_index": 1,
       "explanation": "Small attacks keep control and save energy for a real passing chance. A slower pass still gives them the same turn. Stopping short attacks leaves costly passes as your only work.",
@@ -4566,8 +4566,8 @@
       "question": "Your pass was working, but now the bottom fighter waits with their far frame right where your hand posts. They still move their hips when you show the same first pressure. What’s the better adjustment?",
       "options": [
         "Change your whole set-up but keep the same post",
-        "Use the same path faster",
-        "Keep the first pressure; change angle when they commit"
+        "Use the same path, but faster, before their frame sets",
+        "Same first pressure; change angle"
       ],
       "correct_index": 2,
       "explanation": "Your first pressure still draws a reaction you can use. Going faster runs into the same block. A new set-up doesn’t help if your post lands on their prepared line.",
@@ -4617,7 +4617,7 @@
       "question": "You jab to cover a move into a takedown. On video, your spare hand drops and your shoulders lean past your front foot before your opponent reacts. What should you change?",
       "options": [
         "Double the jab so they have less time to see the reach",
-        "Keep your guard up and bring your stance forward before dropping level",
+        "Keep your guard up and step in before dropping",
         "Drop your hips faster from the same leaning posture"
       ],
       "correct_index": 1,
@@ -4685,8 +4685,8 @@
       "question": "A partner ignores level feints that start beyond reach. The coach wants to test whether they will lower their hips when they believe a shot is possible. What should you vary first?",
       "options": [
         "The same feint from a believable distance",
-        "A much bigger long-range feint",
-        "A full shot from the same distance"
+        "A much bigger feint, still from long range",
+        "A full shot from the same distance to show you mean it"
       ],
       "correct_index": 0,
       "explanation": "A believable distance tests whether they react to a threat that can reach. A bigger feint from far away may still be harmless. A full shot turns the test into a real attack.",
@@ -4752,9 +4752,9 @@
       "title": "Corner feedback",
       "question": "You land clean at range after stopping a shot, but lose the next beat when you go straight for a clinch. Your shot defence is strong. What one change should your corner give?",
       "options": [
-        "Keep the instant clinch and strike faster before it",
-        "Replace your counter with a deeper shot of your own",
-        "Keep striking after the defence, and only clinch with solid contact"
+        "Keep the instant clinch, but strike faster before it",
+        "Swap your counter for a deeper shot of your own",
+        "Keep striking; clinch only with solid contact"
       ],
       "correct_index": 2,
       "explanation": "Making the clinch conditional targets the step that’s losing, while keeping the clean score. A deep shot throws away a counter that works. Striking faster doesn’t fix the weak tie-up afterwards.",
@@ -4769,9 +4769,9 @@
       "title": "Competing reactions",
       "question": "Your partner can react to a jab feint by retreating or changing levels. Neither reaction is known before you show it. Which starting position preserves both options?",
       "options": [
-        "Balanced, with room to move and your spare hand ready",
-        "Both gloves up tight, waiting to see",
-        "Weight on your front leg to chase a retreat"
+        "Balanced, spare hand ready, room to move",
+        "Both gloves up tight, waiting to see which they do",
+        "Weight on your front leg, ready to chase a retreat"
       ],
       "correct_index": 0,
       "explanation": "A mobile base and spare hand let you follow or defend. Loading the front leg prepares one answer and weakens the other. A tight guard can hide their level change.",
@@ -4854,9 +4854,9 @@
       "title": "Energy tradeoff",
       "question": "Your coach sees you squeezing a fence tie just as hard whether your opponent is moving or resting. You want energy left for your next attack. What should you change?",
       "options": [
-        "Keep changing grips to share the work",
-        "Hold lightly; squeeze hard when they really move",
-        "Squeeze hard every time and rest longer"
+        "Keep changing grips so each muscle works less",
+        "Hold lightly; squeeze when they move",
+        "Squeeze hard every time and rest longer between ties"
       ],
       "correct_index": 1,
       "explanation": "Stable structure can carry quieter moments while you save effort for movement. Constant high tension makes the next attempt more expensive. Frequent regrips spend energy and can give up position.",
@@ -4871,9 +4871,9 @@
       "title": "False feedback",
       "question": "The team doubled the drill's transition count, but several attempts now begin from poor balance and rarely create top control. Which measure better describes the change?",
       "options": [
-        "Count every transition the same to keep the comparison fair",
-        "Only measure how often the first phase change happens before time",
-        "Count transitions that lead to real work and track failed finishes separately"
+        "Count every transition the same to keep it fair",
+        "Count how often the first phase change happens in time",
+        "Count transitions that lead to real work"
       ],
       "correct_index": 2,
       "explanation": "Usable finishes show whether more transitions produced real options. Equal counts reward attempts that gave away position. Fast starts ignore what follows the change of phase.",
@@ -4888,9 +4888,9 @@
       "title": "Mixed practice",
       "question": "Your cage finishes work in wrestling rounds, but in mixed rounds your entries fail when partners switch from backing off to striking just before contact. How do you test the real problem?",
       "options": [
-        "Start at striking range; mix retreating and intercepting",
-        "Start from the tie-up and vary their resistance",
-        "Start just out of contact; partner always strikes"
+        "Start at striking range; vary their reply",
+        "Start from the tie-up and vary how they resist",
+        "Start just out of contact; partner always strikes first"
       ],
       "correct_index": 0,
       "explanation": "Mixing their reply before contact tests whether you read when it’s safe to enter. The tie-up tests a finish you already have. Always striking teaches one answer and removes the choice.",
@@ -4923,8 +4923,8 @@
       "question": "Your opponent stops your fixed-timing jab-into-takedown. They catch the jab either way, but only lean in when you shoot straight away. A late shot puts you near the fence. What timing change works?",
       "options": [
         "Delay the shot until their back foot is set",
-        "Keep the jab, vary the timing, shoot when it’s safe",
-        "Speed up both on the same rhythm"
+        "Keep the jab; vary when you shoot",
+        "Speed up both moves on the same rhythm"
       ],
       "correct_index": 1,
       "explanation": "Varying a beat while reading position keeps the shot conditional. More speed maintains the predictable sequence. A fixed long delay lets the stance recover and can make the fence risk worse.",
@@ -4956,9 +4956,9 @@
       "title": "Adaptation evidence",
       "question": "You switch from a long combination to a short first strike. Your opponent shoots less often, but they also started round two farther from the cage. What’s the most useful comparison?",
       "options": [
-        "Both finishes at similar range and cage position, over several exchanges",
-        "Only the new finish at the new position",
-        "Total takedowns per round, credited to the combination"
+        "Both finishes at similar range and cage position",
+        "The new finish, repeated only at the new position",
+        "Total takedowns per round, credited to the change"
       ],
       "correct_index": 0,
       "explanation": "Matching position makes it easier to judge what shortening the combination changed. Round totals combine both differences. Changing the entry introduces another cause before you test the first.",
@@ -5007,9 +5007,9 @@
       "title": "Decision under fatigue",
       "question": "Late on, your jab and base still work, but you lean as you move from strikes to the clinch. They’ve noticed and turn you on that reach. It’s level. What changes first?",
       "options": [
-        "Keep striking; only tie up when they step into reach",
-        "Keep the long entry, squeeze less once tied",
-        "Swap striking for quick shots from outside"
+        "Keep striking; tie up only when they’re close",
+        "Keep the long entry, but squeeze less once tied",
+        "Swap the striking for quick shots from outside"
       ],
       "correct_index": 0,
       "explanation": "A conditional tie removes the fatigue-sensitive reach without sacrificing scoring. Less squeeze does not stop the initial lean. Distant shots demand the same recovery you are losing.",
@@ -5025,8 +5025,8 @@
       "question": "A coach sees clean pad combinations and sound isolated sprawls, but mixed rounds break down when the two phases follow each other. What clip is most diagnostic?",
       "options": [
         "The speed of the final punch on the pads",
-        "The cleanest sprawl before the round starts",
-        "The beat after the punch, when your defensive stance should return"
+        "The cleanest sprawl, taken from the isolated drill",
+        "The beat after the punch, as your stance returns"
       ],
       "correct_index": 2,
       "explanation": "The interval between phases shows whether the base and hands recover in time. An isolated sprawl lacks the preceding commitment. Pad speed measures execution of the first phase only.",
@@ -5041,9 +5041,9 @@
       "title": "Control conversion",
       "question": "You control an upper-body tie but produce little offence. Their guard only opens when you briefly ease the pressure from a stable stance. How do you test whether you can score?",
       "options": [
-        "Squeeze harder for more control time",
-        "Let go and try a longer strike",
-        "Ease off, keep a useful grip, take the legal opening"
+        "Squeeze harder to bank more control time",
+        "Let go and try a longer strike from range",
+        "Ease off, keep a grip, take the opening"
       ],
       "correct_index": 2,
       "explanation": "Easing off while keeping a grip tests whether you can use the opening and still stay connected. More squeezing repeats what isn’t working. Letting go completely gives up position before you’ve tested it.",
@@ -5058,9 +5058,9 @@
       "title": "Opponent profile",
       "question": "Tape shows a switch-hitter jabs in southpaw and shoots in orthodox, but only after the opponent’s deep second step. Your first step looks the same either way. What note is useful?",
       "options": [
-        "Their stance switch alone is the signal",
-        "Watch their stance and your second step together",
-        "Your second step always brings a shot"
+        "Their stance switch alone is the signal to defend",
+        "Their stance plus your second step",
+        "Your second step always brings a shot, whatever the stance"
       ],
       "correct_index": 1,
       "explanation": "The combined read covers the stance tendency and the condition for the shot. Stance alone can cause premature defence. A deep step without alignment may draw a different action.",
@@ -5092,9 +5092,9 @@
       "title": "Plan revision",
       "question": "Your jab feint used to draw a high hand for a low entry. Now they step sideways. That step opens a striking lane, but chasing takes you near the cage. How do you adjust?",
       "options": [
-        "Stop probing; go for a long clinch entry",
-        "Repeat the low entry faster",
-        "Keep the feint, score in the lane, stop when it closes"
+        "Stop probing and go for a long clinch entry when they circle",
+        "Repeat the low entry faster, before they step sideways",
+        "Keep the feint; score in the lane while it’s open"
       ],
       "correct_index": 2,
       "explanation": "Using the new lane keeps the feint useful and avoids the cage. The low entry follows a route that’s closed. A long clinch entry commits more to chasing.",
@@ -5143,9 +5143,9 @@
       "title": "The changing matchup",
       "question": "A longer opponent used to back off after your first short shot. Now they plant and underhook to reverse you on your second. They still back off if you stay outside their base. What changes?",
       "options": [
-        "Tie up as they plant",
-        "A quicker second punch from close",
-        "Land the first shot, then turn out before they plant"
+        "Tie up as they plant to fight the underhook",
+        "Throw a quicker second punch from close range",
+        "Land the first shot, then turn out"
       ],
       "correct_index": 2,
       "explanation": "Turning out after one shot keeps your score and avoids their trigger. A faster second punch gives them the same grip. Tying up walks into their reversal.",
@@ -5160,9 +5160,9 @@
       "title": "The quiet beat",
       "question": "After your opponent misses inside, they pause but their rear side remains set to return. You can touch with the lead hand without moving your base. Which use of the pause makes sense?",
       "options": [
-        "Release a full rear strike while their hands look quiet",
-        "Show a short lead threat and read whether they actually unload",
-        "Step deeper to begin a clinch before their feet change"
+        "A full back-hand strike while their hands look quiet",
+        "A short front-hand threat, reading their reaction",
+        "Step deeper to start a clinch before their feet change"
       ],
       "correct_index": 1,
       "explanation": "A front-hand threat tests whether the pause is rest or a set-up. A full back hand gives away defence without that read. Stepping deeper lets their loaded stance meet your hips.",
@@ -5211,9 +5211,9 @@
       "title": "Small gloves",
       "question": "Your wide shell works in big gloves. In small gloves, a straight keeps splitting the centre even though your stance is good. What first change addresses the new line?",
       "options": [
-        "A narrower guard, active frame or small head movement",
-        "Same shell, punching back on contact",
-        "Wide shell, elbows down for the body"
+        "A narrower guard, with a frame or small head moves",
+        "The same shell, punching back as soon as you feel contact",
+        "The wide shell, with elbows lower to cover the body"
       ],
       "correct_index": 0,
       "explanation": "A narrower guard or frame directly addresses the smaller glove's path. Lower elbows may help another target but do not close the centre. Trading on contact can repeat a clean concession before the return.",
@@ -5245,9 +5245,9 @@
       "title": "Same result different cost",
       "question": "Two pocket sequences each land one clean touch. One ends with both fighters reset; the other costs you a long clinch escape. What evidence should guide the next choice?",
       "options": [
-        "Whichever starts faster",
-        "The clean shot against the effort of each exit",
-        "Whichever keeps you close longer"
+        "Whichever sequence starts faster",
+        "Each clean shot against what its exit cost",
+        "Whichever keeps you close for longer after scoring"
       ],
       "correct_index": 1,
       "explanation": "How costly the finish is changes how much the same score is worth. A faster start doesn’t remove the escape effort. Staying close only helps if it doesn’t hand them a costly clinch.",
@@ -5347,9 +5347,9 @@
       "title": "Conditional commitment",
       "question": "Two short punches work while a stance-switcher is orthodox. When they switch to southpaw going out, they shoot under your second. You’re behind but land the first shot either way. What’s your rule?",
       "options": [
-        "Land the first; add the second only if they stay orthodox",
-        "One long punch in both stances, stepping deeper",
-        "The same two punches, but earlier"
+        "Land one; add the second only if they stay orthodox",
+        "One long punch in both stances, stepping in deeper",
+        "The same two punches, thrown earlier to beat the switch"
       ],
       "correct_index": 0,
       "explanation": "This rule keeps the shots you know land and avoids their switch cue. An earlier double can still run into a good takedown. A longer punch gives up the compact base behind your first shot.",
@@ -5432,8 +5432,8 @@
       "title": "A favourable reset denied",
       "question": "Stepping straight back after scoring usually works. This opponent body-locks you when your first step is straight, and throws a hook as a short turn ends. Which finish is worth keeping?",
       "options": [
-        "Take a wider turn, head unguarded, to gain extra distance",
-        "Take the short turn with your guard covering the hook, then reset",
+        "A wider turn, head unguarded, for extra distance",
+        "The short turn, guard covering the hook",
         "Step straight back faster before their clinch connects"
       ],
       "correct_index": 1,
@@ -5466,7 +5466,7 @@
       "title": "Recovering the rhythm",
       "question": "Your opponent uses the pause after your third strike to reset and attack. Your first two strikes often score, and shorter pauses keep you balanced. Which rhythm change keeps what works?",
       "options": [
-        "Throw short attacks and change when you restart from a ready stance",
+        "Short attacks, restarting at different times",
         "Speed up all three shots and keep the same recovery pause",
         "Keep the same pause and hit harder with the last shot"
       ],
@@ -5500,9 +5500,9 @@
       "title": "Intensity distribution",
       "question": "Your first two punches land while they follow you, but the third misses once they step back. Chasing after that miss is what tires you. What keeps the most useful output?",
       "options": [
-        "Keep two; add the third only if they stay in range",
-        "Save bursts for the fence",
-        "Hit softer to follow their exit"
+        "Keep two; add the third only if they stay",
+        "Save your bursts for the fence, where they can’t retreat",
+        "Hit softer so you can afford to follow their exit"
       ],
       "correct_index": 0,
       "explanation": "A conditional third punch cuts the costly chase and keeps two scores. Hitting softer keeps the draining steps. Waiting for the fence gives up earlier scores.",
@@ -5517,9 +5517,9 @@
       "title": "Training the missing decision",
       "question": "A fighter’s short burst works on pads, but breaks down when the partner switches from a high guard to a clinch threat during punch two. Which drill tests the missing decision?",
       "options": [
-        "Speed up the pads and score the finish",
-        "Alternate pad bursts and clinch starts",
-        "Same two punches, partner sometimes shows a late clinch"
+        "Speed up the pad burst and score how you finish",
+        "Alternate pad bursts with separate clinch starts",
+        "Same two punches; partner sometimes threatens a clinch"
       ],
       "correct_index": 2,
       "explanation": "Two live endings test whether the boxer recognises when to change the sequence. Faster pads keep the finish predictable. Separate bursts and ties practise both phases but omit the switch that exposes the error.",
@@ -5568,9 +5568,9 @@
       "title": "The crowd reaction",
       "question": "The crowd roars at your long burst, but video shows most hit forearms. Their short reply shook your stance. One camera can’t show the last contact. How do you review it?",
       "options": [
-        "Their reply is clean; the hidden contact is a block",
-        "Separate clear contact, effect, the unclear action and the crowd",
-        "Judge by the length and noise of your burst"
+        "Score their reply clean and the hidden contact as a block",
+        "Separate clear contact and effect from the unclear",
+        "Judge it by how long and loud your burst was"
       ],
       "correct_index": 1,
       "explanation": "Separating the evidence credits their reply’s effect and admits what the video can’t show. Noise can’t make blocked shots clean. The hidden contact can’t go to either fighter.",
@@ -5602,9 +5602,9 @@
       "title": "The review metric",
       "question": "A new drill raises your strike count and cuts shots taken, but removes their takedown, which used to come as your second punch ended. How do you check it works in MMA?",
       "options": [
-        "Compare clean strikes across both drills, ignoring the rule change",
-        "Bring back the late takedown and track scores, shots taken and recoveries",
-        "Use the new drill with faster punches and compare how many land"
+        "Compare clean strikes in both drills, ignoring the rules",
+        "Bring back the takedown and track the results",
+        "Use the new drill with faster punches and count how many land"
       ],
       "correct_index": 1,
       "explanation": "Bringing the takedown threat back tests your recovery against what used to catch you. A faster punch feed can’t recreate the shot. Strike totals mix real improvement with an easier task.",
@@ -5619,9 +5619,9 @@
       "title": "Cutting the ring",
       "question": "A southpaw exits to your right after each exchange at centre. Which step actually narrows that exit?",
       "options": [
-        "A short diagonal step toward the exit with your stance intact",
-        "A step following the path they already took",
-        "A longer step straight toward their chest"
+        "A short diagonal step towards the exit, stance intact",
+        "A step along the path they’ve just taken",
+        "A longer step straight at their chest to crowd them"
       ],
       "correct_index": 0,
       "explanation": "The diagonal claims the space ahead of them. A straight step closes range only, while following their arc leaves the lane open.",
@@ -5655,7 +5655,7 @@
       "options": [
         "Add another punch after they start leaving",
         "Start the same combination slightly closer",
-        "Take away that side before starting the combination"
+        "Close that side off first"
       ],
       "correct_index": 2,
       "explanation": "Positioning addresses the escape directly. Starting closer preserves the lane, and adding a punch competes with an exit already underway.",
@@ -5687,9 +5687,9 @@
       "title": "False corner",
       "question": "A rival stops at the corner, then turns out as your rear hand leaves your cheek. You are just outside range. What comes first?",
       "options": [
-        "Close the pivot lane without committing the rear hand",
-        "Set both feet square to attack either side",
-        "Start the rear hand from farther out"
+        "Close the pivot lane, back hand still home",
+        "Square both feet so you can attack either side",
+        "Start the back hand from further out so it arrives sooner"
       ],
       "correct_index": 0,
       "explanation": "Closing the lane removes the pivot before you commit. Starting early gives them the same cue, and squaring up sacrifices the ability to follow safely.",
@@ -5721,8 +5721,8 @@
       "title": "Front kick barrier",
       "question": "An opponent’s front kick comes when your lead foot crosses a line on the canvas. They ignore your upper-body feints. What should the next entry test?",
       "options": [
-        "A longer first punch before reaching the line",
-        "A step feint at that line with room to defend the response",
+        "A longer first punch before you reach the line",
+        "A step feint at the line, ready to defend",
         "A deeper shoulder feint from the same spot"
       ],
       "correct_index": 1,
@@ -5738,9 +5738,9 @@
       "title": "Entry rhythm",
       "question": "They counter on your third forward step whether or not you throw. Which change isolates what they are reading?",
       "options": [
-        "Keep the cadence and change which hand leads",
-        "Accelerate all three steps and finish much closer",
-        "Insert a pause after the second step without changing the final range"
+        "Keep the same rhythm but change which hand leads",
+        "Speed up all three steps so you finish closer",
+        "Pause after step two, keeping the same final range"
       ],
       "correct_index": 2,
       "explanation": "The pause varies cadence while keeping position comparable. Switching hands leaves their step cue, while changing speed and range together muddies the result.",
@@ -5773,8 +5773,8 @@
       "question": "A shorter opponent waits outside your jab then walks into your kicking range while you reach with punches. How do you reverse the range mismatch?",
       "options": [
         "Lengthen your punching stance to bridge the gap",
-        "Stand in close after each miss to remove kicking range",
-        "Score from balanced kicking range and close only on a stable step"
+        "Stay close after each miss to remove their kicking range",
+        "Score at kicking range; close on a stable step"
       ],
       "correct_index": 2,
       "explanation": "Use the distance at which you can already work. A stretched punch feeds their timing and standing close after a miss gives them the first settled position.",
@@ -5840,9 +5840,9 @@
       "title": "Changing the target",
       "question": "They now drop their elbow before your familiar follow-up, and their feet stay still. Which adjustment tests the read at least cost?",
       "options": [
-        "Throw the same follow-up with more effort",
-        "Feint lightly; switch to a different open line if they drop again",
-        "Change target and rhythm together at full commitment"
+        "Throw the same follow-up with more effort behind it",
+        "A light feint; switch lines if they drop again",
+        "Change both target and rhythm, fully committed"
       ],
       "correct_index": 1,
       "explanation": "The feint tests whether the opening is real. More effort attacks their prepared defence and changing two variables gives less diagnostic feedback.",
@@ -5891,9 +5891,9 @@
       "title": "Check and reset",
       "question": "You check a legal low kick near centre. They recover the kicking foot faster than you put your checking leg down. What now?",
       "options": [
-        "Replant under guard and judge the next opening from the new range",
-        "Walk straight after them during your one-leg recovery",
-        "Answer immediately before your foot returns"
+        "Replant under guard, then read the new range",
+        "Walk straight after them while you’re still on one leg",
+        "Answer straight away, before your foot comes down"
       ],
       "correct_index": 0,
       "explanation": "Replanting restores balance and checks the new distance. An immediate strike or chase assumes support you do not yet have.",
@@ -5959,9 +5959,9 @@
       "title": "Active recovery",
       "question": "You need a brief recovery after a hard exchange; they rush only when you retreat straight. Which reset lets you recover without conceding the same cue?",
       "options": [
-        "Stay chest-to-chest until your breathing settles",
-        "Back directly to the ropes behind a high guard",
-        "Reset laterally with enough space to defend the next entry"
+        "Stay chest to chest until your breathing settles",
+        "Back straight to the ropes behind a high guard",
+        "Reset sideways with room to defend"
       ],
       "correct_index": 2,
       "explanation": "A lateral reset buys space without the observed straight retreat. Backing up repeats the trigger, and staying close keeps the exchange active.",
@@ -6010,9 +6010,9 @@
       "title": "Late-round fatigue",
       "question": "Late in a round your first step still works, but the last two steps of a chase are slow. What should your corner ask you to do?",
       "options": [
-        "Maintain the long chase and increase punch volume",
-        "Use the effective first step and finish shorter on balance",
-        "Stop contesting centre for the rest of the round"
+        "Keep the long chase and throw more punches",
+        "Use the first step; finish shorter",
+        "Stop contesting the centre for the rest of the round"
       ],
       "correct_index": 1,
       "explanation": "Shortening the sequence uses the part that still works. Extra volume compounds the slow finish, while conceding all centre overcorrects.",
@@ -6061,9 +6061,9 @@
       "title": "Trailing on points",
       "question": "Your corner thinks you are behind. Their retreat is expensive to chase and the clean scores come only when you stop them turning at the edge. Where should the risk increase?",
       "options": [
-        "More deliberate cut-offs when stable, keeping the reset",
-        "Wait in the centre for a clear lead",
-        "Chase longer everywhere"
+        "More controlled cut-offs, keeping your reset",
+        "Stay in the centre and make them come to you",
+        "Chase harder everywhere to force more exchanges"
       ],
       "correct_index": 0,
       "explanation": "Targeted pressure increases chances at the proven position. Longer chases raise cost without improving the lane, and waiting for score certainty uses up the round.",
@@ -6096,8 +6096,8 @@
       "question": "You have a likely lead, but every straight retreat ends with their cleaner final strike. How do you manage the closing seconds?",
       "options": [
         "Match every rush with a long combination",
-        "Retreat continuously to keep your attempt count down",
-        "Use balanced lateral resets while taking safe scoring opportunities"
+        "Keep retreating to cut down their attempts",
+        "Reset sideways and take safe scoring chances"
       ],
       "correct_index": 2,
       "explanation": "The lateral reset protects position without conceding the same strike. Continuous retreat repeats the loss, and matching rushes with volume adds unnecessary trade risk.",
@@ -6112,9 +6112,9 @@
       "title": "Pressure evaluation",
       "question": "Across six rounds your rope time rises but clean scores and safe exits fall. Which conclusion is best supported?",
       "options": [
-        "The extra rope time proves the pressure plan is working",
-        "Pressure needs a better entry or exit before it needs more volume",
-        "The plan fails only because the opponent is less active"
+        "The extra rope time shows the pressure plan is working",
+        "Fix the entry or exit before adding volume",
+        "The plan is only failing because they’re less active"
       ],
       "correct_index": 1,
       "explanation": "Clean work and safe exits fell despite the extra territory. Rope time alone is insufficient and opponent activity does not explain the deterioration without exchange evidence.",
@@ -6180,8 +6180,8 @@
       "title": "The missing context",
       "question": "You review only the ends of successful takedowns. Most show the opponent already near the fence. What extra clip would make the note actionable?",
       "options": [
-        "The seconds before contact, including how they got to the fence",
-        "How long the attacker spent on top afterwards",
+        "The seconds before contact, and how they got there",
+        "How long the attacker stayed on top afterwards",
         "The landing from another angle once both hit the mat"
       ],
       "correct_index": 0,
@@ -6248,8 +6248,8 @@
       "title": "Defence without a reset",
       "question": "You stop a takedown but stand tall with both hands out. They score on a second shot only when you counter straight away; against a tight guard, they wait. What keeps your counter?",
       "options": [
-        "Rebuild your base and tight guard, then counter if they wait",
-        "Counter straight away with a shorter punch",
+        "Rebuild your base and guard, then counter if they wait",
+        "Counter straight away, but with a shorter punch",
         "Back straight off after every stopped shot"
       ],
       "correct_index": 0,
@@ -6266,8 +6266,8 @@
       "question": "You finish a kick at a range where their stationary jab falls short. On a second step they can connect at your hips before your foot resets. What defines a safer launch position?",
       "options": [
         "Just outside their longest standing punch",
-        "Where your kick lands at its strongest",
-        "A range and angle that let you recover before their entry"
+        "Where your kick lands with the most force",
+        "Where you can recover before their entry lands"
       ],
       "correct_index": 2,
       "explanation": "Your launch is only safe if you can finish before the relevant entry closes. Stationary punch reach misses their extra step. Good contact alone does not make the recovery defensible.",
@@ -6299,9 +6299,9 @@
       "title": "The changing contest",
       "question": "A fighter blocks a punch and a body tie immediately follows in a supervised mixed drill. Which update should determine the next defensive job?",
       "options": [
-        "Keep defending punches, the first threat",
-        "Let go and strike before the clinch",
-        "Spot the clinch; fix posture and inside position first"
+        "Keep defending punches, since they were the first threat",
+        "Let go and strike before the clinch changes your stance",
+        "Spot the clinch; fix posture first"
       ],
       "correct_index": 2,
       "explanation": "Once there is contact, posture and leverage affect what the fighter can still do. A punching defence alone does not solve the tie. Releasing both hands early removes control before a supported scoring line opens.",
@@ -6367,9 +6367,9 @@
       "title": "The transition audit",
       "question": "Three takedowns reach the same leg. One ends on top, one in a neutral fence clinch, one gives up your back. You can review one part of the footage. Which is most useful?",
       "options": [
-        "First step until the leg is reached, all three",
-        "First contact, their first reaction, and where each ends",
-        "First settled position to the end of the round"
+        "From first step until the leg is reached, all three",
+        "First contact to where each one ends",
+        "From the first settled position to the end of the round"
       ],
       "correct_index": 1,
       "explanation": "The contact-to-finish interval contains the divergent choices and their costs. The entry footage describes what all three achieved. Later control time cannot tell which decision caused the position to change.",
@@ -6418,9 +6418,9 @@
       "title": "The rule briefing",
       "question": "Your team trains under amateur rules that limit ground strikes. Your next pro bout is under a commission’s Unified Rules, which allow more attacks from your favourite top position. What should your corner check first?",
       "options": [
-        "Assume the latest headline rule applies",
-        "Plan from another promotion’s footage",
-        "This event’s grounded-fighter rule and allowed attacks"
+        "Assume the most recent headline rule change applies",
+        "Plan from another promotion’s footage and rules",
+        "This event’s rule on grounded fighters"
       ],
       "correct_index": 2,
       "explanation": "The local rules determine what offence and defensive threats exist from the position. A general headline may not reflect adoption. Other footage is useful technically but cannot settle which rules apply at this event.",
@@ -6537,9 +6537,9 @@
       "title": "The narrow adjustment",
       "question": "Your jab-to-clinch entry works on one side of the cage. On the other, you get turned when your second step lands across their near foot. What small change keeps you in control?",
       "options": [
-        "Draw a strike with it, then break off",
+        "Draw a strike with the jab, then break off early",
         "Switch to a back-hand lead, same step",
-        "Keep the cue; shorten your second step on that side"
+        "Shorten your second step on that side"
       ],
       "correct_index": 2,
       "explanation": "A shorter step targets the turn on that side and keeps the entry that works. A back-hand lead keeps the crossing step. Breaking off gives up the clinch instead of fixing the entry.",
@@ -6554,9 +6554,9 @@
       "title": "A useful drill",
       "question": "You want a drill to choose between a legal inside touch and disengaging when the tie loosens. Which drill design actually trains the choice?",
       "options": [
-        "Partner varies the clinch within limits; you’re scored on your choice",
-        "The right choice is called out; count clean technique",
-        "Practise each option in separate blocks and add scores"
+        "Partner varies the clinch; you’re scored on your choice",
+        "Coach calls the right choice; count clean technique",
+        "Practise each option in separate blocks and add the scores"
       ],
       "correct_index": 0,
       "explanation": "A variable tie makes the athlete read when to use either action. Announced repetitions teach execution but remove selection. Separate blocks likewise cannot show whether the right option was chosen live.",
@@ -6588,9 +6588,9 @@
       "title": "Transfer to MMA",
       "question": "You recover guard in grappling rounds, but in MMA only once strikes stop. A new drill helped, but it tells you when the strikes stop. How do you test whether it carries over?",
       "options": [
-        "Keep the called pause, with less time to recover",
+        "Keep the called pause but give less time to recover",
         "Speed up grappling rounds and compare recoveries",
-        "Mix whether strikes stop, same intensity; judge your choice"
+        "Mix whether strikes stop; judge your choice"
       ],
       "correct_index": 2,
       "explanation": "An unannounced ending restores the MMA decision at a safe, comparable level. A faster announced task still tells you when to move. Grappling pace does not test the added threat that exposed the timing problem.",
@@ -6622,8 +6622,8 @@
       "title": "The learning bottleneck",
       "question": "A fighter reacts fast on pads and stops called-out takedowns. In open sparring, they’re slow only when their partner uses the same early cue for either a strike or a shot. What fixes it?",
       "options": [
-        "Keep answers called out and push speed",
-        "Same start, mixed replies, steady pace; grade the first read",
+        "Keep the answers called out and push their speed",
+        "Same start, mixed replies; grade the first read",
         "Full speed, grading how many replies they finish"
       ],
       "correct_index": 1,
@@ -6656,9 +6656,9 @@
       "title": "False opening",
       "question": "An opponent drops their lead hand briefly but remains balanced and ready. What is the best interpretation?",
       "options": [
-        "Assume their lead side is defensively weak",
-        "Treat the opening as unconfirmed until their response is tested",
-        "Commit whenever that hand drops, regardless of distance"
+        "Assume their front side is weak defensively",
+        "Treat it as unconfirmed until tested",
+        "Commit whenever that hand drops, at any distance"
       ],
       "correct_index": 1,
       "explanation": "A dropped hand may be a lure. Check range and whether they actually commit before taking it. Neither calling the side weak nor automatically attacking the drop tests the risk.",
@@ -6690,9 +6690,9 @@
       "title": "Changing patterns",
       "question": "A fighter who jabbed before every kick in round one begins using the same jab before punches in round two. Which adjustment is most useful?",
       "options": [
-        "Keep multiple defensive responses available until the follow-up is clear",
-        "Continue predicting kicks from every jab",
-        "Stop reacting to the jab and watch only their feet"
+        "Keep more than one defence ready until the follow-up shows",
+        "Keep expecting kicks, since that was the round-one pattern",
+        "Ignore the jab completely and watch only their feet"
       ],
       "correct_index": 0,
       "explanation": "Keep your defence adaptable after the jab because the next attack varies. Committing to the old kick prediction is premature, while watching feet alone loses the hand cue.",
@@ -6705,15 +6705,15 @@
       "category": "reading_the_opponent",
       "difficulty": "advanced",
       "title": "Information quality",
-      "question": "Which observation gives the strongest basis for planning a counter?",
+      "question": "Scouting a southpaw: their profile says they love the left kick; in two bouts they kicked after a jab at mid-range; once they got dropped leaning in. What should your counter plan rest on?",
       "options": [
-        "A favourite technique listed on the opponent’s profile",
-        "A repeated response under similar distance and pressure conditions",
-        "One dramatic mistake in a previous fight"
+        "The left kick their profile says they love",
+        "The kick that follows a mid-range jab",
+        "The knockdown they took from leaning in"
       ],
       "correct_index": 1,
-      "explanation": "Repeated behaviour at comparable range and pressure gives you something to test tonight. A highlight is one sample and a listed favourite says nothing about when it appears.",
-      "takeaway": "Look for repeatable evidence."
+      "explanation": "A reaction repeated in the same situation is something you can set up and time. A profile line isn’t evidence, and one knockdown may never happen again.",
+      "takeaway": "Plan counters around repeated reactions."
     },
     {
       "key": "kickboxing.counter_striker.006",
@@ -6741,9 +6741,9 @@
       "title": "Kick awareness",
       "question": "Your boxing-style head movement works against punches but exposes you to kicks in sparring. What is the best adjustment?",
       "options": [
-        "Use smaller movements that preserve posture and awareness of kicking range",
-        "Replace all head movement with a stationary high guard",
-        "Make every slip deeper to create more distance from the punch"
+        "Smaller moves that keep your posture and see kicks",
+        "Replace all head movement with a still, high guard",
+        "Slip deeper every time to get further from the punch"
       ],
       "correct_index": 0,
       "explanation": "A compact slip can still leave you upright and aware of the next kick. Going deeper can hide its start, while a fixed high guard solves only some of the hand threats.",
@@ -6809,9 +6809,9 @@
       "title": "Waiting too long",
       "question": "Your defence is reliable but you rarely produce any legal scoring attacks. What is the main tactical problem?",
       "options": [
-        "You need to wait for a more dramatic mistake every time",
+        "You should wait for a more obvious mistake every time",
         "Your defence needs to become more physically demanding",
-        "Defensive success is not being converted into effective offence"
+        "You aren’t turning good defence into scoring"
       ],
       "correct_index": 2,
       "explanation": "The defence is buying opportunities you are failing to use. Making the defence more demanding wastes energy, and waiting for an obvious error leaves smaller usable openings untouched.",
@@ -6841,15 +6841,15 @@
       "category": "timing_and_initiative",
       "difficulty": "advanced",
       "title": "Uncertain timing",
-      "question": "A fast opponent varies the interval between attacks. Your predetermined counter timing keeps failing. What should you practise?",
+      "question": "A fast opponent attacks after one beat, then three, then two. Your counter, timed to a two-beat rhythm, keeps arriving early or late. What should you drill?",
       "options": [
-        "Predicting attacks from the round clock",
-        "Repeating the same fixed rhythm at higher speed",
-        "Responding to variable attack cues in controlled partner drills"
+        "Counting their beats to predict the next attack",
+        "Your two-beat counter, but at a higher speed",
+        "Countering off their first real movement"
       ],
       "correct_index": 2,
-      "explanation": "Variable partner cues train the distinction between looking and committing. A fixed sequence teaches its rhythm and a clock gives no information about the striker's movement.",
-      "takeaway": "Train the read as well as the response."
+      "explanation": "Their rhythm is deliberately random, so only their movement tells you when to go. Counting beats or speeding up a fixed rhythm is still guessing.",
+      "takeaway": "Counter the movement, not the rhythm."
     },
     {
       "key": "kickboxing.counter_striker.014",
@@ -6960,15 +6960,15 @@
       "category": "ring_positioning",
       "difficulty": "advanced",
       "title": "Stance switch near ropes",
-      "question": "You switch stance to move away from pressure but lose balance beside the ropes. What should your coach assess first?",
+      "question": "You switch stance to slide away from pressure. In open space it works, but beside the ropes you finish square and off balance, and they land. What should your coach check first?",
       "options": [
-        "Whether your stance switch looks unpredictable",
-        "Whether you can switch more often per round",
-        "Whether the switch preserves stability and awareness of available space"
+        "Whether the switch is too predictable for them",
+        "Whether you switch too rarely to stay ahead",
+        "Where your feet finish against the ropes"
       ],
       "correct_index": 2,
-      "explanation": "Judge the switch by what you can defend and where you can move afterwards. Looking unpredictable and increasing switch frequency don't help if the landing leaves you pinned.",
-      "takeaway": "Position comes before novelty."
+      "explanation": "It works in open space, so the problem is your base near the ropes. Being predictable or switching more often doesn’t explain losing balance there.",
+      "takeaway": "Check where the switch leaves your feet."
     },
     {
       "key": "kickboxing.counter_striker.021",
@@ -6979,9 +6979,9 @@
       "title": "The blocked reply",
       "question": "You land several replies on the opponent’s guard, while they land fewer clean legal strikes. What should you review?",
       "options": [
-        "The quality of clean scoring actions under your ruleset",
-        "Only the amount of time you spend advancing",
-        "Only the total number of attempted replies"
+        "Clean scoring quality under your rules",
+        "How long you spent moving forward in the round",
+        "The total number of replies you attempted"
       ],
       "correct_index": 0,
       "explanation": "Count what actually scores cleanly under the event rules. Attempt count can include blocked replies, and time advancing says little about accuracy.",
@@ -7028,15 +7028,15 @@
       "category": "adaptation_and_scoring",
       "difficulty": "advanced",
       "title": "Corner feedback",
-      "question": "Your coach says you are reacting to every feint and losing initiative. Which between-round instruction is most useful?",
+      "question": "Your coach says you’re reacting to every hand feint, so your opponent keeps the initiative. Their real attacks always start with a step from the back foot. What’s the best instruction?",
       "options": [
-        "Try to respond even faster to every visible movement",
-        "Change every preferred response at the same time",
-        "Wait for a clear sign they’ve committed, keeping your base"
+        "React faster, so their feints can’t catch you late",
+        "Ignore their hands and attack first every exchange",
+        "Hold your base until their back foot steps"
       ],
       "correct_index": 2,
-      "explanation": "Choose a cue that separates real commitment from preparation and keep your feet beneath you while deciding. Faster guesses and wholesale changes both make the decision harder to diagnose.",
-      "takeaway": "Simplify the adjustment."
+      "explanation": "The back-foot step marks their real attacks, so waiting for it stops you biting on feints. Reacting faster still bites; attacking blindly gives up your counters.",
+      "takeaway": "Wait for the step that means they’re coming."
     },
     {
       "key": "kickboxing.counter_striker.025",
@@ -7047,9 +7047,9 @@
       "title": "Ruleset transfer",
       "question": "You move from low-kick competition to a discipline restricting leg attacks. How should you adapt your preparation?",
       "options": [
-        "Assume all techniques are permitted if used defensively",
-        "Rebuild your choices around the permitted targets and scoring criteria",
-        "Keep the same response selection and change only the power"
+        "Assume leg attacks are fine if used defensively",
+        "Rebuild around the permitted targets and scoring",
+        "Keep the same choices but throw with less power"
       ],
       "correct_index": 1,
       "explanation": "Start with the legal set and the scoring priorities of this contest. Power adjustments can't fix an unavailable technique, and calling an action defensive doesn't exempt it from the rules.",
@@ -7062,15 +7062,15 @@
       "category": "practice_and_fatigue",
       "difficulty": "advanced",
       "title": "Late-session timing",
-      "question": "Your counter timing deteriorates in the final sparring round and you start guessing. What is the most useful coaching response?",
+      "question": "In the last sparring round, your partner mixes four attacks and you start guessing your counters. Earlier, against two attacks, you read them well. What should the coach do?",
       "options": [
-        "Reduce task complexity and restore reliable cue recognition",
-        "Increase intensity until guessing becomes faster",
-        "Add more simultaneous attack options immediately"
+        "Go back to two attacks until you read them again",
+        "Keep four attacks but raise the intensity",
+        "Add a fifth attack to stretch you further"
       ],
       "correct_index": 0,
-      "explanation": "Simplify the task so you can distinguish the signals again. More intensity exposes the error without fixing it and extra simultaneous options raise the decision burden.",
-      "takeaway": "Quality first when timing breaks down."
+      "explanation": "Your reading held with two attacks, so step back to that and build up again. More intensity or another option makes guessing more likely.",
+      "takeaway": "Step back when reading turns into guessing."
     },
     {
       "key": "kickboxing.counter_striker.027",
@@ -7081,9 +7081,9 @@
       "title": "Pad versus partner",
       "question": "You execute a counter perfectly when a pad holder announces the attack but struggle against an unpredictable partner. What is missing?",
       "options": [
-        "A heavier pad to increase striking resistance",
-        "More repetitions of the announced sequence alone",
-        "Representative practice linking perception to the response"
+        "A heavier pad, to add resistance to each strike",
+        "More reps of the announced sequence on its own",
+        "Partner drills linking the read to the response"
       ],
       "correct_index": 2,
       "explanation": "The counter needs recognition and execution together. More announced reps only test the second part and pad resistance says little about reading a partner.",
@@ -7115,9 +7115,9 @@
       "title": "Sparring intensity",
       "question": "You are learning to recognise unfamiliar attacks and keep freezing in high-intensity sparring. What is the best next progression?",
       "options": [
-        "Use controlled partner intensity and increase uncertainty gradually",
-        "Remove all partner variation and train exclusively on bags",
-        "Maintain maximal intensity until freezing disappears"
+        "Controlled intensity, adding uncertainty slowly",
+        "Remove partner variation and train only on bags",
+        "Stay at maximum intensity until the freezing stops"
       ],
       "correct_index": 0,
       "explanation": "Keep contact within the agreement and layer in choice when you can still see the cues. Maximum pace can reinforce freezing, while a bag removes the partner information altogether.",
@@ -7130,15 +7130,15 @@
       "category": "practice_and_fatigue",
       "difficulty": "advanced",
       "title": "One successful round",
-      "question": "A new response works repeatedly against one partner in a single round. What is the best next test?",
+      "question": "A new low-kick counter works five times against one partner, who always kicks from the same distance. Your next opponent kicks from further out. What’s the best next test?",
       "options": [
-        "Treat it as universally reliable and remove other responses",
-        "Judge it solely by whether it worked on the first partner",
-        "Try it against different partners and ranges under controlled conditions"
+        "Make it your main counter and drop the others",
+        "More reps on the same partner to build confidence",
+        "Partners kicking from different ranges"
       ],
       "correct_index": 2,
-      "explanation": "Test the counter when more than one person creates the cue and when the range varies. A first success doesn't justify discarding alternatives or treating one partner as the whole sample.",
-      "takeaway": "A good response must survive changing conditions."
+      "explanation": "Your next opponent kicks from further out, so test the counter at that range. One partner at one distance can’t show that. Dropping other counters first is a gamble.",
+      "takeaway": "Test a new counter at the range you’ll face."
     },
     {
       "key": "kickboxing.distance_striker.001",
@@ -7183,9 +7183,9 @@
       "title": "The changing stance",
       "question": "A shorter opponent switches stance and suddenly reaches you with their lead kick from a range previously safe. What is the best interpretation?",
       "options": [
-        "Their new stance changes the relevant kicking distance and requires recalibration",
-        "Your original range estimate remains valid if you keep your stance",
-        "Their overall reach must have increased equally on both sides"
+        "Their new stance changes the range; recalibrate",
+        "Your old range still holds if you keep your stance",
+        "Their reach must have grown equally on both sides"
       ],
       "correct_index": 0,
       "explanation": "Changing stance changes the alignment of the lead feet and the available lines. Overall reach hasn't grown, yet keeping your own stance doesn't hold the geometry fixed.",
@@ -7217,9 +7217,9 @@
       "title": "Moving target",
       "question": "A partner retreats a little during each attack, so your kicks repeatedly fall short despite good static pad work. What should practice emphasise?",
       "options": [
-        "Increasing force on every missed kick",
-        "Recognising and adapting to the partner's movement before committing",
-        "More static repetitions at the same distance"
+        "Kick harder so the kick still lands at the edge",
+        "Read their movement before you commit",
+        "More pad work at the same distance until it’s automatic"
       ],
       "correct_index": 1,
       "explanation": "Practice seeing movement before committing. Static volume leaves that cue absent and greater force on the wrong read only makes recovery harder.",
@@ -7249,15 +7249,15 @@
       "category": "ring_geometry",
       "difficulty": "advanced",
       "title": "The diagonal trap",
-      "question": "An opponent advances diagonally rather than directly. Your usual lateral movement now leaves you nearer a corner. What should you change?",
+      "question": "An opponent advances diagonally, cutting towards your back-hand side. Your usual sideways exit to that side now drifts you into a corner. What should you change?",
       "options": [
-        "Judge the threat solely by how far their gloves are from you",
-        "Assess their path and your available space before choosing an exit",
-        "Use the same exit faster each time"
+        "Exit the same way, but faster",
+        "Exit to the side their path leaves open",
+        "Hold your ground and judge range from their gloves"
       ],
       "correct_index": 1,
-      "explanation": "Read the intercepting path and find a lane you can actually reach. More speed through the old lane feeds the cut-off, and glove distance doesn't tell you what space is behind you.",
-      "takeaway": "Read where space is going, not just where it is."
+      "explanation": "Their diagonal path closes one side and opens the other. A faster exit still heads for the corner, and their gloves don’t show their path.",
+      "takeaway": "Read their path before choosing your exit."
     },
     {
       "key": "kickboxing.distance_striker.008",
@@ -7268,9 +7268,9 @@
       "title": "Centre without contact",
       "question": "You regain the centre repeatedly but rarely produce clean scoring actions. What should your coach prioritise?",
       "options": [
-        "Treating every return to centre as a successful exchange",
-        "Avoiding all attacks until the opponent reaches the ropes",
-        "Connecting favourable position to controlled scoring opportunities"
+        "Counting every return to centre as a won exchange",
+        "Avoiding all attacks until they reach the ropes",
+        "Turning good position into clean scoring chances"
       ],
       "correct_index": 2,
       "explanation": "Centre is a position from which to score or steer the exchange. Counting every return as a win overstates its value, and waiting for the ropes can waste a usable opening.",
@@ -7283,15 +7283,15 @@
       "category": "ring_geometry",
       "difficulty": "advanced",
       "title": "The slow cut-off",
-      "question": "An opponent takes small steps that limit your exits without rushing. You still have room but it is narrowing. Which decision is best?",
+      "question": "An opponent cuts the ring with small steps, never rushing. You still have an exit to your front-hand side, but it shrinks with each step. What’s the best decision?",
       "options": [
-        "Keep matching their speed without regard to the ring",
-        "Wait until they commit fully before checking the ropes",
-        "Reassess the available exit before the opponent removes it"
+        "Keep circling at their pace, wherever it takes you",
+        "Wait for them to commit before you move",
+        "Take the exit before their next step closes it"
       ],
       "correct_index": 2,
-      "explanation": "Read the disappearing lane while you can still use it. Waiting for full commitment may leave only the ropes, while matching their pace along the edge doesn't reopen the angle.",
-      "takeaway": "Solve the ropes problem early."
+      "explanation": "Small steps close the exit without giving you a reaction to hit. Waiting for a commitment that never comes, or circling at their pace, lets them finish the job.",
+      "takeaway": "Leave before a patient cut-off closes the exit."
     },
     {
       "key": "kickboxing.distance_striker.010",
@@ -7317,15 +7317,15 @@
       "category": "initiative_and_scoring",
       "difficulty": "advanced",
       "title": "The patient opponent",
-      "question": "Both fighters prefer long range and the opponent is content to wait. What is the main tactical limitation of simply staying outside?",
+      "question": "You and your opponent both prefer long range. They’re happy to wait, and the round is level with a minute left. What’s the main problem with just staying outside?",
       "options": [
-        "It creates no scoring advantage without effective initiative",
-        "It removes the need to assess the opponent's reactions",
-        "It guarantees the opponent will eventually rush"
+        "It wins nothing unless you create clean chances",
+        "It frees you from reading their reactions",
+        "It means they’ll eventually rush you"
       ],
       "correct_index": 0,
-      "explanation": "Long range is only useful if you can create effective work from it. A patient opponent needn't rush, and their reactions still determine when your initiative is available.",
-      "takeaway": "Make distance productive."
+      "explanation": "Waiting at range only pays if it leads to clean scoring. You still need to read them, and a patient opponent may never rush.",
+      "takeaway": "Range only helps if it creates scores."
     },
     {
       "key": "kickboxing.distance_striker.012",
@@ -7336,9 +7336,9 @@
       "title": "Blocked activity",
       "question": "You throw many long-range kicks but most meet the opponent's guard. What should matter most in evaluating the exchange?",
       "options": [
-        "Legal, effective contact and the quality of your recovery",
-        "Total kicks attempted",
-        "Time spent outside punching range"
+        "Clean legal contact and how well you recover",
+        "How many kicks you attempted, as activity scores",
+        "How long you kept them outside punching range"
       ],
       "correct_index": 0,
       "explanation": "Measure what gets through legally and how well you recover after it. Attempts include blocked or missed kicks, and separation alone measures neither scoring nor defence.",
@@ -7351,15 +7351,15 @@
       "category": "initiative_and_scoring",
       "difficulty": "advanced",
       "title": "The shifting response",
-      "question": "Your opponent first retreats from your approach, then begins standing their ground. What should guide your next decision?",
+      "question": "Your opponent backed off from your step-in jab all through round one. In round two they stand their ground and parry. What should guide your next entry?",
       "options": [
-        "Change your entire stance every time they remain still",
-        "Update your read instead of assuming the previous reaction will recur",
-        "Continue treating retreat as certain because it happened earlier"
+        "Switch stance every time they stand still",
+        "Test whether they’ll counter before committing",
+        "Keep stepping in, since they retreated all round one"
       ],
       "correct_index": 1,
-      "explanation": "A changed response is evidence that the old pattern may no longer pay. Expecting retreat blindly can send you long, while switching stance at every surprise changes more than you need.",
-      "takeaway": "Treat patterns as hypotheses, not promises."
+      "explanation": "Their reaction has changed, so check it before you commit. Expecting round one’s retreat can walk you onto a counter. Switching stance doesn’t answer the new problem.",
+      "takeaway": "Update your read when their reaction changes."
     },
     {
       "key": "kickboxing.distance_striker.014",
@@ -7370,9 +7370,9 @@
       "title": "One clean touch",
       "question": "You finish several exchanges with one legal scoring action and a controlled reset. Your coach wants longer combinations. What should determine whether to extend them?",
       "options": [
-        "Whether every exchange can contain the same number of strikes",
-        "Whether the follow-up remains available without giving up balance or defence",
-        "Whether longer combinations always score more under every ruleset"
+        "Whether every exchange can hold the same number of strikes",
+        "Whether the follow-up keeps your balance and defence",
+        "Whether longer combinations score more under every rule set"
       ],
       "correct_index": 1,
       "explanation": "An extra strike is worthwhile only while the line and your balance are still there. Fixed-length sequences ignore that change and judges don't award length by itself.",
@@ -7387,9 +7387,9 @@
       "title": "The misleading lead",
       "question": "Under an effective-impact-first rule set, you hold centre and land several glancing kicks. Your opponent gives ground but makes fewer, clearly more effective legal contacts. What should you review before calling the round yours?",
       "options": [
-        "Whether the kick count would win under a different scoring system",
-        "Whether the opponent moved back farther than you moved forward",
-        "Whether your clean work met the scoring priorities despite the positional edge"
+        "Whether your kick count would win under other rules",
+        "Whether they moved back further than you moved forward",
+        "Whether your clean work met the scoring priorities"
       ],
       "correct_index": 2,
       "explanation": "Review what tonight’s judges prioritise. Ground covered and a hypothetical count from another rule set can't establish the outcome.",
@@ -7404,9 +7404,9 @@
       "title": "Long is not safe",
       "question": "You remain outside the opponent's punching reach but their kicks still reach you. What is the key lesson?",
       "options": [
-        "Punching range and kicking range are different defensive problems",
-        "Every opponent has identical punching and kicking range",
-        "Staying outside punching range means no guard is needed"
+        "Punching and kicking range need different defence",
+        "Every opponent’s punching and kicking range is the same",
+        "Outside punching range, your guard can come down"
       ],
       "correct_index": 0,
       "explanation": "A kick can reach across the space where a hand cannot. Opponents vary in how far either reaches, and the extra space doesn't remove the need to defend.",
@@ -7438,9 +7438,9 @@
       "title": "The false range marker",
       "question": "You use the opponent's lead glove as your only distance reference. They move their feet without extending it, and suddenly close the gap. What information was missing?",
       "options": [
-        "Their body and foot movement relative to your position",
-        "The exact number of strikes they threw earlier",
-        "The height of their guard alone"
+        "How their body and feet move against yours",
+        "How many strikes they threw earlier in the round",
+        "The height of their guard, on its own"
       ],
       "correct_index": 0,
       "explanation": "Their arriving foot and body position tell you whether the gap is closing. Strike totals describe earlier action, and a raised guard can occur at either distance.",
@@ -7453,11 +7453,11 @@
       "category": "defensive_awareness",
       "difficulty": "intermediate",
       "title": "The tired retreat",
-      "question": "Late in a round, you begin crossing your feet while moving away. What does this indicate?",
+      "question": "Late in a round, you start crossing your feet as you move away. The opponent hasn’t caught you yet. What does it tell you?",
       "options": [
-        "Crossing the feet proves the opponent cannot reach you",
-        "Your movement quality is declining and needs a controlled adjustment",
-        "A faster retreat is automatically more effective"
+        "Nothing yet, as they haven’t made you pay for it",
+        "Your movement is slipping and needs a controlled fix",
+        "You should retreat faster to stay out of their range"
       ],
       "correct_index": 1,
       "explanation": "Crossing on the retreat is a sign that the movement is getting harder to control. More speed can worsen that pattern, and crossed feet aren't evidence that you are safe.",
@@ -7557,9 +7557,9 @@
       "title": "Different formats",
       "question": "You study a successful point-fighting specialist before a continuous-contact kickboxing bout. What should you check before copying their distance game?",
       "options": [
-        "Whether their decisions still work when exchanges continue under your rules",
-        "Whether they have a similar height and stance to yours",
-        "Whether their preferred techniques look fast in highlights"
+        "Whether their choices hold up when exchanges continue",
+        "Whether their height and stance are similar to yours",
+        "Whether their techniques look sharp in their highlights"
       ],
       "correct_index": 0,
       "explanation": "Check whether their decisions still hold when exchanges and permitted techniques change. Fast highlights and similar physical dimensions don't establish that transfer.",
@@ -7591,9 +7591,9 @@
       "title": "The useful metric",
       "question": "Your coach reviews three rounds to determine whether your distance game improved. Which measure best reflects the intended outcome?",
       "options": [
-        "Total seconds spent at maximum separation",
-        "Effective legal actions, clean responses conceded and quality of resets",
-        "Total steps taken around the ring"
+        "Time spent at maximum range, where they couldn’t reach you",
+        "Effective actions, clean replies conceded and reset quality",
+        "Total steps taken, showing how much you controlled the ring"
       ],
       "correct_index": 1,
       "explanation": "Track scores, replies conceded and how often the reset was usable. Steps and seconds apart might rise even when fewer strikes score and more replies get through.",
@@ -7625,9 +7625,9 @@
       "title": "The fatigue comparison",
       "question": "Your last round has fewer clean exits and a different partner who cuts the ring sooner. What comparison can isolate the effect of fatigue?",
       "options": [
-        "Compare total distance travelled against both partners",
-        "Compare the cleanest exit in each round regardless of setup",
-        "Compare early and late exit choices against matched cut-off pressure"
+        "Total distance travelled against both partners",
+        "The cleanest exit in each round, whatever the set-up",
+        "Early and late exits against the same pressure"
       ],
       "correct_index": 2,
       "explanation": "Matched pressure reduces the partner effect. Best-exit clips hide routine failures, and travel distance measures movement rather than the quality of the exit.",
@@ -7640,15 +7640,15 @@
       "category": "practice_and_feedback",
       "difficulty": "advanced",
       "title": "The random partner",
-      "question": "A partner varies their approach speed and starting distance within a controlled drill. Why is this useful?",
+      "question": "Your kicks land in a drill where your partner always steps in at the same speed, but miss in sparring. The coach starts varying the partner’s speed and starting distance. Why?",
       "options": [
-        "You must read the changing range, not memorise a timing",
-        "It proves every technique works at every range",
-        "It removes the need for technical feedback"
+        "You must read the range, not memorise a timing",
+        "To make the drill harder so you get fitter",
+        "To check your kicks have power at any range"
       ],
       "correct_index": 0,
-      "explanation": "A moving partner makes the distance uncertain and forces you to read it. That doesn't make every technique suitable at every distance or eliminate the need to review execution.",
-      "takeaway": "Train the read, not a fixed script."
+      "explanation": "A fixed approach lets you time a rhythm without reading distance. Varying it forces the read you need in sparring. It isn’t about fitness or power.",
+      "takeaway": "Train the read, not a memorised timing."
     },
     {
       "key": "kickboxing.clinch_fighter.001",
@@ -7659,9 +7659,9 @@
       "title": "Different competitions",
       "question": "Your previous competition allowed a brief grip for an immediate knee. Your next event prohibits holding. What should change?",
       "options": [
-        "Practise knees without gripping and close-range exchanges without holding",
-        "Keep your previous clinch routine if contact is brief",
-        "Keep the grip but release before the knee lands"
+        "Drill knees and close work with no grip at all",
+        "Keep the old clinch routine but make the grip brief",
+        "Keep the grip, but release just before the knee lands"
       ],
       "correct_index": 0,
       "explanation": "Practise the permitted close-range action with your own balance and without a grip. Releasing just before contact and shortening an old clinch both still include the prohibited hold.",
@@ -7710,9 +7710,9 @@
       "title": "A familiar habit",
       "question": "A former Muay Thai fighter repeatedly reaches for a second neck grip in a no-holding kickboxing bout. What is the best preparation change?",
       "options": [
-        "Replace the holding sequence with legal close-range striking and a reset",
-        "Practise the second grip at a lower intensity",
-        "Use the grip only when their opponent initiates contact"
+        "Replace the hold with legal close strikes and a reset",
+        "Keep practising the second grip, but at lower intensity",
+        "Only take the grip when their opponent starts the contact"
       ],
       "correct_index": 0,
       "explanation": "Keep the useful close-range work and replace the repeated grip with a legal reset. Lower effort and waiting for the opponent to initiate don't make a prohibited hold legal.",
@@ -7727,9 +7727,9 @@
       "title": "Ambiguous instructions",
       "question": "The promoter advertises K-1 rules, but the coach and referee describe different clinch allowances. What should determine the final game plan?",
       "options": [
-        "Obtain clarification from the event's regulatory authority and referee before competing",
-        "Use whichever interpretation both fighters appear to accept in round one",
-        "Follow the rules used in the most famous K-1 promotion"
+        "Clarify with the event’s officials before the bout",
+        "Use whatever both fighters seem to accept in round one",
+        "Follow the rules of the most famous K-1 promotion"
       ],
       "correct_index": 0,
       "explanation": "Get the clarification from the people applying the written rules. Famous promotions can use different rules, and mutual acceptance in the ring doesn't settle legality.",
@@ -7795,9 +7795,9 @@
       "title": "Entry cost",
       "question": "One legal inside entry scores on the way in but often concedes a clean return on separation. A second scores less often but reliably ends off line. What tells you which actually pays?",
       "options": [
-        "Compare how often each entry reaches short range",
-        "Compare legal scores before separation only",
-        "Compare scoring and concessions from first step through separation"
+        "How often each entry reaches short range",
+        "Clean scores landed before the separation only",
+        "Scores and concessions from entry to exit"
       ],
       "correct_index": 2,
       "explanation": "The whole exchange includes the opponent's clean reply. Entry-only scoring trims away the known cost, while reaching short range describes position without measuring its value.",
@@ -7812,9 +7812,9 @@
       "title": "Two responses to pressure",
       "question": "A rival alternates between retreating and stepping forward as you advance. Your preplanned close-range sequence works only when they retreat. What should you change?",
       "options": [
-        "Use a shorter initial commitment and choose the continuation from their response",
-        "Increase the pace of the entire sequence against both responses",
-        "Start every sequence closer so their first response matters less"
+        "Commit less at first; choose the rest from their reply",
+        "Speed up the whole sequence against both responses",
+        "Start every sequence closer so their response matters less"
       ],
       "correct_index": 0,
       "explanation": "A smaller first commitment leaves room to respond to either reaction. Raising the pace commits sooner and starting closer can remove the time to read the difference.",
@@ -7829,9 +7829,9 @@
       "title": "Stable posture",
       "question": "You repeatedly lose balance when close contact ends unexpectedly. Which correction is most relevant?",
       "options": [
-        "Keep your own posture and weight, not leaning on them",
-        "Relax both legs until they move away",
-        "Lean further forward to keep contact"
+        "Carry your own weight instead of leaning on them",
+        "Relax both legs and wait for them to move away",
+        "Lean further forward so you keep the contact"
       ],
       "correct_index": 0,
       "explanation": "Own your posture even when you're momentarily shoulder to shoulder. Leaning farther or letting the legs go both depend on support the other athlete can remove.",
@@ -7878,15 +7878,15 @@
       "category": "close_range_positioning",
       "difficulty": "advanced",
       "title": "Apparent control",
-      "question": "A video shows you spending long periods close to an opponent, but most clean scoring actions occur after they separate. What is the most useful interpretation?",
+      "question": "Video shows you spend long spells close to your opponent, but they land most of their clean shots as you separate. What’s the most useful reading?",
       "options": [
-        "The time spent close proves that your positional strategy is working",
-        "Your close-range position may be failing to produce a net scoring advantage",
-        "The opponent's success after separation is unrelated to close-range decisions"
+        "Your time close shows your plan is working",
+        "Your close work isn’t paying overall",
+        "Their shots on the break are unrelated to it"
       ],
       "correct_index": 1,
-      "explanation": "Count what happens on both sides of separation. Close time alone doesn't establish a scoring edge, and the reply after release is part of the cost of the same exchange.",
-      "takeaway": "Control must translate into effective work."
+      "explanation": "Time close means nothing if it hands them clean shots as you leave. How you finish close exchanges is linked to what they land next.",
+      "takeaway": "Judge close work by what happens after it."
     },
     {
       "key": "kickboxing.clinch_fighter.015",
@@ -7931,9 +7931,9 @@
       "title": "Exit readiness",
       "question": "During supervised close-range drills your partner withdraws unexpectedly and you stumble forward. What should you practise?",
       "options": [
-        "Keeping your weight forward until the partner stops moving",
-        "Finishing each exchange in a stance that supports an independent reset",
-        "Following the partner immediately regardless of your footing"
+        "Keeping your weight forward until your partner stops",
+        "Ending each exchange able to reset on your own",
+        "Following your partner straight away, whatever your footing"
       ],
       "correct_index": 1,
       "explanation": "A usable finish lets you reset under your own balance. Following on poor footing or keeping your weight forward makes the finish depend on the partner.",
@@ -7949,8 +7949,8 @@
       "question": "Every close-range exchange ends with you taking the same backward step, and your partner anticipates it in sparring. What should you develop?",
       "options": [
         "A faster version of the same exit for every situation",
-        "A longer pause before taking the same step",
-        "More than one balanced legal exit, selected according to available space"
+        "A longer pause first, so the same step comes later",
+        "More than one balanced exit, chosen by the space"
       ],
       "correct_index": 2,
       "explanation": "Train different exits against different available lanes. A faster or delayed version of one step still fails when the route itself is blocked.",
@@ -7965,9 +7965,9 @@
       "title": "Referee-dependent strategy",
       "question": "Your supervised partner drill stops as soon as the coach calls break, but in bouts you drop your hands whenever shoulders touch even before a command. What change isolates that habit?",
       "options": [
-        "Practise legal separation with the guard ready until a real break call",
-        "Allow longer holds so the break never surprises you",
-        "Call break at every touch and restart in a high guard"
+        "Separate legally, guard ready, until a real break",
+        "Allow longer holds so a break never surprises you",
+        "Have the coach call break at every touch, then restart"
       ],
       "correct_index": 0,
       "explanation": "The drill should distinguish live contact from a command. An automatic whistle reinforces the false cue, and longer holds add a different action that may be illegal.",
@@ -7982,9 +7982,9 @@
       "title": "Delayed decision",
       "question": "After a close exchange your opponent sometimes retreats and sometimes stays within range. You currently retreat regardless. What is the better decision rule?",
       "options": [
-        "Always retreat further for a fresh start",
-        "Always stay close, as it’s your style",
-        "Recover, then reset or continue based on the new range"
+        "Always retreat further to restart from a fresh range",
+        "Always stay close, as that’s where you score best",
+        "Recover, then reset or continue by the new range"
       ],
       "correct_index": 2,
       "explanation": "Let the new gap decide what happens after guard and balance return. Always retreating can give away a useful position; always staying close can keep you in an exchange you've already lost.",
@@ -8033,9 +8033,9 @@
       "title": "The costly entry",
       "question": "Entering inside costs you one clean strike most times. A revised entry gets in less often, but the partner stops landing on your approach. Your scoring once inside is identical. What should decide between them?",
       "options": [
-        "The number of entries your corner expected before the round",
-        "The percentage of entries that finish as close as possible",
-        "Clean returns conceded relative to the scoring the entry actually creates"
+        "How many entries your corner expected you to make",
+        "The share of entries that end as close as possible",
+        "Clean returns conceded against scores created"
       ],
       "correct_index": 2,
       "explanation": "Useful inside work must justify the cost on the way in. Success at reaching range and meeting a planned quota hide the main difference between these entries.",
@@ -8048,15 +8048,15 @@
       "category": "competitive_judgement",
       "difficulty": "advanced",
       "title": "Unreliable score estimate",
-      "question": "Your corner thinks you may be narrowly ahead, but the scoring is uncertain. What is the best adjustment to your close-range game?",
+      "question": "You may be narrowly ahead, but the scoring is uncertain. Up close, you’ve landed clean shots but been warned once for holding. What’s the best close-range plan?",
       "options": [
-        "Keep choosing productive legal exchanges, without holding",
-        "Stop starting exchanges and rely on referee resets",
-        "Spend longer close, even if clean scoring drops"
+        "Keep taking clean legal exchanges, without holding",
+        "Stop starting exchanges and let the referee reset you",
+        "Spend longer close to protect the lead"
       ],
       "correct_index": 0,
-      "explanation": "Keep earning clear legal exchanges without treating a corner estimate as a result. Waiting for referee resets cedes initiative, and extra time close is poor insurance if quality falls.",
-      "takeaway": "Manage uncertainty with disciplined choices."
+      "explanation": "Clean legal work keeps scoring without risking a deduction. Waiting on resets assumes a lead you may not have. Staying close longer invites more holding.",
+      "takeaway": "Protect an uncertain lead with clean legal work."
     },
     {
       "key": "kickboxing.clinch_fighter.025",
@@ -8065,15 +8065,15 @@
       "category": "competitive_judgement",
       "difficulty": "advanced",
       "title": "The better trade-off",
-      "question": "Two legal approaches are available: one creates frequent crowded exchanges with little clean scoring, while the other creates fewer but cleaner exchanges. What should decide between them?",
+      "question": "One approach creates lots of crowded exchanges with little clean scoring. The other lands cleaner but sometimes costs a body kick on the way out. How do you choose?",
       "options": [
-        "Choose the approach closest to your preferred style regardless of results",
-        "Compare effective scoring, defensive exposure and the event's judging priorities",
-        "Choose the approach with more total close-range contact"
+        "The one that suits your style best",
+        "Weigh clean scores against what each concedes",
+        "The one with more close-range contact"
       ],
       "correct_index": 1,
-      "explanation": "Weigh clean scoring against what you concede and apply the event criteria. More contact time or choosing whatever resembles your usual style doesn't resolve the trade.",
-      "takeaway": "Style is a tool, not a scoring criterion."
+      "explanation": "The cleaner approach may still win if its scores outweigh the odd body kick. Style and contact time don’t show which approach wins rounds under the judging.",
+      "takeaway": "Compare what each approach wins and gives away."
     },
     {
       "key": "kickboxing.clinch_fighter.026",
@@ -8084,9 +8084,9 @@
       "title": "Rules-specific drill",
       "question": "You are preparing for a bout where holding is prohibited. Which supervised drill best matches the requirement?",
       "options": [
-        "Extended neck-control rounds with only light strikes",
-        "Close-range legal striking with independent balance and no gripping",
-        "Wrestling grip rounds followed by a free striking exchange"
+        "Long neck-control rounds with only light strikes",
+        "Legal close striking, balanced, no gripping",
+        "Wrestling grip rounds followed by free striking"
       ],
       "correct_index": 1,
       "explanation": "Train the action exactly as the written limit requires with self-supported balance. Light neck-control and wrestling rounds teach a grip that isn't available in this exercise.",
@@ -8101,12 +8101,12 @@
       "title": "Useful video tags",
       "question": "Your coach wants to identify why close-range attempts are inconsistent. Which video tags provide the most useful first review?",
       "options": [
-        "Number of knees attempted and which round they occurred in",
-        "Total seconds close and the number of times the referee speaks",
-        "Entry outcome, legal scoring, defensive concession and exit quality"
+        "Knees attempted per round, and which side they came from",
+        "Time spent close, and how often the referee separated you",
+        "How each entry, score and exit turned out"
       ],
       "correct_index": 2,
-      "explanation": "Track what the entry bought, what landed, what came back and how you got out. Referee comments, time close and total knee attempts alone cannot explain the exchange.",
+      "explanation": "Tagging the entry, scoring and exit shows where attempts break down. Counting knees or time close shows activity, not why it fails.",
       "takeaway": "Tag the whole exchange."
     },
     {
@@ -8118,9 +8118,9 @@
       "title": "Escalating errors",
       "question": "Your legal close-range drill is clean early, but holding fouls and loss of balance increase late in the session. What should the coach adjust?",
       "options": [
-        "Increase work density to recreate the final round",
-        "Same workload, counting only successful strikes",
-        "Reduce density or complexity until technique stays legal, then build"
+        "Raise the work density to recreate the final round",
+        "Keep the workload but count only successful strikes",
+        "Lower density until it stays legal, then build"
       ],
       "correct_index": 2,
       "explanation": "Reduce demands enough to restore repeatable legal decisions. Higher density repeats the conditions that produced mistakes, and counting successful strikes alone hides the infringements.",
@@ -8135,9 +8135,9 @@
       "title": "Testing transfer",
       "question": "A fighter performs a permitted single-knee sequence perfectly on pads but fails to release promptly with a moving partner. What practice change best tests transfer?",
       "options": [
-        "Use controlled partner drills with varied responses and explicit legal-release criteria",
-        "Measure only knee power on the pads before returning to sparring",
-        "Add more repetitions of the identical stationary pad sequence"
+        "Partner drills with varied responses and a clear legal release",
+        "Test knee power on the pads, then go back to sparring",
+        "More reps of the same pad sequence until release is automatic"
       ],
       "correct_index": 0,
       "explanation": "Partners need to vary what they do while the release standard stays fixed. Identical pad sequences and a knee-power measure don't test the release decision.",
@@ -8220,9 +8220,9 @@
       "title": "Mode mismatch",
       "question": "Your opponent has begun initiating instead of retreating, yet your forward-pressure plan still assumes they will give ground. What is the most useful revision?",
       "options": [
-        "Switch permanently to retreating counters",
-        "Keep the original pressure plan until the round ends",
-        "Prepare a response to their new initiative before continuing pressure"
+        "Switch to retreating counters for the rest of the bout",
+        "Keep the pressure plan, since it worked until now",
+        "Plan an answer to their attacks before pressing on"
       ],
       "correct_index": 2,
       "explanation": "Account for the new initiative before continuing to advance. Permanently retreating abandons useful pressure, while preserving the original plan ignores that the opponent has changed.",
@@ -8235,15 +8235,15 @@
       "category": "mode_selection",
       "difficulty": "advanced",
       "title": "Reversible choice",
-      "question": "You have two productive approaches, but the opponent has just changed rhythm and neither has been tested against it. How should you proceed?",
+      "question": "Both your approaches have worked, but your opponent has just slowed their rhythm and started waiting. Neither approach has been tested against this. What do you do?",
       "options": [
-        "Use a brief, balanced exchange to gather evidence before committing",
-        "Alternate approaches on every exchange to cover both possibilities",
-        "Select the approach that produced the biggest moment earlier"
+        "A short, balanced exchange to see how they react",
+        "Switch approach every exchange to cover both",
+        "Use whichever approach landed the biggest shot"
       ],
       "correct_index": 0,
-      "explanation": "Use a small exchange to compare the cues before making a larger commitment. The biggest earlier moment may not repeat, and automatic alternation isn't a controlled comparison.",
-      "takeaway": "When evidence is weak, preserve options."
+      "explanation": "A short exchange shows how they now react without committing much. Switching every exchange gives them a pattern. A big shot earlier doesn’t mean it works now.",
+      "takeaway": "Test the new rhythm before committing."
     },
     {
       "key": "kickboxing.hybrid.006",
@@ -8254,9 +8254,9 @@
       "title": "Range sequence",
       "question": "Your opponent moves from punching range to kicking range during a combination. What should determine your next action?",
       "options": [
-        "The range and balance available after their movement",
-        "The technique you intended to finish with",
-        "The combination your coach originally called"
+        "The range and balance left after they move",
+        "The technique you planned to finish with",
+        "The combination your coach called before the round"
       ],
       "correct_index": 0,
       "explanation": "Choose from the range and stance that remain after they move. The intended finish and the corner call both predate the change.",
@@ -8322,9 +8322,9 @@
       "title": "False transition",
       "question": "You repeatedly switch from kicking to punching when your opponent steps closer, but their step is often a feint. What should determine the switch?",
       "options": [
-        "A fixed delay after the first movement",
-        "Confirmation that the distance has actually changed enough",
-        "The initial direction of their lead foot"
+        "A set delay after their first movement, every time",
+        "Seeing that the distance has really changed",
+        "The direction their front foot first moves in"
       ],
       "correct_index": 1,
       "explanation": "See whether the actual gap supports a different action. A delay assumes the gap has changed, and the first direction of a foot doesn't tell you where it finishes.",
@@ -8356,9 +8356,9 @@
       "title": "Useful variation",
       "question": "You begin every round with the same fast start and opponents increasingly anticipate it. What is the most useful adjustment?",
       "options": [
-        "Change your preferred stance at the opening bell",
-        "Start every future round slowly instead",
-        "Vary your opening tempo while retaining clear scoring intentions"
+        "Change your stance at the opening bell instead",
+        "Start every round slowly from now on",
+        "Vary the opening pace, still aiming to score"
       ],
       "correct_index": 2,
       "explanation": "Vary the timing of your start while preserving its scoring purpose. A stance switch targets a different variable, and always starting slowly is another fixed cue.",
@@ -8392,7 +8392,7 @@
       "options": [
         "Blend both cues and repeat only at the edge",
         "Repeat the hand feint faster in the centre",
-        "The same level change at centre and edge, same range"
+        "The level change at centre and edge"
       ],
       "correct_index": 2,
       "explanation": "Keep the successful cue stable and vary the position. Blending cues obscures what drew the reaction, while more speed on a different gesture tests another hypothesis.",
@@ -8407,9 +8407,9 @@
       "title": "Predictable alternation",
       "question": "You alternate leading and countering on successive exchanges. Your opponent starts anticipating which role comes next. What should replace this pattern?",
       "options": [
-        "Choose initiative based on the live opening and opponent behaviour",
-        "Keep one role for a full round before switching",
-        "Change roles every third exchange instead"
+        "Lead or counter based on the live opening",
+        "Keep one role for a whole round before switching",
+        "Switch roles every third exchange instead of every one"
       ],
       "correct_index": 0,
       "explanation": "Let the current opening dictate the role. Switching every third time is still scripted, as is keeping one role for a full round despite a changing opponent.",
@@ -8425,8 +8425,8 @@
       "question": "Your first attempt at a different style fails against a new opponent. What is the most reasonable conclusion?",
       "options": [
         "Keep using the new style until it succeeds",
-        "One exchange is insufficient to establish that the style is ineffective",
-        "Return to your usual style for the remainder of the bout"
+        "One exchange isn’t enough to judge it",
+        "Go back to your usual style for the rest of the bout"
       ],
       "correct_index": 1,
       "explanation": "One result tells you what happened once. Committing to the new style indefinitely and abandoning it for the rest of the bout both make too much of that sample.",
@@ -8439,15 +8439,15 @@
       "category": "opponent_adaptation",
       "difficulty": "advanced",
       "title": "Stable advantage",
-      "question": "Your opponent changes stance, but your reliable scoring opportunities remain available. What is the best response?",
+      "question": "Your opponent switches to southpaw. Your body kick still lands, but their back hand now lines up with your kicking side. What’s the best response?",
       "options": [
-        "Immediately switch from initiating to countering",
-        "Retain the effective approach while monitoring what the stance change alters",
-        "Mirror their stance change to maintain a familiar matchup"
+        "Switch from leading to countering straight away",
+        "Keep the kick, watching for their back hand",
+        "Switch stance too, back to a matchup you know"
       ],
       "correct_index": 1,
-      "explanation": "Keep what is scoring while checking the actual effect of the stance change. Mirroring and flipping roles both assume an adjustment before you have evidence.",
-      "takeaway": "Adapt to consequences, not appearances."
+      "explanation": "The kick still scores, so keep it, but the switch brings a new counter threat. Abandoning it wastes a scorer; switching stance gives up what works.",
+      "takeaway": "Keep what works and watch what changed."
     },
     {
       "key": "kickboxing.hybrid.018",
@@ -8456,15 +8456,15 @@
       "category": "opponent_adaptation",
       "difficulty": "advanced",
       "title": "Different problem",
-      "question": "Your approach works against a mobile partner but fails against a stationary partner who blocks well. How should your coach interpret this?",
+      "question": "Your switch from kicks to punches works against a mobile partner but fails against one who stands still and blocks well. How should your coach read this?",
       "options": [
-        "The approach is unsuitable for hybrid fighters",
-        "The approach needs more repetition against the mobile partner",
-        "The approach solves one opponent behaviour better than the other"
+        "The switch doesn’t suit hybrid fighters",
+        "It needs more reps against the mobile partner",
+        "It answers one type of opponent, not the other"
       ],
       "correct_index": 2,
-      "explanation": "A mobile partner and a stationary one offer different problems. Calling the approach incompatible with your style or repeating it unchanged against mobility misses the matchup difference.",
-      "takeaway": "Match solutions to problems."
+      "explanation": "The switch works when they move, so it’s tied to that behaviour. A still blocker needs another answer. More reps against the mobile partner won’t show that.",
+      "takeaway": "Know which opponent your approach solves."
     },
     {
       "key": "kickboxing.hybrid.019",
@@ -8475,9 +8475,9 @@
       "title": "Mixed feedback",
       "question": "Your long-range start still scores after the switch, but the usual close-range finish draws their clean reply. Which adjustment best preserves the read?",
       "options": [
-        "Keep the scoring start; test a shorter, balanced finish",
-        "Start close so you needn’t change modes",
-        "Keep both phases and speed up the finish"
+        "Keep the start; test a shorter finish",
+        "Start close, so you don’t need to switch modes",
+        "Keep both phases but speed up the close finish"
       ],
       "correct_index": 0,
       "explanation": "A shorter finish targets the exposure while preserving the success. Speed alone may repeat the same recovery error, and starting close trades away the part that already scores.",
@@ -8492,9 +8492,9 @@
       "title": "Changing evidence",
       "question": "Your corner wants you to switch styles after a lost round, but footage shows your chosen range worked until your accuracy declined. What is the more precise adjustment?",
       "options": [
-        "Throw more of the same to make up for misses",
-        "Change range to make them relearn your style",
-        "Fix the accuracy; reassess range only if the edge goes"
+        "Throw more of the same to make up for the misses",
+        "Change range so they have to relearn your style",
+        "Fix the accuracy; keep the range for now"
       ],
       "correct_index": 2,
       "explanation": "First find why clean attempts are now missing. Adding volume repeats the misses, while changing range abandons a prior advantage before you know whether it's gone.",
@@ -8509,9 +8509,9 @@
       "title": "Meaningful activity",
       "question": "Under a scoring system that prioritises effective legal strikes, what is the purpose of switching styles?",
       "options": [
-        "To improve scoring opportunities without unnecessary defensive concessions",
-        "To spend equal time attacking and defending",
-        "To show judges a wider range of techniques"
+        "Better scoring chances without giving away defence",
+        "Balancing time spent attacking and defending across the round",
+        "Showing the judges a wider range of techniques"
       ],
       "correct_index": 0,
       "explanation": "Switch to get better scoring opportunities for an acceptable defensive cost. A broader show of technique and equal time in each role can both look varied without improving the exchange.",
@@ -8560,9 +8560,9 @@
       "title": "Energy price",
       "question": "A high-output approach and a measured approach produce similar clean scoring early in the bout, but the first sharply reduces your later defensive quality. Which is the better baseline?",
       "options": [
-        "Alternate complete rounds between both approaches",
-        "The measured approach, retaining higher output for appropriate opportunities",
-        "The high-output approach, because early scoring is already proven"
+        "Alternate whole rounds between the two approaches",
+        "Measured, raising output for clear chances",
+        "High output, since its early scoring is proven"
       ],
       "correct_index": 1,
       "explanation": "Use the sustainable option and spend higher output when it earns something. Switching whole rounds ignores opportunity, while early scoring alone doesn't reveal the late cost.",
@@ -8577,9 +8577,9 @@
       "title": "Score uncertainty",
       "question": "Late in a close round, your measured lead scores once without reply; higher-output bursts have produced more attempts but an even clean exchange. The opponent is still waiting. What do you prioritise?",
       "options": [
-        "Wait for an official score first",
+        "Wait for an official score before trying again",
         "Keep throwing high-output bursts to look active",
-        "Repeat the measured lead; reassess if they start leading"
+        "Repeat the measured lead while it works"
       ],
       "correct_index": 2,
       "explanation": "The measured lead currently earns a cleaner trade and keeps the round active. More attempts haven't improved the exchange, and official certainty may come only after the bell.",
@@ -8594,9 +8594,9 @@
       "title": "Choice practice",
       "question": "Which supervised drill best develops the ability to switch between two styles?",
       "options": [
-        "A fixed sequence, switching style every strike",
-        "Two pad rounds, one for each style",
-        "Partner shows one of two situations; you choose the response"
+        "A fixed sequence, switching style after every strike",
+        "Two pad rounds, each working on one style in depth",
+        "Partner shows one of two situations; you choose"
       ],
       "correct_index": 2,
       "explanation": "Have a partner present a real cue for each choice. Fixed alternation and separate pad rounds can build execution while leaving the decision untrained.",
@@ -8611,12 +8611,12 @@
       "title": "Review the reason",
       "question": "Your coach tags a style switch in video review. Which extra information makes that tag useful?",
       "options": [
-        "The preceding opponent behaviour and the outcome of the switch",
-        "The total duration of the entire training session",
-        "The number of techniques you know in each style"
+        "What the opponent did before it, and the result",
+        "How many switches you made that round",
+        "Which technique you switched to"
       ],
       "correct_index": 0,
-      "explanation": "Tag what the opponent showed and what the switch achieved. Technique variety and session duration are inventory and exposure measures, not decision evidence.",
+      "explanation": "Knowing what triggered the switch and what it led to shows whether it was a good decision. Counting switches or naming the technique doesn’t.",
       "takeaway": "Record why a change happened."
     },
     {
@@ -8646,8 +8646,8 @@
       "question": "On film the athlete calls the right mode as the opponent steps in, but their feet finish crossed and they cannot execute it. What should the next drill change?",
       "options": [
         "Reward more switches, even with crossed feet",
-        "Rehearse from the real entry stance, then add the cue",
-        "Add more cue choices from the same start"
+        "Practise from the real entry stance",
+        "Add more cue choices from the same starting position"
       ],
       "correct_index": 1,
       "explanation": "Recognition is already present; the transition fails at execution. More choices rehearse recognition and more switches can reinforce the crossed landing.",
@@ -8662,9 +8662,9 @@
       "title": "Transfer test",
       "question": "A hybrid drill improves your switch rate, but in sparring the extra switches produce no scoring benefit and more defensive errors. What is the best evaluation?",
       "options": [
-        "The sparring sample should be ignored because it was less controlled",
-        "The drill succeeded because switching frequency was its direct target",
-        "The drill improved switching frequency but has not shown useful competitive transfer"
+        "Ignore the sparring, as it was less controlled",
+        "It worked, because switching more was its target",
+        "Switching rose, but it hasn’t helped you compete"
       ],
       "correct_index": 2,
       "explanation": "A higher switch count shows the drill changed behaviour. Open sparring exposes whether those changes were useful; discarding that evidence or counting switches alone confuses the two outcomes.",
@@ -8747,9 +8747,9 @@
       "title": "Slip or knockdown",
       "question": "An opponent falls during an exchange and you cannot tell whether a strike caused it. What is the correct response?",
       "options": [
-        "Signal for a count before moving away",
-        "Obey the referee and do not strike the grounded opponent",
-        "Assume it was a slip and continue attacking"
+        "Signal to the referee for a count before moving away",
+        "Obey the referee; don’t strike them while down",
+        "Assume it was a slip and keep attacking"
       ],
       "correct_index": 1,
       "explanation": "Leave the grounded athlete alone and follow the referee. Guessing slip could lead to illegal contact, while signalling a count delays your responsibility to disengage.",
@@ -8815,8 +8815,8 @@
       "title": "Competing defensive cues",
       "question": "Two supervised attacks start with the same shoulder cue. A later hip turn identifies the kick, and the athlete guesses whenever the coach announces the drill order. What changes the task?",
       "options": [
-        "Time the response to the shoulder cue before they split",
-        "Mix the attacks unannounced; score decisions after the later cue",
+        "Time the response to the shoulder cue, before they split",
+        "Mix them unannounced; score the later read",
         "Practise each attack in its own block and compare"
       ],
       "correct_index": 1,
@@ -8883,9 +8883,9 @@
       "title": "What the pad measures",
       "question": "A pad session sounds louder than last week. What does this establish about your competitive scoring?",
       "options": [
-        "Your competitive accuracy has improved because contact sounds sharper",
-        "Nothing definite without evidence of legal, effective contact against resistance",
-        "Your scoring effectiveness has risen if the pad holder is unchanged"
+        "Your accuracy has improved, as contact sounds sharper",
+        "Nothing, without clean contact against resistance",
+        "Your scoring has risen if the same person held pads"
       ],
       "correct_index": 1,
       "explanation": "A sharper pad strike gives useful execution feedback. An unchanged pad holder and a louder sound still don't show whether the athlete can reach a legal target against resistance.",
@@ -8949,15 +8949,15 @@
       "category": "round_management",
       "difficulty": "advanced",
       "title": "The effort log",
-      "question": "Rounds feel harder and harder while your clean output falls. What’s the best first explanation?",
+      "question": "Over three sparring rounds, rounds feel harder and your clean output falls. Your partner also starts blocking more as they read you. What’s the best first explanation?",
       "options": [
-        "The falling output proves you should have started faster",
-        "Output is becoming harder to sustain; investigate fatigue and opponent resistance",
-        "Your aerobic fitness is definitely the limiting factor"
+        "You started too slowly and need a faster start",
+        "Fatigue, their adapting, or both; check each",
+        "Your aerobic fitness is definitely the limit"
       ],
       "correct_index": 1,
-      "explanation": "Rising effort alongside falling output identifies a problem to investigate. It doesn't isolate aerobic fitness from pace, preparation or resistance, and starting faster could make the drop worse.",
-      "takeaway": "Treat fatigue data as a signal, not a diagnosis."
+      "explanation": "Tiredness and their adapting could both cut your output. Check each before deciding. Blaming fitness alone, or your start, ignores half the evidence.",
+      "takeaway": "Check every cause before blaming one."
     },
     {
       "key": "kickboxing.generic.018",
@@ -8968,9 +8968,9 @@
       "title": "Different round lengths",
       "question": "Your previous bouts used two-minute rounds; the next event uses three-minute rounds. What should you change in preparation?",
       "options": [
-        "Keep the old schedule and rely on harder finishing bursts",
-        "Practise the new work and recovery schedule while monitoring quality across rounds",
-        "Increase every training session by the same percentage"
+        "Keep the old schedule and add harder finishing bursts",
+        "Train the new work-rest timing and check quality late on",
+        "Add the same percentage to every training session"
       ],
       "correct_index": 1,
       "explanation": "Rehearse the event's work and rest pattern, then compare how decisions hold up across rounds. A harder finish on the old schedule and a blanket volume increase miss the new timing.",
@@ -8983,15 +8983,15 @@
       "category": "round_management",
       "difficulty": "advanced",
       "title": "The corner estimate",
-      "question": "Your corner thinks the last round was close but has no official scores. Which response is most appropriate?",
+      "question": "Your corner thinks the last round was close but can’t say who won it. You’ve been scoring with clean low kicks. What’s the best plan for the next round?",
       "options": [
-        "Conserve effort as though the round was already won",
-        "Treat the estimated margin as an official deficit",
-        "Use the feedback to improve clear legal scoring without assuming the result"
+        "Ease off and protect the lead you probably have",
+        "Drop the low kicks and chase a knockdown",
+        "Keep building clean scores, assuming nothing"
       ],
       "correct_index": 2,
-      "explanation": "Use the estimate to guide useful work while treating the result as uncertain. An estimated deficit is not official and conserving as if ahead makes the opposite unsupported assumption.",
-      "takeaway": "Act on evidence, not imagined scores."
+      "explanation": "With no clear score, keep doing what clearly scores. Easing off assumes a lead; chasing a knockdown throws away your best weapon.",
+      "takeaway": "Keep scoring clearly when the cards are unclear."
     },
     {
       "key": "kickboxing.generic.020",
@@ -9002,9 +9002,9 @@
       "title": "The rest interval",
       "question": "During a supervised round break, which behaviour best supports readiness for the next round?",
       "options": [
-        "Spend the break rehearsing full-speed combinations",
-        "Use the entire break debating the previous exchange",
-        "Settle your breathing, listen to the corner and prepare for the restart"
+        "Rehearse full-speed combinations to stay sharp",
+        "Go over the last exchange in detail with your corner",
+        "Settle your breathing, listen and get ready"
       ],
       "correct_index": 2,
       "explanation": "Use the break to recover and take a cue you can apply. Full-speed rehearsal spends recovery time and debating the last exchange can leave you without a plan for the restart.",
@@ -9019,12 +9019,12 @@
       "title": "The highlight bias",
       "question": "An opponent scouting montage contains only successful attacks. What additional footage is most useful for evaluating their typical decisions?",
       "options": [
-        "Unedited rounds including failed attempts and defensive exchanges",
-        "A montage of their highest-volume rounds only",
-        "More slow-motion replays of the successful attacks"
+        "Full rounds, misses and defence included",
+        "Their highest-volume rounds, in full",
+        "Every successful attack, from extra angles"
       ],
       "correct_index": 0,
-      "explanation": "Unedited rounds show attempts that were blocked, ignored or never started. Slow-motion successes and busy montages both select away the missing evidence.",
+      "explanation": "Full rounds show what they do when attacks fail and how they defend. Busy rounds or more angles on successes still hide their misses.",
       "takeaway": "Scout ordinary exchanges, not just highlights."
     },
     {
@@ -9036,9 +9036,9 @@
       "title": "The southpaw label",
       "question": "A new partner adopts the opposite stance to yours. What does that fact alone tell you?",
       "options": [
-        "Their starting orientation, not their preferred tactics or skill",
-        "They are most likely to use a counter-striking strategy",
-        "Their rear-side techniques are necessarily more accurate"
+        "Only which way they face, not their tactics or skill",
+        "They’re most likely to fight as a counter-striker",
+        "Their back-side techniques must be more accurate"
       ],
       "correct_index": 0,
       "explanation": "Southpaw is a starting orientation. It doesn't establish that someone prefers counters or that their rear-side techniques are more accurate.",
@@ -9053,9 +9053,9 @@
       "title": "Changing resistance",
       "question": "A partner lets your drill work easily at first, then begins defending realistically. Your success drops. What is the best interpretation?",
       "options": [
-        "The initial practice should be discarded because it was cooperative",
-        "The task became more demanding, so compare performance at equivalent resistance",
-        "The technique has become less effective regardless of context"
+        "Ignore the early work, as it was cooperative",
+        "Compare performance at the same resistance",
+        "The technique has stopped working in general"
       ],
       "correct_index": 1,
       "explanation": "Compare at equivalent resistance because the athlete is solving a harder task now. An immediate drop doesn't prove the technique deteriorated or invalidate the earlier cooperative practice.",
@@ -9087,9 +9087,9 @@
       "title": "The changing sample",
       "question": "Film shows lower final-round output, mostly from bouts with a comfortable lead. In close bouts, late output holds steady. What comparison best tests a conditioning explanation?",
       "options": [
-        "Compare only the busiest opening round with the quietest finish",
-        "Compare early and late quality under similar score and opponent demands",
-        "Pool all final rounds and treat fewer strikes as fatigue"
+        "Only the busiest opening round against the quietest finish",
+        "Early and late quality in similar situations",
+        "All final rounds pooled, treating fewer strikes as fatigue"
       ],
       "correct_index": 1,
       "explanation": "Comparable demands let you test fatigue without confusing it with round management. Pooling loses that context, while extreme clips make the comparison less representative.",
@@ -9138,9 +9138,9 @@
       "title": "The agreed intensity",
       "question": "Your partner increases contact beyond the agreed level during technical sparring. What is the best response?",
       "options": [
-        "Pause, re-establish the contact limit and involve the coach if needed",
-        "Match the new intensity so the exchange stays competitive",
-        "Switch to passive defence for the remainder of the round"
+        "Pause, reset the limit, involve the coach",
+        "Match their intensity so the exchange stays competitive",
+        "Defend passively for the rest of the round"
       ],
       "correct_index": 0,
       "explanation": "Pause and re-establish the agreement. Matching the escalation changes the contact limit without consent, while passive defence can leave the same mismatch running.",
@@ -9172,9 +9172,9 @@
       "title": "The transfer problem",
       "question": "Your partner-choice drill improves over a month, but open sparring performance does not. What is the next useful coaching step?",
       "options": [
-        "Identify which information or constraints differ between the drill and open sparring",
-        "Increase repetitions of the same drill without changing its demands",
-        "Replace technical practice entirely with unrestricted sparring"
+        "Find what’s different between the drill and sparring",
+        "Do more reps of the same drill at the same demands",
+        "Drop drills and replace them with open sparring"
       ],
       "correct_index": 0,
       "explanation": "First compare what the athlete can see and what the partner can do in each task. More identical reps leave the mismatch intact, while unrestricted sparring discards the chance to isolate it.",
@@ -9223,9 +9223,9 @@
       "title": "Two different rulebooks",
       "question": "You’re reviewing a close round before a contest under a different commission. Your chart scores clean jabs and damaging punches the same, with no column for defence. What makes the footage useful either way?",
       "options": [
-        "Record one exchange winner per clip and agree the weighting afterwards",
-        "Count hard punches as double but keep the same punch-count chart",
-        "Grade clean contact, effect and defence separately, then apply the event’s rules"
+        "Note one exchange winner per clip and weight it later",
+        "Count hard punches double on the same punch chart",
+        "Grade contact, effect and defence separately"
       ],
       "correct_index": 2,
       "explanation": "Recording each thing separately lets the corner apply the real criteria. Counting hard punches double assumes a rule the event may not use. One winner per clip hides why.",
@@ -9291,9 +9291,9 @@
       "title": "Moving without escape",
       "question": "You circle twice along a rope, staying a foot from it. Their front foot stays inside yours and your shoulder still faces the ropes. What would show your next move improved your position?",
       "options": [
-        "You can move two ways and face their next attack",
-        "You cover more ground sideways",
-        "You finish closer to their front foot"
+        "You can move two ways and face them",
+        "You cover more ground sideways along the rope",
+        "You finish with a smaller gap to their front foot"
       ],
       "correct_index": 0,
       "explanation": "Being able to move two ways and face them are real gains. More steps may just follow the same rope. A smaller gap to their front foot doesn’t get you off the ropes.",
@@ -9325,9 +9325,9 @@
       "title": "The apparent centre",
       "question": "One boxer holds the centre for most of a round. The other starts and ends short scoring exchanges when they choose and has open exits. Which note best separates location from control?",
       "options": [
-        "Count centre time as control; clean scores break ties",
-        "Note centre time; separately track who controls entries and exits",
-        "Judge control by total distance moved"
+        "Count centre time as control, with clean scores as a tie-break",
+        "Note centre time; track who starts and ends exchanges",
+        "Judge control by the total distance each boxer moved"
       ],
       "correct_index": 1,
       "explanation": "Centre time measures location and exchange choices show how it was used. Treating location as control hides the other boxer's initiative. Travel distance counts movement without distinguishing useful exits from forced ones.",
@@ -9344,7 +9344,7 @@
       "options": [
         "Move every exchange to the centre",
         "Same rope pattern, adding a punch before leaving",
-        "Rope work only while the exit is open; drill a new reset"
+        "Work the ropes only while the exit’s open"
       ],
       "correct_index": 2,
       "explanation": "Making it conditional keeps their scores while fixing why they’re turning into losses. Moving everything to centre throws away a useful position. An extra punch delays the exit without reopening the covered lane.",
@@ -9411,8 +9411,8 @@
       "question": "You made fewer defensive actions in round two, but the opponent also attacked less. The coach wants to know whether the defence improved when tested. What should be compared?",
       "options": [
         "Successful defences per minute in both rounds",
-        "Your attacks per successful defensive move",
-        "Clean shots taken and defences made per attack, in similar exchanges"
+        "How many attacks you threw per successful defence",
+        "Clean shots taken per attack faced, in similar exchanges"
       ],
       "correct_index": 2,
       "explanation": "Comparing against each of their attacks accounts for them attacking less. Defences per minute still depends on how often they attack. Your own attack count answers a different question.",
@@ -9478,9 +9478,9 @@
       "title": "The late-round drift",
       "question": "Your punch rate holds late on, but on step jabs your back foot lands a beat late, and most clean counters come then. Your standing jab is still sharp. What should your corner cut first?",
       "options": [
-        "Cut the stepping bursts; keep the standing jab",
-        "Cut all your jabs equally",
-        "Throw the step jab a little sooner"
+        "Cut the step jabs; keep the standing jab",
+        "Cut all your jabs by the same amount",
+        "Throw the step jab a beat sooner to beat the counter"
       ],
       "correct_index": 0,
       "explanation": "Cutting the step jab removes the window tiredness opens, while keeping the jab that works. Cutting all jabs loses the good with the bad. Throwing sooner from a late base widens the gap.",
@@ -9495,9 +9495,9 @@
       "title": "Energy spent without exchanges",
       "question": "You threw few punches but made lots of small direction changes between exchanges, and felt more tired than in a round where you scored more. How does the coach check if that movement paid off?",
       "options": [
-        "Compare how fast you changed direction, ignoring the exchanges",
-        "Compare whether the movement created exits or openings for similar effort",
-        "Compare successful punches per minute without looking at movement"
+        "How fast you changed direction, ignoring the exchanges",
+        "Whether the movement created exits or openings",
+        "Successful punches per minute, ignoring the movement"
       ],
       "correct_index": 1,
       "explanation": "Movement value comes from what it creates relative to its cost. Scoring rate alone misses useful exits and the movement required. Faster changes can still be wasteful if they do not affect an exchange.",
@@ -9547,8 +9547,8 @@
       "question": "In supervised sparring, your gumshield shifts while your partner is still working. You’re in a solid guard and have room to back away. How should you handle the interruption?",
       "options": [
         "Finish the sequence, then ask for a pause",
-        "Move to long range, fix it yourself, carry on",
-        "Signal stop, back away, and tell the coach before restarting"
+        "Move to long range, fix it yourself and carry on",
+        "Signal stop, back away, tell the coach"
       ],
       "correct_index": 2,
       "explanation": "A communicated stop prevents one boxer from continuing into compromised protection. A private adjustment can leave your partner unaware you stopped. Finishing the sequence accepts unprotected contact for an avoidable interval.",
@@ -9564,7 +9564,7 @@
       "question": "After an accidental clash of heads, the referee calls time. You didn’t see the contact clearly, and your corner wants to repeat the move after the restart. What’s the right order?",
       "options": [
         "Agree with the other boxer how you’ll restart",
-        "Follow the stoppage and checks; adjust only if they allow a restart",
+        "Follow the stoppage; adjust only if they restart",
         "Ask the referee whose fault it was while you plan"
       ],
       "correct_index": 1,
@@ -9614,9 +9614,9 @@
       "title": "One observable goal",
       "question": "Your coach wants one observable goal for a light technical round. Which could both coaches consistently count on replay?",
       "options": [
-        "The exchanges you finish with your stance set before their next attack",
-        "The moments you seem more comfortable than last round",
-        "The exchanges where your recovery looks confident"
+        "Exchanges ended with your stance set",
+        "Moments you seemed more comfortable than last round",
+        "Exchanges where your recovery looked confident"
       ],
       "correct_index": 0,
       "explanation": "A visible stance condition tied to the next cue gives reviewers a shared observation. Confidence and comfort are subjective unless defined through observable behaviour.",
@@ -9648,9 +9648,9 @@
       "title": "The coach disagreement",
       "question": "Two coaches score the same footage. They agree on clean straight punches, but disagree on short shots partly hidden by the near glove. How should the team compare boxers’ inside scoring?",
       "options": [
-        "Agree a short-shot rule with an ‘unclear’ option; test both coaches",
-        "Average their inside totals and check against straights",
-        "Use the coach with the better view for every shot"
+        "Agree a short-shot rule with an ‘unclear’ option",
+        "Average the two coaches’ inside totals",
+        "Use the coach with the better view for every type of shot"
       ],
       "correct_index": 0,
       "explanation": "A shared rubric and agreement test address the exact contact that is unreliable. Averaging incompatible definitions can conceal disagreement. Agreement on straights cannot validate harder-to-see inside shots.",
@@ -9666,8 +9666,8 @@
       "question": "A defensive exit works against your usual partner, but vanishes against partners with different reach. Which follow-up best tests transfer?",
       "options": [
         "Spar a new partner harder, recording only scores",
-        "Same drill with partners of different reach, noting the triggers",
-        "Repeat faster with your usual partner"
+        "Same drill, partners of different reach",
+        "Repeat it faster with your usual partner"
       ],
       "correct_index": 1,
       "explanation": "Changing reach while holding the task steady tests whether the read transfers. More speed with the same partner tests demand rather than transfer. Changing partner and intensity and measuring scoring obscures whether the exit improved.",
@@ -9699,9 +9699,9 @@
       "title": "Reliable information",
       "question": "An opponent makes several convincing feints before committing to an attack. Which information is most useful for deciding whether to respond?",
       "options": [
-        "The number of feints they have used in the round",
-        "Changes in movement and distance consistent with a real attack",
-        "The apparent speed of their first movement"
+        "How many feints they’ve thrown so far this round",
+        "Movement and distance changes that match a real attack",
+        "How fast their first movement looks to you"
       ],
       "correct_index": 1,
       "explanation": "Several relevant cues together can distinguish commitment from deception better than an isolated movement.",
@@ -9716,7 +9716,7 @@
       "title": "Attention under pressure",
       "question": "During a competitive exchange you become fixated on one part of the opponent's body and miss other movements. What is the better adjustment?",
       "options": [
-        "Use a steady focus point that lets you see movement around it",
+        "A steady focus point that takes in the whole body",
         "Watch only the limb that attacked you most recently",
         "Move your eyes to follow each limb as it moves"
       ],
@@ -9765,11 +9765,11 @@
       "category": "perceptual_awareness",
       "difficulty": "advanced",
       "title": "Hidden information",
-      "question": "Two opponents have identical attack frequencies in footage but different relationships between preparatory movements and attacks. What better informs anticipation training?",
+      "question": "Two opponents attack equally often on video. For one, a certain movement reliably comes just before the attack; for the other, it doesn’t. What should guide your anticipation training?",
       "options": [
-        "The total frequency of each attack across their bouts",
-        "The timing and reliability of those movement-action relationships",
-        "The average duration of every exchange"
+        "How often each attack appears across all their fights",
+        "When, and how reliably, a movement leads to attacks",
+        "How long each of their exchanges lasts on average"
       ],
       "correct_index": 1,
       "explanation": "Knowing when an action tends to occur is more informative for anticipation than frequency alone.",
@@ -9784,9 +9784,9 @@
       "title": "Good decision, bad result",
       "question": "A well-chosen action fails because the opponent makes an unusually good adjustment. What should you review first?",
       "options": [
-        "Whether the decision was justified by information available at the time",
-        "Whether a different action would have succeeded in hindsight",
-        "Whether the action produced the expected result"
+        "Whether it was a good decision with what you knew",
+        "Whether a different action would have worked, looking back",
+        "Whether the action got the result you expected"
       ],
       "correct_index": 0,
       "explanation": "A sensible decision can fail. Reviewing the information available avoids confusing outcome with decision quality.",
@@ -9869,9 +9869,9 @@
       "title": "Recovering attention",
       "question": "After a disputed call, you keep thinking about the official while the contest resumes. What should you prioritise?",
       "options": [
-        "Reconstruct the incident before committing to another action",
-        "Increase effort to compensate for the decision",
-        "Return attention to the immediate task and follow official instructions"
+        "Replay the incident in your head before acting again",
+        "Push harder to make up for the bad decision",
+        "The next exchange, following the official"
       ],
       "correct_index": 2,
       "explanation": "Attention spent on the past is unavailable for current decisions. Address disputes through appropriate channels.",
@@ -9954,7 +9954,7 @@
       "title": "Clock awareness",
       "question": "You are unsure how much time remains in a round. What is the most useful preparation for the next round?",
       "options": [
-        "Agree clear, legal time signals with your coach and practise them",
+        "Agree clear, legal time signals with your coach",
         "Keep the same pace all round, whatever the clock says",
         "Judge how much time has passed from how tired you feel"
       ],
@@ -9973,7 +9973,7 @@
       "options": [
         "Protect the lead you think you have by doing less",
         "Treat it as definitely losing and take big risks",
-        "Keep doing effective, legal work without guessing the score"
+        "Keep doing effective, legal work"
       ],
       "correct_index": 2,
       "explanation": "Without reliable scoring information, maintaining purposeful work is more defensible than acting on an invented score.",
@@ -10023,7 +10023,7 @@
       "question": "The opponent increases activity late in the contest, but much of it is ineffective. What should determine your response?",
       "options": [
         "Do less, because their effort can’t last for long",
-        "The real threats, the score, and whether you can stay sharp",
+        "The real threats and the score",
         "Match their work rate so you don’t look inactive"
       ],
       "correct_index": 1,
@@ -10039,9 +10039,9 @@
       "title": "Learning versus performing",
       "question": "A drill looks excellent when the partner follows a fixed sequence, but the skill disappears in open practice. What should be added?",
       "options": [
-        "Controlled variation in the partner's behaviour requiring a genuine decision",
-        "More repetitions of the identical sequence at the same speed",
-        "A more detailed explanation without changing the drill"
+        "Partner varies what they do, so you must decide",
+        "More reps of the same sequence at the same speed",
+        "A more detailed explanation, without changing the drill"
       ],
       "correct_index": 0,
       "explanation": "Predictable repetition can develop execution, but transfer also requires selecting actions from relevant information.",
@@ -10056,9 +10056,9 @@
       "title": "Useful difficulty",
       "question": "A training task is so difficult that you rarely identify the intended cue. What should your coach change?",
       "options": [
-        "Remove the cue entirely and practise movement alone",
-        "Keep the difficulty unchanged until you adapt",
-        "Simplify the task enough to recognise the cue, then gradually restore complexity"
+        "Remove the cue and drill the movement until it’s automatic",
+        "Keep it this hard so you’re forced to adapt quickly",
+        "Simplify it until you spot the cue, then build back up"
       ],
       "correct_index": 2,
       "explanation": "A manageable progression can preserve the decision problem while making successful learning possible.",
@@ -10141,9 +10141,9 @@
       "title": "Useful statistics",
       "question": "Two sessions have the same number of successful actions, but one contains far more attempts. What else should you examine?",
       "options": [
-        "Success relative to attempts and the difficulty of the opportunities",
-        "Total session duration alone",
-        "The number of actions completed during the warm-up"
+        "Success rate and how hard the chances were",
+        "How long each session lasted, and nothing else",
+        "How many actions you completed during the warm-up"
       ],
       "correct_index": 0,
       "explanation": "Counts alone hide efficiency and context; both matter when interpreting performance.",
@@ -10243,7 +10243,7 @@
       "title": "A clean separation",
       "question": "Opposite stances, your front forearms tangle as you come in. Pulling straight back puts your head on their short back-hand line. The side lane is clear. What’s the best legal recovery?",
       "options": [
-        "Pull out onto the side lane, guard covering their back hand",
+        "Pull out onto the side lane, guard up",
         "Wait for the referee, forearm still between theirs",
         "Pull your arm back and throw a short back hand"
       ],
@@ -10260,9 +10260,9 @@
       "title": "The referee's warning",
       "question": "The referee warns you for leaning. Replay shows your back foot stays behind as you step in, so you rest your weight on your opponent. What’s the best fix?",
       "options": [
-        "Long stance, both gloves higher",
-        "Bring your back foot under you and carry your own weight",
-        "Less time close, same posture"
+        "Keep the long stance but hold both gloves higher",
+        "Bring your back foot under you",
+        "Spend less time close, keeping the same posture"
       ],
       "correct_index": 1,
       "explanation": "A recovered base lets you carry your own weight. A higher guard changes the arms but leaves the same lean. Less time close reduces exposure to a caution without correcting the infringement.",
@@ -10277,9 +10277,9 @@
       "title": "Penalty exposure",
       "question": "You’ve been warned for holding in a tight bout. Your short free-hand shots score before your shoulders meet, but you get caught when you back off to long range. What should your corner say?",
       "options": [
-        "Score early, then step back to working range before tangling",
+        "Score early, then step out before tangling",
         "Stay close and wait for the referee to split you",
-        "Fight everything at long range"
+        "Fight every exchange at long range from now on"
       ],
       "correct_index": 0,
       "explanation": "Scoring early then stepping out keeps your best range and removes the holding. Backing right off hands them their distance. Waiting for the referee risks a point deduction.",
@@ -10413,9 +10413,9 @@
       "title": "The missing hand",
       "question": "An orthodox opponent traps your front hand low after a body shot and fires a short straight, while your back hand is already punching. A half-step is available. Which drill rule tests your defence?",
       "options": [
-        "Drop the body shot; practise the second from a higher guard",
-        "Keep both punches, the second with less force",
-        "Keep one hand free until the front recovers; half-step on the straight"
+        "Drop the body shot and practise punch two from a higher guard",
+        "Keep both punches, throwing the second with less force",
+        "One hand free until the front recovers"
       ],
       "correct_index": 2,
       "explanation": "A free hand and the half-step target the moment both hands were busy. A lighter second shot still uses your only free hand. Dropping the body shot removes the problem situation.",
@@ -10430,9 +10430,9 @@
       "title": "Vision in traffic",
       "question": "When shoulders come together, you lose sight of your partner’s upper body. You want to practise spotting their next line before replying. Which progression keeps that goal?",
       "options": [
-        "Start a little further apart with two random cues, then close in",
-        "Longer at the crowded distance, same feeds",
-        "A fixed order of feeds, replying once you remember"
+        "Start further apart with two random cues",
+        "Spend longer at the crowded distance with the same feeds",
+        "Use a fixed order of feeds and reply once you know it"
       ],
       "correct_index": 0,
       "explanation": "Starting further apart lets you learn the cue before the space shrinks. A fixed order can be memorised. More time crowded doesn’t make the cue easier to learn.",
@@ -10482,7 +10482,7 @@
       "question": "After the referee separates you, your opponent restarts nearer their jab range than the pocket where you’d been scoring. Boxing is back on. What should decide your first step?",
       "options": [
         "Repeat the last close-range sequence from before the break",
-        "Recheck the distance and their first jab before choosing how to enter",
+        "Recheck the distance and their jab first",
         "Step all the way back to where you were standing before"
       ],
       "correct_index": 1,
@@ -10499,8 +10499,8 @@
       "question": "Near the ropes against a southpaw, your usual outside exit is open for one step, but leads into their loaded back straight. An inside diagonal opens when their front foot moves. Which exit?",
       "options": [
         "Go straight back as their foot moves, then turn",
-        "Take the outside step now, the first open space",
-        "Stay covered and take the inside diagonal as their foot moves"
+        "Take the outside step now, while it’s open",
+        "Stay covered; take the inside diagonal"
       ],
       "correct_index": 2,
       "explanation": "Their front foot moving opens a route away from the loaded straight, and you stay covered. The outside step walks into that straight. Backing up first wastes room and delays your turn.",
@@ -10566,9 +10566,9 @@
       "title": "Effort without credit",
       "question": "There is a long stretch of incidental inside contact with few attempts. One boxer then lands a short legal straight and exits, while the other holds centre. Which observation can the corner use confidently?",
       "options": [
-        "The boxer who broke away last controlled the exchange for longer",
-        "The boxer who held the centre won that stretch despite the contact",
-        "The short straight clearly scored; centre position adds context for review"
+        "The boxer who broke away last controlled it for longer",
+        "The boxer who held the centre won that stretch",
+        "The short straight clearly scored"
       ],
       "correct_index": 2,
       "explanation": "The legal straight is directly observable scoring evidence. Centre position has tactical context but no automatic score. Time before disengaging alone also does not show effective boxing.",
@@ -10600,9 +10600,9 @@
       "title": "A misleading advantage",
       "question": "You spend more time at close range, but the opponent lands clean when you enter and you mostly hit gloves after arriving. Which change should the corner test first?",
       "options": [
-        "Longer in the pocket for more close shots",
-        "Same entry, faster inside combination",
-        "Cover up on the way in, then find a short clear line"
+        "Spend longer in the pocket to get more close shots",
+        "Same entry, but finish the inside combination faster",
+        "Cover up coming in, then find a clear line"
       ],
       "correct_index": 2,
       "explanation": "The protected entry and clear line address both concession and poor scoring. More time inside repeats their advantage. A faster combination can still land on the same guard and leaves entry scores untouched.",
@@ -10668,9 +10668,9 @@
       "title": "From compliant to variable",
       "question": "You break away safely from a still partner and from one who always turns the same way. Against random turns, you hold too long or step into a punch. Which progression tests the right decision?",
       "options": [
-        "Two unannounced turns at controlled speed, judging a legal exit and balance",
+        "Two random turns at controlled speed",
         "Both turns at fight pace, judging only whether you got out",
-        "A still partner again, speeding up the break until it’s automatic"
+        "A still partner again, speeding up until it’s automatic"
       ],
       "correct_index": 0,
       "explanation": "Two controlled choices test the missing read while grading whether the result is usable. Static speed trains execution without the choice. Full speed and an escape-only score can reward a foul or unstable finish.",
@@ -10702,9 +10702,9 @@
       "title": "Transfer under fatigue",
       "question": "Your boxer stays legal until the last third of each inside drill, then leans and gets cautioned. With longer rests between short rounds, they stay legal at similar speed. What’s the best progression?",
       "options": [
-        "Same demand, checking if clean touches hold",
-        "Short rounds that keep posture, adding time while legal",
-        "Long rounds, slowing every exchange"
+        "Keep the same demand and check if clean touches hold",
+        "Short rounds, adding time while posture holds",
+        "Keep long rounds but slow every exchange down"
       ],
       "correct_index": 1,
       "explanation": "Short rounds keep the useful speed, and time is added only while posture stays legal. Slowing down removes the pace they need. Clean touches can hold while fouls return.",
@@ -10958,8 +10958,8 @@
       "question": "Against a long-reach boxer, your two steps land you in a good pocket. Against a shorter, quicker boxer, the same movement crowds them, and they pivot behind your shoulder. What should you drill?",
       "options": [
         "Same first threat; size step two to the gap",
-        "One deeper step and a faster pivot",
-        "Same finish, shorter first step"
+        "One deeper step, then a faster pivot after you land",
+        "The same finish, with a shorter first step"
       ],
       "correct_index": 0,
       "explanation": "Sizing step two to where they finish lets you cover their turn. Keeping the same finish repeats the crowding. One deeper step makes the problem happen faster.",
@@ -11008,9 +11008,9 @@
       "title": "The safe first round",
       "question": "You stay protected at normal pace but get caught in the faster version, when your partner delays their return until your second step. Your first fast step is sound. How do you raise the pace?",
       "options": [
-        "Keep the fast first step; vary their return before speeding step two",
-        "Both steps fast, same delayed return every rep",
-        "Slow both steps until it’s clean again"
+        "Keep step one fast; vary their return first",
+        "Make both steps fast, with the same delayed return each rep",
+        "Slow both steps down until the sequence is clean again"
       ],
       "correct_index": 0,
       "explanation": "Keeping the fast step and varying their return targets the uncertain second decision. Slowing down throws away speed you have. A set return teaches a rhythm, not a read.",
@@ -11178,9 +11178,9 @@
       "title": "The missing opponent",
       "question": "A boxer reacts on time when the coach calls an exit in a cone drill. With a partner, they move on the shoulder feint and miss the real exit. Which practice targets this gap?",
       "options": [
-        "Call exits later, cutting the time for each turn",
-        "Same shoulder cue before either exit; grade the first step",
-        "Two shoulder cues, each with a set response"
+        "Call the exits later, cutting the time for each turn",
+        "Same shoulder cue before either exit",
+        "Two different shoulder cues, each with a set response"
       ],
       "correct_index": 1,
       "explanation": "The same feint before both exits makes them wait for proof of the real turn. A late call tests reaction speed they already have. A set response trains the trigger they must question.",
