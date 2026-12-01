@@ -57,6 +57,8 @@ export type MockOptions = {
   latencyMs?: number; persona?: Persona; planName?: string;
   /** Per-request server time, overriding latencyMs (benchmarks). */
   latencyFor?: (method: string, path: string) => number | undefined;
+  /** Serve /api/me with Fight IQ practice access (the test group). */
+  fightIQAccess?: boolean;
 };
 
 /** Signs a persona in and serves the app's API from fixtures with fixed latency. */
@@ -91,7 +93,7 @@ export async function mockAthlete(page: Page, baseURL: string, options: MockOpti
       if (failNext && path.startsWith(failNext)) { failNext = null; return await fulfil({ detail: "Gateway timeout" }, 504); }
       const name = who === persona ? planName : undefined;
       const p = url.pathname;
-      if (p === "/api/me") return await fulfil(profileFor(who));
+      if (p === "/api/me") return await fulfil({ ...profileFor(who), fight_iq_access: options.fightIQAccess === true });
       if (p === "/api/today") return await fulfil(todayFor(who, name));
       if (p === "/api/plans") return await fulfil([summaryFor(who, name)]);
       if (p === "/api/plans/active") return await fulfil(summaryFor(who, name));

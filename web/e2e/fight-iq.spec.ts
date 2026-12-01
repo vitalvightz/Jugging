@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { isolateFromNetwork } from "./support";
+import { mockAthlete, screens } from "./request-journeys";
 
 const questions = [1, 2].map(n => ({
   key: `boxing.distance_striker.00${n}`,
@@ -70,4 +71,25 @@ test("the test group practises the whole rotation and resumes where they left of
   await expect(page.getByRole("heading", { name: "1 / 2 sharp reads." })).toBeVisible();
   await page.getByRole("button", { name: "Practise again" }).click();
   await expect(page.getByRole("heading", { name: "Read number 1" })).toBeVisible();
+});
+
+test("phones reach Fight IQ from Home, since they have no sidebar", async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockAthlete(page, baseURL!, { fightIQAccess: true });
+  await page.goto("/");
+  await expect(screens.homeReady(page)).toBeVisible();
+  const link = page.getByRole("link", { name: /Fight IQ: practise your fight reads/ });
+  await expect(link).toBeVisible();
+  await link.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: test.info().outputPath("home-fight-iq.png") });
+  await expect(link).toHaveAttribute("href", "/fight-iq");
+});
+
+test("phones outside the test group see no Fight IQ link on Home", async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockAthlete(page, baseURL!);
+  await page.goto("/");
+  await expect(screens.homeReady(page)).toBeVisible();
+  await expect(page.locator('a[href="/fight-iq"]')).toHaveCount(0);
 });
