@@ -38,8 +38,8 @@ function Emblem({ outcome }: { outcome: "ready" | "correct" | "incorrect" }) {
   </svg></div>;
 }
 
-export function FightIQArena({ quiz, title, question, selected, onAnswer }: {
-  quiz: DailyWatchQuestion; title: string; question: string; selected: number; onAnswer: (option: string) => boolean;
+export function FightIQArena({ quiz, title, question, selected, onAnswer, label = "Daily challenge" }: {
+  quiz: DailyWatchQuestion; title: string; question: string; selected: number; onAnswer: (option: string) => boolean; label?: string;
 }) {
   const [impact, setImpact] = useState(false);
   const [sound, setSound] = useState(() => {
@@ -76,7 +76,7 @@ export function FightIQArena({ quiz, title, question, selected, onAnswer }: {
         try { localStorage.setItem("unlxck:fight-iq:sound", sound ? "off" : "on"); } catch { /* in-memory preference */ }
       }}>Sound {sound ? "on" : "off"}</button></div>
     <Emblem outcome={selected < 0 ? "ready" : correct ? "correct" : "incorrect"} />
-    <div className={styles.meta}><span>{sport} / {style?.replaceAll("_", " ")}</span><span>{result ? "Completed" : "Daily challenge"}</span></div>
+    <div className={styles.meta}><span>{sport} / {style?.replaceAll("_", " ")}</span><span>{result ? "Completed" : label}</span></div>
     <div className={styles.rule} data-complete={result} />
     {result ? <div className={styles.result}>
       <p className={styles.meta}>{correct ? "Correct decision" : "Not quite"}</p>

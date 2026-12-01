@@ -33,6 +33,17 @@ export const SIDE_NAV_ITEMS: readonly NavItem[] = [
   { href: "/settings", label: "Settings", meta: "Account & preferences" },
 ] as const;
 
+// Open Fight IQ practice. Test rollout: shown only when /api/me reports
+// fight_iq_access (admins + allowlist), placed after the round timer.
+export const FIGHT_IQ_NAV_ITEM: NavItem = { href: "/fight-iq", label: "Fight IQ", meta: "Read the fight, make the call" };
+
+export function withFightIQ(items: readonly NavItem[], access: boolean): NavItem[] {
+  if (!access) return [...items];
+  const at = items.findIndex((item) => item.href === "/timer");
+  const position = at >= 0 ? at + 1 : items.length;
+  return [...items.slice(0, position), FIGHT_IQ_NAV_ITEM, ...items.slice(position)];
+}
+
 // `/private-trial` and `/consent` are one-way gates: every tab would only bounce
 // the athlete straight back to the gate, so the bar is dead chrome there (and it
 // sat on top of the gate's only action). The Menu keeps sign-out reachable.

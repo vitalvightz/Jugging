@@ -70,7 +70,7 @@ from api.models import (
     TodayInjuryCheckinRequest,
     TodayInjuryCheckinResponse,
 )
-from api.contracts.command_view import CommandView
+from api.contracts.command_view import CommandView, FightIQPractice
 from api.contracts.completion import HistoryCompletionEdit, completion_landing_state, completion_status_of
 from api.contracts.rehab_completion import COMPLETED_STATUSES
 from api.services.exercise_log_service import (
@@ -90,7 +90,7 @@ from api.services.rehab_completion_service import (
 )
 from api.services.notification_foundation import invalidate_notification_action
 from api.services.today_command_cache import today_command_build
-from api.services.today_service import resolve_training_day
+from api.services.today_service import build_fight_iq_practice, resolve_training_day
 from api.services.effective_structured_plan import resolve_effective_structured_plan
 from api.services.open_plan_timeline import project_open_structured_plan
 from api.services.injury_episode_service import InjuryEpisodeObservation, record_episode_observation
@@ -108,7 +108,7 @@ from api.services.today_readiness_boundary import (
     submit_today_injury_checkin,
     upsert_session_completion,
 )
-from api.store import AppStore
+from api.store import AppStore, has_fight_iq_access
 
 logger = logging.getLogger(__name__)
 PENDING_REHAB_COMPLETION_LIMIT = 500
@@ -631,6 +631,23 @@ def build_today_router(*, require_profile, get_store) -> APIRouter:
                 )
                 publish(view)
         return view
+
+    @router.get("/api/fight-iq", response_model=FightIQPractice)
+    def get_fight_iq_practice(
+        response: Response,
+        profile: ProfileRecord = Depends(require_profile),
+        store: AppStore = Depends(get_store),
+    ) -> FightIQPractice:
+        # Test rollout: everyone else meets Fight IQ only through Today's Watch.
+        if not has_fight_iq_access(profile, store):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Fight IQ is not available yet")
+        response.headers["Cache-Control"] = "private, no-store"
+        return build_fight_iq_practice(
+            store,
+            athlete_id=profile.athlete_id,
+            athlete_timezone=profile.athlete_timezone,
+            tactical_style=profile.tactical_style,
+        )
 
     @router.get("/api/today/landing", response_model=LandingResponse)
     def get_landing(

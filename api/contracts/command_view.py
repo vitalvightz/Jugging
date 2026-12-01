@@ -334,6 +334,18 @@ class DailyWatchQuestion(BaseModel):
     takeaway: str
 
 
+class FightIQPracticeQuestion(DailyWatchQuestion):
+    title: str
+    question: str
+
+
+class FightIQPractice(BaseModel):
+    # "style": the athlete's own sport and style rotation (what the Watch draws
+    # from); "sport": the rest of their sport; "all": no sport is known yet.
+    scope: Literal["style", "sport", "all"]
+    questions: list[FightIQPracticeQuestion] = Field(default_factory=list)
+
+
 class DailyWatch(BaseModel):
     is_recovery_day: bool = False
     title: str

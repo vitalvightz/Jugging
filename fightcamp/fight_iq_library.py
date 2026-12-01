@@ -75,13 +75,8 @@ def load_fight_iq_bank() -> FightIQBank:
     return FightIQBank.model_validate_json((DATA_DIR / "fight_iq_bank.json").read_bytes())
 
 
-def select_fight_iq(
-    style: TacticalStyleSelection, training_day: date,
-) -> tuple[FightIQQuestion, tuple[int, int, int]] | None:
-    turn, briefing = divmod(training_day.toordinal(), 2)
-    if briefing:
-        return None
-
+def fight_iq_rotation(style: TacticalStyleSelection) -> list[FightIQQuestion]:
+    """Every question suited to this athlete, in the order the Watch rotates them."""
     preferred = _DIFFICULTY_BY_MATURITY.get(style.competitive_maturity, "foundational")
     matching = [
         question for question in load_fight_iq_bank().questions
@@ -94,7 +89,27 @@ def select_fight_iq(
         [question for question in matching if question.difficulty == difficulty]
         for difficulty in _SUITABLE_TIERS[preferred]
     ]
-    rotation = [question for group in zip_longest(*tiers) for question in group if question is not None]
+    return [question for group in zip_longest(*tiers) for question in group if question is not None]
+
+
+def fight_iq_practice_set(
+    style: TacticalStyleSelection,
+) -> list[tuple[FightIQQuestion, tuple[int, int, int]]]:
+    """The full rotation for open practice, each with a fixed answer order."""
+    return [
+        (question, _ANSWER_ORDERS[position % len(_ANSWER_ORDERS)])
+        for position, question in enumerate(fight_iq_rotation(style))
+    ]
+
+
+def select_fight_iq(
+    style: TacticalStyleSelection, training_day: date,
+) -> tuple[FightIQQuestion, tuple[int, int, int]] | None:
+    turn, briefing = divmod(training_day.toordinal(), 2)
+    if briefing:
+        return None
+
+    rotation = fight_iq_rotation(style)
     if not rotation:
         return None
     cycle, position = divmod(turn, len(rotation))
