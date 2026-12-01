@@ -4079,6 +4079,516 @@
       "correct_index": 2,
       "explanation": "Control alone is not a reliable substitute for effective offence, and uncertainty does not justify reckless commitment.",
       "takeaway": "Create scoring value without gambling position."
+    },
+    {
+      "key": "mma.grappler.001",
+      "sport": "mma",
+      "style": "grappler",
+      "category": "takedown_selection",
+      "difficulty": "foundational",
+      "title": "Entry timing",
+      "question": "An opponent retracts their lead leg after every naked shot. Their feet briefly settle when they defend your jab. When is the better opportunity to shoot?",
+      "options": [
+        "As they settle to defend the jab",
+        "Immediately after they retract the leg",
+        "Before entering jab range"
+      ],
+      "correct_index": 0,
+      "explanation": "Their defensive reaction can briefly reduce their mobility.",
+      "takeaway": "Create a reaction before changing levels."
+    },
+    {
+      "key": "mma.grappler.002",
+      "sport": "mma",
+      "style": "grappler",
+      "category": "takedown_selection",
+      "difficulty": "foundational",
+      "title": "Head position",
+      "question": "You reach the legs but your posture collapses and the opponent begins pushing your head down. What should you prioritise?",
+      "options": [
+        "Drive harder with your head lowered",
+        "Restore posture and a stable connection",
+        "Release your base to reach farther"
+      ],
+      "correct_index": 1,
+      "explanation": "A stable posture helps transfer force and reduces exposure to front head control.",
+      "takeaway": "Keep your structure through the entry."
+    },
+    {
+      "key": "mma.grappler.003",
+      "sport": "mma",
+      "style": "grappler",
+      "category": "takedown_selection",
+      "difficulty": "foundational",
+      "title": "Fence finish",
+      "question": "Your double-leg attempt stalls because the opponent has a wide base against the fence. What is the better adjustment?",
+      "options": [
+        "Keep driving straight into the fence",
+        "Reach higher while leaving both legs uncontrolled",
+        "Change the angle or attack an available single leg"
+      ],
+      "correct_index": 2,
+      "explanation": "Changing the direction of force can make a planted base less effective.",
+      "takeaway": "Change the problem when the first finish stalls."
+    },
+    {
+      "key": "mma.grappler.004",
+      "sport": "mma",
+      "style": "grappler",
+      "category": "takedown_selection",
+      "difficulty": "foundational",
+      "title": "Failed shot",
+      "question": "Your opponent sprawls and you lose your grip on both legs. You still have room to withdraw. What is the safer choice?",
+      "options": [
+        "Recover your stance and guard",
+        "Remain extended and reach again",
+        "Turn away before recovering your feet"
+      ],
+      "correct_index": 0,
+      "explanation": "An unsupported shot exposes you to strikes and front head control.",
+      "takeaway": "Reset when the connection is lost."
+    },
+    {
+      "key": "mma.grappler.005",
+      "sport": "mma",
+      "style": "grappler",
+      "category": "takedown_selection",
+      "difficulty": "foundational",
+      "title": "Landing control",
+      "question": "You finish a takedown but the opponent immediately turns towards their knees. What should you establish first?",
+      "options": [
+        "Stand upright to celebrate the finish",
+        "Reach for a distant wrist without following",
+        "Control their hips and follow the turn"
+      ],
+      "correct_index": 2,
+      "explanation": "The takedown is only useful if you can manage the next position.",
+      "takeaway": "Finish the transition, not just the takedown."
+    },
+    {
+      "key": "mma.grappler.006",
+      "sport": "mma",
+      "style": "grappler",
+      "category": "positional_control",
+      "difficulty": "foundational",
+      "title": "Top base",
+      "question": "From top half guard the opponent bridges towards your unsupported side. What should you address first?",
+      "options": [
+        "Increase punching speed",
+        "Lift both knees to move faster",
+        "Rebuild a stable base"
+      ],
+      "correct_index": 2,
+      "explanation": "A stable base prevents the bridge from reversing your position.",
+      "takeaway": "Balance before offence."
+    },
+    {
+      "key": "mma.grappler.007",
+      "sport": "mma",
+      "style": "grappler",
+      "category": "positional_control",
+      "difficulty": "foundational",
+      "title": "Bottom frames",
+      "question": "Under side control the opponent pins your shoulders and begins striking. What is the immediate priority?",
+      "options": [
+        "Reach around their back with both arms",
+        "Protect your head and establish frames",
+        "Attempt a distant leg attack"
+      ],
+      "correct_index": 1,
+      "explanation": "Frames help create space while defensive coverage limits damage.",
+      "takeaway": "Defend first, then recover space."
+    },
+    {
+      "key": "mma.grappler.008",
+      "sport": "mma",
+      "style": "grappler",
+      "category": "positional_control",
+      "difficulty": "foundational",
+      "title": "Back control",
+      "question": "You have back control but the opponent begins sliding their hips below yours. What should you prioritise?",
+      "options": [
+        "Restore hip connection and control",
+        "Reach for the neck with both hands immediately",
+        "Straighten both legs away from their hips"
+      ],
+      "correct_index": 0,
+      "explanation": "Losing hip connection can allow the opponent to escape even if upper-body grips remain.",
+      "takeaway": "Maintain the position before attacking."
+    },
+    {
+      "key": "mma.grappler.009",
+      "sport": "mma",
+      "style": "grappler",
+      "category": "positional_control",
+      "difficulty": "foundational",
+      "title": "Mount balance",
+      "question": "From mount the opponent traps one of your arms and prepares to bridge towards it. What should you do?",
+      "options": [
+        "Free the trapped arm or rebuild support on that side",
+        "Lean further towards the trapped arm",
+        "Commit the other arm to a long punch"
+      ],
+      "correct_index": 0,
+      "explanation": "The trapped arm removes a posting option and makes the reversal more likely.",
+      "takeaway": "Recognise the missing post."
+    },
+    {
+      "key": "mma.grappler.010",
+      "sport": "mma",
+      "style": "grappler",
+      "category": "positional_control",
+      "difficulty": "foundational",
+      "title": "Guard recovery",
+      "question": "You are underneath and have created space with frames. The opponent is stepping around your legs. What is the next priority?",
+      "options": [
+        "Reach for their shoulders with both hands",
+        "Bring your knees between you and the opponent",
+        "Flatten your hips to the mat"
+      ],
+      "correct_index": 1,
+      "explanation": "Recovering inside leg position can rebuild a defensive barrier.",
+      "takeaway": "Use space to recover position."
+    },
+    {
+      "key": "mma.grappler.011",
+      "sport": "mma",
+      "style": "grappler",
+      "category": "guard_passing",
+      "difficulty": "intermediate",
+      "title": "Passing posture",
+      "question": "From top closed guard your opponent breaks your posture and controls your wrist. What should precede a guard-opening attempt?",
+      "options": [
+        "Recover posture and hand control",
+        "Force the knees apart while bent forward",
+        "Throw a wide punch with the free hand"
+      ],
+      "correct_index": 0,
+      "explanation": "Opening guard while posture is compromised increases exposure to attacks and sweeps.",
+      "takeaway": "Restore alignment before opening guard."
+    },
+    {
+      "key": "mma.grappler.012",
+      "sport": "mma",
+      "style": "grappler",
+      "category": "guard_passing",
+      "difficulty": "intermediate",
+      "title": "Half guard battle",
+      "question": "You are passing half guard and the opponent gains an underhook and turns onto their side. What is the priority?",
+      "options": [
+        "Focus exclusively on freeing your trapped foot",
+        "Contest the underhook and manage their shoulder position",
+        "Sit upright and allow their torso to rise"
+      ],
+      "correct_index": 1,
+      "explanation": "Their upper-body position can enable a wrestle-up even before the trapped leg is freed.",
+      "takeaway": "Control the upper body during the pass."
+    },
+    {
+      "key": "mma.grappler.013",
+      "sport": "mma",
+      "style": "grappler",
+      "category": "guard_passing",
+      "difficulty": "intermediate",
+      "title": "Knee shield",
+      "question": "A bottom opponent uses a knee shield to keep your chest away and is ready to recover full guard. What should guide your pass?",
+      "options": [
+        "Force chest pressure directly through the shield",
+        "Manage the shield and control the hips before advancing",
+        "Reach past the shield for a neck attack"
+      ],
+      "correct_index": 1,
+      "explanation": "The shield blocks direct access and can create space for recovery.",
+      "takeaway": "Remove the barrier before advancing."
+    },
+    {
+      "key": "mma.grappler.014",
+      "sport": "mma",
+      "style": "grappler",
+      "category": "guard_passing",
+      "difficulty": "intermediate",
+      "title": "Passing reaction",
+      "question": "As you pass around the legs the opponent turns away and exposes their back. What should guide your transition?",
+      "options": [
+        "Follow their hip movement and secure control",
+        "Continue the original pass regardless of the turn",
+        "Stand up to restart the exchange"
+      ],
+      "correct_index": 0,
+      "explanation": "The opponent's reaction changes the available positional opportunity.",
+      "takeaway": "Follow the reaction rather than the original plan."
+    },
+    {
+      "key": "mma.grappler.015",
+      "sport": "mma",
+      "style": "grappler",
+      "category": "guard_passing",
+      "difficulty": "intermediate",
+      "title": "Wall recovery",
+      "question": "You are on bottom near the fence with a frame and one foot planted. The opponent is controlling your hips loosely. What is a useful next objective?",
+      "options": [
+        "Build a stable seated or kneeling base to stand",
+        "Lie flat and pull the opponent closer",
+        "Reach for a submission while both hips remain pinned"
+      ],
+      "correct_index": 0,
+      "explanation": "A stable base can support a wall-assisted recovery if the opponent's control permits it.",
+      "takeaway": "Build the base before standing."
+    },
+    {
+      "key": "mma.grappler.016",
+      "sport": "mma",
+      "style": "grappler",
+      "category": "submission_decisions",
+      "difficulty": "intermediate",
+      "title": "Submission choice",
+      "question": "From top you see an arm isolated but pursuing it would surrender a stable dominant position. The opponent is defending well. What should guide your choice?",
+      "options": [
+        "Keep control unless the submission opportunity is sufficiently secure",
+        "Attempt every isolated arm immediately",
+        "Abandon control to increase submission variety"
+      ],
+      "correct_index": 0,
+      "explanation": "A low-probability attack can trade a valuable position for an avoidable scramble.",
+      "takeaway": "Evaluate the cost of the attempt."
+    },
+    {
+      "key": "mma.grappler.017",
+      "sport": "mma",
+      "style": "grappler",
+      "category": "submission_decisions",
+      "difficulty": "intermediate",
+      "title": "Grip defence",
+      "question": "An opponent on your back starts winning the hand fight and threatens your neck. What takes priority?",
+      "options": [
+        "Focus solely on removing their leg hooks",
+        "Defend the threatening hands and neck",
+        "Turn explosively without controlling their hands"
+      ],
+      "correct_index": 1,
+      "explanation": "An immediate submission threat must be addressed before a positional escape.",
+      "takeaway": "Defend the immediate threat first."
+    },
+    {
+      "key": "mma.grappler.018",
+      "sport": "mma",
+      "style": "grappler",
+      "category": "submission_decisions",
+      "difficulty": "intermediate",
+      "title": "Strike reaction",
+      "question": "From top side control short legal strikes cause the opponent to turn and expose a new positional opening. What is the better response?",
+      "options": [
+        "Continue striking without adjusting to the turn",
+        "Release all contact to increase striking power",
+        "Assess the opening and transition while maintaining control"
+      ],
+      "correct_index": 2,
+      "explanation": "Strikes can create useful reactions, but control must follow the changing position.",
+      "takeaway": "Use reactions to improve position."
+    },
+    {
+      "key": "mma.grappler.019",
+      "sport": "mma",
+      "style": "grappler",
+      "category": "submission_decisions",
+      "difficulty": "intermediate",
+      "title": "Bottom offence",
+      "question": "From bottom guard your opponent postures to strike and you have no secure limb control. What should come before a submission attempt?",
+      "options": [
+        "Open your guard and reach for a distant arm",
+        "Remain flat and wait for the next strike",
+        "Manage distance and disrupt their posture"
+      ],
+      "correct_index": 2,
+      "explanation": "Submission opportunities are less reliable when the opponent can freely posture and strike.",
+      "takeaway": "Control distance before attacking from bottom."
+    },
+    {
+      "key": "mma.grappler.020",
+      "sport": "mma",
+      "style": "grappler",
+      "category": "submission_decisions",
+      "difficulty": "intermediate",
+      "title": "Escape timing",
+      "question": "You defend a submission and the opponent loosens their hip control to adjust their grip. What should you look for?",
+      "options": [
+        "An immediate counter submission regardless of position",
+        "A pause until their grip is fully restored",
+        "A controlled escape or positional improvement"
+      ],
+      "correct_index": 2,
+      "explanation": "Their adjustment may create a brief opportunity to improve position safely.",
+      "takeaway": "Use defensive success to improve position."
+    },
+    {
+      "key": "mma.grappler.021",
+      "sport": "mma",
+      "style": "grappler",
+      "category": "scrambles",
+      "difficulty": "advanced",
+      "title": "Scramble connection",
+      "question": "Both fighters rise from a takedown scramble and you have a secure rear waist connection. The opponent begins turning to face you. What should guide your response?",
+      "options": [
+        "Hold the original grip regardless of alignment",
+        "Maintain balance and adapt the connection to their turn",
+        "Drop to both knees before checking their position"
+      ],
+      "correct_index": 1,
+      "explanation": "A grip is useful only while it supports control and balance through movement.",
+      "takeaway": "Adapt connection as the scramble changes."
+    },
+    {
+      "key": "mma.grappler.022",
+      "sport": "mma",
+      "style": "grappler",
+      "category": "scrambles",
+      "difficulty": "advanced",
+      "title": "Reattack choice",
+      "question": "Your opponent defends a single leg by withdrawing it and briefly transfers weight onto the other leg. You remain balanced and connected. What should you assess?",
+      "options": [
+        "Whether to repeat the identical finish immediately",
+        "Whether a safe change of attack is available",
+        "Whether to release your base and reach for the withdrawn leg"
+      ],
+      "correct_index": 1,
+      "explanation": "Weight transfer changes which attacks are mechanically available.",
+      "takeaway": "Read the weight shift before reattacking."
+    },
+    {
+      "key": "mma.grappler.023",
+      "sport": "mma",
+      "style": "grappler",
+      "category": "scrambles",
+      "difficulty": "advanced",
+      "title": "Front head control",
+      "question": "You stop a shot and secure front head control, but the opponent begins recovering their posture. What should determine your next action?",
+      "options": [
+        "Whether you can maintain control or transition safely",
+        "Whether you can squeeze harder regardless of posture",
+        "Whether to sit back immediately without securing position"
+      ],
+      "correct_index": 0,
+      "explanation": "Recovering posture can reduce the effectiveness of front head attacks and change the positional risk.",
+      "takeaway": "Let control determine the transition."
+    },
+    {
+      "key": "mma.grappler.024",
+      "sport": "mma",
+      "style": "grappler",
+      "category": "scrambles",
+      "difficulty": "advanced",
+      "title": "Fence scramble",
+      "question": "You are on top near the fence and the opponent repeatedly uses it to stand. Your upper-body grip is secure but their hips are free. What should you change?",
+      "options": [
+        "Manage hip position and their ability to build a base",
+        "Increase upper-body squeezing alone",
+        "Move farther from their hips to strike"
+      ],
+      "correct_index": 0,
+      "explanation": "Upper-body control alone may not prevent a wall-assisted stand-up.",
+      "takeaway": "Control the base, not just the torso."
+    },
+    {
+      "key": "mma.grappler.025",
+      "sport": "mma",
+      "style": "grappler",
+      "category": "scrambles",
+      "difficulty": "advanced",
+      "title": "Strike balance",
+      "question": "From top guard you land a short strike but the opponent begins loading a sweep as you raise your other hand. What is the best adjustment?",
+      "options": [
+        "Throw the second strike before checking balance",
+        "Shift both hands away from the opponent",
+        "Restore base and interrupt the sweep before striking again"
+      ],
+      "correct_index": 2,
+      "explanation": "A sweep can exploit the loss of support during striking.",
+      "takeaway": "Make ground offence compatible with balance."
+    },
+    {
+      "key": "mma.grappler.026",
+      "sport": "mma",
+      "style": "grappler",
+      "category": "ground_offence",
+      "difficulty": "advanced",
+      "title": "Judging awareness",
+      "question": "You hold top position for much of a round but create little effective offence while the opponent lands meaningful legal strikes from bottom. What should you improve?",
+      "options": [
+        "Assume top time guarantees the round",
+        "Create effective legal offence while retaining control",
+        "Prioritise holding the same position without attacking"
+      ],
+      "correct_index": 1,
+      "explanation": "Effective striking and grappling take priority over control time alone under standard MMA judging criteria.",
+      "takeaway": "Make control productive."
+    },
+    {
+      "key": "mma.grappler.027",
+      "sport": "mma",
+      "style": "grappler",
+      "category": "ground_offence",
+      "difficulty": "advanced",
+      "title": "Fatigue management",
+      "question": "Repeated explosive takedown attempts have failed and your grip is fading. The opponent remains difficult to move. What should you change?",
+      "options": [
+        "Increase the frequency of maximal shots",
+        "Maintain a maximal grip throughout every exchange",
+        "Use selective entries and recover between attempts"
+      ],
+      "correct_index": 2,
+      "explanation": "Selective efforts can preserve capacity for better opportunities later in the round.",
+      "takeaway": "Spend energy on credible opportunities."
+    },
+    {
+      "key": "mma.grappler.028",
+      "sport": "mma",
+      "style": "grappler",
+      "category": "ground_offence",
+      "difficulty": "advanced",
+      "title": "Late round risk",
+      "question": "Your corner believes you are ahead late in the final round. You have stable top control and see a speculative submission that could give up position. What should guide the decision?",
+      "options": [
+        "Attempt it because every submission threat wins points",
+        "Release top control to avoid any grappling exchange",
+        "Weigh the finishing opportunity against reversal risk"
+      ],
+      "correct_index": 2,
+      "explanation": "An uncertain score does not justify unnecessary positional risk when effective offence remains available.",
+      "takeaway": "Manage risk without becoming inactive."
+    },
+    {
+      "key": "mma.grappler.029",
+      "sport": "mma",
+      "style": "grappler",
+      "category": "ground_offence",
+      "difficulty": "advanced",
+      "title": "Opponent adaptation",
+      "question": "An opponent consistently escapes your top position by turning towards the same side when you strike. What should you change?",
+      "options": [
+        "Increase strike power without changing position",
+        "Anticipate the recurring turn and adjust your control",
+        "Stop all offence and hold the original grip"
+      ],
+      "correct_index": 1,
+      "explanation": "A repeated escape pattern offers information about where control is failing.",
+      "takeaway": "Adapt to the escape pattern."
+    },
+    {
+      "key": "mma.grappler.030",
+      "sport": "mma",
+      "style": "grappler",
+      "category": "ground_offence",
+      "difficulty": "advanced",
+      "title": "Mixed threat",
+      "question": "Your opponent expects a takedown whenever you close distance and lowers their hands early. What is the most useful tactical response?",
+      "options": [
+        "Force the takedown regardless of their reaction",
+        "Abandon all takedown threats for the rest of the fight",
+        "Use the reaction to select a credible legal strike or entry"
+      ],
+      "correct_index": 2,
+      "explanation": "A credible grappling threat can create striking opportunities without requiring every entry to become a shot.",
+      "takeaway": "Let one threat create another."
     }
   ]
 }
