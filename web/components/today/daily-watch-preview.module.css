@@ -241,9 +241,17 @@
 
 /* Fight IQ practice: five answer markers and the set results screen. */
 .markers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 12px 0 18px; padding: 0; list-style: none; }
-.briefing .markers li { height: 6px; padding: 0; border-radius: 3px; background: var(--border-default); }
-.markers li[data-state="correct"] { background: var(--success-ink); }
-.markers li[data-state="incorrect"] { background: var(--danger-ink); }
+.briefing .markers li { height: 8px; padding: 0; border-radius: 4px; background: var(--border-default); }
+/* The app's XP gold, with a band of light that sweeps across it. The gold
+   stays put; only the sheen travels, staggered so it ripples marker to marker. */
+.markers li[data-state="correct"], .briefing h1.score {
+  background-image: linear-gradient(105deg, #9f7841 0%, var(--progress-gold) 32%, #f4dfb4 47%, var(--progress-gold) 62%, #9f7841 100%);
+  background-size: 260% 100%;
+  background-position: 100% 0;
+}
+.markers li[data-state="correct"] { box-shadow: 0 0 10px rgba(214, 175, 106, .22); }
+.markers li[data-state="incorrect"] { background: color-mix(in srgb, var(--danger-ink) 28%, var(--border-default)); }
+.briefing h1.score { color: transparent; -webkit-background-clip: text; background-clip: text; }
 .markers li[data-state="current"] { background: color-mix(in srgb, var(--brand-red) 55%, var(--border-default)); }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .unlock { display: grid; place-items: center; min-height: clamp(120px, 18vh, 170px); color: var(--brand-red);
@@ -256,3 +264,12 @@
   .result .score { transition: opacity 240ms ease-out, transform 320ms cubic-bezier(.2, 1.4, .4, 1); }
 }
 @keyframes marker-pulse { 50% { opacity: .45; } }
+@keyframes gold-sheen { 0%, 35% { background-position: 100% 0; } 85%, 100% { background-position: 0 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .markers li[data-state="correct"], .briefing h1.score { animation: gold-sheen 3.6s ease-in-out infinite; }
+  .markers li:nth-child(2) { animation-delay: .12s; }
+  .markers li:nth-child(3) { animation-delay: .24s; }
+  .markers li:nth-child(4) { animation-delay: .36s; }
+  .markers li:nth-child(5) { animation-delay: .48s; }
+  .briefing h1.score { animation-delay: .6s; }
+}
