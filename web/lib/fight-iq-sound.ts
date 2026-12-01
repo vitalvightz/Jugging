@@ -90,10 +90,18 @@ export function heartbeatBpm(elapsedMs: number): number {
   return Math.min(112, 68 + Math.max(0, elapsedMs) / 1000 * 2);
 }
 
-/** One heartbeat: a low "lub" then a softer "dub", a little harder as it quickens. */
-export async function playHeartbeat(bpm: number) {
+/** Unlock Fight IQ audio from a tap that leads into a question, so the
+ * heartbeat (started from a timer, not a tap) can play. Call before any await. */
+export function unlockFightIQAudio() {
+  try { context = unlockAudioContext(context); } catch { /* audio is best effort */ }
+}
+
+/** One heartbeat: a low "lub" then a softer "dub", a little harder as it
+ * quickens. `live` is checked once audio is ready, so a beat that waited on an
+ * unlock never lands after lock-in, sound off or backgrounding. */
+export async function playHeartbeat(bpm: number, live: () => boolean) {
   const sound = await audio();
-  if (!sound) return;
+  if (!sound || !live()) return;
   const { ctx, out } = sound;
   const at = ctx.currentTime + 0.01;
   const strain = Math.min(1, Math.max(0, (bpm - 68) / 44));

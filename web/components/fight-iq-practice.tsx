@@ -13,6 +13,7 @@ import { useAppSession } from "@/components/auth-provider";
 import { LoadingCard } from "@/components/auth-guard";
 import { FightIQArena, FightIQSetResults, FightIQSummary } from "@/components/today/fight-iq-arena";
 import { InjuryDetailSheet } from "@/components/today/injury-detail-sheet";
+import { unlockFightIQAudio } from "@/lib/fight-iq-sound";
 import styles from "@/components/today/daily-watch-preview.module.css";
 
 const PRACTICE_KEY = "unlxck:fight-iq-practice:v1";
@@ -147,6 +148,7 @@ export function FightIQPracticeScreen() {
           markers={setMarkers(finished, results)} takeaway={setTakeaway(setQuestions, results)} workOn={areas.workOn}>
           <div className="today-action-row">
             <button type="button" className="cta" onClick={() => {
+              unlockFightIQAudio();
               // Remember the dismissal so a reload does not bring the results back.
               const log = readJson<DailyLog | null>(ids.day, isDailyLog, null);
               if (log?.day === day) writeJson(ids.day, { ...log, seen: log.keys.length });
@@ -167,6 +169,7 @@ export function FightIQPracticeScreen() {
         <FightIQSummary kicker="Full run" heading={improvement ?? "Run complete"} score={`${correct} of ${total} correct`}
           outcome={summaryOutcome(correct, total)} note="Every miss you fix here is one less wrong call in a fight." {...areas}>
           <button type="button" className="cta" onClick={() => {
+            unlockFightIQAudio();
             writeJson(ids.last, { correct, total, signature });
             writeJson(ids.answers, {});
             update({ answers: {}, index: 0, resting: false });
@@ -202,7 +205,10 @@ export function FightIQPracticeScreen() {
         <p className={styles.note}>Questions for your style are coming. Until then, these are from {practice.scope === "sport" ? "your sport" : "every sport"}.</p>
       )}
       {selected >= 0 && (
-        <button type="button" className="cta" onClick={() => update({ index: index + 1, resting: progress.complete && !last })}>
+        <button type="button" className="cta" onClick={() => {
+          unlockFightIQAudio();
+          update({ index: index + 1, resting: progress.complete && !last });
+        }}>
           {last ? "See results" : progress.complete ? "See your results" : "Next"}
         </button>
       )}

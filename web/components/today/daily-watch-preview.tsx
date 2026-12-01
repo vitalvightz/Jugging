@@ -7,6 +7,7 @@ import { useFadeThrough } from "@/components/fade-through";
 import { UNLOCK_TIMELINE } from "@/lib/brand/unlxck-mark";
 import { InjuryDetailSheet } from "./injury-detail-sheet";
 import { FightIQArena } from "./fight-iq-arena";
+import { unlockFightIQAudio } from "@/lib/fight-iq-sound";
 import styles from "./daily-watch-preview.module.css";
 
 const STUDIED_KEY = "unlxck:watch-studied:v1";
@@ -79,10 +80,14 @@ export function DailyWatchPreview({ watch, day, athleteId, locked, saving, revea
       </h2>
       {!locked && (
         <button type="button" className={styles.open} aria-label="Open today's Watch"
-          onClick={() => fadeThrough(() => {
-            if (!quiz) { markStudied(day, athleteId); setOpenedNow(true); }
-            setOpen(true);
-          })} />
+          onClick={() => {
+            // A Fight IQ question's heartbeat needs audio unlocked in this tap.
+            if (quiz) unlockFightIQAudio();
+            fadeThrough(() => {
+              if (!quiz) { markStudied(day, athleteId); setOpenedNow(true); }
+              setOpen(true);
+            });
+          }} />
       )}
       <div className={styles.study} data-locked={locked || undefined} data-reveal={reveal || undefined}
         style={{ "--reveal-duration": `${UNLOCK_TIMELINE.durationMs}ms` } as CSSProperties}>
