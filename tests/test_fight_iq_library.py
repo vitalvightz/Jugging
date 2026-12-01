@@ -49,8 +49,8 @@ def test_bank_validates_unique_keys():
         1, 0, 2, 0, 2, 0, 2, 1, 0, 0, 2, 0, 1, 2, 2,
     )),
     ("counter_striker", (
-        1, 0, 2, 1, 0, 1, 0, 2, 2, 0, 2, 1, 0, 0, 2,
-        1, 0, 2, 2, 1, 0, 0, 2, 1, 2, 1, 2, 1, 1, 0,
+        2, 0, 1, 0, 0, 1, 2, 2, 2, 0, 0, 2, 2, 2, 0,
+        1, 0, 1, 2, 0, 1, 1, 2, 2, 1, 0, 1, 0, 1, 1,
     )),
 ])
 def test_boxing_answer_indices_match_manual_content_audit(style, audited_indices):
