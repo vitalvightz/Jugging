@@ -6629,6 +6629,516 @@
       "correct_index": 0,
       "explanation": "Recognition and timely execution are distinct skills; practice should target the identified bottleneck.",
       "takeaway": "Train the missing link, not the whole system."
+    },
+    {
+      "key": "kickboxing.counter_striker.001",
+      "sport": "kickboxing",
+      "style": "counter_striker",
+      "category": "reading_the_opponent",
+      "difficulty": "foundational",
+      "title": "The jab rhythm",
+      "question": "An opponent repeats a jab at a regular pace but occasionally doubles it. What should you establish before committing to a counter?",
+      "options": [
+        "The average number of jabs per round",
+        "Whether the second jab is signalled by their movement",
+        "Whether their first jab is always their hardest punch"
+      ],
+      "correct_index": 1,
+      "explanation": "Reading the follow-up helps you distinguish a single attack from a sequence.",
+      "takeaway": "Read the sequence, not just the first strike."
+    },
+    {
+      "key": "kickboxing.counter_striker.002",
+      "sport": "kickboxing",
+      "style": "counter_striker",
+      "category": "reading_the_opponent",
+      "difficulty": "intermediate",
+      "title": "False opening",
+      "question": "An opponent drops their lead hand briefly but remains balanced and ready. What is the best interpretation?",
+      "options": [
+        "Treat the opening as unconfirmed until their response is tested",
+        "Assume their lead side is defensively weak",
+        "Commit whenever that hand drops, regardless of distance"
+      ],
+      "correct_index": 0,
+      "explanation": "A visible opening can be a bait rather than a genuine defensive failure.",
+      "takeaway": "Test openings before trusting them."
+    },
+    {
+      "key": "kickboxing.counter_striker.003",
+      "sport": "kickboxing",
+      "style": "counter_striker",
+      "category": "reading_the_opponent",
+      "difficulty": "advanced",
+      "title": "The delayed attack",
+      "question": "Your opponent pauses after a feint, and your usual immediate response is repeatedly out of time. What should change?",
+      "options": [
+        "Increase the power of the same immediate response",
+        "Use a longer combination whenever a feint appears",
+        "Wait for a more reliable commitment cue"
+      ],
+      "correct_index": 2,
+      "explanation": "A premature response gives a feint its value; a reliable cue improves timing.",
+      "takeaway": "React to commitment, not suggestion."
+    },
+    {
+      "key": "kickboxing.counter_striker.004",
+      "sport": "kickboxing",
+      "style": "counter_striker",
+      "category": "reading_the_opponent",
+      "difficulty": "intermediate",
+      "title": "Changing patterns",
+      "question": "A fighter who jabbed before every kick in round one begins using the same jab before punches in round two. Which adjustment is most useful?",
+      "options": [
+        "Continue predicting kicks from every jab",
+        "Stop reacting to the jab and watch only their feet",
+        "Keep multiple defensive responses available until the follow-up is clear"
+      ],
+      "correct_index": 2,
+      "explanation": "The initial cue no longer reliably identifies the second attack.",
+      "takeaway": "Update your read when the pattern changes."
+    },
+    {
+      "key": "kickboxing.counter_striker.005",
+      "sport": "kickboxing",
+      "style": "counter_striker",
+      "category": "reading_the_opponent",
+      "difficulty": "foundational",
+      "title": "Information quality",
+      "question": "Which observation gives the strongest basis for planning a counter?",
+      "options": [
+        "One dramatic mistake in a previous fight",
+        "A repeated response under similar distance and pressure conditions",
+        "A favourite technique listed on the opponent’s profile"
+      ],
+      "correct_index": 1,
+      "explanation": "Repeated context-specific behaviour is more informative than isolated examples.",
+      "takeaway": "Look for repeatable evidence."
+    },
+    {
+      "key": "kickboxing.counter_striker.006",
+      "sport": "kickboxing",
+      "style": "counter_striker",
+      "category": "defensive_choices",
+      "difficulty": "foundational",
+      "title": "Balanced defence",
+      "question": "You evade a punch but finish with your feet crossed. What is the immediate priority?",
+      "options": [
+        "Recover a balanced stance before extending the exchange",
+        "Throw a combination before the opponent resets",
+        "Continue retreating with the same crossed stance"
+      ],
+      "correct_index": 0,
+      "explanation": "An unstable base limits both effective offence and the ability to defend again.",
+      "takeaway": "Balance makes defence usable."
+    },
+    {
+      "key": "kickboxing.counter_striker.007",
+      "sport": "kickboxing",
+      "style": "counter_striker",
+      "category": "defensive_choices",
+      "difficulty": "intermediate",
+      "title": "Kick awareness",
+      "question": "Your boxing-style head movement works against punches but exposes you to kicks in sparring. What is the best adjustment?",
+      "options": [
+        "Make every slip deeper to create more distance from the punch",
+        "Replace all head movement with a stationary high guard",
+        "Use smaller movements that preserve posture and awareness of kicking range"
+      ],
+      "correct_index": 2,
+      "explanation": "Kickboxing requires defence that accounts for both hand and leg attacks.",
+      "takeaway": "Defend the whole ruleset."
+    },
+    {
+      "key": "kickboxing.counter_striker.008",
+      "sport": "kickboxing",
+      "style": "counter_striker",
+      "category": "defensive_choices",
+      "difficulty": "advanced",
+      "title": "Second attack",
+      "question": "You successfully block the first strike of a combination but often concede the next one. What is the priority in technical sparring?",
+      "options": [
+        "Maintain defensive readiness through the entire exchange",
+        "Increase the speed of your first block alone",
+        "Commit to a counter as soon as the first block lands"
+      ],
+      "correct_index": 0,
+      "explanation": "A successful initial defence does not establish that the sequence has ended.",
+      "takeaway": "One block is not the end of an exchange."
+    },
+    {
+      "key": "kickboxing.counter_striker.009",
+      "sport": "kickboxing",
+      "style": "counter_striker",
+      "category": "defensive_choices",
+      "difficulty": "foundational",
+      "title": "Distance after defence",
+      "question": "You move away from an attack and find yourself outside your own effective range. What should you do?",
+      "options": [
+        "Reach with a longer punch from the current position",
+        "Re-establish useful distance rather than force a reply",
+        "Increase the number of strikes to compensate for distance"
+      ],
+      "correct_index": 1,
+      "explanation": "A reply that cannot reach cleanly wastes effort and may compromise balance.",
+      "takeaway": "Counter from a position that supports it."
+    },
+    {
+      "key": "kickboxing.counter_striker.010",
+      "sport": "kickboxing",
+      "style": "counter_striker",
+      "category": "defensive_choices",
+      "difficulty": "advanced",
+      "title": "Legal response",
+      "question": "Your coach suggests a kick-catching response you have seen in another combat sport. What should you confirm first?",
+      "options": [
+        "Whether the opponent uses kicks frequently enough",
+        "Whether the specific competition rules allow it",
+        "Whether the response works with your preferred stance"
+      ],
+      "correct_index": 1,
+      "explanation": "Leg-catching restrictions vary between kickboxing organisations and disciplines.",
+      "takeaway": "Check legality before building a tactic."
+    },
+    {
+      "key": "kickboxing.counter_striker.011",
+      "sport": "kickboxing",
+      "style": "counter_striker",
+      "category": "timing_and_initiative",
+      "difficulty": "foundational",
+      "title": "Waiting too long",
+      "question": "Your defence is reliable but you rarely produce any legal scoring attacks. What is the main tactical problem?",
+      "options": [
+        "Your defence needs to become more physically demanding",
+        "You need to wait for a more dramatic mistake every time",
+        "Defensive success is not being converted into effective offence"
+      ],
+      "correct_index": 2,
+      "explanation": "Avoiding attacks alone may leave the opponent ahead on effective scoring actions.",
+      "takeaway": "Make defensive success count."
+    },
+    {
+      "key": "kickboxing.counter_striker.012",
+      "sport": "kickboxing",
+      "style": "counter_striker",
+      "category": "timing_and_initiative",
+      "difficulty": "intermediate",
+      "title": "The quiet opponent",
+      "question": "An opponent refuses to initiate and you are both inactive. What is the best adjustment?",
+      "options": [
+        "Use controlled initiative to gather a response and create an exchange",
+        "Maintain the same waiting strategy for the whole round",
+        "Increase movement without presenting any credible offensive threat"
+      ],
+      "correct_index": 0,
+      "explanation": "A counter-oriented fighter still needs ways to create useful reactions.",
+      "takeaway": "Create opportunities when none arrive."
+    },
+    {
+      "key": "kickboxing.counter_striker.013",
+      "sport": "kickboxing",
+      "style": "counter_striker",
+      "category": "timing_and_initiative",
+      "difficulty": "advanced",
+      "title": "Uncertain timing",
+      "question": "A fast opponent varies the interval between attacks. Your predetermined counter timing keeps failing. What should you practise?",
+      "options": [
+        "Repeating the same fixed rhythm at higher speed",
+        "Responding to variable attack cues in controlled partner drills",
+        "Predicting attacks from the round clock"
+      ],
+      "correct_index": 1,
+      "explanation": "Variable practice develops responses to actual cues rather than rehearsed timing alone.",
+      "takeaway": "Train the read as well as the response."
+    },
+    {
+      "key": "kickboxing.counter_striker.014",
+      "sport": "kickboxing",
+      "style": "counter_striker",
+      "category": "timing_and_initiative",
+      "difficulty": "intermediate",
+      "title": "The reset",
+      "question": "Your opponent has already recovered their stance by the time you begin your usual reply. What should you recognise?",
+      "options": [
+        "The original counter opportunity may have closed",
+        "The original opening remains valid until you attack",
+        "A longer sequence will recreate the original timing automatically"
+      ],
+      "correct_index": 0,
+      "explanation": "Once the opponent resets, the exchange becomes a new situation.",
+      "takeaway": "Do not chase an expired opportunity."
+    },
+    {
+      "key": "kickboxing.counter_striker.015",
+      "sport": "kickboxing",
+      "style": "counter_striker",
+      "category": "timing_and_initiative",
+      "difficulty": "advanced",
+      "title": "Controlled bait",
+      "question": "You want to learn whether an opponent reacts to a feint in a technical session. What makes the test most useful?",
+      "options": [
+        "Change stance, speed and distance simultaneously",
+        "Repeat the feint without observing the reaction",
+        "Change one cue at a time while retaining a safe defensive position"
+      ],
+      "correct_index": 2,
+      "explanation": "A controlled test makes it easier to identify what caused the response.",
+      "takeaway": "Probe with purpose."
+    },
+    {
+      "key": "kickboxing.counter_striker.016",
+      "sport": "kickboxing",
+      "style": "counter_striker",
+      "category": "ring_positioning",
+      "difficulty": "foundational",
+      "title": "Space behind you",
+      "question": "You are defending well in the centre but find the same retreating response fails near the ropes. Why?",
+      "options": [
+        "The boundary removes the space your defence depends on",
+        "The ropes change which strikes are legal",
+        "Your opponent automatically gains a scoring advantage at the ropes"
+      ],
+      "correct_index": 0,
+      "explanation": "A movement strategy depends on available space, which changes near a boundary.",
+      "takeaway": "Know your available space."
+    },
+    {
+      "key": "kickboxing.counter_striker.017",
+      "sport": "kickboxing",
+      "style": "counter_striker",
+      "category": "ring_positioning",
+      "difficulty": "intermediate",
+      "title": "Centre after exchange",
+      "question": "After a successful exchange, your opponent moves away and you have a clear path toward centre. What is a useful default?",
+      "options": [
+        "Follow immediately even if your feet are not set",
+        "Remain near the boundary to invite another attack",
+        "Recover a balanced position with room to move"
+      ],
+      "correct_index": 2,
+      "explanation": "A neutral position with space preserves more defensive and offensive options.",
+      "takeaway": "Reset where you have choices."
+    },
+    {
+      "key": "kickboxing.counter_striker.018",
+      "sport": "kickboxing",
+      "style": "counter_striker",
+      "category": "ring_positioning",
+      "difficulty": "advanced",
+      "title": "Following versus controlling",
+      "question": "An opponent circles after every missed attack and you repeatedly follow them into poor positions. What should you evaluate?",
+      "options": [
+        "Whether you match their exact number of steps",
+        "Whether your movement preserves useful range and ring position",
+        "Whether your follow-up is long enough to continue the chase"
+      ],
+      "correct_index": 1,
+      "explanation": "Following movement without positional awareness can sacrifice a good defensive base.",
+      "takeaway": "Control your position, not their footsteps."
+    },
+    {
+      "key": "kickboxing.counter_striker.019",
+      "sport": "kickboxing",
+      "style": "counter_striker",
+      "category": "ring_positioning",
+      "difficulty": "intermediate",
+      "title": "No exit",
+      "question": "You are close to a corner and your usual exit is unavailable. Which training constraint is most useful?",
+      "options": [
+        "Increase the speed of the same exit regardless of available space",
+        "Practise only in open space until the usual exit feels automatic",
+        "Practise recognising boundaries and choosing among safe legal exits"
+      ],
+      "correct_index": 2,
+      "explanation": "Boundary-specific drills teach selection rather than reliance on one movement pattern.",
+      "takeaway": "Train choices under space constraints."
+    },
+    {
+      "key": "kickboxing.counter_striker.020",
+      "sport": "kickboxing",
+      "style": "counter_striker",
+      "category": "ring_positioning",
+      "difficulty": "foundational",
+      "title": "Stance switch near ropes",
+      "question": "You switch stance to move away from pressure but lose balance beside the ropes. What should your coach assess first?",
+      "options": [
+        "Whether the switch preserves stability and awareness of available space",
+        "Whether your stance switch looks unpredictable",
+        "Whether you can switch more often per round"
+      ],
+      "correct_index": 0,
+      "explanation": "A stance change is useful only when it improves the situation without sacrificing control.",
+      "takeaway": "Position comes before novelty."
+    },
+    {
+      "key": "kickboxing.counter_striker.021",
+      "sport": "kickboxing",
+      "style": "counter_striker",
+      "category": "adaptation_and_scoring",
+      "difficulty": "foundational",
+      "title": "The blocked reply",
+      "question": "You land several replies on the opponent’s guard, while they land fewer clean legal strikes. What should you review?",
+      "options": [
+        "Only the total number of attempted replies",
+        "The quality of clean scoring actions under your ruleset",
+        "Only the amount of time you spend advancing"
+      ],
+      "correct_index": 1,
+      "explanation": "Blocked attempts are not equivalent to effective legal scoring actions.",
+      "takeaway": "Count quality, not just activity."
+    },
+    {
+      "key": "kickboxing.counter_striker.022",
+      "sport": "kickboxing",
+      "style": "counter_striker",
+      "category": "adaptation_and_scoring",
+      "difficulty": "advanced",
+      "title": "The late round",
+      "question": "Your corner believes you are behind in a close final round. The opponent is avoiding exchanges. Which change is sensible?",
+      "options": [
+        "Increase controlled initiative while keeping defensive responsibility",
+        "Wait for the opponent to offer the same opportunities as earlier",
+        "Increase attack length regardless of balance or distance"
+      ],
+      "correct_index": 0,
+      "explanation": "The tactical risk of inactivity changes when you likely need to improve the score.",
+      "takeaway": "Adapt initiative to the competitive situation."
+    },
+    {
+      "key": "kickboxing.counter_striker.023",
+      "sport": "kickboxing",
+      "style": "counter_striker",
+      "category": "adaptation_and_scoring",
+      "difficulty": "advanced",
+      "title": "Successful but costly",
+      "question": "Your preferred counter produces a clean score but you consistently concede a clean reply. What should the review focus on?",
+      "options": [
+        "The number of times your first response succeeds",
+        "The net effectiveness and defensive cost of the full exchange",
+        "The power of your first response alone"
+      ],
+      "correct_index": 1,
+      "explanation": "Evaluating only the first scoring action hides the cost of what follows.",
+      "takeaway": "Review the whole exchange."
+    },
+    {
+      "key": "kickboxing.counter_striker.024",
+      "sport": "kickboxing",
+      "style": "counter_striker",
+      "category": "adaptation_and_scoring",
+      "difficulty": "intermediate",
+      "title": "Corner feedback",
+      "question": "Your coach says you are reacting to every feint and losing initiative. Which between-round instruction is most useful?",
+      "options": [
+        "Try to respond even faster to every visible movement",
+        "Change every preferred response at the same time",
+        "Choose a clear commitment cue and maintain your base when uncertain"
+      ],
+      "correct_index": 2,
+      "explanation": "One actionable cue is easier to apply under pressure than multiple broad changes.",
+      "takeaway": "Simplify the adjustment."
+    },
+    {
+      "key": "kickboxing.counter_striker.025",
+      "sport": "kickboxing",
+      "style": "counter_striker",
+      "category": "adaptation_and_scoring",
+      "difficulty": "foundational",
+      "title": "Ruleset transfer",
+      "question": "You move from low-kick competition to a discipline restricting leg attacks. How should you adapt your preparation?",
+      "options": [
+        "Rebuild your choices around the permitted targets and scoring criteria",
+        "Keep the same response selection and change only the power",
+        "Assume all techniques are permitted if used defensively"
+      ],
+      "correct_index": 0,
+      "explanation": "Different disciplines change legal targets and the value of tactical choices.",
+      "takeaway": "Prepare for the actual rules."
+    },
+    {
+      "key": "kickboxing.counter_striker.026",
+      "sport": "kickboxing",
+      "style": "counter_striker",
+      "category": "practice_and_fatigue",
+      "difficulty": "intermediate",
+      "title": "Late-session timing",
+      "question": "Your counter timing deteriorates in the final sparring round and you start guessing. What is the most useful coaching response?",
+      "options": [
+        "Increase intensity until guessing becomes faster",
+        "Add more simultaneous attack options immediately",
+        "Reduce task complexity and restore reliable cue recognition"
+      ],
+      "correct_index": 2,
+      "explanation": "Fatigue can reduce decision quality; controlled progression preserves useful learning.",
+      "takeaway": "Quality first when timing breaks down."
+    },
+    {
+      "key": "kickboxing.counter_striker.027",
+      "sport": "kickboxing",
+      "style": "counter_striker",
+      "category": "practice_and_fatigue",
+      "difficulty": "foundational",
+      "title": "Pad versus partner",
+      "question": "You execute a counter perfectly when a pad holder announces the attack but struggle against an unpredictable partner. What is missing?",
+      "options": [
+        "More repetitions of the announced sequence alone",
+        "Representative practice linking perception to the response",
+        "A heavier pad to increase striking resistance"
+      ],
+      "correct_index": 1,
+      "explanation": "Knowing the attack in advance removes the decision problem present in competition.",
+      "takeaway": "Practise recognition, not choreography alone."
+    },
+    {
+      "key": "kickboxing.counter_striker.028",
+      "sport": "kickboxing",
+      "style": "counter_striker",
+      "category": "practice_and_fatigue",
+      "difficulty": "advanced",
+      "title": "Video review",
+      "question": "Which measure best captures improvement in a counter-striking drill?",
+      "options": [
+        "The total number of responses regardless of opportunity",
+        "Clean legal responses per genuine opportunity, with defensive errors recorded",
+        "The loudness of contact during each response"
+      ],
+      "correct_index": 1,
+      "explanation": "Opportunity-based measures distinguish better decisions from simply doing more work.",
+      "takeaway": "Measure decisions and outcomes together."
+    },
+    {
+      "key": "kickboxing.counter_striker.029",
+      "sport": "kickboxing",
+      "style": "counter_striker",
+      "category": "practice_and_fatigue",
+      "difficulty": "intermediate",
+      "title": "Sparring intensity",
+      "question": "You are learning to recognise unfamiliar attacks and keep freezing in high-intensity sparring. What is the best next progression?",
+      "options": [
+        "Maintain maximal intensity until freezing disappears",
+        "Remove all partner variation and train exclusively on bags",
+        "Use controlled partner intensity and increase uncertainty gradually"
+      ],
+      "correct_index": 2,
+      "explanation": "Manageable pressure allows perception and decision skills to develop before complexity increases.",
+      "takeaway": "Build recognition under progressive pressure."
+    },
+    {
+      "key": "kickboxing.counter_striker.030",
+      "sport": "kickboxing",
+      "style": "counter_striker",
+      "category": "practice_and_fatigue",
+      "difficulty": "advanced",
+      "title": "One successful round",
+      "question": "A new response works repeatedly against one partner in a single round. What is the best next test?",
+      "options": [
+        "Try it against different partners and ranges under controlled conditions",
+        "Treat it as universally reliable and remove other responses",
+        "Judge it solely by whether it worked on the first partner"
+      ],
+      "correct_index": 0,
+      "explanation": "Transfer requires testing the decision across realistic variation.",
+      "takeaway": "A good response must survive changing conditions."
     }
   ]
 }
