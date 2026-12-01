@@ -66,6 +66,14 @@ test("five questions make a set that ends on its own results screen", async ({ p
   for (const n of [1, 2, 3]) {
     await answer(page, n, true);
     lines.push(await dialog.getByRole("heading", { level: 1 }).innerText());
+    if (n === 1) {
+      // The result heading takes focus for screen readers, without a focus ring.
+      const verdict = dialog.getByRole("heading", { level: 1 });
+      await expect(verdict).toBeFocused();
+      expect(await verdict.evaluate(el => getComputedStyle(el).outlineStyle)).toBe("none");
+      // The emblem idles in place: the frame light and the sights keep running.
+      expect(await dialog.locator("svg[data-outcome] path").nth(1).evaluate(el => getComputedStyle(el).animationName)).toMatch(/frame-scan$/);
+    }
     await expect(markers.nth(n - 1)).toHaveAttribute("data-state", "correct");
     await page.getByRole("button", { name: "Next" }).click();
   }

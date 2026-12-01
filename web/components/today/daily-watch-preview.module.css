@@ -208,9 +208,16 @@
 .bar button { background: transparent; color: var(--text-primary); border: 0; min-height: 44px; cursor: pointer; }
 .meta { text-transform: uppercase; }
 .hero {
-  display: grid; place-items: center; min-height: clamp(110px, 17vh, 160px);
+  position: relative; display: grid; place-items: center; min-height: clamp(110px, 17vh, 160px);
+}
+/* The glow sits on its own layer so it can breathe without moving the emblem. */
+.hero::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(ellipse at center, color-mix(in srgb, var(--brand-red) 15%, transparent), transparent 66%);
 }
+.hero svg { position: relative; }
+/* A short band of light that travels round the outer frame; hidden when still. */
+.scan { stroke-dasharray: .14 .86; stroke-dashoffset: 0; opacity: 0; }
 .hero svg { width: 105px; height: 105px; color: var(--brand-red); }
 .hero svg[data-outcome="correct"], .right { color: var(--success-ink); }
 .hero svg[data-outcome="incorrect"] { color: var(--danger-ink); }
@@ -228,13 +235,19 @@
 .arena > :global(.today-action-row), .arena > :global(.cta) { margin-top: 20px; }
 .takeaway { border-inline-start: 3px solid var(--brand-red); padding-inline-start: 12px; font-size: 1.15rem; font-weight: 700; }
 @media (prefers-reduced-motion: no-preference) {
-  .hero svg[data-outcome="ready"] .sights { transform-origin: center; animation: sight 2.4s ease-in-out 2; }
+  /* Idle motion that never moves the emblem: the glow breathes, the sights
+     breathe in and out, and a light runs round the frame. */
+  .hero::before { animation: hero-glow 3.6s ease-in-out infinite; }
+  .hero svg .sights { transform-box: view-box; transform-origin: center; animation: sight 3.2s ease-in-out infinite; }
+  .scan { opacity: .75; animation: frame-scan 4.8s linear infinite; }
   .hero svg[data-outcome="correct"] { animation: confirm .45s ease-out; }
   .check { stroke-dasharray: 1; animation: draw .35s ease-out; }
   .hero svg[data-outcome="incorrect"] { animation: recenter .46s ease-out; }
   .rule::before { transition: width .32s ease; }
 }
-@keyframes sight { 50% { transform: scale(.88); } }
+@keyframes sight { 50% { transform: scale(.9); } }
+@keyframes hero-glow { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes frame-scan { to { stroke-dashoffset: -1; } }
 @keyframes confirm { from { transform: scale(.88); } 55% { transform: scale(1.09); } }
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes recenter { 25% { transform: translateX(-6px) rotate(-5deg); } 65% { transform: translateX(2px) rotate(2deg); } }
@@ -259,7 +272,9 @@
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .arena .unlock { display: grid; place-items: center; min-height: clamp(120px, 18vh, 170px); color: var(--brand-red);
   background: radial-gradient(ellipse at center, color-mix(in srgb, var(--brand-red) 18%, transparent), transparent 66%); }
-.briefing h1.score { margin: 4px 0 0; font: 800 clamp(76px, 21vw, 132px)/.9 var(--font-numeric); letter-spacing: 0; }
+.briefing h1.score { margin: 4px 0 0; font: 700 clamp(68px, 19vw, 119px)/.9 var(--font-numeric); letter-spacing: .02em; }
+/* The number leads; the % sits smaller beside it. */
+.score .percent { font-size: .65em; letter-spacing: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .markers li { transition: background-color 220ms ease; }
   .markers li[data-state="current"] { animation: marker-pulse 1.4s ease-in-out infinite; }
@@ -267,6 +282,12 @@
   .result .score { transition: opacity 240ms ease-out, transform 320ms cubic-bezier(.2, 1.4, .4, 1); }
 }
 @keyframes marker-pulse { 50% { opacity: .45; } }
+/* Like the X on the public home page: the mark unlocks in brand red, then
+   settles to the text colour once the unlock has played. */
+@keyframes mark-settle { from { color: var(--brand-red); } to { color: var(--text-primary); } }
+@media (prefers-reduced-motion: no-preference) {
+  .arena .unlock { animation: mark-settle 2.6s ease-in-out .95s both; }
+}
 @keyframes gold-sheen { 0%, 35% { background-position: 100% 0; } 85%, 100% { background-position: 0 0; } }
 @media (prefers-reduced-motion: no-preference) {
   .markers li[data-state="correct"], .briefing h1.score { animation: gold-sheen 3.6s ease-in-out infinite; }
