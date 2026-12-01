@@ -1019,6 +1019,516 @@
       "correct_index": 0,
       "explanation": "A counter-striker still needs to influence the exchange. Controlled initiative creates opportunities when the opponent will not provide them voluntarily.",
       "takeaway": "Counter-striking is not passive waiting."
+    },
+    {
+      "key": "boxing.brawler.001",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "ring_cutting",
+      "difficulty": "foundational",
+      "title": "Close the door",
+      "question": "A mobile opponent circles away whenever you walk directly towards them. What should you change first?",
+      "options": [
+        "Close the distance with a longer straight step",
+        "Follow their exact path with quicker steps",
+        "Step across their escape path while maintaining your stance"
+      ],
+      "correct_index": 2,
+      "explanation": "Following the same path leaves the opponent in control of direction. An angled approach can reduce their available space without sacrificing balance.",
+      "takeaway": "Control where they can move."
+    },
+    {
+      "key": "boxing.brawler.002",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "ring_cutting",
+      "difficulty": "intermediate",
+      "title": "Hold the centre",
+      "question": "Your opponent circles near the ropes. Following them takes you farther from the centre and gives them open space. What is the better route?",
+      "options": [
+        "Take the shorter inside route to intercept their movement",
+        "Match their route along the ropes",
+        "Move directly towards their current position"
+      ],
+      "correct_index": 0,
+      "explanation": "The inside route can cover less ground and preserve central control. You can restrict movement without matching every step.",
+      "takeaway": "Win position before chasing distance."
+    },
+    {
+      "key": "boxing.brawler.003",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "ring_cutting",
+      "difficulty": "advanced",
+      "title": "The false exit",
+      "question": "A trapped opponent shows a step to your right, but twice has reversed direction when you commit across. What adjustment best limits both exits?",
+      "options": [
+        "Close straight in as soon as they show movement",
+        "Use a smaller cutting step and retain balance to redirect",
+        "Commit earlier to the direction of their first step"
+      ],
+      "correct_index": 1,
+      "explanation": "A large commitment gives the reversal room to succeed. A controlled step preserves the ability to respond to the actual escape.",
+      "takeaway": "Contain the opponent without committing to the bait."
+    },
+    {
+      "key": "boxing.brawler.004",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "ring_cutting",
+      "difficulty": "foundational",
+      "title": "Room to work",
+      "question": "You have moved your opponent near a corner. They can still pivot past you whenever you crowd them. What should you prioritise?",
+      "options": [
+        "Move chest-to-chest before they turn",
+        "Maintain a usable punching distance while covering the exit",
+        "Throw a longer combination while stepping directly forward"
+      ],
+      "correct_index": 1,
+      "explanation": "Crowding can remove your own punching space and make an escape easier. Containment matters more than being as close as possible.",
+      "takeaway": "Close the exit, not just the distance."
+    },
+    {
+      "key": "boxing.brawler.005",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "ring_cutting",
+      "difficulty": "intermediate",
+      "title": "Pressure without punches",
+      "question": "The opponent is near the ropes, but every long combination lets them escape during your recovery. What should you try between attacks?",
+      "options": [
+        "Retreat to the centre after each combination",
+        "Increase combination length to occupy their guard",
+        "Use balanced positioning and credible threats to maintain containment"
+      ],
+      "correct_index": 2,
+      "explanation": "Pressure can continue through position and threatening movement. This reduces the need to attack continuously and preserves control between exchanges.",
+      "takeaway": "Make your position do some of the work."
+    },
+    {
+      "key": "boxing.brawler.006",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "protected_entries",
+      "difficulty": "advanced",
+      "title": "The second line",
+      "question": "A taller boxer jabs as you approach, then throws a rear straight whenever you slip the jab and step in. What should your entry account for?",
+      "options": [
+        "A larger slip against the initial jab alone",
+        "A faster entry along the same line after the slip",
+        "The rear-hand follow-up as well as the initial jab"
+      ],
+      "correct_index": 2,
+      "explanation": "The first defence does not resolve the whole sequence. The entry needs to leave you protected against the observed follow-up.",
+      "takeaway": "Enter against the sequence, not a single punch."
+    },
+    {
+      "key": "boxing.brawler.007",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "protected_entries",
+      "difficulty": "foundational",
+      "title": "Earn the entry",
+      "question": "Your shorter reach leaves you taking clean jabs before you can start your close-range work. What should you develop first?",
+      "options": [
+        "A higher punch output once you arrive inside",
+        "A longer stride with your hands already prepared to punch",
+        "A balanced approach behind a jab or compact defence"
+      ],
+      "correct_index": 2,
+      "explanation": "The problem occurs before close range. A protected approach improves the chance of reaching your preferred position with your stance intact.",
+      "takeaway": "Solve the entry before the exchange."
+    },
+    {
+      "key": "boxing.brawler.008",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "protected_entries",
+      "difficulty": "intermediate",
+      "title": "Two distances",
+      "question": "Your first step brings you into the opponent’s jab range but not your own effective range. What should you avoid doing there?",
+      "options": [
+        "Using a guarded probe before the next step",
+        "Resetting if the route inside closes",
+        "Stopping unprotected at the end of their reach"
+      ],
+      "correct_index": 2,
+      "explanation": "Remaining in the opponent’s scoring range without a usable response gives them the advantage. Keep the approach protected or leave that range.",
+      "takeaway": "Do not dwell in their ideal range."
+    },
+    {
+      "key": "boxing.brawler.009",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "protected_entries",
+      "difficulty": "advanced",
+      "title": "Break the entry script",
+      "question": "Your double jab gets you close, but the opponent has started anticipating its second beat with a counter. What is the most useful change?",
+      "options": [
+        "Replace the double jab with the same single jab every time",
+        "Increase both jabs to maximum effort",
+        "Vary the second beat and advance only when the route is protected"
+      ],
+      "correct_index": 2,
+      "explanation": "The counter is linked to a repeatable entry rhythm. Changing the continuation can disrupt that read while retaining defensive options.",
+      "takeaway": "Keep the entry credible but unpredictable."
+    },
+    {
+      "key": "boxing.brawler.010",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "protected_entries",
+      "difficulty": "foundational",
+      "title": "Feet underneath",
+      "question": "You reach close range, but your rear foot is left far behind and you struggle to throw or defend. What should you correct?",
+      "options": [
+        "Bring the rear foot into a functional stance as you advance",
+        "Stay in the long stance until the opponent backs away",
+        "Reach farther with the lead hand before moving the rear foot"
+      ],
+      "correct_index": 0,
+      "explanation": "Arriving with a stable base lets you use the position. Closing distance is insufficient if your feet cannot support the next action.",
+      "takeaway": "Arrive ready to box."
+    },
+    {
+      "key": "boxing.brawler.011",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "pocket_positioning",
+      "difficulty": "intermediate",
+      "title": "Too close to score",
+      "question": "Your opponent closes the gap after your entry. Your compact punches are now smothered and neither hand has a clear scoring line. What is the best legal adjustment?",
+      "options": [
+        "Use wider swings from the same position",
+        "Remain square and increase arm effort",
+        "Reposition your feet slightly to recover usable punching space"
+      ],
+      "correct_index": 2,
+      "explanation": "A small positional change can restore room to punch without turning the exchange into wrestling.",
+      "takeaway": "Inside range still needs space."
+    },
+    {
+      "key": "boxing.brawler.012",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "pocket_positioning",
+      "difficulty": "advanced",
+      "title": "Against the long hook",
+      "question": "A taller opponent creates space for a wide hook by stepping back during inside exchanges. What should guide your next move?",
+      "options": [
+        "Their actual distance and whether you can remain protected while following",
+        "Matching every backward step at their speed",
+        "Staying planted and finishing your planned combination"
+      ],
+      "correct_index": 0,
+      "explanation": "The opponent is changing the range during the exchange. Continuing a fixed combination can leave you exposed once its original distance disappears.",
+      "takeaway": "Recalculate the pocket as it changes."
+    },
+    {
+      "key": "boxing.brawler.013",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "pocket_positioning",
+      "difficulty": "foundational",
+      "title": "Compact work",
+      "question": "At close range your wide punches repeatedly collide with the opponent’s arms before reaching a legal target. What adjustment fits the distance?",
+      "options": [
+        "Shorten the punching path while retaining balance and guard",
+        "Increase the swing to reach around the arms",
+        "Step forward again before every punch"
+      ],
+      "correct_index": 0,
+      "explanation": "Compact punching reduces the space required to deliver a scoring action. Wider swings may be poorly suited to a crowded exchange.",
+      "takeaway": "Fit the punch to the available room."
+    },
+    {
+      "key": "boxing.brawler.014",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "pocket_positioning",
+      "difficulty": "intermediate",
+      "title": "Find the angle",
+      "question": "The opponent blocks your compact punches while both of you face directly towards each other. A small step to the side is available. What should you test?",
+      "options": [
+        "Step straight back beyond both fighters’ range",
+        "Change your alignment with a balanced step before selecting the next shot",
+        "Throw the same sequence harder from the same angle"
+      ],
+      "correct_index": 1,
+      "explanation": "Changing alignment can create a different scoring line without surrendering close-range control. The next action should depend on what becomes available.",
+      "takeaway": "Create the line before forcing the shot."
+    },
+    {
+      "key": "boxing.brawler.015",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "pocket_positioning",
+      "difficulty": "advanced",
+      "title": "The forced break",
+      "question": "An opponent repeatedly ties you up when you enter chest-to-chest. The referee separates you and your pressure starts over. What is the better tactical adjustment?",
+      "options": [
+        "Stay at their longest jab range for the remainder of the round",
+        "Work at a slightly longer usable range before they can smother you",
+        "Enter deeper and continue trying to punch during the hold"
+      ],
+      "correct_index": 1,
+      "explanation": "A modest change in working distance can preserve scoring space and reduce repeated clinches. Obey the referee whenever a break is called.",
+      "takeaway": "Do not confuse crowding with control."
+    },
+    {
+      "key": "boxing.brawler.016",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "combination_selection",
+      "difficulty": "foundational",
+      "title": "Read the shell",
+      "question": "An opponent raises both gloves high whenever you jab, leaving a legal body target available. What is the best next decision?",
+      "options": [
+        "Repeat the same head shot into their gloves",
+        "Select the available body shot while keeping your own guard",
+        "Wait for their guard to lower before doing anything"
+      ],
+      "correct_index": 1,
+      "explanation": "The defensive reaction changes which target is available. Choose the opening rather than continuing a predetermined sequence.",
+      "takeaway": "Let their guard guide your target."
+    },
+    {
+      "key": "boxing.brawler.017",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "combination_selection",
+      "difficulty": "intermediate",
+      "title": "Change levels",
+      "question": "Your opponent lowers an elbow after a clean body shot, briefly exposing a legal head target. You remain balanced. What should guide your follow-up?",
+      "options": [
+        "The target you planned to attack before entering",
+        "A fixed number of body punches before changing levels",
+        "The opening created by their defensive reaction"
+      ],
+      "correct_index": 2,
+      "explanation": "The first scoring action can alter the defensive shape. A responsive follow-up uses that change rather than treating the combination as a script.",
+      "takeaway": "Read what the first shot changes."
+    },
+    {
+      "key": "boxing.brawler.018",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "combination_selection",
+      "difficulty": "advanced",
+      "title": "The guarded invitation",
+      "question": "An opponent appears to leave a body opening, but twice has countered your immediate body shot with a short hook. What is the best adjustment?",
+      "options": [
+        "Attack the same body opening with greater commitment",
+        "Test the apparent opening with a credible setup while remaining protected",
+        "Switch to a long head combination immediately on entry"
+      ],
+      "correct_index": 1,
+      "explanation": "The apparent opening may be an invitation to a counter. A lower-commitment test gives information before repeating the exposed action.",
+      "takeaway": "An opening can also be a trap."
+    },
+    {
+      "key": "boxing.brawler.019",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "combination_selection",
+      "difficulty": "foundational",
+      "title": "Stop at the opening",
+      "question": "Your first two punches land, but the next two consistently hit the guard after the opponent recovers. What should you change?",
+      "options": [
+        "Start each combination with the last two punches instead",
+        "Finish the shorter scoring combination and reset",
+        "Keep four punches but make the final two harder"
+      ],
+      "correct_index": 1,
+      "explanation": "The useful scoring window has already closed. A shorter sequence preserves defensive readiness and reduces wasted work.",
+      "takeaway": "Count openings, not punches."
+    },
+    {
+      "key": "boxing.brawler.020",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "combination_selection",
+      "difficulty": "intermediate",
+      "title": "Make the guard move",
+      "question": "Your opponent blocks every powerful opening punch, but responds to lighter jabs by shifting their gloves. How can you use that information?",
+      "options": [
+        "Use a controlled probe to create or identify the next scoring line",
+        "Abandon the jab and attack without preparation",
+        "Commit maximum effort to the first punch of each combination"
+      ],
+      "correct_index": 0,
+      "explanation": "A lighter preparatory action can reveal or move the guard without demanding the same commitment as a power shot.",
+      "takeaway": "Not every punch needs maximum power."
+    },
+    {
+      "key": "boxing.brawler.021",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "defensive_pressure",
+      "difficulty": "advanced",
+      "title": "The return inside",
+      "question": "Your opponent counters midway through your long combinations whenever your shoulders become heavily loaded. What should you build into your attack?",
+      "options": [
+        "Shorter sequences with protected recovery points",
+        "A faster finish to the same uninterrupted sequence",
+        "A heavier first punch to discourage every return"
+      ],
+      "correct_index": 0,
+      "explanation": "The counter exploits a predictable period of reduced defensive readiness. Shorter sequences provide opportunities to defend and reassess.",
+      "takeaway": "Keep defence available during offence."
+    },
+    {
+      "key": "boxing.brawler.022",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "defensive_pressure",
+      "difficulty": "foundational",
+      "title": "Guard on the way in",
+      "question": "You block the first jab during an entry but drop your spare glove when preparing your own punch. You are repeatedly caught by the follow-up. What needs correcting?",
+      "options": [
+        "Throw the first punch sooner with both hands low",
+        "Widen the stance to brace for the follow-up",
+        "Keep the non-punching hand ready to protect during the entry"
+      ],
+      "correct_index": 2,
+      "explanation": "The observed opening is caused by loss of guard. Preserving protection as you prepare to score addresses the problem directly.",
+      "takeaway": "Do not trade protection for preparation."
+    },
+    {
+      "key": "boxing.brawler.023",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "defensive_pressure",
+      "difficulty": "intermediate",
+      "title": "Move with purpose",
+      "question": "You use continuous head movement while advancing, but sometimes move into the opponent’s follow-up because you repeat the same pattern. What should change?",
+      "options": [
+        "Make every weave deeper while maintaining the same rhythm",
+        "Increase the number of slips between each step",
+        "Link compact defensive movements to the actual threats"
+      ],
+      "correct_index": 2,
+      "explanation": "Repeated movement can become a timing cue. Defensive movement should fit the attack and leave you able to see and respond.",
+      "takeaway": "Make defence responsive, not decorative."
+    },
+    {
+      "key": "boxing.brawler.024",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "defensive_pressure",
+      "difficulty": "advanced",
+      "title": "When they meet you",
+      "question": "An opponent stops retreating and begins meeting your forward steps with clean counters. Your usual approach is losing exchanges. What is the best adaptation?",
+      "options": [
+        "Pause the automatic advance and rebuild pressure behind protected setups",
+        "Increase forward speed to deny them time to react",
+        "Hold your ground at their preferred range and match their output"
+      ],
+      "correct_index": 0,
+      "explanation": "The tactical problem is the predictable entry, not a lack of aggression. Rebuilding the approach lets you contest position without repeating the same exposure.",
+      "takeaway": "Adapt pressure when the opponent stands their ground."
+    },
+    {
+      "key": "boxing.brawler.025",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "defensive_pressure",
+      "difficulty": "foundational",
+      "title": "After the last punch",
+      "question": "You finish combinations with both hands away from your guard and get caught by the opponent’s immediate reply. What should you practise?",
+      "options": [
+        "Adding another punch whenever they start to reply",
+        "A protected recovery at the end of every combination",
+        "Remaining still until you can see whether your punches landed"
+      ],
+      "correct_index": 1,
+      "explanation": "Recovering your guard or position prepares you for the next exchange. A scoring combination does not automatically end the opponent’s opportunity.",
+      "takeaway": "The exchange ends with a safe finish."
+    },
+    {
+      "key": "boxing.brawler.026",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "pace_management",
+      "difficulty": "intermediate",
+      "title": "Pressure at a sustainable pace",
+      "question": "You are winning position but exhausting yourself by throwing at maximum effort whenever the opponent covers up. How can you preserve pressure?",
+      "options": [
+        "Alternate positional threats and controlled attacks with committed scoring bursts",
+        "Maintain the same maximum-effort output but shorten your rests",
+        "Stop advancing until you have fully recovered"
+      ],
+      "correct_index": 0,
+      "explanation": "Position and credible threats can maintain initiative between scoring bursts. This avoids spending maximum effort when no clear target is available.",
+      "takeaway": "Separate pressure from punch volume."
+    },
+    {
+      "key": "boxing.brawler.027",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "pace_management",
+      "difficulty": "advanced",
+      "title": "Winning the wrong battle",
+      "question": "Your opponent retreats for most of the round but lands the cleaner punches. Your own attacks mostly hit gloves. What should you change?",
+      "options": [
+        "Stay close for longer regardless of whether you can score",
+        "Measure success by clean scoring and improve the setups behind your pressure",
+        "Increase forward movement to make the retreat more obvious"
+      ],
+      "correct_index": 1,
+      "explanation": "Forward movement alone does not establish scoring superiority. Pressure must produce effective legal punches and reduce the opponent’s clean opportunities.",
+      "takeaway": "Territory must lead to useful scoring."
+    },
+    {
+      "key": "boxing.brawler.028",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "pace_management",
+      "difficulty": "foundational",
+      "title": "The opponent’s breather",
+      "question": "Your opponent backs off after an exchange and uses the open ring to recover. You are balanced but need to manage your own effort. What is the best way to keep initiative?",
+      "options": [
+        "Reclaim useful position without forcing an immediate combination",
+        "Sprint into close range to prevent any recovery",
+        "Stay at the ropes until the opponent returns"
+      ],
+      "correct_index": 0,
+      "explanation": "Controlled movement can maintain a threat without forcing a costly exchange. You can preserve initiative while managing effort.",
+      "takeaway": "Keep pressure without rushing."
+    },
+    {
+      "key": "boxing.brawler.029",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "pace_management",
+      "difficulty": "intermediate",
+      "title": "Quality under fatigue",
+      "question": "Late in a round, your feet lag behind your punches and your entries become less protected. What is the best immediate adjustment?",
+      "options": [
+        "Reduce combination length and recover your stance between efforts",
+        "Maintain the same output and accept the loss of balance",
+        "Use larger steps to reach the opponent with fewer movements"
+      ],
+      "correct_index": 0,
+      "explanation": "Fatigue is affecting the quality of your approach. Simplifying the work helps maintain defensive readiness and effective movement.",
+      "takeaway": "Protect technique when fatigue rises."
+    },
+    {
+      "key": "boxing.brawler.030",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "pace_management",
+      "difficulty": "advanced",
+      "title": "Change the terms",
+      "question": "The opponent is comfortable blocking your attacks near the ropes, then scoring as you reset. What would make your pressure more effective?",
+      "options": [
+        "Increase the number of punches in every fixed burst",
+        "Vary the timing of your attacks while keeping control of their exits",
+        "Give up containment after each exchange to restart from long range"
+      ],
+      "correct_index": 1,
+      "explanation": "The predictable reset gives the opponent an opportunity to respond. Variation combined with positional control changes that timing without requiring constant punching.",
+      "takeaway": "Control the gaps between your attacks."
     }
   ]
 }
