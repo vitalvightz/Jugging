@@ -3,6 +3,9 @@
 Run from the repository with its Python environment:
     python -m fightcamp.import_fight_iq batch.json --check
     python -m fightcamp.import_fight_iq batch.json --pr
+
+PR mode needs push access to origin and an authenticated GitHub CLI.
+It uses the latest origin/Main in a temporary checkout and opens a PR for review.
 """
 
 import argparse
@@ -12,7 +15,8 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from tempfile import NamedTemporaryFile
+from stat import S_IMODE
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 from .config import DATA_DIR
 from .fight_iq_library import FightIQBank
@@ -48,13 +52,59 @@ def prepare_import(bank_path: Path, batches: list[Path]) -> tuple[str, int, int]
 
 
 def write_bank(path: Path, content: str) -> None:
-    with NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n", dir=path.parent, delete=False) as handle:
-        temp = Path(handle.name)
-        handle.write(content)
+    temp = None
     try:
+        with NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n", dir=path.parent, delete=False) as handle:
+            temp = Path(handle.name)
+            handle.write(content)
+        temp.chmod(S_IMODE(path.stat().st_mode))
         temp.replace(path)
     finally:
-        temp.unlink(missing_ok=True)
+        if temp is not None:
+            temp.unlink(missing_ok=True)
+
+
+def run(root: Path, *command: str) -> None:
+    subprocess.run(command, cwd=root, check=True)
+
+
+def report_validation(added: int, total: int) -> None:
+    print(f"Validated {added} new questions ({total} total). Tactical answer correctness still requires human review.",
+          flush=True)
+
+
+def publish_import(root: Path, batches: list[Path], bank_path: Path) -> None:
+    run(root, "git", "fetch", "--no-tags", "origin", "refs/heads/Main:refs/remotes/origin/Main")
+    with TemporaryDirectory(prefix="fight-iq-import-") as directory:
+        checkout = Path(directory) / "checkout"
+        run(root, "git", "worktree", "add", "--detach", str(checkout), "refs/remotes/origin/Main")
+        try:
+            bank = checkout / bank_path
+            content, added, total = prepare_import(bank, batches)
+            report_validation(added, total)
+            run(checkout, "gh", "auth", "status")
+            write_bank(bank, content)
+            run(checkout, sys.executable, "-m", "pytest", "-q",
+                "tests/test_fight_iq_library.py", "tests/test_fight_iq_importer.py")
+            title = f"Add {added} Fight IQ " + ("question" if added == 1 else "questions")
+            run(checkout, "git", "commit", "-m", title, "--", str(bank_path))
+            branch = "content/fight-iq-" + datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S-%f")
+            run(checkout, "git", "branch", branch, "HEAD")
+            print(f"Saved import branch: {branch}", flush=True)
+            pushed = False
+            try:
+                run(checkout, "git", "push", "-u", "origin", branch)
+                pushed = True
+                run(checkout, "gh", "pr", "create", "--base", "Main", "--head", branch, "--title", title,
+                    "--body", f"Append {added} validated questions ({total} total). Focused tests passed. Review the tactical answers before merging.")
+            except (OSError, subprocess.CalledProcessError, KeyboardInterrupt):
+                if not pushed:
+                    print(f"Retry push: git push -u origin {branch}", file=sys.stderr)
+                print(f"Check PR: gh pr view {branch}", file=sys.stderr)
+                print(f"If no PR exists: gh pr create --base Main --head {branch} --fill", file=sys.stderr)
+                raise
+        finally:
+            run(root, "git", "worktree", "remove", "--force", str(checkout))
 
 
 def main() -> None:
@@ -64,65 +114,23 @@ def main() -> None:
     mode.add_argument("--check", action="store_true", help="Validate only, without writing")
     mode.add_argument("--pr", action="store_true", help="Validate, test and open a content-only PR")
     args = parser.parse_args()
+    bank_path = Path("data/fight_iq_bank.json")
     root = DATA_DIR.parent
-    bank = DATA_DIR / "fight_iq_bank.json"
-
-    def run(*command: str, capture: bool = False) -> str:
-        return subprocess.run(command, cwd=root, check=True, text=True, capture_output=capture).stdout or ""
+    bank = root / bank_path
 
     try:
         if args.pr:
-            if run("git", "branch", "--show-current", capture=True).strip() != "Main":
-                raise ValueError("Switch to Main before importing with --pr")
-            if run("git", "status", "--porcelain", capture=True).strip():
-                raise ValueError("Use a clean worktree; keep downloaded batches outside the repository")
-            run("git", "fetch", "origin", "Main")
-            if run("git", "rev-parse", "HEAD", capture=True).strip() != run("git", "rev-parse", "FETCH_HEAD", capture=True).strip():
-                raise ValueError("Main is not up to date; run git pull --ff-only and retry")
-            run("gh", "auth", "status")
-
-        content, added, total = prepare_import(bank, args.batches)
-        print(f"Validated {added} new questions; {total} total. Tactical answer correctness still requires human review.")
-        if args.check:
-            return
-
-        if not args.pr:
-            write_bank(bank, content)
-            print(f"Updated {bank}")
-            return
-
-        branch = "content/fight-iq-" + datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S-%f")
-        run("git", "switch", "-c", branch)
-        committed = pushed = False
-        try:
-            write_bank(bank, content)
-            run(sys.executable, "-m", "pytest", "-q", "tests/test_fight_iq_library.py", "tests/test_fight_iq_importer.py")
-            run("git", "add", "data/fight_iq_bank.json")
-            title = f"Add {added} Fight IQ questions"
-            run("git", "commit", "-m", title)
-            committed = True
-            run("git", "push", "-u", "origin", branch)
-            pushed = True
-            run("gh", "pr", "create", "--base", "Main", "--head", branch, "--title", title,
-                "--body", f"Append {added} validated questions ({total} total). Existing content and runtime logic unchanged. Focused tests passed. Tactical content must be reviewed before merge.")
-        except (OSError, ValueError, subprocess.CalledProcessError, KeyboardInterrupt):
-            if committed:
-                print(f"Saved import branch: {branch}", file=sys.stderr)
-                if not pushed:
-                    print(f"Retry push: git push -u origin {branch}", file=sys.stderr)
-                print(f"Check PR: gh pr view {branch}", file=sys.stderr)
-                print(f"If no PR exists: gh pr create --base Main --head {branch} --fill", file=sys.stderr)
-            raise
-        finally:
-            # Only discard our generated bank change, never unrelated files.
-            # Keep committed imports (including failed pushes) available for retry.
-            if not committed:
-                run("git", "restore", "--source=HEAD", "--staged", "--worktree", "--", "data/fight_iq_bank.json")
-            run("git", "switch", "Main")
-            if not committed:
-                run("git", "branch", "-d", branch)
+            publish_import(root, args.batches, bank_path)
+        else:
+            content, added, total = prepare_import(bank, args.batches)
+            report_validation(added, total)
+            if not args.check:
+                write_bank(bank, content)
+                print(f"Updated {bank}")
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         parser.exit(1, f"Import stopped: {exc}\n")
+    except KeyboardInterrupt:
+        parser.exit(130, "Import interrupted.\n")
 
 
 if __name__ == "__main__":

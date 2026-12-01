@@ -84,17 +84,15 @@ def test_duplicate_text_against_existing_bank(import_files):
 
 
 @pytest.mark.parametrize("failure", [None, "pytest", "commit", "push", "pr"])
-def test_pr_restores_main_and_preserves_committed_imports(
+def test_pr_uses_current_main_without_touching_callers_checkout(
     import_files, tmp_path, monkeypatch, capsys, failure
 ):
-    bank, batch, question, _ = import_files
-    batch.write_text(json.dumps([question]), encoding="utf-8")
+    bank, _, question, original = import_files
     root = tmp_path / "repo"
     data = root / "data"
     data.mkdir(parents=True)
     target = data / "fight_iq_bank.json"
     target.write_bytes(bank.read_bytes())
-    original = target.read_bytes()
     remote = tmp_path / "remote.git"
     real_run = subprocess.run
 
@@ -106,25 +104,41 @@ def test_pr_restores_main_and_preserves_committed_imports(
     git("config", "user.email", "importer@example.invalid")
     git("add", "data/fight_iq_bank.json")
     git("commit", "-m", "Original bank")
+    git("branch", "operator")
     git("init", "--bare", str(remote))
     git("remote", "add", "origin", str(remote))
+    upstream_question = {**question, "key": "boxing.brawler.998", "question": "New question already on Main?"}
+    upstream_bank = {"questions": original["questions"] + [upstream_question]}
+    target.write_text(json.dumps(upstream_bank), encoding="utf-8")
+    git("commit", "-am", "Advance the bank on Main")
     git("push", "-u", "origin", "Main")
+    git("switch", "operator")
+    caller_head = git("rev-parse", "HEAD")
+    local_edit = target.read_bytes() + b"\n"
+    target.write_bytes(local_edit)
+    git("add", "data/fight_iq_bank.json")
+    batch = root / "batch.json"
+    batch.write_text(json.dumps([question]), encoding="utf-8")
+    caller_status = git("status", "--porcelain")
+    caller_index = git("rev-parse", ":data/fight_iq_bank.json")
 
     def simulated_run(command, **kwargs):
         if command[0] == "gh":
-            step = "pr" if command[1:3] == ["pr", "create"] else "auth"
+            step = "pr" if command[1:3] == ("pr", "create") else "auth"
         elif command[0] == sys.executable:
             step = "pytest"
+            (kwargs["cwd"] / "test-generated.txt").touch()
         else:
             step = command[1]
         if step == failure:
             raise subprocess.CalledProcessError(1, command)
         if step in {"pytest", "auth", "pr"}:
-            return subprocess.CompletedProcess(command, 0, stdout="")
+            return subprocess.CompletedProcess(command, 0)
         return real_run(command, **kwargs)
 
     monkeypatch.setattr(importer, "DATA_DIR", data)
-    monkeypatch.setattr(sys, "argv", ["import_fight_iq", str(batch), "--pr"])
+    monkeypatch.chdir(root)
+    monkeypatch.setattr(sys, "argv", ["import_fight_iq", batch.name, "--pr"])
     monkeypatch.setattr(importer.subprocess, "run", simulated_run)
     if failure:
         with pytest.raises(SystemExit) as exc:
@@ -133,9 +147,12 @@ def test_pr_restores_main_and_preserves_committed_imports(
     else:
         importer.main()
 
-    assert git("branch", "--show-current") == "Main"
-    assert git("status", "--porcelain") == ""
-    assert target.read_bytes() == original
+    assert git("branch", "--show-current") == "operator"
+    assert git("rev-parse", "HEAD") == caller_head
+    assert git("status", "--porcelain") == caller_status
+    assert git("rev-parse", ":data/fight_iq_bank.json") == caller_index
+    assert target.read_bytes() == local_edit
+    assert git("worktree", "list", "--porcelain").count("worktree ") == 1
     branches = git("branch", "--list", "content/fight-iq-*", "--format=%(refname:short)")
     if failure in {"pytest", "commit"}:
         assert not branches
@@ -143,9 +160,11 @@ def test_pr_restores_main_and_preserves_committed_imports(
 
     assert branches
     committed = json.loads(git("show", f"{branches}:data/fight_iq_bank.json"))
-    assert committed["questions"][-1] == question
-    assert git("diff", "--name-only", "Main", branches) == "data/fight_iq_bank.json"
+    assert committed["questions"] == upstream_bank["questions"] + [question]
+    assert git("diff", "--name-only", "origin/Main", branches) == "data/fight_iq_bank.json"
     if failure:
-        assert branches in capsys.readouterr().err
+        message = capsys.readouterr().err
+        assert f"gh pr view {branches}" in message
+        assert (f"git push -u origin {branches}" in message) == (failure == "push")
     remote_branch = git("ls-remote", "--heads", "origin", branches)
     assert bool(remote_branch) == (failure != "push")
