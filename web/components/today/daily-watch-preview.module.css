@@ -259,7 +259,7 @@
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .unlock { display: grid; place-items: center; min-height: clamp(120px, 18vh, 170px); color: var(--brand-red);
   background: radial-gradient(ellipse at center, color-mix(in srgb, var(--brand-red) 18%, transparent), transparent 66%); }
-.briefing h1.score { margin: 4px 0 0; font: 800 clamp(64px, 18vw, 112px)/.95 var(--font-display); letter-spacing: -.06em; }
+.briefing h1.score { margin: 4px 0 0; font: 800 clamp(76px, 21vw, 132px)/.9 var(--font-numeric); letter-spacing: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .markers li { transition: background-color 220ms ease; }
   .markers li[data-state="current"] { animation: marker-pulse 1.4s ease-in-out infinite; }
