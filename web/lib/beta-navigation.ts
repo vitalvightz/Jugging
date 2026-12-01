@@ -28,7 +28,7 @@ export const SIDE_NAV_ITEMS: readonly NavItem[] = [
   { href: "/history", label: "History", meta: "Sessions, check-ins, injuries" },
   { href: "/chat", label: "Coach chat", meta: "Messages with your coach" },
   { href: "/timer", label: "Round timer", meta: "Rounds and rest, any time" },
-  { href: "/fight-iq", label: "Fight IQ", meta: "Read the fight, make the call" },
+  { href: "/fight-iq", label: "Fight IQ", meta: "Fight decision training" },
   { href: "/nutrition", label: "Weight tracker", meta: "Daily weights and trend to target" },
   { href: "/onboarding", label: "Camp Setup", meta: "Start or edit your camp" },
   { href: "/settings", label: "Settings", meta: "Account & preferences" },

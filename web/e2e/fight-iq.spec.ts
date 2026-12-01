@@ -39,23 +39,23 @@ test("athletes practise the whole rotation and resume where they left off", asyn
   await setup(page, baseURL!);
   await page.goto("/fight-iq");
   await expect(page.getByRole("heading", { name: "Read number 1" })).toBeVisible();
-  await expect(page.getByText("Practice · 1 / 2")).toBeVisible();
+  await expect(page.getByText("Question 1 of 2")).toBeVisible();
   await expect(page.locator('a[href="/fight-iq"]').first()).toBeAttached();
   await page.screenshot({ path: test.info().outputPath("fight-iq-question.png"), fullPage: true });
 
   await page.getByRole("button", { name: /Edge of jab range 1/ }).click();
   await expect(page.getByRole("heading", { name: "Sharp read." })).toBeVisible();
   await page.screenshot({ path: test.info().outputPath("fight-iq-result.png"), fullPage: true });
-  await page.getByRole("button", { name: "Next question" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
   await expect(page.getByRole("heading", { name: "Read number 2" })).toBeVisible();
 
   await page.reload();
   await expect(page.getByRole("heading", { name: "Read number 2" })).toBeVisible();
   await page.getByRole("button", { name: /Far out 2/ }).click();
   await expect(page.getByRole("heading", { name: "Read. Adapt." })).toBeVisible();
-  await page.getByRole("button", { name: "See your score" }).click();
-  await expect(page.getByRole("heading", { name: "1 / 2 sharp reads." })).toBeVisible();
-  await page.getByRole("button", { name: "Practise again" }).click();
+  await page.getByRole("button", { name: "See results" }).click();
+  await expect(page.getByRole("heading", { name: "1 of 2 correct" })).toBeVisible();
+  await page.getByRole("button", { name: "Run it back" }).click();
   await expect(page.getByRole("heading", { name: "Read number 1" })).toBeVisible();
 });
 
@@ -64,7 +64,7 @@ test("phones reach Fight IQ from Home, since they have no sidebar", async ({ pag
   await mockAthlete(page, baseURL!);
   await page.goto("/");
   await expect(screens.homeReady(page)).toBeVisible();
-  const link = page.getByRole("link", { name: /Fight IQ: practise your fight reads/ });
+  const link = page.getByRole("link", { name: /Train Fight IQ/ });
   await expect(link).toBeVisible();
   await link.scrollIntoViewIfNeeded();
   await page.waitForTimeout(800);

@@ -854,7 +854,7 @@ export default function HomePage() {
             showStatus={!tracking && hasActivePlan && !openOngoing && inFinalWeeks(activePlan.fight_date, trainingDay)
               && !me.profile.is_minor && hasHealthDataConsent(me)} />
           {/* Phones have no sidebar, so Home carries the way into Fight IQ. */}
-          <Link href="/fight-iq" className="overview-risk-more">Fight IQ: practise your fight reads →</Link>
+          <Link href="/fight-iq" className="overview-risk-more">Train Fight IQ →</Link>
           {verifyingDecision ? (
             <article className="status-card overview-command-card overview-risk-card" aria-busy={commandError ? undefined : "true"}>
               <p className="status-label">Training alerts</p>

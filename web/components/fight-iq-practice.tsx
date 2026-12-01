@@ -68,14 +68,14 @@ export function FightIQPracticeScreen() {
       <section className={`panel today-preview-screen ${styles.briefing} ${styles.arenaShell}`}>
         <header>
           <p className="today-preview-meta">Fight IQ practice</p>
-          <h1>{correct} / {total} sharp reads.</h1>
-          <p className={styles.insight}>You&apos;ve worked through every question for your style. Go again to sharpen the ones you missed.</p>
+          <h1>{correct} of {total} correct</h1>
+          <p className={styles.insight}>That&apos;s every question for your style. Run it back to fix the ones you missed.</p>
         </header>
         <button type="button" className="cta" onClick={() => {
           writeAnswers(athleteId, {});
           setAnswers({});
           setIndex(0);
-        }}>Practise again</button>
+        }}>Run it back</button>
       </section>
     );
   }
@@ -94,15 +94,15 @@ export function FightIQPracticeScreen() {
   return (
     <section className={`panel today-preview-screen ${styles.briefing} ${styles.arenaShell}`}>
       <FightIQArena key={quiz.key} quiz={quiz} title={quiz.title} question={quiz.question}
-        selected={selected} onAnswer={answer} label={`Practice · ${index + 1} / ${total}`} />
+        selected={selected} onAnswer={answer} label={`Question ${index + 1} of ${total}`} />
       {practice.scope !== "style" && (
-        <p className={styles.note}>No questions for your style yet, so these are from {practice.scope === "sport" ? "your sport" : "every sport"}.</p>
+        <p className={styles.note}>Questions for your style are coming. Until then, these are from {practice.scope === "sport" ? "your sport" : "every sport"}.</p>
       )}
       {selected >= 0 && (
         <button type="button" className="cta" onClick={() => {
           setIndex(index + 1);
           window.scrollTo({ top: 0 });
-        }}>{index + 1 < total ? "Next question" : "See your score"}</button>
+        }}>{index + 1 < total ? "Next" : "See results"}</button>
       )}
     </section>
   );
