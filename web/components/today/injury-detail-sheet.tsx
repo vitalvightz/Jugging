@@ -16,8 +16,9 @@ export function InjuryDetailSheet({ title, children, onClose, busy = false, inac
   variant?: "sheet" | "screen"; closeLabel?: string;
   /** "push": this sheet replaces another (a menu choosing Edit), so it slides
    * in from the right over a backdrop that is already there, rather than
-   * rising up as a fresh pop-up. */
-  entrance?: "rise" | "push";
+   * rising up as a fresh pop-up. "fade": a full screen fades in from the
+   * app background, slower and calmer, like opening Quick Build. */
+  entrance?: "rise" | "push" | "fade";
   panelClassName?: string;
 }) {
   const titleId = useId();

@@ -64,7 +64,7 @@ const TOP_ID = "fight-iq-top";
 function Immersive({ children }: { children: ReactNode }) {
   const router = useRouter();
   return (
-    <InjuryDetailSheet title="Fight IQ" variant="screen" closeLabel="Back to Home" panelClassName={styles.screen}
+    <InjuryDetailSheet title="Fight IQ" variant="screen" entrance="fade" closeLabel="Back to Home" panelClassName={styles.screen}
       onClose={() => router.push("/")}>
       <div id={TOP_ID} className={`today-preview-screen ${styles.briefing} ${styles.arenaShell}`}>{children}</div>
     </InjuryDetailSheet>
