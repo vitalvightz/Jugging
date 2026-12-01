@@ -16,7 +16,7 @@
 .when { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .track > span { transition: none; } }
 .main { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 0.95rem; }
-.main strong { font-size: clamp(24px, 6vw, 28px); font-weight: 700; line-height: 1; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.main strong { font-family: var(--font-numeric); font-size: clamp(28px, 7vw, 33px); font-weight: 700; line-height: 1; letter-spacing: 0; font-variant-numeric: tabular-nums; }
 .meta { margin: 0; font-size: 0.85rem; line-height: 1.5; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .detail { margin: 0; font-size: 0.85rem; line-height: 1.5; color: var(--text-secondary); }
 .link { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

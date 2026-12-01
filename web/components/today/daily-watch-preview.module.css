@@ -238,3 +238,55 @@
 @keyframes confirm { from { transform: scale(.88); } 55% { transform: scale(1.09); } }
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes recenter { 25% { transform: translateX(-6px) rotate(-5deg); } 65% { transform: translateX(2px) rotate(2deg); } }
+
+/* Fight IQ practice: five answer markers and the set results screen. */
+/* Scoped to .briefing so the briefing's own ordered-list rule (margin 0,
+   24px indent) cannot squeeze or offset the bar. */
+.briefing .markers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 18px 0 28px; padding: 0; list-style: none; }
+.briefing .markers li { height: 8px; padding: 0; border-radius: 4px; background: var(--border-default); }
+/* The app's XP gold, with a band of light that sweeps across it. The gold
+   stays put; only the sheen travels, staggered so it ripples marker to marker. */
+.markers li[data-state="correct"], .briefing h1.score {
+  background-image: linear-gradient(105deg, #9f7841 0%, var(--progress-gold) 32%, #f4dfb4 47%, var(--progress-gold) 62%, #9f7841 100%);
+  background-size: 260% 100%;
+  background-position: 100% 0;
+}
+.markers li[data-state="correct"] { box-shadow: 0 0 10px rgba(214, 175, 106, .22); }
+/* Misses: neutral charcoal, filled but uncoloured, distinct from the empty track. */
+.markers li[data-state="incorrect"] { background: color-mix(in srgb, var(--text-primary) 22%, var(--bg-panel)); }
+.briefing h1.score { color: transparent; -webkit-background-clip: text; background-clip: text; }
+.markers li[data-state="current"] { background: color-mix(in srgb, var(--brand-red) 55%, var(--border-default)); }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.arena .unlock { display: grid; place-items: center; min-height: clamp(120px, 18vh, 170px); color: var(--brand-red);
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--brand-red) 18%, transparent), transparent 66%); }
+.briefing h1.score { margin: 4px 0 0; font: 800 clamp(76px, 21vw, 132px)/.9 var(--font-numeric); letter-spacing: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .markers li { transition: background-color 220ms ease; }
+  .markers li[data-state="current"] { animation: marker-pulse 1.4s ease-in-out infinite; }
+  .result:not([data-revealed]) .score { opacity: 0; transform: translateY(8px) scale(.96); }
+  .result .score { transition: opacity 240ms ease-out, transform 320ms cubic-bezier(.2, 1.4, .4, 1); }
+}
+@keyframes marker-pulse { 50% { opacity: .45; } }
+@keyframes gold-sheen { 0%, 35% { background-position: 100% 0; } 85%, 100% { background-position: 0 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .markers li[data-state="correct"], .briefing h1.score { animation: gold-sheen 3.6s ease-in-out infinite; }
+  .markers li:nth-child(2) { animation-delay: .12s; }
+  .markers li:nth-child(3) { animation-delay: .24s; }
+  .markers li:nth-child(4) { animation-delay: .36s; }
+  .markers li:nth-child(5) { animation-delay: .48s; }
+  .briefing h1.score { animation-delay: .6s; }
+}
+
+/* Lxck in: a picked option is outlined in brand red until it is locked in. */
+.option[data-picked] {
+  border-color: var(--brand-red);
+  background: color-mix(in srgb, var(--brand-red) 12%, var(--bg-panel));
+}
+.option[data-picked] b { border-color: var(--brand-red); }
+.lockIn { position: relative; width: 100%; min-height: 52px; margin-top: 20px; letter-spacing: .04em; text-transform: uppercase; }
+.lockIn svg { position: absolute; inset-inline-end: 18px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%);
+  fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.lockIn:disabled { opacity: .45; cursor: default; }
+@media (prefers-reduced-motion: no-preference) {
+  .option[data-picked] { transition: border-color 120ms ease, background-color 120ms ease; }
+}

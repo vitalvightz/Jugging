@@ -1,30 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import type { DailyWatchQuestion } from "@/lib/api-schema.generated";
-import { UNLOCK_HAPTIC_MS } from "@/lib/brand/unlxck-mark";
+import { UNLOCK_HAPTIC_MS, UNLOCK_TIMELINE } from "@/lib/brand/unlxck-mark";
+import { UnlxckMark } from "@/components/brand/unlxck-mark";
+import { verdict, type MarkerState } from "@/lib/fight-iq-practice";
+import { playAnswer, playPick, playSetComplete, setSoundOn, soundOn, subscribeSound } from "@/lib/fight-iq-sound";
 import styles from "./daily-watch-preview.module.css";
 
-let context: AudioContext | undefined;
-async function playAnswer(correct: boolean) {
-  try {
-    context ??= new AudioContext();
-    await context.resume();
-    const start = context.currentTime;
-    for (const [offset, hz, duration] of [[0, 440, .085], [.095, correct ? 660 : 330, .17]]) {
-      const tone = context.createOscillator();
-      const gain = context.createGain();
-      const at = start + offset;
-      tone.frequency.value = hz;
-      gain.gain.setValueAtTime(.0001, at);
-      gain.gain.exponentialRampToValueAtTime(.075, at + .009);
-      gain.gain.exponentialRampToValueAtTime(.0001, at + duration);
-      tone.connect(gain).connect(context.destination);
-      tone.onended = () => { tone.disconnect(); gain.disconnect(); };
-      tone.start(at);
-      tone.stop(at + duration);
-    }
-  } catch { /* Audio availability never delays the result. */ }
+const MARKER_LABEL: Record<MarkerState, string> = {
+  correct: "correct", incorrect: "missed", current: "current question", upcoming: "to come",
+};
+
+/** One marker per question in the set, filled green or red as answers land. */
+export function FightIQMarkers({ states }: { states: readonly MarkerState[] }) {
+  return <ol className={styles.markers} aria-label="Set progress">
+    {states.map((state, index) => <li key={index} data-state={state}>
+      <span className={styles.srOnly}>Question {index + 1}: {MARKER_LABEL[state]}</span>
+    </li>)}
+  </ol>;
 }
 
 function Emblem({ outcome }: { outcome: "ready" | "correct" | "incorrect" }) {
@@ -38,13 +32,17 @@ function Emblem({ outcome }: { outcome: "ready" | "correct" | "incorrect" }) {
   </svg></div>;
 }
 
-export function FightIQArena({ quiz, title, question, selected, onAnswer, label = "Daily challenge" }: {
+export function FightIQArena({ quiz, title, question, selected, onAnswer, label = "Daily challenge", markers, turn = 0 }: {
   quiz: DailyWatchQuestion; title: string; question: string; selected: number; onAnswer: (option: string) => boolean; label?: string;
+  /** Practice sets show five answer markers in place of the single progress rule. */
+  markers?: readonly MarkerState[];
+  /** Position in the set, so the result line varies across it. */
+  turn?: number;
 }) {
   const [impact, setImpact] = useState(false);
-  const [sound, setSound] = useState(() => {
-    try { return localStorage.getItem("unlxck:fight-iq:sound") !== "off"; } catch { return true; }
-  });
+  const sound = useSyncExternalStore(subscribeSound, soundOn, () => true);
+  // Two steps: pick an option (changeable), then lock it in.
+  const [picked, setPicked] = useState<number | null>(null);
   const result = selected >= 0 && !impact;
   const correct = selected === quiz.correct_index;
   const heading = useRef<HTMLHeadingElement>(null);
@@ -59,6 +57,13 @@ export function FightIQArena({ quiz, title, question, selected, onAnswer, label 
     return () => window.cancelAnimationFrame(frame);
   }, [result]);
 
+  function pick(index: number) {
+    if (selected >= 0 || index === picked) return;
+    setPicked(index);
+    if (sound) void playPick();
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) navigator.vibrate?.(8);
+  }
+
   function choose(index: number) {
     if (!onAnswer(quiz.options[index])) return;
     if (sound) void playAnswer(index === quiz.correct_index);
@@ -72,15 +77,14 @@ export function FightIQArena({ quiz, title, question, selected, onAnswer, label 
   return <div className={styles.arena}>
     <div className={styles.bar}><strong>UNLXCK / IQ</strong>
       <button type="button" aria-pressed={sound} onClick={() => {
-        setSound(!sound);
-        try { localStorage.setItem("unlxck:fight-iq:sound", sound ? "off" : "on"); } catch { /* in-memory preference */ }
+        setSoundOn(!sound);
       }}>Sound {sound ? "on" : "off"}</button></div>
     <Emblem outcome={selected < 0 ? "ready" : correct ? "correct" : "incorrect"} />
-    <div className={styles.meta}><span>{sport} / {style?.replaceAll("_", " ")}</span><span>{result ? "Completed" : label}</span></div>
-    <div className={styles.rule} data-complete={result} />
+    <div className={styles.meta}><span>{sport} / {style?.replaceAll("_", " ")}</span><span>{markers ? label : result ? "Completed" : label}</span></div>
+    {markers ? <FightIQMarkers states={markers} /> : <div className={styles.rule} data-complete={result} />}
     {result ? <div className={styles.result}>
       <p className={styles.meta}>{correct ? "Correct decision" : "Not quite"}</p>
-      <h1 ref={heading} tabIndex={-1}>{correct ? "Sharp read." : "Read. Adapt."}</h1>
+      <h1 ref={heading} tabIndex={-1}>{verdict(correct, turn)}</h1>
       {!correct && <><h2>Your decision</h2><p>{quiz.options[selected]}</p></>}
       <h2>Correct decision</h2><p className={styles.right}>{quiz.options[quiz.correct_index]}</p>
       <h2>The reason</h2><p>{quiz.explanation}</p>
@@ -91,13 +95,20 @@ export function FightIQArena({ quiz, title, question, selected, onAnswer, label 
       <div className={styles.options} role="group" aria-labelledby="fight-iq-question">
         {quiz.options.map((option, index) => {
           const outcome = selected < 0 ? undefined : index === quiz.correct_index ? "correct" : index === selected ? "incorrect" : undefined;
+          const isPicked = selected < 0 && picked === index;
           return <button key={option} type="button" className={styles.option} aria-disabled={selected >= 0 || undefined}
-            data-result={outcome} onClick={() => choose(index)}>
+            aria-pressed={selected < 0 ? isPicked : undefined} data-picked={isPicked || undefined}
+            data-result={outcome} onClick={() => pick(index)}>
             <b aria-hidden="true">{String.fromCharCode(65 + index)}</b><div>{option}
               {outcome && <span>{outcome === "correct" ? "Correct answer" : "Your answer · Incorrect"}</span>}</div>
           </button>;
         })}
       </div><p className={styles.note}>One decision. No time limit.</p>
+      <button type="button" className={`cta ${styles.lockIn}`} disabled={picked === null}
+        onClick={() => { if (picked !== null) choose(picked); }}>
+        Lxck in answer
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+      </button>
     </>}
   </div>;
 }
@@ -134,6 +145,44 @@ export function FightIQSummary({ kicker, heading, score, outcome, note, best, wo
             <div className={styles.rule} style={{ "--rule-fill": `${Math.round((area.correct / area.answered) * 100)}%` } as CSSProperties} />
           </li>)}
         </ul></>}
+    </div>
+    {children}
+  </div>;
+}
+
+/** The end of a five-question set: the unlock mark plays, the score lands as a
+ * percentage, the five markers recap the set, then one thing to train. */
+export function FightIQSetResults({ kicker, correct, answered, markers, takeaway, workOn, children }: {
+  kicker: string; correct: number; answered: number; markers: readonly MarkerState[];
+  takeaway: { takeaway: string; missed: boolean } | null; workOn: FightIQArea | null; children: ReactNode;
+}) {
+  const accuracy = answered ? correct / answered : 0;
+  const title = useRef<HTMLHeadingElement>(null);
+  const [revealed, setRevealed] = useState(false);
+  useEffect(() => {
+    // Let the mark unlock first, then land the score with the fanfare.
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timer = window.setTimeout(() => {
+      setRevealed(true);
+      if (soundOn()) void playSetComplete(accuracy);
+      if (!reduce) navigator.vibrate?.(accuracy >= 0.6 ? [UNLOCK_HAPTIC_MS, 60, UNLOCK_HAPTIC_MS] : UNLOCK_HAPTIC_MS);
+      window.requestAnimationFrame(() => title.current?.focus());
+    }, reduce ? 0 : Math.round(UNLOCK_TIMELINE.durationMs * 0.6));
+    return () => clearTimeout(timer);
+  }, [accuracy]);
+  return <div className={styles.arena}>
+    <div className={styles.bar}><strong>UNLXCK / IQ</strong></div>
+    <div className={styles.unlock} aria-hidden="true">
+      <UnlxckMark size={96} unlocked animate duration={UNLOCK_TIMELINE.durationMs} />
+    </div>
+    <div className={styles.meta}><span>{kicker}</span><span>{correct} of {answered} correct</span></div>
+    <FightIQMarkers states={markers} />
+    <div className={styles.result} data-revealed={revealed || undefined}>
+      <h1 ref={title} tabIndex={-1} className={styles.score}>{Math.round(accuracy * 100)}%</h1>
+      <p className={styles.meta}>Accuracy</p>
+      {takeaway && <><h2>{takeaway.missed ? "Take into training" : "Keep doing this"}</h2>
+        <p className={styles.takeaway}>{takeaway.takeaway}</p></>}
+      {workOn && <><h2>Work on</h2><p>{workOn.label}</p></>}
     </div>
     {children}
   </div>;

@@ -18,6 +18,7 @@ const questions = CATEGORIES.map((category, i) => ({
 async function answer(page: Page, n: number, right: boolean) {
   await expect(page.getByRole("heading", { name: `Read number ${n}` })).toBeVisible();
   await page.getByRole("button", { name: `${right ? "Right" : "Wrong"} ${n}`, exact: true }).click();
+  await page.getByRole("button", { name: "Lxck in answer" }).click();
 }
 
 async function setup(page: Page, baseURL: string) {
@@ -43,67 +44,88 @@ async function setup(page: Page, baseURL: string) {
   });
 }
 
-test("five questions make today's set, then a summary by area", async ({ page, baseURL }) => {
+test("five questions make a set that ends on its own results screen", async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await setup(page, baseURL!);
   await page.goto("/fight-iq");
-  await expect(page.getByText("Today's set · 1 of 5")).toBeVisible();
-  await expect(page.locator('a[href="/fight-iq"]').first()).toBeAttached();
+  const dialog = page.getByRole("dialog", { name: "Fight IQ" });
+  await expect(dialog.getByText("Today's set · 1 of 5")).toBeVisible();
+  // Full screen: no app tab bar or header while answering.
+  // The topmost element where the tab bar sits belongs to Fight IQ, not the bar.
+  const coveredByFightIQ = () => page.evaluate(() => {
+    const atBottom = document.elementFromPoint(window.innerWidth / 2, window.innerHeight - 20);
+    return Boolean(atBottom?.closest('[role="dialog"]')) && !atBottom?.closest(".mobile-tab-bar");
+  });
+  await expect.poll(coveredByFightIQ).toBe(true);
+  const markers = dialog.getByRole("list", { name: "Set progress" }).getByRole("listitem");
+  await expect(markers).toHaveCount(5);
+  await expect(markers.nth(0)).toHaveAttribute("data-state", "current");
+  await page.screenshot({ path: test.info().outputPath("fight-iq-question.png") });
 
+  const lines: string[] = [];
   for (const n of [1, 2, 3]) {
     await answer(page, n, true);
+    lines.push(await dialog.getByRole("heading", { level: 1 }).innerText());
+    await expect(markers.nth(n - 1)).toHaveAttribute("data-state", "correct");
     await page.getByRole("button", { name: "Next" }).click();
   }
-  // Resumes mid-set after a reload.
+  // Each correct answer in the set gets its own line.
+  expect(new Set(lines).size).toBe(3);
+  // Resumes mid-set after a reload, markers intact.
   await page.reload();
+  await expect(markers.nth(2)).toHaveAttribute("data-state", "correct");
   await answer(page, 4, false);
+  await expect(markers.nth(3)).toHaveAttribute("data-state", "incorrect");
   await page.getByRole("button", { name: "Next" }).click();
   await answer(page, 5, false);
-  await expect(page.getByRole("heading", { name: "Read. Adapt." })).toBeVisible();
-  await page.getByRole("button", { name: "Finish set" }).click();
+  await page.screenshot({ path: test.info().outputPath("fight-iq-answer.png") });
+  await page.getByRole("button", { name: "See your results" }).click();
 
-  await expect(page.getByRole("heading", { name: "Done for today" })).toBeVisible();
-  // Focus moves to the summary, as it does to a question's result.
-  await expect(page.getByRole("heading", { name: "Done for today" })).toBeFocused();
-  await expect(page.getByText("3 of 5 correct")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Best" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Best" }).locator("xpath=following-sibling::p[1]")).toHaveText("Range management");
-  await expect(page.getByRole("heading", { name: "Work on" }).locator("xpath=following-sibling::p[1]")).toHaveText("Pace management");
-  const areas = page.getByRole("list", { name: "Accuracy by area" });
-  await expect(areas.getByRole("listitem").first()).toContainText("Range management");
-  await expect(areas.getByRole("listitem").first()).toContainText("3 of 3");
-  await page.waitForTimeout(600);
-  await page.screenshot({ path: test.info().outputPath("fight-iq-set-done.png"), fullPage: true });
+  // The set's own results: accuracy, the five markers, one thing to train.
+  await expect(dialog.getByRole("heading", { name: "60%" })).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "60%" })).toBeFocused();
+  await expect(dialog.getByText("Today's set complete")).toBeVisible();
+  await expect(dialog.getByText("3 of 5 correct")).toBeVisible();
+  await expect(markers.nth(4)).toHaveAttribute("data-state", "incorrect");
+  await expect(dialog.getByRole("heading", { name: "Take into training" }).locator("xpath=following-sibling::p[1]")).toHaveText("Takeaway 4.");
+  await expect(dialog.getByRole("heading", { name: "Work on" }).locator("xpath=following-sibling::p[1]")).toHaveText("Pace management");
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: test.info().outputPath("fight-iq-set-results.png") });
 
-  // Coming back the same day opens on the summary.
+  // Coming back the same day opens on the results until they move on.
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Done for today" })).toBeVisible();
-  await page.getByRole("button", { name: "Keep going" }).click();
-  await expect(page.getByText("Bonus set · 1 of 5")).toBeVisible();
-  // Keep going is remembered: a reload stays on the question.
+  await expect(dialog.getByRole("heading", { name: "60%" })).toBeVisible();
+  await page.getByRole("button", { name: "Bonus set" }).click();
+  await expect(dialog.getByText("Bonus set · 1 of 5")).toBeVisible();
+  await expect(markers.nth(0)).toHaveAttribute("data-state", "current");
+  // Moving on is remembered: a reload stays on the question.
   await page.reload();
-  await expect(page.getByText("Bonus set · 1 of 5")).toBeVisible();
+  await expect(dialog.getByText("Bonus set · 1 of 5")).toBeVisible();
   await answer(page, 6, true);
   await page.getByRole("button", { name: "Next" }).click();
   await answer(page, 7, true);
   await page.getByRole("button", { name: "See results" }).click();
-  await expect(page.getByText("5 of 7 correct")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Run complete" })).toBeVisible();
-  await expect(page.getByText(/last run/)).toHaveCount(0);
+  await expect(dialog.getByText("5 of 7 correct")).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "Run complete" })).toBeVisible();
 
   // A second run reports the change against the first.
   await page.getByRole("button", { name: "Run it back" }).click();
   for (const n of [1, 2, 3, 4, 5, 6, 7]) {
     await answer(page, n, true);
     if (n === 3) { // the 10th answer today closes a set
-      await page.getByRole("button", { name: "Finish set" }).click();
-      await expect(page.getByRole("heading", { name: "Bonus set done" })).toBeVisible();
-      await page.getByRole("button", { name: "Keep going" }).click();
+      await page.getByRole("button", { name: "See your results" }).click();
+      await expect(dialog.getByText("Bonus set complete")).toBeVisible();
+      await page.getByRole("button", { name: "Another set" }).click();
     } else {
       await page.getByRole("button", { name: n === 7 ? "See results" : "Next" }).click();
     }
   }
-  await expect(page.getByText("7 of 7 correct")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Up 2 on your last run." })).toBeVisible();
+  await expect(dialog.getByText("7 of 7 correct")).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "Up 2 on your last run." })).toBeVisible();
+
+  // Leaving goes back to Home.
+  await page.getByRole("button", { name: "Back to Home" }).click();
+  await expect(page).toHaveURL(/\/$/);
 });
 
 test("phones reach Fight IQ from Home, since they have no sidebar", async ({ page, baseURL }) => {

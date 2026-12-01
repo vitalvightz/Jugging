@@ -562,7 +562,8 @@ test("Today session card uses short preview wording and Next up label", () => {
 
   assert.equal(source.includes('kicker: "Next up"'), true);
   assert.equal(source.includes('kicker: "Next scheduled session"'), false);
-  assert.equal(source.includes("Unlocks ${when} once you check in."), true);
+  // Brand spelling since #3464 ("Use Unlxcks in session hold copy").
+  assert.equal(source.includes("Unlxcks ${when} once you check in."), true);
 
 });
 

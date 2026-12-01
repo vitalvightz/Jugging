@@ -136,3 +136,42 @@ export function improvementLine(correct: number, total: number, signature: strin
 export function summaryOutcome(correct: number, answered: number): "correct" | "ready" {
   return answered > 0 && correct * 2 >= answered ? "correct" : "ready";
 }
+
+
+export type MarkerState = "correct" | "incorrect" | "current" | "upcoming";
+
+/** The answers already given in the set the athlete is on (or just finished). */
+export function currentSetKeys(todayKeys: readonly string[], current: string | null): string[] {
+  const answered = current !== null && todayKeys.at(-1) === current;
+  const before = answered ? todayKeys.length - 1 : todayKeys.length;
+  return todayKeys.slice(Math.floor(before / SET_SIZE) * SET_SIZE);
+}
+
+/** Five markers: one per question in the set, filled in as each is answered. */
+export function setMarkers(setKeys: readonly string[], results: Readonly<Record<string, boolean>>): MarkerState[] {
+  return Array.from({ length: SET_SIZE }, (_, index) => {
+    if (index < setKeys.length) return results[setKeys[index]] ? "correct" : "incorrect";
+    return index === setKeys.length ? "current" : "upcoming";
+  });
+}
+
+// Varied so a set does not repeat the same line five times.
+const CORRECT_VERDICTS = ["Sharp read.", "Right call.", "Clean read.", "Spot on.", "That's the play."];
+const INCORRECT_VERDICTS = ["Read. Adapt.", "Not this time.", "Reset. Go again.", "Close. Not quite.", "Bank the lesson."];
+
+/** The result headline for the `turn`th question of a set (0 is the Watch's line). */
+export function verdict(correct: boolean, turn = 0): string {
+  const lines = correct ? CORRECT_VERDICTS : INCORRECT_VERDICTS;
+  return lines[((turn % lines.length) + lines.length) % lines.length];
+}
+
+/** The set's one thing to take into training: the first miss's takeaway, or,
+ * on a clean set, the last question's, framed as something to keep doing. */
+export function setTakeaway<T extends { key: string; takeaway: string }>(
+  setQuestions: readonly T[], results: Readonly<Record<string, boolean>>,
+): { takeaway: string; missed: boolean } | null {
+  const missed = setQuestions.find(question => !results[question.key]);
+  if (missed) return { takeaway: missed.takeaway, missed: true };
+  const last = setQuestions.at(-1);
+  return last ? { takeaway: last.takeaway, missed: false } : null;
+}
