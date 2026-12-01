@@ -45,8 +45,8 @@ def test_bank_validates_unique_keys():
 
 @pytest.mark.parametrize(("style", "audited_indices"), [
     ("distance_striker", (
-        0, 0, 2, 2, 0, 2, 2, 1, 2, 2, 0, 1, 1, 2, 1,
-        2, 0, 1, 1, 1, 0, 2, 1, 1, 2, 1, 0, 1, 1, 1,
+        1, 1, 0, 0, 1, 2, 1, 1, 2, 0, 2, 1, 2, 1, 0,
+        1, 0, 2, 0, 2, 0, 2, 1, 0, 0, 2, 0, 1, 2, 2,
     )),
     ("counter_striker", (
         1, 0, 2, 1, 0, 1, 0, 2, 2, 0, 2, 1, 0, 0, 2,

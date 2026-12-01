@@ -5,17 +5,17 @@
       "sport": "boxing",
       "style": "distance_striker",
       "category": "range_management",
-      "difficulty": "foundational",
+      "difficulty": "intermediate",
       "title": "The scoring edge",
-      "question": "Your jab lands cleanly, but the shorter opponent’s jab falls short. Where should you look to reset after scoring?",
+      "question": "Your jab reaches the shorter boxer at full extension. They have stopped trying to jab back and now take one gathering step after each scoring jab. You are near centre. Where should you finish the reset if you want to repeat the scoring exchange?",
       "options": [
-        "Near the edge of your effective jab range",
-        "At the distance where both jabs can land",
-        "Far enough away that neither boxer can score"
+        "Just outside both boxers’ jab range, on the original line",
+        "At the edge of your jab range, off their advancing line",
+        "At the front edge of their jab range, on a shallow angle"
       ],
-      "correct_index": 0,
-      "explanation": "You have a useful reach advantage at that distance. Resetting there keeps your next attack available without giving away the same opportunity.",
-      "takeaway": "Keep a scoring threat without giving up your range."
+      "correct_index": 1,
+      "explanation": "Resetting off their line makes them turn before the gathering step can close the gap. A reset beyond both jabs gives up your immediate scoring threat, while setting within their jab range gives away the reach difference once they square up.",
+      "takeaway": "Keep your reach advantage and make them turn to use theirs."
     },
     {
       "key": "boxing.distance_striker.002",
@@ -24,15 +24,15 @@
       "category": "range_management",
       "difficulty": "foundational",
       "title": "Reach without reaching",
-      "question": "Your jab falls just short and your feet are balanced. What adjustment best lets you reach the target without leaning?",
+      "question": "In a stance drill, a stationary partner is half a step beyond your jab. Which foot sequence takes you into range and leaves you set to move again?",
       "options": [
-        "Take a small balanced step into range",
-        "Widen your stance and punch from the same spot",
-        "Extend your upper body farther over your front foot"
+        "Advance the rear foot a little, then move the lead foot up",
+        "Advance the lead foot a little, then bring the rear foot up",
+        "Advance the lead foot a little and keep the rear foot planted"
       ],
-      "correct_index": 0,
-      "explanation": "Moving your base toward the target lets you reach without sacrificing the ability to defend or move again.",
-      "takeaway": "Move your feet to gain range."
+      "correct_index": 1,
+      "explanation": "Lead foot first creates reach without narrowing your base, and the rear foot restores the stance. Rear foot first closes the base during the entry. Leaving it planted widens the stance and makes the next step harder.",
+      "takeaway": "Let the trailing foot recover the stance after the step."
     },
     {
       "key": "boxing.distance_striker.003",
@@ -41,15 +41,15 @@
       "category": "range_management",
       "difficulty": "intermediate",
       "title": "Make the miss useful",
-      "question": "A shorter boxer’s single jab misses by inches when you step back. You remain balanced and can reach with a jab as they recover. What is the best use of that opening?",
+      "question": "Your half-step back makes the first jab fall short. When the opponent doubles it, the second jab reaches because they bring their rear foot along. You want to stay close enough to score without committing before you know which version they have thrown. What is your next read?",
       "options": [
-        "Wait until they have fully regained their stance",
-        "Take another full step back before deciding",
-        "Return the jab while the opening is available"
+        "Watch whether the rear foot gathers under them after the first jab",
+        "Watch whether the rear glove rises to their cheek after the first jab",
+        "Watch for the lead glove to start retracting after the first jab"
       ],
-      "correct_index": 2,
-      "explanation": "A small retreat has created a brief scoring opportunity without taking you out of the exchange. Extra retreat can waste that window.",
-      "takeaway": "Make the smallest defensive movement that works."
+      "correct_index": 0,
+      "explanation": "The rear-foot recovery shows whether they have rebuilt the base to carry a second jab forward. The lead glove retracts after either version, and the rear glove can stay high during both, so neither tells you as much about the distance they can gain.",
+      "takeaway": "Read the feet to judge whether a missed jab has a second step behind it."
     },
     {
       "key": "boxing.distance_striker.004",
@@ -58,15 +58,15 @@
       "category": "range_management",
       "difficulty": "intermediate",
       "title": "The longer opponent",
-      "question": "A taller opponent repeatedly scores first at the end of their jab. Your shorter jab cannot reach from there. What adjustment gives you a better chance of scoring?",
+      "question": "The longer boxer lands first when you close with your jab. At the edge of their range, they jab at your lead-foot feint and recover in place. When you wait until the glove is home, they are ready to jab again. How do you get closer on your terms?",
       "options": [
-        "Continue exchanging single jabs from that distance",
-        "Draw their jab from farther away without entering",
-        "Change distance behind a credible feint"
+        "Show the foot feint, then take ground as their jab retracts",
+        "Show the foot feint, then take ground before their jab extends",
+        "Step in behind two jabs from outside both boxers’ reach"
       ],
-      "correct_index": 2,
-      "explanation": "Your usual long range favours their reach. A guarded, disguised entry lets you seek a distance where your own punches can land.",
-      "takeaway": "Choose the range that favours your tools, not your label."
+      "correct_index": 0,
+      "explanation": "Their jab recovery is the interval in which they have used the lead hand and have yet to reset it. Entering on the first beat meets the jab you drew. Starting a double jab beyond both reaches gives them the familiar first step to time.",
+      "takeaway": "Use the extension you draw to time the step you need."
     },
     {
       "key": "boxing.distance_striker.005",
@@ -75,15 +75,15 @@
       "category": "range_management",
       "difficulty": "advanced",
       "title": "The false reset",
-      "question": "After your single jab, the opponent takes a short step in just as you return to your usual reset distance. Their second action repeatedly catches you. Which adjustment addresses the timing of the problem?",
+      "question": "Same stance, near the ropes. After your jab, a shorter boxer steps through your straight pullback, then squares up to follow your lateral exit. They only turn once your rear foot lands. You want to keep a usable jab distance. Which recovery would you test?",
       "options": [
-        "Vary the reset distance and timing after the jab",
-        "Start your attack from farther away but reset identically",
-        "Make the first jab harder and keep the same reset"
+        "Take a lateral step once their feet have finished turning",
+        "Take a shallow diagonal recovery while their first step is still forward",
+        "Take a longer first step straight back, then turn off the line"
       ],
-      "correct_index": 0,
-      "explanation": "They are exploiting your repeated recovery pattern. Changing that pattern removes the reliable cue rather than merely altering the first punch.",
-      "takeaway": "Treat the reset as part of the exchange."
+      "correct_index": 1,
+      "explanation": "A diagonal recovery gains some distance and changes the line before their feet can turn together. A longer straight retreat spends your remaining depth, while delaying the lateral step lets them finish matching your angle.",
+      "takeaway": "Change the direction of the recovery before the follower can set."
     },
     {
       "key": "boxing.distance_striker.006",
@@ -92,15 +92,15 @@
       "category": "lead_hand_control",
       "difficulty": "foundational",
       "title": "A jab with purpose",
-      "question": "Early in a round, you want to find the distance at which your jab can land while keeping your rear hand available for defence. Which action is most useful?",
+      "question": "At centre in an orthodox-orthodox round, your coach asks you to measure jab range with a live punch while keeping your starting footprint. Which probe gives the most direct measurement?",
       "options": [
-        "Open with a committed rear straight",
-        "Begin with a wide lead hook",
-        "Probe with a balanced lead jab"
+        "A lead jab with a short step in and an immediate step out",
+        "A light rear straight with both feet staying in their starting spots",
+        "A light lead jab with both feet staying in their starting spots"
       ],
       "correct_index": 2,
-      "explanation": "The lead jab lets you test reach and observe the response without committing to a larger rear-hand attack.",
-      "takeaway": "Use the jab to collect information."
+      "explanation": "A stationary lead jab measures how far the jab reaches from that footprint. The step jab measures reach plus the step. A rear straight keeps the footprint, but the rear shoulder starts farther back and turns through a different path.",
+      "takeaway": "Measure standing reach before adding the entry step."
     },
     {
       "key": "boxing.distance_striker.007",
@@ -109,15 +109,15 @@
       "category": "lead_hand_control",
       "difficulty": "intermediate",
       "title": "The parry habit",
-      "question": "Your opponent repeatedly sweeps your jab across with their rear glove, briefly leaving the original target uncovered. You want to test that reaction with less commitment. What should you do?",
+      "question": "A same-stance opponent catches your jab with their rear glove at full reach. On video you see the same catch begin on a shoulder twitch, but only when you are close enough to land. How would you confirm whether they read your shoulder or the glove itself?",
       "options": [
-        "Switch immediately to a full combination",
-        "Drive a stronger jab into the sweeping glove",
-        "Show a jab feint and observe the sweep"
+        "Compare a shoulder twitch from outside range with a jab from inside range",
+        "Compare a shoulder feint with a live jab from the same footprint",
+        "Compare a slow jab with a fast jab from the same footprint"
       ],
-      "correct_index": 2,
-      "explanation": "A credible fake can expose whether the defensive movement is tied to your lead-hand cue, without requiring a committed punch.",
-      "takeaway": "Test the reaction before building the attack."
+      "correct_index": 1,
+      "explanation": "Matching the footprint keeps range constant, so the difference is whether the glove actually goes. Moving the feint outside range changes the threat as well as the cue. Two live jabs test speed because both show the glove.",
+      "takeaway": "Keep the perceived range constant when testing what a defender sees."
     },
     {
       "key": "boxing.distance_striker.008",
@@ -126,15 +126,15 @@
       "category": "lead_hand_control",
       "difficulty": "advanced",
       "title": "Two jobs for one hand",
-      "question": "In opposite stances, the opponent uses their lead glove to interfere with your jab. Whenever you fight for prolonged glove contact, they regain initiative. What should you change?",
+      "question": "Open stance at centre. The southpaw’s lead glove meets yours on contact. When you stay connected they step across; when you pull your lead hand back first, they step straight in. Your outside lane is open on first contact but gone by the time you separate in place. Which adjustment buys the cleanest reset?",
       "options": [
-        "Withdraw the lead hand entirely and wait for their attack",
-        "Use brief legal lead-hand contact, then change the angle",
-        "Spend longer contesting the lead glove before moving"
+        "Stay in brief contact and give a short step straight back",
+        "Step out on first contact while letting the gloves separate",
+        "Release the contact in place and step out as they advance"
       ],
       "correct_index": 1,
-      "explanation": "Short, purposeful contact can occupy attention while repositioning. Prolonged static contact has already allowed this opponent to dictate the exchange.",
-      "takeaway": "Use the lead hand to support movement, not replace it."
+      "explanation": "Moving on contact uses the outside lane while it exists and avoids dwelling in the hand fight. Releasing in place leaves their straight step available before you move, while stepping straight back keeps you on their approach line.",
+      "takeaway": "Use contact as a timing cue for your feet."
     },
     {
       "key": "boxing.distance_striker.009",
@@ -143,15 +143,15 @@
       "category": "lead_hand_control",
       "difficulty": "foundational",
       "title": "The returning hand",
-      "question": "Your jab scores, but you are repeatedly caught while your lead glove hangs away from your guard. What should you fix first?",
+      "question": "On the mitts, your lead straight lands on line, but your trainer can touch the near side of your head before you are back in guard. Your feet and rear hand are already set. Which lead-hand recovery closes that gap first?",
       "options": [
-        "Add a second jab before recovering the first",
-        "Move the rear glove toward the extended lead glove",
-        "Recover the lead glove promptly after the jab"
+        "Bring the glove back on a small arc with the elbow out",
+        "Let the glove drop to chest height and then lift it to guard",
+        "Bring the glove straight back to your usual guard position"
       ],
       "correct_index": 2,
-      "explanation": "The stated opening occurs during lead-hand recovery. Restoring your guard addresses that opening without needing to change the scoring punch.",
-      "takeaway": "Finish the jab in a defensible position."
+      "explanation": "A direct return gets the lead glove back with the least travel. Returning low adds a lift. The arcing return travels farther and opens the elbow before the glove comes home.",
+      "takeaway": "Finish the lead straight by bringing the glove home on the same line."
     },
     {
       "key": "boxing.distance_striker.010",
@@ -160,15 +160,15 @@
       "category": "lead_hand_control",
       "difficulty": "advanced",
       "title": "The reactive guard",
-      "question": "The opponent responds to nearly every real jab with a tight high guard, then relaxes as soon as your glove returns. You want to learn whether a visual cue alone triggers that guard. What is the best test?",
+      "question": "Between centre and the ropes, an orthodox opponent goes to a high guard at your first jab. If you stay within their range they drop the guard and step in on the next beat. If you leave immediately they stay planted. You are being edged toward the ropes despite landing first. How do you convert the guard reaction into a better position?",
       "options": [
-        "Throw a double jab with the usual timing",
-        "Throw a faster real jab at the same target",
-        "Show the same opening motion without releasing a jab"
+        "Use the guard’s first beat to step across towards centre and reset",
+        "Wait out the high guard in place, then move when they step in",
+        "Give a full step of ground while their guard is high and reset"
       ],
-      "correct_index": 2,
-      "explanation": "Removing the actual punch isolates the visual signal. This helps distinguish a reaction to the cue from a reaction to contact.",
-      "takeaway": "Isolate the cue before assuming the response."
+      "correct_index": 0,
+      "explanation": "The first beat is when they are planted and their gloves are occupied. Moving across then recovers ring position while leaving their entry line. Giving ground keeps the immediate distance but spends more ring. Waiting in place hands them the next beat they have already been using.",
+      "takeaway": "Use a defender’s first beat of cover to reclaim space."
     },
     {
       "key": "boxing.distance_striker.011",
@@ -177,15 +177,15 @@
       "category": "footwork_angles",
       "difficulty": "intermediate",
       "title": "Angle after scoring",
-      "question": "After your straight punches, the opponent answers directly along your original line. A clear lateral lane is available. How should you reset to reduce exposure to that return?",
+      "question": "After your straight punches, a same-stance opponent replies on the line you started from. You are in mid-ring. The space to your left is clear, and their lead foot is already tracking to your right. Which recovery keeps you close enough to score again?",
       "options": [
-        "Step off the line while keeping your stance",
-        "Stay on the line and add another straight",
-        "Take a straight step back into their next entry"
+        "Pull straight back a short step and set on the same line",
+        "Pivot toward your right and set at the same distance",
+        "Take a short step left and bring your rear foot with you"
       ],
-      "correct_index": 0,
-      "explanation": "A lateral reset changes the relationship between you and the expected return. Maintaining your stance keeps defence and another action available.",
-      "takeaway": "Leave the line, not your balance."
+      "correct_index": 2,
+      "explanation": "The step left moves your base out of the straight reply into the uncontested space. A pullback asks distance alone to beat the reply. Turning right takes you toward the lane their foot is already covering.",
+      "takeaway": "Choose the exit from the opponent’s feet as well as your own."
     },
     {
       "key": "boxing.distance_striker.012",
@@ -194,15 +194,15 @@
       "category": "footwork_angles",
       "difficulty": "foundational",
       "title": "Feet together",
-      "question": "When moving sideways in sparring, your feet repeatedly come together and you cannot punch or change direction promptly. What correction is most relevant?",
+      "question": "From an orthodox stance, you need to move right along the ropes without crossing your feet or changing stance. Which sequence preserves your base?",
       "options": [
-        "Take a longer first step to gain more space",
-        "Restore normal stance width with each movement",
-        "Increase the bounce between each lateral step"
+        "Pivot on the left foot and swing the right foot around it",
+        "Move the right foot right, then bring the left foot after it",
+        "Move the left foot right, then move the right foot after it"
       ],
       "correct_index": 1,
-      "explanation": "A consistent base helps you stop, redirect or punch without needing an extra recovery step.",
-      "takeaway": "Keep a usable stance throughout movement."
+      "explanation": "The right foot leads a rightward step in orthodox stance, and the left foot restores the stance width. Leading with the left narrows the base first. A pivot changes your facing without giving both feet the requested sideways travel.",
+      "takeaway": "Lead with the foot nearest the direction of travel."
     },
     {
       "key": "boxing.distance_striker.013",
@@ -211,15 +211,15 @@
       "category": "footwork_angles",
       "difficulty": "advanced",
       "title": "The outside-foot trap",
-      "question": "You are in opposite stances. The opponent repeatedly counters your obvious attempt to step outside their lead foot. What is the best adjustment before trying that angle again?",
+      "question": "Southpaw against orthodox at centre. You have been circling for outside foot position. The orthodox boxer turns with your lead foot, keeps their rear glove home, and meets you before your rear foot has recovered. They are slower to adjust when you move directly out. You are ahead in the round. What should you prioritise?",
       "options": [
-        "Plant your feet outside and wait for their counter",
-        "Disguise the step with a different lead-hand threat",
-        "Make the same outside step wider and faster"
+        "Take a wider outside step and pause until the rear foot recovers",
+        "Hold the current angle and let them take the next step first",
+        "Give up the outside-foot race and stay at long range with short retreats"
       ],
-      "correct_index": 1,
-      "explanation": "A preparatory threat changes what the opponent must read. Repeating the same visible entry gives them the same timing cue.",
-      "takeaway": "An advantageous angle still needs a safe entry."
+      "correct_index": 2,
+      "explanation": "Short retreats use the direction they have been slower to follow while preserving your lead-hand range. A wider outside step adds recovery time on the line they already read. Holding the angle in place lets them choose when to reduce the gap.",
+      "takeaway": "An outside lead foot is only useful when you can recover your stance in time."
     },
     {
       "key": "boxing.distance_striker.014",
@@ -228,32 +228,32 @@
       "category": "footwork_angles",
       "difficulty": "intermediate",
       "title": "Turn the follower",
-      "question": "An opponent follows each straight retreat but needs an extra step to turn whenever you change direction. There is open ring space to your side. Which movement best exploits that delay?",
+      "question": "A follower needs an extra step to turn after you change heading. When you take a long lateral stride, you also need an extra beat before your feet are ready. From mid-ring, how would you keep their delay working for you?",
       "options": [
-        "Extend the straight retreat by another step",
-        "Hold your current position and exchange at mid-range",
-        "Change direction into open space and regain your stance"
+        "Use one long lateral step and recover when they turn",
+        "Use two short steps that leave you in stance as they turn",
+        "Use two short steps straight back before showing an angle"
       ],
-      "correct_index": 2,
-      "explanation": "The opponent has shown a slower directional response. Moving into available side space makes that delay useful while preserving your own mobility.",
-      "takeaway": "Make the opponent solve a new position."
+      "correct_index": 1,
+      "explanation": "Short lateral steps preserve the ability to set while the follower is turning. A long stride costs you the beat you gain. Two steps straight back make space but let the follower keep facing the same way.",
+      "takeaway": "Keep your feet ready during the turn you make them take."
     },
     {
       "key": "boxing.distance_striker.015",
       "sport": "boxing",
       "style": "distance_striker",
       "category": "footwork_angles",
-      "difficulty": "foundational",
+      "difficulty": "intermediate",
       "title": "Punch-ready feet",
-      "question": "You finish a quick movement with your stance so wide that you cannot immediately change direction. What should you prioritise on the next movement?",
+      "question": "Your stance is usable after one short retreat, but on the second the rear foot travels farther than the lead foot can recover. Late in the round you want to keep two beats of retreat available. What would you change in the drill?",
       "options": [
-        "A wider base to maximise stability at the end",
-        "Shorter steps that preserve a functional stance",
-        "A faster upper-body turn before your feet recover"
+        "Keep the first beat and shorten the second until both feet recover",
+        "Keep both step lengths and start the retreat from a narrower stance",
+        "Keep the rear-foot travel and finish with more weight on the lead foot"
       ],
-      "correct_index": 1,
-      "explanation": "A stance that is excessively wide can restrict the next action. Shorter steps help retain the ability to defend, attack or redirect.",
-      "takeaway": "Finish movement ready for the next decision."
+      "correct_index": 0,
+      "explanation": "Shortening the problem step trains a second retreat from which you can still defend and change direction. Starting narrower compensates for one sequence but changes your first stance. Shifting weight forward leaves the excess distance between the feet.",
+      "takeaway": "Correct the step that changes the stance."
     },
     {
       "key": "boxing.distance_striker.016",
@@ -262,15 +262,15 @@
       "category": "intercepting_entries",
       "difficulty": "advanced",
       "title": "The double entry",
-      "question": "The opponent uses a shallow first step to draw your jab, then enters for real as it returns. What adjustment targets their setup?",
+      "question": "A same-stance opponent twitches forward twice. Sometimes the second motion is still a feint. On real entries their rear heel drives and their body travels with the lead foot. Your back is near a neutral corner, so you can afford one repositioning step. What should trigger it?",
       "options": [
-        "Commit harder to the first apparent entry",
-        "Retreat at the same speed on both steps",
-        "Reserve the committed response for the genuine entry"
+        "The first glimpse of their rear glove moving away from guard",
+        "The rear-foot drive that carries their weight through the entry",
+        "The first lift of their lead foot, even if their weight stays back"
       ],
-      "correct_index": 2,
-      "explanation": "The first step is being used to provoke a predictable action. Distinguishing the probe from the real commitment reduces the value of the setup.",
-      "takeaway": "Do not spend your response on every threat."
+      "correct_index": 1,
+      "explanation": "The drive and body travel show that the gap is actually closing. A lead-foot lift costs you your available step on a movement they can repeat. Waiting for the glove to move makes the cue dependent on their punch choice and may lose the early exit.",
+      "takeaway": "Spend the exit step on actual weight transfer."
     },
     {
       "key": "boxing.distance_striker.017",
@@ -279,15 +279,15 @@
       "category": "intercepting_entries",
       "difficulty": "foundational",
       "title": "Stop the approach",
-      "question": "A shorter boxer is walking into range upright, with an open line for your jab. Which action best tests and disrupts that approach while keeping distance?",
+      "question": "At long range in a controlled round, your coach asks you to check a partner’s single forward step while staying able to move on the next beat. Which lead-hand action fits the drill?",
       "options": [
-        "Use a balanced jab as they enter your range",
-        "Step in to trade short punches first",
-        "Wait for them to arrive at close range"
+        "Meet the step with a compact jab from stance and recover it",
+        "Let them plant, then jab as you step straight back",
+        "Step in with the jab and bring your rear foot up afterwards"
       ],
       "correct_index": 0,
-      "explanation": "The jab can interrupt the approach at a distance that suits you. Waiting until close range removes that particular advantage.",
-      "takeaway": "Meet the approach at your effective range."
+      "explanation": "The short jab meets the forward movement without using your feet to close the gap. A step jab also interrupts but brings the two boxers closer. The retreating jab tests a different timing after the partner has planted.",
+      "takeaway": "Distinguish a jab that checks an entry from a jab that starts one."
     },
     {
       "key": "boxing.distance_striker.018",
@@ -296,15 +296,15 @@
       "category": "intercepting_entries",
       "difficulty": "intermediate",
       "title": "The second step",
-      "question": "Your jab interrupts the opponent’s first forward step, but they resume pressure before you have reset. Which change best protects your position?",
+      "question": "Your first jab checks a forward step at the edge of range. The opponent pauses with their weight back, then makes a second advance. They have been catching your follow-up during the pause. You are still at centre. How should you time the next jab?",
       "options": [
-        "Hold your ground behind a high guard",
-        "Link the jab to a balanced repositioning step",
-        "Use the same jab with more force but no movement"
+        "Double the first jab immediately, then reset as they gather their feet",
+        "Take one short step back in the pause and jab after they plant again",
+        "Feint in the pause and jab as they shift their weight forward"
       ],
-      "correct_index": 1,
-      "explanation": "Interrupting the first entry has not ended the pressure. Repositioning as you recover makes the follow-up entry less predictable.",
-      "takeaway": "A successful interception still needs a reset."
+      "correct_index": 2,
+      "explanation": "Feinting during the pause keeps their attention on the lead hand. The touch comes as their weight moves into range again. Doubling early gives them the beat they have been catching. Stepping back and waiting for the plant gives them room to rebuild the approach.",
+      "takeaway": "Time the second touch to renewed forward movement."
     },
     {
       "key": "boxing.distance_striker.019",
@@ -313,15 +313,15 @@
       "category": "intercepting_entries",
       "difficulty": "advanced",
       "title": "The low entry",
-      "question": "The opponent consistently slips under your head-height interception jab, and you have room to exit. What is the best first adjustment if the aim is to stop giving them the same entry?",
+      "question": "A southpaw ducks beneath your first jab and stays low for a second beat. When you back straight out, they rise and follow your line; when you leave early toward their lead side, they reach that lane first. At mid-ring you have room behind your rear foot on the other diagonal. What is the best first adjustment?",
       "options": [
-        "Repeat the head jab earlier from the same line",
-        "Vary the lead-hand cue and leave the expected line",
-        "Wait for their head to rise at close range"
+        "Use the jab cue from stance and take the open rear diagonal as they dip",
+        "Use the original jab and step around their lead side after they rise",
+        "Use a later jab cue and retreat straight as they return to full height"
       ],
-      "correct_index": 1,
-      "explanation": "They have a reliable answer to the existing cue. Altering both the cue and your position prevents the same exchange from unfolding automatically.",
-      "takeaway": "Change the setup when the opponent has solved it."
+      "correct_index": 0,
+      "explanation": "The cue can draw the low movement while you still have your base to use the open diagonal. Waiting for them to rise gives them their usual straight pursuit; stepping to the lead side repeats the route their feet have been reaching first.",
+      "takeaway": "Change the exit line while their level change commits their feet."
     },
     {
       "key": "boxing.distance_striker.020",
@@ -330,32 +330,32 @@
       "category": "intercepting_entries",
       "difficulty": "intermediate",
       "title": "Recover before pursuing",
-      "question": "Your interception jab makes the opponent stop and pull away. Your next punch would require a long, unbalanced lunge. What is the best decision?",
+      "question": "Your check jab sends the opponent back two short steps. They finish the first with their feet apart and the second back in stance. You need to keep territorial gain without arriving at the end of a lunge. How do you follow?",
       "options": [
-        "Lunge immediately to exploit their retreat",
-        "Regain a balanced position before following",
-        "Throw a second jab to keep them occupied"
+        "Wait in your original stance until both steps are complete",
+        "Match both retreats immediately with one long step forward",
+        "Gather into stance and follow one short step before reassessing"
       ],
-      "correct_index": 1,
-      "explanation": "A brief retreat by the opponent is not necessarily a usable scoring window. Re-establishing a sound base prevents an unnecessary loss of control.",
-      "takeaway": "Do not chase a reaction beyond usable range."
+      "correct_index": 2,
+      "explanation": "One recoverable step takes some of the offered ground while preserving the option to stop when they set. Holding position gives both steps away. Replacing them with a long stride risks arriving as they are ready and you are stretched.",
+      "takeaway": "Follow only as far as you can recover your base."
     },
     {
       "key": "boxing.distance_striker.021",
       "sport": "boxing",
       "style": "distance_striker",
       "category": "ring_positioning",
-      "difficulty": "foundational",
+      "difficulty": "intermediate",
       "title": "The closing corner",
-      "question": "You are two steps from the corner. Your opponent is advancing and a side exit is still clear. What is the best priority if you want to keep boxing at distance?",
+      "question": "Two steps from the corner, you can circle along the ropes or take a short diagonal toward centre. The opponent’s lead foot points down the rope lane, but their rear foot has yet to come up. Which move uses the time you have?",
       "options": [
-        "Use the clear side exit before it closes",
-        "Stay in place until the opponent reaches punching range",
-        "Take both remaining backward steps first"
+        "Step diagonally toward centre before their rear foot comes underneath",
+        "Take one more straight step back to make them show their next move",
+        "Circle down the rope lane while their rear foot is still trailing"
       ],
       "correct_index": 0,
-      "explanation": "Moving early preserves options. Waiting for the boundary to stop you makes the exit more difficult.",
-      "takeaway": "Protect open space before you run out of it."
+      "explanation": "The centreward step uses the side they have yet to square up to. Circling the rope lane goes where their lead foot is already aimed. Stepping back gives them time to close the distance while reducing your remaining room.",
+      "takeaway": "Leave from the side their stance has yet to cover."
     },
     {
       "key": "boxing.distance_striker.022",
@@ -364,15 +364,15 @@
       "category": "ring_positioning",
       "difficulty": "intermediate",
       "title": "The ring cutter",
-      "question": "The opponent is moving diagonally to block your usual clockwise exit rather than simply following you. The other side remains open. What is the best adjustment?",
+      "question": "A ring cutter starts meeting your clockwise exit early. The first time you turn the other way, they stop at centre rather than chasing. You end up circling at the same distance from the ropes. Where should the next reset take you?",
       "options": [
-        "Retreat straight toward the ropes to create distance",
-        "Circle clockwise faster along the blocked route",
-        "Redirect toward the open side before being boxed in"
+        "Straight back along a radius until both boxers are outside range",
+        "Around the perimeter in the new direction until the cutter follows",
+        "Inward across open space before the cutter turns to face you"
       ],
       "correct_index": 2,
-      "explanation": "The opponent is controlling where you intend to go, not just your current position. Changing direction while space remains avoids the predicted route.",
-      "takeaway": "Read the escape route as well as the opponent."
+      "explanation": "The inward step turns the changed direction into a more useful ring position. Continuing round the perimeter can preserve distance but leaves the same narrow margin. Retreating outward gives up more of that margin when the cutter has already stopped.",
+      "takeaway": "Measure a reset by the space you gain for the next exchange."
     },
     {
       "key": "boxing.distance_striker.023",
@@ -381,15 +381,15 @@
       "category": "ring_positioning",
       "difficulty": "advanced",
       "title": "The decoy exit",
-      "question": "Each time you show a movement toward one side, the opponent steps across early to close it. The opposite lane is clear and your stance is balanced. What is the most useful response?",
+      "question": "Near the ropes, an opponent closes the exit you show with a small step. When you show the same exit with only your shoulders, they hold their feet. A full step draws them but leaves you too extended to reverse before they set. Which feint gives you the best chance of leaving through the other lane?",
       "options": [
-        "Double the first movement to force the same exit",
-        "Use the early reaction to redirect into the open lane",
-        "Pause until they recover their central position"
+        "Take the full step and reverse as soon as their rear foot lands",
+        "Show a partial weight shift and reverse as their lead foot commits",
+        "Show the shoulder cue twice and wait for their feet to follow"
       ],
       "correct_index": 1,
-      "explanation": "Their premature commitment creates an opportunity elsewhere. Redirecting before they recover makes use of that positional error.",
-      "takeaway": "Use their anticipation to create space."
+      "explanation": "A partial shift gives them a more credible footwork cue while leaving you able to change direction. The shoulder cue has yet to move their feet. A full step and late reversal give them the time they need to recover.",
+      "takeaway": "Give the cutter enough to commit while keeping your own base reversible."
     },
     {
       "key": "boxing.distance_striker.024",
@@ -398,15 +398,15 @@
       "category": "ring_positioning",
       "difficulty": "foundational",
       "title": "Centre with intent",
-      "question": "You have just escaped the ropes into open space. The opponent is turning to face you again. What should your next positioning goal be?",
+      "question": "You have come off the ropes into open ring space. In the corner, the coach asks which position is a useful long-range reset. Which one gives the clearest evidence?",
       "options": [
-        "Return immediately to the same rope-side position",
-        "Re-establish a balanced position with room to move",
-        "Keep circling without checking your distance"
+        "You face the opponent in stance, near jab range, with exits on both sides",
+        "You reach the centre mark with the opponent outside both boxers’ range",
+        "You gain a full step of distance while staying parallel to the ropes"
       ],
-      "correct_index": 1,
-      "explanation": "Open space is useful only when you remain oriented and able to respond. Resetting with options prevents another unnecessary retreat.",
-      "takeaway": "Open space is a resource, not a destination."
+      "correct_index": 0,
+      "explanation": "A usable reset combines an available lead hand with balanced feet and movement options. The centre mark alone tells you little about scoring distance. An extra step parallel to the ropes can preserve separation while leaving one side closed.",
+      "takeaway": "Check range, stance and exits when you reset."
     },
     {
       "key": "boxing.distance_striker.025",
@@ -415,15 +415,15 @@
       "category": "ring_positioning",
       "difficulty": "advanced",
       "title": "Behind on points",
-      "question": "Your corner believes you are behind entering the final round. Your retreats avoid the opponent’s counters, but you rarely score on re-entry. Which adjustment best balances scoring urgency and exposure?",
+      "question": "Your corner thinks the last round is close and you need to win it. Against a same-stance counter boxer at centre, your first lead-hand touch often draws the return, but you concede clean counters when you stay for a third action. A full withdrawal has left you too far to start again. Which round plan fits the evidence?",
       "options": [
-        "Switch to sustained close-range combinations",
-        "Increase the distance after every exchange",
-        "Re-enter behind varied lead-hand setups and reset after scoring"
+        "Work in brief scoring turns and reset a half-step off line between them",
+        "Keep the full withdrawal and increase the frequency of your lead-hand touches",
+        "Stay through a third action and use a wider exit after each sequence"
       ],
-      "correct_index": 2,
-      "explanation": "The objective now includes recovering points. More purposeful attacks can address that need while retaining the strengths of your style.",
-      "takeaway": "Range control must serve the scoring objective."
+      "correct_index": 0,
+      "explanation": "Short turns with an angled reset preserve repeatable scoring range while taking away the third beat they have been winning. A full withdrawal makes extra touches hard to deliver quickly. Staying for the third action asks you to keep accepting their best exchange.",
+      "takeaway": "Create more scoring turns without extending the exchanges you are losing."
     },
     {
       "key": "boxing.distance_striker.026",
@@ -432,49 +432,49 @@
       "category": "rhythm_manipulation",
       "difficulty": "advanced",
       "title": "The predictable interval",
-      "question": "An opponent starts their counter at the same point in the pause between your regularly timed jabs. What change most directly disrupts their read?",
+      "question": "Your normal jab comes after two light bounces. The opponent steps forward just after the second bounce. When you skip a bounce, they no longer step early, but you also lose the foot position you use to judge distance. Which change tests the timing while preserving that distance reference?",
       "options": [
-        "Keep the same pause but change your stance width",
-        "Vary the interval and use credible false starts",
-        "Increase the force of every regularly timed jab"
+        "Replace the second bounce with a larger step and keep the same pause",
+        "Move the whole two-bounce rhythm farther back and keep the jab on beat",
+        "Keep the two bounces and vary the gap between the second bounce and the jab"
       ],
-      "correct_index": 1,
-      "explanation": "They are using your rhythm as a trigger. Varying the timing makes that trigger less dependable.",
-      "takeaway": "Break the timing cue, not just the punching pattern."
+      "correct_index": 2,
+      "explanation": "Keeping the same foot rhythm preserves your reference while the changed interval tests whether the second bounce is their clock. Moving the whole rhythm changes distance but leaves the clock intact. Replacing the bounce changes both the timing cue and the foot position.",
+      "takeaway": "Vary the delivery beat while holding the range cue steady."
     },
     {
       "key": "boxing.distance_striker.027",
       "sport": "boxing",
       "style": "distance_striker",
       "category": "rhythm_manipulation",
-      "difficulty": "intermediate",
+      "difficulty": "advanced",
       "title": "The automatic reset",
-      "question": "After every exchange, the opponent relaxes for a moment when both of you return to range. You are balanced and a clean scoring opportunity is present. What can prevent them from resetting comfortably?",
+      "question": "After exchanges, a southpaw takes a short reset and gives you one quiet beat. At centre you can use it, but near the ropes their lead foot stays pointed across your escape lane even when their hands settle. You have been scoring well at centre. How should you use the first quiet beat in each position?",
       "options": [
-        "Initiate again before their usual reset is complete",
-        "Match their pause before beginning the next exchange",
-        "Use the pause to draw their next attack"
+        "Restart promptly at centre, and use the beat by the ropes to recover space",
+        "Take ground on the quiet beat in both positions, then reset after the exchange",
+        "Wait through the beat at centre, and restart promptly when near the ropes"
       ],
       "correct_index": 0,
-      "explanation": "Changing the interval between exchanges can take advantage of a temporary lapse in readiness, provided your own position supports another action.",
-      "takeaway": "Decide when the next exchange begins."
+      "explanation": "At centre the pause gives you a chance to start while your exits are available. At the ropes the feet still threaten to restrict the exit, so spending the beat on space better preserves your next turn. Starting in both places ignores that positional difference, and delaying at centre gives away the easier restart.",
+      "takeaway": "Read the feet before deciding what the quiet beat is worth."
     },
     {
       "key": "boxing.distance_striker.028",
       "sport": "boxing",
       "style": "distance_striker",
       "category": "rhythm_manipulation",
-      "difficulty": "foundational",
+      "difficulty": "intermediate",
       "title": "Same speed every time",
-      "question": "The opponent is comfortably defending a jab that arrives with the same speed and timing on each attempt. What should you test first to make it less predictable?",
+      "question": "In a jab round, your opponent catches most second jabs even when the first catches them by surprise. Both jabs travel at different speeds, but the two land on the gloves at the same interval each time. You want to keep both jabs and your original starting range. What would you vary?",
       "options": [
-        "Repeat the same jab with slightly more effort",
-        "Change the delivery tempo while retaining balance",
-        "Repeat the same jab from a wider stance"
+        "Keep the interval and bring the second jab back to guard faster",
+        "Keep the first jab as a reference and change the interval before the second",
+        "Keep the interval and change the speed of the first jab only"
       ],
       "correct_index": 1,
-      "explanation": "A change in speed or timing challenges the opponent’s established read without requiring a completely new technique.",
-      "takeaway": "Give the same tool a different rhythm."
+      "explanation": "Changing the interval takes away the repeatable relationship the defender can use after feeling the first jab. A faster recovery after the second does nothing to its arrival time. Changing the first jab alone still gives the defender the same gap once it arrives.",
+      "takeaway": "The gap between two jabs can be as readable as either jab."
     },
     {
       "key": "boxing.distance_striker.029",
@@ -483,32 +483,32 @@
       "category": "rhythm_manipulation",
       "difficulty": "advanced",
       "title": "Feints that lose value",
-      "question": "The opponent initially reacts to your shoulder feints but now ignores them because none have led to a real scoring attempt. What is the best way to restore their credibility?",
+      "question": "In round one the opponent froze on your shoulder feint. By round three they let it pass and start their own turn as soon as your shoulder settles. In the last minute you still need the cue to work as a probe. Which change is most likely to make them respect it again?",
       "options": [
-        "Increase the size of every shoulder feint",
-        "Occasionally follow the same cue with a genuine attack",
-        "Switch to a new feint each time"
+        "Show the shoulder cue earlier in the entry and keep it empty",
+        "Show the shoulder cue less often and always wait for a response",
+        "Use the same shoulder cue for both live jabs and empty feints"
       ],
-      "correct_index": 1,
-      "explanation": "A fake only creates uncertainty when the real action remains a believable possibility. Mixing the two makes ignoring the cue less reliable.",
-      "takeaway": "A feint needs a credible threat behind it."
+      "correct_index": 2,
+      "explanation": "A real jab makes the cue worth defending again and the occasional empty version keeps the read uncertain. Starting it earlier gives them more time to classify the empty cue. Using it less often leaves the consequence for ignoring it unchanged when it does appear.",
+      "takeaway": "Give the cue a genuine scoring threat without making it a promise."
     },
     {
       "key": "boxing.distance_striker.030",
       "sport": "boxing",
       "style": "distance_striker",
       "category": "rhythm_manipulation",
-      "difficulty": "intermediate",
+      "difficulty": "advanced",
       "title": "Own the pace",
-      "question": "The opponent accelerates whenever you settle into a passive rhythm. You have space and are balanced, but waiting has repeatedly let them dictate the exchanges. Which adjustment fits your style?",
+      "question": "The opponent accelerates after two quiet beats. Early in the round your circling made them turn, but now they mirror it and take centre when you pause. Your corner wants more initiative while keeping the bout at jab distance. Which pattern would you try first?",
       "options": [
-        "Match every acceleration with a prolonged exchange",
-        "Use purposeful lead-hand probes and varied movement first",
-        "Wait for the next acceleration before acting"
+        "Keep a regular two-beat pause and make each lateral movement longer",
+        "Hold centre and draw their acceleration to score on the restart",
+        "Start short scoring turns and change direction during their usual pause"
       ],
-      "correct_index": 1,
-      "explanation": "Taking initiative can interrupt their preferred rhythm without requiring you to abandon distance. It makes them respond rather than act freely.",
-      "takeaway": "Control pace with decisions, not constant output."
+      "correct_index": 2,
+      "explanation": "Alternating the lead and the direction change makes them deal with activity before the familiar acceleration and keeps both actions short. Longer movement retains the pause they time and can cost your position. Waiting at centre contests the territory but still lets them choose when the exchange starts.",
+      "takeaway": "Take the initiative before the pace change they have been choosing."
     },
     {
       "key": "boxing.counter_striker.001",
