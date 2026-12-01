@@ -1529,6 +1529,516 @@
       "correct_index": 1,
       "explanation": "The predictable reset gives the opponent an opportunity to respond. Variation combined with positional control changes that timing without requiring constant punching.",
       "takeaway": "Control the gaps between your attacks."
+    },
+    {
+      "key": "boxing.generic.001",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "scoring_judgement",
+      "difficulty": "foundational",
+      "title": "Count what lands",
+      "question": "In a round, four punches strike the gloves and one clean punch lands on a legal target. Which observation is most useful when evaluating scoring efficiency?",
+      "options": [
+        "Total punch attempts",
+        "The clean legal connection",
+        "How strongly the punches move the guard"
+      ],
+      "correct_index": 1,
+      "explanation": "A blocked punch is not equivalent to a valid scoring blow. Activity is useful only when it creates effective actions.",
+      "takeaway": "Judge the quality of contact, not just activity."
+    },
+    {
+      "key": "boxing.generic.002",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "scoring_judgement",
+      "difficulty": "foundational",
+      "title": "The scoring surface",
+      "question": "A punch reaches the opponent with the inside of an open glove. Under standard boxing scoring rules, how should you assess it?",
+      "options": [
+        "It counts if forceful",
+        "It does not count as a valid scoring blow",
+        "It counts if it moves the opponent"
+      ],
+      "correct_index": 1,
+      "explanation": "Legal scoring requires the appropriate striking surface of the closed glove as well as a legal target. Force does not make an illegal contact valid.",
+      "takeaway": "Clean technique matters as much as contact."
+    },
+    {
+      "key": "boxing.generic.003",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "scoring_judgement",
+      "difficulty": "intermediate",
+      "title": "Separate the evidence",
+      "question": "Your corner says you landed the cleaner punches, but you remember the opponent throwing much more often. What is the best way to check your performance on video?",
+      "options": [
+        "Compare clean scores and successful defences across exchanges",
+        "Compare punch attempts and pace",
+        "Compare ring-centre control and the time spent applying pressure"
+      ],
+      "correct_index": 0,
+      "explanation": "Punch volume and position provide context, but reviewing effective scoring and defence together better explains exchange outcomes.",
+      "takeaway": "Review outcomes rather than impressions."
+    },
+    {
+      "key": "boxing.generic.004",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "scoring_judgement",
+      "difficulty": "advanced",
+      "title": "The close round",
+      "question": "Both boxers are landing a similar number of clean punches. Your corner asks you to make the next round more convincing. What is the strongest objective?",
+      "options": [
+        "Improve clean scoring opportunities while reducing clean returns",
+        "Prioritise control of centre ring",
+        "Increase exchange volume with the same setups"
+      ],
+      "correct_index": 0,
+      "explanation": "When scoring is close, effective offence, defence and tactical control matter together. Increasing activity without improving its outcome may not help.",
+      "takeaway": "Win the exchanges, not merely the activity count."
+    },
+    {
+      "key": "boxing.generic.005",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "scoring_judgement",
+      "difficulty": "advanced",
+      "title": "The misleading statistic",
+      "question": "Your punch accuracy rises from round one to round two, but your clean punches landed fall and the opponent lands more. What should you conclude?",
+      "options": [
+        "The drop in punch attempts is the key issue",
+        "The higher percentage is the most reliable sign of improved performance",
+        "Accuracy alone does not establish round quality"
+      ],
+      "correct_index": 2,
+      "explanation": "Accuracy is a ratio. Fewer attempts can raise it while overall scoring and defensive outcomes deteriorate.",
+      "takeaway": "Track accuracy alongside effective output."
+    },
+    {
+      "key": "boxing.generic.006",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "stance_matchups",
+      "difficulty": "foundational",
+      "title": "Read the stance",
+      "question": "You face a southpaw for the first time after training mostly with orthodox partners. What should you establish before using your familiar combinations?",
+      "options": [
+        "The new lead-foot and punching-line relationship",
+        "The opponent’s preferred hand",
+        "Whether your familiar combination still feels comfortable on the pads"
+      ],
+      "correct_index": 0,
+      "explanation": "Opposite stances change the available attack and defence lines. Establish the relative position before assuming a familiar pattern still works.",
+      "takeaway": "Read the matchup before relying on habit."
+    },
+    {
+      "key": "boxing.generic.007",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "stance_matchups",
+      "difficulty": "foundational",
+      "title": "Keep the spare hand",
+      "question": "In an open-stance matchup, your lead hands meet frequently. Which responsibility does your non-punching hand still have?",
+      "options": [
+        "Track the opposing lead glove",
+        "Move wider to make space for the lead-hand exchange",
+        "Protect against the opponent’s available return"
+      ],
+      "correct_index": 2,
+      "explanation": "Lead-hand interaction does not remove the opponent’s other scoring threats. The spare hand should remain available for defence.",
+      "takeaway": "A hand contest is not permission to abandon defence."
+    },
+    {
+      "key": "boxing.generic.008",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "stance_matchups",
+      "difficulty": "intermediate",
+      "title": "The foot is not the finish",
+      "question": "You gain outside lead-foot position against an opposite-stance opponent, but your upper body is turned away and you cannot punch comfortably. What matters most now?",
+      "options": [
+        "Preserve the outside foot position",
+        "Recover alignment before trying to use the angle",
+        "Punch immediately from the new angle before the opponent adjusts"
+      ],
+      "correct_index": 1,
+      "explanation": "An angle is useful only if your stance and orientation allow effective action. Foot position alone does not guarantee an advantage.",
+      "takeaway": "Turn positional gains into usable options."
+    },
+    {
+      "key": "boxing.generic.009",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "stance_matchups",
+      "difficulty": "intermediate",
+      "title": "A changing picture",
+      "question": "An opponent switches stance after a combination and remains balanced. What should you reassess before launching your planned return?",
+      "options": [
+        "Their preferred stance",
+        "The new scoring and defensive lines",
+        "The distance between the lead feet without considering upper-body alignment"
+      ],
+      "correct_index": 1,
+      "explanation": "Changing stance can change both offensive and defensive relationships. Reassess the current picture instead of relying on their previous stance.",
+      "takeaway": "Respond to the position that exists now."
+    },
+    {
+      "key": "boxing.generic.010",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "stance_matchups",
+      "difficulty": "advanced",
+      "title": "Inside is not always wrong",
+      "question": "Your coach normally favours outside lead-foot position in an open-stance matchup. The opponent overcommits to blocking that route and you have a safe alternative angle. What should determine your decision?",
+      "options": [
+        "Whether the alternative allows balanced scoring and a protected recovery",
+        "Regain outside position first",
+        "Change entry speed while using the preferred angle"
+      ],
+      "correct_index": 0,
+      "explanation": "A positional preference is a tactical tool, not an absolute rule. The opponent’s commitment and your ability to use the alternative determine its value.",
+      "takeaway": "Treat angles as options, not obligations."
+    },
+    {
+      "key": "boxing.generic.011",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "opponent_assessment",
+      "difficulty": "foundational",
+      "title": "Read before labelling",
+      "question": "Your opponent starts the first round with three fast attacks. What is the most useful conclusion?",
+      "options": [
+        "They are a pressure fighter",
+        "They have started aggressively; more observations are needed",
+        "They are likely conserving their effort for later in the bout"
+      ],
+      "correct_index": 1,
+      "explanation": "A short observation describes the current behaviour, not a permanent style or future fatigue pattern.",
+      "takeaway": "Separate what you saw from what you assume."
+    },
+    {
+      "key": "boxing.generic.012",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "opponent_assessment",
+      "difficulty": "intermediate",
+      "title": "Find the pattern",
+      "question": "During video review you notice several openings after your opponent attacks, but only some are reachable. Which observation is most actionable?",
+      "options": [
+        "Which punch occurs most frequently",
+        "Which recovery creates a reachable opening",
+        "Which moment exposes the largest area, irrespective of distance"
+      ],
+      "correct_index": 1,
+      "explanation": "A useful read combines a recurring behaviour with a window you can actually exploit. Frequency or visible space alone can be misleading.",
+      "takeaway": "Look for reachable, repeatable opportunities."
+    },
+    {
+      "key": "boxing.generic.013",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "opponent_assessment",
+      "difficulty": "intermediate",
+      "title": "An honest sample",
+      "question": "An opponent reacts identically to your first two probes, then responds differently on the third. What should you do with the earlier observation?",
+      "options": [
+        "Discard the earlier observation",
+        "Treat it as a tendency and test the conditions under which it changes",
+        "Use the first response as the basis of the next exchange"
+      ],
+      "correct_index": 1,
+      "explanation": "A tendency can be useful without being reliable in every situation. Observe the conditions that influence the response.",
+      "takeaway": "A pattern is evidence, not certainty."
+    },
+    {
+      "key": "boxing.generic.014",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "opponent_assessment",
+      "difficulty": "advanced",
+      "title": "Context changes the read",
+      "question": "The opponent retreats from your jab near centre ring but stands their ground against the same jab near the ropes. Which interpretation is most useful?",
+      "options": [
+        "They are changing style",
+        "Their reaction to the jab is mainly becoming less predictable as time passes",
+        "The response depends on ring position"
+      ],
+      "correct_index": 2,
+      "explanation": "Ring space changes available movement and the value of staying in place. Conditional tendencies are more useful than a single fixed label.",
+      "takeaway": "Record where a behaviour occurs."
+    },
+    {
+      "key": "boxing.generic.015",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "opponent_assessment",
+      "difficulty": "advanced",
+      "title": "Test the alternative",
+      "question": "You suspect the opponent’s lower output is fatigue, but they still react quickly when you threaten to enter. What is the best next step?",
+      "options": [
+        "Wait for slower reactions",
+        "Use a protected probe to test their response",
+        "Increase sustained pressure to test whether their output drops further"
+      ],
+      "correct_index": 1,
+      "explanation": "Lower output alone does not establish fatigue; it may reflect strategy or pacing. A controlled probe provides better evidence without unnecessary exposure.",
+      "takeaway": "Test the hypothesis before committing."
+    },
+    {
+      "key": "boxing.generic.016",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "defensive_decisions",
+      "difficulty": "foundational",
+      "title": "Eyes on the exchange",
+      "question": "You close your eyes during an incoming combination and lose track of where your partner is. What is the priority in controlled practice?",
+      "options": [
+        "Maintain speed and simplify the defence",
+        "Use a tighter guard and less head movement",
+        "Slow the drill and practise visual tracking while defending"
+      ],
+      "correct_index": 2,
+      "explanation": "Defence depends on recognising what is happening. A manageable coach-supervised drill allows visual attention and defensive skill to improve together.",
+      "takeaway": "Make the exchange readable before adding speed."
+    },
+    {
+      "key": "boxing.generic.017",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "defensive_decisions",
+      "difficulty": "foundational",
+      "title": "Protect the opening",
+      "question": "You are practising a combination on pads. The coach notices that your opposite glove drops on every punch. What should you prioritise?",
+      "options": [
+        "Maintain a functional guard as the punching hand works",
+        "Speed up the combination",
+        "Shorten the combination so the opponent has fewer moments to respond"
+      ],
+      "correct_index": 0,
+      "explanation": "A predictable guard opening can remain vulnerable regardless of combination speed. Correcting the defensive position addresses the cause.",
+      "takeaway": "Build defence into every attack."
+    },
+    {
+      "key": "boxing.generic.018",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "defensive_decisions",
+      "difficulty": "intermediate",
+      "title": "The right defence",
+      "question": "Your usual long retreat avoids the first punch, but the opponent keeps scoring as you run out of room. How should you choose a different defence?",
+      "options": [
+        "Begin the retreat earlier",
+        "Use a stationary guard to avoid conceding further ring position",
+        "Choose defence to fit the attack and available space"
+      ],
+      "correct_index": 2,
+      "explanation": "The appropriate defence depends on distance, attack and available movement. No single retreat or guard solves every situation.",
+      "takeaway": "Select defence from the situation, not habit."
+    },
+    {
+      "key": "boxing.generic.019",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "defensive_decisions",
+      "difficulty": "intermediate",
+      "title": "Two threats",
+      "question": "A partner alternates legal head and body attacks in a controlled drill. Your high guard stops the head shots, but you leave your body exposed. What should the next drill emphasise?",
+      "options": [
+        "Read the target and choose a compact defence",
+        "Prioritise the high guard",
+        "Alternate head and body coverage on a fixed rhythm during the drill"
+      ],
+      "correct_index": 0,
+      "explanation": "Defensive coverage should respond to the actual target without exposing another area unnecessarily. Variable feeds develop that choice.",
+      "takeaway": "Defend what is coming without giving away the rest."
+    },
+    {
+      "key": "boxing.generic.020",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "defensive_decisions",
+      "difficulty": "advanced",
+      "title": "Do not pay twice",
+      "question": "You successfully defend a sequence but repeatedly lose balance when attempting your planned follow-up. What should you prioritise in the next round?",
+      "options": [
+        "Reduce counter frequency",
+        "Finish each defence in a stance that allows a safe next decision",
+        "Accelerate the follow-up to exploit the remaining opening"
+      ],
+      "correct_index": 1,
+      "explanation": "A defence that prevents scoring is useful, but the finishing position determines whether a further action is practical. Forced follow-ups can surrender the advantage.",
+      "takeaway": "Finish defence with options available."
+    },
+    {
+      "key": "boxing.generic.021",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "tactical_adaptation",
+      "difficulty": "advanced",
+      "title": "One instruction",
+      "question": "Your corner identifies two problems: a predictable entry and an exposed recovery. The opponent is scoring almost exclusively during your recovery. Which adjustment should you prioritise for the next round?",
+      "options": [
+        "Correct the exposed recovery while retaining the entry that creates scoring chances",
+        "Replace the predictable entry first",
+        "Alternate entry and recovery adjustments to see which works"
+      ],
+      "correct_index": 0,
+      "explanation": "Prioritising the demonstrated source of conceded scores preserves an effective part of your attack. A focused correction is easier to evaluate before changing other variables.",
+      "takeaway": "Fix the highest-cost error first."
+    },
+    {
+      "key": "boxing.generic.022",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "tactical_adaptation",
+      "difficulty": "foundational",
+      "title": "The useful mistake",
+      "question": "In a supervised sparring round, a planned technique fails twice. What should you discuss with your coach first?",
+      "options": [
+        "What was happening when the technique failed",
+        "Whether to remove the technique",
+        "How to execute the same technique with greater speed or force"
+      ],
+      "correct_index": 0,
+      "explanation": "The timing, distance and opponent response help distinguish a technical error from an unsuitable tactical choice.",
+      "takeaway": "Diagnose the situation before changing the technique."
+    },
+    {
+      "key": "boxing.generic.023",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "tactical_adaptation",
+      "difficulty": "intermediate",
+      "title": "Change one variable",
+      "question": "You cannot tell whether a recurring scoring failure is caused by timing or range. In a controlled drill, what is the most useful experiment?",
+      "options": [
+        "Repeat the original attempt",
+        "Vary both factors on each repetition to find a successful combination",
+        "Change timing or range separately"
+      ],
+      "correct_index": 2,
+      "explanation": "Changing one variable at a time helps reveal which factor affects the result. Uncontrolled changes make interpretation harder.",
+      "takeaway": "Test adjustments separately before combining them."
+    },
+    {
+      "key": "boxing.generic.024",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "tactical_adaptation",
+      "difficulty": "advanced",
+      "title": "An old plan meets a new round",
+      "question": "Your original strategy worked in round one. In round two the opponent changes their approach and your scoring opportunities disappear. What is the best response?",
+      "options": [
+        "Persist with the original actions",
+        "Keep the scoring objective but adapt the tactics to the opponent’s new approach",
+        "Replace the original objective with a style-based plan"
+      ],
+      "correct_index": 1,
+      "explanation": "A strategy provides direction; tactics are the actions used to achieve it under current conditions. An effective plan can survive a change in method.",
+      "takeaway": "Keep the objective flexible in execution."
+    },
+    {
+      "key": "boxing.generic.025",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "tactical_adaptation",
+      "difficulty": "advanced",
+      "title": "The right practice problem",
+      "question": "A combination works perfectly on pads but rarely appears during live, supervised technical sparring. What training change is most likely to address that gap?",
+      "options": [
+        "Increase fixed pad repetitions",
+        "Use the combination more often in sparring regardless of the setup",
+        "Practise selecting the combination in response to variable partner cues"
+      ],
+      "correct_index": 2,
+      "explanation": "Execution and selection are different skills. Variable practice connects a technique to the information that makes it appropriate.",
+      "takeaway": "Train the decision as well as the movement."
+    },
+    {
+      "key": "boxing.generic.026",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "round_management",
+      "difficulty": "foundational",
+      "title": "Hear the break",
+      "question": "The referee calls break during an exchange. What should you do?",
+      "options": [
+        "Finish the planned punch",
+        "Continue until the opponent disengages",
+        "Stop punching, follow the instruction and resume only when permitted"
+      ],
+      "correct_index": 2,
+      "explanation": "The referee controls stoppages and restarts. A tactical opportunity never overrides the rules or safety instructions.",
+      "takeaway": "Respect the command before seeking the next opportunity."
+    },
+    {
+      "key": "boxing.generic.027",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "round_management",
+      "difficulty": "foundational",
+      "title": "Between rounds",
+      "question": "You arrive at the corner frustrated after conceding several clean punches. What is the most useful immediate focus?",
+      "options": [
+        "Settle, listen and identify a practical correction",
+        "Review every error mentally",
+        "Commit to increasing pressure in the next round before hearing the corner"
+      ],
+      "correct_index": 0,
+      "explanation": "The break offers limited time for recovery and useful feedback. Dwelling on errors or changing effort without direction can waste that opportunity.",
+      "takeaway": "Use the break to reset and choose."
+    },
+    {
+      "key": "boxing.generic.028",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "round_management",
+      "difficulty": "intermediate",
+      "title": "Protect the lead",
+      "question": "Your corner believes you are ahead but the score is not confirmed. What is the best late-round objective?",
+      "options": [
+        "Reduce initiative and protect range",
+        "Increase sustained exchanges to demonstrate the advantage more clearly",
+        "Continue effective scoring with controlled defensive risk"
+      ],
+      "correct_index": 2,
+      "explanation": "An estimated lead is not a guarantee. Controlled scoring and defence maintain performance without adding unnecessary risk.",
+      "takeaway": "Protect an advantage without surrendering initiative."
+    },
+    {
+      "key": "boxing.generic.029",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "round_management",
+      "difficulty": "intermediate",
+      "title": "Effort with purpose",
+      "question": "You have enough energy for the final round, but your corner says much of your output has been ineffective. What should guide the increase in effort?",
+      "options": [
+        "Direct extra effort toward usable scoring openings",
+        "Increase overall attack frequency",
+        "Maintain the existing scoring approach and conserve the remaining energy"
+      ],
+      "correct_index": 0,
+      "explanation": "Extra energy is valuable when converted into effective actions. Increasing intensity alone does not solve a poor tactical choice.",
+      "takeaway": "Spend effort where it changes the exchange."
+    },
+    {
+      "key": "boxing.generic.030",
+      "sport": "boxing",
+      "style": "generic",
+      "category": "round_management",
+      "difficulty": "advanced",
+      "title": "The uncertain score",
+      "question": "Entering the last round, your corner cannot tell who is ahead. The opponent is winning prolonged exchanges but you score well in shorter ones. What is the best plan?",
+      "options": [
+        "Reduce the number of exchanges",
+        "Use longer combinations to increase scoring activity",
+        "Seek more short scoring exchanges while maintaining protected recoveries"
+      ],
+      "correct_index": 2,
+      "explanation": "The uncertainty calls for effective scoring, not passive protection or a riskier format that has already failed. Use the exchange pattern that has produced better results.",
+      "takeaway": "Resolve uncertainty through your best scoring pattern."
     }
   ]
 }
