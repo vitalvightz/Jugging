@@ -211,7 +211,7 @@
   display: grid; place-items: center; min-height: clamp(110px, 17vh, 160px);
   background: radial-gradient(ellipse at center, rgba(200,16,54,.15), transparent 66%);
 }
-.hero svg { width: 105px; height: 105px; color: #d82c4c; }
+.hero svg { width: 105px; height: 105px; color: var(--brand-red); }
 .hero svg[data-outcome="correct"], .right { color: var(--success-ink); }
 .hero svg[data-outcome="incorrect"] { color: var(--danger-ink); }
 .rule { height: 3px; margin: 12px 0 18px; background: var(--border-default); }
