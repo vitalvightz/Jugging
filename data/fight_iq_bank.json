@@ -10709,6 +10709,516 @@
       "correct_index": 0,
       "explanation": "Fatigue can change movement quality. Graded exposure with clear technical standards develops repeatable performance without rehearsing fouls.",
       "takeaway": "Make quality repeatable under manageable fatigue."
+    },
+    {
+      "key": "boxing.brawler.031",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "ring_craft",
+      "difficulty": "foundational",
+      "title": "Own the middle",
+      "question": "A retreating opponent has drawn you towards one side of the ring. The centre is open and you are outside punching range. Which position best preserves your ability to apply pressure?",
+      "options": [
+        "Reoccupy centre ring on balance",
+        "Close distance along the ropes immediately",
+        "Remain beside the opponent's last position"
+      ],
+      "correct_index": 0,
+      "explanation": "The centre offers routes in multiple directions. Reoccupying it can restore initiative without spending energy on a chase.",
+      "takeaway": "Pressure starts with useful position."
+    },
+    {
+      "key": "boxing.brawler.032",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "ring_craft",
+      "difficulty": "foundational",
+      "title": "Space to work",
+      "question": "You reach the ropes during a technical sparring drill and discover you are too close to punch comfortably. What should determine your next position?",
+      "options": [
+        "The distance at which your partner stops moving",
+        "A distance at which you can box and defend",
+        "The smallest gap you can maintain"
+      ],
+      "correct_index": 1,
+      "explanation": "Effective pressure requires a usable working distance. Being close is not itself a scoring advantage.",
+      "takeaway": "Keep enough space to box."
+    },
+    {
+      "key": "boxing.brawler.033",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "ring_craft",
+      "difficulty": "intermediate",
+      "title": "The wasted lap",
+      "question": "A partner completes a circuit of the ring while you cover almost the same distance. Neither boxer lands. What should your coach measure next?",
+      "options": [
+        "Whether your total steps exceed theirs",
+        "Whether you maintain the same walking pace throughout",
+        "Whether your movement reduces their available space"
+      ],
+      "correct_index": 2,
+      "explanation": "Distance covered does not reveal whether a boxer controls space. The movement should improve position or create an opportunity.",
+      "takeaway": "Measure space gained, not ground travelled."
+    },
+    {
+      "key": "boxing.brawler.034",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "ring_craft",
+      "difficulty": "intermediate",
+      "title": "A temporary retreat",
+      "question": "You are applying pressure when your opponent steps forward unexpectedly. A short retreat would leave you balanced with centre ring still available. Which decision best fits your objective?",
+      "options": [
+        "Make space and reassess before renewing pressure",
+        "Hold the exact position to preserve your forward momentum",
+        "Move to the perimeter to establish a longer reset"
+      ],
+      "correct_index": 0,
+      "explanation": "A brief adjustment can protect position and preserve control. Pressure does not require continuous forward movement.",
+      "takeaway": "A step back can preserve initiative."
+    },
+    {
+      "key": "boxing.brawler.035",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "ring_craft",
+      "difficulty": "advanced",
+      "title": "The false territorial win",
+      "question": "Across two rounds you occupy centre ring more often, but your opponent chooses when every scoring exchange starts and finishes. Which aspect of pressure needs the most attention?",
+      "options": [
+        "Converting territorial control into initiative and effective exchanges",
+        "Increasing the proportion of time spent at centre ring",
+        "Reducing movement so your territorial advantage is easier to see"
+      ],
+      "correct_index": 0,
+      "explanation": "Territory is useful only when it supports effective boxing. The opponent can retain tactical initiative despite conceding space.",
+      "takeaway": "Position is a resource, not an outcome."
+    },
+    {
+      "key": "boxing.brawler.036",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "initiative",
+      "difficulty": "foundational",
+      "title": "Purpose before pace",
+      "question": "Your coach asks you to apply pressure during a light technical round. Which objective makes the instruction measurable?",
+      "options": [
+        "Create opportunities to score while keeping a sound defence",
+        "Match your partner's punch count",
+        "Keep moving towards your partner for the whole round"
+      ],
+      "correct_index": 0,
+      "explanation": "Pressure has a tactical purpose beyond movement or volume. Effective opportunities and defensive responsibility make it measurable.",
+      "takeaway": "Make pressure serve a scoring objective."
+    },
+    {
+      "key": "boxing.brawler.037",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "initiative",
+      "difficulty": "foundational",
+      "title": "Reset with intent",
+      "question": "Your partner has moved out of range and you have finished an exchange safely. What distinguishes a useful reset from an aimless pause?",
+      "options": [
+        "Waiting for a fixed number of seconds",
+        "Recovering your stance and attention before choosing the next action",
+        "Returning to exactly the same starting spot"
+      ],
+      "correct_index": 1,
+      "explanation": "A reset restores readiness and permits a decision based on the new situation. It need not follow a fixed timetable.",
+      "takeaway": "Reset to regain options."
+    },
+    {
+      "key": "boxing.brawler.038",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "initiative",
+      "difficulty": "intermediate",
+      "title": "Two speeds",
+      "question": "In a controlled movement drill, your partner accurately predicts when your forward movement will begin. Which practice target addresses that problem?",
+      "options": [
+        "Raise your average movement speed throughout the drill",
+        "Vary the timing of your movement while staying balanced",
+        "Maintain a more consistent interval between advances"
+      ],
+      "correct_index": 1,
+      "explanation": "Predictability is a timing problem, not simply a speed problem. Variable timing develops adaptable movement.",
+      "takeaway": "Change tempo without losing structure."
+    },
+    {
+      "key": "boxing.brawler.039",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "initiative",
+      "difficulty": "intermediate",
+      "title": "The inactive advantage",
+      "question": "You establish a favourable position and your opponent briefly stops attacking. What makes this moment useful?",
+      "options": [
+        "It makes further defensive preparation unnecessary",
+        "It establishes that the opponent has lost the round",
+        "It gives you time to assess whether a scoring opportunity actually exists"
+      ],
+      "correct_index": 2,
+      "explanation": "A pause is an information window, not proof of success or safety. The next decision should reflect the available opportunity.",
+      "takeaway": "Use quiet moments to read the exchange."
+    },
+    {
+      "key": "boxing.brawler.040",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "initiative",
+      "difficulty": "advanced",
+      "title": "Control without commitment",
+      "question": "Your opponent reacts strongly to every credible movement cue but scores when you follow each cue with a committed attack. What should you develop in supervised technical practice?",
+      "options": [
+        "Separate information-gathering actions from committed scoring attempts",
+        "Make every movement cue lead to a shorter attack",
+        "Reduce the variety of cues to improve execution consistency"
+      ],
+      "correct_index": 0,
+      "explanation": "An information-gathering action need not commit the boxer to an exchange. Separating the two reduces automatic decisions.",
+      "takeaway": "A cue need not become an attack."
+    },
+    {
+      "key": "boxing.brawler.041",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "entry_quality",
+      "difficulty": "foundational",
+      "title": "Ready feet",
+      "question": "During a forward-movement drill your feet repeatedly come together. What should your coach correct before adding punch volume?",
+      "options": [
+        "Increase the speed of the arm actions",
+        "Maintain a functional stance throughout the movement",
+        "Use a larger initial step"
+      ],
+      "correct_index": 1,
+      "explanation": "A stable stance supports coordinated movement, defence and punching. Additional output does not resolve a poor base.",
+      "takeaway": "Build pressure on balance."
+    },
+    {
+      "key": "boxing.brawler.042",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "entry_quality",
+      "difficulty": "foundational",
+      "title": "Check the distance",
+      "question": "In a non-contact partner drill you stop too far away to touch the target with a normal punch. How should you evaluate that attempt?",
+      "options": [
+        "The attempt failed because your partner remained stationary",
+        "The movement did not establish usable punching range",
+        "The attempt succeeded because you moved forward"
+      ],
+      "correct_index": 1,
+      "explanation": "A forward step is only useful for an attack if it establishes a workable range and posture.",
+      "takeaway": "Judge the position you reach."
+    },
+    {
+      "key": "boxing.brawler.043",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "entry_quality",
+      "difficulty": "intermediate",
+      "title": "A shared mistake",
+      "question": "Your pressure entries look effective on a stationary bag but leave you unbalanced when a partner moves. What does this suggest?",
+      "options": [
+        "The skill needs practice against changing distance",
+        "Your bag work needs a higher punch count",
+        "The partner drill should use the same distance on every repetition"
+      ],
+      "correct_index": 0,
+      "explanation": "A stationary target cannot reproduce changing distance. Controlled variable practice tests whether the movement transfers.",
+      "takeaway": "Practise reaching a moving target safely."
+    },
+    {
+      "key": "boxing.brawler.044",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "entry_quality",
+      "difficulty": "advanced",
+      "title": "The wrong diagnosis",
+      "question": "Video shows that your first forward step is consistently balanced, but your second step becomes rushed when the opponent changes direction. Which coaching intervention is most specific?",
+      "options": [
+        "Practise adjusting the second step to variable movement cues",
+        "Increase the speed of both steps in a fixed pattern",
+        "Rebuild the first step from a stationary stance"
+      ],
+      "correct_index": 0,
+      "explanation": "The error occurs during adjustment rather than initiation. Training the identified decision is more specific than rebuilding a successful movement.",
+      "takeaway": "Correct the part that actually fails."
+    },
+    {
+      "key": "boxing.brawler.045",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "entry_quality",
+      "difficulty": "advanced",
+      "title": "Multiple distances",
+      "question": "You can establish a good working distance against a taller partner but repeatedly crowd a shorter partner using the same footwork. What should the coach assess?",
+      "options": [
+        "Whether your preferred step size is technically identical across partners",
+        "Whether your punch speed is consistent between the two drills",
+        "How you calibrate step size to the changing relationship between both boxers"
+      ],
+      "correct_index": 2,
+      "explanation": "Useful distance depends on both boxers and their movement. A fixed step size cannot guarantee an appropriate position.",
+      "takeaway": "Adapt movement to the matchup."
+    },
+    {
+      "key": "boxing.brawler.046",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "defensive_integrity",
+      "difficulty": "foundational",
+      "title": "Pressure is not permission",
+      "question": "Your sparring partner lands a clean return while you move forward. Which review question is most useful?",
+      "options": [
+        "Was your effort greater than your partner's?",
+        "What defensive responsibility was missed during the advance?",
+        "Did you continue moving forward after the contact?"
+      ],
+      "correct_index": 1,
+      "explanation": "Conceding a clean score matters regardless of intent or momentum. Identify the defensive error before increasing effort.",
+      "takeaway": "Advance with defence intact."
+    },
+    {
+      "key": "boxing.brawler.047",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "defensive_integrity",
+      "difficulty": "advanced",
+      "title": "Safety under uncertainty",
+      "question": "During a supervised pressure session your partner reports dizziness after contact, then says it has cleared. The coach is unsure whether a concussion occurred. Which decision is appropriate?",
+      "options": [
+        "Resume non-contact movement to test whether symptoms return",
+        "Resume light contact if the partner passes an informal balance check",
+        "Stop participation and arrange appropriate medical assessment"
+      ],
+      "correct_index": 2,
+      "explanation": "Symptoms resolving quickly does not rule out concussion. Suspected concussion requires removal from activity and appropriate assessment, not an improvised return-to-play test.",
+      "takeaway": "Uncertainty about concussion is a reason to stop, not test."
+    },
+    {
+      "key": "boxing.brawler.048",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "defensive_integrity",
+      "difficulty": "intermediate",
+      "title": "The safe first round",
+      "question": "Your video shows that you concede very few clean punches while advancing slowly, but concede many when asked to raise pace. What should the next training block prioritise?",
+      "options": [
+        "Progress movement speed only while defensive quality remains acceptable",
+        "Keep the faster pace and increase defensive repetitions separately",
+        "Return permanently to the slower pace"
+      ],
+      "correct_index": 0,
+      "explanation": "Progressive practice should preserve the skill under increasing demands. A permanent speed restriction or uncontrolled increase misses the problem.",
+      "takeaway": "Earn speed through control."
+    },
+    {
+      "key": "boxing.brawler.049",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "defensive_integrity",
+      "difficulty": "intermediate",
+      "title": "Read the review",
+      "question": "Your coach records four clean scores for you and four conceded during repeated pressure exchanges. Which additional observation best helps explain the defensive problem?",
+      "options": [
+        "The total number of forward steps you performed",
+        "The average duration of the round",
+        "The moments and positions in which the conceded scores occurred"
+      ],
+      "correct_index": 2,
+      "explanation": "Locating the recurring defensive failure offers a specific training target. Overall activity measures do not identify its cause.",
+      "takeaway": "Find where the exchange breaks down."
+    },
+    {
+      "key": "boxing.brawler.050",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "defensive_integrity",
+      "difficulty": "advanced",
+      "title": "The compensation trap",
+      "question": "Under fatigue you start leaning forward to compensate for slower feet. Your attacking output remains high but your defensive recovery worsens. What should determine the immediate training adjustment?",
+      "options": [
+        "The unchanged number of attacks",
+        "The fact that the opponent still retreats",
+        "The loss of postural and defensive control"
+      ],
+      "correct_index": 2,
+      "explanation": "Maintained output can hide deteriorating movement quality. Adjust the task to preserve controlled technique rather than reward compensation.",
+      "takeaway": "Do not trade control for output."
+    },
+    {
+      "key": "boxing.brawler.051",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "pace_and_scoring",
+      "difficulty": "foundational",
+      "title": "Scoreboard reality",
+      "question": "You force an opponent to move backwards throughout a round but land very few clean punches. Which conclusion is justified?",
+      "options": [
+        "You won because the opponent conceded ground",
+        "You lost because the opponent moved more",
+        "Your movement alone cannot establish that you won the round"
+      ],
+      "correct_index": 2,
+      "explanation": "Scoring depends on the applicable judging criteria and effective boxing, not a single movement statistic.",
+      "takeaway": "Forward movement is not a score."
+    },
+    {
+      "key": "boxing.brawler.052",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "pace_and_scoring",
+      "difficulty": "intermediate",
+      "title": "The expensive round",
+      "question": "Your coach compares two pressure rounds with similar clean scoring and defensive outcomes. One required substantially more effort. What is the useful observation?",
+      "options": [
+        "The higher-effort approach may be less economical if the outcomes are comparable",
+        "The lower-effort round proves your conditioning has improved",
+        "The higher-effort round is automatically the better performance"
+      ],
+      "correct_index": 0,
+      "explanation": "Comparable outcomes at different effort levels can reveal differences in tactical economy. Other contextual factors still matter.",
+      "takeaway": "Evaluate the cost of your output."
+    },
+    {
+      "key": "boxing.brawler.053",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "pace_and_scoring",
+      "difficulty": "intermediate",
+      "title": "A sustainable target",
+      "question": "You have three rounds of controlled technical sparring and want to improve pressure endurance. Which criterion should guide progression?",
+      "options": [
+        "Achieve the highest possible punch count in the first round",
+        "Maintain movement and decision quality across the rounds",
+        "Keep the same intensity regardless of technical deterioration"
+      ],
+      "correct_index": 1,
+      "explanation": "Pressure endurance includes sustaining the skills that make pressure effective. Output alone is incomplete.",
+      "takeaway": "Sustain quality as well as effort."
+    },
+    {
+      "key": "boxing.brawler.054",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "pace_and_scoring",
+      "difficulty": "advanced",
+      "title": "The misleading improvement",
+      "question": "Your pressure drill produces more scoring attempts per minute, but the number of successful attempts stays unchanged and conceded scores increase. Which interpretation is strongest?",
+      "options": [
+        "The increase in attempts demonstrates tactical progress",
+        "The unchanged successful attempts mean the session was neutral",
+        "The added activity has not improved exchange effectiveness"
+      ],
+      "correct_index": 2,
+      "explanation": "More attempts without better scoring, alongside more concessions, indicate a poorer trade-off in this drill.",
+      "takeaway": "Evaluate net exchange quality."
+    },
+    {
+      "key": "boxing.brawler.055",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "pace_and_scoring",
+      "difficulty": "advanced",
+      "title": "Different round lengths",
+      "question": "You move from a short amateur format to longer professional bouts. What aspect of a pressure plan needs reconsideration?",
+      "options": [
+        "The assumption that forward movement earns a scoring advantage",
+        "The need to defend during an attack",
+        "The distribution of effort and recovery across the actual bout format"
+      ],
+      "correct_index": 2,
+      "explanation": "Longer formats change pacing demands. Core scoring and defensive responsibilities remain relevant.",
+      "takeaway": "Adapt pacing to the competition format."
+    },
+    {
+      "key": "boxing.brawler.056",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "coaching_transfer",
+      "difficulty": "foundational",
+      "title": "A clear drill",
+      "question": "Your coach wants you to practise pressure without contact. Which task best represents the intended skill?",
+      "options": [
+        "A fixed sequence of shadowboxing punches in place",
+        "A partner movement game with a defined ring-position objective",
+        "A timed stationary punch-count challenge"
+      ],
+      "correct_index": 1,
+      "explanation": "A movement game can train spatial awareness and decision-making without contact. Stationary volume tasks address different qualities.",
+      "takeaway": "Match the drill to the skill."
+    },
+    {
+      "key": "boxing.brawler.057",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "coaching_transfer",
+      "difficulty": "foundational",
+      "title": "Useful feedback",
+      "question": "After a pressure drill, which question is most useful to ask your coach?",
+      "options": [
+        "Which movement decision should I improve next?",
+        "How aggressive did I appear compared with my partner?",
+        "How many more punches should I throw next time?"
+      ],
+      "correct_index": 0,
+      "explanation": "Specific feedback on a decision gives the boxer an actionable learning target. Appearance and volume are less diagnostic.",
+      "takeaway": "Ask for one actionable correction."
+    },
+    {
+      "key": "boxing.brawler.058",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "coaching_transfer",
+      "difficulty": "intermediate",
+      "title": "The missing opponent",
+      "question": "You complete a cone drill perfectly but struggle when a partner changes direction. How should the coach progress the drill?",
+      "options": [
+        "Increase cone-drill speed without changing its structure",
+        "Introduce controlled, unpredictable partner movement",
+        "Add more cones while preserving the fixed sequence"
+      ],
+      "correct_index": 1,
+      "explanation": "A predictable drill can develop coordination but not the full perception and decision demands of a moving opponent.",
+      "takeaway": "Progress from patterns to decisions."
+    },
+    {
+      "key": "boxing.brawler.059",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "coaching_transfer",
+      "difficulty": "advanced",
+      "title": "Compare like with like",
+      "question": "Two pressure sessions use different partners, round lengths and instructions. Your clean-scoring rate is higher in the second. What should you conclude?",
+      "options": [
+        "The second session proves your chosen pressure strategy is superior",
+        "The result is encouraging but the changed conditions prevent a simple causal conclusion",
+        "The higher rate means the first training method should be removed"
+      ],
+      "correct_index": 1,
+      "explanation": "Multiple changes make it difficult to isolate the cause of a performance difference. Comparable tasks improve the interpretation.",
+      "takeaway": "Control the comparison before claiming improvement."
+    },
+    {
+      "key": "boxing.brawler.060",
+      "sport": "boxing",
+      "style": "brawler",
+      "category": "coaching_transfer",
+      "difficulty": "advanced",
+      "title": "The transfer test",
+      "question": "A coach changes a pressure drill and you perform well immediately. Which follow-up best tests whether learning has transferred?",
+      "options": [
+        "A review of your best repetition from the original session",
+        "An immediate repeat of the identical drill with the same cues",
+        "A later supervised round with a different partner and the same tactical objective"
+      ],
+      "correct_index": 2,
+      "explanation": "Immediate drill success can reflect familiarity. Retention and application under changed conditions provide stronger evidence of learning.",
+      "takeaway": "Test learning beyond the original drill."
     }
   ]
 }
