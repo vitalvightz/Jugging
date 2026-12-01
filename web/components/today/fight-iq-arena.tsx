@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import type { DailyWatchQuestion } from "@/lib/api-schema.generated";
 import { UNLOCK_HAPTIC_MS, UNLOCK_TIMELINE } from "@/lib/brand/unlxck-mark";
 import { UnlxckMark } from "@/components/brand/unlxck-mark";
 import { verdict, type MarkerState } from "@/lib/fight-iq-practice";
-import { playAnswer, playPick, playSetComplete, setSoundOn, soundOn } from "@/lib/fight-iq-sound";
+import { playAnswer, playPick, playSetComplete, setSoundOn, soundOn, subscribeSound } from "@/lib/fight-iq-sound";
 import styles from "./daily-watch-preview.module.css";
 
 const MARKER_LABEL: Record<MarkerState, string> = {
@@ -40,7 +40,7 @@ export function FightIQArena({ quiz, title, question, selected, onAnswer, label 
   turn?: number;
 }) {
   const [impact, setImpact] = useState(false);
-  const [sound, setSound] = useState(soundOn);
+  const sound = useSyncExternalStore(subscribeSound, soundOn, () => true);
   // Two steps: pick an option (changeable), then lock it in.
   const [picked, setPicked] = useState<number | null>(null);
   const result = selected >= 0 && !impact;
@@ -77,7 +77,6 @@ export function FightIQArena({ quiz, title, question, selected, onAnswer, label 
   return <div className={styles.arena}>
     <div className={styles.bar}><strong>UNLXCK / IQ</strong>
       <button type="button" aria-pressed={sound} onClick={() => {
-        setSound(!sound);
         setSoundOn(!sound);
       }}>Sound {sound ? "on" : "off"}</button></div>
     <Emblem outcome={selected < 0 ? "ready" : correct ? "correct" : "incorrect"} />

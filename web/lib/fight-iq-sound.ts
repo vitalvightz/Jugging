@@ -1,12 +1,16 @@
 // Fight IQ sound: synthesised with Web Audio (no files to load), short and
 // punchy like a hit landing. Audio never delays or blocks the result.
 
-let context: AudioContext | undefined;
+import { unlockAudioContext } from "@/lib/session-timer/audio";
+
+let context: AudioContext | null = null;
 let master: GainNode | undefined;
 
 async function audio(): Promise<{ ctx: AudioContext; out: GainNode } | null> {
   try {
-    context ??= new AudioContext();
+    // The timer's iOS/WebKit unlock: runs synchronously within the tap.
+    context = unlockAudioContext(context);
+    if (!context) return null;
     if (!master) {
       // A compressor keeps the layered hits loud but never harsh or clipped.
       const squash = context.createDynamicsCompressor();
@@ -16,7 +20,7 @@ async function audio(): Promise<{ ctx: AudioContext; out: GainNode } | null> {
       master.gain.value = 0.9;
       master.connect(squash).connect(context.destination);
     }
-    await context.resume();
+    if (context.state === "suspended") await context.resume();
     return { ctx: context, out: master };
   } catch { return null; }
 }
@@ -111,11 +115,28 @@ export async function playSetComplete(accuracy: number) {
 }
 
 const SOUND_KEY = "unlxck:fight-iq:sound";
+// The choice made this session, so it holds even when storage is unavailable.
+let chosen: boolean | null = null;
+const listeners = new Set<() => void>();
 
 export function soundOn(): boolean {
+  if (chosen !== null) return chosen;
   try { return localStorage.getItem(SOUND_KEY) !== "off"; } catch { return true; }
 }
 
 export function setSoundOn(on: boolean) {
-  try { localStorage.setItem(SOUND_KEY, on ? "on" : "off"); } catch { /* in-memory preference */ }
+  chosen = on;
+  try { localStorage.setItem(SOUND_KEY, on ? "on" : "off"); } catch { /* kept in memory above */ }
+  listeners.forEach(listener => listener());
+}
+
+/** For useSyncExternalStore: the server renders "on", the client reads the
+ * saved choice after hydration, so the two never disagree. */
+export function subscribeSound(listener: () => void): () => void {
+  listeners.add(listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", listener);
+  };
 }

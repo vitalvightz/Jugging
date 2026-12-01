@@ -246,7 +246,7 @@ export function WeightTracker() {
                   </div>
                 </div>
                 <div className={styles.readout} aria-label="Latest weight">
-                  <p><strong data-weight="">{formatWeight(latest.weight_kg)}</strong>
+                  <p><strong data-weight="">{latest.weight_kg.toFixed(1)}<span className={styles.unit}> kg</span></strong>
                     {latestPrevious ? <span className={styles.change}>{formatWeightDelta(Math.round((latest.weight_kg - latestPrevious.weight_kg) * 10) / 10)} vs previous</span> : null}</p>
                   <p className={styles.meta}>{[formatAppDate(latest.date), latest.time, latest.is_fasted == null ? null : formatFastedState(latest.is_fasted)].filter(Boolean).join(" · ")}</p>
                   <p className={styles.meta}>

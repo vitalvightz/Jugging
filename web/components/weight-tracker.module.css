@@ -26,6 +26,8 @@
 @media (max-width: 359px) { .trendHead { flex-wrap: wrap; } }
 .rangeToggle button { min-height: 44px; padding: 0 8px; font-size: 0.74rem; }
 .readout p { margin: 0; }
+/* The unit stays in the text font at its former size; only the figure is numeric. */
+.readout strong .unit { font-family: var(--font-display); font-size: .82em; }
 .readout strong { font-family: var(--font-numeric); font-size: 2.3rem; font-weight: 700; letter-spacing: 0; line-height: 1.1; color: var(--text-primary); font-variant-numeric: tabular-nums; }
 .readout .meta { margin-top: 2px; font-size: var(--type-meta); line-height: 1.45; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 /* Beats the shared .linePlot height, including its phone override. */

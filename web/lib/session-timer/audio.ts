@@ -118,6 +118,37 @@ const VIBRATION: Partial<Record<TimerSound, number[]>> = {
 type AudioSessionNavigator = Navigator & { audioSession?: { type: string } };
 type WebkitWindow = Window & { webkitAudioContext?: typeof AudioContext };
 
+/**
+ * Unlock Web Audio for playback. Call inside a tap handler, before any await.
+ * Sets the iOS audio session to playback (so the ringer switch does not mute
+ * it), creates a context (prefixed on older WebKit) when none exists, resumes
+ * it and plays a silent sample, which older WebKit needs to fully unlock.
+ */
+export function unlockAudioContext(existing: AudioContext | null): AudioContext | null {
+  if (typeof window === "undefined") return existing;
+  try {
+    const session = (navigator as AudioSessionNavigator).audioSession;
+    if (session) session.type = "playback";
+  } catch {
+    // Unsupported: the ringer switch may mute playback on older iOS.
+  }
+  let context = existing;
+  if (!context) {
+    const Context = window.AudioContext ?? (window as WebkitWindow).webkitAudioContext;
+    if (!Context) return null;
+    context = new Context();
+  }
+  if (context.state !== "running" && context.state !== "closed") {
+    void context.resume().catch(() => undefined);
+  }
+  const buffer = context.createBuffer(1, 1, 22050);
+  const source = context.createBufferSource();
+  source.buffer = buffer;
+  source.connect(context.destination);
+  source.start(0);
+  return context;
+}
+
 class TimerAudio {
   private context: AudioContext | OfflineAudioContext | null = null;
   private master: GainNode | null = null;
@@ -155,28 +186,8 @@ class TimerAudio {
 
   /** Call inside a tap handler, before any await. */
   unlock(): void {
-    if (typeof window === "undefined") return;
-    try {
-      const session = (navigator as AudioSessionNavigator).audioSession;
-      if (session) session.type = "playback";
-    } catch {
-      // Unsupported: the ringer switch may mute the timer on older iOS.
-    }
-    if (!this.context) {
-      const Context = window.AudioContext ?? (window as WebkitWindow).webkitAudioContext;
-      if (!Context) return;
-      this.connect(new Context());
-    }
-    const context = this.context!;
-    if (context.state !== "running" && context.state !== "closed") {
-      void context.resume().catch(() => undefined);
-    }
-    // A silent one-sample buffer fully unlocks playback on older WebKit.
-    const buffer = context.createBuffer(1, 1, 22050);
-    const source = context.createBufferSource();
-    source.buffer = buffer;
-    source.connect(context.destination);
-    source.start(0);
+    const context = unlockAudioContext(this.context as AudioContext | null);
+    if (context && !this.context) this.connect(context);
   }
 
   /** A silent buzz, when the athlete keeps vibration on (best effort). */

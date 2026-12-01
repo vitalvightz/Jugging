@@ -744,7 +744,7 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
      page behind never scrolls (the backdrop is fixed and the body locked). */
   overscroll-behavior: none;
 }
-.injury-sheet-backdrop[data-variant="screen"] { overscroll-behavior: none; touch-action: pan-y; }
+.injury-sheet-backdrop[data-variant="screen"] { overscroll-behavior: none; touch-action: pan-y pinch-zoom; }
 /* "fade": the background is already in place, then the screen fades up from
    it, slower than a sheet, like the fade into Quick Build. */
 .injury-sheet[data-variant="screen"][data-entrance="fade"] {

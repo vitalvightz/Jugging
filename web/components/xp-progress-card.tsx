@@ -287,13 +287,15 @@ export function XpProgressCardView({
           <div className="xp-overview-heading">
             <div className="xp-overview-heading-copy">
               <p className="xp-overview-level">
-                <strong>Level {level.currentLevel.level}</strong>
+                <strong>Level <span className="xp-figure">{level.currentLevel.level}</span></strong>
                 <span>{level.currentLevel.title}</span>
               </p>
               <p className="xp-overview-remaining">{progressText}</p>
             </div>
             <p className="xp-overview-total">
-              {ratio ?? `${numberFormatter.format(progress.state.totalXp)} XP`}
+              <span className="xp-figure">{level.nextLevel
+                ? `${numberFormatter.format(progress.state.totalXp)} / ${numberFormatter.format(level.nextLevel.threshold)}`
+                : numberFormatter.format(progress.state.totalXp)}</span> XP
             </p>
           </div>
           <div

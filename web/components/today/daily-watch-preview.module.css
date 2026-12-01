@@ -257,7 +257,7 @@
 .briefing h1.score { color: transparent; -webkit-background-clip: text; background-clip: text; }
 .markers li[data-state="current"] { background: color-mix(in srgb, var(--brand-red) 55%, var(--border-default)); }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.unlock { display: grid; place-items: center; min-height: clamp(120px, 18vh, 170px); color: var(--brand-red);
+.arena .unlock { display: grid; place-items: center; min-height: clamp(120px, 18vh, 170px); color: var(--brand-red);
   background: radial-gradient(ellipse at center, color-mix(in srgb, var(--brand-red) 18%, transparent), transparent 66%); }
 .briefing h1.score { margin: 4px 0 0; font: 800 clamp(76px, 21vw, 132px)/.9 var(--font-numeric); letter-spacing: 0; }
 @media (prefers-reduced-motion: no-preference) {
