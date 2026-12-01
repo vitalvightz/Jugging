@@ -84,6 +84,24 @@ export async function playAnswer(correct: boolean) {
   }
 }
 
+/** The heartbeat while a question waits: calm at first, quickening the longer
+ * the athlete takes, capped so it builds pressure without turning frantic. */
+export function heartbeatBpm(elapsedMs: number): number {
+  return Math.min(112, 68 + Math.max(0, elapsedMs) / 1000 * 2);
+}
+
+/** One heartbeat: a low "lub" then a softer "dub", a little harder as it quickens. */
+export async function playHeartbeat(bpm: number) {
+  const sound = await audio();
+  if (!sound) return;
+  const { ctx, out } = sound;
+  const at = ctx.currentTime + 0.01;
+  const strain = Math.min(1, Math.max(0, (bpm - 68) / 44));
+  const peak = 0.32 + strain * 0.18;
+  tone(ctx, out, { at, hz: 62, to: 42, peak, attack: 0.008, length: 0.16 });
+  tone(ctx, out, { at: at + 0.15, hz: 56, to: 40, peak: peak * 0.7, attack: 0.008, length: 0.14 });
+}
+
 /** Picking an option before it is locked in: a short, quiet tick. */
 export async function playPick() {
   const sound = await audio();

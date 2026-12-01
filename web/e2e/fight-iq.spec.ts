@@ -136,6 +136,26 @@ test("five questions make a set that ends on its own results screen", async ({ p
   await expect(page).toHaveURL(/\/$/);
 });
 
+test("a heartbeat plays while the question waits and stops on lock-in", async ({ page, baseURL }) => {
+  await page.addInitScript(() => {
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (when) {
+      (window as unknown as { notes: number[] }).notes ??= [];
+      (window as unknown as { notes: number[] }).notes.push(Math.round(this.frequency.value));
+      start.call(this, when);
+    };
+  });
+  await setup(page, baseURL!);
+  await page.goto("/fight-iq");
+  await expect(page.getByText("Today's set · 1 of 5")).toBeVisible();
+  const beats = () => page.evaluate(() => ((window as unknown as { notes?: number[] }).notes ?? []).filter(hz => hz === 62).length);
+  await expect.poll(beats, { timeout: 4000 }).toBeGreaterThan(1);
+  await answer(page, 1, true);
+  const afterLockIn = await beats();
+  await page.waitForTimeout(2000);
+  expect(await beats()).toBe(afterLockIn);
+});
+
 test("phones reach Fight IQ from Home, since they have no sidebar", async ({ page, baseURL }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await mockAthlete(page, baseURL!);

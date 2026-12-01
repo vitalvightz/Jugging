@@ -829,7 +829,9 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [1280, "dark"]
     const notes = (await page.evaluate(() => JSON.parse(sessionStorage.getItem("test-fight-iq-notes") ?? "[]") as number[]))
       .map(Math.round);
     if (appearance === "light") {
-      expect(notes).toEqual([]);
+      // Sound was switched off before answering: no answer sound. (The waiting
+      // heartbeat, 62/56 Hz, may have beaten while sound was still on.)
+      expect(notes.filter(hz => hz !== 62 && hz !== 56)).toEqual([]);
     } else if (answerIndex === 1) {
       // A correct read rings a bright high note.
       expect(notes).toContain(988);
