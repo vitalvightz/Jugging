@@ -5075,12 +5075,12 @@
       "title": "Competing objectives",
       "question": "Your coach asks for more clean offence while also reducing the shots you concede on exit. You score when your first short action is protected and lose only after a long add-on. What is one measurable plan for the next round?",
       "options": [
-        "Raise the total attempts and treat fewer conceded shots as a separate later target",
-        "Reduce all entries permanently and count the percentage of exchanges defended",
-        "Use short scores with a guarded reset and track both clean touches and concessions"
+        "Keep the full burst but move the exit earlier on the last punch",
+        "Lead less often and try to score immediately after defending their shot",
+        "Keep the short score and track clean touches and exit concessions"
       ],
       "correct_index": 2,
-      "explanation": "The short plan can address both measures on the same exchange. More attempts may repeat the add-on that costs clean replies. Fewer entries reduce exposure but also remove the proven scoring window.",
+      "explanation": "The short score and guarded reset can improve both measures on the same exchange. Starting the exit during the last punch can change the timing, but retains the reach that precedes the conceded shot. Defending first may produce a counter, but reduces the proven chances you can create yourself.",
       "takeaway": "Choose one exchange format that can meet both objectives."
     },
     {
@@ -5109,12 +5109,12 @@
       "title": "Choosing the pocket",
       "question": "In a touch drill your partner can return with one hand or initiate a tie after your first compact strike. Which pocket distance best fits the drill?",
       "options": [
-        "As close as possible so only short strikes are available",
-        "Far enough out to require a long step before every score",
+        "Chest-to-chest so a short strike and tie start together",
+        "At the end of the jab so you can step into either response",
         "Close enough to score while keeping room to frame and move"
       ],
       "correct_index": 2,
-      "explanation": "A workable pocket leaves both a strike and a response to contact. Maximum closeness can smother either choice. A long step changes the drill into an entry test rather than a pocket decision.",
+      "explanation": "Working pocket range leaves room for both a compact strike and a response to contact. Chest-to-chest favours the tie before you can read the hand return. Jab range makes stepping in part of every repetition and tests the entry more than the pocket decision.",
       "takeaway": "Work close enough to score and far enough to defend."
     },
     {
@@ -5447,14 +5447,14 @@
       "category": "effort_management",
       "difficulty": "foundational",
       "title": "Tension between trades",
-      "question": "Your coach pauses a light pocket round and you notice you keep both shoulders tense after every exchange. Your stance remains stable without that tension. Which reset preserves useful effort?",
+      "question": "In a light pocket round your shoulders tighten after every exchange. Your coach sees you stay balanced when you relax, but the opponent often follows your first reset. Which adjustment best gives you time to recover?",
       "options": [
-        "Hold the same tension and take longer rests after every combination",
+        "Use a long step out with the same high guard between exchanges",
         "Ease the shoulder tension after recovery while keeping the guard available",
-        "Keep the shoulders tense but reduce all movement between exchanges"
+        "Take a light inside tie after each exchange to make the opponent reset"
       ],
       "correct_index": 1,
-      "explanation": "A relaxed guarded reset saves effort without giving up stance. Longer rests may not be available while the opponent is active. Removing movement sacrifices a useful option and retains the unnecessary tension.",
+      "explanation": "Easing excess tension inside a working guard saves effort even if they follow. A long step can buy space but preserves the tension and spends cage depth. An inside tie can interrupt their follow-up but introduces a new effort cost when a normal reset is available.",
       "takeaway": "Recover effort without switching off your defence."
     },
     {
@@ -5498,14 +5498,14 @@
       "category": "effort_management",
       "difficulty": "intermediate",
       "title": "Intensity distribution",
-      "question": "Your fast bursts work early in a controlled round, but most of the effort is spent chasing after missed follow-ups. What instruction makes the next round's effort distribution more useful?",
+      "question": "Your first two punches score while the opponent is following, but the third often misses once they take a long retreat. Tracking the round shows the chase behind that miss is where you tire. Which adjustment preserves the most useful output?",
       "options": [
-        "Use position between bursts and commit the follow-up only while the line remains open",
-        "Use one longer opening burst followed by a fixed passive minute",
-        "Keep every burst and reduce the speed of all movement equally"
+        "Keep the first two shots and add the third only if they hold range",
+        "Save the burst for the fence so their retreat eventually runs out",
+        "Drop power across the burst so you can still follow their longer exit"
       ],
       "correct_index": 0,
-      "explanation": "The conditional follow-up saves effort where it was wasted and preserves real opportunities. A uniform slowdown changes useful and wasteful movement together. A long preset burst still risks expensive chases before the passive recovery.",
+      "explanation": "Making the third shot conditional removes the costly chase while preserving the two scores. Lower power saves some effort but keeps the extra steps that are draining you. Waiting for the fence may remove the long retreat yet gives up the scores available earlier.",
       "takeaway": "Spend effort where it changes the outcome of the exchange."
     },
     {
@@ -6280,15 +6280,15 @@
       "category": "defensive_priorities",
       "difficulty": "advanced",
       "title": "The second problem",
-      "question": "Their first punch draws your guard high and leads to a shot. If you lower both hands on the first cue, they sometimes repeat the punch instead. Their entry reaches only once their rear foot drives forward. What is the better defence allocation?",
+      "question": "You check an orthodox opponent’s low kick with a lead-leg lift. They follow it with a high straight when you set the foot back wide and with a shot when you plant forward. At centre the kick is reaching just as you are light on the lead foot. Which defensive sequence keeps you ready for both follow-ups?",
       "options": [
-        "Lower both hands on every first punch because a successful takedown costs more",
-        "Use one compact upper defence and keep a base ready until the driving step declares the shot",
-        "Hold tight double cover through the whole sequence and rely on the fence to support your base"
+        "Set the foot forward and use a short straight to meet their next step",
+        "Check compactly and set the foot back under you behind your guard",
+        "Check and land wide, then turn away from their rear-hand line"
       ],
       "correct_index": 1,
-      "explanation": "One compact defence preserves a response to the upper repeat and the confirmed entry. Dropping both opens the alternative punch. Double cover and reliance on the boundary give up a mobile defence for the shot.",
-      "takeaway": "Use a first defence that does not choose the opponent's second action for them."
+      "explanation": "Recovering the foot under you leaves a guard for the straight and a base for the shot. The forward plant adds a counter but gives them the entry they have used. Landing wide can help make an angle if done early, but here it leaves you in their straight lane until the turn finishes.",
+      "takeaway": "Choose the check recovery for the threats it leaves you able to defend."
     },
     {
       "key": "mma.generic.011",
@@ -6537,12 +6537,12 @@
       "title": "The narrow adjustment",
       "question": "Your jab-to-clinch entry works on one side of the cage. On the other side you get turned only when your second step lands across their near foot. Your corner wants a small change that preserves initiative. Which instruction is best?",
       "options": [
-        "Stop initiating at every fence and wait for the opponent to move towards centre",
-        "Replace the opening strike at both fences while keeping the same stepping pattern",
+        "Use the same opening to draw a strike and break before the tie",
+        "Switch to a rear-hand lead and keep the same approach step",
         "Keep the successful cue and shorten the second step on the problematic side"
       ],
       "correct_index": 2,
-      "explanation": "The change targets the side-specific turn while keeping your useful approach. A new strike leaves the crossing step intact. Giving up all fence starts discards the side where initiative still leads to a good position.",
+      "explanation": "The shorter step targets the side-specific turn while keeping an effective approach. A rear-hand lead changes the striking cue but leaves the crossing step intact. Breaking early could make a safe scoring exchange, but it gives up the tie rather than solving how you enter it.",
       "takeaway": "Make the smallest change that targets the demonstrated failure."
     },
     {
