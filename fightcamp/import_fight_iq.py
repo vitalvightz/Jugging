@@ -84,8 +84,12 @@ def publish_import(root: Path, batches: list[Path], bank_path: Path) -> None:
             report_validation(added, total)
             run(checkout, "gh", "auth", "status")
             write_bank(bank, content)
-            run(checkout, sys.executable, "-m", "pytest", "-q",
-                "tests/test_fight_iq_library.py", "tests/test_fight_iq_importer.py")
+            tests = ["tests/test_fight_iq_library.py"]
+            importer_test = "tests/test_fight_iq_importer.py"
+            # The target branch may predate the importer and its own tests.
+            if (checkout / importer_test).is_file():
+                tests.append(importer_test)
+            run(checkout, sys.executable, "-m", "pytest", "-q", *tests)
             title = f"Add {added} Fight IQ " + ("question" if added == 1 else "questions")
             run(checkout, "git", "commit", "-m", title, "--", str(bank_path))
             branch = "content/fight-iq-" + datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S-%f")

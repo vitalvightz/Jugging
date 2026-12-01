@@ -190,6 +190,8 @@ Before finishing a task:
 
 \- Mention anything not verified
 
+\- Before merging or reporting a PR ready, check its latest GitHub comments and review threads. Fix applicable findings, run the relevant checks, and recheck the review after pushing.
+
 
 
 \## Communication Style
