@@ -7649,6 +7649,516 @@
       "correct_index": 1,
       "explanation": "Variable but controlled tasks develop adaptable perception and decision-making.",
       "takeaway": "Train the read, not a fixed script."
+    },
+    {
+      "key": "kickboxing.clinch_fighter.001",
+      "sport": "kickboxing",
+      "style": "clinch_fighter",
+      "category": "ruleset_awareness",
+      "difficulty": "foundational",
+      "title": "Different competitions",
+      "question": "Your previous competition allowed a brief grip for an immediate knee. Your next event prohibits holding. What should change?",
+      "options": [
+        "Keep the grip but release before the knee lands.",
+        "Practise knees without gripping and close-range exchanges without holding.",
+        "Keep your previous clinch routine if contact is brief."
+      ],
+      "correct_index": 1,
+      "explanation": "The next event's rules govern which close-range actions are legal, regardless of previous experience.",
+      "takeaway": "Prepare for the rules you will fight under."
+    },
+    {
+      "key": "kickboxing.clinch_fighter.002",
+      "sport": "kickboxing",
+      "style": "clinch_fighter",
+      "category": "ruleset_awareness",
+      "difficulty": "foundational",
+      "title": "The break command",
+      "question": "You are exchanging at close range when the referee calls break. What takes priority?",
+      "options": [
+        "Stop attacking and separate as instructed.",
+        "Finish the combination before separating.",
+        "Keep your position until the opponent steps back first."
+      ],
+      "correct_index": 0,
+      "explanation": "A referee's break interrupts the exchange; neither fighter should continue attacking.",
+      "takeaway": "Respect the break immediately."
+    },
+    {
+      "key": "kickboxing.clinch_fighter.003",
+      "sport": "kickboxing",
+      "style": "clinch_fighter",
+      "category": "ruleset_awareness",
+      "difficulty": "intermediate",
+      "title": "One permitted knee",
+      "question": "The event permits a grip only for one immediate legal knee. Your first knee is blocked. What is the correct response?",
+      "options": [
+        "Hold briefly to see if the opponent opens their guard.",
+        "Release and return to legal striking range.",
+        "Maintain the grip while changing knee angle."
+      ],
+      "correct_index": 1,
+      "explanation": "A blocked attempt does not create permission to extend the grip or add another knee.",
+      "takeaway": "One permitted attempt is not an extended clinch."
+    },
+    {
+      "key": "kickboxing.clinch_fighter.004",
+      "sport": "kickboxing",
+      "style": "clinch_fighter",
+      "category": "ruleset_awareness",
+      "difficulty": "intermediate",
+      "title": "A familiar habit",
+      "question": "A former Muay Thai fighter repeatedly reaches for a second neck grip in a no-holding kickboxing bout. What is the best preparation change?",
+      "options": [
+        "Replace the holding sequence with legal close-range striking and a reset.",
+        "Practise the second grip at a lower intensity.",
+        "Use the grip only when their opponent initiates contact."
+      ],
+      "correct_index": 0,
+      "explanation": "Reducing intensity or reacting to contact does not make a prohibited grip legal.",
+      "takeaway": "Rebuild habits around legal options."
+    },
+    {
+      "key": "kickboxing.clinch_fighter.005",
+      "sport": "kickboxing",
+      "style": "clinch_fighter",
+      "category": "ruleset_awareness",
+      "difficulty": "advanced",
+      "title": "Ambiguous instructions",
+      "question": "The promoter advertises K-1 rules, but the coach and referee describe different clinch allowances. What should determine the final game plan?",
+      "options": [
+        "Follow the rules used in the most famous K-1 promotion.",
+        "Use whichever interpretation both fighters appear to accept in round one.",
+        "Obtain clarification from the event's regulatory authority and referee before competing."
+      ],
+      "correct_index": 2,
+      "explanation": "The label K-1 is not enough to resolve event-specific restrictions; authoritative clarification is necessary.",
+      "takeaway": "Confirm the actual competition rules."
+    },
+    {
+      "key": "kickboxing.clinch_fighter.006",
+      "sport": "kickboxing",
+      "style": "clinch_fighter",
+      "category": "entry_management",
+      "difficulty": "foundational",
+      "title": "Crowded stance",
+      "question": "At close range your feet repeatedly cross while you try to follow an opponent. What should you restore first?",
+      "options": [
+        "A longer forward step to maintain contact.",
+        "A narrower stance to reduce the distance between feet.",
+        "A stable stance that allows movement and defence."
+      ],
+      "correct_index": 2,
+      "explanation": "Crossed feet can compromise balance and make changes of direction harder.",
+      "takeaway": "Arrive balanced, not merely close."
+    },
+    {
+      "key": "kickboxing.clinch_fighter.007",
+      "sport": "kickboxing",
+      "style": "clinch_fighter",
+      "category": "entry_management",
+      "difficulty": "foundational",
+      "title": "Closing without reaching",
+      "question": "In a no-holding bout you arrive too close to extend your usual long punches. What should you do?",
+      "options": [
+        "Extend the same punches with extra upper-body lean.",
+        "Wait in contact until the opponent retreats.",
+        "Use legal compact strikes or reset to a useful distance."
+      ],
+      "correct_index": 2,
+      "explanation": "Compact legal actions or a reset are better suited to crowded range than forcing long techniques.",
+      "takeaway": "Match the action to available space."
+    },
+    {
+      "key": "kickboxing.clinch_fighter.008",
+      "sport": "kickboxing",
+      "style": "clinch_fighter",
+      "category": "entry_management",
+      "difficulty": "intermediate",
+      "title": "Range compression",
+      "question": "Your opponent steps inside your long combination before its final strike. What is the best adjustment?",
+      "options": [
+        "Complete the planned sequence at the original tempo.",
+        "Take a large backward step during the final strike regardless of balance.",
+        "Shorten the sequence and recover your guard rather than force the last long strike."
+      ],
+      "correct_index": 2,
+      "explanation": "When distance changes, the intended final strike may no longer fit; a controlled recovery preserves options.",
+      "takeaway": "Reassess range during the combination."
+    },
+    {
+      "key": "kickboxing.clinch_fighter.009",
+      "sport": "kickboxing",
+      "style": "clinch_fighter",
+      "category": "entry_management",
+      "difficulty": "intermediate",
+      "title": "Entry cost",
+      "question": "You are reaching close range consistently but absorbing clean strikes on the way in. What should you measure when reviewing entries?",
+      "options": [
+        "Clean scoring actions gained versus clean actions conceded during the entry.",
+        "The percentage of entries that end at chest-to-chest distance.",
+        "How many forward steps each entry requires."
+      ],
+      "correct_index": 0,
+      "explanation": "Reaching close range is only useful if the overall exchange is productive and defensively sound.",
+      "takeaway": "Measure entry quality, not entry count."
+    },
+    {
+      "key": "kickboxing.clinch_fighter.010",
+      "sport": "kickboxing",
+      "style": "clinch_fighter",
+      "category": "entry_management",
+      "difficulty": "advanced",
+      "title": "Two responses to pressure",
+      "question": "A rival alternates between retreating and stepping forward as you advance. Your preplanned close-range sequence works only when they retreat. What should you change?",
+      "options": [
+        "Increase the pace of the entire sequence against both responses.",
+        "Use a shorter initial commitment and choose the continuation from their response.",
+        "Start every sequence closer so their first response matters less."
+      ],
+      "correct_index": 1,
+      "explanation": "A less committed first action preserves options when the opponent changes the distance in opposite ways.",
+      "takeaway": "Build an entry that allows a decision."
+    },
+    {
+      "key": "kickboxing.clinch_fighter.011",
+      "sport": "kickboxing",
+      "style": "clinch_fighter",
+      "category": "close_range_positioning",
+      "difficulty": "foundational",
+      "title": "Stable posture",
+      "question": "You repeatedly lose balance when close contact ends unexpectedly. Which correction is most relevant?",
+      "options": [
+        "Maintain your own posture and weight support instead of leaning on the opponent.",
+        "Lean farther forward to maintain contact.",
+        "Relax both legs until the opponent moves away."
+      ],
+      "correct_index": 0,
+      "explanation": "Depending on an opponent for support makes sudden separation destabilising.",
+      "takeaway": "Carry your own balance."
+    },
+    {
+      "key": "kickboxing.clinch_fighter.012",
+      "sport": "kickboxing",
+      "style": "clinch_fighter",
+      "category": "close_range_positioning",
+      "difficulty": "foundational",
+      "title": "Hands after contact",
+      "question": "After brief legal contact ends, your hands remain low while the exchange resumes. What should you prioritise?",
+      "options": [
+        "Recover your guard while regaining a stable striking distance.",
+        "Watch the opponent's feet before recovering your hands.",
+        "Keep your hands low until you decide on your next attack."
+      ],
+      "correct_index": 0,
+      "explanation": "A legal release can return both fighters to active striking range immediately.",
+      "takeaway": "Release and recover together."
+    },
+    {
+      "key": "kickboxing.clinch_fighter.013",
+      "sport": "kickboxing",
+      "style": "clinch_fighter",
+      "category": "close_range_positioning",
+      "difficulty": "intermediate",
+      "title": "Working beside the ropes",
+      "question": "You reach close range near the ropes, but your own feet are nearly parallel and your movement is restricted. What is the better immediate decision?",
+      "options": [
+        "Stay planted to preserve the position you have gained.",
+        "Restore a mobile stance before committing to further offence.",
+        "Increase upper-body pressure while keeping your feet fixed."
+      ],
+      "correct_index": 1,
+      "explanation": "A restricted stance can turn a promising position into a defensive liability.",
+      "takeaway": "Position includes your feet, not just the opponent's location."
+    },
+    {
+      "key": "kickboxing.clinch_fighter.014",
+      "sport": "kickboxing",
+      "style": "clinch_fighter",
+      "category": "close_range_positioning",
+      "difficulty": "advanced",
+      "title": "Apparent control",
+      "question": "A video shows you spending long periods close to an opponent, but most clean scoring actions occur after they separate. What is the most useful interpretation?",
+      "options": [
+        "The time spent close proves that your positional strategy is working.",
+        "The opponent's success after separation is unrelated to close-range decisions.",
+        "Your close-range position may be failing to produce a net scoring advantage."
+      ],
+      "correct_index": 2,
+      "explanation": "Evaluate the entire exchange, including the transition out, rather than judging positional time in isolation.",
+      "takeaway": "Control must translate into effective work."
+    },
+    {
+      "key": "kickboxing.clinch_fighter.015",
+      "sport": "kickboxing",
+      "style": "clinch_fighter",
+      "category": "close_range_positioning",
+      "difficulty": "advanced",
+      "title": "Competing space demands",
+      "question": "Your legal knee attempt needs space, but the opponent crowds you so closely that your posture deteriorates. What is the best decision?",
+      "options": [
+        "Maintain contact until sufficient space appears.",
+        "Increase the effort of the knee while accepting the compromised posture.",
+        "Abandon the attempt and regain a stable legal striking position."
+      ],
+      "correct_index": 2,
+      "explanation": "The planned technique is not mandatory when its mechanical conditions disappear.",
+      "takeaway": "Do not force a technique from a poor position."
+    },
+    {
+      "key": "kickboxing.clinch_fighter.016",
+      "sport": "kickboxing",
+      "style": "clinch_fighter",
+      "category": "release_and_reset",
+      "difficulty": "foundational",
+      "title": "Accidental collision",
+      "question": "Both fighters move forward and briefly collide in a no-holding contest. What is the appropriate response?",
+      "options": [
+        "Avoid gripping, regain balance and resume only legal action.",
+        "Hold the opponent briefly to establish a stable base.",
+        "Wait for the referee to separate you even if you can safely move away."
+      ],
+      "correct_index": 0,
+      "explanation": "Incidental contact does not authorise holding; a controlled separation restores legal action.",
+      "takeaway": "Contact is not permission to clinch."
+    },
+    {
+      "key": "kickboxing.clinch_fighter.017",
+      "sport": "kickboxing",
+      "style": "clinch_fighter",
+      "category": "release_and_reset",
+      "difficulty": "foundational",
+      "title": "Exit readiness",
+      "question": "During supervised close-range drills your partner withdraws unexpectedly and you stumble forward. What should you practise?",
+      "options": [
+        "Following the partner immediately regardless of your footing.",
+        "Keeping your weight forward until the partner stops moving.",
+        "Finishing each exchange in a stance that supports an independent reset."
+      ],
+      "correct_index": 2,
+      "explanation": "A stable finish lets you react to separation instead of being pulled off balance.",
+      "takeaway": "Finish ready for the next exchange."
+    },
+    {
+      "key": "kickboxing.clinch_fighter.018",
+      "sport": "kickboxing",
+      "style": "clinch_fighter",
+      "category": "release_and_reset",
+      "difficulty": "intermediate",
+      "title": "Predictable reset",
+      "question": "Every close-range exchange ends with you taking the same backward step, and your partner anticipates it in sparring. What should you develop?",
+      "options": [
+        "A faster version of the same exit for every situation.",
+        "A longer pause before taking the same step.",
+        "More than one balanced legal exit, selected according to available space."
+      ],
+      "correct_index": 2,
+      "explanation": "Different spaces and opponent reactions call for different exits; a fixed pattern becomes predictable.",
+      "takeaway": "Vary exits for a reason."
+    },
+    {
+      "key": "kickboxing.clinch_fighter.019",
+      "sport": "kickboxing",
+      "style": "clinch_fighter",
+      "category": "release_and_reset",
+      "difficulty": "advanced",
+      "title": "Referee-dependent strategy",
+      "question": "Your coach notices your close-range exchanges succeed mainly because referees quickly separate the fighters. What should change in training?",
+      "options": [
+        "Practise legal disengagement and defensive recovery without relying on an immediate break.",
+        "Ask partners to call break earlier in every drill.",
+        "Treat the anticipated break as part of every combination."
+      ],
+      "correct_index": 0,
+      "explanation": "Referee timing varies, and a fighter needs a legal response even when no immediate intervention occurs.",
+      "takeaway": "Do not outsource your reset to the referee."
+    },
+    {
+      "key": "kickboxing.clinch_fighter.020",
+      "sport": "kickboxing",
+      "style": "clinch_fighter",
+      "category": "release_and_reset",
+      "difficulty": "advanced",
+      "title": "Delayed decision",
+      "question": "After a close exchange your opponent sometimes retreats and sometimes stays within range. You currently retreat regardless. What is the better decision rule?",
+      "options": [
+        "Always retreat farther to guarantee a fresh start.",
+        "Always remain close because that is your preferred style.",
+        "Recover guard and balance, then choose whether to reset or continue based on the new range."
+      ],
+      "correct_index": 2,
+      "explanation": "A reliable recovery creates time to read the new position without forcing the same response.",
+      "takeaway": "Reset the stance before choosing the next phase."
+    },
+    {
+      "key": "kickboxing.clinch_fighter.021",
+      "sport": "kickboxing",
+      "style": "clinch_fighter",
+      "category": "competitive_judgement",
+      "difficulty": "foundational",
+      "title": "Time versus quality",
+      "question": "You spent more time in close range this round, but your opponent landed more effective legal strikes. What should you avoid assuming?",
+      "options": [
+        "That effective strikes have any relevance near the ropes.",
+        "That legal close-range strikes can contribute to scoring.",
+        "That close-range time alone means you won the round."
+      ],
+      "correct_index": 2,
+      "explanation": "Proximity alone is not evidence of superior effective offence; actual scoring criteria matter.",
+      "takeaway": "Judge the work, not the location."
+    },
+    {
+      "key": "kickboxing.clinch_fighter.022",
+      "sport": "kickboxing",
+      "style": "clinch_fighter",
+      "category": "competitive_judgement",
+      "difficulty": "intermediate",
+      "title": "First warning",
+      "question": "The referee warns you for holding during your preferred close-range sequences. How should you respond?",
+      "options": [
+        "Repeat the sequence with shorter holds until the referee intervenes again.",
+        "Switch to legal close-range actions and remove the warned behaviour.",
+        "Avoid all close-range striking for the rest of the fight."
+      ],
+      "correct_index": 1,
+      "explanation": "A warning provides actionable information; legal inside striking may remain available without holding.",
+      "takeaway": "Adapt the behaviour, not necessarily the range."
+    },
+    {
+      "key": "kickboxing.clinch_fighter.023",
+      "sport": "kickboxing",
+      "style": "clinch_fighter",
+      "category": "competitive_judgement",
+      "difficulty": "intermediate",
+      "title": "The costly entry",
+      "question": "Late in a round, your inside entries have become slower and less accurate. What should guide your next decision?",
+      "options": [
+        "The likely scoring benefit, defensive cost and your ability to recover.",
+        "The number of close-range entries you planned before the round.",
+        "Whether your opponent has spent less time inside than you."
+      ],
+      "correct_index": 0,
+      "explanation": "Fatigue changes the cost and quality of a tactical choice; planned volume is not a reason to force it.",
+      "takeaway": "Choose effective work under current fatigue."
+    },
+    {
+      "key": "kickboxing.clinch_fighter.024",
+      "sport": "kickboxing",
+      "style": "clinch_fighter",
+      "category": "competitive_judgement",
+      "difficulty": "advanced",
+      "title": "Unreliable score estimate",
+      "question": "Your corner thinks you may be narrowly ahead, but the scoring is uncertain. What is the best adjustment to your close-range game?",
+      "options": [
+        "Keep selecting productive legal exchanges without relying on holding or speculative score protection.",
+        "Stop initiating exchanges and depend on referee resets.",
+        "Increase close-range time even if clean scoring declines."
+      ],
+      "correct_index": 0,
+      "explanation": "An uncertain score does not justify abandoning effective offence or risking penalties.",
+      "takeaway": "Manage uncertainty with disciplined choices."
+    },
+    {
+      "key": "kickboxing.clinch_fighter.025",
+      "sport": "kickboxing",
+      "style": "clinch_fighter",
+      "category": "competitive_judgement",
+      "difficulty": "advanced",
+      "title": "The better trade-off",
+      "question": "Two legal approaches are available: one creates frequent crowded exchanges with little clean scoring, while the other creates fewer but cleaner exchanges. What should decide between them?",
+      "options": [
+        "Choose the approach with more total close-range contact.",
+        "Compare effective scoring, defensive exposure and the event's judging priorities.",
+        "Choose the approach closest to your preferred style regardless of results."
+      ],
+      "correct_index": 1,
+      "explanation": "Effective work and defensive risk matter more than loyalty to an approach that is producing little value.",
+      "takeaway": "Style is a tool, not a scoring criterion."
+    },
+    {
+      "key": "kickboxing.clinch_fighter.026",
+      "sport": "kickboxing",
+      "style": "clinch_fighter",
+      "category": "practice_and_feedback",
+      "difficulty": "foundational",
+      "title": "Rules-specific drill",
+      "question": "You are preparing for a bout where holding is prohibited. Which supervised drill best matches the requirement?",
+      "options": [
+        "Close-range legal striking with independent balance and no gripping.",
+        "Extended neck-control rounds with only light strikes.",
+        "Wrestling grip rounds followed by a free striking exchange."
+      ],
+      "correct_index": 0,
+      "explanation": "Specific practice should reinforce legal behaviour and the movement demands of the upcoming bout.",
+      "takeaway": "Train the constraint you will compete under."
+    },
+    {
+      "key": "kickboxing.clinch_fighter.027",
+      "sport": "kickboxing",
+      "style": "clinch_fighter",
+      "category": "practice_and_feedback",
+      "difficulty": "intermediate",
+      "title": "Useful video tags",
+      "question": "Your coach wants to identify why close-range attempts are inconsistent. Which video tags provide the most useful first review?",
+      "options": [
+        "Total seconds close and the number of times the referee speaks.",
+        "Entry outcome, legal scoring, defensive concession and exit quality.",
+        "Number of knees attempted and which round they occurred in."
+      ],
+      "correct_index": 1,
+      "explanation": "Linking actions to their consequences reveals where the exchange is succeeding or breaking down.",
+      "takeaway": "Tag the whole exchange."
+    },
+    {
+      "key": "kickboxing.clinch_fighter.028",
+      "sport": "kickboxing",
+      "style": "clinch_fighter",
+      "category": "practice_and_feedback",
+      "difficulty": "intermediate",
+      "title": "Escalating errors",
+      "question": "Your legal close-range drill is clean early, but holding fouls and loss of balance increase late in the session. What should the coach adjust?",
+      "options": [
+        "Increase the work density to reproduce the final round immediately.",
+        "Reduce the work density or complexity until legal technique is repeatable, then progress gradually.",
+        "Keep the same workload and count only successful strikes."
+      ],
+      "correct_index": 1,
+      "explanation": "Excessive fatigue can reinforce errors; a manageable progression preserves quality while developing tolerance.",
+      "takeaway": "Progress fatigue without rehearsing fouls."
+    },
+    {
+      "key": "kickboxing.clinch_fighter.029",
+      "sport": "kickboxing",
+      "style": "clinch_fighter",
+      "category": "practice_and_feedback",
+      "difficulty": "advanced",
+      "title": "Testing transfer",
+      "question": "A fighter performs a permitted single-knee sequence perfectly on pads but fails to release promptly with a moving partner. What practice change best tests transfer?",
+      "options": [
+        "Add more repetitions of the identical stationary pad sequence.",
+        "Use controlled partner drills with varied responses and explicit legal-release criteria.",
+        "Measure only knee power on the pads before returning to sparring."
+      ],
+      "correct_index": 1,
+      "explanation": "A responsive partner introduces the timing and balance demands that fixed pads do not reproduce.",
+      "takeaway": "Test the decision as well as the technique."
+    },
+    {
+      "key": "kickboxing.clinch_fighter.030",
+      "sport": "kickboxing",
+      "style": "clinch_fighter",
+      "category": "practice_and_feedback",
+      "difficulty": "advanced",
+      "title": "Measuring improvement",
+      "question": "Across two controlled sparring sessions, your close-range attempts decrease from 20 to 12, while clean scoring rises and defensive concessions fall. What is the best conclusion?",
+      "options": [
+        "The lower attempt count proves your close-range ability has declined.",
+        "The exchange efficiency appears better, but confirm against comparable partners and rules.",
+        "The higher scoring proves the new approach will work against every opponent."
+      ],
+      "correct_index": 1,
+      "explanation": "Improved outcomes with fewer attempts suggest better efficiency, but session conditions can influence the comparison.",
+      "takeaway": "Validate improvement against comparable conditions."
     }
   ]
 }
