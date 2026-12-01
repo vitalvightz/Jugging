@@ -1402,6 +1402,8 @@ export type FightIQPracticeQuestion = {
   takeaway: string;
   title: string;
   question: string;
+  category: string;
+  difficulty: "advanced" | "foundational" | "intermediate";
 };
 
 /**

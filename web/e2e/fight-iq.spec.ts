@@ -2,15 +2,23 @@ import { expect, test, type Page } from "@playwright/test";
 import { isolateFromNetwork } from "./support";
 import { mockAthlete, screens } from "./request-journeys";
 
-const questions = [1, 2].map(n => ({
-  key: `boxing.distance_striker.00${n}`,
-  title: `Read number ${n}`,
-  question: `Question ${n}: where do you reset after scoring?`,
-  options: [`Far out ${n}`, `Edge of jab range ${n}`, `Inside both jabs ${n}`],
+const CATEGORIES = ["range_management", "range_management", "range_management", "pace_management", "pace_management", "pace_management", "counter_timing"];
+const questions = CATEGORIES.map((category, i) => ({
+  key: `boxing.distance_striker.00${i + 1}`,
+  title: `Read number ${i + 1}`,
+  question: `Question ${i + 1}: where do you reset after scoring?`,
+  options: [`Wrong ${i + 1}`, `Right ${i + 1}`, `Also wrong ${i + 1}`],
   correct_index: 1,
-  explanation: `Explanation ${n}.`,
-  takeaway: `Takeaway ${n}.`,
+  explanation: `Explanation ${i + 1}.`,
+  takeaway: `Takeaway ${i + 1}.`,
+  category,
+  difficulty: "foundational",
 }));
+
+async function answer(page: Page, n: number, right: boolean) {
+  await expect(page.getByRole("heading", { name: `Read number ${n}` })).toBeVisible();
+  await page.getByRole("button", { name: `${right ? "Right" : "Wrong"} ${n}`, exact: true }).click();
+}
 
 async function setup(page: Page, baseURL: string) {
   await isolateFromNetwork(page, baseURL);
@@ -35,38 +43,57 @@ async function setup(page: Page, baseURL: string) {
   });
 }
 
-test("athletes practise the whole rotation and resume where they left off", async ({ page, baseURL }) => {
+test("five questions make today's set, then a summary by area", async ({ page, baseURL }) => {
   await setup(page, baseURL!);
   await page.goto("/fight-iq");
-  await expect(page.getByRole("heading", { name: "Read number 1" })).toBeVisible();
-  await expect(page.getByText("Question 1 of 2")).toBeVisible();
+  await expect(page.getByText("Today's set · 1 of 5")).toBeVisible();
   await expect(page.locator('a[href="/fight-iq"]').first()).toBeAttached();
-  await page.screenshot({ path: test.info().outputPath("fight-iq-question.png"), fullPage: true });
 
-  await page.getByRole("button", { name: /Edge of jab range 1/ }).click();
-  await expect(page.getByRole("heading", { name: "Sharp read." })).toBeVisible();
-  await page.screenshot({ path: test.info().outputPath("fight-iq-result.png"), fullPage: true });
-  await page.getByRole("button", { name: "Next" }).click();
-  await expect(page.getByRole("heading", { name: "Read number 2" })).toBeVisible();
-
+  for (const n of [1, 2, 3]) {
+    await answer(page, n, true);
+    await page.getByRole("button", { name: "Next" }).click();
+  }
+  // Resumes mid-set after a reload.
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Read number 2" })).toBeVisible();
-  await page.getByRole("button", { name: /Far out 2/ }).click();
-  await expect(page.getByRole("heading", { name: "Read. Adapt." })).toBeVisible();
-  await page.getByRole("button", { name: "See results" }).click();
-  await expect(page.getByRole("heading", { name: "1 of 2 correct" })).toBeVisible();
-  await expect(page.getByText("Every miss you fix here is one less wrong call in a fight.")).toBeVisible();
-  await expect(page.getByText(/last run/)).toHaveCount(0);
-  await page.getByRole("button", { name: "Run it back" }).click();
-  await expect(page.getByRole("heading", { name: "Read number 1" })).toBeVisible();
-
-  // Second run: both right, so the results show the improvement.
-  await page.getByRole("button", { name: /Edge of jab range 1/ }).click();
+  await answer(page, 4, false);
   await page.getByRole("button", { name: "Next" }).click();
-  await page.getByRole("button", { name: /Edge of jab range 2/ }).click();
+  await answer(page, 5, false);
+  await expect(page.getByRole("heading", { name: "Read. Adapt." })).toBeVisible();
+  await page.getByRole("button", { name: "Finish set" }).click();
+
+  await expect(page.getByRole("heading", { name: "Done for today" })).toBeVisible();
+  const areas = page.getByRole("region", { name: "Accuracy by area" });
+  await expect(areas).toContainText("Best: Range management");
+  await expect(areas).toContainText("Work on: Pace management");
+  await expect(areas.getByRole("listitem").first()).toContainText("Range management3 of 3");
+  await page.screenshot({ path: test.info().outputPath("fight-iq-set-done.png"), fullPage: true });
+
+  // Coming back the same day opens on the summary.
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Done for today" })).toBeVisible();
+  await page.getByRole("button", { name: "Keep going" }).click();
+  await expect(page.getByText("Bonus set · 1 of 5")).toBeVisible();
+  await answer(page, 6, true);
+  await page.getByRole("button", { name: "Next" }).click();
+  await answer(page, 7, true);
   await page.getByRole("button", { name: "See results" }).click();
-  await expect(page.getByRole("heading", { name: "2 of 2 correct" })).toBeVisible();
-  await expect(page.getByText("Up 1 on your last run.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "5 of 7 correct" })).toBeVisible();
+  await expect(page.getByText(/last run/)).toHaveCount(0);
+
+  // A second run reports the change against the first.
+  await page.getByRole("button", { name: "Run it back" }).click();
+  for (const n of [1, 2, 3, 4, 5, 6, 7]) {
+    await answer(page, n, true);
+    if (n === 3) { // the 10th answer today closes a set
+      await page.getByRole("button", { name: "Finish set" }).click();
+      await expect(page.getByRole("heading", { name: "Bonus set done" })).toBeVisible();
+      await page.getByRole("button", { name: "Keep going" }).click();
+    } else {
+      await page.getByRole("button", { name: n === 7 ? "See results" : "Next" }).click();
+    }
+  }
+  await expect(page.getByRole("heading", { name: "7 of 7 correct" })).toBeVisible();
+  await expect(page.getByText("Up 2 on your last run.")).toBeVisible();
 });
 
 test("phones reach Fight IQ from Home, since they have no sidebar", async ({ page, baseURL }) => {

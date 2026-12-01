@@ -1,0 +1,10 @@
+.areas { display: grid; gap: 12px; border-top: 1px solid var(--border-default); padding-top: 16px; }
+.verdict { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; font-size: var(--type-body-sm, 15px); }
+.verdict b { color: var(--text-secondary); font: 600 12px/1.5 var(--font-mono); letter-spacing: var(--tracking-label); text-transform: uppercase; margin-inline-end: 6px; }
+.areas ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.areas li { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: baseline; }
+.count { color: var(--text-secondary); font: 600 12px/1.5 var(--font-mono); }
+.bar { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--border-default); overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--success-ink); }
+.areas li[data-focus] .bar span { background: var(--brand-red); }
+.secondary { align-self: center; min-height: 44px; display: inline-flex; align-items: center; color: var(--text-secondary); }

@@ -2422,6 +2422,7 @@ def build_fight_iq_practice(
     return FightIQPractice(scope=scope, questions=[
         FightIQPracticeQuestion(
             key=question.key, title=question.title, question=question.question,
+            category=question.category, difficulty=question.difficulty,
             options=(question.options[order[0]], question.options[order[1]], question.options[order[2]]),
             correct_index=order.index(question.correct_index),
             explanation=question.explanation, takeaway=question.takeaway,

@@ -337,6 +337,9 @@ class DailyWatchQuestion(BaseModel):
 class FightIQPracticeQuestion(DailyWatchQuestion):
     title: str
     question: str
+    # Skill area (e.g. "pace_management") and tier, for per-area accuracy.
+    category: str
+    difficulty: Literal["foundational", "intermediate", "advanced"]
 
 
 class FightIQPractice(BaseModel):

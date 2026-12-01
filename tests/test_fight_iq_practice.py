@@ -32,6 +32,7 @@ def test_practice_is_the_athletes_watch_rotation():
     style = extract_tactical_style(brief["athlete_model"])
     assert practice.scope == "style"
     assert [q.key for q in practice.questions] == [q.key for q in fight_iq_rotation(style)]
+    assert [q.category for q in practice.questions] == [q.category for q in fight_iq_rotation(style)]
     for served, (question, _) in zip(practice.questions, fight_iq_practice_set(style)):
         assert served.options[served.correct_index] == question.options[question.correct_index]
 
