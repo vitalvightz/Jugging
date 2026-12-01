@@ -7139,6 +7139,516 @@
       "correct_index": 0,
       "explanation": "Transfer requires testing the decision across realistic variation.",
       "takeaway": "A good response must survive changing conditions."
+    },
+    {
+      "key": "kickboxing.distance_striker.001",
+      "sport": "kickboxing",
+      "style": "distance_striker",
+      "category": "range_calibration",
+      "difficulty": "foundational",
+      "title": "Two different ranges",
+      "question": "Your jab reaches the opponent without a step, but your rear kick falls short. What does this tell you?",
+      "options": [
+        "All strikes should start at the same distance.",
+        "The kick must always be slower than the jab.",
+        "Each technique has its own effective range."
+      ],
+      "correct_index": 2,
+      "explanation": "Reach depends on stance, technique and target, not just limb length.",
+      "takeaway": "Calibrate range for each technique."
+    },
+    {
+      "key": "kickboxing.distance_striker.002",
+      "sport": "kickboxing",
+      "style": "distance_striker",
+      "category": "range_calibration",
+      "difficulty": "intermediate",
+      "title": "The long guard",
+      "question": "Your opponent extends a long guard whenever you approach. Your straight punches repeatedly meet their gloves. What should you assess before your next entry?",
+      "options": [
+        "Which legal targets remain accessible without losing balance.",
+        "Whether throwing more punches at the same range will tire their arms.",
+        "Whether a wider stance alone will make every punch reach."
+      ],
+      "correct_index": 0,
+      "explanation": "A long guard changes available targets and effective distance. Adjust to the opening rather than assume your usual range works.",
+      "takeaway": "Read the available target, not just reach."
+    },
+    {
+      "key": "kickboxing.distance_striker.003",
+      "sport": "kickboxing",
+      "style": "distance_striker",
+      "category": "range_calibration",
+      "difficulty": "advanced",
+      "title": "The changing stance",
+      "question": "A shorter opponent switches stance and suddenly reaches you with their lead kick from a range previously safe. What is the best interpretation?",
+      "options": [
+        "Their overall reach must have increased equally on both sides.",
+        "Their new stance changes the relevant kicking distance and requires recalibration.",
+        "Your original range estimate remains valid if you keep your stance."
+      ],
+      "correct_index": 1,
+      "explanation": "Switching stance changes lead-side geometry and the threats available at a given distance.",
+      "takeaway": "Reassess range after a stance change."
+    },
+    {
+      "key": "kickboxing.distance_striker.004",
+      "sport": "kickboxing",
+      "style": "distance_striker",
+      "category": "range_calibration",
+      "difficulty": "foundational",
+      "title": "The falling finish",
+      "question": "You can touch a target only by leaning so far forward that you need an extra step to recover. What is the main problem?",
+      "options": [
+        "Your recovery step proves the strike is well timed.",
+        "Your starting distance exceeds your balanced attacking range.",
+        "Your stance should remain fixed regardless of the target."
+      ],
+      "correct_index": 1,
+      "explanation": "A strike at the limit of reach is less useful if it prevents a controlled recovery.",
+      "takeaway": "Reach is useful only when you can recover."
+    },
+    {
+      "key": "kickboxing.distance_striker.005",
+      "sport": "kickboxing",
+      "style": "distance_striker",
+      "category": "range_calibration",
+      "difficulty": "intermediate",
+      "title": "Moving target",
+      "question": "A partner retreats a little during each attack, so your kicks repeatedly fall short despite good static pad work. What should practice emphasise?",
+      "options": [
+        "More static repetitions at the same distance.",
+        "Increasing force on every missed kick.",
+        "Recognising and adapting to the partner's movement before committing."
+      ],
+      "correct_index": 2,
+      "explanation": "A moving target changes distance during execution. Representative drills develop the perception needed to adapt.",
+      "takeaway": "Train moving range, not just fixed range."
+    },
+    {
+      "key": "kickboxing.distance_striker.006",
+      "sport": "kickboxing",
+      "style": "distance_striker",
+      "category": "ring_geometry",
+      "difficulty": "foundational",
+      "title": "The closing space",
+      "question": "You are comfortable at long range but notice the ropes getting closer behind you. What matters most for your next decision?",
+      "options": [
+        "Whether you still have space to reposition safely.",
+        "Maintaining exactly the same distance regardless of ring position.",
+        "Whether the opponent is taller than you."
+      ],
+      "correct_index": 0,
+      "explanation": "Long range is less sustainable when retreating space disappears.",
+      "takeaway": "Manage the ring as well as the gap."
+    },
+    {
+      "key": "kickboxing.distance_striker.007",
+      "sport": "kickboxing",
+      "style": "distance_striker",
+      "category": "ring_geometry",
+      "difficulty": "advanced",
+      "title": "The diagonal trap",
+      "question": "An opponent advances diagonally rather than directly. Your usual lateral movement now leaves you nearer a corner. What should you change?",
+      "options": [
+        "Use the same exit faster each time.",
+        "Judge the threat solely by how far their gloves are from you.",
+        "Assess their path and your available space before choosing an exit."
+      ],
+      "correct_index": 2,
+      "explanation": "The opponent's movement can remove future space even before striking range changes.",
+      "takeaway": "Read where space is going, not just where it is."
+    },
+    {
+      "key": "kickboxing.distance_striker.008",
+      "sport": "kickboxing",
+      "style": "distance_striker",
+      "category": "ring_geometry",
+      "difficulty": "intermediate",
+      "title": "Centre without contact",
+      "question": "You regain the centre repeatedly but rarely produce clean scoring actions. What should your coach prioritise?",
+      "options": [
+        "Treating every return to centre as a successful exchange.",
+        "Connecting favourable position to controlled scoring opportunities.",
+        "Avoiding all attacks until the opponent reaches the ropes."
+      ],
+      "correct_index": 1,
+      "explanation": "Centre position offers options but is not a substitute for effective offence.",
+      "takeaway": "Position creates opportunities; it does not score by itself."
+    },
+    {
+      "key": "kickboxing.distance_striker.009",
+      "sport": "kickboxing",
+      "style": "distance_striker",
+      "category": "ring_geometry",
+      "difficulty": "advanced",
+      "title": "The slow cut-off",
+      "question": "An opponent takes small steps that limit your exits without rushing. You still have room but it is narrowing. Which decision is best?",
+      "options": [
+        "Reassess the available exit before the opponent removes it.",
+        "Wait until the opponent commits fully before assessing the boundary.",
+        "Keep matching their speed without regard to the ring."
+      ],
+      "correct_index": 0,
+      "explanation": "Space management is anticipatory: the useful exit can disappear before a strike is thrown.",
+      "takeaway": "Solve the boundary problem early."
+    },
+    {
+      "key": "kickboxing.distance_striker.010",
+      "sport": "kickboxing",
+      "style": "distance_striker",
+      "category": "ring_geometry",
+      "difficulty": "foundational",
+      "title": "Room to reset",
+      "question": "After an exchange you are near a neutral corner with little space behind you. What should a distance fighter check first?",
+      "options": [
+        "How many kicks were thrown in the previous exchange.",
+        "The available space for a balanced reset.",
+        "Whether the crowd reacted to the last strike."
+      ],
+      "correct_index": 1,
+      "explanation": "A reset requires usable space and awareness of the opponent, not merely separation.",
+      "takeaway": "Check your escape space before resetting."
+    },
+    {
+      "key": "kickboxing.distance_striker.011",
+      "sport": "kickboxing",
+      "style": "distance_striker",
+      "category": "initiative_and_scoring",
+      "difficulty": "intermediate",
+      "title": "The patient opponent",
+      "question": "Both fighters prefer long range and the opponent is content to wait. What is the main tactical limitation of simply staying outside?",
+      "options": [
+        "It guarantees the opponent will eventually rush.",
+        "It removes the need to assess the opponent's reactions.",
+        "It creates no scoring advantage without effective initiative."
+      ],
+      "correct_index": 2,
+      "explanation": "Distance alone does not generate points. A fighter needs a workable way to initiate effective offence.",
+      "takeaway": "Make distance productive."
+    },
+    {
+      "key": "kickboxing.distance_striker.012",
+      "sport": "kickboxing",
+      "style": "distance_striker",
+      "category": "initiative_and_scoring",
+      "difficulty": "foundational",
+      "title": "Blocked activity",
+      "question": "You throw many long-range kicks but most meet the opponent's guard. What should matter most in evaluating the exchange?",
+      "options": [
+        "Legal, effective contact and the quality of your recovery.",
+        "Total kicks attempted.",
+        "Time spent outside punching range."
+      ],
+      "correct_index": 0,
+      "explanation": "Attempt volume alone can hide low effectiveness and poor defensive readiness.",
+      "takeaway": "Measure useful work, not movement alone."
+    },
+    {
+      "key": "kickboxing.distance_striker.013",
+      "sport": "kickboxing",
+      "style": "distance_striker",
+      "category": "initiative_and_scoring",
+      "difficulty": "advanced",
+      "title": "The shifting response",
+      "question": "Your opponent first retreats from your approach, then begins standing their ground. What should guide your next decision?",
+      "options": [
+        "Update your read instead of assuming the previous reaction will recur.",
+        "Continue treating retreat as certain because it happened earlier.",
+        "Change your entire stance every time they remain still."
+      ],
+      "correct_index": 0,
+      "explanation": "A previously reliable reaction may stop once the opponent adapts. Current evidence should guide decisions.",
+      "takeaway": "Treat patterns as hypotheses, not promises."
+    },
+    {
+      "key": "kickboxing.distance_striker.014",
+      "sport": "kickboxing",
+      "style": "distance_striker",
+      "category": "initiative_and_scoring",
+      "difficulty": "intermediate",
+      "title": "One clean touch",
+      "question": "You finish several exchanges with one legal scoring action and a controlled reset. Your coach wants longer combinations. What should determine whether to extend them?",
+      "options": [
+        "Whether every exchange can contain the same number of strikes.",
+        "Whether longer combinations always score more under every ruleset.",
+        "Whether the follow-up remains available without giving up balance or defence."
+      ],
+      "correct_index": 2,
+      "explanation": "Additional actions are valuable only when they remain effective and defensively responsible.",
+      "takeaway": "Extend exchanges when the opportunity supports it."
+    },
+    {
+      "key": "kickboxing.distance_striker.015",
+      "sport": "kickboxing",
+      "style": "distance_striker",
+      "category": "initiative_and_scoring",
+      "difficulty": "advanced",
+      "title": "The misleading lead",
+      "question": "You believe you are ahead because you have controlled long range, but the opponent has landed the cleaner legal strikes. What should you reassess?",
+      "options": [
+        "How much time you spent near the centre only.",
+        "Your actual effective offence against the applicable judging criteria.",
+        "Whether distance control automatically wins rounds."
+      ],
+      "correct_index": 1,
+      "explanation": "Ring management is only one part of performance; scoring depends on the rules and effective actions.",
+      "takeaway": "Judge the quality of the work, not the comfort of the range."
+    },
+    {
+      "key": "kickboxing.distance_striker.016",
+      "sport": "kickboxing",
+      "style": "distance_striker",
+      "category": "defensive_awareness",
+      "difficulty": "foundational",
+      "title": "Long is not safe",
+      "question": "You remain outside the opponent's punching reach but their kicks still reach you. What is the key lesson?",
+      "options": [
+        "Every opponent has identical punching and kicking range.",
+        "Staying outside punching range means no guard is needed.",
+        "Punching range and kicking range are different defensive problems."
+      ],
+      "correct_index": 2,
+      "explanation": "Kicks may reach from distances where punches cannot. Defensive awareness must cover the full legal threat set.",
+      "takeaway": "Outside punching range is not necessarily safe."
+    },
+    {
+      "key": "kickboxing.distance_striker.017",
+      "sport": "kickboxing",
+      "style": "distance_striker",
+      "category": "defensive_awareness",
+      "difficulty": "intermediate",
+      "title": "The returning kick",
+      "question": "After a long-range kick you struggle to regain a stable stance before the partner replies. What should the coach assess first?",
+      "options": [
+        "Whether the kick looked powerful on video.",
+        "Balance and recovery under a live response.",
+        "Whether you can repeat it with greater effort."
+      ],
+      "correct_index": 1,
+      "explanation": "Attack recovery determines whether the fighter can deal with the next threat. Power alone does not solve instability.",
+      "takeaway": "Finish in a position to defend."
+    },
+    {
+      "key": "kickboxing.distance_striker.018",
+      "sport": "kickboxing",
+      "style": "distance_striker",
+      "category": "defensive_awareness",
+      "difficulty": "advanced",
+      "title": "The false range marker",
+      "question": "You use the opponent's lead glove as your only distance reference. They move their feet without extending it, and suddenly close the gap. What information was missing?",
+      "options": [
+        "Their body and foot movement relative to your position.",
+        "The exact number of strikes they threw earlier.",
+        "The height of their guard alone."
+      ],
+      "correct_index": 0,
+      "explanation": "A glove can remain stationary relative to the body while the opponent's whole position changes.",
+      "takeaway": "Track the whole opponent, not one reference point."
+    },
+    {
+      "key": "kickboxing.distance_striker.019",
+      "sport": "kickboxing",
+      "style": "distance_striker",
+      "category": "defensive_awareness",
+      "difficulty": "intermediate",
+      "title": "The tired retreat",
+      "question": "Late in a round, you begin crossing your feet while moving away. What does this indicate?",
+      "options": [
+        "A faster retreat is automatically more effective.",
+        "Your movement quality is declining and needs a controlled adjustment.",
+        "Crossing the feet proves the opponent cannot reach you."
+      ],
+      "correct_index": 1,
+      "explanation": "Fatigue can reduce balance and readiness even when distance is temporarily maintained.",
+      "takeaway": "Do not trade stability for apparent space."
+    },
+    {
+      "key": "kickboxing.distance_striker.020",
+      "sport": "kickboxing",
+      "style": "distance_striker",
+      "category": "defensive_awareness",
+      "difficulty": "foundational",
+      "title": "Hands after the kick",
+      "question": "During technical sparring, your guard drops whenever you finish a kick. What is the appropriate feedback?",
+      "options": [
+        "Keep defensive readiness through the finish and recovery.",
+        "Raise the guard only when the next exchange starts.",
+        "Ignore it if the kick reached the target."
+      ],
+      "correct_index": 0,
+      "explanation": "The exchange may continue before the fighter has fully reset.",
+      "takeaway": "Defence continues through the recovery."
+    },
+    {
+      "key": "kickboxing.distance_striker.021",
+      "sport": "kickboxing",
+      "style": "distance_striker",
+      "category": "adaptation_and_rules",
+      "difficulty": "advanced",
+      "title": "The unavailable weapon",
+      "question": "Your usual distance game uses a kick that is illegal under the upcoming event's rules. How should preparation change?",
+      "options": [
+        "Keep rehearsing it as the primary scoring action because it works elsewhere.",
+        "Assume the referee will allow it if it lands cleanly.",
+        "Rebuild the relevant range decisions around permitted techniques."
+      ],
+      "correct_index": 2,
+      "explanation": "A viable tactic must satisfy the actual competition rules. Familiarity does not make a technique legal.",
+      "takeaway": "Build range around the rules you will compete under."
+    },
+    {
+      "key": "kickboxing.distance_striker.022",
+      "sport": "kickboxing",
+      "style": "distance_striker",
+      "category": "adaptation_and_rules",
+      "difficulty": "foundational",
+      "title": "The taller opponent",
+      "question": "You usually enjoy a reach advantage but face a taller opponent. What should you assume about your preferred range?",
+      "options": [
+        "It needs testing against this opponent's actual reach and movement.",
+        "It will remain safe because it worked in previous bouts.",
+        "Height alone decides every exchange."
+      ],
+      "correct_index": 0,
+      "explanation": "Reach advantages are relative and technique-specific; previous success does not establish present safety.",
+      "takeaway": "Measure the matchup, not the reputation."
+    },
+    {
+      "key": "kickboxing.distance_striker.023",
+      "sport": "kickboxing",
+      "style": "distance_striker",
+      "category": "adaptation_and_rules",
+      "difficulty": "intermediate",
+      "title": "The smaller ring",
+      "question": "Your next venue uses a smaller ring than your training gym. What should preparation include?",
+      "options": [
+        "Practice only in the largest space to preserve confidence.",
+        "Practice maintaining effective decisions with less available space.",
+        "Remove all movement drills because ring size cannot affect decisions."
+      ],
+      "correct_index": 1,
+      "explanation": "Reduced space changes the time and room available to reset and reposition.",
+      "takeaway": "Rehearse the constraints of competition."
+    },
+    {
+      "key": "kickboxing.distance_striker.024",
+      "sport": "kickboxing",
+      "style": "distance_striker",
+      "category": "adaptation_and_rules",
+      "difficulty": "advanced",
+      "title": "The changing threat",
+      "question": "Your opponent's most effective legal attack changes as the round progresses. You still use the same preferred distance. What should determine whether to adjust?",
+      "options": [
+        "The distance your coach originally planned, regardless of evidence.",
+        "The number of times you have used your favourite technique.",
+        "The current threat and your ability to score from that distance."
+      ],
+      "correct_index": 2,
+      "explanation": "A range that was favourable earlier may become less favourable as the opponent's behaviour changes.",
+      "takeaway": "Reevaluate range when the threat changes."
+    },
+    {
+      "key": "kickboxing.distance_striker.025",
+      "sport": "kickboxing",
+      "style": "distance_striker",
+      "category": "adaptation_and_rules",
+      "difficulty": "foundational",
+      "title": "Different formats",
+      "question": "You study a successful point-fighting specialist before a continuous-contact kickboxing bout. What should you check before copying their distance game?",
+      "options": [
+        "Whether their preferred techniques look fast in highlights.",
+        "Whether their decisions still work when exchanges continue under your rules.",
+        "Whether they have a similar height and stance to yours."
+      ],
+      "correct_index": 1,
+      "explanation": "A format that pauses after a score creates different reset opportunities from continuous exchanges.",
+      "takeaway": "Transfer the principle, not the entire style."
+    },
+    {
+      "key": "kickboxing.distance_striker.026",
+      "sport": "kickboxing",
+      "style": "distance_striker",
+      "category": "practice_and_feedback",
+      "difficulty": "intermediate",
+      "title": "The stationary success",
+      "question": "You perform perfectly on a stationary target but lose range against a cooperative moving partner. Which progression is most appropriate?",
+      "options": [
+        "Add controlled movement and gradually increase uncertainty.",
+        "Increase pad power without changing the task.",
+        "Jump directly to unrestricted high-intensity rounds."
+      ],
+      "correct_index": 0,
+      "explanation": "Progressive uncertainty helps transfer distance skills while keeping the learning environment manageable.",
+      "takeaway": "Progress from predictable to variable practice."
+    },
+    {
+      "key": "kickboxing.distance_striker.027",
+      "sport": "kickboxing",
+      "style": "distance_striker",
+      "category": "practice_and_feedback",
+      "difficulty": "advanced",
+      "title": "The useful metric",
+      "question": "Your coach reviews three rounds to determine whether your distance game improved. Which measure best reflects the intended outcome?",
+      "options": [
+        "Total steps taken around the ring.",
+        "Total seconds spent at maximum separation.",
+        "Effective legal actions, clean responses conceded and quality of resets."
+      ],
+      "correct_index": 2,
+      "explanation": "A combination of offensive effectiveness, defensive cost and positional recovery gives more useful feedback than movement totals.",
+      "takeaway": "Measure the outcome of distance control."
+    },
+    {
+      "key": "kickboxing.distance_striker.028",
+      "sport": "kickboxing",
+      "style": "distance_striker",
+      "category": "practice_and_feedback",
+      "difficulty": "foundational",
+      "title": "The drifting drill",
+      "question": "A partner repeatedly moves beyond the agreed training area during a range drill. What is the best response?",
+      "options": [
+        "Keep chasing until the target stops moving.",
+        "Increase intensity to prevent them from leaving.",
+        "Reset the drill and agree on the movement boundaries."
+      ],
+      "correct_index": 2,
+      "explanation": "Clear drill constraints allow both partners to practise the intended skill safely.",
+      "takeaway": "Keep practice conditions deliberate."
+    },
+    {
+      "key": "kickboxing.distance_striker.029",
+      "sport": "kickboxing",
+      "style": "distance_striker",
+      "category": "practice_and_feedback",
+      "difficulty": "advanced",
+      "title": "The fatigue comparison",
+      "question": "Your long-range decisions deteriorate in the final minute, even though early-round performance is strong. What should the coach compare?",
+      "options": [
+        "Early and late decision quality under comparable task demands.",
+        "Only the hardest strike from each round.",
+        "The total number of kicks across the whole session without timing."
+      ],
+      "correct_index": 0,
+      "explanation": "Comparing equivalent situations across the round helps identify fatigue-related changes rather than changes in task difficulty.",
+      "takeaway": "Audit late-round skill, not just fresh skill."
+    },
+    {
+      "key": "kickboxing.distance_striker.030",
+      "sport": "kickboxing",
+      "style": "distance_striker",
+      "category": "practice_and_feedback",
+      "difficulty": "intermediate",
+      "title": "The random partner",
+      "question": "A partner varies their approach speed and starting distance within a controlled drill. Why is this useful?",
+      "options": [
+        "It proves every technique works at every range.",
+        "It requires you to perceive the changing range rather than memorise a timing cue.",
+        "It eliminates the need for technical feedback."
+      ],
+      "correct_index": 1,
+      "explanation": "Variable but controlled tasks develop adaptable perception and decision-making.",
+      "takeaway": "Train the read, not a fixed script."
     }
   ]
 }
