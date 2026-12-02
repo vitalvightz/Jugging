@@ -26,7 +26,7 @@ const fightIQ = {
   },
 };
 
-async function setup(page: Page, baseURL: string, options: { path?: string | null; failSave?: boolean; failMe?: boolean; failToday?: boolean; terms?: boolean; plan?: boolean; consent?: boolean; rejectConsent?: boolean; failConsent?: boolean; manualHistory?: TrainingHistorySession[]; sharedHistory?: TrainingHistorySession[]; activePlan?: boolean; scheduledSession?: "today" | "next"; dailyWatch?: boolean; fightIQ?: boolean; recoveryDay?: boolean; legacyWatch?: boolean; appearance?: "light" | "dark"; sports?: string[]; loggedSession?: boolean; startableSession?: boolean; startedSession?: boolean } = {}) {
+async function setup(page: Page, baseURL: string, options: { path?: string | null; failSave?: boolean; failMe?: boolean; failToday?: boolean; terms?: boolean; plan?: boolean; consent?: boolean; rejectConsent?: boolean; failConsent?: boolean; manualHistory?: TrainingHistorySession[]; sharedHistory?: TrainingHistorySession[]; activePlan?: boolean; scheduledSession?: "today" | "next"; dailyWatch?: boolean; fightIQ?: boolean; recoveryDay?: boolean; legacyWatch?: boolean; appearance?: "light" | "dark"; sports?: string[]; loggedSession?: boolean; startableSession?: boolean; startedSession?: boolean; trainingDay?: string } = {}) {
   await isolateFromNetwork(page, baseURL);
   const storageKey = `sb-${new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://stub.supabase.co").hostname.split(".")[0]}-auth-token`;
   await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [storageKey, JSON.stringify({
@@ -34,6 +34,7 @@ async function setup(page: Page, baseURL: string, options: { path?: string | nul
     expires_in: 86400, expires_at: Math.floor(Date.now() / 1000) + 86400,
     user: { id: "athlete-1", email: "fighter@example.com", aud: "authenticated", role: "authenticated", app_metadata: {}, user_metadata: {} },
   })]);
+  const trainingDay = options.trainingDay ?? "2026-10-18";
   let path = options.path ?? null;
   let sports = options.sports ?? ["boxing"];
   let healthConsent = options.consent !== false;
@@ -71,7 +72,7 @@ async function setup(page: Page, baseURL: string, options: { path?: string | nul
     }
     if (endpoint === "/api/today") return options.failToday ? json({ detail: "Unavailable" }, 503) : json({
       active_plan: options.activePlan ? { id: "plan-9", name: "Autumn camp", phase: "GPP", fight_date: "2026-12-12" } : {},
-      today: { training_day: "2026-10-18", warnings: [], next_session: {}, completion_status: options.loggedSession ? "done" : options.startedSession ? "started" : "not_started", session_scope: "none",
+      today: { training_day: trainingDay, warnings: [], next_session: {}, completion_status: options.loggedSession ? "done" : options.startedSession ? "started" : "not_started", session_scope: "none",
         ...(options.dailyWatch ? { daily_watch_unlocked: Boolean(checkin), daily_watch: options.fightIQ ? fightIQ : options.legacyWatch ? { title: longWatch.title, insight: longWatch.insight } : { ...longWatch, is_recovery_day: options.recoveryDay } } : {}),
         ...(options.scheduledSession ? { next_session: { title: "Hard sparring", session_relation: options.scheduledSession, ...(options.startableSession ? { session_id: "sparring-1" } : {}) }, session_scope: options.scheduledSession } : {}),
         ...(checkin ? { recommendation_state: checkin.recommendation_state, decision_tier: checkin.decision_tier, recommendation_reason: checkin.recommendation_reason }
@@ -87,8 +88,8 @@ async function setup(page: Page, baseURL: string, options: { path?: string | nul
         ? "Rehab only today.\nPain is high, so contact and impact are not safe today.\nUse rehab or easy mobility only; skip sparring, pads, bag work, and conditioning."
         : "No warning signs today.\nYour sleep, body, and pain checks are all clear today.\nTrain as your coach plans and stop anything that hurts.";
       checkin = { recommendation_state: pulled ? "pull_back" : "train_as_planned", decision_tier: pulled ? "pull_back" : "green", recommendation_reason: reason };
-      return json({ checkin: { ...body, id: "checkin-1", athlete_id: "athlete-1", plan_id: null, phase: null, training_day: "2026-10-18", ...checkin },
-        training_day: "2026-10-18", recommendation_state: checkin.recommendation_state, recommendation_reason: reason, triggers: [], warnings: [] }, 201);
+      return json({ checkin: { ...body, id: "checkin-1", athlete_id: "athlete-1", plan_id: null, phase: null, training_day: trainingDay, ...checkin },
+        training_day: trainingDay, recommendation_state: checkin.recommendation_state, recommendation_reason: reason, triggers: [], warnings: [] }, 201);
     }
     if (endpoint === "/api/today/sparring-log" && request.method() === "POST") {
       const body = request.postDataJSON(); writes.push(body);
@@ -660,6 +661,17 @@ test("Daily Watch only reveals once when a completed session moves it to the oth
   await page.reload();
   await expect(mark).toHaveAttribute("data-state", "unlocked");
   await expect(watch.locator("[data-reveal]")).toHaveCount(0);
+
+  await page.goto("/");
+  await page.goto("/today");
+  await expect(mark).toHaveAttribute("data-state", "unlocked");
+  await expect(watch.locator("[data-reveal]")).toHaveCount(0);
+
+  await setup(page, baseURL!, { ...fixture, trainingDay: "2026-10-19", loggedSession: false });
+  await page.reload();
+  await expect(mark).toHaveAttribute("data-state", "locked");
+  await page.getByRole("button", { name: "Submit check-in" }).click();
+  await expect(watch.locator("[data-reveal]")).toHaveCount(1);
 });
 
 for (const [width, appearance] of [[320, "dark"], [320, "light"], [390, "dark"], [390, "light"], [1280, "dark"], [1280, "light"]] as const) {
