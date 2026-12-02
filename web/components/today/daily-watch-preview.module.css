@@ -160,3 +160,157 @@
 .briefing li { padding-left: 8px; line-height: 1.5; }
 .briefing li::marker { color: var(--text-secondary); font: 600 var(--type-meta) var(--font-mono); }
 .briefing > button { margin-top: auto; min-height: 48px; }
+
+.options { display: grid; gap: 8px; }
+.option {
+  display: grid;
+  gap: 4px;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  font: inherit;
+  line-height: 1.4;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.option[aria-disabled] { cursor: default; }
+.option:not([aria-disabled]):hover { border-color: var(--text-secondary); }
+.option:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+.option[data-result="correct"] { --answer-ink: var(--success-ink); }
+.option[data-result="incorrect"] { --answer-ink: var(--danger-ink); }
+.option[data-result] {
+  border-color: var(--answer-ink);
+  background: color-mix(in srgb, var(--answer-ink) 9%, var(--bg-panel));
+}
+.option span { color: var(--answer-ink); font-size: var(--type-body-sm); font-weight: 700; }
+.result p { margin: 0; max-width: 60ch; line-height: 1.5; }
+.result p + h2 { margin-top: 20px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .option { transition: border-color 160ms ease, background-color 160ms ease; }
+  .result { animation: reveal-result 180ms ease-out; }
+}
+
+@keyframes reveal-result {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.arenaShell:global(.today-preview-screen) { max-width: 560px; margin-inline: auto; padding-top: 12px; }
+.arena { width: 100%; }
+.bar, .meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.bar, .meta, .note { color: var(--text-secondary); font: 600 12px/1.5 var(--font-mono); }
+.bar { border-bottom: 1px solid var(--border-default); letter-spacing: .2em; }
+.bar button { background: transparent; color: var(--text-primary); border: 0; min-height: 44px; cursor: pointer; }
+.meta { text-transform: uppercase; }
+.hero {
+  position: relative; display: grid; place-items: center; min-height: clamp(110px, 17vh, 160px);
+}
+/* The glow sits on its own layer so it can breathe without moving the emblem. */
+.hero::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--brand-red) 15%, transparent), transparent 66%);
+}
+.hero svg { position: relative; }
+/* A short band of light that travels round the outer frame; hidden when still. */
+.scan { stroke-dasharray: .14 .86; stroke-dashoffset: 0; opacity: 0; }
+.hero svg { width: 105px; height: 105px; color: var(--brand-red); }
+.hero svg[data-outcome="correct"], .right { color: var(--success-ink); }
+.hero svg[data-outcome="incorrect"] { color: var(--danger-ink); }
+.rule { height: 3px; margin: 12px 0 18px; background: var(--border-default); }
+.rule::before { content: ""; display: block; width: var(--rule-fill, 35%); height: 100%; background: var(--brand-red); }
+.rule[data-complete="true"]::before { width: 100%; }
+.arena .options { margin-top: 20px; }
+.arena .option { grid-template-columns: 32px 1fr; align-items: center; gap: 12px; min-height: 60px; }
+.option b { text-align: center; padding: 4px; border: 1px solid var(--border-default); border-radius: 6px; }
+.option span { display: block; }
+.note { text-align: center; margin: 16px 0 0; }
+.areas { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.areas .rule { margin: 4px 0 8px; }
+.briefing .areas li { padding-left: 0; }
+.arena > :global(.today-action-row), .arena > :global(.cta) { margin-top: 20px; }
+.takeaway { border-inline-start: 3px solid var(--brand-red); padding-inline-start: 12px; font-size: 1.15rem; font-weight: 700; }
+/* Still-encrypted glyphs stay at full strength (readable contrast); the
+   scramble itself reads as locked. */
+.takeaway :global(.unlock-glitch[data-state="locked"]) { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Idle motion that never moves the emblem: the glow breathes, the sights
+     breathe in and out, and a light runs round the frame. */
+  .hero::before { animation: hero-glow 3.6s ease-in-out infinite; }
+  .hero svg .sights { transform-box: view-box; transform-origin: center; animation: sight 3.2s ease-in-out infinite; }
+  .scan { opacity: .75; animation: frame-scan 4.8s linear infinite; }
+  .hero svg[data-outcome="correct"] { animation: confirm .45s ease-out; }
+  .check { stroke-dasharray: 1; animation: draw .35s ease-out; }
+  .hero svg[data-outcome="incorrect"] { animation: recenter .46s ease-out; }
+  .rule::before { transition: width .32s ease; }
+}
+@keyframes sight { 50% { transform: scale(.9); } }
+@keyframes hero-glow { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes frame-scan { to { stroke-dashoffset: -1; } }
+@keyframes confirm { from { transform: scale(.88); } 55% { transform: scale(1.09); } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes recenter { 25% { transform: translateX(-6px) rotate(-5deg); } 65% { transform: translateX(2px) rotate(2deg); } }
+
+/* Fight IQ practice: five answer markers and the set results screen. */
+/* Scoped to .briefing so the briefing's own ordered-list rule (margin 0,
+   24px indent) cannot squeeze or offset the bar. */
+.briefing .markers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 18px 0 28px; padding: 0; list-style: none; }
+.briefing .markers li { height: 8px; padding: 0; border-radius: 4px; background: var(--border-default); }
+/* The app's XP gold, with a band of light that sweeps across it. The gold
+   stays put; only the sheen travels, staggered so it ripples marker to marker. */
+.markers li[data-state="correct"], .briefing h1.score {
+  background-image: linear-gradient(105deg, #9f7841 0%, var(--progress-gold) 32%, #f4dfb4 47%, var(--progress-gold) 62%, #9f7841 100%);
+  background-size: 260% 100%;
+  background-position: 100% 0;
+}
+.markers li[data-state="correct"] { box-shadow: 0 0 10px rgba(214, 175, 106, .22); }
+/* Misses: neutral charcoal, filled but uncoloured, distinct from the empty track. */
+.markers li[data-state="incorrect"] { background: color-mix(in srgb, var(--text-primary) 22%, var(--bg-panel)); }
+.briefing h1.score { color: transparent; -webkit-background-clip: text; background-clip: text; }
+.markers li[data-state="current"] { background: color-mix(in srgb, var(--brand-red) 55%, var(--border-default)); }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.arena .unlock { display: grid; place-items: center; min-height: clamp(120px, 18vh, 170px); color: var(--brand-red);
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--brand-red) 18%, transparent), transparent 66%); }
+.briefing h1.score { margin: 4px 0 0; font: 700 clamp(68px, 19vw, 119px)/.9 var(--font-numeric); letter-spacing: .02em; }
+/* The number leads; the % sits smaller beside it. */
+.score .percent { font-size: .65em; letter-spacing: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .markers li { transition: background-color 220ms ease; }
+  .markers li[data-state="current"] { animation: marker-pulse 1.4s ease-in-out infinite; }
+  .result:not([data-revealed]) .score { opacity: 0; transform: translateY(8px) scale(.96); }
+  .result .score { transition: opacity 240ms ease-out, transform 320ms cubic-bezier(.2, 1.4, .4, 1); }
+}
+@keyframes marker-pulse { 50% { opacity: .45; } }
+/* Like the X on the public home page: the mark unlocks in brand red, then
+   settles to the text colour once the unlock has played. */
+@keyframes mark-settle { from { color: var(--brand-red); } to { color: var(--text-primary); } }
+@media (prefers-reduced-motion: no-preference) {
+  .arena .unlock { animation: mark-settle 2.6s ease-in-out .95s both; }
+}
+@keyframes gold-sheen { 0%, 35% { background-position: 100% 0; } 85%, 100% { background-position: 0 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .markers li[data-state="correct"], .briefing h1.score { animation: gold-sheen 3.6s ease-in-out infinite; }
+  .markers li:nth-child(2) { animation-delay: .12s; }
+  .markers li:nth-child(3) { animation-delay: .24s; }
+  .markers li:nth-child(4) { animation-delay: .36s; }
+  .markers li:nth-child(5) { animation-delay: .48s; }
+  .briefing h1.score { animation-delay: .6s; }
+}
+
+/* Lxck in: a picked option is outlined in brand red until it is locked in. */
+.option[data-picked] {
+  border-color: var(--brand-red);
+  background: color-mix(in srgb, var(--brand-red) 12%, var(--bg-panel));
+}
+.option[data-picked] b { border-color: var(--brand-red); }
+.lockIn { position: relative; width: 100%; min-height: 52px; margin-top: 20px; letter-spacing: .04em; text-transform: uppercase; }
+.lockIn svg { position: absolute; inset-inline-end: 18px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%);
+  fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.lockIn:disabled { opacity: .45; cursor: default; }
+@media (prefers-reduced-motion: no-preference) {
+  .option[data-picked] { transition: border-color 120ms ease, background-color 120ms ease; }
+}

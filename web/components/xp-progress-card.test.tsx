@@ -8,6 +8,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { XpProgressCardView } from "./xp-progress-card";
 import { createFreshXpProgress, type XpProgress } from "../lib/xp-progress";
 
+// The figures sit in their own span (numeric font), so match the text a reader sees.
+const visibleText = (html: string) => html.replace(/<[^>]+>/g, "");
+
 function progress(overrides: Partial<XpProgress> = {}): XpProgress {
   const fresh = createFreshXpProgress();
   return {
@@ -34,7 +37,7 @@ test("Home XP widget shows compact rank, level progress and streaks", () => {
   assert.match(html, /xp-progress-card--overview/);
   assert.match(html, /Level 2/);
   assert.match(html, /Prospect/);
-  assert.match(html, /620 \/ 750 XP/);
+  assert.match(visibleText(html), /620 \/ 750 XP/);
   assert.match(html, /130 XP to Level 3/);
   assert.match(html, /Training 8d/);
   assert.match(html, /App 12d/);
@@ -127,7 +130,7 @@ test("Reference design displays 210 of 250 XP, 40 remaining and 0d/1d streaks", 
   );
   assert.match(html, /Level 1/);
   assert.match(html, /Rookie/);
-  assert.match(html, /210 \/ 250 XP/);
+  assert.match(visibleText(html), /210 \/ 250 XP/);
   assert.match(html, /40 XP to Level 2/);
   assert.match(html, /--xp-progress-width:84%/);
   assert.match(html, /Training 0d/);
@@ -140,7 +143,7 @@ test("New users see level zero progress without empty action panels", () => {
 
   assert.match(html, /Level 1/);
   assert.match(html, /Rookie/);
-  assert.match(html, /0 \/ 250 XP/);
+  assert.match(visibleText(html), /0 \/ 250 XP/);
   assert.match(html, /250 XP to Level 2/);
   assert.match(html, /Training 0d/);
   assert.match(html, /App 0d/);
@@ -416,7 +419,7 @@ test("Compact Home removes redundant panels while detailed Progress keeps them",
   const home = renderToStaticMarkup(<XpProgressCardView progress={data} />);
   const detailed = renderToStaticMarkup(<XpProgressCardView mode="page" progress={data} />);
 
-  assert.match(home, /620 \/ 750 XP/);
+  assert.match(visibleText(home), /620 \/ 750 XP/);
   assert.match(home, /130 XP to Level 3/);
   assert.match(home, /xp-progress-fill/);
   assert.doesNotMatch(home, /NEXT|MORE XP|Best 14|Best 27|Complete this training week/);

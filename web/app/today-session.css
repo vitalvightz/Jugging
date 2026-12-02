@@ -740,6 +740,22 @@ html .today-page .today-decision-banner:has(.today-decision-disclosure[open]) {
   border-radius: 0;
   background: var(--bg-app);
   padding-top: env(safe-area-inset-top);
+  /* A full screen holds still: no rubber-band bounce at either end, and the
+     page behind never scrolls (the backdrop is fixed and the body locked). */
+  overscroll-behavior: none;
+}
+.injury-sheet-backdrop[data-variant="screen"] { overscroll-behavior: none; touch-action: pan-y pinch-zoom; }
+/* "fade": the background is already in place, then the screen fades up from
+   it, slower than a sheet, like the fade into Quick Build. */
+.injury-sheet[data-variant="screen"][data-entrance="fade"] {
+  animation: screen-fade-in 460ms cubic-bezier(0.2, 0, 0.2, 1) both;
+}
+@keyframes screen-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .injury-sheet[data-variant="screen"][data-entrance="fade"] { animation: none; }
 }
 /* Back sits before the title on a full screen. */
 .injury-sheet[data-variant="screen"] .injury-sheet-header { flex-direction: row-reverse; justify-content: flex-end; gap: 4px; }

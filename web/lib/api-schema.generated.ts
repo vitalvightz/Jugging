@@ -850,6 +850,15 @@ export type DailyWatch = {
   insight: string;
   objective: string | null;
   instructions: string[];
+  fight_iq: DailyWatchQuestion | null;
+};
+
+export type DailyWatchQuestion = {
+  key: string;
+  options: [string, string, string];
+  correct_index: 0 | 1 | 2;
+  explanation: string;
+  takeaway: string;
 };
 
 /** A calendar day in the plan (Section J). */
@@ -1378,6 +1387,23 @@ export type FeedbackRecord = {
   has_screenshot: boolean;
   created_at: string;
   updated_at: string;
+};
+
+export type FightIQPractice = {
+  scope: "all" | "sport" | "style";
+  questions: FightIQPracticeQuestion[];
+};
+
+export type FightIQPracticeQuestion = {
+  key: string;
+  options: [string, string, string];
+  correct_index: 0 | 1 | 2;
+  explanation: string;
+  takeaway: string;
+  title: string;
+  question: string;
+  category: string;
+  difficulty: "advanced" | "foundational" | "intermediate";
 };
 
 /**

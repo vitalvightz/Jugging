@@ -27,6 +27,7 @@ import { stableStringify } from "@/lib/stable-stringify";
 import { clearSharedReads } from "@/lib/shared-reads";
 import { PremiumLoadingScreen } from "@/components/premium-loading-screen";
 import { PublicGenerationScreen } from "@/components/public-generation-screen";
+import { InjuryDetailSheet } from "@/components/today/injury-detail-sheet";
 import { useFadeNavigate } from "@/components/fade-through";
 
 const STORAGE_KEY = "unlxck:pending-generation:self";
@@ -252,6 +253,11 @@ export default function GeneratePage() {
           onRefineIntake={() => router.push("/onboarding")}
         />
       ) : (
+        // Full screen while the camp builds: no app header or tab bar, nothing
+        // scrolls or bounces behind it. Leaving is safe; the build continues.
+        <InjuryDetailSheet title="Building your camp" variant="screen" entrance="fade"
+          closeLabel="Back to Home. Your build keeps going" panelClassName="public-build-screen"
+          onClose={() => router.push("/")}>
         <PublicGenerationScreen
           phase={controller.phase}
           error={controller.error}
@@ -268,6 +274,7 @@ export default function GeneratePage() {
           onReturnToWorkspace={() => router.push("/")}
           onRefineIntake={() => router.push("/onboarding")}
         />
+        </InjuryDetailSheet>
       )}
     </RequireAuth>
   );

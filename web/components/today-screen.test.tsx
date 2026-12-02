@@ -140,7 +140,7 @@ test("Watch studied state belongs to the athlete, not the browser", async () => 
   const key = "unlxck:watch-studied:v1";
   const state: TodayCommandView = {...NO_PLAN_STATE, today: {...NO_PLAN_STATE.today,
     daily_watch_unlocked: true, daily_watch: {title: "Footwork", insight: "Control distance",
-      objective: null, instructions: [], is_recovery_day: false}}};
+      objective: null, instructions: [], is_recovery_day: false, fight_iq: null}}};
   window.localStorage.setItem(key, day);
   window.localStorage.setItem(`${key}:athlete-a`, day);
   try {

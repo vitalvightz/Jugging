@@ -326,12 +326,37 @@ def resolve_decision_tier(
     return tier
 
 
+class DailyWatchQuestion(BaseModel):
+    key: str
+    options: tuple[str, str, str]
+    correct_index: Literal[0, 1, 2]
+    explanation: str
+    takeaway: str
+
+
+class FightIQPracticeQuestion(DailyWatchQuestion):
+    title: str
+    question: str
+    # Skill area (e.g. "pace_management") and tier, for per-area accuracy.
+    category: str
+    difficulty: Literal["foundational", "intermediate", "advanced"]
+
+
+class FightIQPractice(BaseModel):
+    # "style": the athlete's own sport and style rotation (what the Watch draws
+    # from); "sport": their sport's questions, when their style has none;
+    # "all": the whole bank, when neither their style nor sport has questions.
+    scope: Literal["style", "sport", "all"]
+    questions: list[FightIQPracticeQuestion] = Field(default_factory=list)
+
+
 class DailyWatch(BaseModel):
     is_recovery_day: bool = False
     title: str
     insight: str
     objective: str | None = None
     instructions: list[str] = Field(default_factory=list)
+    fight_iq: DailyWatchQuestion | None = None
 
 
 class CommandViewToday(BaseModel):

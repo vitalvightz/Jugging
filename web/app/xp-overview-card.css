@@ -138,6 +138,15 @@
   font-weight: 700;
 }
 
+/* Only the figures take the numeric face; "Level" and "XP" stay in the text font. */
+.xp-overview-level .xp-figure,
+.xp-overview-total .xp-figure {
+  font-family: var(--font-numeric);
+  font-size: 1.18em;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
 .xp-overview-level span {
   color: var(--progress-gold);
   font-size: var(--type-body-lg);

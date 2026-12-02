@@ -11,7 +11,7 @@ import type { ExternalTrainingFields, TrainingHistoryPage, TrainingHistorySessio
 import type { CoachPlannedSession, CoachFighterInjuryRehab, CoachFighterWeight, SessionDetails, ExerciseLibraryResponse, ExercisePerformancesResponse } from "@/lib/api-schema.generated";
 import type { ManualExerciseEntry, ManualExerciseListResponse, PerformedExerciseInput } from "@/lib/api-schema.generated";
 import type { LibraryFeaturedResponse, LibraryPreview, LibrarySearchResponse } from "@/lib/api-schema.generated";
-import type { ChatFile } from "@/lib/api-schema.generated";
+import type { ChatFile, FightIQPractice } from "@/lib/api-schema.generated";
 import type { CustomDoseSuggestion, CustomPlan, CustomPlanInput, CoachPlan, PlanImportResult as PlanImportResponse } from "@/lib/api-schema.generated";
 import type { AttachmentSettings, FighterMedia, FileUploadPermission, FileUploadResult, PrivateMediaPreview, PrivateMediaSettings, TrainingAttachment, TrainingAttachmentInput, UploadPermission, UploadState, YouTubeClipInput } from "@/lib/api-schema.generated";
 import type {
@@ -168,6 +168,11 @@ export function getFighterMedia(token: string, athleteId: string, signal?: Abort
 export function listFighterTrainingAttachments(token: string, athleteId: string, target: AttachmentTarget, signal?: AbortSignal) {
   return readJson<TrainingAttachment[]>(
     `/api/coach/fighters/${encodeURIComponent(athleteId)}/training/attachments?${attachmentQuery(target)}`, { token, signal });
+}
+
+/** Open Fight IQ practice: the athlete's whole question rotation. */
+export function getFightIQPractice(token: string, signal?: AbortSignal) {
+  return readJson<FightIQPractice>("/api/fight-iq", { token, signal });
 }
 
 export function searchTrainingLibrary(token: string, params: URLSearchParams, signal?: AbortSignal) {

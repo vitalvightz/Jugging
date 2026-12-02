@@ -853,6 +853,8 @@ export default function HomePage() {
           <WeighInShortcut token={session?.access_token ?? null}
             showStatus={!tracking && hasActivePlan && !openOngoing && inFinalWeeks(activePlan.fight_date, trainingDay)
               && !me.profile.is_minor && hasHealthDataConsent(me)} />
+          {/* Phones have no sidebar, so Home carries the way into Fight IQ. */}
+          <Link href="/fight-iq" className="overview-risk-more">Fight IQ: make smarter calls in the ring →</Link>
           {verifyingDecision ? (
             <article className="status-card overview-command-card overview-risk-card" aria-busy={commandError ? undefined : "true"}>
               <p className="status-label">Training alerts</p>

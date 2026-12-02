@@ -7,6 +7,9 @@
   --training-general: var(--text-muted);
   --font-display: "Space Grotesk", "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: var(--font-display);
+  /* Big figures (scores, XP, weights, countdowns): a condensed, even-width face
+     whose digits read cleanly, instead of Space Grotesk's quirky 1, 4 and 7. */
+  --font-numeric: "Barlow Condensed", "Space Grotesk", "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "IBM Plex Mono", "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
   --type-label-xs: 10px;
   --type-label-sm: 11px;
@@ -180,6 +183,18 @@ select {
     box-shadow var(--transition-fast),
     transform var(--transition-fast),
     opacity var(--transition-fast);
+}
+
+/* No browser focus ring (Safari's blue box) from a tap, or from the app moving
+   focus to a heading, panel or dialog so screen readers announce it. Keyboard
+   focus keeps the brand ring below. */
+:focus:not(:focus-visible),
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
 }
 
 button:focus-visible,
@@ -2576,10 +2591,11 @@ html[data-theme="light"] .cta:disabled {
 }
 
 .xp-progress-number {
-  font-size: clamp(2.6rem, 4vw, 3.25rem);
+  font-family: var(--font-numeric);
+  font-size: clamp(2.9rem, 4.4vw, 3.6rem);
   line-height: 0.95;
   font-weight: 700;
-  letter-spacing: -0.045em;
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
 }
 
@@ -3694,15 +3710,16 @@ html[data-theme="light"]:root a.weigh-in-surface:focus-visible {
 }
 
 .fight-countdown-number {
+  font-family: var(--font-numeric);
   color: var(--text-primary);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
 .fight-countdown .fight-countdown-number {
-  font-size: clamp(44px, 7vw, 64px);
+  font-size: clamp(50px, 8vw, 72px);
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
 }
 
 .fight-countdown-date {
@@ -3714,7 +3731,7 @@ html[data-theme="light"]:root a.weigh-in-surface:focus-visible {
 /* The upcoming-fight countdown row only (the tracking cards reuse the classes
    above): single-line copy whose type scales with the card's width. */
 .fight-countdown-count .fight-countdown-number {
-  font-size: clamp(32px, 16cqi, 64px);
+  font-size: clamp(36px, 18cqi, 72px);
 }
 
 .fight-countdown-count-copy .fight-countdown-days,

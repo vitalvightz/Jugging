@@ -32,7 +32,7 @@ test("bottom nav never links to the standalone Nutrition route", () => {
 test("side menu keeps Camp Setup without exposing Progress", () => {
   assert.deepEqual(
     SIDE_NAV_ITEMS.map((item) => item.label),
-    ["Overview", "Today", "Plan", "History", "Coach chat", "Round timer", "Weight tracker", "Camp Setup", "Settings"],
+    ["Overview", "Today", "Plan", "History", "Coach chat", "Round timer", "Fight IQ", "Weight tracker", "Camp Setup", "Settings"],
   );
 });
 
@@ -82,4 +82,9 @@ test("coach tabs keep authentication and consent gates free of navigation", () =
     assert.equal(showsMobileTabBar(path, true, true), false);
   }
   assert.equal(showsMobileTabBar("/coach", false, true), false);
+});
+
+test("Fight IQ sits right after the round timer in the side menu", () => {
+  const hrefs = SIDE_NAV_ITEMS.map((item) => item.href);
+  assert.equal(hrefs[hrefs.indexOf("/timer") + 1], "/fight-iq");
 });
