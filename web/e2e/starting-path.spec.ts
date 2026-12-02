@@ -636,6 +636,32 @@ test("a tracking athlete with nothing logged gets a first-session CTA on Home", 
 });
 
 
+test("Daily Watch only reveals once when a completed session moves it to the other column", async ({ page, baseURL }) => {
+  const fixture = { activePlan: true, plan: true, scheduledSession: "today" as const, dailyWatch: true, loggedSession: false };
+  await setup(page, baseURL!, fixture);
+  await page.goto("/today");
+  const watch = page.getByRole("region", { name: "Today's Watch" });
+  const mark = watch.locator("[data-watch-mark]");
+  await expect(mark).toHaveAttribute("data-state", "locked");
+  const original = await mark.elementHandle();
+  let releaseRefresh!: () => void;
+  const pending = new Promise<void>(resolve => { releaseRefresh = resolve; });
+  await page.route("**/api/today", async route => { await pending; await route.fallback(); }, { times: 1 });
+  try {
+    await page.getByRole("button", { name: "Submit check-in" }).click();
+    await expect(watch.locator("[data-reveal]")).toHaveCount(1);
+    fixture.loggedSession = true;
+  } finally {
+    releaseRefresh();
+  }
+  await expect.poll(() => original!.evaluate(el => el.isConnected)).toBe(false);
+  await expect(mark).toHaveAttribute("data-state", "unlocked");
+  await expect(watch.locator("[data-reveal]")).toHaveCount(0);
+  await page.reload();
+  await expect(mark).toHaveAttribute("data-state", "unlocked");
+  await expect(watch.locator("[data-reveal]")).toHaveCount(0);
+});
+
 for (const [width, appearance] of [[320, "dark"], [320, "light"], [390, "dark"], [390, "light"], [1280, "dark"], [1280, "light"]] as const) {
   test(`Daily Watch fits a long insight after check-in at ${width}px in ${appearance} mode`, async ({ page, baseURL }) => {
     await page.setViewportSize({ width, height: 740 });

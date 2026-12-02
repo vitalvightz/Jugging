@@ -437,7 +437,7 @@ export function TodayScreen() {
       onPreviewSession={state.today.daily_watch_unlocked && hasPlan && !fightDay && !state.today.daily_watch.is_recovery_day && resolvedDecision.hasSession && resolvedDecision.sessionIsToday
         ? () => setWatchSessionDay(state.today.training_day) : undefined}
       locked={!watchJustSaved && !state.today.daily_watch_unlocked}
-      saving={savingWatch && !watchJustSaved} reveal={watchJustSaved} />
+      saving={savingWatch && !watchJustSaved} justSaved={watchJustSaved} />
   ) : null;
   const sessionPanel = fightDay ? null : hasPlan ? (
     <TodaySessionPanel
