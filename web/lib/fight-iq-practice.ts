@@ -194,8 +194,10 @@ export function newRunSeed(): number {
 }
 
 /** The run's question order: shuffled by the run's seed, so every run (and
- * every athlete) gets a different order, while a reload mid-run keeps it. */
-export function shuffleForRun<T>(items: readonly T[], seed: number): T[] {
+ * every athlete) gets a different order, while a reload mid-run keeps it.
+ * Always shuffles from key order, so the result never depends on the order
+ * passed in (a replay reshuffles an already shuffled list; a reload does not). */
+export function shuffleForRun<T extends { key: string }>(items: readonly T[], seed: number): T[] {
   let state = seed >>> 0;
   const random = () => { // mulberry32
     state = (state + 0x6d2b79f5) >>> 0;
@@ -204,7 +206,7 @@ export function shuffleForRun<T>(items: readonly T[], seed: number): T[] {
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
   };
-  const shuffled = [...items];
+  const shuffled = [...items].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
   for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
