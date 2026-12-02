@@ -285,10 +285,14 @@ export function XpProvider({ children }: Readonly<{ children: ReactNode }>) {
     const celebrateRecovery = (event: Event) => {
       const xp = (event as CustomEvent<{ xp?: unknown }>).detail?.xp;
       recoveryShowingRef.current = true;
-      setView((current) => ({
-        ...current,
-        feedback: { kind: "recovery_complete", amount: typeof xp === "number" && xp > 0 ? xp : 0 },
-      }));
+      setView((current) => {
+        // A level-up already pending or on screen waits behind the celebration.
+        if (current.feedback?.kind === "level_up") heldFeedbackRef.current = current.feedback;
+        return {
+          ...current,
+          feedback: { kind: "recovery_complete", amount: typeof xp === "number" && xp > 0 ? xp : 0 },
+        };
+      });
     };
     window.addEventListener(XP_REFRESH_EVENT, refresh);
     window.addEventListener(RECOVERY_COMPLETE_EVENT, celebrateRecovery);

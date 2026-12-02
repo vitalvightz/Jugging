@@ -25,7 +25,8 @@ function rehabDay(completion: string): TodayCommandView {
   } as unknown as TodayCommandView;
 }
 
-async function tap(completion: string, label: string, saved: string): Promise<unknown[]> {
+async function tap(completion: string, label: string, saved: string,
+  awards: Array<{ id: string; amount: number }> = [{ id: "award-1", amount: 25 }]): Promise<unknown[]> {
   const container = document.createElement("div"); document.body.appendChild(container);
   const root = createRoot(container);
   const celebrations: unknown[] = [];
@@ -34,7 +35,7 @@ async function tap(completion: string, label: string, saved: string): Promise<un
   const original = globalThis.fetch;
   globalThis.fetch = (async () => new Response(JSON.stringify({
     completion: { id: "completion-1" }, completion_status: saved, rehab_response_prompts: [],
-    session_xp_awards: [{ id: "award-1", amount: 25 }],
+    session_xp_awards: awards,
   }), { status: 200 })) as typeof fetch;
   try {
     await act(async () => { root.render(<StandaloneRehab state={rehabDay(completion)} token="token" unavailable={false} onRefresh={async () => {}} />); });
@@ -59,4 +60,9 @@ test("modified or stopped standalone rehab is not a full routine and never celeb
 
 test("a rehab day already logged as done does not celebrate again", async () => {
   assert.deepEqual(await tap("done", "Complete rehab as shown", "done"), []);
+});
+
+test("standalone rehab counts each XP award once, by award id", async () => {
+  const awards = [{ id: "award-1", amount: 25 }, { id: "award-1", amount: 25 }, { id: "award-2", amount: 50 }];
+  assert.deepEqual(await tap("not_started", "Complete rehab as shown", "done", awards), [{ xp: 75 }]);
 });

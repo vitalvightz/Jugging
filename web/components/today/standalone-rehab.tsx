@@ -34,7 +34,8 @@ export function StandaloneRehab({ state, token, unavailable, refreshing = false,
       setSaved(performance === "done_as_shown" ? "Rehab completed" : performance === "changed" ? "Rehab modified" : "Rehab stopped");
       // Only the first full completion of the day celebrates; modified or stopped rehab does not.
       if (performance === "done_as_shown" && completion.completion_status === "done" && !wasDone) {
-        celebrateRecoveryComplete((completion.session_xp_awards ?? []).reduce((total, award) => total + award.amount, 0));
+        const awards = new Map(completion.session_xp_awards?.map((award) => [award.id, award.amount]));
+        celebrateRecoveryComplete([...awards.values()].reduce((total, amount) => total + amount, 0));
       }
       await onRefresh();
     } catch (e) { setError(e instanceof Error ? e.message : "Could not save rehab. Refresh and try again."); }

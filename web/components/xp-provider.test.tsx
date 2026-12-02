@@ -327,6 +327,31 @@ test("recovery complete stays up through a quiet refresh and holds the level-up 
   }
 });
 
+test("a level-up already pending when recovery completes is shown after the celebration", async () => {
+  const levelAward: ApiAward = { id: "week-1", action: "full_training_week_completed", amount: 100, awarded_at: "2026-08-03T15:10:00Z" };
+  const responses = [progressResponse(700), progressResponse(800, [levelAward])];
+  const fetchStub = installFetchStub((index) => responses[index] ?? responses.at(-1)!);
+  const harness = await mountProvider({ athleteId: "athlete-1", accessToken: "token-1" });
+  const levelUp = { kind: "level_up", level: 3, title: "Amateur", message: "Built through consistent work.", awardIds: ["week-1"] };
+
+  try {
+    await waitFor(() => harness.read().isHydrated, "baseline progress read did not finish");
+    await harness.refresh();
+    assert.deepEqual(harness.read().feedback, levelUp);
+
+    await act(async () => celebrateRecoveryComplete(50));
+    assert.deepEqual(harness.read().feedback, { kind: "recovery_complete", amount: 50 });
+
+    await act(async () => harness.read().dismissFeedback());
+    assert.deepEqual(harness.read().feedback, levelUp);
+    await act(async () => harness.read().dismissFeedback());
+    assert.equal(harness.read().feedback, null);
+  } finally {
+    await harness.unmount();
+    fetchStub.restore();
+  }
+});
+
 test("the global refresh event rereads progress immediately", async () => {
   const responses = [
     progressResponse(100),
