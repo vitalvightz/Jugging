@@ -598,6 +598,129 @@ html[data-theme="light"] .xp-streak-panel {
   to { opacity: 0; }
 }
 
+/* RECOVERY COMPLETE: the full-screen moment for a finished daily rehab
+   routine. Always the premium black surface, so it pins the dark-theme gold. */
+.xp-recovery-feedback {
+  --progress-gold: #d6af6a;
+  --progress-gold-border: rgba(214, 175, 106, 0.24);
+  position: fixed;
+  inset: 0;
+  z-index: 1650;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding:
+    max(24px, var(--safe-area-top))
+    max(16px, var(--safe-area-right))
+    max(24px, var(--safe-area-bottom))
+    max(16px, var(--safe-area-left));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #000;
+  color: #fff;
+  animation: xp-recovery-fade-in 220ms ease-out;
+}
+
+.xp-recovery-card {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  width: min(100%, 420px);
+  box-sizing: border-box;
+  padding: 40px 28px 28px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-panel);
+  background: #0b0b0c;
+  text-align: center;
+  animation: xp-level-up-enter 280ms 60ms both cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.xp-recovery-icon {
+  width: 44px;
+  height: 44px;
+  fill: none;
+  stroke: var(--progress-gold);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: xp-level-up-medal-reveal 360ms 140ms both cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.xp-recovery-card h2 {
+  margin: 8px 0 0;
+  font-size: clamp(24px, 7vw, 32px);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.08;
+  text-transform: uppercase;
+}
+
+.xp-recovery-copy {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.xp-recovery-award {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  width: 100%;
+  margin-top: 12px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.xp-recovery-award p {
+  margin: 0;
+}
+
+.xp-recovery-amount {
+  color: var(--progress-gold);
+  font-family: var(--font-numeric);
+  font-size: 48px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  animation: xp-level-up-medal-reveal 360ms 260ms both cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.xp-recovery-award-label {
+  color: rgba(255, 255, 255, 0.68);
+  font-size: var(--type-meta);
+}
+
+.xp-recovery-continue {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 16px;
+  border: 0;
+  border-radius: var(--radius-input);
+  background: #1c1c1e;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.xp-recovery-continue:hover {
+  background: #262628;
+}
+
+.xp-recovery-continue:focus-visible {
+  outline: 2px solid var(--progress-gold);
+  outline-offset: 2px;
+}
+
+.xp-recovery-feedback.is-leaving {
+  pointer-events: none;
+  animation: xp-level-up-fade-out 260ms ease-in forwards;
+}
+
+@keyframes xp-recovery-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 @media (max-width: 760px) {
   .xp-page {
     gap: var(--space-3);
@@ -634,7 +757,10 @@ html[data-theme="light"] .xp-streak-panel {
 
   .xp-level-up-feedback,
   .xp-level-up-medal,
-  .xp-level-up-medal::after {
+  .xp-level-up-medal::after,
+  .xp-recovery-card,
+  .xp-recovery-icon,
+  .xp-recovery-amount {
     animation: none;
   }
 

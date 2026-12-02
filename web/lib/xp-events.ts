@@ -8,6 +8,19 @@ export function requestXpRefresh(): void {
   }
 }
 
+export const RECOVERY_COMPLETE_EVENT = "unlxck:recovery-complete";
+
+/**
+ * Show the full-screen RECOVERY COMPLETE celebration (XpAwardFeedback). Call it
+ * only from the save that first completes the whole daily rehab routine, with
+ * the XP that save earned (0 shows no XP line).
+ */
+export function celebrateRecoveryComplete(xp: number): void {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(RECOVERY_COMPLETE_EVENT, { detail: { xp } }));
+  }
+}
+
 /**
  * XP actions each kind of confirmation toast can earn. A confirmation passes one
  * of these as `mergeKeys` so the reward it triggers folds into it, and only it.

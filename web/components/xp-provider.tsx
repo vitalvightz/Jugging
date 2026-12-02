@@ -13,7 +13,7 @@ import {
 import { useAppSession } from "@/components/auth-provider";
 import { XP_ACTIONS, resolveXpLevel, type XpAction, type XpAwardRecord } from "@/lib/xp";
 import { getXpProgress, recordAppActivity } from "@/lib/xp-api";
-import { XP_REFRESH_EVENT } from "@/lib/xp-events";
+import { RECOVERY_COMPLETE_EVENT, XP_REFRESH_EVENT } from "@/lib/xp-events";
 import { createFreshXpProgress, type XpProgress } from "@/lib/xp-progress";
 import { earnsUnlock, streakMilestoneReached } from "@/lib/unlock-moments";
 
@@ -45,6 +45,11 @@ export type XpFeedbackEvent =
       message: string;
       awardIds: string[];
       pathname?: string;
+    }
+  | {
+      /** The whole daily rehab routine was completed (celebrateRecoveryComplete). */
+      kind: "recovery_complete";
+      amount: number;
     };
 
 type XpContextValue = {
@@ -125,6 +130,10 @@ export function XpProvider({ children }: Readonly<{ children: ReactNode }>) {
   const inFlightRef = useRef<Promise<void> | null>(null);
   const trailingRefreshRef = useRef(false);
   const lastLoadedAtRef = useRef(0);
+  // The recovery celebration stays until the athlete dismisses it. Feedback
+  // that arrives meanwhile (often the level-up its own XP caused) waits here.
+  const recoveryShowingRef = useRef(false);
+  const heldFeedbackRef = useRef<XpFeedbackEvent | null>(null);
 
   useEffect(() => {
     activeIdentityRef.current = identityKey;
@@ -137,6 +146,8 @@ export function XpProvider({ children }: Readonly<{ children: ReactNode }>) {
     inFlightRef.current = null;
     trailingRefreshRef.current = false;
     lastLoadedAtRef.current = 0;
+    recoveryShowingRef.current = false;
+    heldFeedbackRef.current = null;
     setView({
       ...initialViewState(),
       athleteId: athleteId || null,
@@ -194,14 +205,18 @@ export function XpProvider({ children }: Readonly<{ children: ReactNode }>) {
       baselineReadyRef.current = true;
       seenAwardIdsRef.current = currentIds;
       progressRef.current = next;
-      setView({
+      const celebrating = recoveryShowingRef.current;
+      if (celebrating && feedback && heldFeedbackRef.current?.kind !== "level_up") {
+        heldFeedbackRef.current = feedback;
+      }
+      setView((current) => ({
         athleteId: targetAthleteId,
         progress: next,
         isHydrated: true,
         isRefreshing: false,
         error: null,
-        feedback,
-      });
+        feedback: celebrating ? current.feedback : feedback,
+      }));
     },
     [],
   );
@@ -267,13 +282,23 @@ export function XpProvider({ children }: Readonly<{ children: ReactNode }>) {
       void load();
     };
     const handleVisibility = () => passiveRefresh();
+    const celebrateRecovery = (event: Event) => {
+      const xp = (event as CustomEvent<{ xp?: unknown }>).detail?.xp;
+      recoveryShowingRef.current = true;
+      setView((current) => ({
+        ...current,
+        feedback: { kind: "recovery_complete", amount: typeof xp === "number" && xp > 0 ? xp : 0 },
+      }));
+    };
     window.addEventListener(XP_REFRESH_EVENT, refresh);
+    window.addEventListener(RECOVERY_COMPLETE_EVENT, celebrateRecovery);
     window.addEventListener("focus", passiveRefresh);
     document.addEventListener("visibilitychange", handleVisibility);
     const interval = window.setInterval(passiveRefresh, XP_PROGRESS_POLL_MS);
 
     return () => {
       window.removeEventListener(XP_REFRESH_EVENT, refresh);
+      window.removeEventListener(RECOVERY_COMPLETE_EVENT, celebrateRecovery);
       window.removeEventListener("focus", passiveRefresh);
       document.removeEventListener("visibilitychange", handleVisibility);
       window.clearInterval(interval);
@@ -281,7 +306,11 @@ export function XpProvider({ children }: Readonly<{ children: ReactNode }>) {
   }, [accessToken, athleteId, load]);
 
   const dismissFeedback = useCallback(() => {
-    setView((current) => ({ ...current, feedback: null }));
+    // Closing the recovery celebration hands over to anything it held back.
+    const held = recoveryShowingRef.current ? heldFeedbackRef.current : null;
+    recoveryShowingRef.current = false;
+    heldFeedbackRef.current = null;
+    setView((current) => ({ ...current, feedback: held }));
   }, []);
 
   const visibleView =
