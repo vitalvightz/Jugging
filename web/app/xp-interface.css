@@ -624,20 +624,17 @@ html[data-theme="light"] .xp-streak-panel {
 .xp-recovery-card {
   display: grid;
   justify-items: center;
-  gap: 12px;
-  width: min(100%, 420px);
+  width: min(100%, 400px);
   box-sizing: border-box;
-  padding: 40px 28px 28px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: var(--radius-panel);
-  background: #0b0b0c;
+  padding: 0 12px;
   text-align: center;
   animation: xp-level-up-enter 280ms 60ms both cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .xp-recovery-icon {
-  width: 44px;
-  height: 44px;
+  width: 66px;
+  height: 66px;
+  margin-bottom: 28px;
   fill: none;
   stroke: var(--progress-gold);
   stroke-width: 1.6;
@@ -647,7 +644,7 @@ html[data-theme="light"] .xp-streak-panel {
 }
 
 .xp-recovery-card h2 {
-  margin: 8px 0 0;
+  margin: 0 0 14px;
   font-size: clamp(24px, 7vw, 32px);
   font-weight: 700;
   letter-spacing: 0.01em;
@@ -658,6 +655,7 @@ html[data-theme="light"] .xp-streak-panel {
 .xp-recovery-copy {
   margin: 0;
   color: rgba(255, 255, 255, 0.68);
+  line-height: 1.5;
 }
 
 .xp-recovery-award {
@@ -665,8 +663,8 @@ html[data-theme="light"] .xp-streak-panel {
   gap: 6px;
   justify-items: center;
   width: 100%;
-  margin-top: 12px;
-  padding-top: 24px;
+  margin-top: 36px;
+  padding-top: 32px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
@@ -692,7 +690,7 @@ html[data-theme="light"] .xp-streak-panel {
 .xp-recovery-continue {
   width: 100%;
   min-height: 48px;
-  margin-top: 16px;
+  margin-top: 40px;
   border: 0;
   border-radius: var(--radius-input);
   background: #1c1c1e;
