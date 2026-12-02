@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ExerciseMediaProvider } from "@/components/exercise-demo";
 import { SessionCard } from "@/components/structured-plan-renderer";
 import { submitTodaySessionCompletion } from "@/lib/api";
+import { celebrateRecoveryComplete } from "@/lib/xp-events";
 import type { TodayCommandView } from "@/lib/types";
 
 /** The same prescribed exercise rows and completion endpoint as programme rehab. */
@@ -24,12 +25,18 @@ export function StandaloneRehab({ state, token, unavailable, refreshing = false,
     if (!live || busy || (held && performance !== "stopped")) return;
     setBusy(true); setError("");
     try {
-      await submitTodaySessionCompletion(token, {
+      const wasDone = live.session.completion_status === "done";
+      const completion = await submitTodaySessionCompletion(token, {
         plan_id: null, session_id: live.session.session_id!, prescription_revision: live.revision,
         status: performance === "done_as_shown" ? "done" : "modified", rehab_performance: performance,
         rehab_tracking: "injury_checkin", modification_reason: performance === "changed" ? "Rehab modified" : performance === "stopped" ? "Stopped rehab" : "",
       });
       setSaved(performance === "done_as_shown" ? "Rehab completed" : performance === "changed" ? "Rehab modified" : "Rehab stopped");
+      // Only the first full completion of the day celebrates; modified or stopped rehab does not.
+      if (performance === "done_as_shown" && completion.completion_status === "done" && !wasDone) {
+        const awards = new Map(completion.session_xp_awards?.map((award) => [award.id, award.amount]));
+        celebrateRecoveryComplete([...awards.values()].reduce((total, amount) => total + amount, 0));
+      }
       await onRefresh();
     } catch (e) { setError(e instanceof Error ? e.message : "Could not save rehab. Refresh and try again."); }
     finally { setBusy(false); }

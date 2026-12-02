@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useToast, useToastIdle } from "@/components/toast-provider";
 import { useXp, type XpFeedbackEvent } from "@/components/xp-provider";
@@ -16,6 +16,9 @@ const LEVEL_UP_MAX_WAIT_MS = 3_500;
 const LEVEL_UP_VISIBLE_MS = 7_000;
 /** Matches xp-level-up-exit in xp-interface.css. */
 const LEVEL_UP_EXIT_MS = 260;
+
+/** Matches xp-recovery-exit in xp-interface.css. */
+const RECOVERY_EXIT_MS = 260;
 
 type LevelUpEvent = Extract<XpFeedbackEvent, { kind: "level_up" }>;
 
@@ -45,6 +48,10 @@ export function XpAwardFeedback() {
     });
     dismissFeedback();
   }, [dismissFeedback, feedback, levelUpOffRoute, showToast]);
+
+  if (feedback?.kind === "recovery_complete") {
+    return <RecoveryCompleteFeedback amount={feedback.amount} onDone={dismissFeedback} />;
+  }
 
   if (!feedback || feedback.kind !== "level_up" || levelUpOffRoute) return null;
 
@@ -129,5 +136,67 @@ function LevelUpFeedback({ feedback, onDone }: { feedback: LevelUpEvent; onDone:
         </section>
       ) : null}
     </>
+  );
+}
+
+/**
+ * Full-screen RECOVERY COMPLETE moment for a finished daily rehab routine.
+ * It stays until dismissed, then focus returns to where the athlete was.
+ */
+function RecoveryCompleteFeedback({ amount, onDone }: { amount: number; onDone: () => void }) {
+  const [leaving, setLeaving] = useState(false);
+  const continueRef = useRef<HTMLButtonElement>(null);
+  const close = useCallback(() => setLeaving(true), []);
+
+  useEffect(() => {
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    continueRef.current?.focus();
+    return () => previous?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (!leaving) return;
+    const timer = window.setTimeout(onDone, RECOVERY_EXIT_MS);
+    return () => window.clearTimeout(timer);
+  }, [leaving, onDone]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+      // Continue is the only control: keep focus inside the dialog.
+      if (event.key === "Tab") {
+        event.preventDefault();
+        continueRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [close]);
+
+  return (
+    <div className={`xp-recovery-feedback${leaving ? " is-leaving" : ""}`}>
+      <section
+        className="xp-recovery-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="xp-recovery-title"
+        aria-describedby="xp-recovery-copy"
+      >
+        <svg className="xp-recovery-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6zM9 12l2 2 4-4" />
+        </svg>
+        <h2 id="xp-recovery-title">Recovery complete</h2>
+        <p id="xp-recovery-copy" className="xp-recovery-copy">Another step towards full capacity.</p>
+        {amount > 0 ? (
+          <div className="xp-recovery-award">
+            <p className="xp-recovery-amount">+{amount} XP</p>
+            <p className="xp-recovery-award-label">Daily rehabilitation completed</p>
+          </div>
+        ) : null}
+        <button ref={continueRef} type="button" className="xp-recovery-continue" onClick={close} disabled={leaving}>
+          Continue
+        </button>
+      </section>
+    </div>
   );
 }

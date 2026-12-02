@@ -18,6 +18,7 @@ import type { ExerciseLogRecord } from "@/lib/types";
 import { buildTimerItems } from "@/lib/session-timer/plan";
 import { createTimerState, endSession } from "@/lib/session-timer/engine";
 import { SHEET_EXIT_MS } from "@/lib/use-sheet-exit";
+import { RECOVERY_COMPLETE_EVENT } from "@/lib/xp-events";
 
 test("weekday fallback never presents a stale template date as today", () => {
   const plan = {
@@ -1041,9 +1042,15 @@ for (const [status, performance, label] of [
     const original = globalThis.fetch;
     const calls: Array<Record<string, unknown>> = [];
     let refreshes = 0;
+    const celebrations: unknown[] = [];
+    const onCelebrate = (event: Event) => celebrations.push((event as CustomEvent).detail);
+    domWindow.addEventListener(RECOVERY_COMPLETE_EVENT, onCelebrate);
     globalThis.fetch = (async (_input, init) => {
       if (init?.method === "POST") calls.push(JSON.parse(String(init.body)));
-      return new Response(JSON.stringify({ completion: { id: "completion-1" }, completion_status: status, rehab_response_prompts: [] }), { status: 200 });
+      return new Response(JSON.stringify({
+        completion: { id: "completion-1" }, completion_status: status, rehab_response_prompts: [],
+        session_xp_awards: status === "skipped" ? [] : [{ id: "award-1", amount: 50 }],
+      }), { status: 200 });
     }) as typeof fetch;
     try {
       await act(async () => { root.render(<AuthProvider><ToastProvider><TodaySessionPanel state={state} structuredPlan={null} token="token" onRefresh={async () => { refreshes++; }} /></ToastProvider></AuthProvider>); });
@@ -1057,6 +1064,9 @@ for (const [status, performance, label] of [
       assert.equal(calls[0].status, status);
       assert.equal(calls[0].session_rpe, null);
       assert.equal(refreshes, 1);
+      // Only the full routine earns RECOVERY COMPLETE, in place of the toast.
+      assert.deepEqual(celebrations, status === "done" ? [{ xp: 50 }] : []);
+      if (status === "done") assert.equal(container.querySelector(".toast-message"), null);
       if (status === "skipped") {
         assert.equal(container.querySelector(".toast-message")?.textContent?.trim(), "Not done");
         state.today.completion_status = "skipped";
@@ -1064,7 +1074,10 @@ for (const [status, performance, label] of [
         assert.match(html, /Not done/);
         assert.doesNotMatch(html, /Session skipped/);
       }
-    } finally { globalThis.fetch = original; act(() => root.unmount()); container.remove(); }
+    } finally {
+      domWindow.removeEventListener(RECOVERY_COMPLETE_EVENT, onCelebrate);
+      globalThis.fetch = original; act(() => root.unmount()); container.remove();
+    }
   });
 }
 
