@@ -21,8 +21,13 @@ async function answer(page: Page, n: number, right: boolean) {
   await page.getByRole("button", { name: "Lxck in answer" }).click();
 }
 
+// Each run is shuffled from a random seed; this seed keeps the 7 questions in
+// bank order, so the journey below can answer them by number.
+const IN_ORDER_SEED = 11563;
+
 async function setup(page: Page, baseURL: string) {
   await isolateFromNetwork(page, baseURL);
+  await page.addInitScript(seed => { Math.random = () => seed / 2 ** 32; }, IN_ORDER_SEED);
   const storageKey = `sb-${new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://stub.supabase.co").hostname.split(".")[0]}-auth-token`;
   await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [storageKey, JSON.stringify({
     access_token: "fight-iq-token", refresh_token: "test-refresh", token_type: "bearer",

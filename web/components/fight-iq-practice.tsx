@@ -6,8 +6,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { FightIQPractice } from "@/lib/api-schema.generated";
 import { getFightIQPractice } from "@/lib/api";
 import {
-  answeredToday, appendToday, athleteDay, currentSetKeys, improvementLine, lastSet, runSignature, SET_SIZE, setMarkers, setName,
-  setProgress, setTakeaway, shouldRest, summariseAreas, summaryOutcome, validAnswers, type DailyLog, type LastRun,
+  answeredToday, appendToday, athleteDay, currentSetKeys, improvementLine, lastSet, newRunSeed, runSignature, SET_SIZE, setMarkers, setName,
+  setProgress, shuffleForRun, setTakeaway, shouldRest, summariseAreas, summaryOutcome, validAnswers, type DailyLog, type LastRun,
 } from "@/lib/fight-iq-practice";
 import { useAppSession } from "@/components/auth-provider";
 import { LoadingCard } from "@/components/auth-guard";
@@ -45,6 +45,7 @@ const storageKeys = (athleteId: string) => ({
   results: `${PRACTICE_KEY}:results:${athleteId}`,
   day: `${PRACTICE_KEY}:day:${athleteId}`,
   last: `${PRACTICE_KEY}:last:${athleteId}`,
+  seed: `${PRACTICE_KEY}:seed:${athleteId}`,
 });
 
 const readLog = (athleteId: string) => readJson<DailyLog | null>(storageKeys(athleteId).day, isDailyLog, null);
@@ -91,10 +92,14 @@ export function FightIQPracticeScreen() {
     const current = tokenRef.current;
     if (!current || !athleteId) return;
     const controller = new AbortController();
-    getFightIQPractice(current, controller.signal).then(practice => {
+    getFightIQPractice(current, controller.signal).then(served => {
       // A response for an athlete who has since signed out or switched is dropped.
       if (controller.signal.aborted) return;
       const ids = storageKeys(athleteId);
+      // Each run has its own shuffled order, kept across reloads until the run ends.
+      let seed = readJson<number | null>(ids.seed, Number.isInteger, null);
+      if (seed === null) { seed = newRunSeed(); writeJson(ids.seed, seed); }
+      const practice = { ...served, questions: shuffleForRun(served.questions, seed) };
       const answers = validAnswers(readJson<Record<string, unknown>>(ids.answers, isRecord, {}), practice.questions);
       const next = practice.questions.findIndex(question => !(question.key in answers));
       setFailedFor(null);
@@ -162,7 +167,8 @@ export function FightIQPracticeScreen() {
   }
 
   if (index >= total) {
-    const signature = runSignature(practice.scope, practice.questions.map(question => question.key));
+    // Sorted, so runs compare on the same questions whatever order they came in.
+    const signature = runSignature(practice.scope, practice.questions.map(question => question.key).sort());
     const improvement = improvementLine(correct, total, signature, readJson<LastRun | null>(ids.last, isLastRun, null));
     return (
       <Immersive>
@@ -172,7 +178,10 @@ export function FightIQPracticeScreen() {
             unlockFightIQAudio();
             writeJson(ids.last, { correct, total, signature });
             writeJson(ids.answers, {});
-            update({ answers: {}, index: 0, resting: false });
+            // A new run, a new order.
+            const seed = newRunSeed();
+            writeJson(ids.seed, seed);
+            update({ practice: { ...practice, questions: shuffleForRun(practice.questions, seed) }, answers: {}, index: 0, resting: false });
           }}>Run it back</button>
         </FightIQSummary>
       </Immersive>
