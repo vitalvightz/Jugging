@@ -21,13 +21,17 @@ async function answer(page: Page, n: number, right: boolean) {
   await page.getByRole("button", { name: "Lxck in answer" }).click();
 }
 
-// Each run is shuffled from a random seed; this seed keeps the 7 questions in
-// bank order, so the journey below can answer them by number.
+// Each run is shuffled from a random seed. The first run starts from this
+// stored seed, which keeps the 7 questions in bank order so the journey can
+// answer them by number; Run it back then draws a real random seed.
 const IN_ORDER_SEED = 11563;
 
 async function setup(page: Page, baseURL: string) {
   await isolateFromNetwork(page, baseURL);
-  await page.addInitScript(seed => { Math.random = () => seed / 2 ** 32; }, IN_ORDER_SEED);
+  await page.addInitScript(seed => {
+    const key = "unlxck:fight-iq-practice:v1:seed:athlete-1";
+    if (localStorage.getItem(key) === null) localStorage.setItem(key, String(seed));
+  }, IN_ORDER_SEED);
   const storageKey = `sb-${new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://stub.supabase.co").hostname.split(".")[0]}-auth-token`;
   await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [storageKey, JSON.stringify({
     access_token: "fight-iq-token", refresh_token: "test-refresh", token_type: "bearer",
@@ -134,8 +138,12 @@ test("five questions make a set that ends on its own results screen", async ({ p
 
   // A second run reports the change against the first.
   await page.getByRole("button", { name: "Run it back" }).click();
+  // A new run is reshuffled, so answer whichever question is showing.
+  const replayOrder: number[] = [];
   for (const n of [1, 2, 3, 4, 5, 6, 7]) {
-    await answer(page, n, true);
+    const shown = Number((await dialog.getByRole("heading", { name: /^Read number \d$/ }).innerText()).at(-1));
+    replayOrder.push(shown);
+    await answer(page, shown, true);
     if (n === 3) { // the 10th answer today closes a set
       await page.getByRole("button", { name: "See your results" }).click();
       await expect(dialog.getByText("Bonus set complete")).toBeVisible();
@@ -144,6 +152,9 @@ test("five questions make a set that ends on its own results screen", async ({ p
       await page.getByRole("button", { name: n === 7 ? "See results" : "Next" }).click();
     }
   }
+  // Every question once, in a new order (identical by chance only 1 in 5,040).
+  expect([...replayOrder].sort()).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  expect(replayOrder).not.toEqual([1, 2, 3, 4, 5, 6, 7]);
   await expect(dialog.getByText("7 of 7 correct")).toBeVisible();
   await expect(dialog.getByRole("heading", { name: "Up 2 on your last run." })).toBeVisible();
 
