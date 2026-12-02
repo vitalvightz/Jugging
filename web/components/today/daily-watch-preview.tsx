@@ -38,9 +38,12 @@ function markStudied(day: string | undefined, athleteId: string | undefined) {
   try { window.localStorage.setItem(`${STUDIED_KEY}:${athleteId}`, day); } catch { /* private mode: stay unseen */ }
 }
 
-export function DailyWatchPreview({ watch, day, athleteId, locked, saving, reveal, onPreviewSession }: {
-  watch: DailyWatch; day?: string; athleteId?: string; locked: boolean; saving: boolean; reveal: boolean; onPreviewSession?: () => void;
+export function DailyWatchPreview({ watch, day, athleteId, locked, saving, justSaved, onPreviewSession }: {
+  watch: DailyWatch; day?: string; athleteId?: string; locked: boolean; saving: boolean; justSaved: boolean; onPreviewSession?: () => void;
 }) {
+  // Moving the day's Watch between columns mounts a new, already-unlocked preview.
+  const [mountedLocked] = useState(locked);
+  const reveal = mountedLocked && !locked && justSaved;
   const [open, setOpen] = useState(false);
   // Read from storage without an effect; the server render reads unseen.
   const stored = useSyncExternalStore(subscribeStorage, () => readStudied(day, athleteId), () => false);
