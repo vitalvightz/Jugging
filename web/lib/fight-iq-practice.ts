@@ -187,3 +187,27 @@ export function questionTag(key: string): { sport: string; style: string; number
   const words = (value: string) => value.replaceAll("_", " ");
   return { sport: SPORT_NAMES[sport] ?? words(sport), style: STYLE_NAMES[style] ?? words(style), number };
 }
+
+/** A fresh random seed for a new run through the questions. */
+export function newRunSeed(): number {
+  return Math.floor(Math.random() * 2 ** 32);
+}
+
+/** The run's question order: shuffled by the run's seed, so every run (and
+ * every athlete) gets a different order, while a reload mid-run keeps it. */
+export function shuffleForRun<T>(items: readonly T[], seed: number): T[] {
+  let state = seed >>> 0;
+  const random = () => { // mulberry32
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
+  };
+  const shuffled = [...items];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { answeredToday, appendToday, areaLabel, athleteDay, improvementLine, lastSet, localDay, runSignature, setName, setProgress, shouldRest, summariseAreas, summaryOutcome, validAnswers, currentSetKeys, setMarkers, verdict, setTakeaway, questionTag } from "./fight-iq-practice.ts";
+import { answeredToday, appendToday, areaLabel, athleteDay, improvementLine, lastSet, localDay, runSignature, setName, setProgress, shouldRest, summariseAreas, summaryOutcome, validAnswers, currentSetKeys, setMarkers, verdict, setTakeaway, questionTag, shuffleForRun, newRunSeed } from "./fight-iq-practice.ts";
 
 const questions = [
   { key: "a1", category: "range_management" },
@@ -131,4 +131,15 @@ test("question tags read as words, never internal keys", () => {
   assert.deepEqual(questionTag("cross_sport.generic.012"), { sport: "Combat", style: "All styles", number: "012" });
   assert.deepEqual(questionTag("boxing.distance_striker.001"), { sport: "boxing", style: "distance striker", number: "001" });
   assert.deepEqual(questionTag("mma.pressure_fighter.004"), { sport: "MMA", style: "pressure fighter", number: "004" });
+});
+
+test("each run shuffles the questions, and the same run keeps its order", () => {
+  const keys = Array.from({ length: 30 }, (_, i) => `q${i}`);
+  const first = shuffleForRun(keys, 1);
+  assert.deepEqual(shuffleForRun(keys, 1), first);
+  assert.notDeepEqual(shuffleForRun(keys, 2), first);
+  assert.notDeepEqual(first, keys);
+  assert.deepEqual([...first].sort(), [...keys].sort());
+  const seed = newRunSeed();
+  assert.ok(Number.isInteger(seed) && seed >= 0 && seed < 2 ** 32);
 });
