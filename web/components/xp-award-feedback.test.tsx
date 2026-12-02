@@ -31,7 +31,7 @@ test("recovery complete is a full-screen dialog with the XP earned, dismissed by
     const dialog = view.container.querySelector('[role="dialog"]');
     assert.ok(dialog);
     assert.equal(dialog.getAttribute("aria-modal"), "true");
-    assert.equal(view.container.querySelector("#xp-recovery-title")?.textContent, "Recovery complete");
+    assert.equal(view.container.querySelector("#xp-recovery-title")?.textContent, "Rehab complete");
     assert.match(dialog.textContent ?? "", /Another step towards full capacity\./);
     assert.equal(view.container.querySelector(".xp-recovery-amount")?.textContent, "+50 XP");
     assert.match(dialog.textContent ?? "", /Daily rehabilitation completed/);

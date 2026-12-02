@@ -185,7 +185,7 @@ function RecoveryCompleteFeedback({ amount, onDone }: { amount: number; onDone: 
         <svg className="xp-recovery-icon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6zM9 12l2 2 4-4" />
         </svg>
-        <h2 id="xp-recovery-title">Recovery complete</h2>
+        <h2 id="xp-recovery-title">Rehab complete</h2>
         <p id="xp-recovery-copy" className="xp-recovery-copy">Another step towards full capacity.</p>
         {amount > 0 ? (
           <div className="xp-recovery-award">
