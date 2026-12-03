@@ -153,10 +153,25 @@ test("dragging the phone holds the slideshow, shows the next screen, and a long 
   const ui = await mount();
   try {
     const phone = ui.container.querySelector<HTMLElement>(".public-showcase-phone")!;
-    const pointer = (type: string, clientX: number) =>
-      act(() => { phone.dispatchEvent(new window.MouseEvent(type, { bubbles: true, clientX })); });
+    // jsdom has no PointerEvent: give a MouseEvent the pointer fields React reads.
+    const pointer = (type: string, clientX: number, { pointerType = "touch", button = 0 } = {}) =>
+      act(() => {
+        const event = new window.MouseEvent(type, { bubbles: true, clientX, button });
+        Object.defineProperties(event, { pointerType: { value: pointerType }, pointerId: { value: 1 } });
+        phone.dispatchEvent(event);
+      });
+    const captured: number[] = [];
+    phone.setPointerCapture = (id: number) => { captured.push(id); };
+
+    pointer("pointerdown", 200, { pointerType: "mouse", button: 2 });
+    pointer("pointermove", 100, { pointerType: "mouse", button: 2 });
+    assert.equal(phone.dataset.dragging, undefined, "a right-button drag is ignored");
+    pointer("pointerup", 100, { pointerType: "mouse", button: 2 });
+    assert.match(ui.selected()!, /^Today's call/);
+    assert.deepEqual(captured, []);
 
     pointer("pointerdown", 200);
+    assert.deepEqual(captured, [1], "the phone keeps the pointer while dragging");
     pointer("pointermove", 180);
     assert.equal(phone.dataset.dragging, "true");
     assert.equal(ui.container.querySelector("img[data-peek]")?.getAttribute("src"), "/showcase/plan.webp", "dragging left shows the next screen");
@@ -172,10 +187,10 @@ test("dragging the phone holds the slideshow, shows the next screen, and a long 
     pointer("pointerup", 160);
     assert.match(ui.selected()!, /^Run the session/);
 
-    pointer("pointerdown", 200);
-    pointer("pointermove", 120);
-    pointer("pointerup", 120);
-    assert.match(ui.selected()!, /^Today's call/, "swipe left goes forward and wraps");
+    pointer("pointerdown", 200, { pointerType: "mouse" });
+    pointer("pointermove", 120, { pointerType: "mouse" });
+    pointer("pointerup", 120, { pointerType: "mouse" });
+    assert.match(ui.selected()!, /^Today's call/, "a mouse drag works too; left goes forward and wraps");
   } finally {
     ui.cleanup();
   }
