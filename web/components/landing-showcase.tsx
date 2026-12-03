@@ -20,9 +20,12 @@ export type ShowcaseSlideId =
 /** One phone screenshot, stored as /public/showcase/<id>.webp at 780 × 1688. */
 export type ShowcaseSlide = { id: ShowcaseSlideId; src: string };
 
-// Screens shown on the landing, in order. The section renders nothing while
-// this is empty, so it can ship before the real screenshots are added.
-export const SHOWCASE_SLIDES: readonly ShowcaseSlide[] = [];
+// Screens shown on the landing, in order. The section renders nothing when
+// this is empty. Coach screens ("coach") and plan import ("import") have copy
+// ready and are added once their screenshots exist.
+export const SHOWCASE_SLIDES: readonly ShowcaseSlide[] = (
+  ["today", "plan", "timer", "log", "rehab", "weight", "fightIq"] as const
+).map((id) => ({ id, src: `/showcase/${id}.webp` }));
 
 /** How long each screen stays up while the slideshow plays. */
 export const SHOWCASE_SLIDE_MS = 5000;
