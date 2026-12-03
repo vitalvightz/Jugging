@@ -42,6 +42,7 @@ import { hasSignupAdmission } from "@/lib/signup-invite-guard";
 import type { Session } from "@supabase/supabase-js";
 
 import styles from "./auth-form.module.css";
+import { JourneyAside, JourneyProgress } from "@/components/onboarding-journey";
 import { useFadeNavigate } from "@/components/fade-through";
 
 /** How long Turnstile gets to pass on its own before the hint explains the disabled button. */
@@ -513,8 +514,10 @@ export function AuthForm({
   }
 
   return (
-    <section className={styles.layout} aria-labelledby="auth-title">
+    <section className={`${styles.layout}${mode === "signup" ? ` ${styles.journey}` : ""}`} aria-labelledby="auth-title">
+      {mode === "signup" ? <JourneyAside step={2} role={accountType} /> : null}
       <div className={`auth-card ${styles.content}`}>
+        {mode === "signup" ? <JourneyProgress step={2} role={accountType} /> : null}
         <div className="auth-header">
           <div>
             <p className={`kicker ${styles.brand}`}>UNLXCK</p>
@@ -531,8 +534,13 @@ export function AuthForm({
         {mode === "signup" && !verificationEmail ? <fieldset className={styles.accountTypes} disabled={isPending || isGooglePending}>
           <legend>{t("chooseRole")}</legend>
           {(["athlete", "coach"] as const).map(type => <label key={type} data-selected={accountType === type}>
-            <input type="radio" name="accountType" value={type} checked={accountType === type} onChange={() => { setAccountType(type); if (type === "coach") setHealthDataConsent(false); }} />
-            {t(type)}
+            <input type="radio" name="accountType" value={type} checked={accountType === type} aria-describedby={`role-hint-${type}`}
+              onChange={() => { setAccountType(type); if (type === "coach") setHealthDataConsent(false); }} />
+            <span className={styles.roleText}>
+              <span className={styles.roleName}>{t(type)}</span>
+              {/* Kept out of the radio's name; read as its description. */}
+              <span id={`role-hint-${type}`} className={styles.roleHint} aria-hidden="true">{t(type === "coach" ? "coachHint" : "athleteHint")}</span>
+            </span>
           </label>)}
         </fieldset> : null}
 

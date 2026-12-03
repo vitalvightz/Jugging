@@ -165,7 +165,9 @@
     "codeResent": "Te hemos enviado un código nuevo.",
     "differentEmail": "Usar otro correo",
     "linkFallback": "Introduce aquí el código del correo para completar el registro.",
-    "invalidCode": "Código incorrecto o caducado. Revísalo o pide uno nuevo."
+    "invalidCode": "Código incorrecto o caducado. Revísalo o pide uno nuevo.",
+    "athleteHint": "Entreno y compito",
+    "coachHint": "Entreno peleadores"
   },
   "Workspace": {
     "planWorkspace": "Plan de entrenamiento",
@@ -260,5 +262,23 @@
     "dmUs": "Escríbenos por mensaje directo en Instagram para solicitar una invitación.",
     "dmButton": "Escribe a @{handle}",
     "inviteRequired": "Necesitas un código de invitación para crear una cuenta. Introduce tu código y vuelve a usar Google o tu correo electrónico para continuar."
+  },
+  "Journey": {
+    "stepOf": "Paso {step} de {total}",
+    "steps": {
+      "access": "Código de acceso",
+      "account": "Crear cuenta",
+      "start": "Deporte e inicio",
+      "fighters": "Tus peleadores"
+    },
+    "athleteTitle": "Hecho para el campamento de pelea.",
+    "athletePoint1": "Haz tu check-in cada día y sabe cuánto entrenar.",
+    "athletePoint2": "Registra sesiones, sparring y recuperación en segundos.",
+    "athletePoint3": "Recibe un plan de fuerza y acondicionamiento según tu deporte y fecha de pelea.",
+    "athletePoint4": "Afina tu inteligencia de combate con un Watch cada día.",
+    "coachTitle": "Entrena a cada peleador desde una sola pantalla.",
+    "coachPoint1": "Ve el check-in de cada peleador antes de entrenar.",
+    "coachPoint2": "Envía planes, fotos y notas de voz.",
+    "coachPoint3": "Detecta dolor y sobrecarga a tiempo."
   }
 }

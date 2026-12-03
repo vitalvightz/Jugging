@@ -4,19 +4,25 @@
 .accountAction { min-height: 44px; padding: 8px 0 8px 16px; border: 0; background: transparent; color: var(--text-muted); font: inherit; font-size: var(--type-meta); cursor: pointer; }
 .accountAction:hover { color: var(--text-primary); }
 .accountAction:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 4px; box-shadow: none; }
-.intro { margin: 40px 0 24px; }
+.intro { margin: 20px 0 28px; }
 .intro h1 { max-width: 490px; margin: 0 0 12px; font-size: clamp(26px, 4vw, 34px); line-height: 1.12; letter-spacing: -.04em; }
 .intro p { margin: 0; color: var(--text-muted); font-size: var(--type-body); line-height: 1.6; }
 .label { margin: 0 0 12px; color: var(--text-muted); font-size: var(--type-label-sm); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
 /* Same chip language as the Log training sheet. */
 .sports { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
-.sport { min-height: 44px; padding: 0 12px; border: 1px solid transparent; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--text-primary) 5%, var(--bg-panel)); color: var(--text-muted); font: inherit; font-size: var(--type-body-sm); font-weight: 500; cursor: pointer; transition: color 140ms, background 140ms, border-color 140ms; }
+.sport { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid transparent; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--text-primary) 5%, var(--bg-panel)); color: var(--text-muted); font: inherit; font-size: var(--type-body-sm); font-weight: 500; cursor: pointer; transition: color 140ms, background 140ms, border-color 140ms; }
 .sport:hover { color: var(--text-primary); }
 .sport[aria-pressed="true"] { color: var(--text-primary); background: color-mix(in srgb, var(--text-primary) 10%, var(--bg-panel)); border-color: var(--brand-red); }
 .choices { display: grid; border-top: 1px solid var(--border-subtle); }
-.choice { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 72px; padding: 12px 2px; border: 0; border-bottom: 1px solid var(--border-subtle); background: transparent; color: var(--text-primary); text-align: left; font: inherit; cursor: pointer; }
+.choice { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 72px; padding: 12px 2px; border: 0; border-bottom: 1px solid var(--border-subtle); background: transparent; color: var(--text-primary); text-align: left; font: inherit; cursor: pointer; }
 .choice:disabled, .sport:disabled { cursor: wait; opacity: .6; }
-.copy { display: grid; gap: 4px; min-width: 0; }
+.copy { display: grid; flex: 1; gap: 4px; min-width: 0; }
+.tick { width: 14px; height: 14px; flex: none; fill: none; stroke: var(--brand-red); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border: 1px solid var(--border-default); border-radius: 10px; color: var(--text-secondary); transition: color 140ms, border-color 140ms; }
+.icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.choice:hover:not(:disabled) .icon { color: var(--text-primary); border-color: var(--brand-red); }
+.choice:hover:not(:disabled) .action { color: var(--text-primary); }
+.footnote { margin: 16px 0 0; color: var(--text-muted); font-size: var(--type-meta); line-height: 1.5; }
 .copy strong { font-size: var(--type-body-lg); line-height: 1.35; transition: color 140ms; }
 .copy > span { color: var(--text-muted); font-size: var(--type-meta); line-height: 1.5; }
 .action { flex-shrink: 0; color: var(--text-muted); font-size: var(--type-title-md); line-height: 1; }
@@ -25,4 +31,16 @@
 .error { margin: 16px 0 0; font-size: var(--type-body); }
 /* Remove only the clearance reserved for workspace navigation on this route. */
 :global(html[data-app-surface="entry"]) :global(.app-main) { padding-top: max(24px, var(--safe-area-top)); }
-@media (prefers-reduced-motion: reduce) { .sport, .copy strong { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .sport, .copy strong, .icon { transition: none; } }
+/* Very narrow phones: the icon gives its room back to the copy. */
+@media (max-width: 359px) { .icon { display: none; } }
+
+/* Desktop: what the app does on the left, the choices on the right. */
+.columns, .main { min-width: 0; }
+@media (min-width: 1024px) {
+  .root { width: min(100%, 1120px); padding-inline: 24px; }
+  .columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); align-items: start; column-gap: clamp(64px, 8vw, 128px); padding-top: clamp(24px, 8vh, 88px); }
+  /* The left column carries the wordmark. */
+  .brand span:first-child { visibility: hidden; }
+  .intro { margin-top: 0; }
+}
