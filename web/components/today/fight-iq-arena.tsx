@@ -101,51 +101,42 @@ export function FightIQArena({ quiz, title, question, selected, onAnswer, label 
       <button type="button" aria-pressed={sound} onClick={() => {
         setSoundOn(!sound);
       }}>Sound {sound ? "on" : "off"}</button></div>
-    {/* Stage and play sit one above the other on a phone (display: contents)
-        and side by side on a desktop screen. */}
-    <div className={styles.stage}>
-      <Emblem outcome={selected < 0 ? "ready" : correct ? "correct" : "incorrect"} />
-      <div className={styles.meta}><span>{sport} / {style}</span><span>{markers ? label : result ? "Completed" : label}</span></div>
-      {markers ? <FightIQMarkers states={markers} /> : <div className={styles.rule} data-complete={result} />}
-      {result ? <div className={styles.result}>
-        <p className={styles.meta}>{correct ? "Correct decision" : "Not quite"}</p>
-        <h1 ref={heading} tabIndex={-1}>{verdict(correct, turn)}</h1>
-      </div> : <>
-        <p className={styles.meta}>Fight IQ{number && ` / ${number.replace(/^0+(?=\d{2})/, "")}`}</p>
-        <h1>{title}</h1><p id="fight-iq-question" className={styles.insight}>{question}</p>
-      </>}
-    </div>
-    <div className={styles.play}>
-      {result ? <div className={styles.result}>
-        {!correct && <><h2>Your decision</h2><p>{quiz.options[selected]}</p></>}
-        <h2>Correct decision</h2><p className={styles.right}>{quiz.options[quiz.correct_index]}</p>
-        <h2>The reason</h2><p>{quiz.explanation}</p>
-        {/* The lesson decrypts a beat after the verdict lands, so it reads as the
-            payoff. Screen readers get the plain text straight away. */}
-        <h2>Take into training</h2><p className={styles.takeaway}>
-          <span className="sr-only">{quiz.takeaway}</span>
-          <UnlockGlitchText text={quiz.takeaway} delayMs={1500} durationMs={1200} />
-        </p>
-      </div> : <>
-        <div className={styles.options} role="group" aria-labelledby="fight-iq-question">
-          {quiz.options.map((option, index) => {
-            const outcome = selected < 0 ? undefined : index === quiz.correct_index ? "correct" : index === selected ? "incorrect" : undefined;
-            const isPicked = selected < 0 && picked === index;
-            return <button key={option} type="button" className={styles.option} aria-disabled={selected >= 0 || undefined}
-              aria-pressed={selected < 0 ? isPicked : undefined} data-picked={isPicked || undefined}
-              data-result={outcome} onClick={() => pick(index)}>
-              <b aria-hidden="true">{String.fromCharCode(65 + index)}</b><div>{option}
-                {outcome && <span>{outcome === "correct" ? "Correct answer" : "Your answer · Incorrect"}</span>}</div>
-            </button>;
-          })}
-        </div><p className={styles.note}>One decision. Make it count.</p>
-        {selected < 0 && <button type="button" className={`cta ${styles.lockIn}`} disabled={picked === null}
-          onClick={() => { if (picked !== null) choose(picked); }}>
-          Lxck in answer
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
-        </button>}
-      </>}
-    </div>
+    <Emblem outcome={selected < 0 ? "ready" : correct ? "correct" : "incorrect"} />
+    <div className={styles.meta}><span>{sport} / {style}</span><span>{markers ? label : result ? "Completed" : label}</span></div>
+    {markers ? <FightIQMarkers states={markers} /> : <div className={styles.rule} data-complete={result} />}
+    {result ? <div className={styles.result}>
+      <p className={styles.meta}>{correct ? "Correct decision" : "Not quite"}</p>
+      <h1 ref={heading} tabIndex={-1}>{verdict(correct, turn)}</h1>
+      {!correct && <><h2>Your decision</h2><p>{quiz.options[selected]}</p></>}
+      <h2>Correct decision</h2><p className={styles.right}>{quiz.options[quiz.correct_index]}</p>
+      <h2>The reason</h2><p>{quiz.explanation}</p>
+      {/* The lesson decrypts a beat after the verdict lands, so it reads as the
+          payoff. Screen readers get the plain text straight away. */}
+      <h2>Take into training</h2><p className={styles.takeaway}>
+        <span className="sr-only">{quiz.takeaway}</span>
+        <UnlockGlitchText text={quiz.takeaway} delayMs={1500} durationMs={1200} />
+      </p>
+    </div> : <>
+      <p className={styles.meta}>Fight IQ{number && ` / ${number.replace(/^0+(?=\d{2})/, "")}`}</p>
+      <h1>{title}</h1><p id="fight-iq-question" className={styles.insight}>{question}</p>
+      <div className={styles.options} role="group" aria-labelledby="fight-iq-question">
+        {quiz.options.map((option, index) => {
+          const outcome = selected < 0 ? undefined : index === quiz.correct_index ? "correct" : index === selected ? "incorrect" : undefined;
+          const isPicked = selected < 0 && picked === index;
+          return <button key={option} type="button" className={styles.option} aria-disabled={selected >= 0 || undefined}
+            aria-pressed={selected < 0 ? isPicked : undefined} data-picked={isPicked || undefined}
+            data-result={outcome} onClick={() => pick(index)}>
+            <b aria-hidden="true">{String.fromCharCode(65 + index)}</b><div>{option}
+              {outcome && <span>{outcome === "correct" ? "Correct answer" : "Your answer · Incorrect"}</span>}</div>
+          </button>;
+        })}
+      </div><p className={styles.note}>One decision. Make it count.</p>
+      {selected < 0 && <button type="button" className={`cta ${styles.lockIn}`} disabled={picked === null}
+        onClick={() => { if (picked !== null) choose(picked); }}>
+        Lxck in answer
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+      </button>}
+    </>}
   </div>;
 }
 

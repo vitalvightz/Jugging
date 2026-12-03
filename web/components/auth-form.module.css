@@ -121,5 +121,6 @@
   }
   /* The left column carries the wordmark. */
   .journey .brand { display: none; }
+  .journey .title { margin-top: 0; }
   .journey .content { justify-self: end; }
 }

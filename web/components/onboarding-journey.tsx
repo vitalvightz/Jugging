@@ -38,7 +38,6 @@ export function JourneyAside({ step, role = "athlete" }: { step: JourneyStep; ro
     : [t("athletePoint1"), t("athletePoint2"), t("athletePoint3"), t("athletePoint4")];
   // A plain block, not an <aside>: it sits inside the page's main landmark.
   return <div className={styles.aside}>
-    <p className={styles.brand}>UNLXCK</p>
     <p className={styles.asideTitle}>{role === "coach" ? t("coachTitle") : t("athleteTitle")}</p>
     <ul className={styles.points}>
       {points.map(point => <li key={point}>

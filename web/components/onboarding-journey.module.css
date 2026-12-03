@@ -30,19 +30,12 @@
     position: sticky;
     top: 48px;
   }
-  .brand {
-    margin: 0;
-    color: var(--text-secondary);
-    font-family: var(--font-mono);
-    font-size: var(--type-label-sm);
-    font-weight: 600;
-    letter-spacing: .22em;
-  }
   .asideTitle {
     max-width: 14ch;
     margin: 0;
-    font: 750 clamp(40px, 4vw, 56px)/1.04 var(--font-display);
-    letter-spacing: -.045em;
+    /* Same size and top line as the form's title beside it. */
+    font: 750 clamp(30px, 5vw, 40px)/1.1 var(--font-display);
+    letter-spacing: -.04em;
     text-wrap: balance;
   }
   .points { display: grid; gap: 16px; max-width: 44ch; margin: 0; padding: 0; list-style: none; }
