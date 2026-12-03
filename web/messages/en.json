@@ -124,6 +124,10 @@
         "title": "Run the session",
         "body": "Rounds, rest and what's next, without losing count."
       },
+      "sets": {
+        "title": "Log every set",
+        "body": "Weight and reps each set, with last session to beat."
+      },
       "log": {
         "title": "Log sparring",
         "body": "Rounds, effort and notes in seconds."

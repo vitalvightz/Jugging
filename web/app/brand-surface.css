@@ -1202,6 +1202,13 @@ html[data-app-surface="brand"] .panel.loading-card {
   line-height: 1.5;
 }
 
+.public-showcase-sheen {
+  display: none;
+}
+
+/* Changing screen: the old screen drifts forward out of focus while the new
+   one settles back into it, and a soft light passes over the glass. Only
+   opacity, transform and filter move, so it stays smooth on phones. */
 @media (prefers-reduced-motion: no-preference) {
   .public-showcase:not([data-reduced-motion]) .public-showcase-fill[data-state="active"] {
     animation: showcase-fill var(--showcase-slide-ms, 5000ms) linear both;
@@ -1213,8 +1220,61 @@ html[data-app-surface="brand"] .panel.loading-card {
   }
 
   .public-showcase-phone img {
-    transition: opacity 600ms ease;
+    transform: scale(1.045);
+    filter: blur(10px) brightness(0.85);
+    transition:
+      opacity 900ms cubic-bezier(0.4, 0, 0.2, 1),
+      transform 1200ms var(--public-ease),
+      filter 900ms var(--public-ease);
   }
+
+  .public-showcase-phone img[data-active="true"] {
+    z-index: 1;
+    transform: none;
+    filter: none;
+    transition:
+      opacity 700ms cubic-bezier(0.4, 0, 0.2, 1),
+      transform 1200ms var(--public-ease),
+      filter 900ms var(--public-ease);
+  }
+
+  .public-showcase-sheen {
+    position: absolute;
+    inset: -20% -60%;
+    z-index: 2;
+    display: block;
+    background: linear-gradient(
+      105deg,
+      transparent 40%,
+      rgba(255, 255, 255, 0.07) 48%,
+      rgba(255, 255, 255, 0.12) 50%,
+      rgba(255, 255, 255, 0.07) 52%,
+      transparent 60%
+    );
+    transform: translateX(-60%);
+    opacity: 0;
+    pointer-events: none;
+    animation: showcase-sheen 1300ms var(--public-ease) 80ms both;
+  }
+
+  .public-showcase-caption {
+    animation: showcase-caption 700ms var(--public-ease) 150ms both;
+  }
+
+  .public-showcase-tab[aria-selected="true"] .public-showcase-tab-body > span {
+    animation: showcase-caption 700ms var(--public-ease) 120ms both;
+  }
+}
+
+@keyframes showcase-sheen {
+  0% { opacity: 0; transform: translateX(-60%); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(60%); }
+}
+
+@keyframes showcase-caption {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
 }
 
 @keyframes showcase-fill {

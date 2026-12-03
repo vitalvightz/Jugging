@@ -124,6 +124,10 @@
         "title": "Gestisci la sessione",
         "body": "Round, recuperi e cosa viene dopo, senza perdere il conto."
       },
+      "sets": {
+        "title": "Registra ogni serie",
+        "body": "Carico e ripetizioni a ogni serie, con l’ultima sessione da battere."
+      },
       "log": {
         "title": "Registra lo sparring",
         "body": "Round, fatica e note in pochi secondi."

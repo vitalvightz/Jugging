@@ -124,6 +124,10 @@
         "title": "Conduza a sessão",
         "body": "Rounds, descanso e o que vem depois, sem perder a conta."
       },
+      "sets": {
+        "title": "Registre cada série",
+        "body": "Carga e repetições em cada série, com a última sessão para superar."
+      },
       "log": {
         "title": "Registre o sparring",
         "body": "Rounds, esforço e notas em segundos."

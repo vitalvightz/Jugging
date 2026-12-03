@@ -124,6 +124,10 @@
         "title": "Lance la séance",
         "body": "Rounds, repos et la suite, sans perdre le compte."
       },
+      "sets": {
+        "title": "Note chaque série",
+        "body": "Charge et répétitions à chaque série, avec ta dernière séance à battre."
+      },
       "log": {
         "title": "Enregistre ton sparring",
         "body": "Rounds, effort et notes en quelques secondes."

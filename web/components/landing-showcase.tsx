@@ -10,6 +10,7 @@ export type ShowcaseSlideId =
   | "today"
   | "plan"
   | "timer"
+  | "sets"
   | "log"
   | "rehab"
   | "weight"
@@ -24,7 +25,7 @@ export type ShowcaseSlide = { id: ShowcaseSlideId; src: string };
 // this is empty. Coach screens ("coach") and plan import ("import") have copy
 // ready and are added once their screenshots exist.
 export const SHOWCASE_SLIDES: readonly ShowcaseSlide[] = (
-  ["today", "plan", "timer", "log", "rehab", "weight", "fightIq"] as const
+  ["plan", "timer", "sets", "log", "rehab", "weight", "fightIq"] as const
 ).map((id) => ({ id, src: `/showcase/${id}.webp` }));
 
 /** How long each screen stays up while the slideshow plays. */
@@ -231,8 +232,11 @@ export function LandingShowcase({ slides = SHOWCASE_SLIDES }: Readonly<{ slides?
               draggable={false}
             />
           ))}
+          {/* A light passing over the glass on each change; remounted per
+              change so it replays. Decorative only. */}
+          {round > 0 ? <span key={round} className="public-showcase-sheen" aria-hidden="true" /> : null}
         </div>
-        <p className="public-showcase-caption" aria-hidden="true">
+        <p key={current.id} className="public-showcase-caption" aria-hidden="true">
           <span className="public-showcase-caption-title">{title(current)}</span>
           <span className="public-showcase-caption-body">{body(current)}</span>
         </p>
