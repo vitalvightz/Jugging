@@ -70,22 +70,57 @@
 }
 .accountTypes label {
   display: flex;
-  gap: 8px;
-  align-items: center;
+  gap: 10px;
+  align-items: flex-start;
   flex: 1;
-  padding: 12px;
+  min-width: 0;
+  padding: 14px 12px;
   border: 1px solid var(--border-default);
   border-radius: 8px;
   font-size: var(--type-body);
   cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
 }
+.accountTypes label:hover { border-color: var(--text-secondary); }
 .accountTypes label[data-selected="true"] {
-  border-color: var(--text-secondary);
-  background: var(--bg-panel);
+  border-color: var(--brand-red);
+  background: color-mix(in srgb, var(--brand-red) 8%, var(--bg-panel));
 }
+.accountTypes label:has(input:focus-visible) { outline: 2px solid var(--text-primary); outline-offset: 2px; }
 .accountTypes input {
+  flex: none;
   accent-color: var(--brand-red);
   width: 16px;
   height: 16px;
-  margin: 0;
+  margin: 3px 0 0;
+}
+.roleText { display: grid; gap: 2px; min-width: 0; }
+.roleName { font-weight: 650; line-height: 1.35; }
+.roleHint { color: var(--text-muted); font-size: var(--type-meta); line-height: 1.4; }
+/* Very narrow phones: one role per row so neither card is squeezed. */
+@media (max-width: 359px) {
+  .accountTypes { flex-direction: column; gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .accountTypes label { transition: none; }
+}
+
+/* Signup on desktop: what the app does on the left, the form on the right. */
+@media (min-width: 1024px) {
+  .layout.journey {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+    /* Top-aligned, so the longer email form grows down without moving the left column. */
+    align-items: start;
+    justify-items: stretch;
+    column-gap: clamp(64px, 8vw, 128px);
+    width: min(100%, 1120px);
+    margin-inline: auto;
+    min-height: 0;
+    padding: clamp(40px, 10vh, 112px) 24px 48px;
+    box-sizing: border-box;
+  }
+  /* The left column carries the wordmark. */
+  .journey .brand { display: none; }
+  .journey .title { margin-top: 0; }
+  .journey .content { justify-self: end; }
 }

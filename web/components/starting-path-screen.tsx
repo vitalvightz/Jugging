@@ -10,6 +10,7 @@ import { requiresComplianceAcceptance } from "@/lib/compliance";
 import { athleteSport, sportLabel, TRAINING_SPORTS, type TrainingSport } from "@/lib/training-disciplines";
 import styles from "./starting-path-screen.module.css";
 import { useFadeNavigate } from "@/components/fade-through";
+import { JourneyAside, JourneyProgress } from "@/components/onboarding-journey";
 
 export function StartingPathScreen() {
   const { session, me, isMeHydrated, hasTransientMeError, replaceMe, refreshMe, signOut } = useAppSession();
@@ -72,6 +73,10 @@ export function StartingPathScreen() {
       await signOut();
       router.replace("/login");
     }}>{isSigningOut ? "Signing out…" : "Sign out"}</button></header>
+    <div className={styles.columns}>
+    <JourneyAside step={3} />
+    <div className={styles.main}>
+    <JourneyProgress step={3} />
     <div className={styles.intro}>
       <h1 id="starting-heading">How would you like to start?</h1>
       <p>Choose your sport and how you want to train.</p>
@@ -80,19 +85,25 @@ export function StartingPathScreen() {
     <div className={styles.sports} role="group" aria-labelledby={`${hintId}-sport`} ref={sportGroup}>
       {[...TRAINING_SPORTS, "other" as const].map(value => <button key={value} className={styles.sport} type="button"
         aria-pressed={sport === value} disabled={Boolean(saving) || isSigningOut}
-        onClick={() => { setPicked(value); setError(null); }}>{value === "other" ? "Other" : sportLabel(value)}</button>)}
+        onClick={() => { setPicked(value); setError(null); }}>
+        {sport === value ? <svg className={styles.tick} viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg> : null}
+        {value === "other" ? "Other" : sportLabel(value)}</button>)}
     </div>
     <p className={styles.label}>Start with</p>
     <div className={styles.choices} aria-busy={Boolean(saving)}>
       <button className={styles.choice} type="button" disabled={Boolean(saving) || isSigningOut} onClick={() => void choose("plan_first")}>
+        <span className={styles.icon} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19V11M10 19V5M15 19v-6M20 19V8" /></svg></span>
         <span className={styles.copy}><strong>Generate my S&amp;C plan</strong><span>Build a personalised plan around your sport, schedule and goals.</span></span>
         <span className={styles.action} aria-hidden="true">{saving === "plan_first" ? "Saving…" : "›"}</span>
       </button>
       <button className={styles.choice} type="button" disabled={Boolean(saving) || isSigningOut} onClick={() => void choose("tracking_first")}>
+        <span className={styles.icon} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 6h11M8 12h11M8 18h11M4 6h.01M4 12h.01M4 18h.01" /></svg></span>
         <span className={styles.copy}><strong>Track my training</strong><span>Already have a coach or programme? Log training, sparring and recovery.</span></span>
         <span className={styles.action} aria-hidden="true">{saving === "tracking_first" ? "Saving…" : "›"}</span>
       </button>
     </div>
-    {error ? <p role="alert" className={styles.error}>{error}</p> : null}
+    {error ? <p role="alert" className={styles.error}>{error}</p> : <p className={styles.footnote}>You can do both later: plans and logging live in the same app.</p>}
+    </div>
+    </div>
   </section>;
 }

@@ -1,0 +1,69 @@
+/* Signup journey: a compact step line on phones, a full left column on desktop. */
+.progress { display: grid; gap: 8px; margin-bottom: 4px; }
+.progressText {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--type-label-sm);
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.progressName { color: var(--text-primary); }
+.bars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.bars span { height: 3px; border-radius: 2px; background: var(--border-default); }
+.bars span[data-state="done"] { background: color-mix(in srgb, var(--brand-red) 55%, var(--border-default)); }
+.bars span[data-state="current"] { background: var(--brand-red); }
+
+.aside { display: none; }
+
+@media (min-width: 1024px) {
+  .progress { display: none; }
+  .aside {
+    display: grid;
+    align-content: start;
+    gap: 32px;
+    min-width: 0;
+    position: sticky;
+    top: 48px;
+  }
+  .asideTitle {
+    max-width: 14ch;
+    margin: 0;
+    /* Same size and top line as the form's title beside it. */
+    font: 750 clamp(30px, 5vw, 40px)/1.1 var(--font-display);
+    letter-spacing: -.04em;
+    text-wrap: balance;
+  }
+  .points { display: grid; gap: 16px; max-width: 44ch; margin: 0; padding: 0; list-style: none; }
+  .points li { display: grid; grid-template-columns: 24px 1fr; gap: 12px; align-items: start; color: var(--text-secondary); font-size: var(--type-body); line-height: 1.5; }
+  .points svg { width: 20px; height: 20px; margin-top: 2px; fill: none; stroke: var(--brand-red); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    max-width: 520px;
+    margin: 8px 0 0;
+    padding: 20px 0 0;
+    border-top: 1px solid var(--border-subtle);
+    list-style: none;
+  }
+  .steps li { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--text-muted); font-size: var(--type-body-sm); font-weight: 500; }
+  .steps li > span:last-child { min-width: 0; }
+  .steps li[data-state="current"] { color: var(--text-primary); font-weight: 650; }
+  .stepNumber {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--border-default);
+    border-radius: 50%;
+    font: 600 12px/1 var(--font-mono);
+  }
+  .steps li[data-state="current"] .stepNumber { border-color: var(--brand-red); background: var(--brand-red); color: #fff; }
+  .steps li[data-state="done"] .stepNumber { border-color: color-mix(in srgb, var(--brand-red) 55%, var(--border-default)); color: var(--text-primary); }
+}

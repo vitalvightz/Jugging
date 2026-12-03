@@ -165,7 +165,9 @@
     "codeResent": "Un nouveau code est en route.",
     "differentEmail": "Utiliser une autre adresse e-mail",
     "linkFallback": "Saisis ici le code reçu par e-mail pour terminer l’inscription.",
-    "invalidCode": "Code incorrect ou expiré. Vérifie-le ou demandes-en un nouveau."
+    "invalidCode": "Code incorrect ou expiré. Vérifie-le ou demandes-en un nouveau.",
+    "athleteHint": "Je m'entraîne et combats",
+    "coachHint": "J'entraîne des combattants"
   },
   "Workspace": {
     "planWorkspace": "Plan d'entraînement",
@@ -260,5 +262,23 @@
     "dmUs": "Écris-nous en DM sur Instagram pour demander une invitation.",
     "dmButton": "Écrire à @{handle}",
     "inviteRequired": "Il te faut un code d’invitation pour créer un compte. Saisis ton code, puis utilise à nouveau Google ou ton e-mail pour continuer."
+  },
+  "Journey": {
+    "stepOf": "Étape {step} sur {total}",
+    "steps": {
+      "access": "Code d'accès",
+      "account": "Créer un compte",
+      "start": "Sport et départ",
+      "fighters": "Vos combattants"
+    },
+    "athleteTitle": "Conçu pour le camp d'entraînement.",
+    "athletePoint1": "Faites votre check-in chaque jour et sachez à quelle intensité vous entraîner.",
+    "athletePoint2": "Enregistrez séances, sparring et récupération en quelques secondes.",
+    "athletePoint3": "Obtenez un plan de préparation physique adapté à votre sport et à la date de votre combat.",
+    "athletePoint4": "Affûtez votre intelligence de combat avec un Watch chaque jour.",
+    "coachTitle": "Suivez chaque combattant depuis un seul écran.",
+    "coachPoint1": "Voyez le check-in de chaque combattant avant l'entraînement.",
+    "coachPoint2": "Envoyez plans, photos et retours en notes vocales.",
+    "coachPoint3": "Repérez tôt la douleur et la surcharge."
   }
 }

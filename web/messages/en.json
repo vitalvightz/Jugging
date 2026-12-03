@@ -165,7 +165,9 @@
     "codeResent": "A new code is on its way.",
     "differentEmail": "Use a different email",
     "linkFallback": "Enter the code from your email here to finish signup.",
-    "invalidCode": "Code wrong or expired. Check it or request a new one."
+    "invalidCode": "Code wrong or expired. Check it or request a new one.",
+    "athleteHint": "Train and compete",
+    "coachHint": "Coach fighters"
   },
   "Workspace": {
     "planWorkspace": "Training plan",
@@ -260,5 +262,23 @@
     "dmUs": "DM us on Instagram to request an invite.",
     "dmButton": "DM @{handle}",
     "inviteRequired": "You need an invite code to create an account. Enter your code, then continue with Google or email again."
+  },
+  "Journey": {
+    "stepOf": "Step {step} of {total}",
+    "steps": {
+      "access": "Access code",
+      "account": "Create account",
+      "start": "Sport and start",
+      "fighters": "Your fighters"
+    },
+    "athleteTitle": "Built for fight camp.",
+    "athletePoint1": "Check in each day and know how hard to train.",
+    "athletePoint2": "Log sessions, sparring and recovery in seconds.",
+    "athletePoint3": "Get an S&C plan built around your sport and fight date.",
+    "athletePoint4": "Sharpen your fight IQ with one Watch every day.",
+    "coachTitle": "Coach every fighter from one screen.",
+    "coachPoint1": "See every fighter's check-in before they train.",
+    "coachPoint2": "Send plans, photos and voice-note feedback.",
+    "coachPoint3": "Spot pain and overload early."
   }
 }

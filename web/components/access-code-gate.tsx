@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { type CSSProperties, type ReactNode, useActionState, useEffect, useRef, useState } from "react";
 
 import { type AccessCodeState, submitAccessCode } from "@/app/signup/actions";
+import { JourneyAside, JourneyProgress } from "@/components/onboarding-journey";
 import { UnlockGlitchText } from "@/components/unlock-glitch-text";
 import { usePrefersReducedMotion } from "@/lib/reduced-motion";
 
@@ -105,8 +106,10 @@ function AccessCodeGate({
   const activeSlot = Math.min(code.length, codeShape.length - 1);
 
   return (
-    <section className={authStyles.layout} aria-labelledby="access-title">
+    <section className={`${authStyles.layout} ${authStyles.journey}`} aria-labelledby="access-title">
+      <JourneyAside step={1} />
       <div className={`auth-card ${authStyles.content}`} data-granted={granted || undefined}>
+        <JourneyProgress step={1} />
         <div className={styles.header}>
           <div className={styles.mark} data-state={granted ? "granted" : "locked"} aria-hidden="true">
             <Image src="/brand/unlxck-logo.png" alt="" width={40} height={40} priority />

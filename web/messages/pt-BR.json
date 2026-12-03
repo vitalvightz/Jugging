@@ -165,7 +165,9 @@
     "codeResent": "Um novo código está a caminho.",
     "differentEmail": "Usar outro e-mail",
     "linkFallback": "Digite aqui o código recebido por e-mail para concluir o cadastro.",
-    "invalidCode": "Código incorreto ou expirado. Confira ou peça um novo."
+    "invalidCode": "Código incorreto ou expirado. Confira ou peça um novo.",
+    "athleteHint": "Treino e compito",
+    "coachHint": "Treino lutadores"
   },
   "Workspace": {
     "planWorkspace": "Plano de treino",
@@ -260,5 +262,23 @@
     "dmUs": "Mande uma DM pra gente no Instagram para pedir um convite.",
     "dmButton": "Mandar DM para @{handle}",
     "inviteRequired": "Você precisa de um código de convite para criar uma conta. Digite seu código e use novamente o Google ou seu e-mail para continuar."
+  },
+  "Journey": {
+    "stepOf": "Etapa {step} de {total}",
+    "steps": {
+      "access": "Código de acesso",
+      "account": "Criar conta",
+      "start": "Esporte e início",
+      "fighters": "Seus lutadores"
+    },
+    "athleteTitle": "Feito para o camp de luta.",
+    "athletePoint1": "Faça o check-in todo dia e saiba quão forte treinar.",
+    "athletePoint2": "Registre treinos, sparring e recuperação em segundos.",
+    "athletePoint3": "Receba um plano de preparação física feito para seu esporte e data da luta.",
+    "athletePoint4": "Afie seu QI de luta com um Watch por dia.",
+    "coachTitle": "Acompanhe cada lutador em uma só tela.",
+    "coachPoint1": "Veja o check-in de cada lutador antes do treino.",
+    "coachPoint2": "Envie planos, fotos e feedback por áudio.",
+    "coachPoint3": "Identifique dor e sobrecarga cedo."
   }
 }
