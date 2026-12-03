@@ -147,3 +147,36 @@ test("arrow keys move between screens, and only the shown screen has alt text", 
     ui.cleanup();
   }
 });
+
+test("dragging the phone holds the slideshow, shows the next screen, and a long enough swipe moves to it", async (t) => {
+  const tick = useMockClock(t);
+  const ui = await mount();
+  try {
+    const phone = ui.container.querySelector<HTMLElement>(".public-showcase-phone")!;
+    const pointer = (type: string, clientX: number) =>
+      act(() => { phone.dispatchEvent(new window.MouseEvent(type, { bubbles: true, clientX })); });
+
+    pointer("pointerdown", 200);
+    pointer("pointermove", 180);
+    assert.equal(phone.dataset.dragging, "true");
+    assert.equal(ui.container.querySelector("img[data-peek]")?.getAttribute("src"), "/showcase/plan.webp", "dragging left shows the next screen");
+    tick(SHOWCASE_SLIDE_MS * 2);
+    assert.match(ui.selected()!, /^Today's call/, "held while the finger is down");
+    pointer("pointerup", 180);
+    assert.match(ui.selected()!, /^Today's call/, "a short drag springs back");
+    assert.equal(phone.dataset.dragging, undefined);
+
+    pointer("pointerdown", 100);
+    pointer("pointermove", 160);
+    assert.equal(ui.container.querySelector("img[data-peek]")?.getAttribute("src"), "/showcase/timer.webp", "dragging right shows the previous screen");
+    pointer("pointerup", 160);
+    assert.match(ui.selected()!, /^Run the session/);
+
+    pointer("pointerdown", 200);
+    pointer("pointermove", 120);
+    pointer("pointerup", 120);
+    assert.match(ui.selected()!, /^Today's call/, "swipe left goes forward and wraps");
+  } finally {
+    ui.cleanup();
+  }
+});

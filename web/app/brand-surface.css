@@ -1149,6 +1149,11 @@ html[data-app-surface="brand"] .panel.loading-card {
   transform: scale(0.94);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .public-showcase-arrow { transition: none; }
+  .public-showcase-arrow:active { transform: none; }
+}
+
 .public-showcase-arrow:focus-visible {
   outline: 2px solid #ffffff;
   outline-offset: 2px;
@@ -1175,6 +1180,11 @@ html[data-app-surface="brand"] .panel.loading-card {
     0 0 90px rgba(181, 18, 43, 0.22);
   touch-action: pan-y;
   user-select: none;
+  cursor: grab;
+}
+
+.public-showcase-phone[data-dragging] {
+  cursor: grabbing;
 }
 
 .public-showcase-phone img {
@@ -1250,6 +1260,24 @@ html[data-app-surface="brand"] .panel.loading-card {
       opacity 700ms cubic-bezier(0.4, 0, 0.2, 1),
       transform 1200ms var(--public-ease),
       filter 900ms var(--public-ease);
+  }
+
+  /* Dragging: the screen follows the finger and fades, while the one it
+     is heading to sharpens underneath. No transitions until release, then
+     the normal change (or a spring back) carries on from where it is. */
+  .public-showcase-phone[data-dragging] img {
+    transition: none;
+  }
+
+  .public-showcase-phone[data-dragging] img[data-active="true"] {
+    transform: translateX(calc(var(--showcase-drag) * 0.6));
+    opacity: calc(1 - var(--showcase-peek) * 0.55);
+  }
+
+  .public-showcase-phone[data-dragging] img[data-peek] {
+    transform: scale(calc(1.045 - var(--showcase-peek) * 0.045));
+    filter: blur(calc((1 - var(--showcase-peek)) * 10px)) brightness(calc(0.85 + var(--showcase-peek) * 0.15));
+    opacity: var(--showcase-peek);
   }
 
   .public-showcase-sheen {

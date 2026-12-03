@@ -32,6 +32,8 @@ export const SHOWCASE_SLIDES: readonly ShowcaseSlide[] = (
 export const SHOWCASE_SLIDE_MS = 5000;
 // A horizontal drag longer than this on the phone changes screen.
 const SWIPE_PX = 40;
+// How far the finger travels for the next screen to come fully into view.
+const DRAG_FULL_PX = 180;
 
 function usePageVisible() {
   const [visible, setVisible] = useState(true);
@@ -68,9 +70,12 @@ export function LandingShowcase({ slides = SHOWCASE_SLIDES }: Readonly<{ slides?
   const remaining = useRef(SHOWCASE_SLIDE_MS);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const swipeFrom = useRef<number | null>(null);
+  // How far the screen is being dragged right now, in px; null when not.
+  const [drag, setDrag] = useState<number | null>(null);
 
   const count = slides.length;
-  const playing = count > 1 && !reduceMotion && !hovered && !focused && inView === true && pageVisible;
+  const playing =
+    count > 1 && !reduceMotion && !hovered && !focused && drag === null && inView === true && pageVisible;
 
   const go = (index: number) => {
     setActive(((index % count) + count) % count);
@@ -124,15 +129,37 @@ export function LandingShowcase({ slides = SHOWCASE_SLIDES }: Readonly<{ slides?
     pick(moves[event.key]);
   };
 
+  // The screen follows the finger, and the next (or previous) screen comes
+  // into focus underneath; letting go past SWIPE_PX changes screen.
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (count < 2 || (event.pointerType === "mouse" && event.button !== 0)) return;
     swipeFrom.current = event.clientX;
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  };
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (swipeFrom.current === null) return;
+    setDrag(event.clientX - swipeFrom.current);
   };
   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
     if (swipeFrom.current === null) return;
     const moved = event.clientX - swipeFrom.current;
     swipeFrom.current = null;
+    setDrag(null);
     if (Math.abs(moved) >= SWIPE_PX) go(active + (moved < 0 ? 1 : -1));
   };
+  const onPointerCancel = () => {
+    swipeFrom.current = null;
+    setDrag(null);
+  };
+
+  const dragging = drag !== null && drag !== 0;
+  const peekIndex = dragging ? (((active + (drag < 0 ? 1 : -1)) % count) + count) % count : -1;
+  const phoneStyle = dragging
+    ? ({
+        "--showcase-drag": `${drag}px`,
+        "--showcase-peek": Math.min(1, Math.abs(drag) / DRAG_FULL_PX).toFixed(3),
+      } as CSSProperties)
+    : undefined;
 
   return (
     <section
@@ -214,7 +241,15 @@ export function LandingShowcase({ slides = SHOWCASE_SLIDES }: Readonly<{ slides?
         aria-labelledby={tabId(active)}
         aria-live={playing ? "off" : "polite"}
       >
-        <div className="public-showcase-phone" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => (swipeFrom.current = null)}>
+        <div
+          className="public-showcase-phone"
+          data-dragging={dragging || undefined}
+          style={phoneStyle}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerCancel}
+        >
           {slides.map((slide, index) => (
             // eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP screenshots; no resizing needed
             <img
@@ -223,6 +258,7 @@ export function LandingShowcase({ slides = SHOWCASE_SLIDES }: Readonly<{ slides?
               alt={index === active ? t("alt", { title: title(slide) }) : ""}
               aria-hidden={index === active ? undefined : true}
               data-active={index === active}
+              data-peek={index === peekIndex || undefined}
               width={780}
               height={1688}
               loading={index < 2 ? "eager" : "lazy"}
