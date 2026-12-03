@@ -15,6 +15,7 @@ import { getFightCountdown } from "@/lib/fight-countdown";
 import { InstallUnlxck } from "@/components/install-unlxck";
 import { LandingFeaturePanel } from "@/components/landing-feature-panel";
 import { LandingPreviewCard } from "@/components/landing-preview-card";
+import { LandingShowcase } from "@/components/landing-showcase";
 import { UnlockGlitchText } from "@/components/unlock-glitch-text";
 import { PlansFeaturedSkeleton, Skeleton } from "@/components/skeleton";
 import { XpProgressCard, XpProgressCardSkeleton } from "@/components/xp-progress-card";
@@ -922,6 +923,8 @@ export default function HomePage() {
         </div>
         <LandingPreviewCard className="public-rise" style={riseDelay(330)} />
       </section>
+
+      <LandingShowcase />
 
       <LandingFeaturePanel
         id="public-flex"

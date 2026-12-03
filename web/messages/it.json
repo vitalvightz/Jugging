@@ -104,6 +104,52 @@
     "coachPrompt": "Alleni atleti?",
     "coachLink": "Inizia come coach"
   },
+  "Showcase": {
+    "kicker": "Dentro l’app",
+    "title": "Round dopo round",
+    "label": "Schermate dell’app",
+    "pause": "Metti in pausa la presentazione",
+    "play": "Avvia la presentazione",
+    "alt": "Schermata dell’app Unlxck: {title}",
+    "slides": {
+      "today": {
+        "title": "La scelta di oggi",
+        "body": "Fai il check-in e scopri quanto spingere oggi."
+      },
+      "plan": {
+        "title": "Il tuo fight camp",
+        "body": "Un piano a fasi fino alla sera del match."
+      },
+      "timer": {
+        "title": "Gestisci la sessione",
+        "body": "Round, recuperi e cosa viene dopo, senza perdere il conto."
+      },
+      "log": {
+        "title": "Registra lo sparring",
+        "body": "Round, fatica e note in pochi secondi."
+      },
+      "rehab": {
+        "title": "Allenati con un infortunio",
+        "body": "Riabilitazione a fasi accanto al tuo allenamento."
+      },
+      "weight": {
+        "title": "Rientra nel peso",
+        "body": "Il tuo andamento fino al match, con avviso sui tagli drastici."
+      },
+      "fightIq": {
+        "title": "Fight IQ",
+        "body": "Qualche decisione di combattimento rapida ogni giorno."
+      },
+      "coach": {
+        "title": "Il tuo coach, sempre aggiornato",
+        "body": "Check-in, segnalazioni e sessioni di ogni atleta."
+      },
+      "import": {
+        "title": "Il programma del tuo coach",
+        "body": "Importa un PDF o uno screenshot e allenati con quello."
+      }
+    }
+  },
   "Auth": {
     "continueGoogle": "Continua con Google",
     "continueEmail": "Continua con email",

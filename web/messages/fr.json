@@ -104,6 +104,52 @@
     "coachPrompt": "Tu entraînes des combattants ?",
     "coachLink": "Commencer en tant que coach"
   },
+  "Showcase": {
+    "kicker": "Dans l’appli",
+    "title": "Round après round",
+    "label": "Écrans de l’appli",
+    "pause": "Mettre le diaporama en pause",
+    "play": "Lancer le diaporama",
+    "alt": "Écran de l’appli Unlxck : {title}",
+    "slides": {
+      "today": {
+        "title": "Le verdict du jour",
+        "body": "Fais ton check-in et sache à quelle intensité t’entraîner."
+      },
+      "plan": {
+        "title": "Ton camp d’entraînement",
+        "body": "Un plan découpé en phases jusqu’au combat."
+      },
+      "timer": {
+        "title": "Lance la séance",
+        "body": "Rounds, repos et la suite, sans perdre le compte."
+      },
+      "log": {
+        "title": "Enregistre ton sparring",
+        "body": "Rounds, effort et notes en quelques secondes."
+      },
+      "rehab": {
+        "title": "Entraîne-toi malgré la blessure",
+        "body": "Une rééducation par étapes, à côté de ton entraînement."
+      },
+      "weight": {
+        "title": "Fais le poids",
+        "body": "Ta courbe jusqu’au combat, avec alerte sur les coupes sévères."
+      },
+      "fightIq": {
+        "title": "Fight IQ",
+        "body": "Quelques décisions de combat rapides chaque jour."
+      },
+      "coach": {
+        "title": "Ton coach dans la boucle",
+        "body": "Check-ins, alertes et séances pour chaque combattant."
+      },
+      "import": {
+        "title": "Le programme de ton coach",
+        "body": "Importe un PDF ou une capture et entraîne-toi avec."
+      }
+    }
+  },
   "Auth": {
     "continueGoogle": "Continuer avec Google",
     "continueEmail": "Continuer avec un e-mail",

@@ -21,6 +21,7 @@
   position: relative;
   isolation: isolate;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 56px;
   padding-bottom: 0;
 }
@@ -361,6 +362,7 @@
 
 .public-preview {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 24px;
   min-width: 0;
@@ -370,6 +372,9 @@
 .public-today-card {
   position: relative;
   display: grid;
+  /* Fixed to the card's width, so the ellipsised drill names shrink at 320px
+     instead of widening the card past the screen. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   padding: 16px;
   border: 1px solid var(--public-border-strong);
@@ -462,6 +467,7 @@
 /* Session blocks: one line each — change glyph, name, change tag, dose. */
 .public-today-blocks {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -483,6 +489,7 @@
    direct child is an unpadded wrapper: padding can't shrink below itself. */
 .public-today-collapse {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 1fr;
 }
 
@@ -1014,4 +1021,338 @@
  */
 html[data-app-surface="brand"] .panel.loading-card {
   visibility: hidden;
+}
+
+/* App slideshow: real screens in a phone frame, one at a time. Phones get
+   progress segments above the frame and a caption under it; from 900px the
+   screen titles become a list beside the phone, with the active one's line
+   filling as it plays. Like the preview card, the phone is the "object", so
+   the section itself has no surface. */
+
+.public-showcase {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.public-showcase-copy {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.public-showcase-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.public-showcase-tabs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+  min-width: 0;
+}
+
+.public-showcase-tab {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-width: 0;
+  min-height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.public-showcase-tab:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.public-showcase-bar {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.public-showcase-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #e8364f;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.public-showcase-fill[data-state="done"] {
+  transform: scaleX(1);
+  background: rgba(255, 255, 255, 0.42);
+}
+
+/* Paused or reduced motion: the active screen's line simply shows full. */
+.public-showcase-fill[data-state="active"] {
+  transform: scaleX(1);
+}
+
+/* On phones the titles are read from the caption, so the tab text is kept
+   for assistive tech only. */
+.public-showcase-tab-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.public-showcase-pause {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--public-border-strong);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.public-showcase-pause:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.public-showcase-pause:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.public-showcase-stage {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.public-showcase-phone {
+  position: relative;
+  overflow: hidden;
+  width: min(72vw, 272px);
+  aspect-ratio: 780 / 1688;
+  border: 7px solid #050506;
+  border-radius: 40px;
+  background: #050506;
+  box-shadow:
+    0 0 0 1px var(--public-border-strong),
+    0 30px 70px rgba(0, 0, 0, 0.55),
+    0 0 90px rgba(181, 18, 43, 0.22);
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.public-showcase-phone img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 33px;
+  object-fit: cover;
+  object-position: top center;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.public-showcase-phone img[data-active="true"] {
+  opacity: 1;
+}
+
+.public-showcase-caption {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  max-width: 34ch;
+  min-height: calc(1.3em + 2 * 1.5em);
+  margin: 0;
+  text-align: center;
+}
+
+.public-showcase-caption-title {
+  color: #ffffff;
+  font-size: var(--type-body-lg);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.public-showcase-caption-body {
+  color: var(--text-muted);
+  font-size: var(--type-body);
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .public-showcase:not([data-reduced-motion]) .public-showcase-fill[data-state="active"] {
+    animation: showcase-fill var(--showcase-slide-ms, 5000ms) linear both;
+    animation-play-state: paused;
+  }
+
+  .public-showcase[data-playing="true"] .public-showcase-fill[data-state="active"] {
+    animation-play-state: running;
+  }
+
+  .public-showcase-phone img {
+    transition: opacity 600ms ease;
+  }
+}
+
+@keyframes showcase-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Desktop: titles listed beside the phone. Only the active title opens its
+   line of copy, so the list stays short and nothing wraps cramped. */
+@media (min-width: 900px) {
+  .public-showcase {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 64px;
+  }
+
+  .public-showcase-copy {
+    gap: 24px;
+    align-content: center;
+  }
+
+  .public-showcase-controls {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 16px;
+  }
+
+  .public-showcase-tabs {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    width: 100%;
+    max-width: 440px;
+    gap: 0;
+  }
+
+  .public-showcase-tab {
+    grid-template-columns: 3px minmax(0, 1fr);
+    align-items: stretch;
+    gap: 16px;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .public-showcase-bar {
+    width: 3px;
+    height: auto;
+  }
+
+  .public-showcase-fill {
+    transform: scaleY(0);
+    transform-origin: center top;
+  }
+
+  .public-showcase-fill[data-state="done"] {
+    transform: scaleY(0);
+  }
+
+  .public-showcase-fill[data-state="active"] {
+    transform: scaleY(1);
+  }
+
+  .public-showcase-tab-text {
+    position: static;
+    display: grid;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+    padding: 10px 0;
+  }
+
+  .public-showcase-tab-title {
+    color: var(--text-muted);
+    font-size: var(--type-body-lg);
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    transition: color 200ms ease;
+  }
+
+  .public-showcase-tab:hover .public-showcase-tab-title,
+  .public-showcase-tab[aria-selected="true"] .public-showcase-tab-title {
+    color: #ffffff;
+  }
+
+  .public-showcase-tab-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    color: var(--text-muted);
+    font-size: var(--type-body);
+    line-height: 1.5;
+  }
+
+  .public-showcase-tab-body > span {
+    overflow: hidden;
+  }
+
+  .public-showcase-tab[aria-selected="true"] .public-showcase-tab-body {
+    grid-template-rows: 1fr;
+    margin-top: 4px;
+    opacity: 1;
+  }
+
+  .public-showcase-phone {
+    width: 300px;
+  }
+
+  .public-showcase-caption {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .public-showcase-tab-body {
+      transition:
+        grid-template-rows 400ms var(--public-ease),
+        margin-top 400ms var(--public-ease),
+        opacity 300ms ease;
+    }
+
+    .public-showcase:not([data-reduced-motion]) .public-showcase-fill[data-state="active"] {
+      animation-name: showcase-fill-down;
+    }
+  }
+}
+
+@keyframes showcase-fill-down {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+/* From 1024px the slideshow spans the page on the landing's own two columns:
+   titles under the hero, the phone centred under the preview card. */
+@media (min-width: 1024px) {
+  .public-showcase {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    column-gap: 56px;
+  }
 }

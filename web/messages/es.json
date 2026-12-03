@@ -104,6 +104,52 @@
     "coachPrompt": "¿Entrenas peleadores?",
     "coachLink": "Empieza como entrenador"
   },
+  "Showcase": {
+    "kicker": "Dentro de la app",
+    "title": "Asalto a asalto",
+    "label": "Pantallas de la app",
+    "pause": "Pausar presentación",
+    "play": "Reproducir presentación",
+    "alt": "Pantalla de la app Unlxck: {title}",
+    "slides": {
+      "today": {
+        "title": "La decisión de hoy",
+        "body": "Haz tu check-in y sabe con qué intensidad entrenar hoy."
+      },
+      "plan": {
+        "title": "Tu campamento",
+        "body": "Un plan por fases hasta la noche del combate."
+      },
+      "timer": {
+        "title": "Dirige la sesión",
+        "body": "Asaltos, descansos y lo que viene, sin perder la cuenta."
+      },
+      "log": {
+        "title": "Registra tu sparring",
+        "body": "Asaltos, esfuerzo y notas en segundos."
+      },
+      "rehab": {
+        "title": "Entrena con una lesión",
+        "body": "Rehabilitación por etapas junto a tu entrenamiento."
+      },
+      "weight": {
+        "title": "Da el peso",
+        "body": "Tu tendencia hasta el combate, con aviso en cortes bruscos."
+      },
+      "fightIq": {
+        "title": "Fight IQ",
+        "body": "Unas decisiones de combate rápidas cada día."
+      },
+      "coach": {
+        "title": "Tu entrenador, al tanto",
+        "body": "Check-ins, alertas y sesiones de cada peleador."
+      },
+      "import": {
+        "title": "El programa de tu entrenador",
+        "body": "Importa un PDF o una captura y entrena con él."
+      }
+    }
+  },
   "Auth": {
     "continueGoogle": "Continuar con Google",
     "continueEmail": "Continuar con correo electrónico",

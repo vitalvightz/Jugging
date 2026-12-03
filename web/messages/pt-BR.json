@@ -104,6 +104,52 @@
     "coachPrompt": "Treina lutadores?",
     "coachLink": "Comece como treinador"
   },
+  "Showcase": {
+    "kicker": "Por dentro do app",
+    "title": "Round a round",
+    "label": "Telas do app",
+    "pause": "Pausar apresentação",
+    "play": "Reproduzir apresentação",
+    "alt": "Tela do app Unlxck: {title}",
+    "slides": {
+      "today": {
+        "title": "A decisão de hoje",
+        "body": "Faça o check-in e saiba com que intensidade treinar hoje."
+      },
+      "plan": {
+        "title": "Seu camp",
+        "body": "Um plano em fases até a noite da luta."
+      },
+      "timer": {
+        "title": "Conduza a sessão",
+        "body": "Rounds, descanso e o que vem depois, sem perder a conta."
+      },
+      "log": {
+        "title": "Registre o sparring",
+        "body": "Rounds, esforço e notas em segundos."
+      },
+      "rehab": {
+        "title": "Treine com lesão",
+        "body": "Reabilitação por etapas junto com seu treino."
+      },
+      "weight": {
+        "title": "Bata o peso",
+        "body": "Sua tendência até a luta, com alerta em cortes bruscos."
+      },
+      "fightIq": {
+        "title": "Fight IQ",
+        "body": "Algumas decisões de luta rápidas todo dia."
+      },
+      "coach": {
+        "title": "Seu treinador por dentro",
+        "body": "Check-ins, alertas e sessões de cada lutador."
+      },
+      "import": {
+        "title": "O programa do seu treinador",
+        "body": "Importe um PDF ou uma captura e treine com ele."
+      }
+    }
+  },
   "Auth": {
     "continueGoogle": "Continuar com Google",
     "continueEmail": "Continuar com e-mail",

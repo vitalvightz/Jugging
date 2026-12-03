@@ -104,6 +104,52 @@
     "coachPrompt": "Coaching fighters?",
     "coachLink": "Start as a coach"
   },
+  "Showcase": {
+    "kicker": "Inside the app",
+    "title": "Round by Round",
+    "label": "App screens",
+    "pause": "Pause slideshow",
+    "play": "Play slideshow",
+    "alt": "Unlxck app screen: {title}",
+    "slides": {
+      "today": {
+        "title": "Today's call",
+        "body": "Check in and know how hard to train today."
+      },
+      "plan": {
+        "title": "Your fight camp",
+        "body": "A plan phased back from fight night."
+      },
+      "timer": {
+        "title": "Run the session",
+        "body": "Rounds, rest and what's next, without losing count."
+      },
+      "log": {
+        "title": "Log sparring",
+        "body": "Rounds, effort and notes in seconds."
+      },
+      "rehab": {
+        "title": "Train around injury",
+        "body": "Staged rehab alongside your training."
+      },
+      "weight": {
+        "title": "Make weight",
+        "body": "Your trend to fight night, with steep cuts flagged."
+      },
+      "fightIq": {
+        "title": "Fight IQ",
+        "body": "A quick set of fight decisions every day."
+      },
+      "coach": {
+        "title": "Your coach, in the loop",
+        "body": "Check-ins, flags and sessions for every fighter."
+      },
+      "import": {
+        "title": "Your coach's programme",
+        "body": "Import a PDF or screenshot and train from it."
+      }
+    }
+  },
   "Auth": {
     "continueGoogle": "Continue with Google",
     "continueEmail": "Continue with email",
