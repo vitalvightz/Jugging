@@ -100,7 +100,9 @@
     "tool2Body": "Log an injury and follow staged rehab alongside your training.",
     "tool3Title": "Make weight",
     "tool3Body": "Track bodyweight towards fight night, with a flag on steep cuts.",
-    "finalTitle": "Your training starts here."
+    "finalTitle": "Your training starts here.",
+    "coachPrompt": "Coaching fighters?",
+    "coachLink": "Start as a coach"
   },
   "Auth": {
     "continueGoogle": "Continue with Google",

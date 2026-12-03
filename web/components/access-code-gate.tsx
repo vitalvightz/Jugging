@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { type CSSProperties, type ReactNode, useActionState, useEffect, useRef, useState } from "react";
 
 import { type AccessCodeState, submitAccessCode } from "@/app/signup/actions";
-import { JourneyAside, JourneyProgress } from "@/components/onboarding-journey";
+import { JourneyAside, JourneyProgress, type JourneyRole } from "@/components/onboarding-journey";
 import { UnlockGlitchText } from "@/components/unlock-glitch-text";
 import { usePrefersReducedMotion } from "@/lib/reduced-motion";
 
@@ -33,8 +33,9 @@ export function SignupAccess({
   codeShape,
   inviteRequired = false,
   loginHref,
+  role = "athlete",
   children,
-}: Readonly<{ unlocked: boolean; codeShape: CodeShape; inviteRequired?: boolean; loginHref: string; children: ReactNode }>) {
+}: Readonly<{ unlocked: boolean; codeShape: CodeShape; inviteRequired?: boolean; loginHref: string; role?: JourneyRole; children: ReactNode }>) {
   const reduceMotion = usePrefersReducedMotion();
   // Adjust state while rendering when access flips on (React's pattern for
   // reacting to a prop change), so the gate never flashes the form early.
@@ -52,7 +53,7 @@ export function SignupAccess({
   }, [celebrating, reduceMotion]);
 
   if (unlocked && !celebrating) return <>{children}</>;
-  return <AccessCodeGate codeShape={codeShape} granted={unlocked} inviteRequired={inviteRequired} loginHref={loginHref} />;
+  return <AccessCodeGate codeShape={codeShape} granted={unlocked} inviteRequired={inviteRequired} loginHref={loginHref} role={role} />;
 }
 
 function AccessCodeGate({
@@ -60,7 +61,8 @@ function AccessCodeGate({
   granted,
   inviteRequired,
   loginHref,
-}: Readonly<{ codeShape: CodeShape; granted: boolean; inviteRequired: boolean; loginHref: string }>) {
+  role,
+}: Readonly<{ codeShape: CodeShape; granted: boolean; inviteRequired: boolean; loginHref: string; role: JourneyRole }>) {
   const t = useTranslations("AccessGate");
   const authT = useTranslations("Auth");
   const [state, formAction, isPending] = useActionState<AccessCodeState, FormData>(submitAccessCode, {
@@ -107,9 +109,9 @@ function AccessCodeGate({
 
   return (
     <section className={`${authStyles.layout} ${authStyles.journey}`} aria-labelledby="access-title">
-      <JourneyAside step={1} />
+      <JourneyAside step={1} role={role} />
       <div className={`auth-card ${authStyles.content}`} data-granted={granted || undefined}>
-        <JourneyProgress step={1} />
+        <JourneyProgress step={1} role={role} />
         <div className={styles.header}>
           <div className={styles.mark} data-state={granted ? "granted" : "locked"} aria-hidden="true">
             <Image src="/brand/unlxck-logo.png" alt="" width={40} height={40} priority />

@@ -52,7 +52,9 @@
   align-content: start;
   gap: 24px;
   min-width: 0;
-  padding: 8px 4px 0;
+  /* Breathing room under the header; no side inset, so the hero lines up
+     with the preview and panels below it. */
+  padding: 24px 0 0;
 }
 
 .public-hero-motto {
@@ -211,8 +213,31 @@
 
 .public-hero-actions {
   display: grid;
+  gap: 16px;
   margin-top: 4px;
 }
+
+/* A quiet second door for coaches: opens signup with Coach already picked. */
+.public-hero-coach {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--type-body-sm);
+  line-height: 1.5;
+}
+
+.public-hero-coach a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(181, 18, 43, 0.8);
+  text-underline-offset: 4px;
+}
+
+.public-hero-coach a:hover { text-decoration-color: #ffffff; }
+.public-hero-coach a:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; border-radius: 4px; }
 
 .public-hero-cta {
   position: relative;
@@ -466,21 +491,22 @@
   overflow: hidden;
 }
 
-.public-today-card[data-phase="planned"] .public-today-collapse {
+.public-today-collapse[data-open="false"] {
   grid-template-rows: 0fr;
   opacity: 0;
 }
 
 /* The card's grid gap would leave a hole where the readiness call sits. */
-.public-today-card[data-phase="planned"] .public-today-decision-slot {
+.public-today-decision-slot[data-open="false"] {
   margin-top: calc(-1 * var(--space-2));
 }
 
-.public-today-card[data-phase="planned"] .public-today-block-slot.public-today-collapse {
+.public-today-block-slot.public-today-collapse[data-open="false"] {
   border-top-color: transparent;
 }
 
-.public-today-card[data-phase="planned"] .public-today-block-tag {
+/* Each row's tag appears only once that row has changed. */
+.public-today-block-row:not([data-changed]) .public-today-block-tag {
   opacity: 0;
   transform: scale(0.85);
 }
@@ -717,24 +743,25 @@
   }
 
   /* Planned → adjusted: the readiness call opens first, then each row
-     changes in turn (--step-delay is set per row). */
+     changes in turn. The component steps through these as state, so a row
+     shows its planned values until the moment it changes. */
   .public-today-collapse {
     transition:
-      grid-template-rows 800ms var(--public-ease) var(--step-delay, 0ms),
-      margin-top 800ms var(--public-ease) var(--step-delay, 0ms),
-      opacity 600ms ease var(--step-delay, 0ms),
-      border-color 600ms ease var(--step-delay, 0ms);
+      grid-template-rows 700ms var(--public-ease),
+      margin-top 700ms var(--public-ease),
+      opacity 500ms ease,
+      border-color 500ms ease;
   }
 
-  .public-today-card[data-phase="adjusted"] .public-today-block-tag {
+  .public-today-block-tag {
     transition:
-      opacity 600ms ease var(--step-delay, 0ms),
-      transform 700ms var(--public-ease) var(--step-delay, 0ms);
+      opacity 500ms ease,
+      transform 600ms var(--public-ease);
   }
 
-  .public-today-card[data-phase="adjusted"] .public-today-block-row[data-change] .public-today-block-glyph,
-  .public-today-card[data-phase="adjusted"] .public-today-block-row[data-change] .public-today-block-dose {
-    animation: public-tick 700ms var(--public-ease) var(--step-delay, 0ms) both;
+  .public-today-block-row[data-change] .public-today-block-glyph,
+  .public-today-block-row[data-change] .public-today-block-dose {
+    animation: public-tick 500ms var(--public-ease) both;
   }
 
   /* Benefit icons draw in once, when the list is first seen. */
@@ -916,8 +943,10 @@
     padding-top: 24px;
   }
 
+  /* Both columns start on the same line: the motto sits level with the
+     preview's kicker instead of floating to the middle. */
   .public-hero {
-    align-content: center;
+    align-content: start;
     gap: 24px;
     padding: 0;
   }
@@ -927,7 +956,7 @@
   }
 
   .public-preview {
-    align-content: center;
+    align-content: start;
   }
 
   .public-flex,

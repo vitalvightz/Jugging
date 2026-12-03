@@ -100,7 +100,9 @@
     "tool2Body": "Registra una lesión y sigue una rehabilitación por fases.",
     "tool3Title": "Da el peso",
     "tool3Body": "Controla tu peso hacia la pelea, con aviso en cortes bruscos.",
-    "finalTitle": "Tu entrenamiento empieza aquí."
+    "finalTitle": "Tu entrenamiento empieza aquí.",
+    "coachPrompt": "¿Entrenas peleadores?",
+    "coachLink": "Empieza como entrenador"
   },
   "Auth": {
     "continueGoogle": "Continuar con Google",

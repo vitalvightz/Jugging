@@ -908,6 +908,10 @@ export default function HomePage() {
         </p>
         <div className="public-hero-actions public-rise" style={riseDelay(210)}>
           {getStartedLink}
+          <p className="public-hero-coach">
+            {publicT("coachPrompt")}{" "}
+            <Link href="/signup?role=coach">{publicT("coachLink")}</Link>
+          </p>
         </div>
       </section>
 
