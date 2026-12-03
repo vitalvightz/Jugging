@@ -61,10 +61,13 @@ export function AuthForm({
   mode,
   footerSlot,
   returnHref,
+  initialAccountType = "athlete",
 }: {
   mode: "signup" | "login";
   footerSlot?: ReactNode;
   returnHref?: string | null;
+  /** Signup only: the role picked on arrival (/signup?role=coach). Still changeable. */
+  initialAccountType?: "athlete" | "coach";
 }) {
   const t = useTranslations("Auth");
   const router = useRouter();
@@ -95,7 +98,7 @@ export function AuthForm({
     fadeNavigate(() => router.replace(href));
   };
   const [showEmail, setShowEmail] = useState(false);
-  const [accountType, setAccountType] = useState<"athlete" | "coach">("athlete");
+  const [accountType, setAccountType] = useState<"athlete" | "coach">(initialAccountType);
   const [isGooglePending, setIsGooglePending] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

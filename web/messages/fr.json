@@ -114,7 +114,9 @@
     "tool2Body": "Note une blessure et suis une rééducation par étapes.",
     "tool3Title": "Fais le poids",
     "tool3Body": "Suis ton poids jusqu’au combat, avec alerte sur les coupes sévères.",
-    "finalTitle": "Ton entraînement commence ici."
+    "finalTitle": "Ton entraînement commence ici.",
+    "coachPrompt": "Tu entraînes des combattants ?",
+    "coachLink": "Commencer en tant que coach"
   },
   "Auth": {
     "continueGoogle": "Continuer avec Google",

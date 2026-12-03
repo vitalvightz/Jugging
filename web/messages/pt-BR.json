@@ -114,7 +114,9 @@
     "tool2Body": "Registre uma lesão e siga uma reabilitação em etapas.",
     "tool3Title": "Bata o peso",
     "tool3Body": "Acompanhe seu peso até a luta, com alerta em cortes bruscos.",
-    "finalTitle": "Seu treino começa aqui."
+    "finalTitle": "Seu treino começa aqui.",
+    "coachPrompt": "Treina lutadores?",
+    "coachLink": "Comece como treinador"
   },
   "Auth": {
     "continueGoogle": "Continuar com Google",

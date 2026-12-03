@@ -114,7 +114,9 @@
     "tool2Body": "Registra un infortunio e segui una riabilitazione a fasi.",
     "tool3Title": "Rientra nel peso",
     "tool3Body": "Monitora il peso verso l’incontro, con avviso sui tagli drastici.",
-    "finalTitle": "Il tuo allenamento inizia qui."
+    "finalTitle": "Il tuo allenamento inizia qui.",
+    "coachPrompt": "Alleni atleti?",
+    "coachLink": "Inizia come coach"
   },
   "Auth": {
     "continueGoogle": "Continua con Google",

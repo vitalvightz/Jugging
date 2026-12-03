@@ -36,3 +36,16 @@ test("coach signup choice is accessible on mobile", async ({
     ),
   ).toEqual([]);
 });
+
+test("the home page's coach link opens signup with Coach picked", async ({ page, baseURL }) => {
+  await isolateFromNetwork(page, baseURL!);
+  await grantSignupAccess(page, baseURL!);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("link", { name: "Start as a coach" }).click();
+  await expect(page).toHaveURL(/\/signup\?role=coach$/);
+  await expect(page.getByRole("radio", { name: "Coach", exact: true })).toBeChecked();
+  // Still changeable.
+  await page.getByRole("radio", { name: "Athlete", exact: true }).check();
+  await expect(page.getByRole("radio", { name: "Coach", exact: true })).not.toBeChecked();
+});
