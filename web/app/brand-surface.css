@@ -1117,25 +1117,39 @@ html[data-app-surface="brand"] .panel.loading-card {
   white-space: nowrap;
 }
 
-.public-showcase-pause {
+.public-showcase-arrows {
+  display: flex;
+  gap: 8px;
+}
+
+.public-showcase-arrow {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: 1px solid var(--public-border-strong);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.04);
   color: #ffffff;
   cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
 }
 
-.public-showcase-pause:hover {
+.public-showcase-arrow:hover {
+  border-color: rgba(255, 255, 255, 0.28);
   background: rgba(255, 255, 255, 0.09);
 }
 
-.public-showcase-pause:focus-visible {
+.public-showcase-arrow:active {
+  transform: scale(0.94);
+}
+
+.public-showcase-arrow:focus-visible {
   outline: 2px solid #ffffff;
   outline-offset: 2px;
 }

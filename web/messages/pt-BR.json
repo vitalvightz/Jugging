@@ -108,8 +108,8 @@
     "kicker": "Por dentro do app",
     "title": "Round a round",
     "label": "Telas do app",
-    "pause": "Pausar apresentação",
-    "play": "Reproduzir apresentação",
+    "previous": "Tela anterior",
+    "next": "Próxima tela",
     "alt": "Tela do app Unlxck: {title}",
     "slides": {
       "today": {

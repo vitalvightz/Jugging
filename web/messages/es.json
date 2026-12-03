@@ -108,8 +108,8 @@
     "kicker": "Dentro de la app",
     "title": "Asalto a asalto",
     "label": "Pantallas de la app",
-    "pause": "Pausar presentación",
-    "play": "Reproducir presentación",
+    "previous": "Pantalla anterior",
+    "next": "Pantalla siguiente",
     "alt": "Pantalla de la app Unlxck: {title}",
     "slides": {
       "today": {

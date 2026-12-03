@@ -108,8 +108,8 @@
     "kicker": "Dentro l’app",
     "title": "Round dopo round",
     "label": "Schermate dell’app",
-    "pause": "Metti in pausa la presentazione",
-    "play": "Avvia la presentazione",
+    "previous": "Schermata precedente",
+    "next": "Schermata successiva",
     "alt": "Schermata dell’app Unlxck: {title}",
     "slides": {
       "today": {

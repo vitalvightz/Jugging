@@ -46,9 +46,10 @@ function usePageVisible() {
 
 /**
  * The landing's app slideshow: real screens in a phone frame, one at a time.
- * It plays on its own while on screen, and pauses on hover, on keyboard focus,
- * in a hidden tab, or with the pause button. Under reduced motion it never
- * advances by itself. The screen titles are a tab list, so every screen can
+ * It plays on its own while on screen, and holds on hover, on keyboard focus
+ * or in a hidden tab. Arrows, the tabs and swipes move back and forth by hand,
+ * and each move gives the new screen its full time. Under reduced motion it
+ * never advances by itself. The screen titles are a tab list, so every screen can
  * be picked directly; on phones the tabs show as progress segments and the
  * caption sits under the phone.
  */
@@ -62,7 +63,6 @@ export function LandingShowcase({ slides = SHOWCASE_SLIDES }: Readonly<{ slides?
   // Bumped on every change of screen, so the progress bar restarts even when
   // the same screen is picked again.
   const [round, setRound] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const remaining = useRef(SHOWCASE_SLIDE_MS);
@@ -70,7 +70,7 @@ export function LandingShowcase({ slides = SHOWCASE_SLIDES }: Readonly<{ slides?
   const swipeFrom = useRef<number | null>(null);
 
   const count = slides.length;
-  const playing = count > 1 && !reduceMotion && !paused && !hovered && !focused && inView === true && pageVisible;
+  const playing = count > 1 && !reduceMotion && !hovered && !focused && inView === true && pageVisible;
 
   const go = (index: number) => {
     setActive(((index % count) + count) % count);
@@ -190,21 +190,19 @@ export function LandingShowcase({ slides = SHOWCASE_SLIDES }: Readonly<{ slides?
               );
             })}
           </div>
-          {count > 1 && !reduceMotion ? (
-            <button
-              type="button"
-              className="public-showcase-pause"
-              aria-label={paused ? t("play") : t("pause")}
-              onClick={() => setPaused((value) => !value)}
-            >
-              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-                {paused ? (
-                  <path d="M4.5 2.8v10.4L13 8z" fill="currentColor" />
-                ) : (
-                  <path d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z" fill="currentColor" />
-                )}
-              </svg>
-            </button>
+          {count > 1 ? (
+            <div className="public-showcase-arrows">
+              <button type="button" className="public-showcase-arrow" aria-label={t("previous")} onClick={() => go(active - 1)}>
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                  <path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+              <button type="button" className="public-showcase-arrow" aria-label={t("next")} onClick={() => go(active + 1)}>
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                  <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            </div>
           ) : null}
         </div>
       </div>

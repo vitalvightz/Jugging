@@ -108,8 +108,8 @@
     "kicker": "Dans l’appli",
     "title": "Round après round",
     "label": "Écrans de l’appli",
-    "pause": "Mettre le diaporama en pause",
-    "play": "Lancer le diaporama",
+    "previous": "Écran précédent",
+    "next": "Écran suivant",
     "alt": "Écran de l’appli Unlxck : {title}",
     "slides": {
       "today": {

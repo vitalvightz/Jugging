@@ -59,7 +59,7 @@ async function mount(list: readonly ShowcaseSlide[] = slides) {
     selected: () => container.querySelector('[role="tab"][aria-selected="true"]')?.textContent ?? null,
     visibleImage: () => container.querySelector('img[data-active="true"]')?.getAttribute("alt") ?? null,
     tab: (name: string) => Array.from(container.querySelectorAll<HTMLButtonElement>('[role="tab"]')).find((tab) => tab.textContent?.startsWith(name))!,
-    pause: () => container.querySelector<HTMLButtonElement>(".public-showcase-pause")!,
+    arrow: (name: string) => container.querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`)!,
     cleanup: () => { act(() => root.unmount()); container.remove(); },
   };
 }
@@ -110,21 +110,21 @@ test("picking a screen shows it and gives it its full time", async (t) => {
   }
 });
 
-test("the pause button stops it, and play resumes with the time that was left", async (t) => {
+test("the arrows go back and forth, wrap around, and give each screen its full time", async (t) => {
   const tick = useMockClock(t);
   const ui = await mount();
   try {
-    tick(2000);
-    assert.equal(ui.pause().getAttribute("aria-label"), "Pause slideshow");
-    act(() => ui.pause().click());
-    assert.equal(ui.pause().getAttribute("aria-label"), "Play slideshow");
-    tick(SHOWCASE_SLIDE_MS * 3);
-    assert.match(ui.selected()!, /^Today's call/, "stays put while paused");
-    act(() => ui.pause().click());
-    tick(SHOWCASE_SLIDE_MS - 2000 - 1);
+    act(() => ui.arrow("Previous screen").click());
+    assert.match(ui.selected()!, /^Run the session/, "back from the first wraps to the last");
+    act(() => ui.arrow("Next screen").click());
     assert.match(ui.selected()!, /^Today's call/);
-    tick(1);
+    tick(SHOWCASE_SLIDE_MS - 1000);
+    act(() => ui.arrow("Next screen").click());
     assert.match(ui.selected()!, /^Your fight camp/);
+    tick(SHOWCASE_SLIDE_MS - 1);
+    assert.match(ui.selected()!, /^Your fight camp/);
+    tick(1);
+    assert.match(ui.selected()!, /^Run the session/, "keeps playing after a manual move");
   } finally {
     ui.cleanup();
   }

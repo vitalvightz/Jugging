@@ -108,8 +108,8 @@
     "kicker": "Inside the app",
     "title": "Round by Round",
     "label": "App screens",
-    "pause": "Pause slideshow",
-    "play": "Play slideshow",
+    "previous": "Previous screen",
+    "next": "Next screen",
     "alt": "Unlxck app screen: {title}",
     "slides": {
       "today": {
