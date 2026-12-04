@@ -43,28 +43,27 @@ test("the product preview shows a concrete adapted session with a reason", () =>
   assert.ok(copy.example.length > 0, "preview must be labelled as an example");
 });
 
-test("the benefits section groups every capability into three benefits", () => {
+test("the benefits section covers what the tour doesn't show", () => {
   const titles = [1, 2, 3].map((index) => copy[`benefit${index}Title` as keyof typeof copy]);
-  assert.deepEqual(titles, ["Build your edge", "Adjust your game plan", "Bank the work"]);
+  assert.deepEqual(titles, ["Build your edge", "Bring your coach's plan", "Explore the library"]);
   const bodies = [copy.benefit1Body, copy.benefit2Body, copy.benefit3Body].join(" ").toLowerCase();
-  for (const capability of ["personalised s&c plans", "your own sessions", "check in", "recovery-based", "customise your workouts", "sparring", "library"]) {
-    assert.ok(bodies.includes(capability), `benefits should still cover "${capability}"`);
+  for (const capability of ["personalised s&c plans", "your own sessions", "pdf", "screenshot", "rehab", "add them to your sessions"]) {
+    assert.ok(bodies.includes(capability), `benefits should cover "${capability}"`);
   }
 });
 
-test("each benefit and tool stays a short, scannable line", () => {
-  for (const prefix of ["benefit", "tool"]) {
-    for (const index of [1, 2, 3]) {
-      const body = copy[`${prefix}${index}Body` as keyof typeof copy];
-      assert.ok(body.length <= 80, `${prefix}${index}Body should fit about two lines on a phone: ${body}`);
-    }
+test("the Today preview explains check-in adjustments", () => {
+  const lead = copy.previewLead.toLowerCase();
+  for (const capability of ["check in", "recovery-based", "customise your workouts"]) {
+    assert.ok(lead.includes(capability), `preview lead should cover "${capability}"`);
   }
 });
 
-test("the tools panel names the round timer, injuries and weight", () => {
-  const titles = [1, 2, 3].map((index) => copy[`tool${index}Title` as keyof typeof copy]);
-  assert.deepEqual(titles, ["Run the rounds", "Train around injury", "Make weight"]);
-  assert.ok(copy.tool1Body.includes("halfway") && copy.tool1Body.includes("10-second"), "timer names its warnings");
+test("each benefit stays a short, scannable line", () => {
+  for (const index of [1, 2, 3]) {
+    const body = copy[`benefit${index}Body` as keyof typeof copy];
+    assert.ok(body.length <= 80, `benefit${index}Body should fit about two lines on a phone: ${body}`);
+  }
 });
 
 test("the closing CTA fits athletes who only want to track", () => {

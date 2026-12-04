@@ -252,42 +252,23 @@ function OverviewRiskWatch({ risks = [] }: { risks?: TodayCommandView["risk_watc
 // Staggers the landing entrance: each element fades up after its own delay.
 const riseDelay = (ms: number) => ({ "--rise-delay": `${ms}ms` }) as CSSProperties;
 
-// Line icons for the three landing benefits: build (calendar), adapt
-// (sliders), track (bar chart). Decorative; the headings carry the meaning.
-// Their parts carry classes so each draws in once when the list is seen.
+// Line icons for the three landing benefits: build (calendar), bring your
+// coach's plan (page with an arrow in), library (open book). Decorative; the
+// headings carry the meaning. Parts carry classes so each draws in once when
+// the list is seen.
 const LANDING_BENEFIT_ICONS: ReactNode[] = [
   <svg key="build" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <rect className="icon-draw" pathLength={1} x="3.5" y="5" width="17" height="15" rx="2.5" />
     <path className="icon-draw" pathLength={1} d="M3.5 10h17M8 3v4M16 3v4" />
     <path className="icon-fade" d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01" strokeWidth="2.2" />
   </svg>,
-  <svg key="adapt" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-    <path d="M4 6h16M4 12h16M4 18h16" opacity="0.45" />
-    <path className="icon-knob icon-knob-1" d="M15 4v4" />
-    <path className="icon-knob icon-knob-2" d="M9 10v4" />
-    <path className="icon-knob icon-knob-3" d="M17 16v4" />
+  <svg key="import" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path className="icon-draw" pathLength={1} d="M14 3H7a2.5 2.5 0 0 0-2.5 2.5v13A2.5 2.5 0 0 0 7 21h10a2.5 2.5 0 0 0 2.5-2.5V8.5L14 3Z" />
+    <path className="icon-fade" d="M14 3v5.5h5.5M12 11v6M9.5 14.5 12 17l2.5-2.5" />
   </svg>,
-  <svg key="track" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-    <path className="icon-bar icon-bar-1" d="M7 19v-5" />
-    <path className="icon-bar icon-bar-2" d="M12 19V9" />
-    <path className="icon-bar icon-bar-3" d="M17 19V5" />
-  </svg>,
-];
-
-// Line icons for the in-your-corner tools: round timer (stopwatch), injury
-// (bandage), weight (scale). Same draw-in parts as the benefit icons.
-const LANDING_TOOL_ICONS: ReactNode[] = [
-  <svg key="timer" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <circle className="icon-draw" pathLength={1} cx="12" cy="13.5" r="7.5" />
-    <path className="icon-fade" d="M10 2.5h4M12 2.5V6M12 13.5l3-3M18.5 6.5 20 5" />
-  </svg>,
-  <svg key="injury" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <rect className="icon-draw" pathLength={1} x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-45 12 12)" />
-    <path className="icon-fade" d="M10.5 10.5h.01M13.5 10.5h.01M10.5 13.5h.01M13.5 13.5h.01" strokeWidth="2.2" />
-  </svg>,
-  <svg key="weight" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <rect className="icon-draw" pathLength={1} x="3.5" y="3.5" width="17" height="17" rx="4" />
-    <path className="icon-fade" d="M8 9.5a5 5 0 0 1 8 0M12 9.5l1.5-2" />
+  <svg key="library" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path className="icon-draw" pathLength={1} d="M12 6.5C10 5 7 4.5 3.5 5v13.5C7 18 10 18.5 12 20c2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z" />
+    <path className="icon-fade" d="M12 6.5V20" />
   </svg>,
 ];
 
@@ -297,11 +278,6 @@ export default function HomePage() {
     title: publicT(`benefit${index}Title`),
     body: publicT(`benefit${index}Body`),
     icon: LANDING_BENEFIT_ICONS[index - 1],
-  }));
-  const landingTools = [1, 2, 3].map((index) => ({
-    title: publicT(`tool${index}Title`),
-    body: publicT(`tool${index}Body`),
-    icon: LANDING_TOOL_ICONS[index - 1],
   }));
   const heroLine2 = publicT("heroLine2");
   // English "Lxcked in." glitches its X once, echoing the motto; other
@@ -923,7 +899,8 @@ export default function HomePage() {
         <div className="public-section-head public-rise" style={riseDelay(260)}>
           <p className="kicker">{publicT("previewKicker")}</p>
           <h2 id="public-preview-heading">{publicT("previewTitle")}</h2>
-          <p className="public-preview-lead">{publicT("benefit2Body")}</p>
+          <p className="public-preview-lead">{publicT("previewLead")}</p>
+          <span className="public-preview-stencil" aria-hidden="true">Unlxck</span>
         </div>
         <LandingPreviewCard className="public-rise" style={riseDelay(330)} />
       </section>
@@ -933,13 +910,6 @@ export default function HomePage() {
         kicker={publicT("flexKicker")}
         title={publicT("flexTitle")}
         items={landingBenefits}
-      />
-
-      <LandingFeaturePanel
-        id="public-tools"
-        kicker={publicT("toolsKicker")}
-        title={publicT("toolsTitle")}
-        items={landingTools}
       />
 
       <section className="public-final-cta public-reveal" aria-labelledby="public-final-cta-heading">

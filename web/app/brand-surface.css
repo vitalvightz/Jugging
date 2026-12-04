@@ -609,15 +609,6 @@
   stroke-dashoffset: 0;
 }
 
-.public-flex-icon .icon-knob,
-.public-flex-icon .icon-bar {
-  transform-box: fill-box;
-}
-
-.public-flex-icon .icon-bar {
-  transform-origin: 50% 100%;
-}
-
 .public-flex-item:nth-child(2) { --icon-delay: 140ms; }
 .public-flex-item:nth-child(3) { --icon-delay: 280ms; }
 
@@ -641,12 +632,6 @@
   color: var(--text-muted);
   font-size: var(--type-body);
   line-height: 1.5;
-}
-
-/* Back-to-back panels (Beyond the Bell, In Your Corner) read as one pair,
-   so the second sits close under the first instead of a full section gap. */
-.public-flex + .public-flex {
-  margin-top: -40px;
 }
 
 /* Closing banner */
@@ -741,9 +726,7 @@
 
   /* Benefit icons draw in once, when the list is first seen. */
   .public-flex-list[data-seen="false"] .icon-draw { stroke-dashoffset: 1; }
-  .public-flex-list[data-seen="false"] .icon-fade,
-  .public-flex-list[data-seen="false"] .icon-bar,
-  .public-flex-list[data-seen="false"] .icon-knob { opacity: 0; }
+  .public-flex-list[data-seen="false"] .icon-fade { opacity: 0; }
 
   .public-flex-list[data-seen="true"] .icon-draw {
     animation: icon-draw 700ms var(--public-ease) var(--icon-delay, 0ms) both;
@@ -753,18 +736,6 @@
     animation: public-fade 300ms ease calc(var(--icon-delay, 0ms) + 500ms) both;
   }
 
-  .public-flex-list[data-seen="true"] .icon-knob {
-    animation: icon-knob 700ms var(--public-ease) var(--icon-delay, 0ms) both;
-  }
-
-  .public-flex-list[data-seen="true"] .icon-knob-2 { --knob-from: 7px; }
-
-  .public-flex-list[data-seen="true"] .icon-bar {
-    animation: icon-bar 520ms var(--public-ease) var(--icon-delay, 0ms) both;
-  }
-
-  .public-flex-list[data-seen="true"] .icon-bar-2 { animation-delay: calc(var(--icon-delay, 0ms) + 90ms); }
-  .public-flex-list[data-seen="true"] .icon-bar-3 { animation-delay: calc(var(--icon-delay, 0ms) + 180ms); }
 
   /* "Lxcked in.": the X tears as soon as the headline lands, then fades to
      white once the tear has passed. */
@@ -823,28 +794,6 @@
   to { stroke-dashoffset: 0; }
 }
 
-@keyframes icon-knob {
-  from {
-    opacity: 0;
-    transform: translateX(var(--knob-from, -7px));
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes icon-bar {
-  from {
-    opacity: 0;
-    transform: scaleY(0);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @keyframes hero-x-settle {
   from {
     color: #e0354f;
@@ -878,10 +827,6 @@
 @media (min-width: 640px) {
   .public-landing {
     gap: 72px;
-  }
-
-  .public-flex + .public-flex {
-    margin-top: -56px;
   }
 
   .public-hero-actions {
@@ -958,6 +903,12 @@
     border-left: 1px solid rgba(255, 255, 255, 0.07);
   }
 
+  /* The Today section sits 64px under the tour's feature bar, not the full
+     112px section gap, so no empty band opens between them. */
+  .public-preview {
+    margin-top: -48px;
+  }
+
   .public-final-cta {
     /* The grid contributes 112px: leave 80px before the final action. */
     margin-top: -32px;
@@ -968,10 +919,6 @@
     /* 32px margin + 16px inset = 48px from CTA to disclaimer text. */
     margin-top: 32px;
     padding-top: 16px;
-  }
-
-  .public-flex + .public-flex {
-    margin-top: -92px;
   }
 
 }
@@ -1277,6 +1224,37 @@ html[data-app-surface="brand"] .panel.loading-card {
   transform: rotate(-4deg);
 }
 .public-preview-lead { max-width: 32ch; margin: 0; color: var(--text-secondary); line-height: 1.55; }
+/* A big slanted UNLXCK under the Today heading fills the left column beside
+   the card on wider screens, in the same cut-stencil style as the tour's
+   Plan / Adapt / Train / Repeat. Decorative; phones leave it out. */
+.public-preview-stencil { display: none; }
+@media (min-width: 700px) {
+  .public-preview-stencil {
+    display: block;
+    width: fit-content;
+    margin: clamp(10px, 2vw, 28px) 0 0 -.04em;
+    padding-right: .12em;
+    transform: rotate(-7deg) skewX(-8deg);
+    transform-origin: left bottom;
+    color: #c4bcb9;
+    opacity: .2;
+    font: italic 800 clamp(84px, 11.5vw, 172px)/.82 "Barlow Condensed", Impact, sans-serif;
+    letter-spacing: -.02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+    mask-image: repeating-linear-gradient(167deg, black 0 26px, transparent 26px 29px, black 29px 42px);
+  }
+  .public-preview-stencil::after {
+    content: "";
+    display: block;
+    height: clamp(4px, .5vw, 7px);
+    margin: .08em 0 0 32%;
+    background: #ec3455;
+    transform: rotate(-3deg);
+  }
+}
 @media (min-width: 700px) {
   .landing-tour {
     grid-template-columns: var(--campaign-gutter) minmax(0, 1.1fr) minmax(0, 1fr) var(--campaign-gutter);
