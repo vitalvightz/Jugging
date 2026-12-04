@@ -380,7 +380,8 @@ def test_training_clearance_allows_technical_but_not_hard_headline_only_day(cont
     if scopes:
         report(context, scopes)
     live = view(context).live_prescription
-    allowed = scopes == CONTACT or (scopes == TRAIN and headline != "Hard sparring")
+    allowed = (headline == "Light Combat / Technical" or scopes == CONTACT
+               or (scopes == TRAIN and headline == "Technical sparring"))
     assert (live["safety_hold"] or live["rehab_only"]) != allowed
     if allowed:
         assert live["session"]["session_id"] == DAY

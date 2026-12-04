@@ -215,7 +215,7 @@ def test_urgent_missing_and_shadow_outcomes_are_explicit(reviewed):
     assert reconcile_session_prescription(None, decisions=[decision], plan_id=PLAN, training_day=DAY) is None
 
 
-def test_new_injury_gets_rehab_on_rest_day_and_unknown_training_is_held(reviewed):
+def test_new_injury_gets_rehab_on_rest_day_and_unknown_training_stays_available(reviewed):
     decision = decide(reviewed)
     snapshot = reconcile_session_prescription(None, decisions=[decision], plan_id=PLAN, training_day=DAY)
     assert snapshot["session"]["session_id"].startswith(f"rehab-{DAY}-")
@@ -224,11 +224,12 @@ def test_new_injury_gets_rehab_on_rest_day_and_unknown_training_is_held(reviewed
     assert "training_hold_reason" not in snapshot
     unknown = {"session_id": "s-1", "blocks": [{"block_id": "b-1", "block_type": "strength"}]}
     original = deepcopy(unknown)
-    held = reconcile_session_prescription(unknown, decisions=[decision], plan_id=PLAN, training_day=DAY)
-    assert not held["safety_hold"] and held["changes"][0]["action"] == "held"
-    assert held["rehab_only"] and held["held_session_id"] == "s-1"
-    assert held["training_hold_reason"]
-    assert all(block.get("policy_id") for block in held["session"]["blocks"])
+    live = reconcile_session_prescription(unknown, decisions=[decision], plan_id=PLAN, training_day=DAY)
+    assert not live["safety_hold"] and not live["rehab_only"]
+    assert live["session"]["session_id"] == "s-1"
+    assert live["session"]["blocks"][0] == original["blocks"][0]
+    assert "unavailable" in live["training_details_caution"]
+    assert any(block.get("policy_id") for block in live["session"]["blocks"])
     assert unknown == original
 
 
@@ -731,26 +732,33 @@ def test_rehab_replacement_does_not_borrow_held_training_coaching(reviewed):
     assert replacement["effective_load"] == "reduced"
 
 
-def test_today_explains_the_rehab_replacement_instead_of_stored_green(reviewed, monkeypatch):
+@pytest.mark.parametrize("conflict", [False, True])
+def test_today_distinguishes_missing_training_details_from_a_rehab_replacement(reviewed, monkeypatch, conflict):
     policy, bank, injury = reviewed
     store = FakeStore()
     store.injury_flags[ATHLETE] = [injury]
+    block = {"block_id": "b", "block_type": "strength"}
+    if conflict:
+        block["mechanical_load_regions"] = ["ankle"]
     store.plans[PLAN] = {"id": PLAN, "athlete_id": ATHLETE, "status": "ready", "created_at": "2026-09-01T00:00:00Z",
         "structured_plan": {"weeks": [{"phase_label": "GPP", "days": [{"date": DAY, "day_type": "moderate",
-            "sessions": [{"session_id": "strength", "session_type": "strength", "blocks": [{"block_id": "b", "block_type": "strength"}]}]}]}]}}
+            "sessions": [{"session_id": "strength", "session_type": "strength", "blocks": [block]}]}]}]}}
     store.set_active_plan_id(ATHLETE, PLAN)
     store.upsert_today_checkin(ATHLETE, {"plan_id": PLAN, "training_day": DAY, "recommendation_state": "train_as_planned", "pain": "none"})
     monkeypatch.setattr(today_service, "load_clinical_policies", lambda: (policy,))
     monkeypatch.setattr(today_service, "get_rehab_bank", lambda: bank)
     view = today_service.build_today_command_view(store, athlete_id=ATHLETE, athlete_timezone="UTC", now=NOW)
-    assert view.live_prescription["rehab_only"] and not view.live_prescription["safety_hold"]
-    assert view.today.decision_tier == "modify" and view.today.recommendation_state == "modify"
-    assert "loading details" in view.today.recommendation_reason
+    assert view.live_prescription["rehab_only"] is conflict
+    assert not view.live_prescription["safety_hold"]
+    assert not view.session_hold["held"]
+    assert view.today.decision_tier == "modify"
+    assert view.today.recommendation_state == "modify"
+    assert ("conflicts with" if conflict else "details are unavailable") in view.today.recommendation_reason
     assert store.get_today_checkin(ATHLETE, PLAN, DAY)["recommendation_state"] == "train_as_planned"
     live = view.live_prescription
     started = today_service.upsert_session_completion(store, athlete_id=ATHLETE, athlete_timezone="UTC", now=NOW,
         payload={"plan_id": PLAN, "session_id": live["session"]["session_id"], "status": "started", "prescription_revision": live["revision"]})
-    assert started["prescription_snapshot"]["session"]["session_type"] == "rehab"
+    assert started["prescription_snapshot"]["session"]["session_type"] == ("rehab" if conflict else "strength")
 
 
 @pytest.mark.parametrize("block_type", [
@@ -774,31 +782,51 @@ def test_no_contact_alone_does_not_hold_fitness_or_support_without_contact_metad
 
 @pytest.mark.parametrize("block_type", ["strength", "conditioning", "preparation", "mobility_activation", "cooldown_recovery"])
 @pytest.mark.parametrize("contact", ["controlled", "full", "unknown", {}, 1])
-def test_no_contact_still_holds_explicit_contact_or_unknown_demands(reviewed, contact, block_type):
+def test_no_contact_holds_explicit_contact_and_warns_on_unknown_demands(reviewed, contact, block_type):
     decision = decide(reviewed)
     decision["restrictions"] = {"blocked_regions": [], "blocked_tags": [], "contact_limit": "none"}
     block = {"block_id": "b", "block_type": block_type, "contact_level": contact}
     snapshot = reconcile_session_prescription({"session_id": "s", "blocks": [block]}, decisions=[decision], plan_id=PLAN, training_day=DAY)
-    assert snapshot["rehab_only"] and snapshot["changes"][0]["action"] == "held"
+    known_contact = contact in ("controlled", "full")
+    assert snapshot["rehab_only"] is known_contact
+    assert ("training_details_caution" in snapshot) is not known_contact
 
 
-@pytest.mark.parametrize("regions, held", [(["shoulder"], False), (["ankle"], True), (None, True)])
+@pytest.mark.parametrize("regions, held", [(["shoulder"], False), (["ankle"], True), (None, False)])
 @pytest.mark.parametrize("block_type", ["strength", "conditioning", "plyometric_power", "speed", "accessory", "mobility_activation", "preparation", "cooldown_recovery"])
 def test_non_contact_default_preserves_injury_loading_guard(reviewed, regions, held, block_type):
     block = {"block_id": "b", "block_type": block_type, "mechanical_load_regions": regions}
     snapshot = reconcile_session_prescription({"session_id": "s", "blocks": [block]}, decisions=[decide(reviewed)], plan_id=PLAN, training_day=DAY)
     assert snapshot["rehab_only"] is held
     assert bool(snapshot["changes"]) is held
+    assert ("training_details_caution" in snapshot) is (regions is None)
 
 
 @pytest.mark.parametrize("block_type", ["skill", "sparring", "unknown", None])
-@pytest.mark.parametrize("contact", ["controlled", "full", None])
-def test_no_contact_does_not_infer_partner_or_unknown_work_is_contact_free(reviewed, contact, block_type):
+@pytest.mark.parametrize("contact", ["controlled", "full", "unknown", None])
+def test_no_contact_enforces_sparring_and_warns_on_unknown_work(reviewed, contact, block_type):
     decision = decide(reviewed)
     decision["restrictions"] = {"blocked_regions": [], "blocked_tags": [], "contact_limit": "none"}
     block = {"block_id": "b", "block_type": block_type, "contact_level": contact}
     snapshot = reconcile_session_prescription({"session_id": "s", "session_type": "sparring", "blocks": [block]}, decisions=[decision], plan_id=PLAN, training_day=DAY)
-    assert snapshot["rehab_only"]
+    known_contact = contact in ("controlled", "full") or block_type == "sparring"
+    assert snapshot["rehab_only"] is known_contact
+    assert ("training_details_caution" in snapshot) is not known_contact
+
+
+@pytest.mark.parametrize("tags, caution, held", [
+    (["core_development"], True, False),
+    ([], False, False),
+    (["core_development", "restricted_movement"], False, True),
+    (["restricted_movement", None], False, True),
+])
+def test_core_metadata_does_not_hide_missing_movement_details(reviewed, tags, caution, held):
+    decision = decide(reviewed)
+    decision["restrictions"] = {"blocked_regions": [], "blocked_tags": ["restricted_movement"], "contact_limit": "full"}
+    block = {"block_id": "b", "block_type": "strength", "mechanical_load_regions": [], "tags": tags}
+    live = reconcile_session_prescription({"session_id": "s", "blocks": [block]}, decisions=[decision], plan_id=PLAN, training_day=DAY)
+    assert (live["safety_hold"] or live["rehab_only"]) is held
+    assert ("training_details_caution" in live) is caution
 
 
 def test_explicit_solo_skill_remains_available_under_no_contact(reviewed):

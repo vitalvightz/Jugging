@@ -992,6 +992,7 @@ _NEGATIVE_EXPOSURE_VALUES = frozenset({"none", "no", "false", "0", "off", "nil"}
 _CONTACT_FREE_VALUES = frozenset(
     {"no_contact", "non_contact", "contact_free", "zero_contact", "without_contact"}
 )
+_CONTACT_LEVEL_VALUES = frozenset({"controlled", "cooperative", "full", "live", "sparring"})
 _NO_IMPACT_VALUES = frozenset(
     {
         "low",
@@ -1222,9 +1223,14 @@ def _mapping_structured_exposure(
         fields = ("friction", "repeated_friction", "friction_level")
         positive_types = _FRICTION_EXPOSURE_TAGS
 
+    # An unrecognized contact level supplies no evidence of contact. Other
+    # declarations and executable wording can still identify partner work.
     field_states = [
         _structured_exposure_value(mapping.get(field), negative_values=negative_values)
         for field in fields
+        if field != "contact_level"
+        or (isinstance(mapping.get(field), str)
+            and _normalize_exposure_token(mapping[field]) in (negative_values | _CONTACT_LEVEL_VALUES))
     ]
     if any(value in negative_values for value in values) or False in field_states:
         return False

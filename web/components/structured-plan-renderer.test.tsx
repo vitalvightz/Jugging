@@ -14,7 +14,6 @@ import {
   StructuredPlanRenderer,
   weekStripCenterOffset,
 } from "./structured-plan-renderer";
-import { openBlockWeekIntent } from "@/lib/open-block";
 import { formatPlanLabel } from "@/lib/plan-labels";
 
 test("an exercise row's tag comes from its block type, never its name, and the name is kept", () => {
@@ -523,7 +522,7 @@ test("structured renderer normalizes legacy D0 event-day labels to D-0", () => {
   assert.equal(html.includes("D-0"), true);
 });
 
-test("open ongoing renderer uses renewable block labels instead of fight-camp phases", () => {
+test("open ongoing renderer keeps calendar weeks without legacy load stages", () => {
   const plan = {
     schema_version: "1.0",
     plan_metadata: { title: "Open Plan", sport: "boxing", plan_type: "fight_camp" },
@@ -538,9 +537,9 @@ test("open ongoing renderer uses renewable block labels instead of fight-camp ph
   const html = renderToStaticMarkup(<StructuredPlanRenderer plan={plan} openOngoing />);
 
   assert.equal(html.includes('aria-label="Training block weeks"'), true);
-  // The squares stay bare (W1 · progress); the selected week's intent names it.
+  // Calendar navigation does not imply a load stage.
   assert.equal(html.includes("cm-week-pill-phase"), false);
-  assert.equal(html.includes('<span class="sp-tag sp-accent">Baseline</span>'), true);
+  assert.doesNotMatch(html, /Baseline|Small progression|Highest controlled|Deload and reassess/);
   assert.equal(html.includes("Specific prep"), false);
   assert.equal(html.includes("General prep"), false);
   assert.equal(html.includes(">Taper<"), false);
@@ -2288,43 +2287,22 @@ const waveSession = {
   ],
 } satisfies StructuredSession;
 
-test("progression week: block cards display authored progression once and retain stop rules", () => {
+test("block cards keep conditional progression and ignore legacy scheduled deload cues", () => {
   const html = renderToStaticMarkup(
     <SessionCard
       session={waveSession}
       defaultOpenBlocks
-      openWeekIntent={openBlockWeekIntent(2)}
     />,
   );
 
   assert.equal(countOccurrences(html, "This week"), 0);
+  assert.doesNotMatch(html, /Drop to two working sets/);
   assert.equal(countOccurrences(html, "Add 2.5 kg when all sets feel crisp."), 1);
   assert.equal(html.includes(">Progress</span>"), true);
   // The stop-rule block keeps its safety aside and invents no generic bump.
   assert.equal(countOccurrences(html, "Stop when throw speed drops."), 1);
   assert.equal(html.includes(">Stop rule</span>"), true);
   assert.equal(html.includes("only if last week felt controlled"), false);
-});
-
-test("deload week: block cards use their own deload rule, never a progression", () => {
-  const html = renderToStaticMarkup(
-    <SessionCard
-      session={waveSession}
-      defaultOpenBlocks
-      openWeekIntent={openBlockWeekIntent(4)}
-    />,
-  );
-
-  // Only the block that carries a deload rule gets a week directive; the other
-  // block is left alone rather than told to halve sets it does not have.
-  assert.equal(countOccurrences(html, "This week"), 1);
-  assert.equal(
-    countOccurrences(html, "Drop to two working sets and keep the bar light."),
-    1,
-  );
-  assert.equal(html.includes("cut working sets roughly in half"), false);
-  assert.equal(html.includes("Add 2.5 kg when all sets feel crisp."), false);
-  assert.equal(html.includes(">Stop rule</span>"), true);
 });
 
 test("dated camp block cards display authored Progress", () => {
@@ -2335,27 +2313,6 @@ test("dated camp block cards display authored Progress", () => {
   assert.equal(html.includes("This week"), false);
   assert.equal(html.includes(">Progress</span>"), true);
   assert.equal(countOccurrences(html, "Add 2.5 kg when all sets feel crisp."), 1);
-});
-
-test("open plan week overview headlines the block-week intent", () => {
-  const plan = {
-    schema_version: "1.0",
-    plan_metadata: { title: "Open Plan", sport: "boxing", plan_type: "open_ongoing_system" },
-    weeks: [
-      { week_id: "wk-1", week_index: 1, days: [{ weekday: "Mon", day_type: "moderate", sessions: [] }] },
-      { week_id: "wk-2", week_index: 2, days: [] },
-      { week_id: "wk-3", week_index: 3, days: [] },
-      { week_id: "wk-4", week_index: 4, days: [] },
-    ],
-  } satisfies StructuredPlan;
-
-  const html = renderToStaticMarkup(<StructuredPlanRenderer plan={plan} openOngoing />);
-
-  // Week 1 is selected by default → baseline intent line in the overview.
-  assert.equal(html.includes("Run every dose as written and build consistency."), true);
-
-  const datedHtml = renderToStaticMarkup(<StructuredPlanRenderer plan={plan} />);
-  assert.equal(datedHtml.includes("Run every dose as written"), false);
 });
 
 // ---------------------------------------------------------------------------

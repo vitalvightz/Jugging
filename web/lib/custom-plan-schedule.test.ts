@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { customSchedulePrefill, prepareCustomSession, customScheduleIssues, savedRoundsFormat, customPlanError } from "./custom-plan-schedule";
-import { openBlockWeekIntent } from "./open-block";
 import type { MeResponse } from "./types";
 
 const onboarding = {
@@ -46,13 +45,6 @@ test("an explicit hard-sparring day type prefills even before its derived day li
   assert.deepEqual(customSchedulePrefill(me).map(s => [s.weekday, s.session_type]), [["Monday", "sparring"]]);
 });
 
-test("custom week overlay does not prescribe automatic progression or deload", () => {
-  for (let week = 1; week <= 4; week++) {
-    assert.match(openBlockWeekIntent(week, true)!.summary, /saved prescription/);
-    assert.doesNotMatch(openBlockWeekIntent(week, true)!.summary, /halve|half|cut|Progress again/);
-  }
-  assert.match(openBlockWeekIntent(4)!.summary, /half/); // existing AI presentation
-});
 
 
 

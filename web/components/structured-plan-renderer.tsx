@@ -69,11 +69,6 @@ import {
   type SessionDisplayStatus,
 } from "@/lib/camp-map";
 import {
-  openBlockWeekDirective,
-  openBlockWeekIntent,
-  type OpenBlockWeekIntent,
-} from "@/lib/open-block";
-import {
   isRehabBlock,
   isCalmRehabBlock,
   resolveBlockRehabLabel,
@@ -484,7 +479,6 @@ function useBlockPrescription(block: StructuredBlock, sourceCountdown?: string |
 
 export function BlockCard({
   block,
-  openWeekIntent,
   sourceCountdown,
   embedded = false,
   hideLeadCue = false,
@@ -494,9 +488,6 @@ export function BlockCard({
   hideInstructions = false,
 }: {
   block: StructuredBlock;
-  /** Development-block intent for an explicitly prescribed deload instruction.
-   * The validated rule remains visible once; dated camps pass no week intent. */
-  openWeekIntent?: OpenBlockWeekIntent | null;
   sourceCountdown?: string | null;
   /** Rendered inside an ExerciseRow, whose header already names the exercise. */
   embedded?: boolean;
@@ -529,11 +520,9 @@ export function BlockCard({
   const visibleCues = hideCues ? [] : allCues.slice(hideLeadCue ? 1 : 0)
     .filter(cue => !sourceVolume || !/^\s*\d+\s*[-–—]\s*\d+\s+(?:controlled\s+)?sets?\b/i.test(cue))
     .map(compactCoachLine);
-  const directive = openBlockWeekDirective(openWeekIntent, block);
-  // Display the validated AI instruction once; deload retains its own directive.
-  const weekDirective = directive?.usesProgressionRule ? null : directive;
+  // Display the validated AI instruction once.
   const adjustmentRules = [
-    ...(progression && openWeekIntent?.key !== "deload" ? [{ label: "Progress" as const, text: progression }] : []),
+    ...(progression ? [{ label: "Progress" as const, text: progression }] : []),
     ...(compactStopRule && !hideStopRule
       ? [{ label: "Stop rule" as const, text: compactStopRule }]
       : []),
@@ -640,12 +629,6 @@ export function BlockCard({
       ) : null}
       {prescriptionText && showMetricTiles ? <p className="sp-block-purpose">{prescriptionText}</p> : null}
       {block.notes && hasAthleteMetrics ? <p className="sp-block-purpose">{block.notes}</p> : null}
-      {weekDirective ? (
-        <p className="sp-block-aside sp-week-directive">
-          <span className="sp-stat-label">{weekDirective.label}</span>
-          {weekDirective.text}
-        </p>
-      ) : null}
       {visibleCues.length > 0 ? (
         <ul className="sp-cues">
           {visibleCues.map((cue, index) => (
@@ -840,7 +823,6 @@ export function ExerciseRow({
   block,
   open,
   onToggle,
-  openWeekIntent,
   sourceCountdown,
   detail = "inline",
   compact = false,
@@ -854,7 +836,6 @@ export function ExerciseRow({
   /** Plan lists use plain-language prescriptions and dividers, with full details in a sheet. */
   compact?: boolean;
   actions?: ReactNode;
-  openWeekIntent?: OpenBlockWeekIntent | null;
   sourceCountdown?: string | null;
 }) {
   const bodyId = useId();
@@ -1001,7 +982,7 @@ export function ExerciseRow({
       {open && detail === "sheet" ? (
         <InjuryDetailSheet title={title} onClose={onToggle}>
           <div id={bodyId}>
-            <ExerciseDetail block={block} openWeekIntent={openWeekIntent} sourceCountdown={sourceCountdown} />
+            <ExerciseDetail block={block} sourceCountdown={sourceCountdown} />
           </div>
         </InjuryDetailSheet>
       ) : open ? (
@@ -1040,7 +1021,7 @@ export function ExerciseRow({
           ) : null}
           <BlockCard
             block={block}
-            openWeekIntent={openWeekIntent}
+
             sourceCountdown={sourceCountdown}
             embedded
             hideLeadCue={Boolean(media) && leadCuePinned}
@@ -1067,11 +1048,9 @@ function RehabDemo({ block, media, title }: { block: StructuredBlock; media: Ret
 /** Exercise detail for Today. Safety remains visible outside disclosures. */
 function ExerciseDetail({
   block,
-  openWeekIntent,
   sourceCountdown,
 }: {
   block: StructuredBlock;
-  openWeekIntent?: OpenBlockWeekIntent | null;
   sourceCountdown?: string | null;
 }) {
   const rehabLabelPolicy = useContext(RehabLabelContext);
@@ -1136,11 +1115,11 @@ function ExerciseDetail({
         ) : null}
         {hasSavedResult ? <details className="ex-detail-section">
           <summary>Planned</summary>
-          <BlockCard block={block} openWeekIntent={openWeekIntent}
+          <BlockCard block={block}
             sourceCountdown={sourceCountdown} embedded hideCues hideStopRule hideAdjustments
             hideInstructions={Boolean(media || block.private_media_id || block.community_revision_id)} />
         </details> : <div className="ex-detail-prescription">
-          <BlockCard block={block} openWeekIntent={openWeekIntent}
+          <BlockCard block={block}
             sourceCountdown={sourceCountdown} embedded hideCues hideStopRule hideAdjustments
             hideInstructions={Boolean(media || block.private_media_id || block.community_revision_id)} />
         </div>}
@@ -1209,10 +1188,10 @@ function ExerciseDetail({
       ) : null}
       {swap ? <p className="sp-block-aside"><span className="sp-stat-label">Swaps</span>{swap}</p> : null}
       {easier.map(text => <p className="sp-block-aside" key={text}><span className="sp-stat-label">Easier</span>{text}</p>)}
-      {progression && openWeekIntent?.key !== "deload" ? <p className="sp-block-aside"><span className="sp-stat-label">Progress</span>{progression}</p> : null}
+      {progression ? <p className="sp-block-aside"><span className="sp-stat-label">Progress</span>{progression}</p> : null}
       <details className="ex-detail-section" open={block.block_type === "rehab" || undefined}>
         <summary>Full prescription</summary>
-        <BlockCard block={block} openWeekIntent={openWeekIntent}
+        <BlockCard block={block}
           sourceCountdown={sourceCountdown} embedded hideCues hideStopRule hideAdjustments hideInstructions />
       </details>
       {/* Renders only where a started session provides logging (Today). */}
@@ -1303,7 +1282,6 @@ export function SessionCard({
   showDayContext = true,
   showDayLabels = true,
   completionInfo,
-  openWeekIntent,
   layout = "card",
   sectionIndex = 0,
   occurrenceDate,
@@ -1336,9 +1314,6 @@ export function SessionCard({
   /** Live logged status for this session (plan viewer only). Absent on
    * surfaces without completion data (e.g. the Today screen's embedded card). */
   completionInfo?: SessionCompletionInfo;
-  /** Development-block week intent of an open (renewable) plan, forwarded to
-   * every block card. */
-  openWeekIntent?: OpenBlockWeekIntent | null;
 }) {
   const detailsId = useId();
   const rehabLabelPolicy = useContext(RehabLabelContext);
@@ -1552,7 +1527,7 @@ export function SessionCard({
                   block={block}
                   open={openBlockIndex === index}
                   onToggle={() => setOpenBlockIndex((current) => (current === index ? null : index))}
-                  openWeekIntent={openWeekIntent}
+
                   sourceCountdown={sourceCountdown}
                   detail="sheet"
                 />
@@ -1691,7 +1666,7 @@ export function SessionCard({
                     block={block}
                     open={openBlockIndex === index}
                     onToggle={() => setOpenBlockIndex((current) => (current === index ? null : index))}
-                    openWeekIntent={openWeekIntent}
+
                     sourceCountdown={sourceCountdown}
                     detail={planLayout ? "sheet" : "inline"}
                     compact={planLayout}
@@ -2244,10 +2219,8 @@ function CalendarDayPanel({
   currentTrainingDayIso,
   planStartIso,
   onLogSession,
-  openOngoing,
-  weekNumber,
   addSessionHref,
-}: DayCompletionOptions & { day: StructuredDay; openOngoing: boolean; weekNumber: number; addSessionHref?: string | null }) {
+}: DayCompletionOptions & { day: StructuredDay; addSessionHref?: string | null }) {
   const rehabLabelPolicy = useContext(RehabLabelContext);
   const [openKey, setOpenKey] = useState<string | null>(null);
   const sessions = getSessions(day);
@@ -2256,7 +2229,6 @@ function CalendarDayPanel({
   const countdown = formatCountdownLabel(day.countdown_label);
   const completion = dayCompletion(day, completionIndex);
   const completionOptions = { completionIndex, currentTrainingDayIso, planStartIso, onLogSession };
-  const weekIntent = openOngoing ? openBlockWeekIntent(weekNumber, sessions.some(s => s.prescription_source === "athlete")) : null;
   // Coach-owned work has no app card: a sessionless coach day is one row, and a
   // coach-led contact block beside app work gets its own row ahead of it.
   const sessionless = sessions.length === 0 ? classifySessionlessDay(day) : null;
@@ -2329,7 +2301,6 @@ function CalendarDayPanel({
                 showDayContext={false}
                 showDayLabels={false}
                 completionInfo={sessionCompletionInfo(day, opened.session, completionOptions)}
-                openWeekIntent={weekIntent}
                 occurrenceDate={day.date}
                 layout="plan"
                 hideTitle
@@ -2416,7 +2387,6 @@ export function CampDayCard({
         fallbackLabel || `Week ${weekNumber} training day`,
       )
     : weekday || date || fallbackLabel || "Training day";
-  const weekIntent = openOngoing ? openBlockWeekIntent(weekNumber, sessions.some(s => s.prescription_source === "athlete")) : null;
   const completion = dayCompletion(day, completionIndex);
 
   const completionInfoFor = (session: StructuredSession) =>
@@ -2480,7 +2450,6 @@ export function CampDayCard({
                 showDayContext={false}
                 showDayLabels={false}
                 completionInfo={completionInfoFor(session)}
-                openWeekIntent={weekIntent}
                 occurrenceDate={day.date}
                 layout="plan"
               />
@@ -2848,7 +2817,7 @@ function WeekOverview({
   openOngoing,
 }: {
   week: StructuredWeek;
-  /** 1-based position of the viewed week; drives the open-plan week intent. */
+  /** 1-based position of the viewed week. */
   weekNumber: number;
   openOngoing: boolean;
 }) {
@@ -2877,12 +2846,11 @@ function WeekOverview({
     sessionSummary.coachLedSessions > 0 ? plural(sessionSummary.coachLedSessions, "coach day", "coach days") : null,
     sessionSummary.supportSessions > 0 ? plural(sessionSummary.supportSessions, "support card", "support cards") : null,
   ].filter((fact): fact is string => Boolean(fact));
-  const weekIntent = openOngoing ? openBlockWeekIntent(weekNumber, days.some(d => getSessions(d).some(s => s.prescription_source === "athlete"))) : null;
   // The squares stay bare (W1 · 0/2); the phase is named and explained here.
   const phaseEntry = openOngoing ? null : glossaryEntry(resolvedWeekPhase(week));
   const phaseLabel = openOngoing ? null : phaseEntry?.term ?? weekPhaseLabel(week);
 
-  if (!dateRange && !countdown && !phaseLabel && !weekIntent && facts.length === 0) {
+  if (!dateRange && !countdown && !phaseLabel && facts.length === 0) {
     return null;
   }
   return (
@@ -2902,12 +2870,6 @@ function WeekOverview({
         </div>
       ) : null}
 
-      {weekIntent ? (
-        <p className="sp-block-purpose cm-week-intent">
-          <span className="sp-tag sp-accent">{weekIntent.label}</span>
-          {weekIntent.summary}
-        </p>
-      ) : null}
 
       {facts.length > 0 ? (
         <p className="cm-week-summary">
@@ -3335,8 +3297,6 @@ export function StructuredPlanRenderer({
                 <CalendarDayPanel
                   key={`${calendarDaySelection.weekPos}-${calendarDaySelection.dayIndex}`}
                   day={calendarSelectedDay}
-                  openOngoing={openOngoing}
-                  weekNumber={calendarDaySelection.weekPos + 1}
                   completionIndex={completionIndex}
                   currentTrainingDayIso={currentTrainingDayIso}
                   planStartIso={planStartIso}

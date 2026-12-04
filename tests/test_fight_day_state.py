@@ -112,18 +112,32 @@ def _shoulder_decision():
     return row, resolve_injury_policy(row, policies=load_clinical_policies(), bank=get_rehab_bank(), phase="TAPER")
 
 
-@pytest.mark.parametrize(("blocks", "expected"), [
-    ([], "The injury-loading details for your planned training are unavailable."),
-    ([{"block_id": "b", "block_type": "protocol", "display_name": "Fight day"}],
-     "The injury-loading details for your planned training are unavailable."),
-    ([{"block_id": "b", "block_type": "strength", "display_name": "Press", "mechanical_load_regions": ["shoulder"],
-       "tags": [], "contact_level": "none"}],
-     "Your planned training conflicts with the current injury restrictions."),
+@pytest.mark.parametrize("blocks", [
+    [],
+    [{"block_id": "b", "block_type": "protocol", "display_name": "Technical drill"}],
+    [{"block_id": "b", "block_type": "strength", "mechanical_load_regions": ["unmapped"]}],
 ])
-def test_hold_names_a_conflict_only_when_one_was_found(blocks, expected):
+def test_missing_training_details_keep_the_session_available(blocks):
     row, decision = _shoulder_decision()
     assert decision["outcome"] == "prescribed_rehab"
     session = {"session_id": "s", "session_type": "strength", "title": "Session", "blocks": blocks}
     live = reconcile_session_prescription(session, decisions=[decision], plan_id="p", training_day="2026-11-22",
                                           injuries=[row])
-    assert live["training_hold_reason"] == expected
+    assert not live["safety_hold"]
+    assert not live["rehab_only"]
+    assert live["session"]["session_id"] == "s"
+    assert "training_hold_reason" not in live
+    assert "unavailable" in live["training_details_caution"]
+
+
+@pytest.mark.parametrize("unknown_region", ["unmapped", None])
+def test_known_loading_conflict_still_holds_training_with_incomplete_metadata(unknown_region):
+    row, decision = _shoulder_decision()
+    session = {"session_id": "s", "session_type": "strength", "title": "Session", "blocks": [
+        {"block_id": "b", "block_type": "strength", "display_name": "Press",
+         "mechanical_load_regions": ["shoulder", unknown_region]},
+    ]}
+    live = reconcile_session_prescription(session, decisions=[decision], plan_id="p", training_day="2026-11-22",
+                                          injuries=[row])
+    assert live["safety_hold"] or live["held_session_id"] == "s"
+    assert live["training_hold_reason"] == "Your planned training conflicts with the current injury restrictions."

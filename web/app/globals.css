@@ -7674,15 +7674,6 @@ html[data-theme="light"] .fade-through { background: var(--bg-app); }
   justify-content: flex-start;
 }
 
-.today-open-week-note {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px;
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: 0.85rem;
-}
 
 .today-card-head {
   gap: 12px;
@@ -17354,9 +17345,6 @@ html[data-theme="light"] .loading-operational-item {
   text-transform: uppercase;
   color: var(--text-secondary);
 }
-.sp-week-directive .sp-stat-label {
-  color: var(--brand-red-ink);
-}
 
 .sp-block {
   background: var(--bg-stat);
@@ -18935,13 +18923,6 @@ video.ex-demo-player {
   vertical-align: middle;
 }
 
-.cm-week-intent {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px;
-  margin: 0 0 8px;
-}
 
 /* One muted line of week facts ("Mon 26 Oct – Sun 01 Nov · 6 app sessions ·
    3 coach/gym days · 1/6 app done") in place of a grid of bordered tiles. */
