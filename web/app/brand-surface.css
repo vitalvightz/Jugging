@@ -1039,8 +1039,9 @@ html[data-app-surface="brand"] .panel.loading-card {
   padding: 22px 16px;
 }
 .tour-phone {
+  position: relative;
   width: clamp(210px, 23vw, 295px);
-  aspect-ratio: 589 / 1110;
+  aspect-ratio: 1080 / 2035;
   box-sizing: content-box;
   border: 4px solid #343336;
   border-radius: 32px;
@@ -1048,8 +1049,23 @@ html[data-app-surface="brand"] .panel.loading-card {
   overflow: hidden;
   transform: perspective(1100px) rotateY(-10deg) rotateZ(4deg);
   box-shadow: -1px -1px 0 #b9b4b4, 3px 2px 0 #702635, 12px 18px 32px #000a;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
 }
-.tour-phone img { display: block; width: 100%; height: 100%; }
+.tour-phone[data-dragging] { cursor: grabbing; }
+.tour-phone img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.tour-phone img[data-active="true"] { z-index: 1; opacity: 1; }
 .tour-caption {
   display: flex;
   align-items: baseline;
@@ -1063,64 +1079,50 @@ html[data-app-surface="brand"] .panel.loading-card {
   font-size: 14px;
   line-height: 1.35;
 }
-.tour-caption span, .tour-selector button span {
+.tour-caption > span:first-child, .tour-selector button span {
   color: #f08495;
   font: 600 11px var(--font-mono);
   white-space: nowrap;
 }
+/* Phones: thin bars show the tour moving on by itself; no menu. */
+.tour-progress {
+  display: grid;
+  grid-template-columns: repeat(7, 18px);
+  gap: 5px;
+}
+.tour-progress > span {
+  position: relative;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #ffffff38;
+}
+.tour-progress > span[data-state="done"] { background: #ffffffb3; }
+.tour-progress > span > span {
+  position: absolute;
+  inset: 0;
+  background: #ff425d;
+  transform-origin: left;
+}
 .tour-selector {
+  display: none;
   grid-area: controls;
   z-index: 1;
   color: #fff;
   background: #101012;
   border-block: 1px solid #3c3539;
 }
-.tour-picker, .tour-options button {
+.tour-options button {
   appearance: none;
   border: 0;
   border-radius: 0;
   color: inherit;
   background: transparent;
   cursor: pointer;
-}
-.tour-picker {
-  width: 100%;
-  min-height: 58px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px max(18px, var(--safe-area-left));
-  text-align: start;
-}
-.tour-label {
-  font: 600 10px var(--font-mono);
-  letter-spacing: .13em;
-  text-transform: uppercase;
-  color: #bcb6b9;
-}
-.tour-picker strong {
-  margin-inline-start: auto;
-  font: 700 22px/1 "Barlow Condensed", Impact, sans-serif;
-  text-transform: uppercase;
-}
-.tour-picker small { color: #ff637b; font: 600 11px var(--font-mono); vertical-align: middle; }
-.tour-chevron {
-  width: 9px;
-  height: 9px;
-  border-right: 2px solid #ff637b;
-  border-bottom: 2px solid #ff637b;
-  transform: translateY(-2px) rotate(45deg);
-}
-.tour-picker[aria-expanded="true"] .tour-chevron { transform: rotate(225deg); }
-.tour-options { display: none; }
-.tour-options[data-open="true"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.tour-options button {
   display: flex;
   align-items: baseline;
   gap: 8px;
   padding: 13px 16px;
-  border-top: 1px solid #383539;
   font: 700 19px/1.2 "Barlow Condensed", Impact, sans-serif;
   text-transform: uppercase;
   text-align: start;
@@ -1128,12 +1130,44 @@ html[data-app-surface="brand"] .panel.loading-card {
 .tour-options button:hover { background: #211f22; }
 .tour-options button[aria-pressed="true"] { background: #2d171c; box-shadow: inset 0 -2px #ed3756; }
 .tour-selector :focus-visible { outline: 2px solid white; outline-offset: -3px; }
+/* Changing screen: the old capture eases out of focus while the new one
+   settles in. While a finger drags the phone, the capture follows it and the
+   one it is heading to sharpens underneath; release carries on from there. */
 @media (prefers-reduced-motion: no-preference) {
-  .tour-phone img { animation: tour-screen-in 260ms ease-out; }
-  @keyframes tour-screen-in {
-    from { opacity: .55; transform: translateY(5px); }
+  .tour-phone img {
+    transform: scale(1.04);
+    filter: blur(8px) brightness(.85);
+    transition: opacity 650ms cubic-bezier(.4, 0, .2, 1), transform 900ms cubic-bezier(.22, 1, .36, 1), filter 650ms ease;
+  }
+  .tour-phone img[data-active="true"] { transform: none; filter: none; }
+  .tour-phone[data-dragging] img { transition: none; }
+  .tour-phone[data-dragging] img[data-active="true"] {
+    transform: translateX(calc(var(--tour-drag) * .6));
+    opacity: calc(1 - var(--tour-peek) * .55);
+  }
+  .tour-phone[data-dragging] img[data-peek] {
+    transform: scale(calc(1.04 - var(--tour-peek) * .04));
+    filter: blur(calc((1 - var(--tour-peek)) * 8px)) brightness(calc(.85 + var(--tour-peek) * .15));
+    opacity: var(--tour-peek);
+  }
+  .tour-caption-text { animation: tour-caption-in 450ms cubic-bezier(.22, 1, .36, 1) both; }
+  @keyframes tour-caption-in {
+    from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: none; }
   }
+  .tour-progress > span > span {
+    animation: tour-progress var(--tour-screen-ms, 4500ms) linear both;
+    animation-play-state: paused;
+  }
+  .landing-tour[data-playing="true"] .tour-progress > span > span { animation-play-state: running; }
+  @keyframes tour-progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-progress > span[data-state="active"] { background: #ff425d; }
+  .tour-progress > span > span { display: none; }
 }
 @media (min-width: 700px) {
   .landing-tour {
@@ -1147,8 +1181,9 @@ html[data-app-surface="brand"] .panel.loading-card {
   .tour-stage { padding-block: 30px 12px; }
 }
 @media (min-width: 900px) {
-  .tour-picker { display: none; }
-  .tour-options, .tour-options[data-open="true"] {
+  .tour-selector { display: block; }
+  .tour-progress { display: none; }
+  .tour-options {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
     max-width: var(--content-width);
