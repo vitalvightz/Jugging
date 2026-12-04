@@ -75,6 +75,8 @@
     "tourInjuryDetail": "Indique la zone à surveiller.",
     "tourWeightDetail": "Compare ton poids à ton objectif.",
     "tourIqDetail": "Teste tes décisions entre deux séances.",
+    "tourPrev": "Écran précédent",
+    "tourNext": "Écran suivant",
     "mottoTagline": "Ton potentiel",
     "heroTitle": "Ton entraînement. Connecté.",
     "heroLine1": "Ton entraînement.",
@@ -112,7 +114,6 @@
     "footerTerms": "Conditions",
     "footerContact": "Contact",
     "footerLabel": "Liens du site",
-    "coachPrompt": "Tu entraînes des combattants ?",
     "coachLink": "Commencer en tant que coach"
   },
   "Auth": {

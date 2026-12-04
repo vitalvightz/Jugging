@@ -75,6 +75,8 @@
     "tourInjuryDetail": "Marca la zona que necesita atención.",
     "tourWeightDetail": "Compara tu peso con tu objetivo.",
     "tourIqDetail": "Pon a prueba tus decisiones entre sesiones.",
+    "tourPrev": "Pantalla anterior",
+    "tourNext": "Pantalla siguiente",
     "mottoTagline": "Tu potencial",
     "heroTitle": "Tu entrenamiento. Totalmente enfocado.",
     "heroLine1": "Tu entrenamiento.",
@@ -112,7 +114,6 @@
     "footerTerms": "Términos",
     "footerContact": "Contacto",
     "footerLabel": "Enlaces del sitio",
-    "coachPrompt": "¿Entrenas peleadores?",
     "coachLink": "Empieza como entrenador"
   },
   "Auth": {

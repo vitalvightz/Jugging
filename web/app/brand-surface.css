@@ -197,27 +197,31 @@
   margin-top: 4px;
 }
 
-/* A quiet second door for coaches: opens signup with Coach already picked. */
-.public-hero-coach {
-  margin: 0;
-  color: #e0dfe0;
-  font-size: var(--type-body-sm);
-  line-height: 1.5;
+/* The coaches' door: an outlined button the same height as Get started, so
+   it reads as a real second choice rather than a footnote. Full width under
+   Get started on phones, beside it from 640px. */
+.public-hero-actions { gap: 12px; }
+/* Phones: Get started and the coaches' button stack at full width. */
+@media (max-width: 639px) {
+  .public-landing .public-hero-actions .cta.public-hero-cta { width: 100%; }
 }
-
-.public-hero-coach a {
+.public-hero-coach {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  justify-content: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 22px;
+  border: 1px solid #ffffff52;
+  background: #0b0b0d80;
   color: #ffffff;
+  font-size: var(--type-body);
   font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: rgba(181, 18, 43, 0.8);
-  text-underline-offset: 4px;
+  white-space: nowrap;
+  transition: background-color 160ms ease, border-color 160ms ease;
 }
-
-.public-hero-coach a:hover { text-decoration-color: #ffffff; }
-.public-hero-coach a:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; border-radius: 4px; }
+.public-hero-coach:hover { background: #ffffff14; border-color: #ffffffa6; }
+.public-hero-coach:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
 
 .public-hero-cta {
   position: relative;
@@ -340,10 +344,52 @@
 }
 
 .public-section-head .kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin: 0;
   font-family: var(--font-mono);
   letter-spacing: 0.18em;
   text-transform: uppercase;
+}
+
+/* The hero's identity carried down the page, without new boxes: the motto's
+   red dash after each kicker, an oversized faded section number behind the
+   heading, and a band of the brand's fine diagonal lines beside it. */
+.public-section-head .kicker::after {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: rgba(181, 18, 43, 0.68);
+}
+.public-section-head[data-index] {
+  position: relative;
+  isolation: isolate;
+}
+.public-section-head[data-index]::before {
+  content: attr(data-index);
+  position: absolute;
+  z-index: -1;
+  top: -0.32em;
+  right: 0.1em;
+  color: transparent;
+  -webkit-text-stroke: 1px #ffffff2b;
+  font: italic 800 clamp(120px, 15vw, 200px)/1 "Barlow Condensed", Impact, sans-serif;
+  letter-spacing: -0.02em;
+  pointer-events: none;
+}
+.public-section-head[data-index]::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  top: -28px;
+  bottom: -20px;
+  right: -2%;
+  width: min(380px, 70%);
+  background: repeating-linear-gradient(118deg, #ffffff12 0 1px, transparent 1px 9px);
+  clip-path: polygon(34% 0, 100% 0, 66% 100%, 0 100%);
+  mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent);
+  pointer-events: none;
 }
 
 /* The landing is always on a dark surface, so headings are pinned white
@@ -586,6 +632,14 @@
   margin-left: auto;
 }
 
+.public-today-block-change {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
 .public-today-block-dose {
   flex-shrink: 0;
   color: var(--text-secondary);
@@ -598,11 +652,23 @@
    kept to the icons; titles are bright, descriptions muted. */
 
 .public-flex {
+  position: relative;
   display: grid;
   gap: 8px;
   min-width: 0;
   padding: 24px 4px 8px;
   border-top: 1px solid var(--public-border-strong);
+}
+/* The same red lead-in as the example session's top edge. */
+.public-flex::before {
+  content: "";
+  position: absolute;
+  inset: -2px auto auto 0;
+  width: 68px;
+  height: 4px;
+  background: var(--brand-red);
+  transform: skewX(-18deg);
+  transform-origin: left;
 }
 
 .public-section-head h2,
@@ -865,8 +931,11 @@
   }
 
   .public-hero-actions {
-    justify-items: start;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
   }
+  .public-hero-coach { min-width: 220px; }
 
   .public-hero-cta {
     width: auto;
@@ -1062,31 +1131,74 @@ html[data-app-surface="brand"] .panel.loading-card {
   -webkit-user-drag: none;
 }
 .tour-phone img[data-far] { visibility: hidden; }
+/* Phones and tablets: one panel under the phone. Arrows either side of the
+   screen's name, a seven-part bar that fills while the tour plays, then the
+   line about the screen. */
 .tour-caption {
-  display: flex;
-  align-items: baseline;
+  display: grid;
   gap: 12px;
-  max-width: 38ch;
-  min-height: 2.6em;
+  width: min(100%, 420px);
   margin-top: 8px;
-  padding: 7px 12px;
-  background: #09090bd9;
+  padding: 12px 12px 14px;
+  border-block: 1px solid #3c3539;
+  background: #101012e6;
   color: #f5f5f6;
+}
+.tour-nav {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+}
+.tour-step {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #ffffff3d;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+.tour-step:hover { background: #ffffff14; }
+.tour-step:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.tour-nav-title {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  margin: 0;
+  /* One line in every language down to 320px, so the panel never jumps. */
+  font: 800 clamp(19px, 6.6vw, 25px)/1 "Barlow Condensed", Impact, sans-serif;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+}
+.tour-caption-line {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 0;
+  color: #dcdadd;
   font-size: 14px;
   line-height: 1.35;
+  text-align: center;
 }
+.tour-caption-count { display: none; }
 .tour-caption-texts { display: grid; }
-.tour-caption-text { grid-area: 1 / 1; visibility: hidden; }
+.tour-caption-text { grid-area: 1 / 1; visibility: hidden; text-wrap: balance; }
 .tour-caption-text[data-active="true"] { visibility: visible; }
-.tour-caption > span:first-child, .tour-selector button span {
+.tour-nav-title span, .tour-caption-count, .tour-selector button span {
   color: #f08495;
   font: 600 11px var(--font-mono);
   white-space: nowrap;
 }
-/* Phones: thin bars show the tour moving on by itself; no menu. */
+.tour-nav-title span { font-size: 12px; letter-spacing: .04em; }
 .tour-progress {
   display: grid;
-  grid-template-columns: repeat(7, 18px);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 5px;
 }
 .tour-progress > span {
@@ -1168,7 +1280,21 @@ html[data-app-surface="brand"] .panel.loading-card {
 }
 @media (min-width: 900px) {
   .tour-selector { display: block; }
-  .tour-progress { display: none; }
+  /* Desktop: the feature bar picks screens, so the caption is just the line. */
+  .tour-nav, .tour-progress { display: none; }
+  .tour-caption { display: contents; }
+  .tour-caption-line {
+    justify-content: flex-start;
+    align-items: baseline;
+    max-width: 38ch;
+    min-height: 2.6em;
+    margin-top: 8px;
+    padding: 7px 12px;
+    background: #09090bd9;
+    color: #f5f5f6;
+    text-align: start;
+  }
+  .tour-caption-count { display: inline; }
   .tour-options {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -1252,7 +1378,7 @@ html[data-app-surface="brand"] .panel.loading-card {
 /* Phones and tablets: beside the phone's lower corner, which the tilt pulls
    in from the edge, and clear of the caption below. */
 @media (max-width: 899px) {
-  .tour-stencil { top: auto; bottom: 106px; right: 2%; font-size: clamp(19px, 6.2vw, 24px); }
+  .tour-stencil { top: auto; bottom: 158px; right: 2%; font-size: clamp(19px, 6.2vw, 24px); }
 }
 /* Narrow tablets: the phone sits closest to the edge just past the switch to
    two columns. */

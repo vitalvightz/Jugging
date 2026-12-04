@@ -75,6 +75,8 @@
     "tourInjuryDetail": "Indica la zona che richiede attenzione.",
     "tourWeightDetail": "Confronta il tuo peso con il tuo obiettivo.",
     "tourIqDetail": "Metti alla prova le tue decisioni tra le sessioni.",
+    "tourPrev": "Schermata precedente",
+    "tourNext": "Schermata successiva",
     "mottoTagline": "Il tuo potenziale",
     "heroTitle": "Il tuo allenamento. Bloccato dentro.",
     "heroLine1": "Il tuo allenamento.",
@@ -112,7 +114,6 @@
     "footerTerms": "Termini",
     "footerContact": "Contatti",
     "footerLabel": "Link del sito",
-    "coachPrompt": "Alleni atleti?",
     "coachLink": "Inizia come coach"
   },
   "Auth": {

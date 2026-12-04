@@ -22,7 +22,7 @@ export function LandingFeaturePanel({
 
   return (
     <section className="public-flex public-reveal" aria-labelledby={headingId}>
-      <div className="public-section-head">
+      <div className="public-section-head" data-index="02">
         <p className="kicker">{kicker}</p>
         <h2 id={headingId}>{title}</h2>
       </div>

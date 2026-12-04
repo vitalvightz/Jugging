@@ -186,25 +186,42 @@ export function LandingTour({ children }: { children: ReactNode }) {
             })}
           </div>
         </div>
-        <figcaption className="tour-caption" aria-live={playing ? "off" : "polite"} aria-atomic="true">
-          <span>{number(index)} / {number(count - 1)}</span>
-          {/* Every line is laid in the same cell, so the caption is always as
-              tall as the longest one and the page never shifts between screens. */}
-          <span className="tour-caption-texts">
+        {/* Phones and tablets: a panel under the phone names the screen, steps
+            either way with arrows, and shows all seven parts of the tour. A
+            swipe on the phone still works. Desktop keeps the feature bar. */}
+        <figcaption className="tour-caption">
+          <div className="tour-nav">
+            <button type="button" className="tour-step" aria-label={t("tourPrev")} aria-controls="tour-preview" onClick={() => go(index - 1, -1)}>
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </button>
+            <p className="tour-nav-title" aria-hidden="true">
+              <span>{number(index)} / {number(count - 1)}</span>
+              {t(`tour${screens[index]}`)}
+            </p>
+            <button type="button" className="tour-step" aria-label={t("tourNext")} aria-controls="tour-preview" onClick={() => go(index + 1, 1)}>
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m9.5 6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </button>
+          </div>
+          <div className="tour-progress" aria-hidden="true">
             {screens.map((feature, i) => (
-              <span key={feature} className="tour-caption-text" data-active={i === index} aria-hidden={i === index ? undefined : true}>
-                {t(`tour${feature}Detail`)}
+              <span key={feature} data-state={i === index ? "active" : i < index ? "done" : "todo"}>
+                {i === index ? <span key={round} /> : null}
               </span>
             ))}
-          </span>
-        </figcaption>
-        <div className="tour-progress" aria-hidden="true">
-          {screens.map((feature, i) => (
-            <span key={feature} data-state={i === index ? "active" : i < index ? "done" : "todo"}>
-              {i === index ? <span key={round} /> : null}
+          </div>
+          <p className="tour-caption-line" aria-live={playing ? "off" : "polite"} aria-atomic="true">
+            <span className="tour-caption-count">{number(index)} / {number(count - 1)}</span>
+            {/* Every line is laid in the same cell, so the caption is always as
+                tall as the longest one and the page never shifts between screens. */}
+            <span className="tour-caption-texts">
+              {screens.map((feature, i) => (
+                <span key={feature} className="tour-caption-text" data-active={i === index} aria-hidden={i === index ? undefined : true}>
+                  {t(`tour${feature}Detail`)}
+                </span>
+              ))}
             </span>
-          ))}
-        </div>
+          </p>
+        </figcaption>
       </figure>
       <div className="tour-selector" role="group" aria-label={t("previewKicker")}>
         <div className="tour-options">
