@@ -75,13 +75,6 @@ test("the closing line repeats the camp promise", () => {
   assert.equal(copy.finalTitle, "Your next camp starts here.");
 });
 
-test("every locale carries the same PublicHome keys as English", () => {
-  const keys = Object.keys(copy).sort();
-  for (const [locale, catalog] of Object.entries(messages)) {
-    assert.deepEqual(Object.keys(catalog.PublicHome).sort(), keys, `${locale} PublicHome keys`);
-  }
-});
-
 test("no landing copy overpromises medical safety or guaranteed performance", () => {
   const forbidden = ["injury-free", "keeps you safe", "prevent injur", "guarantee", "diagnos"];
   for (const [key, value] of Object.entries(copy)) {
@@ -92,10 +85,6 @@ test("no landing copy overpromises medical safety or guaranteed performance", ()
   }
 });
 
-test("every locale translates the headline and the two-line split matches it", () => {
-  for (const [locale, catalog] of Object.entries(messages)) {
-    const home = catalog.PublicHome;
-    assert.equal(home.heroTitle, `${home.heroLine1} ${home.heroLine2}`, `${locale} headline split`);
-    if (locale !== "en") assert.notEqual(home.heroTitle, copy.heroTitle, `${locale} headline is untranslated`);
-  }
+test("the two-line headline split matches the headline", () => {
+  assert.equal(copy.heroTitle, `${copy.heroLine1} ${copy.heroLine2}`);
 });

@@ -1,9 +1,4 @@
 {
-  "LanguageSwitcher": {
-    "choose": "Choose language",
-    "current": "Current language: {language}",
-    "saveError": "Language changed here, but couldn't save to your account."
-  },
   "Navigation": {
     "primary": "Primary",
     "entryNavigation": "UNLXCK entry navigation",

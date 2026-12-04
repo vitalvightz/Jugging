@@ -43,76 +43,7 @@
 
 /* The theme picker's 280px minimum track is wider than a phone's card. */
 
-/* 4. Language switcher inside the navigation drawer (signed-in workspace). It
-      shares the Sign out row so the drawer does not grow and push the nav list
-      into scrolling on short screens. */
-.sidebar-user-actions:has(.unlxck-language-switcher-inline) {
-  display: flex;
-  align-items: stretch;
-  gap: 8px;
-}
-
-.sidebar-user-actions:has(.unlxck-language-switcher-inline) > .ghost-button {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.unlxck-language-switcher-inline {
-  position: relative;
-  right: auto;
-  bottom: auto;
-  z-index: auto;
-  flex: 0 0 auto;
-  display: flex;
-}
-
-.unlxck-language-switcher-inline .unlxck-language-switcher-trigger {
-  min-height: 100%;
-  border-radius: var(--radius-btn);
-  border-color: var(--border-default);
-  background: transparent;
-  color: var(--text-secondary);
-}
-
-.unlxck-language-switcher-inline .unlxck-language-switcher-trigger:hover {
-  border-color: var(--border-strong);
-  color: var(--text-primary);
-}
-
-.unlxck-language-switcher-inline .unlxck-language-menu {
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + 8px);
-  left: auto;
-  width: 210px;
-  border-radius: var(--radius-btn);
-}
-
-/* 5. Public/auth pages keep the floating chip; give the safety footer room so
-      the chip no longer covers its last line. */
-html[data-app-surface="brand"] .app-safety-footer {
-  padding-right: 96px;
-  padding-left: 96px;
-}
-
-.app-shell:has(> .brand-topbar) .app-safety-footer {
-  padding-right: var(--space-4);
-  padding-left: var(--space-4);
-}
-
 @media (max-width: 720px) {
-  html[data-app-surface="brand"] .app-safety-footer {
-    padding-right: var(--space-4);
-    padding-bottom: 72px;
-    padding-left: var(--space-4);
-  }
-
-  /* The landing carries its language switcher in the top bar, so the room
-     reserved for the floating chip is not needed there. */
-  .app-shell:has(> .brand-topbar) .app-safety-footer {
-    padding-bottom: calc(var(--space-4) + var(--safe-area-bottom));
-  }
-
   /* 6. Auth card: the sticky action tray is a square, full-bleed gradient, so
         it painted over the card's rounded bottom corners and border. */
   .auth-form-actions {

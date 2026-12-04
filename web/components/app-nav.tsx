@@ -7,7 +7,6 @@ import { useTranslations } from "next-intl";
 import { Fragment, useCallback, useEffect, useRef, useState, type TransitionEvent } from "react";
 
 import { useAppSession } from "@/components/auth-provider";
-import { LanguageSwitcher } from "@/components/language-switcher";
 import { Skeleton } from "@/components/skeleton";
 import { HistoryHint } from "@/components/history-hint";
 import { shouldShowAdminPanelLink } from "@/lib/admin-nav-visibility";
@@ -95,7 +94,7 @@ function AccountIdentityRow({ identity }: { identity: AccountIdentity }) {
 
 /**
  * Phone chrome while the bottom bar is showing: + Create top-left and the
- * avatar top-right, which opens Settings (profile, language, sign out, admin).
+ * avatar top-right, which opens Settings (profile, sign out, admin).
  */
 function PhoneWorkspaceBar({ pathname, identity }: { pathname: string; identity: AccountIdentity }) {
   const t = useTranslations("Navigation");
@@ -428,7 +427,6 @@ export function AppNav() {
             <span className="brand-topbar-wordmark" aria-hidden="true">UNLXCK</span>
           </Link>
           <nav className="brand-topbar-actions" aria-label={t("accountAccess")}>
-            <LanguageSwitcher placement="header" />
             {/* The page's one primary action is "Build my camp" in the hero and
                 closing CTA; returning athletes get a quiet Log in link here. */}
             <Link href="/login" className="brand-topbar-login">
@@ -610,7 +608,6 @@ export function AppNav() {
                     <button type="button" className="ghost-button" onClick={handleSignOut}>
                       {t("signOut")}
                     </button>
-                    <LanguageSwitcher placement="inline" />
                   </div>
                 </div>
               </div>
