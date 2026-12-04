@@ -10,26 +10,27 @@ import type { MeResponse } from "@/lib/types";
 export const PRIVATE_TRIAL_TITLE = "UNLXCK PRIVATE TRIAL";
 
 export const PRIVATE_TRIAL_INTRO =
-  "You're testing an early UNLXCK. Use it normally and report anything confusing, wrong or broken.";
+  "You have early access to UNLXCK. Integrate the platform into your daily routine to manage training, preparation and performance.";
 
 export const PRIVATE_TRIAL_DUTIES: readonly string[] = [
-  "Complete onboarding honestly.",
-  "Create and review your training plan.",
-  "Complete any sessions you are able to do.",
-  "Submit feedback after completed sessions.",
+  "Complete your profile and onboarding.",
+  "Manage your training, log sessions and technical work, and complete daily check-ins.",
+  "Monitor your recovery, readiness and progress. Explore the features relevant to your routine.",
+  "Record footage of yourself genuinely using UNLXCK.",
+  "Submit an honest video testimonial and constructive written feedback.",
   "Report bugs with screenshots where possible.",
 ];
 
 export const PRIVATE_TRIAL_CHECKS: readonly string[] = [
-  "Does the plan match your sport, experience and schedule?",
-  "Are the exercises and instructions clear?",
-  "Is the session difficulty appropriate?",
-  "Do injuries and recovery information change the plan correctly?",
-  "Is the app easy to understand and use?",
+  "Does UNLXCK improve how you manage your training?",
+  "Does it help you understand your performance?",
+  "Are the features intuitive and useful?",
+  "What could improve your experience?",
+  "What is missing from your routine?",
 ];
 
 export const PRIVATE_TRIAL_CLOSING =
-  "Some features may be incomplete, slow or wrong. Finding those problems is the point of the trial.";
+  "Complete your commitments within 14 days to earn continued complimentary beta access and three months of free premium access upon public launch. Some features may still have issues; your feedback helps shape UNLXCK.";
 
 export const PRIVATE_TRIAL_ACKNOWLEDGE_LABEL = "I UNDERSTAND AND CONTINUE";
 

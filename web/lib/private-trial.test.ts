@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { getAthleteWorkspaceHref, getAuthenticatedLandingHref } from "@/lib/auth-routing";
 import {
   PRIVATE_TRIAL_CHECKS,
+  PRIVATE_TRIAL_CLOSING,
   PRIVATE_TRIAL_DUTIES,
   requiresPrivateTrialAcknowledgement,
 } from "@/lib/private-trial";
@@ -73,8 +74,12 @@ test("role destinations still win over the trial gate", () => {
 });
 
 test("the briefing covers what the tester must do and what they must check", () => {
-  assert.equal(PRIVATE_TRIAL_DUTIES.length, 5);
+  assert.equal(PRIVATE_TRIAL_DUTIES.length, 6);
   assert.equal(PRIVATE_TRIAL_CHECKS.length, 5);
-  assert.ok(PRIVATE_TRIAL_DUTIES.some((duty) => duty.includes("feedback after completed sessions")));
-  assert.ok(PRIVATE_TRIAL_CHECKS.some((check) => check.includes("difficulty")));
+  assert.ok(PRIVATE_TRIAL_DUTIES.some((duty) => duty.includes("log sessions")));
+  assert.ok(PRIVATE_TRIAL_DUTIES.some((duty) => duty.includes("Record footage")));
+  assert.ok(PRIVATE_TRIAL_DUTIES.some((duty) => duty.includes("honest video testimonial") && duty.includes("written feedback")));
+  assert.ok(PRIVATE_TRIAL_CHECKS.some((check) => check.includes("performance")));
+  assert.ok(PRIVATE_TRIAL_CLOSING.includes("14 days"));
+  assert.ok(PRIVATE_TRIAL_CLOSING.includes("three months of free premium access"));
 });
