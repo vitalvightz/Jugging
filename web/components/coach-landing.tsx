@@ -12,7 +12,7 @@ import { PRIVACY_HREF, SUPPORT_EMAIL, TERMS_HREF } from "@/lib/legal-documents";
 
 // The coach tour: real captures of the coach workspace with demo fighters, in
 // /brand/coach-tour, captioned with what the coach gets rather than the feature.
-const COACH_SCREENS = ["Alerts", "Chat", "Plans", "Workload", "Weight", "Feedback"] as const;
+const COACH_SCREENS = ["Alerts", "Import", "Build", "Workload", "Weight", "Chat", "Feedback"] as const;
 const COACH_STENCIL = ["Watch", "Guide", "Push", "Repeat"] as const;
 const SIGNUP_HREF = "/signup?role=coach";
 
@@ -56,9 +56,11 @@ function Arrow() {
  * page: hero over a phone tour, one illustrated section, the outcomes, and a
  * closing call to action. It never promises team accounts, which are not
  * available yet. Shown at unlxck.com to signed-out visitors and at /coaches.
+ *
+ * `remember` is false on unlxck.com itself, which only shows the stored choice.
  */
-export function CoachLanding() {
-  useRememberLanding("coach");
+export function CoachLanding({ remember = true }: Readonly<{ remember?: boolean }> = {}) {
+  useRememberLanding("coach", remember);
   const t = useTranslations("CoachHome");
   const home = useTranslations("PublicHome");
   const benefits = [1, 2, 3, 4].map((index) => ({
@@ -120,8 +122,37 @@ export function CoachLanding() {
         />
       </section>
 
+      {/* The switching question, answered: the coach's own programme, brought
+          in and kept as written. A real desktop capture of the builder's month
+          view (demo data) set in a laptop render, because coaches programme at
+          a laptop; the phone tour already shows import and the week view. */}
+      <section className="public-methods public-reveal" aria-labelledby="coach-methods-heading">
+        <div className="public-section-head" data-index="02">
+          <p className="kicker">{t("methodsKicker")}</p>
+          <h2 id="coach-methods-heading">{t("methodsTitle")}</h2>
+        </div>
+        <div className="public-methods-copy">
+          <p className="public-methods-lead">{t("methodsLead")}</p>
+          <p>{t("methodsBody")}</p>
+        </div>
+        <figure className="public-methods-shot">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/coach-laptop-calendar-1200.webp"
+            srcSet="/brand/coach-laptop-calendar-1200.webp 1200w, /brand/coach-laptop-calendar-2200.webp 2200w"
+            sizes="(min-width: 1200px) 1100px, 100vw"
+            width={1200}
+            height={650}
+            alt={t("methodsImageAlt")}
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
+        <p className="public-methods-closing">{t("methodsClosing")}</p>
+      </section>
       <LandingFeaturePanel
         id="coach-chasing"
+        index="03"
         className="public-flex--four"
         kicker={t("chasingKicker")}
         title={t("chasingTitle")}

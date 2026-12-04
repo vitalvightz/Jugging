@@ -13,9 +13,9 @@ export const LANDING_CHOICE_KEY = "unlxck.landing";
 export type LandingChoice = "coach" | "fighter";
 
 /** Remembers the landing page being shown as the visitor's choice. */
-export function useRememberLanding(choice: LandingChoice): void {
+export function useRememberLanding(choice: LandingChoice, remember = true): void {
   // Layout effect: stored before the page paints, so a quick tap away still counts.
   useLayoutEffect(() => {
-    writeStoredFlag(LANDING_CHOICE_KEY, choice);
-  }, [choice]);
+    if (remember) writeStoredFlag(LANDING_CHOICE_KEY, choice);
+  }, [choice, remember]);
 }

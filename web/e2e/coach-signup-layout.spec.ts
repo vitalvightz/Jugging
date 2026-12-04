@@ -50,12 +50,18 @@ test("unlxck.com opens on the coaches page, and the fighter page links back to i
 test("unlxck.com remembers the landing page this device last chose", async ({ page, baseURL }) => {
   await isolateFromNetwork(page, baseURL!);
   await page.setViewportSize({ width: 390, height: 844 });
+  const stored = () => page.evaluate(() => localStorage.getItem("unlxck.landing"));
   await page.goto("/fighters");
   await expect(page.getByRole("link", { name: "Build my camp" }).first()).toBeVisible();
+  // The page is server-rendered, so it shows before it hydrates and stores the choice.
+  await expect.poll(stored).toBe("fighter");
   await page.goto("/");
   await expect(page.getByRole("link", { name: "Build my camp" }).first()).toBeVisible();
+  // Showing it on unlxck.com doesn't change the stored choice.
+  expect(await stored()).toBe("fighter");
   await page.goto("/coaches");
   await expect(page.getByRole("heading", { level: 1, name: "Coach more fighters. Compromise less." })).toBeVisible();
+  await expect.poll(stored).toBe("coach");
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Coach more fighters. Compromise less." })).toBeVisible();
 });
