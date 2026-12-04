@@ -70,7 +70,6 @@ import {
   type CurrentDayResolution,
 } from "@/lib/camp-map";
 import type { TodayPlanSchedule } from "@/components/today/use-today-command";
-import { openBlockWeekIntent, type OpenBlockWeekIntent } from "@/lib/open-block";
 import { isOpenOngoingPlan } from "@/lib/plan-format";
 import { athleteFacingSessionTitle, formatPlanLabel, humanizeIfRawEnum } from "@/lib/plan-labels";
 import { isCalmRehabBlock, resolveSessionTypeLabel } from "@/lib/rehab-label";
@@ -452,7 +451,6 @@ export function TodaySessionBlocks({
   planId,
   current,
   headline,
-  openWeekIntent,
   rehabLabelPolicy,
   exerciseMedia,
   exerciseLogging = null,
@@ -470,7 +468,6 @@ export function TodaySessionBlocks({
   headline?: string;
   /** Development-block week intent of an open (renewable) plan: headlines where
    * today sits in the block and forwards the per-block directive to the cards. */
-  openWeekIntent?: OpenBlockWeekIntent | null;
   /** Per-region Rehab/Prehab policy from the active plan. Today renders
    * SessionCard directly rather than through Plan Detail's full-plan renderer,
    * so it has to mount the provider itself; without it every rehab block on this
@@ -493,18 +490,9 @@ export function TodaySessionBlocks({
     current.matchType === "weekday" && current.trainingDayISO
       ? { ...current.day, date: current.trainingDayISO }
       : current.day;
-  const weekIntentNote = openWeekIntent ? (
-    <p className="today-open-week-note">
-      <span className="sp-tag sp-accent">
-        Week {openWeekIntent.weekNumber} · {openWeekIntent.label}
-      </span>
-      {openWeekIntent.summary}
-    </p>
-  ) : null;
   if (current.sessions.length === 0) {
     return (
       <div className="today-blocks">
-        {weekIntentNote}
         <SessionlessDayCard day={displayDay} />
       </div>
     );
@@ -517,7 +505,6 @@ export function TodaySessionBlocks({
     <ExerciseLogProvider logging={exerciseLogging}>
     <ExerciseCustomisationProvider value={exerciseCustomisation}>
       <div className="today-blocks today-blocks-sessions">
-        {weekIntentNote}
         <DaySessionContext day={displayDay} headline={headline} />
         {current.sessions.map((session, index) => (
           <StructuredSessionCard
@@ -538,7 +525,6 @@ export function TodaySessionBlocks({
             initiallyOpenFirstBlock={false}
             hideTitle={Boolean(headline && sameTitle(headline, athleteFacingSessionTitle(session.title || displayDay.today_card?.headline || "")))}
             showDayContext={false}
-            openWeekIntent={openWeekIntent}
             occurrenceDate={displayDay.date}
           />
         ))}
@@ -738,9 +724,6 @@ export function TodaySessionPanel({
   // progress / peak / deload). The resolved week position wins over the bare
   // anchor-derived number so the note always matches the blocks shown below.
   // Dated camps stay null and render unchanged.
-  const openWeekIntent = openOngoing && !rehabOnlyPrescription
-    ? openBlockWeekIntent(current.weekPos != null ? current.weekPos + 1 : openWeekNumber, current.sessions.some(s => s.prescription_source === "athlete"))
-    : null;
   const showStructuredBlocks = current.inRange && Boolean(current.day);
   // The day's blocks by id, to put each timer log back against its block.
   const dayBlocksById = useMemo(() => new Map(
@@ -1388,7 +1371,6 @@ export function TodaySessionPanel({
             planId={state.active_plan?.id}
             current={current}
             headline={contactTarget ? contactHeadline : formatTrainingDay(state.today.training_day)}
-            openWeekIntent={openWeekIntent}
             rehabLabelPolicy={rehabLabelPolicy}
             exerciseMedia={exerciseMedia}
             exerciseLogging={exerciseLogging}
@@ -1541,7 +1523,6 @@ export function TodaySessionPanel({
       planId={state.active_plan?.id}
       current={current}
       headline={shownTitle}
-      openWeekIntent={openWeekIntent}
       rehabLabelPolicy={rehabLabelPolicy}
       exerciseMedia={exerciseMedia}
       exerciseLogging={exerciseLogging}

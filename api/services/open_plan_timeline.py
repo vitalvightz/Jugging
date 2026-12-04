@@ -235,37 +235,21 @@ def _resolve_template_days(
     return resolved
 
 
-_OPEN_TEMPLATE_WEEK_TYPES = ("stabilise", "build", "specific_peak", "deload")
-
-
 def _expand_single_template_week(
-    weeks: list[dict[str, Any]], spec: Mapping[str, Any]
+    weeks: list[dict[str, Any]]
 ) -> list[dict[str, Any]] | None:
     if len(weeks) == 4:
         return weeks
     if len(weeks) != 1:
         return None
 
-    development = spec.get("development_block")
-    development = development if isinstance(development, Mapping) else {}
     base = weeks[0]
     base_id = str(base.get("week_id") or "open-template").strip() or "open-template"
     expanded: list[dict[str, Any]] = []
     for position in range(1, 5):
         week = copy.deepcopy(base)
-        goal = str(development.get(f"week_{position}") or week.get("week_goal") or "").strip()
         week["week_id"] = f"{base_id}-w{position}"
         week["week_index"] = position
-        if goal:
-            week["week_goal"] = goal
-        progression = week.get("progression")
-        if not isinstance(progression, Mapping):
-            progression = {}
-
-        progression["week_type"] = _OPEN_TEMPLATE_WEEK_TYPES[position - 1]
-        if goal:
-            progression["planned_change_from_previous"] = goal
-        week["progression"] = progression
         expanded.append(week)
     return expanded
 
@@ -385,7 +369,7 @@ def project_open_structured_plan(
         normalized_week["days"] = resolved_days
         resolved_weeks.append(normalized_week)
 
-    resolved_weeks = _expand_single_template_week(resolved_weeks, spec)
+    resolved_weeks = _expand_single_template_week(resolved_weeks)
     if resolved_weeks is None:
         return _unavailable(PROJECTION_REASON_WEEK_COUNT_UNEXPANDABLE)
 
