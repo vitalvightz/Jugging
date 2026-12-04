@@ -105,7 +105,7 @@
 .note {
   margin: 0;
   padding: 10px 20px max(14px, env(safe-area-inset-bottom));
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.72);
   font-size: var(--type-meta);
   text-align: center;
 }

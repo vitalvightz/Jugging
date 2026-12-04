@@ -425,10 +425,6 @@
   color: var(--text-primary);
 }
 
-.bubble[data-status="sending"] {
-  opacity: 0.7;
-}
-
 .bubble[data-status="failed"] {
   outline: 1px solid var(--danger-ink);
 }
@@ -558,7 +554,6 @@ button.card:focus-visible {
 }
 
 .card small {
-  opacity: 0.8;
   font-size: var(--type-meta);
 }
 

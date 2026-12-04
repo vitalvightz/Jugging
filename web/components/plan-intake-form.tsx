@@ -2949,7 +2949,7 @@ export function PlanIntakeForm() {
                   </div>
                   {shouldHideField(daysOutCtx, "weekly_training_frequency") ? (
                     <div className="field field-span-full">
-                      <p className="muted" style={{ opacity: 0.5 }}>Training-day count is not used for planning at this stage.</p>
+                      <p className="muted">Training-day count is not used for planning at this stage.</p>
                     </div>
                   ) : (
                     <div
@@ -3016,7 +3016,7 @@ export function PlanIntakeForm() {
                 </div>
                 {shouldHideField(daysOutCtx, "training_availability") ? (
                   <div className="field">
-                    <p className="muted" style={{ opacity: 0.5 }}>Training availability is not used for planning at this stage.</p>
+                    <p className="muted">Training availability is not used for planning at this stage.</p>
                   </div>
                 ) : (
                 <>
@@ -3059,7 +3059,7 @@ export function PlanIntakeForm() {
                 </p>
                 {shouldHideField(daysOutCtx, "hard_sparring_days") ? (
                   <div className="field">
-                    <p className="muted" style={{ opacity: 0.5 }}>Hard sparring day selection is not used for planning at this stage.</p>
+                    <p className="muted">Hard sparring day selection is not used for planning at this stage.</p>
                   </div>
                 ) : (
                 <>
@@ -3120,7 +3120,7 @@ export function PlanIntakeForm() {
                 )}
                 {shouldHideField(daysOutCtx, "support_work_days") ? (
                   <div className="field">
-                    <p className="muted" style={{ opacity: 0.5 }}>Light Combat day selection is not used for planning at this stage.</p>
+                    <p className="muted">Light Combat day selection is not used for planning at this stage.</p>
                   </div>
                 ) : (
                 <>
@@ -3423,7 +3423,7 @@ export function PlanIntakeForm() {
                   <p className="kicker">Target outcomes</p>
                   <h2 className="form-section-title">{t("goals")}</h2>
                 </div>
-                <p className="muted" style={{ opacity: 0.5 }}>Goal selection is not used for planning at this stage.</p>
+                <p className="muted">Goal selection is not used for planning at this stage.</p>
               </article>
               ) : (
               <article className="step-card" style={shouldDeEmphasizeField(daysOutCtx, "key_goals") ? { opacity: 0.55 } : undefined}>
@@ -3472,7 +3472,7 @@ export function PlanIntakeForm() {
                   <p className="kicker">Performance gaps</p>
                   <h2 className="form-section-title">{t("weakAreas")}</h2>
                 </div>
-                <p className="muted" style={{ opacity: 0.5 }}>Weak area selection is not used for planning at this stage.</p>
+                <p className="muted">Weak area selection is not used for planning at this stage.</p>
               </article>
               ) : (
               <article className="step-card" style={shouldDeEmphasizeField(daysOutCtx, "weak_areas") ? { opacity: 0.55 } : undefined}>

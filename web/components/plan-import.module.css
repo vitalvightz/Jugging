@@ -34,7 +34,7 @@
 /* Processing: the programme itself under a red scan, a live clock, what's happening now. */
 .progress { display: grid; gap: 12px; width: 100%; min-width: 0; text-align: left; }
 .progressHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.live { display: inline-flex; align-items: center; gap: 8px; color: var(--brand-red); font-family: var(--font-mono), monospace;
+.live { display: inline-flex; align-items: center; gap: 8px; color: var(--brand-red-ink); font-family: var(--font-mono), monospace;
   font-size: var(--type-label-sm); font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
 .live i { width: 7px; height: 7px; border-radius: 50%; background: var(--brand-red); box-shadow: 0 0 0 0 rgba(181, 18, 43, .6); animation: livePulse 1.6s ease-out infinite; }
 .clock { color: var(--text-muted); font-family: var(--font-mono), monospace; font-size: var(--type-meta); font-variant-numeric: tabular-nums; letter-spacing: .06em; }

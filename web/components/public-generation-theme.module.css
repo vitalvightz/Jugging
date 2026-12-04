@@ -36,7 +36,7 @@
 }
 
 :global(html[data-theme="light"]) .theme :global(.public-build-milestone) {
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 :global(html[data-theme="light"]) .theme :global(.public-build-milestone-complete) {
@@ -49,10 +49,6 @@
 
 :global(html[data-theme="light"]) .theme :global(.public-build-milestone-active > span) {
   color: #ffffff;
-}
-
-:global(html[data-theme="light"]) .theme :global(.public-build-milestone-future) {
-  opacity: 0.72;
 }
 
 :global(html[data-theme="light"]) .theme :global(.public-build-reassurance) {
