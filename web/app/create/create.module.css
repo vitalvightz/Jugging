@@ -21,7 +21,7 @@
 .copy span { color: var(--text-secondary); font-size: 13.5px; line-height: 1.45; }
 .arrow { display: inline-grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--border-strong); border-radius: 50%; color: var(--text-primary); transition: color 140ms, background 140ms, border-color 140ms; }
 .arrow svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.option:hover .copy strong { color: var(--brand-red); }
+.option:hover .copy strong { color: var(--brand-red-ink); }
 .option:hover .arrow, .option:focus-visible .arrow { border-color: var(--brand-red); background: var(--brand-red); color: #fff; }
 .option:active .arrow { transform: scale(.96); }
 /* Phones: + Create is hidden on this screen, so Back takes its slot in the

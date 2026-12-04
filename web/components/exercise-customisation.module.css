@@ -269,10 +269,6 @@
   padding: 0;
   list-style: none;
 }
-.options[data-refreshing="true"] {
-  opacity: 0.55;
-  transition: opacity var(--transition-fast);
-}
 .option {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-stat);

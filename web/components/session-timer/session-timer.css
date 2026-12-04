@@ -17,8 +17,8 @@
   /* The digits never grow taller than this, however wide the board. */
   --st-clock-max-h: 34dvh;
   --st-ink: #f6f7f9;
-  --st-ink-soft: rgba(246, 247, 249, 0.64);
-  --st-ink-faint: rgba(246, 247, 249, 0.38);
+  --st-ink-soft: var(--text-secondary);
+  --st-ink-faint: var(--text-muted);
   --st-line: rgba(255, 255, 255, 0.09);
   --st-surface: rgba(255, 255, 255, 0.045);
   --st-surface-strong: rgba(255, 255, 255, 0.08);
@@ -1133,8 +1133,6 @@ html[data-theme="light"] .st-root {
   --st-green: #0e9f53;
   --st-rest-ink: #0b6b39;
   --st-ink: #111216;
-  --st-ink-soft: rgba(17, 18, 22, 0.66);
-  --st-ink-faint: rgba(17, 18, 22, 0.68);
   --st-line: rgba(17, 18, 22, 0.12);
   --st-surface: rgba(17, 18, 22, 0.045);
   --st-surface-strong: rgba(17, 18, 22, 0.09);

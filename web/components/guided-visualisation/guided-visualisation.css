@@ -6,8 +6,8 @@
 .gv-root {
   --gv-base: #050507;
   --gv-ink: #eef0f4;
-  --gv-ink-soft: rgba(238, 240, 244, 0.62);
-  --gv-ink-faint: rgba(238, 240, 244, 0.34);
+  --gv-ink-soft: #abb2be;
+  --gv-ink-faint: #929ba9;
   --gv-line: rgba(255, 255, 255, 0.08);
   --gv-surface: rgba(255, 255, 255, 0.05);
   --gv-accent: #7f8bff;

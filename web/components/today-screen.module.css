@@ -20,14 +20,6 @@
   min-width: 0;
 }
 
-.decisionBody > :not(.refreshBadge) {
-  transition: opacity 200ms ease;
-}
-
-.decisionBody[data-refreshing="true"] > :not(.refreshBadge) {
-  opacity: 0.5;
-}
-
 .refreshBadge {
   position: absolute;
   z-index: 1;
@@ -401,7 +393,6 @@
 
 .collapseSummary:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 4px; border-radius: 8px; }
 
-.collapseSummary[data-refreshing="true"] { opacity: 0.5; }
 
 .collapseTitle {
   font-size: var(--type-title-sm);
@@ -459,7 +450,6 @@
 /* Green: one static status line, with feedback as a quiet inline action. */
 .status { display: flex; align-items: center; gap: 12px; }
 .statusText { display: grid; gap: 2px; flex: 1; min-width: 0; margin: 0; }
-.status[data-refreshing="true"] { opacity: 0.5; }
 .statusAction {
   flex: none;
   min-height: 44px;

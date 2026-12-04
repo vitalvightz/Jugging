@@ -32,13 +32,15 @@
   --bg-input: #13161b;
   --bg-overlay: rgba(6, 6, 7, 0.82);
   --text-primary: #f5f7fa;
-  --text-secondary: #a7adb7;
-  --text-muted: #9aa1ac;
+  --text-secondary: #b4bac4;
+  --text-muted: #a1a9b5;
   --border-default: #2a2f37;
   --border-strong: #363d47;
   --border-subtle: rgba(255, 255, 255, 0.05);
   --border-active: #b5122b;
   --brand-red: #b5122b;
+  /* Use the accent ink for readable text on app surfaces. */
+  --brand-red-ink: #f06a7e;
   --brand-red-hover: #ca1834;
   --brand-red-soft: rgba(181, 18, 43, 0.14);
   --progress-gold: #d6af6a;
@@ -320,7 +322,7 @@ select:focus-visible {
   line-height: 1.2;
   font-weight: 600;
   letter-spacing: var(--tracking-eyebrow);
-  color: var(--brand-red);
+  color: var(--brand-red-ink);
 }
 
 .kicker {
@@ -328,7 +330,7 @@ select:focus-visible {
   line-height: 1.28;
   font-weight: 600;
   letter-spacing: var(--tracking-kicker);
-  color: var(--brand-red);
+  color: var(--brand-red-ink);
 }
 
 .sidebar-brand .eyebrow {
@@ -370,7 +372,7 @@ select:focus-visible {
   line-height: 1.35;
   font-weight: 600;
   letter-spacing: 0.22em;
-  color: var(--brand-red);
+  color: var(--brand-red-ink);
 }
 
 .plan-meta-label {
@@ -3296,7 +3298,6 @@ html[data-theme="light"]:root a.weigh-in-surface:focus-visible {
 
 .overview-decision-safety {
   font-size: var(--type-body-sm);
-  opacity: 0.85;
 }
 
 .overview-secondary-action {
@@ -3988,7 +3989,7 @@ html[data-theme="light"]:root a.weigh-in-surface:focus-visible {
 }
 
 .onboarding-save-indicator-error {
-  color: #e0344d;
+  color: var(--danger-ink);
   border-color: rgba(181, 18, 43, 0.32);
   background: rgba(181, 18, 43, 0.08);
 }
@@ -4704,7 +4705,6 @@ html[data-theme="light"]:root a.weigh-in-surface:focus-visible {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--text-muted);
-  opacity: 0.85;
   overflow-wrap: anywhere;
 }
 
@@ -5665,7 +5665,7 @@ button.mobile-step-rail-item {
 }
 
 .plan-lockin-kicker {
-  color: var(--brand-red);
+  color: var(--brand-red-ink);
   animation: loading-eyebrow-pulse 2.8s ease-in-out infinite;
 }
 
@@ -5705,7 +5705,7 @@ button.mobile-step-rail-item {
 .settings-push-error {
   margin: 0;
   font-size: var(--type-body-sm);
-  color: var(--brand-red);
+  color: var(--danger-ink);
 }
 
 .plan-lockin-notify-button {
@@ -5729,7 +5729,7 @@ button.mobile-step-rail-item {
   margin: 8px 0 0;
   max-width: 460px;
   font-size: var(--type-body-sm);
-  color: var(--brand-red);
+  color: var(--danger-ink);
 }
 
 @keyframes plan-lockin-sheen {
@@ -5857,7 +5857,7 @@ button.mobile-step-rail-item {
 }
 
 .stage2-retry-in-progress .kicker {
-  color: var(--brand-red);
+  color: var(--brand-red-ink);
 }
 
 .stage2-retry-passed .kicker {
@@ -7561,7 +7561,6 @@ html[data-theme="light"] .fade-through { background: var(--bg-app); }
   letter-spacing: 0.08em;
   line-height: 1.3;
   text-transform: uppercase;
-  opacity: 0.78;
 }
 
 .today-decision-row dd {
@@ -7577,7 +7576,6 @@ html[data-theme="light"] .fade-through { background: var(--bg-app); }
   margin-top: 8px;
   color: var(--text-secondary, rgba(255, 255, 255, 0.72));
   font-size: var(--type-body-sm);
-  opacity: 0.85;
 }
 
 .today-decision-values,
@@ -7611,7 +7609,6 @@ html[data-theme="light"] .fade-through { background: var(--bg-app); }
 .today-decision-inputs {
   color: var(--text-secondary, rgba(255, 255, 255, 0.72));
   font-size: var(--type-body-sm);
-  opacity: 0.85;
 }
 
 .today-decision-inputs li::before {
@@ -8182,7 +8179,7 @@ html[data-theme="light"] .today-terminal-status {
 
 .today-injury-followup-eyebrow {
   margin: 0;
-  color: var(--brand-red);
+  color: var(--brand-red-ink);
   font-family: var(--font-mono), monospace;
   font-size: var(--type-label-xs);
   font-weight: 700;
@@ -8254,7 +8251,7 @@ html[data-theme="light"] .today-terminal-status {
   padding: 2px 8px;
   border: 1px solid rgba(226, 58, 76, 0.32);
   border-radius: var(--radius-pill);
-  color: var(--brand-red);
+  color: var(--brand-red-ink);
   font-size: var(--type-label-xs);
   letter-spacing: 0.1em;
   vertical-align: 1px;
@@ -8412,7 +8409,7 @@ html[data-theme="light"] .today-injury-surface-followup[data-mode="recheck"]
 
 html[data-theme="light"] .today-injury-surface-followup[data-mode="initial"]
   .today-injury-followup-eyebrow {
-  color: #6b7280;
+  color: var(--text-muted);
 }
 
 html[data-theme="light"] .today-segment-multi.today-segment-active::before {
@@ -8457,7 +8454,7 @@ html[data-theme="light"] .today-segment-multi.today-segment-active::before {
 
 .today-injury-other-warning {
   margin: 2px 0 0;
-  color: #e0344d;
+  color: var(--danger-ink);
   font-size: var(--type-body-sm);
   font-weight: 600;
 }
@@ -8630,7 +8627,7 @@ html[data-theme="light"] .today-injury-other-warning {
   color: var(--text-muted);
 }
 .today-injury-limit-hint[data-limit-hit="true"] {
-  color: var(--brand-red);
+  color: var(--danger-ink);
 }
 
 .today-injury-selection span,
@@ -8654,7 +8651,6 @@ html[data-theme="light"] .today-injury-other-warning {
 .today-injury-selection small {
   grid-column: 1 / -1;
   line-height: 1.35;
-  opacity: 0.82;
 }
 
 /* Risk context sits inside the command shell as open, compact rows. It is not
@@ -8843,7 +8839,7 @@ html[data-theme="light"] .today-injury-other-warning {
   font-size: var(--type-body-sm);
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--brand-red);
+  color: var(--brand-red-ink);
   text-shadow: 0 0 14px rgba(181, 18, 43, calc(var(--effort-intensity, 0) * 0.55));
   animation: effort-descriptor-in 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -10586,7 +10582,7 @@ html[data-theme="light"] .today-injury-other-warning {
 
 @keyframes loading-eyebrow-pulse {
   0%, 100% {
-    opacity: 0.72;
+    opacity: 0.92;
   }
   50% {
     opacity: 1;
@@ -10715,7 +10711,7 @@ html[data-theme="light"] .today-injury-other-warning {
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--brand-red);
+  color: var(--brand-red-ink);
   animation: loading-eyebrow-pulse 2.8s ease-in-out infinite;
 }
 
@@ -11108,7 +11104,7 @@ html:has(.global-generation-status) .app-content {
   border-radius: var(--radius-btn);
   border: 1px solid rgba(181, 18, 43, 0.3);
   background: rgba(181, 18, 43, 0.08);
-  color: var(--brand-red);
+  color: var(--brand-red-ink);
   font-family: var(--font-mono), monospace;
   font-size: var(--type-label-sm);
   letter-spacing: 0.16em;
@@ -11467,10 +11463,6 @@ html[data-theme="light"] .global-generation-status-dismiss:hover {
 
 .loading-step-current .loading-step-note {
   color: var(--text-secondary);
-}
-
-.loading-step-upcoming {
-  opacity: 0.72;
 }
 
 .loading-step-error .loading-step-marker {
@@ -13083,7 +13075,7 @@ html[data-theme="light"] .injury-card-active {
 .injury-severity-chip-high {
   border-color: rgba(181, 18, 43, 0.4);
   background: rgba(181, 18, 43, 0.12);
-  color: #e0344d;
+  color: var(--danger-ink);
 }
 
 .injury-trend-chip-stable {
@@ -13101,7 +13093,7 @@ html[data-theme="light"] .injury-card-active {
 .injury-trend-chip-worsening {
   border-color: rgba(181, 18, 43, 0.4);
   background: rgba(181, 18, 43, 0.12);
-  color: #e0344d;
+  color: var(--danger-ink);
 }
 
 .injury-card-add-btn {
@@ -13234,7 +13226,7 @@ html[data-theme="light"] .injury-card-remove-btn:hover {
 }
 
 .gi-label-danger {
-  color: #e0344d;
+  color: var(--danger-ink);
 }
 
 .gi-chip-fieldset {
@@ -13280,7 +13272,7 @@ html[data-theme="light"] .injury-card-remove-btn:hover {
 .gi-chip-danger {
   border-color: rgba(224, 52, 77, 0.5);
   background: rgba(224, 52, 77, 0.12);
-  color: #e0344d;
+  color: var(--danger-ink);
 }
 
 .gi-family-grid {
@@ -13468,9 +13460,6 @@ html[data-theme="light"] .gi-suggested-types {
   font-weight: 500;
   line-height: 1.5;
   color: #ffcb6b;
-}
-.support-panel-preview-quiet {
-  opacity: 0.72;
 }
 
 .gi-empty-state {
@@ -14285,15 +14274,16 @@ html[data-theme="light"] {
   --bg-overlay: rgba(17, 19, 24, 0.12);
   --text-primary: #17181b;
   --text-secondary: #474b53;
-  --text-muted: #767c86;
+  --text-muted: #5e6470;
   --border-default: #e3e5ea;
   --border-strong: #d0d3da;
   --border-subtle: rgba(23, 26, 33, 0.08);
   --border-active: #bd1020;
   --brand-red: #bd1020;
+  --brand-red-ink: var(--brand-red);
   --brand-red-hover: #d21327;
   --brand-red-soft: rgba(189, 16, 32, 0.09);
-  --progress-gold: #96713b;
+  --progress-gold: #7b571f;
   --progress-gold-soft: rgba(150, 113, 59, 0.12);
   --progress-gold-border: rgba(150, 113, 59, 0.22);
   --success-soft: rgba(22, 128, 82, 0.08);
@@ -15455,7 +15445,7 @@ html[data-app-surface="workspace"][data-theme="dark"] .desktop-nav-toggle {
   }
 
   .mobile-tab-bar-item-active {
-    color: var(--brand-red);
+    color: var(--brand-red-ink);
   }
 
   .mobile-tab-bar-item-active::before {
@@ -15959,7 +15949,7 @@ html[data-app-surface="workspace"][data-theme="dark"] .desktop-nav-toggle {
 }
 
 .public-build header h1 { margin: 8px 0 8px; font-size: clamp(28px, 6.4vw, 44px); line-height: .96; letter-spacing: -.04em; text-wrap: balance; }
-.public-build-kicker { display: inline-flex; align-items: center; gap: 8px; margin: 0; color: var(--brand-red); font-family: var(--font-mono), monospace; font-size: var(--type-label-sm); font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+.public-build-kicker { display: inline-flex; align-items: center; gap: 8px; margin: 0; color: var(--brand-red-ink); font-family: var(--font-mono), monospace; font-size: var(--type-label-sm); font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
 .public-build-live { width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 0 rgba(237, 52, 81, .5); animation: public-build-live 1.8s ease-out infinite; }
 .public-build-estimate { margin: 0; color: var(--text-secondary); font-size: var(--type-body); }
 .public-build-mark { --mark-size: clamp(104px, 17vh, 160px); position: relative; width: var(--mark-size); height: var(--mark-size); margin: clamp(14px, 3vh, 28px) auto clamp(12px, 2.4vh, 22px); display: grid; place-items: center; }
@@ -15974,7 +15964,7 @@ html[data-app-surface="workspace"][data-theme="dark"] .desktop-nav-toggle {
 .public-build-bar span::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 25%, rgba(255,255,255,.42) 50%, transparent 75%); animation: public-build-shimmer 2.2s linear infinite; }
 .public-build-track { margin-top: clamp(14px, 2.6vh, 24px); text-align: left; }
 .public-build-milestones { margin: 0; padding: 0; list-style: none; }
-.public-build-milestone { display: grid; grid-template-columns: 22px 1fr; align-items: start; gap: 12px; padding: 8px 0; color: var(--text-muted); transition: color .3s ease, opacity .3s ease; }
+.public-build-milestone { display: grid; grid-template-columns: 22px 1fr; align-items: start; gap: 12px; padding: 8px 0; color: var(--text-muted); transition: color .3s ease; }
 .public-build-milestone > span { width: 22px; height: 22px; display: grid; place-items: center; border: 1px solid currentColor; border-radius: 50%; font-size: var(--type-meta); }
 .public-build-milestone div { display: grid; gap: 1px; min-width: 0; padding-top: 1px; }
 .public-build-milestone strong { font-size: var(--type-body-lg); line-height: 1.3; }
@@ -15982,10 +15972,9 @@ html[data-app-surface="workspace"][data-theme="dark"] .desktop-nav-toggle {
 .public-build-milestone-complete { color: #f2a1ae; }
 .public-build-milestone-active { color: white; }
 .public-build-milestone-active > span { border-color: var(--brand-red); background: var(--brand-red); box-shadow: 0 0 0 5px rgba(181,18,43,.16); animation: public-build-pulse 2.4s ease-in-out infinite; }
-.public-build-milestone-future { opacity: .42; }
 /* Secondary to progress: muted, small, and a fixed footprint. */
 .public-build-tip { margin-top: clamp(12px, 2.2vh, 18px); padding: 12px; border: 1px solid rgba(255,255,255,.07); border-left: 2px solid var(--brand-red); border-radius: var(--radius-btn); background: rgba(255,255,255,.025); }
-.public-build-tip-label { margin: 0 0 4px; color: var(--brand-red); font-family: var(--font-mono), monospace; font-size: var(--type-label-xs); font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+.public-build-tip-label { margin: 0 0 4px; color: var(--brand-red-ink); font-family: var(--font-mono), monospace; font-size: var(--type-label-xs); font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
 .public-build-tip-stack { display: grid; }
 .public-build-tip-text { grid-area: 1 / 1; margin: 0; color: var(--text-secondary); font-size: var(--type-body); line-height: 1.45; opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility .5s; }
 .public-build-tip-text-active { opacity: 1; visibility: visible; }
@@ -16791,7 +16780,7 @@ body[data-pwa-install-sheet="open"] {
 
 .pwa-install-label {
   margin: 0 0 4px;
-  color: var(--brand-red-hover);
+  color: var(--brand-red-ink);
   font-family: var(--font-mono), monospace;
   font-size: var(--type-label-xs);
   font-weight: 600;
@@ -17095,7 +17084,7 @@ html[data-theme="light"] .loading-operational-item {
   color: var(--text-muted);
 }
 .sp-accent {
-  color: var(--brand-red);
+  color: var(--brand-red-ink);
 }
 .sp-muted {
   color: var(--text-muted);
@@ -17125,7 +17114,7 @@ html[data-theme="light"] .loading-operational-item {
 .sp-tag.sp-accent {
   background: var(--brand-red-soft);
   border-color: var(--border-active);
-  color: var(--brand-red);
+  color: var(--brand-red-ink);
 }
 /* Completed work reads as a calm success, never the brand red (which is kept
    for current action and risk only). */
@@ -17133,7 +17122,7 @@ html[data-theme="light"] .loading-operational-item {
    labels, so .sp-eyebrow is muted by default (above); only the safety/red-flag
    eyebrow turns red, scoped to its card so the colour matches the meaning. */
 .sp-redflags .sp-eyebrow {
-  color: var(--brand-red);
+  color: var(--brand-red-ink);
 }
 .sp-weeks {
   display: flex;
@@ -17335,7 +17324,7 @@ html[data-theme="light"] .loading-operational-item {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   font-weight: 700;
-  color: var(--brand-red);
+  color: var(--brand-red-ink);
 }
 /* Keep session coaching scan-first: the mindset inputs retain their value, but
    the athlete sees only the cue they need to execute now. */
@@ -17372,7 +17361,7 @@ html[data-theme="light"] .loading-operational-item {
   color: var(--text-secondary);
 }
 .sp-week-directive .sp-stat-label {
-  color: var(--brand-red);
+  color: var(--brand-red-ink);
 }
 
 .sp-block {
@@ -17479,7 +17468,7 @@ html[data-theme="light"] .loading-operational-item {
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.06em;
-  color: var(--brand-red);
+  color: var(--brand-red-ink);
 }
 .sp-cluster-name {
   font-size: 0.9rem;
@@ -17702,7 +17691,7 @@ html[data-theme="light"] .loading-operational-item {
   color: var(--text-secondary);
 }
 .ex-row-why-today .sp-stat-label {
-  color: var(--brand-red);
+  color: var(--brand-red-ink);
 }
 .sp-block-embedded {
   display: flex;
@@ -18015,7 +18004,6 @@ html[data-theme="light"] .loading-operational-item {
 .ex-log-field input::placeholder {
   color: var(--text-muted);
   font-weight: 500;
-  opacity: 0.7;
 }
 /* One segmented bar, as on the History tabs: every reason on a single line. */
 .ex-log-reasons {
@@ -18675,7 +18663,7 @@ video.ex-demo-player {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--brand-red);
+  color: var(--brand-red-ink);
 }
 
 .sp-redflag-badge {
@@ -18692,7 +18680,7 @@ video.ex-demo-player {
 .sp-redflag-badge.sp-sev-red {
   background: var(--brand-red-soft);
   border-color: var(--border-active);
-  color: var(--brand-red);
+  color: var(--brand-red-ink);
 }
 .sp-redflag-badge.sp-sev-amber {
   background: rgba(214, 138, 43, 0.18);
@@ -18932,7 +18920,7 @@ video.ex-demo-player {
 /* The red index and dot mark the actual current week without competing with
    the high-contrast outline that identifies the selected week. */
 .cm-week-pill-current .cm-week-pill-index {
-  color: var(--brand-red);
+  color: var(--brand-red-ink);
 }
 
 /* Selected-week overview */
@@ -19085,11 +19073,10 @@ td[data-state="outside"] .cm-cal-cell {
   background: transparent;
   border-color: transparent;
   color: var(--text-muted);
-  opacity: 0.45;
 }
 
 .cm-cal-today .cm-cal-num {
-  color: var(--brand-red);
+  color: var(--brand-red-ink);
   font-weight: 700;
 }
 
@@ -19257,7 +19244,7 @@ td[data-state="outside"] .cm-cal-cell {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--brand-red);
+  color: var(--brand-red-ink);
 }
 
 /* Same live heartbeat dot as the current-week pill, so "current" reads

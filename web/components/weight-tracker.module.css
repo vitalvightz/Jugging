@@ -45,7 +45,7 @@
 .tooltip strong { color: var(--text-primary); }
 .dateAxis { position: relative; height: 16px; margin-top: 4px; font-size: var(--type-label-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .dateAxis span { position: absolute; top: 0; white-space: nowrap; }
-.targetOutside { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: 8px 0 0; font-size: var(--type-label-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; opacity: .85; }
+.targetOutside { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: 8px 0 0; font-size: var(--type-label-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .targetOutside i { width: 12px; border-top: 1px dashed var(--progress-gold); opacity: .7; }
 .trendFooter { display: grid; justify-items: start; }
 .edit { min-height: 44px; padding: 0; }
