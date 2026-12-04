@@ -120,22 +120,24 @@ export function LandingTour({ children }: { children: ReactNode }) {
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerCancel}
         >
-          {screens.map((feature, i) => (
-            // eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP captures; stacked so changes cross-fade
-            <img
-              key={feature}
-              src={`/brand/tour/${feature.toLowerCase()}.webp`}
-              width={1080}
-              height={2035}
-              alt={i === index ? `${t(`tour${feature}`)}. ${t(`tour${feature}Detail`)}` : ""}
-              aria-hidden={i === index ? undefined : true}
-              data-active={i === index}
-              data-peek={i === peek || undefined}
-              loading={Math.abs(i - index) <= 1 ? "eager" : "lazy"}
-              decoding="async"
-              draggable={false}
-            />
-          ))}
+          <div className="tour-phone-screen">
+            {screens.map((feature, i) => (
+              // eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP captures; stacked so changes cross-fade
+              <img
+                key={feature}
+                src={`/brand/tour/${feature.toLowerCase()}.webp`}
+                width={1080}
+                height={2035}
+                alt={i === index ? `${t(`tour${feature}`)}. ${t(`tour${feature}Detail`)}` : ""}
+                aria-hidden={i === index ? undefined : true}
+                data-active={i === index}
+                data-peek={i === peek || undefined}
+                loading={Math.abs(i - index) <= 1 ? "eager" : "lazy"}
+                decoding="async"
+                draggable={false}
+              />
+            ))}
+          </div>
         </div>
         <figcaption className="tour-caption" aria-live={playing ? "off" : "polite"} aria-atomic="true">
           <span>{number(index)} / {number(count - 1)}</span>
