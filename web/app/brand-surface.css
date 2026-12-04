@@ -1479,3 +1479,78 @@ html[data-app-surface="brand"] .panel.loading-card {
   .public-flex--four .public-flex-item + .public-flex-item { border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.07); }
   .public-flex--four .public-flex-item:nth-child(2) { border-top: 0; }
 }
+
+/* Coaches page: "Upgrade your coaching" with a laptop showing the real
+   builder. Copy sits above the laptop on phones and beside the heading on
+   wide screens; the laptop always gets the full width so the capture reads. */
+.public-methods {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.public-methods-copy { display: grid; gap: 12px; max-width: 60ch; }
+.public-methods-copy p { margin: 0; color: var(--text-secondary); line-height: 1.55; }
+.public-methods-copy .public-methods-lead { color: #ffffff; }
+.public-methods-closing {
+  margin: 0;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: var(--type-title-sm, 18px);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.public-laptop {
+  margin: 8px auto 0;
+  width: 100%;
+  max-width: 1000px;
+}
+.public-laptop-screen {
+  padding: clamp(5px, 1.2vw, 12px);
+  border: 1px solid var(--public-border-strong);
+  border-bottom: 0;
+  border-radius: clamp(8px, 1.6vw, 16px) clamp(8px, 1.6vw, 16px) 0 0;
+  background: #0b0c0e;
+  box-shadow: 0 30px 80px -30px rgba(181, 18, 43, 0.35), var(--public-highlight);
+}
+.public-laptop-screen img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  border-radius: 3px;
+}
+@media (max-width: 699px) {
+  .public-laptop-screen img { aspect-ratio: 1090 / 790; }
+}
+/* The keyboard deck: wider than the screen, with a thumb notch. */
+.public-laptop-base {
+  position: relative;
+  height: clamp(8px, 1.6vw, 16px);
+  margin-inline: -6%;
+  border-radius: 0 0 clamp(8px, 1.4vw, 14px) clamp(8px, 1.4vw, 14px);
+  background: linear-gradient(180deg, #3a3d44, #1c1e22);
+}
+.public-laptop-base::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 16%;
+  height: 40%;
+  transform: translateX(-50%);
+  border-radius: 0 0 6px 6px;
+  background: #14151a;
+}
+.public-landing--coaches .public-methods .public-laptop { width: 88%; }
+@media (max-width: 699px) { .public-landing--coaches .public-methods .public-laptop { width: 92%; } }
+@media (min-width: 900px) {
+  .public-methods {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(32px, 6vw, 90px);
+    row-gap: 28px;
+    align-items: end;
+  }
+  .public-methods .public-laptop,
+  .public-methods-closing { grid-column: 1 / -1; }
+  .public-methods-closing { text-align: center; }
+}

@@ -12,7 +12,7 @@ import { PRIVACY_HREF, SUPPORT_EMAIL, TERMS_HREF } from "@/lib/legal-documents";
 
 // The coach tour: real captures of the coach workspace with demo fighters, in
 // /brand/coach-tour, captioned with what the coach gets rather than the feature.
-const COACH_SCREENS = ["Alerts", "Chat", "Plans", "Workload", "Weight", "Feedback"] as const;
+const COACH_SCREENS = ["Alerts", "Import", "Build", "Workload", "Weight", "Chat", "Feedback"] as const;
 const COACH_STENCIL = ["Watch", "Guide", "Push", "Repeat"] as const;
 const SIGNUP_HREF = "/signup?role=coach";
 
@@ -120,8 +120,43 @@ export function CoachLanding() {
         />
       </section>
 
+      {/* The switching question, answered: the coach's own programme, brought
+          in and kept as written. A real desktop capture of an imported plan in
+          the builder (demo data), because coaches programme at a laptop. */}
+      <section className="public-methods public-reveal" aria-labelledby="coach-methods-heading">
+        <div className="public-section-head" data-index="02">
+          <p className="kicker">{t("methodsKicker")}</p>
+          <h2 id="coach-methods-heading">{t("methodsTitle")}</h2>
+        </div>
+        <div className="public-methods-copy">
+          <p className="public-methods-lead">{t("methodsLead")}</p>
+          <p>{t("methodsBody")}</p>
+        </div>
+        <figure className="public-laptop">
+          <div className="public-laptop-screen">
+            {/* Phones get the builder without the sidebar, so it stays readable. */}
+            <picture>
+              <source media="(max-width: 699px)" srcSet="/brand/coach-desktop-import-crop.webp" width={1090} height={790} />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/brand/coach-desktop-import-1000.webp"
+                srcSet="/brand/coach-desktop-import-1000.webp 1000w, /brand/coach-desktop-import-2000.webp 2000w"
+                sizes="(min-width: 1100px) 1000px, 92vw"
+                width={1000}
+                height={625}
+                alt={t("methodsImageAlt")}
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+          </div>
+          <div className="public-laptop-base" aria-hidden="true" />
+        </figure>
+        <p className="public-methods-closing">{t("methodsClosing")}</p>
+      </section>
       <LandingFeaturePanel
         id="coach-chasing"
+        index="03"
         className="public-flex--four"
         kicker={t("chasingKicker")}
         title={t("chasingTitle")}
