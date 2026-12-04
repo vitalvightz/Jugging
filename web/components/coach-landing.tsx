@@ -57,8 +57,9 @@ function Arrow() {
  * closing call to action. It never promises team accounts, which are not
  * available yet. Shown at unlxck.com to signed-out visitors and at /coaches.
  */
-export function CoachLanding() {
-  useRememberLanding("coach");
+/** `remember`: false on unlxck.com itself, which only shows the stored choice. */
+export function CoachLanding({ remember = true }: Readonly<{ remember?: boolean }> = {}) {
+  useRememberLanding("coach", remember);
   const t = useTranslations("CoachHome");
   const home = useTranslations("PublicHome");
   const benefits = [1, 2, 3, 4].map((index) => ({
@@ -121,8 +122,9 @@ export function CoachLanding() {
       </section>
 
       {/* The switching question, answered: the coach's own programme, brought
-          in and kept as written. A real desktop capture of an imported plan in
-          the builder (demo data), because coaches programme at a laptop. */}
+          in and kept as written. A real desktop capture of the builder's month
+          view (demo data) set in a laptop render, because coaches programme at
+          a laptop; the phone tour already shows import and the week view. */}
       <section className="public-methods public-reveal" aria-labelledby="coach-methods-heading">
         <div className="public-section-head" data-index="02">
           <p className="kicker">{t("methodsKicker")}</p>
@@ -132,25 +134,18 @@ export function CoachLanding() {
           <p className="public-methods-lead">{t("methodsLead")}</p>
           <p>{t("methodsBody")}</p>
         </div>
-        <figure className="public-laptop">
-          <div className="public-laptop-screen">
-            {/* Phones get the builder without the sidebar, so it stays readable. */}
-            <picture>
-              <source media="(max-width: 699px)" srcSet="/brand/coach-desktop-import-crop.webp" width={1090} height={790} />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/brand/coach-desktop-import-1000.webp"
-                srcSet="/brand/coach-desktop-import-1000.webp 1000w, /brand/coach-desktop-import-2000.webp 2000w"
-                sizes="(min-width: 1100px) 1000px, 92vw"
-                width={1000}
-                height={625}
-                alt={t("methodsImageAlt")}
-                loading="lazy"
-                decoding="async"
-              />
-            </picture>
-          </div>
-          <div className="public-laptop-base" aria-hidden="true" />
+        <figure className="public-methods-shot">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/coach-laptop-calendar-1200.webp"
+            srcSet="/brand/coach-laptop-calendar-1200.webp 1200w, /brand/coach-laptop-calendar-2200.webp 2200w"
+            sizes="(min-width: 1200px) 1100px, 100vw"
+            width={1200}
+            height={650}
+            alt={t("methodsImageAlt")}
+            loading="lazy"
+            decoding="async"
+          />
         </figure>
         <p className="public-methods-closing">{t("methodsClosing")}</p>
       </section>

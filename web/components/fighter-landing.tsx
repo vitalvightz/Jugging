@@ -38,8 +38,9 @@ const LANDING_BENEFIT_ICONS: ReactNode[] = [
  * The fighter landing page, at /fighters. unlxck.com itself opens on the
  * coaches page for signed-out visitors; this page keeps the fighter pitch.
  */
-export function FighterLanding() {
-  useRememberLanding("fighter");
+/** `remember`: false on unlxck.com itself, which only shows the stored choice. */
+export function FighterLanding({ remember = true }: Readonly<{ remember?: boolean }> = {}) {
+  useRememberLanding("fighter", remember);
   const publicT = useTranslations("PublicHome");
   const landingBenefits = [1, 2, 3].map((index) => ({
     title: publicT(`benefit${index}Title`),

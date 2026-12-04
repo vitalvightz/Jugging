@@ -1499,50 +1499,28 @@ html[data-app-surface="brand"] .panel.loading-card {
   line-height: 1.4;
   text-wrap: balance;
 }
-.public-laptop {
-  margin: 8px auto 0;
-  width: 100%;
-  max-width: 1000px;
+/* The laptop render sits on black; its edges fade out so it melts into the
+   page. On phones it bleeds to the screen edges and is cropped in on the
+   laptop, so the calendar stays as large as it can be. */
+.public-methods-shot {
+  margin: 0 -16px;
+  overflow: hidden;
 }
-.public-laptop-screen {
-  padding: clamp(5px, 1.2vw, 12px);
-  border: 1px solid var(--public-border-strong);
-  border-bottom: 0;
-  border-radius: clamp(8px, 1.6vw, 16px) clamp(8px, 1.6vw, 16px) 0 0;
-  background: #0b0c0e;
-  box-shadow: 0 30px 80px -30px rgba(181, 18, 43, 0.35), var(--public-highlight);
-}
-.public-laptop-screen img {
+.public-methods-shot img {
   display: block;
-  width: 100%;
+  width: 116%;
+  max-width: none;
   height: auto;
-  aspect-ratio: 16 / 10;
-  border-radius: 3px;
+  margin-left: -8%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(180deg, transparent, #000 8%, #000 84%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(180deg, transparent, #000 8%, #000 84%, transparent);
+  mask-composite: intersect;
 }
-@media (max-width: 699px) {
-  .public-laptop-screen img { aspect-ratio: 1090 / 790; }
+@media (min-width: 700px) {
+  .public-methods-shot { margin: 0 auto; width: 100%; max-width: 1100px; overflow: visible; }
+  .public-methods-shot img { width: 100%; margin-left: 0; }
 }
-/* The keyboard deck: wider than the screen, with a thumb notch. */
-.public-laptop-base {
-  position: relative;
-  height: clamp(8px, 1.6vw, 16px);
-  margin-inline: -6%;
-  border-radius: 0 0 clamp(8px, 1.4vw, 14px) clamp(8px, 1.4vw, 14px);
-  background: linear-gradient(180deg, #3a3d44, #1c1e22);
-}
-.public-laptop-base::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 16%;
-  height: 40%;
-  transform: translateX(-50%);
-  border-radius: 0 0 6px 6px;
-  background: #14151a;
-}
-.public-landing--coaches .public-methods .public-laptop { width: 88%; }
-@media (max-width: 699px) { .public-landing--coaches .public-methods .public-laptop { width: 92%; } }
 @media (min-width: 900px) {
   .public-methods {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -1550,7 +1528,7 @@ html[data-app-surface="brand"] .panel.loading-card {
     row-gap: 28px;
     align-items: end;
   }
-  .public-methods .public-laptop,
+  .public-methods-shot,
   .public-methods-closing { grid-column: 1 / -1; }
   .public-methods-closing { text-align: center; }
 }

@@ -818,6 +818,8 @@ export default function HomePage() {
 
 // Signed-out visitors to unlxck.com get the coaches page, unless this device
 // last chose the fighter page (/fighters), which then opens here instead.
+// Showing a page here never changes the choice: only /coaches and /fighters
+// do, so a first render before storage is read can't overwrite it.
 function PublicLanding() {
-  return useStoredFlag(LANDING_CHOICE_KEY) === "fighter" ? <FighterLanding /> : <CoachLanding />;
+  return useStoredFlag(LANDING_CHOICE_KEY) === "fighter" ? <FighterLanding remember={false} /> : <CoachLanding remember={false} />;
 }
