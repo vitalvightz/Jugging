@@ -32,7 +32,6 @@ def test_open_ongoing_spec_required_sections_and_banned_terms():
         "Priority Hierarchy",
         "Adjustment Rules",
         "Rehab / Red Flags",
-        "4-Week Reassessment Gate",
     ]
     assert spec.get("structure") == required
     forbidden = set(spec.get("forbidden_terms") or [])
@@ -218,3 +217,14 @@ def test_prioritised_open_plan_uses_weekly_cadence():
     spec = build_open_ongoing_payload(athlete_model={"mental_prep_priority": True})["open_plan_spec"]["tactical_watch"]
     assert [entry["week"] for entry in spec["weekly_rotation"]] == [1, 2, 3, 4]
     assert spec["attach_to_existing_training"] is True
+
+
+def test_open_plan_weeks_use_the_same_training_intent():
+    from fightcamp.stage2_payload import _open_block_athlete_view
+    from fightcamp.stage2_role_map import _progression_templates_for_phase
+
+    stages = _progression_templates_for_phase("GPP", 4, _open_block_athlete_view({}), 28)
+    assert len(stages) == 4
+    assert {stage["key"] for stage in stages} == {"ongoing_training"}
+    assert {stage["load_bias"] for stage in stages} == {"maintain"}
+    assert "development_block" not in build_open_ongoing_payload(athlete_model={})["open_plan_spec"]

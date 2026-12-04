@@ -101,6 +101,13 @@ def _split_phase_days(days: int, slot_count: int) -> list[int]:
 
 def _progression_templates_for_phase(phase: str, slot_count: int, athlete_model: dict, phase_days: int) -> list[dict]:
     templates = _WEEKLY_STAGE_TEMPLATES[phase]
+    if phase == "GPP" and athlete_model.get("open_block_horizon_days"):
+        return [{
+            "key": "ongoing_training",
+            "label": "Ongoing training",
+            "objective": "Build consistency at the prescribed dose.",
+            "load_bias": "maintain",
+        }] * slot_count
     readiness_flags = set(clean_list(athlete_model.get("readiness_flags", [])))
     short_notice = bool(athlete_model.get("short_notice"))
     fight_week_like = short_notice or phase_days <= 7 or "fight_week" in readiness_flags

@@ -22,7 +22,6 @@ _OPEN_PLAN_STRUCTURE = [
     "Priority Hierarchy",
     "Adjustment Rules",
     "Rehab / Red Flags",
-    "4-Week Reassessment Gate",
 ]
 
 _FORBIDDEN_TERMS = [
@@ -172,10 +171,9 @@ def build_open_ongoing_payload(*, athlete_model: dict[str, Any]) -> dict[str, An
                 # "do not repeat Fallback labels" rule.
                 "Render each app-owned day as one session card: a one-line Why, then each programmed exercise on its own line with its working dose, followed by the RULE 6A coaching lines (How, Cue, Easier, Stop, optional Swap and Purpose, Progress only when authorised). Rehab or mobility work is listed as exercises in the same format. Do not add separate Main work, Fallback, Coach note or Stop rule sections.",
                 "Name one exercise per main-work line. A choice such as \"A or B\" is never the exercise name: pick one and put the alternative on that line's Easier/Swap line. Only a deliberate superset or contrast pair may pair two movements, written as \"A + B\" with the dose for the pair.",
-                "Give each programmed exercise that advances in the block a Progress: line in its own units, stepped from its own dose, using the variable that suits the work. Omit the line where the work should not advance, and never cite a load the plan has not prescribed.",
-                "Never number the weeks inside a Progress: line. The athlete sees one week at a time, so write the single step (\"Progress: add one more burst\") and put the block's easy week on its own Deload: line.",
+                "Where authorised, give a programmed exercise a conditional Progress: line in its own units, stepped from its own dose, using the variable that suits the work. Omit the line where the work should not advance, and never cite a load the plan has not prescribed.",
+                "Keep Progress conditional on the athlete's execution. Do not assign a progression, peak, or deload by week number.",
                 "Do not render GPP/SPP/TAPER headings, countdown labels, D-day labels, fight-week rules, or fight-day protocol.",
-                "Use 4-Week Development Block + 4-Week Reassessment Gate instead of fixed phase blocks.",
                 "Preserve safety, medical stop rules, weight-cut adjustments, and fatigue adjustments.",
                 "Do not expose internal scoring, candidate pools, raw tags, or unused options.",
                 "tactical_watch.weekly_rotation is the complete Tactical Watch set for this plan. Render only the entries it contains and never invent, repeat or fill a week it does not cover.",
@@ -194,12 +192,6 @@ def build_open_ongoing_payload(*, athlete_model: dict[str, Any]) -> dict[str, An
                     "hard_sparring_days": athlete_model.get("hard_sparring_days") or [],
                     "support_work_days": athlete_model.get("support_work_days") or [],
                 },
-            },
-            "development_block": {
-                "week_1": "Baseline and technical consistency",
-                "week_2": "Small progression",
-                "week_3": "Highest controlled week",
-                "week_4": "Deload and reassess",
             },
             "tactical_watch": _build_open_plan_tactical_watch_spec(athlete_model),
             "priority_hierarchy": [

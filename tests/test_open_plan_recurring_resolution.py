@@ -423,12 +423,8 @@ def test_open_plan_recovers_one_full_calendar_legacy_week_and_expands_the_block(
         "Sun",
     ]
     assert [week["week_index"] for week in projected["weeks"]] == [1, 2, 3, 4]
-    assert [week["week_goal"] for week in projected["weeks"]] == [
-        "Baseline",
-        "Progress",
-        "Highest controlled week",
-        "Deload and reassess",
-    ]
+    assert [week.get("week_goal") for week in projected["weeks"]] == [base_week.get("week_goal")] * 4
+    assert [week.get("progression") for week in projected["weeks"]] == [base_week.get("progression")] * 4
     assert projected["weeks"][0]["days"][0]["date"] == "2026-07-13"
     assert projected["weeks"][3]["days"][0]["date"] == "2026-08-03"
 

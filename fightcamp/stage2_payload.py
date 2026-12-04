@@ -4035,14 +4035,13 @@ Render the plan in this exact order:
 7. Priority Hierarchy
 8. Adjustment Rules
 9. Rehab / Red Flags
-10. 4-Week Reassessment Gate
 
 Rules:
 - Use concise coach-facing language.
 - Keep the structure easy to scan.
 - Use one consistent session-card format.
 - Keep hard sparring / contact sessions separate from the programmed S&C.
-- Use a renewable 4-week block: Week 1 baseline, Week 2 small progression, Week 3 highest controlled week, Week 4 deload/reassess.
+- Use the four-week calendar for scheduling. Do not assign progression, peak load, or deload by week number.
 - open_plan_spec.tactical_watch.weekly_rotation is the complete Tactical Watch set for this plan, and it does not always cover all four weeks. Render only the entries it contains, each against its own entry.week. Never invent, repeat or fill in a Tactical Watch for a week the rotation does not carry.
 - Render the first weekly_rotation entry as one session card inside Session Cards. Reproduce its display_text exactly: it is server-decided content, so do not rewrite, dose, expand or rename it.
 - Name each remaining weekly_rotation entry (its week, its name and its one-line Why) inside the 4-Week Development Block so the athlete can see what changes each week.
@@ -4055,9 +4054,9 @@ Rules:
 - If symptoms, fatigue, or weight-cut pressure rise, remove optional conditioning before trimming key anchors.
 - For every programmed exercise or drill, state volume and effort. For set-, round-, or interval-based work, also state rest. Under it give concise, personalised coaching on labelled lines: `How:`, `Cue:`, `Easier:`, `Stop:`, and optionally `Swap:` (a suggestion, not a replacement). Never add a second Coaching cues section. Purpose and Why today remain separate and are never substitutes for the cue.
 - Name ONE exercise per main-work line. Never write a choice such as "A or B" as the exercise itself: pick the one the athlete is doing and put the alternative on that line's `Easier:` or `Swap:` line. A superset or contrast pair is the one exception and must be written as a deliberate pairing ("A + B") with the dose that applies to the pair.
-- Give each programmed exercise that advances in the block a `Progress:` line saying what ONE step it takes when the block steps up, stated in that exercise's own units and stepped from its own dose (3 x 30 sec -> 3 x 40 sec; 2 x 6/side -> 2 x 8/side; 20 min easy -> 25 min easy). Progress the variable that suits the work: load/reps/sets for strength, quality and reps for power and speed, duration or pace for aerobic work, reps/work/recovery for intervals, complexity or live resistance for technical work, range or control for mobility. Omit the `Progress:` line for warm-ups, mobility or symptom-led rehab that should not advance, and never name a kilo or percentage the plan has not prescribed.
+- Where authorised, give a programmed exercise a conditional `Progress:` line saying what ONE step it can take when execution supports progression, stated in that exercise's own units and stepped from its own dose (3 x 30 sec -> 3 x 40 sec; 2 x 6/side -> 2 x 8/side; 20 min easy -> 25 min easy). Progress the variable that suits the work: load/reps/sets for strength, quality and reps for power and speed, duration or pace for aerobic work, reps/work/recovery for intervals, complexity or live resistance for technical work, range or control for mobility. Omit the `Progress:` line for warm-ups, mobility or symptom-led rehab that should not advance, and never name a kilo or percentage the plan has not prescribed.
 - A `Progress:` line is not a swap or a safety line. "Switch to X if it hurts" belongs on `Easier:` or `Stop:`, never on `Progress:`.
-- Never number the weeks inside a `Progress:` line. The athlete sees one week at a time, so "Progress: week 2 add 1 more burst, week 3 add 1 more burst, week 4 keep same low volume" prints other weeks' work on every card. Write the step alone ("Progress: add one more burst") and put the block's easy week on its own `Deload:` line ("Deload: keep the same low volume").
+- Keep progression conditional on execution. Do not prescribe a calendar-driven deload.
 """
 
 # Core Development Block metadata is planner/UI-only: Stage 2 renders block
