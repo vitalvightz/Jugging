@@ -56,8 +56,9 @@ function Arrow() {
  * page: hero over a phone tour, one illustrated section, the outcomes, and a
  * closing call to action. It never promises team accounts, which are not
  * available yet. Shown at unlxck.com to signed-out visitors and at /coaches.
+ *
+ * `remember` is false on unlxck.com itself, which only shows the stored choice.
  */
-/** `remember`: false on unlxck.com itself, which only shows the stored choice. */
 export function CoachLanding({ remember = true }: Readonly<{ remember?: boolean }> = {}) {
   useRememberLanding("coach", remember);
   const t = useTranslations("CoachHome");
