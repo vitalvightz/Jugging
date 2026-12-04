@@ -817,8 +817,11 @@ export default function HomePage() {
             </>
           ) : (
             <>
-          <p className="kicker overview-secondary-eyebrow">{openOngoing ? "Block progress" : "Camp progress"}</p>
-              <div className="overview-operational-strip" aria-label={openOngoing ? "Training status" : "Camp status"}>
+              <p className="kicker overview-secondary-eyebrow">{openOngoing ? "Block progress" : "Camp progress"}</p>
+              <div
+                className={openOngoing ? "overview-operational-strip overview-operational-strip--ongoing" : "overview-operational-strip"}
+                aria-label={openOngoing ? "Training status" : "Camp status"}
+              >
                 <div className="overview-operational-item"><span className="overview-operational-label">Plan</span><span className="overview-operational-value">{String(activePlan.name || (hasActivePlan ? "Active plan" : "No active plan"))}</span></div>
                 {!openOngoing ? <div className="overview-operational-item"><span className="overview-operational-label">Camp day</span><span className="overview-operational-value">{campDay || "Not set"}</span></div> : null}
                 <div className="overview-operational-item"><span className="overview-operational-label">{openOngoing ? "Mode" : "Phase"}</span><span className="overview-operational-value">{openOngoing ? "Ongoing" : humanizeIfRawEnum(activePlan.phase) || "Not set"}</span></div>
