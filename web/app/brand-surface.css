@@ -1039,15 +1039,33 @@ html[data-app-surface="brand"] .panel.loading-card {
   padding: 22px 16px;
 }
 .tour-phone {
+  position: relative;
   width: clamp(210px, 23vw, 295px);
   aspect-ratio: 589 / 1110;
   box-sizing: content-box;
-  border: 4px solid #343336;
-  border-radius: 32px;
-  background: #09090c;
+  padding: 6px;
+  border: 1px solid #777378;
+  border-radius: 34px;
+  background: linear-gradient(142deg, #77767a, #242428 16%, #0c0c10 54%, #4c242e 83%, #a94754);
+  transform: perspective(1100px) rotateY(-12deg) rotateZ(5deg);
+  box-shadow: 3px 2px 0 1px #292126, 6px 3px 0 1px #53262e, 16px 24px 40px #000b, 13px 8px 38px #b6223838;
+}
+.tour-phone::after {
+  position: absolute;
+  top: 24%;
+  right: -5px;
+  width: 3px;
+  height: 10%;
+  border-radius: 2px;
+  background: linear-gradient(#9a626a, #492a32);
+  content: "";
+}
+.tour-phone-screen {
+  width: 100%;
+  height: 100%;
   overflow: hidden;
-  transform: perspective(1100px) rotateY(-10deg) rotateZ(4deg);
-  box-shadow: -1px -1px 0 #b9b4b4, 3px 2px 0 #702635, 12px 18px 32px #000a;
+  border-radius: 27px;
+  background: #09090c;
 }
 .tour-phone img { display: block; width: 100%; height: 100%; }
 .tour-caption {

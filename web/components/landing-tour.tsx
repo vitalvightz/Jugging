@@ -23,9 +23,11 @@ export function LandingTour({ children }: { children: ReactNode }) {
       </div>
       <figure className="tour-stage" id="tour-preview">
         <div className="tour-phone">
-          <Image key={screen} src={`/brand/tour/${screen.toLowerCase()}.webp`}
-            width={589} height={1110} alt={`${t(`tour${screen}`)}. ${description}`}
-            unoptimized loading="eager" />
+          <div className="tour-phone-screen">
+            <Image key={screen} src={`/brand/tour/${screen.toLowerCase()}.webp`}
+              width={589} height={1110} alt={`${t(`tour${screen}`)}. ${description}`}
+              unoptimized loading="eager" />
+          </div>
         </div>
         <figcaption className="tour-caption" aria-live="polite" aria-atomic="true">
           <span>{number(index)} / {number(screens.length - 1)}</span>
