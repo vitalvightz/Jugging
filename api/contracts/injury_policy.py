@@ -650,6 +650,8 @@ def reconcile_session_prescription(
                 continue
         demands = string_set(block.get("mechanical_load_regions"))
         tags = string_set(block.get("tags"))
+        if tags == {"core_development"}:
+            tags = None
         contact = contact_level(block)
         missing_training_details = missing_training_details or (
             (bool(blocked_regions) and (demands is None or bool(demands - canonical_rehab_locations())))
