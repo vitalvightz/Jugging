@@ -80,8 +80,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const pathname = (await headers()).get("x-pathname");
   const description = translate("description");
   // The public home page is what people search for and share, so it leads
-  // with the campaign line; signed-in screens keep the app's own title.
-  const title = pathname === "/" ? `UNLXCK | ${publicHome("heroTitle")}` : translate("title");
+  // with the sports and what the app does; signed-in screens keep the app's own title.
+  const title = pathname === "/" ? publicHome("searchTitle") : translate("title");
   return {
     ...metadataBase,
     metadataBase: new URL(getSiteOrigin() || "https://unlxck.com"),

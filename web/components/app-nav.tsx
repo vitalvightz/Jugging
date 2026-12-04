@@ -429,7 +429,7 @@ export function AppNav() {
           </Link>
           <nav className="brand-topbar-actions" aria-label={t("accountAccess")}>
             <LanguageSwitcher placement="header" />
-            {/* The page's one primary action is "Get started" in the hero and
+            {/* The page's one primary action is "Build my camp" in the hero and
                 closing CTA; returning athletes get a quiet Log in link here. */}
             <Link href="/login" className="brand-topbar-login">
               {t("login")}

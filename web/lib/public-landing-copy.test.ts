@@ -6,19 +6,25 @@ import { messages } from "@/i18n/messages";
 // Public landing (logged-out homepage) copy guards. The copy itself lives in
 // the `PublicHome` message namespace; these tests hold the positioning and the
 // safety rules (see also lib/safety-copy.ts) against the English source:
-// - Unlxck is a flexible combat-sports training platform, not camps only.
+// - The page sells the outcome: fight-camp training that adapts, for coach-led
+//   or self-built training alike. The headline stays the brand line.
 // - No medical overpromise: never imply diagnosis, injury prevention, medical
 //   clearance, or guaranteed performance.
 const copy = messages.en.PublicHome;
 
-test("the hero lead sells tracking first, with plans optional", () => {
+test("the hero kicker names who it is for", () => {
+  for (const sport of ["Boxing", "MMA", "Muay Thai", "Kickboxing"]) {
+    assert.ok(copy.heroKicker.includes(sport), `hero kicker should name ${sport}`);
+  }
+});
+
+test("the hero lead sells the adaptive outcome and both ways to train", () => {
   const lead = copy.lead.toLowerCase();
-  assert.ok(lead.startsWith("track your training"), "hero lead should open on tracking, not plan generation");
-  assert.ok(lead.includes("sparring"), "hero lead should name sparring");
-  assert.ok(lead.includes("recovery"), "hero lead should name recovery");
-  assert.ok(lead.includes("coach's programme"), "hero lead should cover following a coach's programme");
+  for (const signal of ["sleep", "soreness", "sparring"]) {
+    assert.ok(lead.includes(signal), `hero lead should name ${signal}`);
+  }
+  assert.ok(lead.includes("coach's plan"), "hero lead should cover following a coach's plan");
   assert.ok(lead.includes("build your own"), "hero lead should cover building your own");
-  assert.ok(lead.includes("personalised plan"), "hero lead should cover a personalised plan");
 });
 
 test("the landing works alongside a coach without promising coach accounts", () => {
@@ -30,9 +36,10 @@ test("the landing works alongside a coach without promising coach accounts", () 
   }
 });
 
-test("the headline is no longer fight-camp only", () => {
-  assert.ok(!copy.heroTitle.toLowerCase().includes("fight camp"));
+test("the headline stays the brand line and the search title says what it is", () => {
   assert.equal(copy.heroTitle, `${copy.heroLine1} ${copy.heroLine2}`);
+  assert.ok(copy.searchTitle.startsWith("UNLXCK | "));
+  assert.ok(copy.searchTitle.toLowerCase().includes("boxing"), "search title should carry what people search for");
 });
 
 test("the product preview shows a concrete adapted session with a reason", () => {
@@ -44,17 +51,15 @@ test("the product preview shows a concrete adapted session with a reason", () =>
 });
 
 test("the benefits section covers what the tour doesn't show", () => {
-  const titles = [1, 2, 3].map((index) => copy[`benefit${index}Title` as keyof typeof copy]);
-  assert.deepEqual(titles, ["Build your edge", "Bring your coach's plan", "Explore the library"]);
   const bodies = [copy.benefit1Body, copy.benefit2Body, copy.benefit3Body].join(" ").toLowerCase();
-  for (const capability of ["personalised s&c plans", "your own sessions", "pdf", "screenshot", "rehab", "add them to your sessions"]) {
+  for (const capability of ["fight date", "your own sessions", "pdf", "screenshot", "rehab", "add them to any session"]) {
     assert.ok(bodies.includes(capability), `benefits should cover "${capability}"`);
   }
 });
 
-test("the Today preview explains check-in adjustments", () => {
+test("the Today preview explains check-in adjustments and shows what changed", () => {
   const lead = copy.previewLead.toLowerCase();
-  for (const capability of ["check in", "recovery-based", "customise your workouts"]) {
+  for (const capability of ["check in", "changes to match", "what changed and why"]) {
     assert.ok(lead.includes(capability), `preview lead should cover "${capability}"`);
   }
 });
@@ -66,8 +71,8 @@ test("each benefit stays a short, scannable line", () => {
   }
 });
 
-test("the closing CTA fits athletes who only want to track", () => {
-  assert.equal(copy.finalTitle, "Your training starts here.");
+test("the closing line repeats the camp promise", () => {
+  assert.equal(copy.finalTitle, "Your next camp starts here.");
 });
 
 test("every locale carries the same PublicHome keys as English", () => {

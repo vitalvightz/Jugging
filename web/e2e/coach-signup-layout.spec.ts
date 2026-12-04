@@ -42,7 +42,7 @@ test("the home page's coach link opens signup with Coach picked", async ({ page,
   await grantSignupAccess(page, baseURL!);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByRole("link", { name: "Start as a coach" }).click();
+  await page.getByRole("link", { name: "See every fighter's week" }).click();
   await expect(page).toHaveURL(/\/signup\?role=coach$/);
   await expect(page.getByRole("radio", { name: "Coach", exact: true })).toBeChecked();
   // Still changeable.
