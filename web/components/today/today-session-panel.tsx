@@ -217,7 +217,7 @@ const PLANNED_SPARRING_INTENSITY: Record<ContactTimerTarget["kind"], SparringPla
   coach_led: "contact",
 };
 
-type ToolIconName = "bell" | "timer" | "lock" | "check" | "adjust" | "skip" | "voice" | "play" | "shield" | "clock" | "load" | "exercises" | "target";
+type ToolIconName = "bell" | "timer" | "lock" | "check" | "adjust" | "skip" | "voice" | "play" | "chevron-right" | "shield" | "clock" | "load" | "exercises" | "target";
 
 const TOOL_ICON_PATHS: Record<ToolIconName, ReactNode> = {
   // A ring bell: sparring rounds.
@@ -230,6 +230,7 @@ const TOOL_ICON_PATHS: Record<ToolIconName, ReactNode> = {
   // A speaking head: the voice-guided visualisation.
   voice: <path d="M15 8a5 5 0 00-10 0c0 2 1 3 1 5v3h3l1 2h2v-4M18 9a4 4 0 010 6M20.5 7a7 7 0 010 10" />,
   play: <path d="M12 21a9 9 0 100-18 9 9 0 000 18zM10 8.5v7l5.5-3.5z" />,
+  "chevron-right": <path d="m9 6 6 6-6 6" />,
   // Injury-aware session: the plan is built around open injuries.
   shield: <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6zM9 12l2 2 4-4" />,
   clock: <path d="M12 21a9 9 0 100-18 9 9 0 000 18zM12 7.5V12l3 2" />,
@@ -1630,7 +1631,9 @@ export function TodaySessionPanel({
                 onClick={startSession}
                 disabled={isSubmitting}
               >
-                {contactCta ? null : <ToolIcon name="play" />}
+                <span className="today-start-icon" aria-hidden="true">
+                  <ToolIcon name="play" />
+                </span>
                 {guidedLeads ? "Start guided visualisation" : alongsideTitle ? `Start ${alongsideTitle}` : "Start session"}
               </button>
             )}
@@ -1653,12 +1656,12 @@ export function TodaySessionPanel({
           <div className="today-session-actions today-action-tray">
             <button
               type="button"
-              className="cta"
+              className="cta today-preview-button"
               aria-haspopup="dialog"
               disabled={!showStructuredBlocks}
               onClick={() => fadeThrough(() => setPreviewOpen(true))}
             >
-              <ToolIcon name="play" />
+              <ToolIcon name="chevron-right" />
               Preview
             </button>
           </div>

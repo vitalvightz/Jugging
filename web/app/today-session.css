@@ -150,6 +150,38 @@
   height: 20px;
 }
 
+.today-start-icon {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .today-preview-button:enabled .today-tool-icon {
+    animation: today-preview-nudge 5s ease-in-out infinite;
+  }
+
+  button:enabled > .today-start-icon::after {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: today-start-pulse 5s ease-out infinite;
+  }
+
+  @keyframes today-preview-nudge {
+    0%, 14%, 100% { transform: translateX(0); }
+    7% { transform: translateX(3px); }
+  }
+
+  @keyframes today-start-pulse {
+    0% { opacity: 0.5; transform: scale(1); }
+    14%, 100% { opacity: 0; transform: scale(1.55); }
+  }
+}
+
 /* -- Numbered session parts ------------------------------------------------- */
 .today-blocks-sessions > .sp-session[data-layout="section"] + .sp-session[data-layout="section"] {
   margin-top: 8px;

@@ -640,7 +640,7 @@ test("while the next day's parts load, the preview tray holds its place instead 
   );
 
   const loading = render(true);
-  assert.match(loading, /<button type="button" class="cta" aria-haspopup="dialog" disabled="">.*?Preview<\/button>/);
+  assert.match(loading, /<button type="button" class="cta today-preview-button" aria-haspopup="dialog" disabled="">.*?Preview<\/button>/);
   assert.doesNotMatch(loading, /today-session-summary/);
 
   // Without structured parts, keep the relative day without an empty action tray.
@@ -737,7 +737,7 @@ test("a declared sparring day leads with the sparring, with the app work alongsi
   // The sparring rounds are the primary button, the app session its own start.
   assert.match(
     html,
-    /today-action-tray[\s\S]*class="cta"[^>]*>Start hard sparring<[\s\S]*class="secondary-button"[^>]*>Start Mobility flush</,
+    /today-action-tray[\s\S]*class="cta"[^>]*>Start hard sparring<[\s\S]*class="secondary-button"[^>]*>[^]*?<\/span>Start Mobility flush</,
   );
   // The planned rounds cover timing, so no blank timer beside them.
   assert.doesNotMatch(html, /<\/svg>Round timer<\/button>/);
