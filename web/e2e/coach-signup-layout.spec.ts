@@ -44,7 +44,7 @@ test("unlxck.com opens on the coaches page, and the fighter page links back to i
   await expect(page.getByRole("heading", { level: 1, name: "Coach more fighters. Compromise less." })).toBeVisible();
   await page.getByRole("link", { name: /Training yourself\?/ }).click();
   await expect(page).toHaveURL(/\/fighters$/);
-  await expect(page.getByRole("link", { name: "Build my camp" }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Start training" }).first()).toBeVisible();
 });
 
 test("unlxck.com remembers the landing page this device last chose", async ({ page, baseURL }) => {
@@ -52,11 +52,11 @@ test("unlxck.com remembers the landing page this device last chose", async ({ pa
   await page.setViewportSize({ width: 390, height: 844 });
   const stored = () => page.evaluate(() => localStorage.getItem("unlxck.landing"));
   await page.goto("/fighters");
-  await expect(page.getByRole("link", { name: "Build my camp" }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Start training" }).first()).toBeVisible();
   // The page is server-rendered, so it shows before it hydrates and stores the choice.
   await expect.poll(stored).toBe("fighter");
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "Build my camp" }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Start training" }).first()).toBeVisible();
   // Showing it on unlxck.com doesn't change the stored choice.
   expect(await stored()).toBe("fighter");
   await page.goto("/coaches");
