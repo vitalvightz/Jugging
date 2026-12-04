@@ -1224,37 +1224,6 @@ html[data-app-surface="brand"] .panel.loading-card {
   transform: rotate(-4deg);
 }
 .public-preview-lead { max-width: 32ch; margin: 0; color: var(--text-secondary); line-height: 1.55; }
-/* A big slanted UNLXCK under the Today heading fills the left column beside
-   the card on wider screens, in the same cut-stencil style as the tour's
-   Plan / Adapt / Train / Repeat. Decorative; phones leave it out. */
-.public-preview-stencil { display: none; }
-@media (min-width: 700px) {
-  .public-preview-stencil {
-    display: block;
-    width: fit-content;
-    margin: clamp(10px, 2vw, 28px) 0 0 -.04em;
-    padding-right: .12em;
-    transform: rotate(-7deg) skewX(-8deg);
-    transform-origin: left bottom;
-    color: #c4bcb9;
-    opacity: .2;
-    font: italic 800 clamp(84px, 11.5vw, 172px)/.82 "Barlow Condensed", Impact, sans-serif;
-    letter-spacing: -.02em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    pointer-events: none;
-    user-select: none;
-    mask-image: repeating-linear-gradient(167deg, black 0 26px, transparent 26px 29px, black 29px 42px);
-  }
-  .public-preview-stencil::after {
-    content: "";
-    display: block;
-    height: clamp(4px, .5vw, 7px);
-    margin: .08em 0 0 32%;
-    background: #ec3455;
-    transform: rotate(-3deg);
-  }
-}
 @media (min-width: 700px) {
   .landing-tour {
     grid-template-columns: var(--campaign-gutter) minmax(0, 1.1fr) minmax(0, 1fr) var(--campaign-gutter);

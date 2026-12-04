@@ -900,7 +900,6 @@ export default function HomePage() {
           <p className="kicker">{publicT("previewKicker")}</p>
           <h2 id="public-preview-heading">{publicT("previewTitle")}</h2>
           <p className="public-preview-lead">{publicT("previewLead")}</p>
-          <span className="public-preview-stencil" aria-hidden="true">Unlxck</span>
         </div>
         <LandingPreviewCard className="public-rise" style={riseDelay(330)} />
       </section>
