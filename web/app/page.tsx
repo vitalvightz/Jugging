@@ -27,7 +27,7 @@ import { getPlanCalendar, getToday, getTrainingHistory } from "@/lib/api";
 import { describeLoadFailure } from "@/lib/connectivity";
 import { recallView, SHARED_READ_MAX_AGE_MS } from "@/lib/shared-reads";
 import { hasHealthDataConsent } from "@/lib/compliance";
-import { SUPPORT_EMAIL } from "@/lib/legal-documents";
+import { PRIVACY_HREF, SUPPORT_EMAIL, TERMS_HREF } from "@/lib/legal-documents";
 import { getTrackingHome } from "@/lib/tracking-home";
 import type { TrainingHistorySession } from "@/lib/training-history";
 import {
@@ -948,8 +948,8 @@ export default function HomePage() {
       </section>
 
       <nav className="public-footer-links" aria-label={publicT("footerLabel")}>
-        <Link href="/legal/privacy-notice">{publicT("footerPrivacy")}</Link>
-        <Link href="/legal/terms-of-use">{publicT("footerTerms")}</Link>
+        <Link href={PRIVACY_HREF}>{publicT("footerPrivacy")}</Link>
+        <Link href={TERMS_HREF}>{publicT("footerTerms")}</Link>
         <a href={`mailto:${SUPPORT_EMAIL}`}>{publicT("footerContact")}</a>
       </nav>
     </div>

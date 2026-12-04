@@ -69,6 +69,8 @@ const metadataBase: Omit<Metadata, "title" | "description"> = {
 
 // The card a shared link shows (WhatsApp, Instagram, iMessage, X): the
 // public hero, 1200 x 630.
+// Open Graph wants language_TERRITORY. The English copy is British.
+const OG_LOCALES: Record<string, string> = { en: "en_GB", es: "es_ES", fr: "fr_FR", it: "it_IT", "pt-BR": "pt_BR" };
 const SHARE_IMAGE = { url: "/brand/share-card.jpg", width: 1200, height: 630, alt: "UNLXCK" };
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -90,7 +92,7 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: "UNLXCK",
       title,
       description,
-      locale: locale.replace("-", "_"),
+      locale: OG_LOCALES[locale] ?? "en_GB",
       images: [SHARE_IMAGE],
     },
     twitter: {
