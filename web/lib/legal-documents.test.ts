@@ -227,7 +227,7 @@ test("the notice publishes only retention periods UNLXCK actually enforces", () 
 // --- placeholders ------------------------------------------------------------
 
 /**
- * The outstanding launch blocker, tracked as data.
+ * The trading address.
  *
  * UNLXCK trades as a sole trader, so the proprietor's own name and a geographic
  * address have to appear in both documents — reg. 6 of the Electronic Commerce
@@ -235,47 +235,27 @@ test("the notice publishes only retention periods UNLXCK actually enforces", () 
  * 2013, and Article 13(1)(a) UK GDPR for the controller's identity. None of
  * those is satisfied by the trading name alone.
  *
- * The remaining outstanding value stays a visible placeholder until the real
- * value is inserted. Inventing one, or quietly omitting the field, would turn a
- * known gap into a silent defect — and the placeholder is what makes it
- * impossible to publish these documents without noticing.
+ * The address reads "London" and both documents are published without a
+ * draft label (the proprietor's decision, 4 December 2026). A city alone may
+ * not meet those rules; a full postal or service address would.
  */
-const OUTSTANDING_PLACEHOLDERS = ["[TRADING ADDRESS]"] as const;
-
-test("the outstanding trading-address blocker is still visible", () => {
+test("both documents name the proprietor and London, with no placeholder left", () => {
   const published = everyDocumentText();
-  for (const placeholder of OUTSTANDING_PLACEHOLDERS) {
-    assert.ok(published.includes(placeholder), `${placeholder} should still be marked outstanding`);
-  }
+  assert.deepEqual(published.match(/\[[^\]]+\]/g) ?? [], [], "a bracketed placeholder is in the published copy");
 
-  // No placeholder may exist that is not on the register above: an unlisted one
-  // is a gap nobody is tracking.
-  const bracketed = published.match(/\[[^\]]+\]/g) ?? [];
-  assert.deepEqual(
-    [...new Set(bracketed)].sort(),
-    [...OUTSTANDING_PLACEHOLDERS].sort(),
-    "an untracked placeholder is in the published copy",
-  );
+  assert.ok(TERMS_OF_USE.intro.includes("Michael Okafor, a sole trader trading as Unlxck"));
+  assert.ok(TERMS_OF_USE.intro.includes(", of London."));
+  assert.ok(allText(PRIVACY_NOTICE).includes("sole trader trading as Unlxck, of London."));
 
   assert.ok(published.includes("support@unlxck.com"), "the real support email should be published");
   assert.ok(!published.includes("[ADD PRIVACY EMAIL BEFORE PUBLIC LAUNCH]"));
   assert.ok(!published.includes("[LEGAL/CONTACT EMAIL]"));
 });
 
-test("both documents declare themselves not ready for publication", () => {
-  // While the trading address is outstanding, neither document may present
-  // itself as final. The status line is what an athlete and a reviewer see.
+test("neither document carries a draft label", () => {
   for (const document of LEGAL_DOCUMENTS) {
-    assert.match(
-      document.status,
-      /not ready for publication/i,
-      `${document.slug} must not read as publishable while the trading address is outstanding`,
-    );
+    assert.ok(!/not ready for publication/i.test(document.status ?? ""), `${document.slug} still reads as a draft`);
   }
-
-  assert.ok(TERMS_OF_USE.intro.includes("Michael Okafor"));
-  assert.ok(TERMS_OF_USE.intro.includes("[TRADING ADDRESS]"));
-  assert.ok(TERMS_OF_USE.intro.includes("sole trader trading as Unlxck"));
 });
 
 test("data-request route defaults to the public support email", () => {

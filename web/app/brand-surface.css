@@ -934,11 +934,6 @@
     padding: 24px 24px 24px 40px;
   }
 
-  .app-content:has(.public-landing) > .app-safety-footer {
-    /* 32px margin + 16px inset = 48px from CTA to disclaimer text. */
-    margin-top: 32px;
-    padding-top: 16px;
-  }
 
 }
 
@@ -1251,14 +1246,18 @@ html[data-app-surface="brand"] .panel.loading-card {
   .tour-stencil { top: auto; bottom: 82px; right: 4%; font-size: 24px; }
 }
 
-/* Public footer links: privacy, terms and contact, above the safety note. */
+/* Public footer links: privacy, terms and contact close the home page. They
+   take the place of the app's medical disclaimer line there (every signed-in
+   screen and the Terms keep it), set a touch smaller than that line was. */
+.app-content:has(.public-landing) > .app-safety-footer { display: none; }
 .public-footer-links {
   grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 4px 20px;
-  font-size: 0.875rem;
+  margin-bottom: 24px;
+  font-size: 0.6875rem;
 }
 @media (max-width: 359px) {
   .public-footer-links { column-gap: 12px; }
