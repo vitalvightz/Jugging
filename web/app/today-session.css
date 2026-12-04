@@ -975,8 +975,6 @@ html[data-theme="light"] .today-segment.today-segment-chosen:hover:not(.today-se
   justify-content: center;
 }
 
-/* Week intent sits tight under the actions instead of opening a new section. */
-
 /* Technical / light-combat note on Today: one compact line-pair, the full
    explanation stays behind its (i). */
 .today-session-card .cm-day-context-contact {
@@ -1155,8 +1153,6 @@ html .today-page .today-decision-banner[data-headless="true"][data-tone] {
 }
 
 /* -- Today, PR 3: one primary action, colour only where it means something -- */
-
-/* The week's intent is context, not an alert: plain text, no red pill. */
 
 /* On wide screens the primary action is a button, not a banner. */
 @media (min-width: 721px) {
