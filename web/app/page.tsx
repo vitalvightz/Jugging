@@ -27,6 +27,7 @@ import { getPlanCalendar, getToday, getTrainingHistory } from "@/lib/api";
 import { describeLoadFailure } from "@/lib/connectivity";
 import { recallView, SHARED_READ_MAX_AGE_MS } from "@/lib/shared-reads";
 import { hasHealthDataConsent } from "@/lib/compliance";
+import { SUPPORT_EMAIL } from "@/lib/legal-documents";
 import { getTrackingHome } from "@/lib/tracking-home";
 import type { TrainingHistorySession } from "@/lib/training-history";
 import {
@@ -945,6 +946,12 @@ export default function HomePage() {
         <h2 id="public-final-cta-heading">{publicT("finalTitle")}</h2>
         {getStartedLink}
       </section>
+
+      <nav className="public-footer-links" aria-label={publicT("footerLabel")}>
+        <Link href="/legal/privacy-notice">{publicT("footerPrivacy")}</Link>
+        <Link href="/legal/terms-of-use">{publicT("footerTerms")}</Link>
+        <a href={`mailto:${SUPPORT_EMAIL}`}>{publicT("footerContact")}</a>
+      </nav>
     </div>
   );
 }

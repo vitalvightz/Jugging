@@ -115,6 +115,10 @@
     "tool3Title": "Bata o peso",
     "tool3Body": "Acompanhe seu peso até a luta, com alerta em cortes bruscos.",
     "finalTitle": "Seu treino começa aqui.",
+    "footerPrivacy": "Aviso de privacidade",
+    "footerTerms": "Termos de uso",
+    "footerContact": "Fale conosco",
+    "footerLabel": "Links do site",
     "coachPrompt": "Treina lutadores?",
     "coachLink": "Comece como treinador"
   },
@@ -256,7 +260,7 @@
   },
   "Metadata": {
     "title": "Sala de Controle de Atletas da UNLXCK",
-    "description": "Planejamento de acampamento de luta com atleta em primeiro lugar na internet."
+    "description": "Acompanhe seu treino, sparring e recuperação em um só lugar. Siga o programa do seu treinador, monte o seu ou receba um plano personalizado."
   },
   "Safety": {
     "footerWide": "O Unlxck não é aconselhamento médico e não diagnostica lesões nem fornece autorização médica. Reduza ou pare se os sintomas piorarem, procure ajuda médica para sinais de alerta e siga seu treinador ou clínico.",

@@ -115,6 +115,10 @@
     "tool3Title": "Rientra nel peso",
     "tool3Body": "Monitora il peso verso l’incontro, con avviso sui tagli drastici.",
     "finalTitle": "Il tuo allenamento inizia qui.",
+    "footerPrivacy": "Informativa sulla privacy",
+    "footerTerms": "Termini d'uso",
+    "footerContact": "Contattaci",
+    "footerLabel": "Link del sito",
     "coachPrompt": "Alleni atleti?",
     "coachLink": "Inizia come coach"
   },
@@ -256,7 +260,7 @@
   },
   "Metadata": {
     "title": "Sala di Controllo Atleti UNLXCK",
-    "description": "Pianificazione del campo di combattimento con atleti al primo posto sul web."
+    "description": "Tieni traccia di allenamento, sparring e recupero in un unico posto. Segui il programma del tuo coach, crea il tuo o ricevi un piano personalizzato."
   },
   "Safety": {
     "footerWide": "Unlxck non è un consiglio medico e non diagnostica infortuni né fornisce l'autorizzazione medica. Riduci o ferma se i sintomi peggiorano, cerca aiuto medico per i segnali d'allarme e segui il tuo coach o clinico.",

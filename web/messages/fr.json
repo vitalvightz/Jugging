@@ -115,6 +115,10 @@
     "tool3Title": "Fais le poids",
     "tool3Body": "Suis ton poids jusqu’au combat, avec alerte sur les coupes sévères.",
     "finalTitle": "Ton entraînement commence ici.",
+    "footerPrivacy": "Confidentialité",
+    "footerTerms": "Conditions d'utilisation",
+    "footerContact": "Nous contacter",
+    "footerLabel": "Liens du site",
     "coachPrompt": "Tu entraînes des combattants ?",
     "coachLink": "Commencer en tant que coach"
   },
@@ -256,7 +260,7 @@
   },
   "Metadata": {
     "title": "Salle de contrôle des athlètes de l’UNLXCK",
-    "description": "Planification de camp de combat pour l’athlète d’abord sur le web."
+    "description": "Suis ton entraînement, tes sparrings et ta récupération au même endroit. Suis le programme de ton coach, crée le tien ou obtiens un plan personnalisé."
   },
   "Safety": {
     "footerWide": "L’UNLXCK n’est pas un avis médical et ne diagnostique pas les blessures ni ne fournit d’autorisation médicale. Réduisez ou arrêtez si les symptômes s’aggravent, consultez un médecin pour détecter les signaux d’alerte, et suivez votre coach ou clinicien.",

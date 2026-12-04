@@ -115,6 +115,10 @@
     "tool3Title": "Da el peso",
     "tool3Body": "Controla tu peso hacia la pelea, con aviso en cortes bruscos.",
     "finalTitle": "Tu entrenamiento empieza aquí.",
+    "footerPrivacy": "Aviso de privacidad",
+    "footerTerms": "Términos de uso",
+    "footerContact": "Contacto",
+    "footerLabel": "Enlaces del sitio",
     "coachPrompt": "¿Entrenas peleadores?",
     "coachLink": "Empieza como entrenador"
   },
@@ -256,7 +260,7 @@
   },
   "Metadata": {
     "title": "Sala de Control de Atletas de UNLXCK",
-    "description": "Campamento de lucha con el atleta primero en la web."
+    "description": "Registra tu entrenamiento, sparring y recuperación en un solo lugar. Sigue el programa de tu entrenador, crea el tuyo o recibe un plan personalizado."
   },
   "Safety": {
     "footerWide": "Unlxck no es un consejo médico y no diagnostica lesiones ni proporciona autorización médica. Reduce o para si los síntomas empeoran, busca ayuda médica para detectar señales de alerta y sigue a tu entrenador o clínico.",

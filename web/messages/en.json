@@ -115,6 +115,10 @@
     "tool3Title": "Make weight",
     "tool3Body": "Track bodyweight towards fight night, with a flag on steep cuts.",
     "finalTitle": "Your training starts here.",
+    "footerPrivacy": "Privacy notice",
+    "footerTerms": "Terms of use",
+    "footerContact": "Contact us",
+    "footerLabel": "Site links",
     "coachPrompt": "Coaching fighters?",
     "coachLink": "Start as a coach"
   },
@@ -256,7 +260,7 @@
   },
   "Metadata": {
     "title": "UNLXCK Athlete Control Room",
-    "description": "Athlete-first fight camp planning on the web."
+    "description": "Track your training, sparring and recovery in one place. Follow your coach's programme, build your own, or get a personalised plan."
   },
   "Safety": {
     "footerWide": "Unlxck is not medical advice and does not diagnose injuries or provide medical clearance. Reduce or stop if symptoms worsen, seek medical help for red flags, and follow your coach or clinician.",

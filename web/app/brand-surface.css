@@ -695,9 +695,9 @@
   padding: 0 16px;
 }
 
-/* The narrowest phones stack the line over a full-width button rather than
-   squeezing the heading into a sliver beside it. */
-@media (max-width: 359px) {
+/* Phones stack the line over a full-width button rather than squeezing the
+   heading into a sliver beside it. */
+@media (max-width: 599px) {
   .public-final-cta {
     flex-direction: column;
     align-items: stretch;
@@ -973,6 +973,7 @@
   .public-flex + .public-flex {
     margin-top: -92px;
   }
+
 }
 
 /* `/` is session-dependent, but starts on the brand surface server-side. Hide
@@ -1266,4 +1267,40 @@ html[data-app-surface="brand"] .panel.loading-card {
 }
 @media (max-width: 699px) {
   .tour-stencil { top: auto; bottom: 82px; right: 4%; font-size: 24px; }
+}
+
+/* Public footer links: privacy, terms and contact, above the safety note. */
+/* The landing grid's row gap (56 / 72 / 112px) would float the links far
+   below the CTA, so each step pulls them back to 24px under it. */
+.public-footer-links {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 20px;
+  margin-top: -32px;
+  font-size: 0.875rem;
+}
+@media (max-width: 359px) {
+  .public-footer-links { column-gap: 12px; }
+}
+@media (min-width: 640px) {
+  .public-footer-links { gap: 4px 32px; margin-top: -48px; }
+}
+@media (min-width: 1024px) {
+  .public-footer-links { margin-top: -88px; }
+}
+.public-footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text-secondary, #c9c6c8);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.public-footer-links a:hover,
+.public-footer-links a:focus-visible {
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }

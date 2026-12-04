@@ -23,6 +23,7 @@ import { ToastProvider } from "@/components/toast-provider";
 import { XpAwardFeedback } from "@/components/xp-award-feedback";
 import { XpProvider } from "@/components/xp-provider";
 import { getServerShellSurface } from "@/lib/app-surface";
+import { getSiteOrigin } from "@/lib/site-url";
 import { APPEARANCE_STORAGE_KEY } from "@/lib/types";
 import "./globals.css";
 import "./brand-surface.css";
@@ -66,12 +67,38 @@ const metadataBase: Omit<Metadata, "title" | "description"> = {
   },
 };
 
+// The card a shared link shows (WhatsApp, Instagram, iMessage, X): the
+// public hero, 1200 x 630.
+const SHARE_IMAGE = { url: "/brand/share-card.jpg", width: 1200, height: 630, alt: "UNLXCK" };
+
 export async function generateMetadata(): Promise<Metadata> {
   const translate = await getTranslations("Metadata");
+  const publicHome = await getTranslations("PublicHome");
+  const locale = await getLocale();
+  const pathname = (await headers()).get("x-pathname");
+  const description = translate("description");
+  // The public home page is what people search for and share, so it leads
+  // with the campaign line; signed-in screens keep the app's own title.
+  const title = pathname === "/" ? `UNLXCK | ${publicHome("heroTitle")}` : translate("title");
   return {
     ...metadataBase,
-    title: translate("title"),
-    description: translate("description"),
+    metadataBase: new URL(getSiteOrigin() || "https://unlxck.com"),
+    title,
+    description,
+    openGraph: {
+      type: "website",
+      siteName: "UNLXCK",
+      title,
+      description,
+      locale: locale.replace("-", "_"),
+      images: [SHARE_IMAGE],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [SHARE_IMAGE.url],
+    },
   };
 }
 
