@@ -71,3 +71,9 @@ test("the server defers workspace routes to the client (returns null)", () => {
   assert.equal(getServerShellSurface(null), null);
   assert.equal(getServerShellSurface(undefined), null);
 });
+
+test("the coaches page is a public brand page, with the brand top bar when logged out", () => {
+  assert.equal(getShellSurface("/coaches", false), "brand");
+  assert.equal(shouldShowBrandTopbar("/coaches", false), true);
+  assert.equal(getServerShellSurface("/coaches"), "brand");
+});

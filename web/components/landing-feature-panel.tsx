@@ -16,15 +16,19 @@ export function LandingFeaturePanel({
   kicker,
   title,
   items,
-}: Readonly<{ id: string; kicker: string; title: string; items: LandingFeature[] }>) {
+  index = "02",
+  lead,
+  className,
+}: Readonly<{ id: string; kicker: string; title: string; items: LandingFeature[]; index?: string; lead?: string; className?: string }>) {
   const [listRef, seen] = useInView<HTMLUListElement>({ threshold: 0.4, once: true });
   const headingId = `${id}-heading`;
 
   return (
-    <section className="public-flex public-reveal" aria-labelledby={headingId}>
-      <div className="public-section-head" data-index="02">
+    <section className={className ? `public-flex public-reveal ${className}` : "public-flex public-reveal"} aria-labelledby={headingId}>
+      <div className="public-section-head" data-index={index}>
         <p className="kicker">{kicker}</p>
         <h2 id={headingId}>{title}</h2>
+        {lead ? <p className="public-preview-lead">{lead}</p> : null}
       </div>
       <ul ref={listRef} className="public-flex-list" data-seen={seen === true}>
         {items.map((item) => (

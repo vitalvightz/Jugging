@@ -25,9 +25,11 @@ export const AUTH_SURFACE_ROUTES: ReadonlySet<string> = new Set([
   "/reset-password",
 ]);
 
-// Brand surface = the public marketing homepage plus every auth route.
+// Brand surface = the public marketing pages (home and the coaches page) plus
+// every auth route.
 export const BRAND_SURFACE_ROUTES: ReadonlySet<string> = new Set([
   "/",
+  "/coaches",
   ...AUTH_SURFACE_ROUTES,
 ]);
 

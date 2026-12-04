@@ -891,9 +891,9 @@ export default function HomePage() {
           <div className="public-hero-actions public-rise" style={riseDelay(210)}>
             {getStartedLink}
             {/* The coaches' door: the question as a small kicker, the answer in
-                the hero's condensed type, on a red rule. Opens signup with
-                Coach already picked. */}
-            <Link href="/signup?role=coach" className="public-hero-coach">
+                the hero's condensed type, on a red rule. Opens the coaches
+                page, which ends in signup with Coach already picked. */}
+            <Link href="/coaches" className="public-hero-coach">
               <span className="public-hero-coach-ask">{publicT("coachPrompt")}</span>
               <span className="public-hero-coach-go">
                 {publicT("coachLink")}

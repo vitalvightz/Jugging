@@ -37,12 +37,15 @@ test("coach signup choice is accessible on mobile", async ({
   ).toEqual([]);
 });
 
-test("the home page's coach link opens signup with Coach picked", async ({ page, baseURL }) => {
+test("the home page's coach link opens the coaches page, which opens signup with Coach picked", async ({ page, baseURL }) => {
   await isolateFromNetwork(page, baseURL!);
   await grantSignupAccess(page, baseURL!);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.getByRole("link", { name: "See every fighter's week" }).click();
+  await expect(page).toHaveURL(/\/coaches$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Coach more fighters. Compromise less." })).toBeVisible();
+  await page.getByRole("link", { name: "Start coaching with UNLXCK" }).first().click();
   await expect(page).toHaveURL(/\/signup\?role=coach$/);
   await expect(page.getByRole("radio", { name: "Coach", exact: true })).toBeChecked();
   // Still changeable.
