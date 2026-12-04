@@ -891,6 +891,7 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [1280, "dark"]
     await expect(open).toBeFocused();
     if (!blockAnswerWrite) await page.reload();
     await expect(watch.getByText("View result →")).toBeVisible();
+    expect((await watch.boundingBox())!.height).toBeLessThan(105);
     await open.click();
     await expect(verdict).toBeFocused();
     await expect(dialog.getByText(fightIQ.fight_iq.options[answerIndex], { exact: true })).toBeVisible();

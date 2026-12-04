@@ -28,7 +28,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 12px;
+  margin-top: 4px;
   color: var(--text-primary);
   font-size: var(--type-body-sm);
   font-weight: 600;
@@ -41,13 +41,7 @@
   position: relative;
   display: grid;
   align-items: center;
-  /* Leave room for the bank's longest copy at phone widths. */
-  min-block-size: 7.75rem;
   isolation: isolate;
-}
-
-@media (min-width: 600px) {
-  .study { min-block-size: 5.5rem; }
 }
 
 .study > * { grid-area: 1 / 1; }
@@ -63,8 +57,8 @@
 }
 
 .cover {
-  position: absolute;
-  inset: 0;
+  /* Share the grid cell so the title or lock can size the row as needed. */
+  align-self: stretch;
   display: grid;
   place-items: center;
   opacity: 0;
@@ -75,8 +69,8 @@
 .study[data-locked] .cover { opacity: 1; visibility: visible; }
 
 .unlock {
-  display: grid;
-  justify-items: center;
+  display: flex;
+  align-items: center;
   gap: 8px;
   padding: 4px 12px;
   border-radius: 8px;
@@ -89,7 +83,7 @@
 .unlock:hover { text-decoration: underline; }
 .unlock:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
-.mark { display: block; }
+.mark { display: block; flex: none; }
 
 /* UnlxckMark gets the same duration as the reveal, so its release (20%)
    lands on the frame where `clarify` starts to clear. */
