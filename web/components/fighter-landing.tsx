@@ -14,23 +14,27 @@ import { PRIVACY_HREF, SUPPORT_EMAIL, TERMS_HREF } from "@/lib/legal-documents";
 // Staggers the landing entrance: each element fades up after its own delay.
 const riseDelay = (ms: number) => ({ "--rise-delay": `${ms}ms` }) as CSSProperties;
 
-// Line icons for the three landing benefits: build (calendar), bring your
-// coach's plan (page with an arrow in), library (open book). Decorative; the
-// headings carry the meaning. Parts carry classes so each draws in once when
-// the list is seen.
+// Line icons for the four fighter pillars: a clock (time), rising bars
+// (progress), a target (smarter decisions), a page with an arrow in (bring
+// your coach's programme). Decorative; the headings carry the meaning. Parts
+// carry classes so each draws in once when the list is seen.
 const LANDING_BENEFIT_ICONS: ReactNode[] = [
-  <svg key="build" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <rect className="icon-draw" pathLength={1} x="3.5" y="5" width="17" height="15" rx="2.5" />
-    <path className="icon-draw" pathLength={1} d="M3.5 10h17M8 3v4M16 3v4" />
-    <path className="icon-fade" d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01" strokeWidth="2.2" />
+  <svg key="time" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <circle className="icon-draw" pathLength={1} cx="12" cy="12" r="8.5" />
+    <path className="icon-fade" d="M12 7.5V12l3 2" />
+  </svg>,
+  <svg key="progress" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path className="icon-draw" pathLength={1} d="M3.5 20.5h17" />
+    <path className="icon-fade" d="M6.5 17v-3M11 17v-6M15.5 17V8.5M20 4.5l-4 2.5-3-1.5-4.5 3" />
+  </svg>,
+  <svg key="smarter" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <circle className="icon-draw" pathLength={1} cx="12" cy="12" r="8.5" />
+    <circle className="icon-draw" pathLength={1} cx="12" cy="12" r="4.5" />
+    <path className="icon-fade" d="M12 12h.01" strokeWidth="2.6" />
   </svg>,
   <svg key="import" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <path className="icon-draw" pathLength={1} d="M14 3H7a2.5 2.5 0 0 0-2.5 2.5v13A2.5 2.5 0 0 0 7 21h10a2.5 2.5 0 0 0 2.5-2.5V8.5L14 3Z" />
     <path className="icon-fade" d="M14 3v5.5h5.5M12 11v6M9.5 14.5 12 17l2.5-2.5" />
-  </svg>,
-  <svg key="library" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <path className="icon-draw" pathLength={1} d="M12 6.5C10 5 7 4.5 3.5 5v13.5C7 18 10 18.5 12 20c2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z" />
-    <path className="icon-fade" d="M12 6.5V20" />
   </svg>,
 ];
 
@@ -43,7 +47,7 @@ const LANDING_BENEFIT_ICONS: ReactNode[] = [
 export function FighterLanding({ remember = true }: Readonly<{ remember?: boolean }> = {}) {
   useRememberLanding("fighter", remember);
   const publicT = useTranslations("PublicHome");
-  const landingBenefits = [1, 2, 3].map((index) => ({
+  const landingBenefits = [1, 2, 3, 4].map((index) => ({
     title: publicT(`benefit${index}Title`),
     body: publicT(`benefit${index}Body`),
     icon: LANDING_BENEFIT_ICONS[index - 1],
@@ -123,13 +127,17 @@ export function FighterLanding({ remember = true }: Readonly<{ remember?: boolea
 
       <LandingFeaturePanel
         id="public-flex"
+        className="public-flex--four"
         kicker={publicT("flexKicker")}
         title={publicT("flexTitle")}
         items={landingBenefits}
       />
 
       <section className="public-final-cta public-reveal" aria-labelledby="public-final-cta-heading">
-        <h2 id="public-final-cta-heading">{publicT("finalTitle")}</h2>
+        <div className="public-final-cta-copy">
+          <h2 id="public-final-cta-heading">{publicT("finalTitle")}</h2>
+          <p>{publicT("finalLead")}</p>
+        </div>
         {getStartedLink}
       </section>
 
