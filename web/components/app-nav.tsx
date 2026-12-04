@@ -427,8 +427,8 @@ export function AppNav() {
             <span className="brand-topbar-wordmark" aria-hidden="true">UNLXCK</span>
           </Link>
           <nav className="brand-topbar-actions" aria-label={t("accountAccess")}>
-            {/* The page's one primary action is "Start training" in the hero and
-                closing CTA; returning athletes get a quiet Log in link here. */}
+            {/* Each public page's primary action lives in its hero and closing
+                CTA; returning visitors get a quiet Log in link here. */}
             <Link href="/login" className="brand-topbar-login">
               {t("login")}
             </Link>
