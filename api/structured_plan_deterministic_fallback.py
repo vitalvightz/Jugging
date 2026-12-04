@@ -1166,7 +1166,7 @@ def reconcile_open_development_sessions(
         if days is None:
             return plan
         week["days"] = days
-    weeks = _expand_single_template_week(weeks, spec)
+    weeks = _expand_single_template_week(weeks)
     if weeks is None:
         return plan
 

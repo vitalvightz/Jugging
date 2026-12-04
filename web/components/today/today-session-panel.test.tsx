@@ -314,7 +314,7 @@ test("today's session actions stay available before check-in", () => {
   assert.match(html, />Start session</);
 });
 
-test("the session header carries the day, summary chips and a compact injury strip", () => {
+test("the session header carries the day and summary chips without an injury caution strip", () => {
   const state: TodayCommandView = {
     active_plan: { id: "plan-1", name: "Active fight camp", phase: "SPP", fight_date: "2026-11-05" },
     today: {
@@ -349,9 +349,9 @@ test("the session header carries the day, summary chips and a compact injury str
   assert.match(html, /class="today-session-date">Sat 10 Oct</);
   assert.doesNotMatch(html, /today-session-countdown/);
   assert.match(html, /<\/svg><span><span aria-hidden="true">~<\/span><span class="sr-only">About <\/span>32 min<\/span><\/li>/);
-  assert.match(html, /href="#today-injury" class="today-injury-strip"/);
-  assert.match(html, /Training around Right achilles tendonitis \+ Chest strain/);
-  assert.ok(html.indexOf("today-injury-strip") < html.indexOf(">Start session</"));
+  assert.doesNotMatch(html, /today-injury-strip/);
+  assert.doesNotMatch(html, /Training around Right achilles tendonitis \+ Chest strain/);
+  assert.match(html, />Start session</);
 });
 
 test("a previewed multi-part day is named by its parts and opens on its own preview screen", async () => {
@@ -675,7 +675,7 @@ for (const level of ["rehab_only", "train_no_contact"] as const) {
           blocks: [{ block_id: "watch", block_type: "mindset", display_name: "Sparring exchange review" }] } };
       const html = renderPanel(state);
       assert.match(html, /Sparring exchange review/);
-      assert.match(html, /Training caution: follow your clinician&#x27;s contact restrictions/);
+      assert.doesNotMatch(html, /Training caution: follow your clinician&#x27;s contact restrictions/);
       assert.match(html, /Sparring rounds<\/button>/);
       // Nothing to time: a started session leads with logging it, and there is
       // no separate done / modified pick.
@@ -830,7 +830,7 @@ for (const level of ["rehab_only", "train_no_contact"] as const) {
         state.effective_clinician_clearance = { level, scopes: level === "rehab_only" ? ["rehab"] : ["rehab", "training"],
           requires_update: false, limited_by: [{ injury_id: "chest", injury_episode_id: "episode", label: "Chest strain" }] };
         const html = renderPanel(state);
-        assert.match(html, /Training caution: follow your clinician&#x27;s contact restrictions/);
+        assert.doesNotMatch(html, /Training caution: follow your clinician&#x27;s contact restrictions/);
       assert.match(html, /Sparring rounds<\/button>/);
         assert.doesNotMatch(html, /locked by|unlock after/);
       });
@@ -1184,7 +1184,7 @@ test("contact warnings preserve actions and reviewed rehab replacements", () => 
     };
     const html = renderPanel(state);
     if (!rehabOnly) assert.match(html, /Sparring rounds<\/button>/);
-    if (!rehabOnly) assert.match(html, /Training caution/);
+    if (!rehabOnly) assert.doesNotMatch(html, /Training caution/);
     if (rehabOnly) assert.match(html, />Completed</);
   }
 });
@@ -1196,7 +1196,7 @@ for (const level of ["rehab_only", "train_no_contact"] as const) {
       requires_update: false, limited_by: [{ injury_id: "chest", injury_episode_id: "chest-episode", label: "Chest strain" }] };
     const html = renderPanel(state);
     assert.match(html, /Sparring rounds<\/button>/);
-    assert.match(html, /Training caution: follow your clinician&#x27;s contact restrictions/);
+    assert.doesNotMatch(html, /Training caution: follow your clinician&#x27;s contact restrictions/);
       assert.match(html, /Sparring rounds<\/button>/);
   });
 }
@@ -1217,7 +1217,7 @@ for (const level of ["rehab_only", "train_no_contact", "train_contact"] as const
         if (status === "started") assert.match(html, />Finish session</);
         assert.doesNotMatch(html, /Sparring rounds locked by clinician clearance/);
       } else {
-        assert.match(html, /Training caution: follow your clinician&#x27;s contact restrictions/);
+        assert.doesNotMatch(html, /Training caution: follow your clinician&#x27;s contact restrictions/);
       assert.match(html, /Sparring rounds<\/button>/);
         assert.match(html, status === "not_started" ? />Start session</ : />Resume session</);
       }
@@ -1236,7 +1236,7 @@ for (const status of ["not_started", "started"] as const) {
         blocks: [{ block_id: "safe", block_type: "strength", display_name: "Reviewed non-contact work" }] } };
     const html = renderPanel(state);
     assert.match(html, /Reviewed non-contact work/);
-    assert.match(html, /Training caution: follow your clinician&#x27;s contact restrictions/);
+    assert.doesNotMatch(html, /Training caution: follow your clinician&#x27;s contact restrictions/);
       assert.match(html, /Sparring rounds<\/button>/);
     assert.match(html, status === "not_started" ? />Start session</ : />Resume session</);
     if (status === "started") assert.match(html, />Finish session</);
@@ -1271,7 +1271,7 @@ for (const action of ["Finish session", "Skip session"] as const) {
       await act(async () => { render(); });
       assert.ok(openLog());
       assert.ok(Array.from(container.querySelectorAll("button")).find((b) => b.textContent?.trim() === "Finish session"));
-      assert.match(container.textContent ?? "", /Training caution: follow your clinician.s contact restrictions/);
+      assert.doesNotMatch(container.textContent ?? "", /Training caution: follow your clinician.s contact restrictions/);
       assert.equal(writes.length, 0);
     } finally { globalThis.fetch = original; act(() => root.unmount()); container.remove(); }
   });
@@ -1879,11 +1879,11 @@ test("advisory concussion warning keeps Start and the sparring timer accessible"
   assert.doesNotMatch(html, /locked|unlock|Do not start this session/);
 });
 
-test("advisory clinician warning gives a reason without locking actions", () => {
+test("clinician advisory does not add a session caution or change available actions", () => {
   const state = contactDayState("green");
   state.effective_clinician_clearance = { level: "train_no_contact", scopes: ["rehab", "training"], requires_update: false, limited_by: [] };
   const html = renderPanel(state);
-  assert.match(html, /Training caution: follow your clinician&#x27;s contact restrictions\./);
+  assert.doesNotMatch(html, /Training caution: follow your clinician&#x27;s contact restrictions\./);
   assert.match(html, />Start session</);
   assert.match(html, /Sparring rounds<\/button>/);
   assert.doesNotMatch(html, /Round timer<\/button>/);
@@ -1975,12 +1975,12 @@ for (const saved of [null, "07:30"] as const) {
   });
 }
 
-test("the injury strip stays when no Pull back or Stop verdict leads", () => {
+test("the session card omits the injury caution strip even on a modify day", () => {
   const state = contactDayState("modify");
   state.open_injuries = [{ label: "Left shoulder tightness", body_area: "shoulder" }] as TodayCommandView["open_injuries"];
   const html = renderPanel(state);
-  assert.match(html, /today-injury-strip-title">Training caution</);
-  assert.match(html, /Training around Left shoulder tightness/);
+  assert.doesNotMatch(html, /today-injury-strip-title">Training caution</);
+  assert.doesNotMatch(html, /Training around Left shoulder tightness/);
 });
 
 test("a held session names one severity and offers one skip", () => {

@@ -917,7 +917,7 @@ export function TodaySessionPanel({
   const sessionHeld = Boolean(livePrescription?.safety_hold) && resolvedDecision.sessionIsToday;
   const holdSeverityTitle = resolvedDecision.authoritativeTier === "stop"
     ? "Stop today"
-    : resolvedDecision.authoritativeTier === "pull_back" ? "Pull back today" : "Training caution";
+    : resolvedDecision.authoritativeTier === "pull_back" ? "Pull back today" : "Session guidance";
   const cardTone =
     resolvedDecision.tone === "green" ||
     resolvedDecision.tone === "amber" ||
@@ -926,14 +926,12 @@ export function TodaySessionPanel({
       : undefined;
   const terminalStatusCopy = severeInjuryBlocksCurrentSession || livePrescription?.safety_hold
     ? `${holdSeverityTitle}: ${livePrescription?.safety_hold_reason?.replace(/\b(?:blocked|locked|on hold)\b/gi, "not recommended") || injuryStripText(state.open_injuries ?? []) || "Follow your current injury guidance."}`
-    : !clearanceAllowsContact
-      ? "Training caution: follow your clinician's contact restrictions."
-      : resolvedDecision.authoritativeTier === "not_checked_in"
+    : resolvedDecision.authoritativeTier === "not_checked_in"
         ? "Check in to get today's training guidance."
         : guidanceCanCheckOff
           ? status === "done" ? "Guidance followed today." : "Follow the guidance, then check it off."
           : decisionBlocksCurrentSession
-            ? "Training caution: follow today's recommended limits."
+            ? "Follow today's recommended limits."
             : "No session to log.";
 
   async function saveCompletion(
@@ -1457,12 +1455,6 @@ export function TodaySessionPanel({
   const summaryChips = safeSession
     ? []
     : sessionSummaryChips(showStructuredBlocks ? current.sessions : [], duration, session.effective_load);
-  const injuryText = injuryStripText(state.open_injuries ?? []);
-  // Today's verdict card already leads with Pull back or Stop and its safety
-  // line, so a strip repeating (or softening) that verdict here is dropped.
-  // The held-session copy, skip action and Injuries section still apply.
-  const verdictLeadsSafety = resolvedDecision.sessionIsToday && resolvedDecision.primaryMessageKind === "decision"
-    && (resolvedDecision.authoritativeTier === "pull_back" || resolvedDecision.authoritativeTier === "stop");
   // A different session taking the card (today's logged, next one up) fades
   // in as a handoff rather than swapping in one frame.
   const cardKey = `${session.session_id ?? ""}:${session.calendar_date ?? ""}:${isSessionPreview ? "preview" : "today"}`;
@@ -1582,16 +1574,6 @@ export function TodaySessionPanel({
             {!isSessionPreview ? coachCue : null}
           </div>
         </div>
-        {injuryText && !safeSession && !isSessionPreview && !verdictLeadsSafety ? (
-          <a href="#today-injury" className="today-injury-strip">
-            <ToolIcon name="shield" />
-            <span className="today-injury-strip-text">
-              <span className="today-injury-strip-title">{sessionHeld ? holdSeverityTitle : "Training caution"}</span>
-              <span className="today-injury-strip-detail">Training around {injuryText}</span>
-            </span>
-            <span className="today-injury-strip-chevron" aria-hidden="true" />
-          </a>
-        ) : null}
         {canCompleteSession && !rehabOnlyPrescription && status === "not_started" ? (
           <div className="today-session-actions today-action-tray">
             {contactCta ? (
@@ -1669,7 +1651,7 @@ export function TodaySessionPanel({
             </div>
           </InjuryDetailSheet>
         ) : !isSessionPreview || !showStructuredBlocks ? sessionDetails : null}
-        {(concussionWarning || !resolvedDecision.canCompleteSession || livePrescription?.safety_hold || !clearanceAllowsContact) && !isSessionPreview ? (
+        {(concussionWarning || !resolvedDecision.canCompleteSession || livePrescription?.safety_hold) && !isSessionPreview ? (
           <div className="today-terminal-block">
             <p
               className="today-terminal-status"

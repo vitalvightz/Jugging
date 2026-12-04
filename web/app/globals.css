@@ -2811,6 +2811,19 @@ html[data-theme="light"] .overview-session-state-pill {
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
+.overview-operational-strip--ongoing > .overview-operational-item {
+  padding-inline: 12px;
+  text-align: center;
+}
+
+.overview-operational-strip--ongoing > .overview-operational-item:nth-child(2) {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.overview-operational-strip--ongoing > .overview-operational-item:last-child {
+  grid-column: 1 / -1;
+}
+
 .overview-operational-label {
   color: var(--text-muted);
   font-family: var(--font-mono), monospace;
@@ -20895,10 +20908,10 @@ a, button, summary, [role="button"] { -webkit-tap-highlight-color: transparent; 
 }
 /* With room, the four plan facts read as one row. */
 @media (min-width: 1100px) {
-  .overview-operational-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .overview-operational-item:nth-child(n) { padding: 12px 16px; border-bottom: 0; }
-  .overview-operational-item:first-child { padding-left: 0; }
-  .overview-operational-item:not(:first-child) { border-left: 1px solid rgba(255, 255, 255, 0.06); }
+  .overview-operational-strip:not(.overview-operational-strip--ongoing) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .overview-operational-strip:not(.overview-operational-strip--ongoing) > .overview-operational-item:nth-child(n) { padding: 12px 16px; border-bottom: 0; }
+  .overview-operational-strip:not(.overview-operational-strip--ongoing) > .overview-operational-item:first-child { padding-left: 0; }
+  .overview-operational-strip:not(.overview-operational-strip--ongoing) > .overview-operational-item:not(:first-child) { border-left: 1px solid rgba(255, 255, 255, 0.06); }
 }
 .skeleton-content-reveal { animation: skeleton-appear 180ms ease-out; }
 @media (prefers-reduced-motion: reduce) {
