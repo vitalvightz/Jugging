@@ -61,6 +61,20 @@
     "signOut": "Déconnectez-vous"
   },
   "PublicHome": {
+    "tourCamp": "Camp",
+    "tourRounds": "Rounds",
+    "tourSets": "Séries",
+    "tourSparring": "Sparring",
+    "tourInjury": "Blessure",
+    "tourWeight": "Poids",
+    "tourIq": "Lecture du combat",
+    "tourCampDetail": "Suis ta semaine, séance par séance.",
+    "tourRoundsDetail": "Chronomètre chaque round et vois la suite.",
+    "tourSetsDetail": "Note les répétitions et la charge entre les séries.",
+    "tourSparringDetail": "Note les rounds, les contacts et un point à travailler.",
+    "tourInjuryDetail": "Indique la zone à surveiller.",
+    "tourWeightDetail": "Compare ton poids à ton objectif.",
+    "tourIqDetail": "Teste tes décisions entre deux séances.",
     "mottoTagline": "Ton potentiel",
     "heroTitle": "Ton entraînement. Connecté.",
     "heroLine1": "Ton entraînement.",
@@ -100,7 +114,9 @@
     "tool2Body": "Note une blessure et suis une rééducation par étapes.",
     "tool3Title": "Fais le poids",
     "tool3Body": "Suis ton poids jusqu’au combat, avec alerte sur les coupes sévères.",
-    "finalTitle": "Ton entraînement commence ici."
+    "finalTitle": "Ton entraînement commence ici.",
+    "coachPrompt": "Tu entraînes des combattants ?",
+    "coachLink": "Commencer en tant que coach"
   },
   "Auth": {
     "continueGoogle": "Continuer avec Google",

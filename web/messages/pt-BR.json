@@ -61,6 +61,20 @@
     "signOut": "Sair"
   },
   "PublicHome": {
+    "tourCamp": "Camp",
+    "tourRounds": "Rounds",
+    "tourSets": "Séries",
+    "tourSparring": "Sparring",
+    "tourInjury": "Lesão",
+    "tourWeight": "Peso",
+    "tourIq": "QI de luta",
+    "tourCampDetail": "Acompanhe sua semana, sessão por sessão.",
+    "tourRoundsDetail": "Cronometre cada round e veja o que vem depois.",
+    "tourSetsDetail": "Registre as repetições e a carga entre as séries.",
+    "tourSparringDetail": "Anote rounds, contato e um ponto a melhorar.",
+    "tourInjuryDetail": "Marque a área que precisa de atenção.",
+    "tourWeightDetail": "Compare seu peso com sua meta.",
+    "tourIqDetail": "Teste suas decisões entre as sessões.",
     "mottoTagline": "Seu potencial",
     "heroTitle": "Seu treino. Foco total.",
     "heroLine1": "Seu treino.",
@@ -100,7 +114,9 @@
     "tool2Body": "Registre uma lesão e siga uma reabilitação em etapas.",
     "tool3Title": "Bata o peso",
     "tool3Body": "Acompanhe seu peso até a luta, com alerta em cortes bruscos.",
-    "finalTitle": "Seu treino começa aqui."
+    "finalTitle": "Seu treino começa aqui.",
+    "coachPrompt": "Treina lutadores?",
+    "coachLink": "Comece como treinador"
   },
   "Auth": {
     "continueGoogle": "Continuar com Google",

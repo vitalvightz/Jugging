@@ -1,14 +1,4 @@
-/* Public landing components only.
- *
- * Four sections — hero, product preview, benefits, closing CTA — laid out
- * mobile first in one column, with the hero and the preview side by side from
- * 1024px. The hero and section headings sit on the page itself under a soft
- * brand glow; only things that are "objects" get a surface: the preview card,
- * the benefit cards and the closing banner. These classes are not used by the
- * signed-in workspace or auth forms, so the global body::before grid, borders
- * and workspace dividers remain untouched. The selectors do not depend on the
- * client-set app-surface attribute, so nothing restyles during hydration on `/`.
- */
+/* Signed-out landing and shared brand treatments. */
 :root {
   --public-surface: linear-gradient(180deg, rgba(22, 24, 29, 0.92), rgba(13, 14, 17, 0.94));
   --public-border: rgba(255, 255, 255, 0.08);
@@ -27,22 +17,6 @@
 
 .app-main:has(.public-landing) {
   padding-bottom: 0;
-}
-
-/* Brand glow behind the hero; decorative, never intercepts taps. */
-.public-landing::before {
-  content: "";
-  position: absolute;
-  top: -120px;
-  left: 0;
-  z-index: -1;
-  width: 100%;
-  height: 640px;
-  background:
-    radial-gradient(closest-side at 30% 40%, rgba(181, 18, 43, 0.28), transparent),
-    radial-gradient(closest-side at 75% 30%, rgba(181, 18, 43, 0.12), transparent);
-  filter: blur(20px);
-  pointer-events: none;
 }
 
 /* Hero */
@@ -214,6 +188,28 @@
   margin-top: 4px;
 }
 
+/* A quiet second door for coaches: opens signup with Coach already picked. */
+.public-hero-coach {
+  margin: 0;
+  color: #e0dfe0;
+  font-size: var(--type-body-sm);
+  line-height: 1.5;
+}
+
+.public-hero-coach a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(181, 18, 43, 0.8);
+  text-underline-offset: 4px;
+}
+
+.public-hero-coach a:hover { text-decoration-color: #ffffff; }
+.public-hero-coach a:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; border-radius: 4px; }
+
 .public-hero-cta {
   position: relative;
   isolation: isolate;
@@ -248,32 +244,32 @@
   outline-offset: 3px;
 }
 
-/* A light streak sweeps across the primary CTA, then rests, so the eye lands
-   on "Get started" without the button feeling busy. */
-.public-hero-cta::after {
+/* Slashes echo the WORK marker on the athlete's round timer. */
+.public-landing .cta.public-hero-cta {
+  border: 0;
+  border-radius: 0;
+  background: #bc1233;
+  color: white;
+  box-shadow: none;
+  gap: 20px;
+  padding-inline: 22px 34px;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 9px) 100%, 0 100%, 0 10px);
+  font: italic 800 23px/1 "Barlow Condensed", Impact, sans-serif;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+}
+.public-landing .public-hero-cta::after {
   content: "";
   position: absolute;
-  inset: 0 auto 0 0;
-  z-index: -1;
-  width: 45%;
-  background: linear-gradient(
-    100deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.08) 30%,
-    rgba(255, 255, 255, 0.42) 50%,
-    rgba(255, 255, 255, 0.08) 70%,
-    transparent 100%
-  );
-  transform: translateX(-120%) skewX(-18deg);
-  animation: public-cta-shine 3.6s cubic-bezier(0.4, 0, 0.2, 1) 1.2s infinite;
+  right: 7px;
+  inset-block: 0;
+  width: 7px;
+  border-inline: 2px solid #29070f;
+  transform: skewX(-11deg);
   pointer-events: none;
 }
-
-@keyframes public-cta-shine {
-  0% { transform: translateX(-120%) skewX(-18deg); }
-  45%,
-  100% { transform: translateX(340%) skewX(-18deg); }
-}
+.public-landing .public-hero-cta:focus-visible { outline-offset: -4px; }
+.public-landing .public-hero-cta:hover { background: #d51b40; }
 
 /* The X in "Lxcked in.": it enters in brand red (echoing the motto's
    UNLXCK), tears once, then slowly settles to white like the rest of the
@@ -332,10 +328,11 @@
   text-wrap: balance;
 }
 
-/* Product preview: one realistic Today card, floating on the page */
+/* Responsive Today example beneath the campaign. */
 
 .public-preview {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 24px;
   min-width: 0;
@@ -345,18 +342,21 @@
 .public-today-card {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
-  padding: 16px;
-  border: 1px solid var(--public-border-strong);
-  border-radius: var(--radius-card);
-  background:
-    radial-gradient(circle at 100% 0%, rgba(181, 18, 43, 0.16), transparent 46%),
-    linear-gradient(180deg, rgba(24, 20, 23, 0.96), rgba(13, 12, 14, 0.98));
-  box-shadow:
-    var(--public-highlight),
-    0 1px 2px rgba(0, 0, 0, 0.4),
-    0 24px 60px -12px rgba(0, 0, 0, 0.6),
-    0 0 0 1px rgba(181, 18, 43, 0.08);
+  padding: clamp(18px, 3vw, 36px);
+  border-block: 1px solid #585358;
+  background: #111113;
+}
+.public-today-card::before {
+  content: "";
+  position: absolute;
+  inset: -2px auto auto 0;
+  width: 68px;
+  height: 4px;
+  background: var(--brand-red);
+  transform: skewX(-18deg);
+
 }
 
 .public-today-head {
@@ -380,7 +380,7 @@
   flex-shrink: 0;
   padding: 3px 8px;
   border: 1px solid var(--public-border);
-  border-radius: var(--radius-pill);
+  border-radius: 0;
   color: var(--text-muted);
   font-family: var(--font-mono);
   font-size: var(--type-label-xs);
@@ -391,9 +391,8 @@
 .public-today-title {
   margin: -2px 0 0;
   color: var(--text-primary);
-  font-size: var(--type-title-md);
-  font-weight: 600;
-  line-height: 1.2;
+  font: 700 clamp(30px, 3vw, 46px)/1 "Barlow Condensed", Impact, sans-serif;
+  text-transform: uppercase;
   letter-spacing: -0.01em;
 }
 
@@ -411,8 +410,7 @@
   gap: var(--space-1);
   margin: 0;
   padding: 12px;
-  border: 1px solid rgba(240, 170, 90, 0.18);
-  border-radius: var(--radius-btn);
+  border-left: 3px solid #bf8a50;
   background: rgba(240, 170, 90, 0.06);
 }
 
@@ -437,6 +435,7 @@
 /* Session blocks: one line each — change glyph, name, change tag, dose. */
 .public-today-blocks {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -458,6 +457,7 @@
    direct child is an unpadded wrapper: padding can't shrink below itself. */
 .public-today-collapse {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 1fr;
 }
 
@@ -466,21 +466,22 @@
   overflow: hidden;
 }
 
-.public-today-card[data-phase="planned"] .public-today-collapse {
+.public-today-collapse[data-open="false"] {
   grid-template-rows: 0fr;
   opacity: 0;
 }
 
 /* The card's grid gap would leave a hole where the readiness call sits. */
-.public-today-card[data-phase="planned"] .public-today-decision-slot {
+.public-today-decision-slot[data-open="false"] {
   margin-top: calc(-1 * var(--space-2));
 }
 
-.public-today-card[data-phase="planned"] .public-today-block-slot.public-today-collapse {
+.public-today-block-slot.public-today-collapse[data-open="false"] {
   border-top-color: transparent;
 }
 
-.public-today-card[data-phase="planned"] .public-today-block-tag {
+/* Each row's tag appears only once that row has changed. */
+.public-today-block-row:not([data-changed]) .public-today-block-tag {
   opacity: 0;
   transform: scale(0.85);
 }
@@ -562,15 +563,15 @@
   display: grid;
   gap: 8px;
   min-width: 0;
-  padding: 24px 24px 8px;
-  border: 1px solid var(--public-border);
-  border-radius: var(--radius-card);
-  background: var(--public-surface);
-  box-shadow: var(--public-highlight);
+  padding: 24px 4px 8px;
+  border-top: 1px solid var(--public-border-strong);
 }
 
+.public-section-head h2,
 .public-flex .public-section-head h2 {
-  font-size: clamp(22px, 6vw, 28px);
+  font: 800 clamp(34px, 5vw, 60px)/.98 "Barlow Condensed", Impact, sans-serif;
+  letter-spacing: -.02em;
+  text-transform: uppercase;
 }
 
 .public-flex-list {
@@ -717,24 +718,25 @@
   }
 
   /* Planned → adjusted: the readiness call opens first, then each row
-     changes in turn (--step-delay is set per row). */
+     changes in turn. The component steps through these as state, so a row
+     shows its planned values until the moment it changes. */
   .public-today-collapse {
     transition:
-      grid-template-rows 800ms var(--public-ease) var(--step-delay, 0ms),
-      margin-top 800ms var(--public-ease) var(--step-delay, 0ms),
-      opacity 600ms ease var(--step-delay, 0ms),
-      border-color 600ms ease var(--step-delay, 0ms);
+      grid-template-rows 700ms var(--public-ease),
+      margin-top 700ms var(--public-ease),
+      opacity 500ms ease,
+      border-color 500ms ease;
   }
 
-  .public-today-card[data-phase="adjusted"] .public-today-block-tag {
+  .public-today-block-tag {
     transition:
-      opacity 600ms ease var(--step-delay, 0ms),
-      transform 700ms var(--public-ease) var(--step-delay, 0ms);
+      opacity 500ms ease,
+      transform 600ms var(--public-ease);
   }
 
-  .public-today-card[data-phase="adjusted"] .public-today-block-row[data-change] .public-today-block-glyph,
-  .public-today-card[data-phase="adjusted"] .public-today-block-row[data-change] .public-today-block-dose {
-    animation: public-tick 700ms var(--public-ease) var(--step-delay, 0ms) both;
+  .public-today-block-row[data-change] .public-today-block-glyph,
+  .public-today-block-row[data-change] .public-today-block-dose {
+    animation: public-tick 500ms var(--public-ease) both;
   }
 
   /* Benefit icons draw in once, when the list is first seen. */
@@ -869,7 +871,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .public-hero-cta::after { animation: none; display: none; }
   .public-cta-arrow { transition: none; }
 }
 
@@ -893,9 +894,7 @@
     padding: 0 24px;
   }
 
-  .public-today-card {
-    padding: var(--space-4, 24px);
-  }
+
 
   .public-final-cta {
     padding: 24px 24px 24px 32px;
@@ -926,9 +925,6 @@
     font-size: var(--type-title-sm);
   }
 
-  .public-preview {
-    align-content: center;
-  }
 
   .public-flex,
   .public-final-cta {
@@ -937,7 +933,7 @@
 
   .public-flex {
     gap: 24px;
-    padding: 32px 32px 24px;
+    padding: 32px 4px 24px;
   }
 
   /* Three columns inside the panel, split by vertical hairlines. */
@@ -985,4 +981,254 @@
  */
 html[data-app-surface="brand"] .panel.loading-card {
   visibility: hidden;
+}
+
+/* The public campaign frames real phone captures. Only the screen changes
+   when a visitor switches features, so the device stays in the same place. */
+.landing-tour {
+  grid-column: 1 / -1;
+  overflow: clip;
+  isolation: isolate;
+  display: grid;
+  grid-template-areas: "copy" "controls" "phone";
+  background: #0b0b0d;
+  color: #f6f5f4;
+  position: relative;
+}
+.landing-tour::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, #09090ba3, #09090b40 53%, #09090b70),
+    url("/brand/ringside.webp") 54% center / cover;
+}
+.landing-tour .public-hero {
+  grid-area: copy;
+  align-content: center;
+  padding: clamp(22px, 4vw, 64px);
+  gap: 16px;
+}
+.landing-tour .public-hero-title {
+  font: italic 800 clamp(56px, 8vw, 116px)/0.87 "Barlow Condensed", Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -.035em;
+  text-wrap: initial;
+  overflow-wrap: anywhere;
+  color: #fff;
+}
+.landing-tour .public-hero-title > span:last-child {
+  background: none;
+  color: #ff425d;
+}
+.landing-tour .public-hero-lead {
+  max-width: 36ch;
+  color: #e0dfe0;
+  font-size: clamp(15px, 1.2vw, 18px);
+  line-height: 1.5;
+}
+.landing-tour .public-hero-motto .unlock-glitch { color: #dedade; }
+.landing-tour .public-hero-cta { min-width: 0; width: fit-content; padding-inline: 24px; }
+.tour-stage {
+  grid-area: phone;
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 16px;
+  padding: 22px 16px;
+}
+.tour-phone {
+  width: clamp(210px, 23vw, 295px);
+  aspect-ratio: 589 / 1110;
+  box-sizing: content-box;
+  border: 4px solid #343336;
+  border-radius: 32px;
+  background: #09090c;
+  overflow: hidden;
+  transform: perspective(1100px) rotateY(-10deg) rotateZ(4deg);
+  box-shadow: -1px -1px 0 #b9b4b4, 3px 2px 0 #702635, 12px 18px 32px #000a;
+}
+.tour-phone img { display: block; width: 100%; height: 100%; }
+.tour-caption {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  max-width: 38ch;
+  min-height: 2.6em;
+  margin-top: 8px;
+  padding: 7px 12px;
+  background: #09090bd9;
+  color: #f5f5f6;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.tour-caption span, .tour-selector button span {
+  color: #f08495;
+  font: 600 11px var(--font-mono);
+  white-space: nowrap;
+}
+.tour-selector {
+  grid-area: controls;
+  z-index: 1;
+  color: #fff;
+  background: #101012;
+  border-block: 1px solid #3c3539;
+}
+.tour-picker, .tour-options button {
+  appearance: none;
+  border: 0;
+  border-radius: 0;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.tour-picker {
+  width: 100%;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px max(18px, var(--safe-area-left));
+  text-align: start;
+}
+.tour-label {
+  font: 600 10px var(--font-mono);
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: #bcb6b9;
+}
+.tour-picker strong {
+  margin-inline-start: auto;
+  font: 700 22px/1 "Barlow Condensed", Impact, sans-serif;
+  text-transform: uppercase;
+}
+.tour-picker small { color: #ff637b; font: 600 11px var(--font-mono); vertical-align: middle; }
+.tour-chevron {
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid #ff637b;
+  border-bottom: 2px solid #ff637b;
+  transform: translateY(-2px) rotate(45deg);
+}
+.tour-picker[aria-expanded="true"] .tour-chevron { transform: rotate(225deg); }
+.tour-options { display: none; }
+.tour-options[data-open="true"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tour-options button {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 13px 16px;
+  border-top: 1px solid #383539;
+  font: 700 19px/1.2 "Barlow Condensed", Impact, sans-serif;
+  text-transform: uppercase;
+  text-align: start;
+}
+.tour-options button:hover { background: #211f22; }
+.tour-options button[aria-pressed="true"] { background: #2d171c; box-shadow: inset 0 -2px #ed3756; }
+.tour-selector :focus-visible { outline: 2px solid white; outline-offset: -3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .tour-phone img { animation: tour-screen-in 260ms ease-out; }
+  @keyframes tour-screen-in {
+    from { opacity: .55; transform: translateY(5px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+@media (min-width: 700px) {
+  .landing-tour {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-areas: "copy phone" "controls controls";
+  }
+  .landing-tour::before {
+    background: linear-gradient(90deg, #09090bd6, #09090b26 53%, #09090b45),
+      url("/brand/ringside.webp") center / cover;
+  }
+  .tour-stage { padding-block: 30px 12px; }
+}
+@media (min-width: 900px) {
+  .tour-picker { display: none; }
+  .tour-options, .tour-options[data-open="true"] {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    max-width: var(--content-width);
+    margin-inline: auto;
+  }
+  .tour-options button { justify-content: center; border-top: 0; padding-inline: 5px; }
+
+}
+@media (min-width: 700px) {
+  .public-preview {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: clamp(24px, 6vw, 90px);
+  }
+}
+
+@media (max-width: 399px) {
+  .public-today-block-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 4px 8px;
+  }
+  .public-today-block-tag { grid-column: 2; justify-self: start; }
+  .public-today-block-dose { grid-area: 1 / 3; }
+  .public-today-block-name { white-space: normal; }
+}
+
+/* Let the photograph reach the browser edges while the reading column and
+   phone stay aligned with the rest of the public page. */
+.app-shell:has(> .brand-topbar) .app-main:has(.public-landing) {
+  padding: calc(var(--safe-area-top) + 64px) 0 0;
+}
+.page:has(> .public-landing) { width: 100%; max-width: none; }
+.public-landing {
+  --campaign-gutter: max(18px, var(--safe-area-left), var(--safe-area-right), calc((100% - var(--content-width)) / 2));
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: 0;
+}
+.public-landing > :not(.landing-tour) { margin-inline: var(--campaign-gutter); }
+.landing-tour {
+  background-color: #09090b;
+  grid-template-columns: minmax(0, 1fr);
+}
+.tour-stencil {
+  position: absolute;
+  right: max(18px, 4%);
+  top: 10px;
+  z-index: -1;
+  transform: rotate(-9deg) skewX(-8deg);
+  color: #c4bcb9;
+  opacity: .57;
+  font: italic 800 clamp(22px, 2.2vw, 38px)/.88 "Barlow Condensed", Impact, sans-serif;
+  letter-spacing: -.02em;
+  text-transform: uppercase;
+  pointer-events: none;
+  mask-image: repeating-linear-gradient(167deg, black 0 12px, transparent 12px 13px, black 13px 19px);
+}
+.tour-stencil span { display: block; }
+.tour-stencil::after {
+  content: "";
+  display: block;
+  margin: 5px 0 0 25%;
+  height: 3px;
+  background: #ec3455;
+  transform: rotate(-4deg);
+}
+.public-preview-lead { max-width: 32ch; margin: 0; color: var(--text-secondary); line-height: 1.55; }
+@media (min-width: 700px) {
+  .landing-tour {
+    grid-template-columns: var(--campaign-gutter) minmax(0, 1.1fr) minmax(0, 1fr) var(--campaign-gutter);
+    grid-template-areas: ". copy phone ." "controls controls controls controls";
+  }
+  .landing-tour .public-hero { padding-inline: 0 9%; }
+  .tour-stencil { right: max(14px, calc(var(--campaign-gutter) - 65px)); top: 34px; }
+}
+@media (max-width: 960px) {
+  .app-shell:has(> .brand-topbar) .app-main:has(.public-landing) { padding-top: calc(var(--safe-area-top) + 48px); }
+}
+@media (max-width: 699px) {
+  .tour-stencil { top: auto; bottom: 82px; right: 4%; font-size: 24px; }
 }

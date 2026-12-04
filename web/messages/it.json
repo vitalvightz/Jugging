@@ -61,6 +61,20 @@
     "signOut": "Esci"
   },
   "PublicHome": {
+    "tourCamp": "Preparazione",
+    "tourRounds": "Round",
+    "tourSets": "Serie",
+    "tourSparring": "Sparring",
+    "tourInjury": "Infortunio",
+    "tourWeight": "Peso",
+    "tourIq": "Lettura del match",
+    "tourCampDetail": "Segui la settimana, sessione per sessione.",
+    "tourRoundsDetail": "Cronometra ogni round e guarda cosa viene dopo.",
+    "tourSetsDetail": "Registra ripetizioni e carico tra le serie.",
+    "tourSparringDetail": "Annota round, contatti e un aspetto da migliorare.",
+    "tourInjuryDetail": "Indica la zona che richiede attenzione.",
+    "tourWeightDetail": "Confronta il tuo peso con il tuo obiettivo.",
+    "tourIqDetail": "Metti alla prova le tue decisioni tra le sessioni.",
     "mottoTagline": "Il tuo potenziale",
     "heroTitle": "Il tuo allenamento. Bloccato dentro.",
     "heroLine1": "Il tuo allenamento.",
@@ -100,7 +114,9 @@
     "tool2Body": "Registra un infortunio e segui una riabilitazione a fasi.",
     "tool3Title": "Rientra nel peso",
     "tool3Body": "Monitora il peso verso l’incontro, con avviso sui tagli drastici.",
-    "finalTitle": "Il tuo allenamento inizia qui."
+    "finalTitle": "Il tuo allenamento inizia qui.",
+    "coachPrompt": "Alleni atleti?",
+    "coachLink": "Inizia come coach"
   },
   "Auth": {
     "continueGoogle": "Continua con Google",

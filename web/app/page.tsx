@@ -14,6 +14,7 @@ import { FightCountdown, FightCountdownSkeleton, FightWeightCard } from "@/compo
 import { getFightCountdown } from "@/lib/fight-countdown";
 import { InstallUnlxck } from "@/components/install-unlxck";
 import { LandingFeaturePanel } from "@/components/landing-feature-panel";
+import { LandingTour } from "@/components/landing-tour";
 import { LandingPreviewCard } from "@/components/landing-preview-card";
 import { UnlockGlitchText } from "@/components/unlock-glitch-text";
 import { PlansFeaturedSkeleton, Skeleton } from "@/components/skeleton";
@@ -877,44 +878,51 @@ export default function HomePage() {
 
   return (
     <div className="public-landing">
-      <section className="public-hero" aria-labelledby="public-hero-heading">
-        <p className="public-hero-motto public-rise" style={riseDelay(0)}>
-          <span className="sr-only">UNLXCK {publicT("mottoTagline")}</span>
-          <UnlockGlitchText text={`UNLXCK ${publicT("mottoTagline")}`} accentLength={6} delayMs={150} durationMs={1100} />
-        </p>
-        <h1
-          id="public-hero-heading"
-          className="hero-title public-hero-title public-rise"
-          style={riseDelay(70)}
-          aria-label={publicT("heroTitle")}
-        >
-          <span>{publicT("heroLine1")}</span>
-          <span>
-            {heroX < 0 ? (
-              heroLine2
-            ) : (
-              <>
-                {heroLine2.slice(0, heroX)}
-                <span className="public-hero-x" data-char={heroLine2[heroX]}>
-                  {heroLine2[heroX]}
-                </span>
-                {heroLine2.slice(heroX + 1)}
-              </>
-            )}
-          </span>
-        </h1>
-        <p className="public-hero-lead public-rise" style={riseDelay(140)}>
-          {publicT("lead")}
-        </p>
-        <div className="public-hero-actions public-rise" style={riseDelay(210)}>
-          {getStartedLink}
-        </div>
-      </section>
+      <LandingTour>
+        <section className="public-hero" aria-labelledby="public-hero-heading">
+          <p className="public-hero-motto public-rise" style={riseDelay(0)}>
+            <span className="sr-only">UNLXCK {publicT("mottoTagline")}</span>
+            <UnlockGlitchText text={`UNLXCK ${publicT("mottoTagline")}`} accentLength={6} delayMs={150} durationMs={1100} />
+          </p>
+          <h1
+            id="public-hero-heading"
+            className="hero-title public-hero-title public-rise"
+            style={riseDelay(70)}
+            aria-label={publicT("heroTitle")}
+          >
+            <span>{publicT("heroLine1")}</span>
+            <span>
+              {heroX < 0 ? (
+                heroLine2
+              ) : (
+                <>
+                  {heroLine2.slice(0, heroX)}
+                  <span className="public-hero-x" data-char={heroLine2[heroX]}>
+                    {heroLine2[heroX]}
+                  </span>
+                  {heroLine2.slice(heroX + 1)}
+                </>
+              )}
+            </span>
+          </h1>
+          <p className="public-hero-lead public-rise" style={riseDelay(140)}>
+            {publicT("lead")}
+          </p>
+          <div className="public-hero-actions public-rise" style={riseDelay(210)}>
+            {getStartedLink}
+            <p className="public-hero-coach">
+              {publicT("coachPrompt")}{" "}
+              <Link href="/signup?role=coach">{publicT("coachLink")}</Link>
+            </p>
+          </div>
+        </section>
+      </LandingTour>
 
       <section className="public-preview" aria-labelledby="public-preview-heading">
         <div className="public-section-head public-rise" style={riseDelay(260)}>
           <p className="kicker">{publicT("previewKicker")}</p>
           <h2 id="public-preview-heading">{publicT("previewTitle")}</h2>
+          <p className="public-preview-lead">{publicT("benefit2Body")}</p>
         </div>
         <LandingPreviewCard className="public-rise" style={riseDelay(330)} />
       </section>

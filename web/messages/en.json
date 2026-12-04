@@ -61,6 +61,20 @@
     "signOut": "Sign out"
   },
   "PublicHome": {
+    "tourCamp": "Fight camp",
+    "tourRounds": "Run rounds",
+    "tourSets": "Log sets",
+    "tourSparring": "Log sparring",
+    "tourInjury": "Injury",
+    "tourWeight": "Weight",
+    "tourIq": "Fight IQ",
+    "tourCampDetail": "Follow your week, session by session.",
+    "tourRoundsDetail": "Time every round and see what comes next.",
+    "tourSetsDetail": "Record reps and load between sets.",
+    "tourSparringDetail": "Log rounds, contact and a focus for next time.",
+    "tourInjuryDetail": "Mark the area that needs attention.",
+    "tourWeightDetail": "See how your weight tracks against your target.",
+    "tourIqDetail": "Test your decisions between sessions.",
     "mottoTagline": "Your potential",
     "heroTitle": "Your training. Lxcked in.",
     "heroLine1": "Your training.",
@@ -100,7 +114,9 @@
     "tool2Body": "Log an injury and follow staged rehab alongside your training.",
     "tool3Title": "Make weight",
     "tool3Body": "Track bodyweight towards fight night, with a flag on steep cuts.",
-    "finalTitle": "Your training starts here."
+    "finalTitle": "Your training starts here.",
+    "coachPrompt": "Coaching fighters?",
+    "coachLink": "Start as a coach"
   },
   "Auth": {
     "continueGoogle": "Continue with Google",

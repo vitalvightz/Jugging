@@ -9,7 +9,11 @@ import { useInView } from "@/lib/use-in-view";
 type Phase = "planned" | "adjusted";
 
 // How long the planned session sits on screen before the check-in adjusts it.
-const ADJUST_AFTER_MS = 3000;
+const ADJUST_AFTER_MS = 2200;
+// Then each change lands in turn: the readiness call, then one row at a time.
+// Steps are real state, so no part of the card is ever blank while it waits.
+const STEP_MS = 700;
+const LAST_STEP = 4;
 
 /**
  * The landing's example Today card. It first shows the session as planned,
@@ -22,15 +26,18 @@ export function LandingPreviewCard({ className, style }: Readonly<{ className?: 
   const locale = useLocale();
   const reduceMotion = usePrefersReducedMotion();
   const [ref, seen] = useInView<HTMLElement>({ threshold: 0.6, once: true });
-  const [played, setPlayed] = useState(false);
+  const [played, setPlayed] = useState(0);
 
   useEffect(() => {
     if (!seen || reduceMotion) return;
-    const timer = window.setTimeout(() => setPlayed(true), ADJUST_AFTER_MS);
-    return () => window.clearTimeout(timer);
+    const timers = Array.from({ length: LAST_STEP }, (_, index) =>
+      window.setTimeout(() => setPlayed(index + 1), ADJUST_AFTER_MS + index * STEP_MS));
+    return () => timers.forEach(timer => window.clearTimeout(timer));
   }, [seen, reduceMotion]);
 
-  const phase: Phase = reduceMotion || played ? "adjusted" : "planned";
+  // 0: as planned. 1: readiness call shown. 2–4: each row changes in turn.
+  const step = reduceMotion ? LAST_STEP : played;
+  const phase: Phase = step > 0 ? "adjusted" : "planned";
   const adjusted = phase === "adjusted";
   // Minutes are formatted by Intl, so the example session reads naturally in
   // every locale without a translated "min" string per dose.
@@ -43,11 +50,11 @@ export function LandingPreviewCard({ className, style }: Readonly<{ className?: 
   const blocks = [
     {
       name: t("exHeavyBag"),
-      sets: adjusted ? 4 : 5,
+      sets: step >= 2 ? 4 : 5,
       minutes: 3,
       change: "down",
       tag: t("tagReduced"),
-      delay: 900,
+      step: 2,
     },
     {
       name: t("exReaction"),
@@ -55,7 +62,7 @@ export function LandingPreviewCard({ className, style }: Readonly<{ className?: 
       minutes: 2,
       change: "up",
       tag: t("tagAdded"),
-      delay: 1700,
+      step: 3,
       added: true,
     },
     {
@@ -64,7 +71,7 @@ export function LandingPreviewCard({ className, style }: Readonly<{ className?: 
       minutes: 3,
       change: null,
       tag: t("tagUnchanged"),
-      delay: 2500,
+      step: 4,
     },
   ] as const;
 
@@ -86,7 +93,7 @@ export function LandingPreviewCard({ className, style }: Readonly<{ className?: 
       </p>
       {/* Parts that exist only once the session is adjusted are hidden from
           assistive tech (and focus) while collapsed, not just visually. */}
-      <div className="public-today-collapse public-today-decision-slot" aria-hidden={!adjusted} inert={!adjusted}>
+      <div className="public-today-collapse public-today-decision-slot" aria-hidden={!adjusted} inert={!adjusted} data-open={adjusted}>
         <div>
           <p className="public-today-decision-row">
             <span className="public-today-decision">{t("decision")}</span>
@@ -95,21 +102,23 @@ export function LandingPreviewCard({ className, style }: Readonly<{ className?: 
         </div>
       </div>
       <ol className="public-today-blocks">
-        {blocks.map((block) => (
+        {blocks.map((block) => {
+          const changed = step >= block.step;
+          return (
           <li
             key={block.name}
             className={"added" in block ? "public-today-collapse public-today-block-slot" : "public-today-block-slot"}
-            aria-hidden={"added" in block && !adjusted ? true : undefined}
-            inert={"added" in block && !adjusted}
-            style={{ "--step-delay": `${block.delay}ms` } as CSSProperties}
+            data-open={"added" in block ? changed : undefined}
+            aria-hidden={"added" in block && !changed ? true : undefined}
+            inert={"added" in block && !changed}
           >
             <div>
-              <div className="public-today-block-row" data-change={adjusted ? (block.change ?? undefined) : undefined}>
+              <div className="public-today-block-row" data-changed={changed || undefined} data-change={changed ? (block.change ?? undefined) : undefined}>
                 <span className="public-today-block-glyph" aria-hidden="true">
-                  {adjusted && block.change === "up" ? "↑" : adjusted && block.change === "down" ? "↓" : "·"}
+                  {changed && block.change === "up" ? "↑" : changed && block.change === "down" ? "↓" : "·"}
                 </span>
                 <span className="public-today-block-name">{block.name}</span>
-                <span className="public-today-block-tag" aria-hidden={!adjusted}>
+                <span className="public-today-block-tag" aria-hidden={!changed}>
                   {block.tag}
                 </span>
                 <span key={block.sets} className="public-today-block-dose">
@@ -118,7 +127,8 @@ export function LandingPreviewCard({ className, style }: Readonly<{ className?: 
               </div>
             </div>
           </li>
-        ))}
+          );
+        })}
       </ol>
     </article>
   );
