@@ -488,8 +488,6 @@ export function BlockCard({
   hideInstructions = false,
 }: {
   block: StructuredBlock;
-  /** Development-block intent for an explicitly prescribed deload instruction.
-   * The validated rule remains visible once; dated camps pass no week intent. */
   sourceCountdown?: string | null;
   /** Rendered inside an ExerciseRow, whose header already names the exercise. */
   embedded?: boolean;
@@ -522,7 +520,7 @@ export function BlockCard({
   const visibleCues = hideCues ? [] : allCues.slice(hideLeadCue ? 1 : 0)
     .filter(cue => !sourceVolume || !/^\s*\d+\s*[-–—]\s*\d+\s+(?:controlled\s+)?sets?\b/i.test(cue))
     .map(compactCoachLine);
-  // Display the validated AI instruction once; deload retains its own directive.
+  // Display the validated AI instruction once.
   const adjustmentRules = [
     ...(progression ? [{ label: "Progress" as const, text: progression }] : []),
     ...(compactStopRule && !hideStopRule
@@ -1316,8 +1314,6 @@ export function SessionCard({
   /** Live logged status for this session (plan viewer only). Absent on
    * surfaces without completion data (e.g. the Today screen's embedded card). */
   completionInfo?: SessionCompletionInfo;
-  /** Development-block week intent of an open (renewable) plan, forwarded to
-   * every block card. */
 }) {
   const detailsId = useId();
   const rehabLabelPolicy = useContext(RehabLabelContext);
@@ -2821,7 +2817,7 @@ function WeekOverview({
   openOngoing,
 }: {
   week: StructuredWeek;
-  /** 1-based position of the viewed week; drives the open-plan week intent. */
+  /** 1-based position of the viewed week. */
   weekNumber: number;
   openOngoing: boolean;
 }) {
