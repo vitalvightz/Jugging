@@ -3528,6 +3528,10 @@ def _with_added_rehab_note(reason: str | None, *, before_cooldown: bool) -> str:
     """
     note = ("Your reviewed rehab is added to today's session, before the cool-down." if before_cooldown
             else "Your reviewed rehab is added to today's session.")
+    return _with_training_guidance_note(reason, note)
+
+
+def _with_training_guidance_note(reason: str | None, note: str) -> str:
     lines = [line for line in (reason or "").split("\n") if line.strip()]
     if not lines:
         return note
@@ -4102,6 +4106,10 @@ def _build_today_command_view(
                 and view.today.decision_tier in {"green", "modify"}):
             view.today.recommendation_reason = _with_added_rehab_note(view.today.recommendation_reason,
                 before_cooldown=any(block.get("block_type") == "cooldown_recovery" for block in session_blocks[rehab_at[-1]:]))
+        if (live.get("training_details_caution") and not live["safety_hold"]
+                and view.today.decision_tier in {"green", "modify"}):
+            view.today.recommendation_reason = _with_training_guidance_note(
+                view.today.recommendation_reason, live["training_details_caution"])
         if policy_changed_guidance:
             view.today.recommendation_trigger_labels = list(dict.fromkeys([*view.today.recommendation_trigger_labels, "Current injury restrictions"]))
             view.today.recommendation_sources = list(dict.fromkeys([*view.today.recommendation_sources, "your tracked injuries"]))

@@ -410,14 +410,6 @@ _HARD_CONTACT_WORDS = ("hard", "live", "full contact", "full-contact", "all-out"
 _TECHNICAL_CONTACT_WORDS = ("technical", "light", "controlled", "positional", "flow")
 
 
-# Restriction reasons that name a found conflict, versus ones that only say the
-# session lacked the details needed to check it.
-_PROVEN_RESTRICTION_REASONS = frozenset({
-    "injury_loading_restriction", "injury_movement_restriction", "contact_restriction"})
-_MISSING_DETAIL_REASONS = frozenset({
-    "missing_load_details", "unknown_load_regions", "missing_movement_details", "missing_contact_details"})
-
-
 def _hard_contact(mapping: Mapping[str, Any] | None) -> bool:
     """Contact that needs the contact scope: hard sparring, not technical sparring.
 
@@ -476,8 +468,8 @@ def reconcile_session_prescription(
 ) -> dict[str, Any] | None:
     """Project reviewed live work onto a copy. Never modify the stored camp.
 
-    No unknown block is silently classified as safe, and no replacement expands
-    the reviewed workload. Frozen content remains fixed; a new gate can stop it.
+    Missing training details produce a caution. Known restrictions still apply,
+    and replacements must stay within the reviewed workload.
     """
     live = [d for d in decisions if d.get("activation") in {"live", "retired"}]
     if frozen:
@@ -540,7 +532,6 @@ def reconcile_session_prescription(
     allowed_contact = min((contact_rank[r.get("contact_limit", "none")] for r in restrictions), default=contact_rank["full"])
     from .readiness_message import _session_has_contact, _is_non_physical_mapping
 
-    policy_contact_limit = allowed_contact
     clearance_scopes = _current_clearance_scopes(injuries)
     contact_ceiling = any("training" in scopes and "contact" not in scopes for scopes in clearance_scopes)
     # A contact heading/coach-owned portion cannot be removed by editing children.
@@ -559,25 +550,21 @@ def reconcile_session_prescription(
     # An explicit contact headline/coach portion remains contact even when its
     # child blocks are only support; the allocation type alone is not that owner.
     headline = {**entry, "blocks": [], "session_type": ""}
-    restriction_hold = contact_headline_hold = blockless_hold = False
+    restriction_hold = False
     if _session_has_contact(headline) and (allowed_contact < contact_rank["controlled"]
                                            or (allowed_contact < contact_rank["full"] and _hard_contact(headline))):
-        hold = restriction_hold = contact_headline_hold = True
-    # A blockless day has nothing to check against restrictions. Clearance that
-    # removes them all releases it: training covers technical sparring, contact
-    # covers hard sparring.
-    cleared_blockless = (not blocked_regions and not blocked_tags
-                         and any("training" in scopes for scopes in clearance_scopes)
-                         and (allowed_contact == contact_rank["full"]
-                              or (allowed_contact >= contact_rank["controlled"] and not _hard_contact(entry))))
-    if session is not None and not entry.get("blocks") and entry.get("session_type") != "rehab" and not cleared_blockless:
-        hold = blockless_hold = True
+        hold = restriction_hold = True
+    missing_training_details = (session is not None and not entry.get("blocks") and entry.get("session_type") != "rehab"
+                                and bool(blocked_regions or blocked_tags or allowed_contact < contact_rank["full"]))
     blocks, changes = [], []
     if clearance_hold and not block_contact_ceiling:
         changes.append({"action": "held", "reason": "clinician_clearance_ceiling"})
 
-    def string_set(value):
-        return set(value) if isinstance(value, list) and all(isinstance(item, str) for item in value) else None
+    def string_set(value, *, allow_partial=False):
+        if not isinstance(value, list):
+            return None
+        values = {item for item in value if isinstance(item, str)}
+        return values if allow_partial or all(isinstance(item, str) for item in value) else None
 
     def contact_level(block):
         # Fitness work does not imply opponent contact. Explicit declarations
@@ -586,9 +573,11 @@ def reconcile_session_prescription(
                 and not _session_has_contact(block)):
             return "none"
         value = block.get("contact_level")
-        if value is None and _session_has_contact(block):
+        if isinstance(value, str) and value in contact_rank:
+            return value
+        if _session_has_contact(block):
             return "full" if _hard_contact(block) else "controlled"
-        return value if isinstance(value, str) else None
+        return None
 
     replaced = set()
 
@@ -661,17 +650,20 @@ def reconcile_session_prescription(
                 continue
         demands = string_set(block.get("mechanical_load_regions"))
         tags = string_set(block.get("tags"))
-        if tags and "core_development" in tags:
-            tags.discard("core_development")
-            tags = tags or None
         contact = contact_level(block)
-        uncertain = bool(blocked_regions) and demands is None
-        uncertain = uncertain or bool((demands or set()) - canonical_rehab_locations())
-        uncertain = uncertain or (bool(blocked_tags) and tags is None)
-        uncertain = uncertain or (policy_contact_limit < contact_rank["full"] and contact not in contact_rank)
+        missing_training_details = missing_training_details or (
+            (bool(blocked_regions) and (demands is None or bool(demands - canonical_rehab_locations())))
+            or (bool(blocked_tags) and tags is None)
+            or (allowed_contact < contact_rank["full"] and contact not in contact_rank)
+        )
+        # An incomplete list can still name a restricted region or movement.
+        known_demands = demands if demands is not None else string_set(block.get("mechanical_load_regions"), allow_partial=True)
+        known_tags = tags if tags is not None else string_set(block.get("tags"), allow_partial=True)
+        loading_conflict = bool((known_demands or set()) & blocked_regions)
+        movement_conflict = bool(((known_tags or set()) - {"core_development"}) & blocked_tags)
         clearance_contact = block_contact_ceiling and _hard_contact(block)
-        incompatible = uncertain or bool((demands or set()) & blocked_regions) or bool((tags or set()) & blocked_tags)
-        incompatible = incompatible or (contact in contact_rank and contact_rank[contact] > allowed_contact) or clearance_contact
+        contact_conflict = clearance_contact or (contact in contact_rank and contact_rank[contact] > allowed_contact)
+        incompatible = loading_conflict or movement_conflict or contact_conflict
         if incompatible:
             alternates = block.get("alternates") or []
             safe = next((a for a in alternates if isinstance(a, dict) and string_set(a.get("mechanical_load_regions")) is not None
@@ -687,26 +679,18 @@ def reconcile_session_prescription(
             if safe and not athlete_owned:
                 blocks.append({**deepcopy(safe), "block_id": block.get("block_id")})
                 changes.append({"block_id": block.get("block_id"), "action": "substituted"})
-            elif not athlete_owned and clearance_contact and not uncertain and not ((demands or set()) & blocked_regions) and not ((tags or set()) & blocked_tags):
+            elif not athlete_owned and clearance_contact and not loading_conflict and not movement_conflict:
                 changes.append({"block_id": block.get("block_id"), "action": "removed", "reason": "clinician_clearance_ceiling"})
             else:
                 hold = restriction_hold = True
                 blocks.append({**deepcopy(block), "_policy_held": True})
-                reasons = []
-                if blocked_regions and demands is None:
-                    reasons.append("missing_load_details")
-                if (demands or set()) - canonical_rehab_locations():
-                    reasons.append("unknown_load_regions")
-                if (demands or set()) & blocked_regions:
-                    reasons.append("injury_loading_restriction")
-                if blocked_tags and tags is None:
-                    reasons.append("missing_movement_details")
-                if (tags or set()) & blocked_tags:
-                    reasons.append("injury_movement_restriction")
-                if policy_contact_limit < contact_rank["full"] and contact not in contact_rank:
-                    reasons.append("missing_contact_details")
-                if clearance_contact or (contact in contact_rank and contact_rank[contact] > allowed_contact):
-                    reasons.append("contact_restriction")
+                reasons = [
+                    reason for conflict, reason in (
+                        (loading_conflict, "injury_loading_restriction"),
+                        (movement_conflict, "injury_movement_restriction"),
+                        (contact_conflict, "contact_restriction"),
+                    ) if conflict
+                ]
                 changes.append({"block_id": block.get("block_id"), "action": "held", "reason": "no_reviewed_safe_substitution",
                                 "restriction_reasons": reasons})
         else:
@@ -769,28 +753,18 @@ def reconcile_session_prescription(
     # Standalone rehab with no planned session (a rest day, or training already
     # logged) is additional work: nothing was held, so there is no hold reason.
     if hold or (rehab_only and session is not None):
-        reasons = {reason for change in changes for reason in change.get("restriction_reasons", [])}
-        # A conflict is only claimed when one was found: a block that loads a
-        # restricted region or tag, or contact above the limit. A hold that comes
-        # only from missing details, or from a session with no blocks to check,
-        # says the details are unavailable instead.
-        proven_conflict = contact_headline_hold or bool(reasons & _PROVEN_RESTRICTION_REASONS)
-        other_authority = bool(clearance_hold) or any(d.get("outcome") == "medical_review" for d in decisions)
-        unverified_only = (not proven_conflict and not other_authority
-                           and (restriction_hold or blockless_hold or bool(reasons & _MISSING_DETAIL_REASONS)))
-        readiness_only = readiness_hold and not restriction_hold
-        detail = ("The injury-loading details for your planned training are unavailable."
-                  if reasons & {"missing_load_details", "unknown_load_regions"} or (unverified_only and not readiness_only)
-                  # Pull back is a readiness verdict, not an injury restriction.
-                  else "Today's pull-back guidance holds your planned training."
-                  if readiness_only
-                  else "Your planned training conflicts with the current injury restrictions.")
+        readiness_only = (readiness_hold and not restriction_hold and not clearance_hold
+                          and not any(d.get("outcome") == "medical_review" for d in decisions))
+        detail = ("Today's pull-back guidance holds your planned training." if readiness_only
+                  else clearance_hold
+                  or ("Your planned training conflicts with the current injury restrictions." if restriction_hold
+                      else "Review your current injury guidance before training."))
         snapshot["training_hold_reason"] = detail
         # Which rule held training, so every surface names the same cause.
-        snapshot["training_hold_source"] = ("readiness" if readiness_hold and not restriction_hold and not clearance_hold
-                                            and not any(d.get("outcome") == "medical_review" for d in decisions)
-                                            else "injury")
+        snapshot["training_hold_source"] = "readiness" if readiness_only else "injury"
         if hold:
             snapshot.setdefault("safety_hold_reason", detail)
+    if missing_training_details and not hold and not rehab_only:
+        snapshot["training_details_caution"] = "Some injury-loading details are unavailable. Follow your current injury restrictions."
     snapshot["revision"] = content_hash(snapshot)
     return snapshot
