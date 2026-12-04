@@ -91,6 +91,9 @@ test("picking a feature shows it and gives it its full time", async (t) => {
     assert.equal(ui.at("weight"), "0");
     // Weight is nearer going back round the row, so Rounds slides out to the right.
     assert.equal(ui.at("rounds"), "1");
+    // Sparring and Injury lay between and change sides without sliding across.
+    const snapped = (name: string) => ui.phone.querySelector(`img[src$="/${name}.webp"]`)?.hasAttribute("data-snap");
+    assert.ok(snapped("injury") && snapped("sparring") && !snapped("weight") && !snapped("rounds"));
     tick(TOUR_SCREEN_MS - 1);
     assert.equal(ui.shown(), "/brand/tour/weight.webp");
   } finally {

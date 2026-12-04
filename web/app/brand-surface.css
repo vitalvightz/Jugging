@@ -1132,7 +1132,7 @@ html[data-app-surface="brand"] .panel.loading-card {
   .tour-phone img { transition: transform 600ms cubic-bezier(.22, 1, .36, 1); }
   .tour-phone[data-dragging] img,
   .tour-phone img[data-far],
-  .tour-phone img[data-parked] { transition: none; }
+  .tour-phone img[data-snap] { transition: none; }
   .tour-caption-text[data-active="true"] { animation: tour-caption-in 450ms cubic-bezier(.22, 1, .36, 1) both; }
   @keyframes tour-caption-in {
     from { opacity: 0; transform: translateY(6px); }
