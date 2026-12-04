@@ -59,6 +59,8 @@ async function mount() {
         phone.dispatchEvent(event);
       }),
     phone,
+    // A capture's place in the row, in screen widths from the one showing.
+    at: (name: string) => (phone.querySelector(`img[src$="/${name}.webp"]`) as HTMLElement).style.getPropertyValue("--tour-at"),
     cleanup: () => { act(() => root.unmount()); container.remove(); },
   };
 }
@@ -86,6 +88,9 @@ test("picking a feature shows it and gives it its full time", async (t) => {
     tick(TOUR_SCREEN_MS - 500);
     ui.pick("Weight");
     assert.equal(ui.shown(), "/brand/tour/weight.webp");
+    assert.equal(ui.at("weight"), "0");
+    // Weight is nearer going back round the row, so Rounds slides out to the right.
+    assert.equal(ui.at("rounds"), "1");
     tick(TOUR_SCREEN_MS - 1);
     assert.equal(ui.shown(), "/brand/tour/weight.webp");
   } finally {
@@ -100,7 +105,8 @@ test("a swipe follows the finger, holds the tour, and moves to the next or previ
     ui.pointer("pointerdown", 200);
     ui.pointer("pointermove", 170);
     assert.equal(ui.phone.dataset.dragging, "true");
-    assert.equal(ui.phone.querySelector("img[data-peek]")?.getAttribute("src"), "/brand/tour/sets.webp");
+    assert.equal(ui.phone.style.getPropertyValue("--tour-drag"), "-30px", "the row moves with the finger");
+    assert.equal(ui.at("sets"), "1", "the next screen waits just right of the one showing");
     tick(TOUR_SCREEN_MS * 2);
     assert.equal(ui.shown(), "/brand/tour/rounds.webp", "held while the finger is down");
     ui.pointer("pointerup", 170);
@@ -115,6 +121,18 @@ test("a swipe follows the finger, holds the tour, and moves to the next or previ
     ui.pointer("pointermove", 180);
     ui.pointer("pointerup", 180);
     assert.equal(ui.shown(), "/brand/tour/rounds.webp", "swipe right goes back");
+  } finally {
+    ui.cleanup();
+  }
+});
+
+test("the caption keeps one height across screens, so the page never shifts", async (t) => {
+  useMockClock(t);
+  const ui = await mount();
+  try {
+    const lines = ui.phone.ownerDocument.querySelectorAll(".tour-caption-text");
+    assert.equal(lines.length, 7, "every screen's line is laid in the caption");
+    assert.equal(ui.phone.ownerDocument.querySelectorAll('.tour-caption-text[data-active="true"]').length, 1);
   } finally {
     ui.cleanup();
   }

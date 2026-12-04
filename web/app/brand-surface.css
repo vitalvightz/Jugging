@@ -7,13 +7,22 @@
   --public-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Sections own the space above them instead of a grid row gap, so the few
+   that sit closer (Today under the tour, the closing strip, the footer links)
+   say how close in one place rather than pulling back against the gap at
+   every breakpoint. --landing-gap is the full space between sections. */
 .public-landing {
+  --landing-gap: 56px;
   position: relative;
   isolation: isolate;
   display: grid;
-  gap: 56px;
+  gap: 0;
   padding-bottom: 0;
 }
+.public-landing > * + * { margin-top: var(--landing-gap); }
+.public-landing > .public-preview { margin-top: min(var(--landing-gap), 64px); }
+.public-landing > .public-final-cta { margin-top: min(var(--landing-gap), 80px); }
+.public-landing > .public-footer-links { margin-top: 24px; }
 
 .app-main:has(.public-landing) {
   padding-bottom: 0;
@@ -657,13 +666,10 @@
 
 /* Closing banner */
 
-/* Sits a little closer to the benefits than the other section gaps, so the
-   close reads as part of the page rather than a separate block. */
 /* A compact strip: the line on the left, Get started beside it, on every
    width. */
 .public-final-cta {
   position: relative;
-  margin-top: 0;
   overflow: hidden;
   isolation: isolate;
   display: flex;
@@ -847,7 +853,7 @@
 /* Tablet: CTA sizes to its label; benefits stay stacked for readable lines */
 @media (min-width: 640px) {
   .public-landing {
-    gap: 72px;
+    --landing-gap: 72px;
   }
 
   .public-hero-actions {
@@ -877,7 +883,7 @@
   .public-landing {
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
     column-gap: 56px;
-    row-gap: 112px;
+    --landing-gap: 112px;
     padding-top: 24px;
   }
 
@@ -924,15 +930,7 @@
     border-left: 1px solid rgba(255, 255, 255, 0.07);
   }
 
-  /* The Today section sits 64px under the tour's feature bar, not the full
-     112px section gap, so no empty band opens between them. */
-  .public-preview {
-    margin-top: -48px;
-  }
-
   .public-final-cta {
-    /* The grid contributes 112px: leave 80px before the final action. */
-    margin-top: -32px;
     padding: 24px 24px 24px 40px;
   }
 
@@ -1047,17 +1045,20 @@ html[data-app-surface="brand"] .panel.loading-card {
   background: #09090c;
 }
 .tour-phone[data-dragging] { cursor: grabbing; }
+/* The captures sit in a row, one screen width plus a thin seam apart; only
+   the one on screen and its two neighbours are shown. A finger drag moves the
+   whole row with it. */
 .tour-phone img {
   position: absolute;
   inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-  opacity: 0;
+  transform: translateX(calc(var(--tour-at, 0) * (100% + 10px) + var(--tour-drag, 0px)));
   pointer-events: none;
   -webkit-user-drag: none;
 }
-.tour-phone img[data-active="true"] { z-index: 1; opacity: 1; }
+.tour-phone img[data-far] { visibility: hidden; }
 .tour-caption {
   display: flex;
   align-items: baseline;
@@ -1071,6 +1072,9 @@ html[data-app-surface="brand"] .panel.loading-card {
   font-size: 14px;
   line-height: 1.35;
 }
+.tour-caption-texts { display: grid; }
+.tour-caption-text { grid-area: 1 / 1; visibility: hidden; }
+.tour-caption-text[data-active="true"] { visibility: visible; }
 .tour-caption > span:first-child, .tour-selector button span {
   color: #f08495;
   font: 600 11px var(--font-mono);
@@ -1122,27 +1126,14 @@ html[data-app-surface="brand"] .panel.loading-card {
 .tour-options button:hover { background: #211f22; }
 .tour-options button[aria-pressed="true"] { background: #2d171c; box-shadow: inset 0 -2px #ed3756; }
 .tour-selector :focus-visible { outline: 2px solid white; outline-offset: -3px; }
-/* Changing screen: the old capture eases out of focus while the new one
-   settles in. While a finger drags the phone, the capture follows it and the
-   one it is heading to sharpens underneath; release carries on from there. */
+/* Changing screen: the row slides one screen across, easing to a stop like a
+   native carousel. A released swipe carries on from where the finger left it. */
 @media (prefers-reduced-motion: no-preference) {
-  .tour-phone img {
-    transform: scale(1.04);
-    filter: blur(8px) brightness(.85);
-    transition: opacity 650ms cubic-bezier(.4, 0, .2, 1), transform 900ms cubic-bezier(.22, 1, .36, 1), filter 650ms ease;
-  }
-  .tour-phone img[data-active="true"] { transform: none; filter: none; }
-  .tour-phone[data-dragging] img { transition: none; }
-  .tour-phone[data-dragging] img[data-active="true"] {
-    transform: translateX(calc(var(--tour-drag) * .6));
-    opacity: calc(1 - var(--tour-peek) * .55);
-  }
-  .tour-phone[data-dragging] img[data-peek] {
-    transform: scale(calc(1.04 - var(--tour-peek) * .04));
-    filter: blur(calc((1 - var(--tour-peek)) * 8px)) brightness(calc(.85 + var(--tour-peek) * .15));
-    opacity: var(--tour-peek);
-  }
-  .tour-caption-text { animation: tour-caption-in 450ms cubic-bezier(.22, 1, .36, 1) both; }
+  .tour-phone img { transition: transform 600ms cubic-bezier(.22, 1, .36, 1); }
+  .tour-phone[data-dragging] img,
+  .tour-phone img[data-far],
+  .tour-phone img[data-parked] { transition: none; }
+  .tour-caption-text[data-active="true"] { animation: tour-caption-in 450ms cubic-bezier(.22, 1, .36, 1) both; }
   @keyframes tour-caption-in {
     from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: none; }
@@ -1261,25 +1252,19 @@ html[data-app-surface="brand"] .panel.loading-card {
 }
 
 /* Public footer links: privacy, terms and contact, above the safety note. */
-/* The landing grid's row gap (56 / 72 / 112px) would float the links far
-   below the CTA, so each step pulls them back to 24px under it. */
 .public-footer-links {
   grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 4px 20px;
-  margin-top: -32px;
   font-size: 0.875rem;
 }
 @media (max-width: 359px) {
   .public-footer-links { column-gap: 12px; }
 }
 @media (min-width: 640px) {
-  .public-footer-links { gap: 4px 32px; margin-top: -48px; }
-}
-@media (min-width: 1024px) {
-  .public-footer-links { margin-top: -88px; }
+  .public-footer-links { gap: 4px 32px; }
 }
 .public-footer-links a {
   display: inline-flex;
