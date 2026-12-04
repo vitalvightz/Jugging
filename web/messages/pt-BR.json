@@ -75,8 +75,6 @@
     "tourInjuryDetail": "Marque a área que precisa de atenção.",
     "tourWeightDetail": "Compare seu peso com sua meta.",
     "tourIqDetail": "Teste suas decisões entre as sessões.",
-    "tourPrev": "Tela anterior",
-    "tourNext": "Próxima tela",
     "mottoTagline": "Seu potencial",
     "heroTitle": "Seu treino. Foco total.",
     "heroLine1": "Seu treino.",
@@ -114,6 +112,7 @@
     "footerTerms": "Termos",
     "footerContact": "Contato",
     "footerLabel": "Links do site",
+    "coachPrompt": "Treina lutadores?",
     "coachLink": "Comece como treinador"
   },
   "Auth": {

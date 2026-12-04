@@ -140,23 +140,3 @@ test("the caption keeps one height across screens, so the page never shifts", as
     ui.cleanup();
   }
 });
-
-test("the arrows under the phone step to the next and previous screens", async (t) => {
-  useMockClock(t);
-  const ui = await mount();
-  try {
-    const arrow = (label: string) => act(() => ui.phone.ownerDocument.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!.click());
-    const title = () => ui.phone.ownerDocument.querySelector(".tour-nav-title")?.textContent;
-    assert.equal(title(), "02 / 07Run rounds");
-    arrow("Next screen");
-    assert.equal(ui.shown(), "/brand/tour/sets.webp");
-    assert.equal(title(), "03 / 07Log sets");
-    arrow("Previous screen");
-    arrow("Previous screen");
-    assert.equal(ui.shown(), "/brand/tour/camp.webp");
-    arrow("Previous screen");
-    assert.equal(ui.shown(), "/brand/tour/iq.webp", "wraps back to Fight IQ");
-  } finally {
-    ui.cleanup();
-  }
-});

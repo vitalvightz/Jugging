@@ -887,12 +887,17 @@ export default function HomePage() {
           </p>
           <div className="public-hero-actions public-rise" style={riseDelay(210)}>
             {getStartedLink}
-            {/* A real second door for coaches: signup with Coach already picked. */}
+            {/* The coaches' door: the question as a small kicker, the answer in
+                the hero's condensed type, on a red rule. Opens signup with
+                Coach already picked. */}
             <Link href="/signup?role=coach" className="public-hero-coach">
-              <span>{publicT("coachLink")}</span>
-              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
-                <path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+              <span className="public-hero-coach-ask">{publicT("coachPrompt")}</span>
+              <span className="public-hero-coach-go">
+                {publicT("coachLink")}
+                <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                  <path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
             </Link>
           </div>
         </section>

@@ -75,8 +75,6 @@
     "tourInjuryDetail": "Mark the area that needs attention.",
     "tourWeightDetail": "See how your weight tracks against your target.",
     "tourIqDetail": "Test your decisions between sessions.",
-    "tourPrev": "Previous screen",
-    "tourNext": "Next screen",
     "mottoTagline": "Your potential",
     "heroTitle": "Your training. Lxcked in.",
     "heroLine1": "Your training.",
@@ -114,6 +112,7 @@
     "footerTerms": "Terms of use",
     "footerContact": "Contact us",
     "footerLabel": "Site links",
+    "coachPrompt": "Coaching fighters?",
     "coachLink": "Start as a coach"
   },
   "Auth": {
