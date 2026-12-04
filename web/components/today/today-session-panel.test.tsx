@@ -18,7 +18,7 @@ import type { ExerciseLogRecord } from "@/lib/types";
 import { buildTimerItems } from "@/lib/session-timer/plan";
 import { createTimerState, endSession } from "@/lib/session-timer/engine";
 import { SHEET_EXIT_MS } from "@/lib/use-sheet-exit";
-import { RECOVERY_COMPLETE_EVENT } from "@/lib/xp-events";
+import { COMPLETION_CELEBRATION_EVENT } from "@/lib/xp-events";
 
 test("weekday fallback never presents a stale template date as today", () => {
   const plan = {
@@ -640,7 +640,7 @@ test("while the next day's parts load, the preview tray holds its place instead 
   );
 
   const loading = render(true);
-  assert.match(loading, /<button type="button" class="cta" aria-haspopup="dialog" disabled="">.*?Preview<\/button>/);
+  assert.match(loading, /<button type="button" class="cta today-preview-button" aria-haspopup="dialog" disabled="">.*?Preview<\/button>/);
   assert.doesNotMatch(loading, /today-session-summary/);
 
   // Without structured parts, keep the relative day without an empty action tray.
@@ -737,7 +737,7 @@ test("a declared sparring day leads with the sparring, with the app work alongsi
   // The sparring rounds are the primary button, the app session its own start.
   assert.match(
     html,
-    /today-action-tray[\s\S]*class="cta"[^>]*>Start hard sparring<[\s\S]*class="secondary-button"[^>]*>Start Mobility flush</,
+    /today-action-tray[\s\S]*class="cta"[^>]*>Start hard sparring<[\s\S]*class="secondary-button"[^>]*>[^]*?<\/span>Start Mobility flush</,
   );
   // The planned rounds cover timing, so no blank timer beside them.
   assert.doesNotMatch(html, /<\/svg>Round timer<\/button>/);
@@ -1047,7 +1047,7 @@ for (const [status, performance, label] of [
     let refreshes = 0;
     const celebrations: unknown[] = [];
     const onCelebrate = (event: Event) => celebrations.push((event as CustomEvent).detail);
-    domWindow.addEventListener(RECOVERY_COMPLETE_EVENT, onCelebrate);
+    domWindow.addEventListener(COMPLETION_CELEBRATION_EVENT, onCelebrate);
     globalThis.fetch = (async (_input, init) => {
       if (init?.method === "POST") calls.push(JSON.parse(String(init.body)));
       return new Response(JSON.stringify({
@@ -1068,7 +1068,7 @@ for (const [status, performance, label] of [
       assert.equal(calls[0].session_rpe, null);
       assert.equal(refreshes, 1);
       // Only the full routine earns RECOVERY COMPLETE, in place of the toast.
-      assert.deepEqual(celebrations, status === "done" ? [{ xp: 50 }] : []);
+      assert.deepEqual(celebrations, status === "done" ? [{ xp: 50, activity: "rehab" }] : []);
       if (status === "done") assert.equal(container.querySelector(".toast-message"), null);
       if (status === "skipped") {
         assert.equal(container.querySelector(".toast-message")?.textContent?.trim(), "Not done");
@@ -1078,7 +1078,7 @@ for (const [status, performance, label] of [
         assert.doesNotMatch(html, /Session skipped/);
       }
     } finally {
-      domWindow.removeEventListener(RECOVERY_COMPLETE_EVENT, onCelebrate);
+      domWindow.removeEventListener(COMPLETION_CELEBRATION_EVENT, onCelebrate);
       globalThis.fetch = original; act(() => root.unmount()); container.remove();
     }
   });

@@ -8,16 +8,12 @@ export function requestXpRefresh(): void {
   }
 }
 
-export const RECOVERY_COMPLETE_EVENT = "unlxck:recovery-complete";
+export const COMPLETION_CELEBRATION_EVENT = "unlxck:completion-celebration";
 
-/**
- * Show the full-screen RECOVERY COMPLETE celebration (XpAwardFeedback). Call it
- * only from the save that first completes the whole daily rehab routine, with
- * the XP that save earned (0 shows no XP line).
- */
-export function celebrateRecoveryComplete(xp: number): void {
+/** Show the full-screen confirmation for a newly completed rehab routine or session. */
+export function celebrateCompletion(xp: number, activity: "rehab" | "session"): void {
   if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent(RECOVERY_COMPLETE_EVENT, { detail: { xp } }));
+    window.dispatchEvent(new CustomEvent(COMPLETION_CELEBRATION_EVENT, { detail: { xp, activity } }));
   }
 }
 
