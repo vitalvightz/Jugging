@@ -140,7 +140,7 @@ export function CoachLanding({ remember = true }: Readonly<{ remember?: boolean 
           <img
             src="/brand/coach-laptop-calendar-1200.webp"
             srcSet="/brand/coach-laptop-calendar-1200.webp 1200w, /brand/coach-laptop-calendar-2200.webp 2200w"
-            sizes="(min-width: 1200px) 1100px, 100vw"
+            sizes="(min-width: 1200px) 1210px, 128vw"
             width={1200}
             height={650}
             alt={t("methodsImageAlt")}
