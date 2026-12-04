@@ -268,7 +268,7 @@ This reopens **H3** as a finding, correctly. The honest position is that UNLXCK 
 
 **Still blocked:**
 
-- **B2 (trader identity)** — Michael Okafor is identified as the proprietor; a geographic trading address is still awaited. A service address is advisable over a home address, since it becomes public. Do not use a hosting or server location.
+- **B2 (trader identity)** — Michael Okafor is identified as the proprietor. Since 4 December 2026 the trading address reads "London" in both documents; a full postal (or service) address is still awaited, so both still say they are not ready for publication. A service address is advisable over a home address, since it becomes public. Do not use a hosting or server location.
 - **B3 (privacy contact)** — awaiting a confirmed address. A role address on an owned domain remains the recommendation over a personal one.
 - **L2 (Terms version → 1.0)** — rides with B2, so athletes re-accept once rather than twice.
 - **H1, H4** — the under-18 Article 6 assessment and the portability runbook.
