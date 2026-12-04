@@ -466,8 +466,6 @@ export function TodaySessionBlocks({
   exerciseCustomisation?: ExerciseCustomisation | null;
   /** Heading already shown by the surrounding Today card. */
   headline?: string;
-  /** Development-block week intent of an open (renewable) plan: headlines where
-   * today sits in the block and forwards the per-block directive to the cards. */
   /** Per-region Rehab/Prehab policy from the active plan. Today renders
    * SessionCard directly rather than through Plan Detail's full-plan renderer,
    * so it has to mount the provider itself; without it every rehab block on this
@@ -720,10 +718,6 @@ export function TodaySessionPanel({
     },
     sessions: liveSessions,
   } : storedCurrent, [livePrescription, storedCurrent, liveSessions, rehabOnlyPrescription, state.today.training_day]);
-  // Where the resolved day sits in the renewable development block (baseline /
-  // progress / peak / deload). The resolved week position wins over the bare
-  // anchor-derived number so the note always matches the blocks shown below.
-  // Dated camps stay null and render unchanged.
   const showStructuredBlocks = current.inRange && Boolean(current.day);
   // The day's blocks by id, to put each timer log back against its block.
   const dayBlocksById = useMemo(() => new Map(
