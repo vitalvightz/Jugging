@@ -220,6 +220,19 @@ test("without a plan, a current injury hold still leads Today", async () => {
   } finally { await cleanup(); }
 });
 
+test("a full stop omits a redundant activity list and keeps medical advice", async () => {
+  const held: TodayCommandView = {...NO_PLAN_STATE, today: {...NO_PLAN_STATE.today,
+    recommendation_state: "pull_back", decision_tier: "stop",
+    recommendation_reason: "No training today.\nRed flag detected.\nNo sparring, live rounds, clinch work, hard bag work, or conditioning.\nSeek medical advice.",
+  }};
+  const {container, cleanup} = await renderToday(held, CONSENTED);
+  try {
+    const summary = container.querySelector("details > summary:has([data-verdict])");
+    assert.match(summary?.textContent ?? "", /No training today.*Seek medical advice/);
+    assert.doesNotMatch(container.textContent ?? "", /No sparring, live rounds/);
+  } finally { await cleanup(); }
+});
+
 test("without health-data consent the injury form is not offered", async () => {
   const {container, cleanup} = await renderToday(NO_PLAN_STATE,
     {...CONSENTED, profile: {...CONSENTED.profile, health_consent_granted: false}});

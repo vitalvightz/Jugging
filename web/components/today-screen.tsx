@@ -357,18 +357,29 @@ export function TodayScreen() {
   const dayState = fightDay ? "Fight day" : showCheckin ? "Check-in due" : restDay ? "Rest day" : hasPlan ? `${planTitle}${weekLabel}` : "";
   const verdictKicker = [dayLabel, dayState].filter(Boolean).join(" · ");
   const collapsed = Boolean(verdictBanner);
-  // The slim line keeps the instruction, and a red day's safety line, in view.
-  const summaryAction = verdictBanner && verdictBanner.tone !== "green" ? (verdictBanner.action ?? "").trim() : "";
-  const summarySafety = verdictBanner?.tone === "red" ? (verdictBanner.safety ?? "").trim() : "";
-  // Inside, the panel adds only what the slim line does not already say. A
-  // bare preview note (no decision) repeats the session card, so it shows
-  // only when it carries a safety sentence.
+  // Keep concrete instructions on the verdict. A full stop already rules
+  // out every kind of training, but care instructions still matter.
+  const normalizeAdvice = (value = "") => value.trim().replace(/[.!]+$/, "").toLowerCase();
+  const fullStop = verdictBanner?.displayState === "stop" || verdictBanner?.displayState === "no_training";
+  const summaryTone = verdictBanner?.tone;
+  const action = verdictBanner?.action?.trim() ?? "";
+  const actionKey = normalizeAdvice(action);
+  const summaryAction = actionKey === normalizeAdvice(verdictTitle)
+    || actionKey === "follow today's limits"
+    || actionKey === "follow today's safety guidance"
+    || (summaryTone === "green" && actionKey === "complete today's planned session")
+    || (fullStop && actionKey === "no sparring, live rounds, clinch work, hard bag work, or conditioning")
+    ? "" : fullStop && actionKey === "stop training and seek medical advice" ? "Seek medical advice." : action;
+  const safety = verdictBanner?.safety?.trim() ?? "";
+  const summarySafety = normalizeAdvice(safety) === normalizeAdvice(summaryAction) ? "" : safety;
+  // Supplementary reasoning stays behind the verdict disclosure.
   const panelSource = verdictBanner ?? (decisionBanner?.safety ? decisionBanner : null);
   const panelBanner = panelSource && verdictBanner ? {
     ...panelSource,
-    action: summaryAction ? undefined : panelSource.action,
-    safety: summarySafety ? undefined : panelSource.safety,
-    detail: summaryAction && panelSource.detail.trim() === summaryAction ? "" : panelSource.detail,
+    action: undefined,
+    safety: undefined,
+    detail: [actionKey, normalizeAdvice(summaryAction), normalizeAdvice(verdictTitle), normalizeAdvice(safety)]
+      .includes(normalizeAdvice(panelSource.detail)) ? "" : panelSource.detail,
   } : panelSource;
   const calmRehab = Boolean(state.live_prescription?.session.blocks?.length
     && state.live_prescription.session.blocks.every(isCalmRehabBlock));
@@ -495,7 +506,8 @@ export function TodayScreen() {
               <p className={styles.statusText}>
                 <span className={styles.verdictKicker}>{verdictKicker}</span>
                 <span className={styles.collapseTitle} data-verdict>{verdictTitle}</span>
-                {verdictBanner?.action ? <span className={styles.collapseAction}>{verdictBanner.action}</span> : null}
+                {summaryAction ? <span className={styles.collapseAction}>{summaryAction}</span> : null}
+                {summarySafety ? <span className={styles.collapseSafety}>{summarySafety}</span> : null}
               </p>
               {showFeedback ? (
                 <button type="button" className={styles.statusAction} aria-expanded={feedbackOpen}
