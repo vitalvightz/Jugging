@@ -25,9 +25,12 @@ export const AUTH_SURFACE_ROUTES: ReadonlySet<string> = new Set([
   "/reset-password",
 ]);
 
-// Brand surface = the public marketing homepage plus every auth route.
+// Brand surface = the public marketing pages (home, the coaches page and the
+// fighters page) plus every auth route.
 export const BRAND_SURFACE_ROUTES: ReadonlySet<string> = new Set([
   "/",
+  "/coaches",
+  "/fighters",
   ...AUTH_SURFACE_ROUTES,
 ]);
 
@@ -46,8 +49,13 @@ export function shouldShowBrandTopbar(pathname: string, hasSession: boolean): bo
   return getShellSurface(pathname, hasSession) === "brand" && !hasSession && !isAuthSurfaceRoute(pathname);
 }
 
+// Public pages that render the same for everyone, signed in or not, so they
+// keep the brand shell rather than gaining workspace chrome after sign-in.
+export const ALWAYS_PUBLIC_ROUTES: ReadonlySet<string> = new Set(["/coaches", "/fighters"]);
+
 export function getShellSurface(pathname: string, hasSession: boolean): ShellSurface {
   if (pathname === "/get-started") return "entry";
+  if (ALWAYS_PUBLIC_ROUTES.has(pathname)) return "brand";
   // Auth routes always use the brand shell. Signed-in users are redirected off
   // them, so we never want workspace chrome to flash in behind the form.
   if (isAuthSurfaceRoute(pathname)) {

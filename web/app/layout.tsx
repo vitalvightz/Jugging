@@ -72,11 +72,13 @@ const SHARE_IMAGE = { url: "/brand/share-card.jpg", width: 1200, height: 630, al
 export async function generateMetadata(): Promise<Metadata> {
   const translate = await getTranslations("Metadata");
   const publicHome = await getTranslations("PublicHome");
+  const coachHome = await getTranslations("CoachHome");
   const pathname = (await headers()).get("x-pathname");
   const description = translate("description");
   // The public home page is what people search for and share, so it leads
   // with the sports and what the app does; signed-in screens keep the app's own title.
-  const title = pathname === "/" ? publicHome("searchTitle") : translate("title");
+  // unlxck.com opens on the coaches page; the fighter pitch is at /fighters.
+  const title = pathname === "/" || pathname === "/coaches" ? coachHome("searchTitle") : pathname === "/fighters" ? publicHome("searchTitle") : translate("title");
   return {
     ...metadataBase,
     metadataBase: new URL(getSiteOrigin() || "https://unlxck.com"),

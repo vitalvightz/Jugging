@@ -37,12 +37,38 @@ test("coach signup choice is accessible on mobile", async ({
   ).toEqual([]);
 });
 
-test("the home page's coach link opens signup with Coach picked", async ({ page, baseURL }) => {
+test("unlxck.com opens on the coaches page, and the fighter page links back to it", async ({ page, baseURL }) => {
+  await isolateFromNetwork(page, baseURL!);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1, name: "Coach more fighters. Compromise less." })).toBeVisible();
+  await page.getByRole("link", { name: /Training yourself\?/ }).click();
+  await expect(page).toHaveURL(/\/fighters$/);
+  await expect(page.getByRole("link", { name: "Build my camp" }).first()).toBeVisible();
+});
+
+test("unlxck.com remembers the landing page this device last chose", async ({ page, baseURL }) => {
+  await isolateFromNetwork(page, baseURL!);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/fighters");
+  await expect(page.getByRole("link", { name: "Build my camp" }).first()).toBeVisible();
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Build my camp" }).first()).toBeVisible();
+  await page.goto("/coaches");
+  await expect(page.getByRole("heading", { level: 1, name: "Coach more fighters. Compromise less." })).toBeVisible();
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1, name: "Coach more fighters. Compromise less." })).toBeVisible();
+});
+
+test("the fighter page's coach link opens the coaches page, which opens signup with Coach picked", async ({ page, baseURL }) => {
   await isolateFromNetwork(page, baseURL!);
   await grantSignupAccess(page, baseURL!);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/fighters");
   await page.getByRole("link", { name: "See every fighter's week" }).click();
+  await expect(page).toHaveURL(/\/coaches$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Coach more fighters. Compromise less." })).toBeVisible();
+  await page.getByRole("link", { name: "Start coaching with UNLXCK" }).first().click();
   await expect(page).toHaveURL(/\/signup\?role=coach$/);
   await expect(page.getByRole("radio", { name: "Coach", exact: true })).toBeChecked();
   // Still changeable.

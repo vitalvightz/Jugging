@@ -1166,7 +1166,7 @@ html[data-app-surface="brand"] .panel.loading-card {
 /* Phones: thin bars show the tour moving on by itself; no menu. */
 .tour-progress {
   display: grid;
-  grid-template-columns: repeat(7, 18px);
+  grid-template-columns: repeat(var(--tour-count, 7), 18px);
   gap: 5px;
 }
 .tour-progress > span {
@@ -1251,7 +1251,7 @@ html[data-app-surface="brand"] .panel.loading-card {
   .tour-progress { display: none; }
   .tour-options {
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--tour-count, 7), minmax(0, 1fr));
     max-width: var(--content-width);
     margin-inline: auto;
   }
@@ -1376,4 +1376,106 @@ html[data-app-surface="brand"] .panel.loading-card {
   color: #ffffff;
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+
+/* ---- Coaches page (/coaches) ------------------------------------------- */
+
+/* Illustrative Needs attention list: the Today card's frame, with one row per
+   fighter like the coach workspace's own list. */
+.public-attention-card { margin: 0; }
+.public-attention-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.public-attention-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+}
+.public-attention-row + .public-attention-row { border-top: 1px solid rgba(255, 255, 255, 0.06); }
+.public-attention-avatar {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #24242a;
+  color: #e9e7ea;
+  font: 700 14px/1 var(--font-mono);
+  letter-spacing: 0.04em;
+}
+.public-attention-copy {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.public-attention-name {
+  color: #ffffff;
+  font-weight: 700;
+  font-size: var(--type-body);
+  line-height: 1.2;
+}
+.public-attention-reason {
+  color: var(--text-secondary);
+  font-size: var(--type-meta);
+  line-height: 1.35;
+}
+.public-attention-dot {
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #e0354f;
+  box-shadow: 0 0 0 4px rgba(224, 53, 79, 0.14);
+}
+.public-attention-row[data-tone="caution"] .public-attention-dot {
+  background: #e8933a;
+  box-shadow: 0 0 0 4px rgba(232, 147, 58, 0.14);
+}
+
+/* The outcomes panel has a lead line under its heading; it reads across the
+   wider panel rather than the preview's narrow column. */
+.public-flex .public-preview-lead { max-width: 56ch; }
+
+/* Closing call to action: the line and its supporting sentence, then the
+   button. */
+.public-final-cta-copy {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+.public-final-cta-copy p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--type-meta);
+  line-height: 1.45;
+}
+
+/* "Start coaching with UNLXCK" is a longer label than the home page's
+   buttons: it never wraps, and on phones it steps down a size so it fits. */
+.public-landing--coaches .cta.public-hero-cta { white-space: nowrap; }
+@media (max-width: 479px) {
+  .public-landing--coaches .cta.public-hero-cta { font-size: 20px; gap: 12px; padding-inline: 16px 28px; }
+}
+@media (max-width: 359px) {
+  .public-landing--coaches .cta.public-hero-cta { font-size: 17px; gap: 8px; padding-inline: 12px 24px; }
+}
+
+/* Four outcomes: stacked on phones, two by two from tablets up so each
+   heading stays on one line. */
+.public-flex-item:nth-child(4) { --icon-delay: 420ms; }
+@media (min-width: 700px) {
+  .public-flex--four .public-flex-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }
+  .public-flex--four .public-flex-item,
+  .public-flex--four .public-flex-item:first-child,
+  .public-flex--four .public-flex-item:last-child { padding: 18px 0; border-left: 0; }
+  .public-flex--four .public-flex-item + .public-flex-item { border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.07); }
+  .public-flex--four .public-flex-item:nth-child(2) { border-top: 0; }
 }

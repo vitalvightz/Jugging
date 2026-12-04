@@ -6,7 +6,11 @@ import { type CSSProperties, type PointerEvent, type ReactNode, useEffect, useLa
 import { usePrefersReducedMotion } from "@/lib/reduced-motion";
 import { useInView } from "@/lib/use-in-view";
 
-const screens = ["Camp", "Rounds", "Sets", "Sparring", "Injury", "Weight", "Iq"] as const;
+// The fighter tour on the home page. Each name is a capture in `imageDir`
+// (lowercased, .webp) and a `tour<Name>` / `tour<Name>Detail` message pair in
+// the tour's message namespace.
+const ATHLETE_SCREENS = ["Camp", "Rounds", "Sets", "Sparring", "Injury", "Weight", "Iq"] as const;
+const ATHLETE_STENCIL = ["Plan", "Adapt", "Train", "Repeat"] as const;
 const number = (index: number) => String(index + 1).padStart(2, "0");
 
 /** How long each screen stays up while the tour plays by itself. */
@@ -35,8 +39,20 @@ function usePageVisible() {
  * carry on to the next or previous one on release; on desktop the feature bar
  * under the hero picks one directly and slides it in from that side.
  */
-export function LandingTour({ children }: { children: ReactNode }) {
-  const t = useTranslations("PublicHome");
+export function LandingTour({
+  children,
+  screens = ATHLETE_SCREENS,
+  namespace = "PublicHome",
+  imageDir = "/brand/tour",
+  stencil = ATHLETE_STENCIL,
+}: {
+  children: ReactNode;
+  screens?: readonly string[];
+  namespace?: string;
+  imageDir?: string;
+  stencil?: readonly string[];
+}) {
+  const t = useTranslations(namespace);
   const reduceMotion = usePrefersReducedMotion();
   const pageVisible = usePageVisible();
   const [ref, inView] = useInView<HTMLDivElement>({ threshold: 0.3 });
@@ -141,7 +157,7 @@ export function LandingTour({ children }: { children: ReactNode }) {
       ref={ref}
       className="landing-tour"
       data-playing={playing}
-      style={{ "--tour-screen-ms": `${TOUR_SCREEN_MS}ms` } as CSSProperties}
+      style={{ "--tour-screen-ms": `${TOUR_SCREEN_MS}ms`, "--tour-count": count } as CSSProperties}
       onPointerEnter={(event) => event.pointerType === "mouse" && setHovered(true)}
       onPointerLeave={() => setHovered(false)}
       onFocus={(event) => event.target.matches(":focus-visible") && setFocused(true)}
@@ -149,7 +165,7 @@ export function LandingTour({ children }: { children: ReactNode }) {
     >
       {children}
       <div className="tour-stencil" aria-hidden="true">
-        <span>Plan</span><span>Adapt</span><span>Train</span><span>Repeat</span>
+        {stencil.map((word) => <span key={word}>{word}</span>)}
       </div>
       <figure className="tour-stage" id="tour-preview">
         <div
@@ -169,7 +185,7 @@ export function LandingTour({ children }: { children: ReactNode }) {
                 // eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP captures, laid side by side to slide
                 <img
                   key={feature}
-                  src={`/brand/tour/${feature.toLowerCase()}.webp`}
+                  src={`${imageDir}/${feature.toLowerCase()}.webp`}
                   width={1080}
                   height={2035}
                   alt={i === index ? `${t(`tour${feature}`)}. ${t(`tour${feature}Detail`)}` : ""}
