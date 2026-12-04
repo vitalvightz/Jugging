@@ -1,7 +1,5 @@
 # UNLXCK Terms of Use
 
-**Status: NOT READY FOR PUBLICATION.** One detail is outstanding and it is a legal requirement, not a formatting gap: the full trading address. UNLXCK trades as a sole trader, so the proprietor's own name and a geographic address must appear here before these Terms are used, as required by reg. 6 of the Electronic Commerce (EC Directive) Regulations 2002 and Schedule 2 of the Consumer Contracts Regulations 2013. The address currently reads "London"; add the full postal (or service) address before publishing.
-
 ## 1. About these Terms
 These Terms govern use of UNLXCK, operated by **Michael Okafor**, a sole trader trading as Unlxck ("UNLXCK", "we", "us"), of **London**. By creating an account or using UNLXCK, you agree to these Terms. Our Privacy Notice explains how we use personal data. Health-data consent is requested separately and is not part of accepting these Terms.
 

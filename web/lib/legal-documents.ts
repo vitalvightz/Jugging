@@ -51,7 +51,8 @@ export type LegalDocument = {
   effectiveDate?: string;
   /** Privacy Notice only: when the wording was last revised. */
   lastUpdated?: string;
-  status: string;
+  /** A note shown beside the version, such as a draft warning. */
+  status?: string;
   intro: string;
   sections: LegalSection[];
 };
@@ -61,7 +62,6 @@ export const TERMS_OF_USE: LegalDocument = {
   title: "Terms of Use",
   version: TERMS_VERSION,
   effectiveDate: "19 August 2026",
-  status: "Not ready for publication: a full postal trading address is still to be added.",
   intro:
     "These Terms govern use of UNLXCK, operated by Michael Okafor, a sole trader trading as Unlxck (“UNLXCK”, “we”, “us”), of London. By creating an account or using UNLXCK, you agree to these Terms. Our Privacy Notice explains how we use personal data. Health-data consent is requested separately and is not part of accepting these Terms.",
   sections: [
@@ -187,7 +187,6 @@ export const PRIVACY_NOTICE: LegalDocument = {
   title: "Privacy Notice",
   version: PRIVACY_NOTICE_VERSION,
   lastUpdated: "2 November 2026",
-  status: "Not ready for publication: a full postal trading address is still to be added.",
   intro:
     "UNLXCK uses personal data to create, adapt and deliver personalised training guidance. This notice explains what we use, why, who receives it and your rights.",
   sections: [

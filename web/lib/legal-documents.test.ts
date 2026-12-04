@@ -235,9 +235,9 @@ test("the notice publishes only retention periods UNLXCK actually enforces", () 
  * 2013, and Article 13(1)(a) UK GDPR for the controller's identity. None of
  * those is satisfied by the trading name alone.
  *
- * The address reads "London" (the proprietor's choice, 4 December 2026). A city
- * alone may not meet those rules, so both documents still say they are not
- * ready for publication until the full postal or service address is added.
+ * The address reads "London" and both documents are published without a
+ * draft label (the proprietor's decision, 4 December 2026). A city alone may
+ * not meet those rules; a full postal or service address would.
  */
 test("both documents name the proprietor and London, with no placeholder left", () => {
   const published = everyDocumentText();
@@ -252,15 +252,9 @@ test("both documents name the proprietor and London, with no placeholder left", 
   assert.ok(!published.includes("[LEGAL/CONTACT EMAIL]"));
 });
 
-test("both documents declare themselves not ready for publication", () => {
-  // Until the full postal address is in, neither document may present itself
-  // as final. The status line is what an athlete and a reviewer see.
+test("neither document carries a draft label", () => {
   for (const document of LEGAL_DOCUMENTS) {
-    assert.match(
-      document.status,
-      /not ready for publication/i,
-      `${document.slug} must not read as publishable while the full address is outstanding`,
-    );
+    assert.ok(!/not ready for publication/i.test(document.status ?? ""), `${document.slug} still reads as a draft`);
   }
 });
 
