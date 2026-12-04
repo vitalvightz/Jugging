@@ -578,6 +578,14 @@
   color: #7de2a8;
 }
 
+.public-today-block-change {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
 .public-today-block-dose {
   flex-shrink: 0;
   color: var(--text-secondary);
@@ -883,7 +891,7 @@
   .public-landing {
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
     column-gap: 56px;
-    --landing-gap: 112px;
+    --landing-gap: 80px;
     padding-top: 24px;
   }
 
@@ -1180,15 +1188,14 @@ html[data-app-surface="brand"] .panel.loading-card {
   }
 }
 
+/* Phones: each row stays on one line wherever it fits; only a name too long
+   for the width sends its tag and dose to a second line, still on the right. */
 @media (max-width: 399px) {
-  .public-today-block-row {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 4px 8px;
-  }
-  .public-today-block-tag { grid-column: 2; justify-self: start; }
-  .public-today-block-dose { grid-area: 1 / 3; }
-  .public-today-block-name { white-space: normal; }
+  .public-today-block-row { flex-wrap: wrap; gap: 4px 8px; }
+  .public-today-block-name { flex: 1 1 auto; white-space: normal; }
+  .public-today-block-change { gap: 8px; }
+  .public-today-block-tag { padding-inline: 6px; letter-spacing: 0.03em; }
+  .public-today-card { padding-inline: 14px; }
 }
 
 /* Let the photograph reach the browser edges while the reading column and
@@ -1242,8 +1249,19 @@ html[data-app-surface="brand"] .panel.loading-card {
 @media (max-width: 960px) {
   .app-shell:has(> .brand-topbar) .app-main:has(.public-landing) { padding-top: calc(var(--safe-area-top) + 48px); }
 }
-@media (max-width: 699px) {
-  .tour-stencil { top: auto; bottom: 82px; right: 4%; font-size: 24px; }
+/* Phones and tablets: beside the phone's lower corner, which the tilt pulls
+   in from the edge, and clear of the caption below. */
+@media (max-width: 899px) {
+  .tour-stencil { top: auto; bottom: 106px; right: 2%; font-size: clamp(19px, 6.2vw, 24px); }
+}
+/* Narrow tablets: the phone sits closest to the edge just past the switch to
+   two columns. */
+@media (min-width: 700px) and (max-width: 759px) {
+  .tour-stencil { right: 4px; }
+}
+/* Under 360px the phone reaches the screen edge, leaving no room beside it. */
+@media (max-width: 359px) {
+  .tour-stencil { display: none; }
 }
 
 /* Public footer links: privacy, terms and contact close the home page. They

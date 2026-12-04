@@ -118,11 +118,15 @@ export function LandingPreviewCard({ className, style }: Readonly<{ className?: 
                   {changed && block.change === "up" ? "↑" : changed && block.change === "down" ? "↓" : "·"}
                 </span>
                 <span className="public-today-block-name">{block.name}</span>
-                <span className="public-today-block-tag" aria-hidden={!changed}>
-                  {block.tag}
-                </span>
-                <span key={block.sets} className="public-today-block-dose">
-                  {block.sets} × {formatMinutes(block.minutes)}
+                {/* Tag and dose move together: on a narrow phone they drop
+                    under a long name as one, keeping the doses lined up. */}
+                <span className="public-today-block-change">
+                  <span className="public-today-block-tag" aria-hidden={!changed}>
+                    {block.tag}
+                  </span>
+                  <span key={block.sets} className="public-today-block-dose">
+                    {block.sets} × {formatMinutes(block.minutes)}
+                  </span>
                 </span>
               </div>
             </div>
