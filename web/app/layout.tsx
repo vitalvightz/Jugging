@@ -9,7 +9,6 @@ import { AppNav } from "@/components/app-nav";
 import { AuthProvider } from "@/components/auth-provider";
 import { ConnectionStatusBanner } from "@/components/connection-status-banner";
 import { GenerationStatusShell } from "@/components/generation-status-shell";
-import { LanguageSwitcher } from "@/components/language-switcher";
 import { PasswordRecoveryRedirect } from "@/components/password-recovery-redirect";
 import { PwaRegister } from "@/components/pwa-register";
 import { PushNotificationPrompt } from "@/components/push-notification-prompt";
@@ -31,7 +30,6 @@ import "./xp-interface.css";
 import "./xp-overview-card.css";
 import "./xp-progress-page.css";
 import "./plan-display-polish.css";
-import "../components/language-switcher.css";
 import "../components/session-timer/session-timer.css";
 import "./ux-polish.css";
 import "./today-session.css";
@@ -69,14 +67,11 @@ const metadataBase: Omit<Metadata, "title" | "description"> = {
 
 // The card a shared link shows (WhatsApp, Instagram, iMessage, X): the
 // public hero, 1200 x 630.
-// Open Graph wants language_TERRITORY. The English copy is British.
-const OG_LOCALES: Record<string, string> = { en: "en_GB", es: "es_ES", fr: "fr_FR", it: "it_IT", "pt-BR": "pt_BR" };
 const SHARE_IMAGE = { url: "/brand/share-card.jpg", width: 1200, height: 630, alt: "UNLXCK" };
 
 export async function generateMetadata(): Promise<Metadata> {
   const translate = await getTranslations("Metadata");
   const publicHome = await getTranslations("PublicHome");
-  const locale = await getLocale();
   const pathname = (await headers()).get("x-pathname");
   const description = translate("description");
   // The public home page is what people search for and share, so it leads
@@ -92,7 +87,8 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: "UNLXCK",
       title,
       description,
-      locale: OG_LOCALES[locale] ?? "en_GB",
+      // The English copy is British.
+      locale: "en_GB",
       images: [SHARE_IMAGE],
     },
     twitter: {
@@ -155,7 +151,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                 <FocusCueAnnouncer />
                 {/* Opt-in speed diagnostics (?perf=1 or Settings); renders nothing otherwise. */}
                 <PerfDiagnostics />
-                <LanguageSwitcher />
                 <PwaRegister buildVersion={pwaBuildVersion}>
                   <InstallPrompt />
                   <PushNotificationPrompt />

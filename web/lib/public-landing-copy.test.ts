@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { messages } from "@/i18n/messages";
+import messages from "@/messages/en.json";
 
 // Public landing (logged-out homepage) copy guards. The copy itself lives in
 // the `PublicHome` message namespace; these tests hold the positioning and the
@@ -10,7 +10,7 @@ import { messages } from "@/i18n/messages";
 //   or self-built training alike. The headline stays the brand line.
 // - No medical overpromise: never imply diagnosis, injury prevention, medical
 //   clearance, or guaranteed performance.
-const copy = messages.en.PublicHome;
+const copy = messages.PublicHome;
 
 test("the hero kicker names who it is for", () => {
   for (const sport of ["Boxing", "MMA", "Muay Thai", "Kickboxing"]) {
@@ -75,13 +75,6 @@ test("the closing line repeats the camp promise", () => {
   assert.equal(copy.finalTitle, "Your next camp starts here.");
 });
 
-test("every locale carries the same PublicHome keys as English", () => {
-  const keys = Object.keys(copy).sort();
-  for (const [locale, catalog] of Object.entries(messages)) {
-    assert.deepEqual(Object.keys(catalog.PublicHome).sort(), keys, `${locale} PublicHome keys`);
-  }
-});
-
 test("no landing copy overpromises medical safety or guaranteed performance", () => {
   const forbidden = ["injury-free", "keeps you safe", "prevent injur", "guarantee", "diagnos"];
   for (const [key, value] of Object.entries(copy)) {
@@ -89,13 +82,5 @@ test("no landing copy overpromises medical safety or guaranteed performance", ()
     for (const term of forbidden) {
       assert.ok(!text.includes(term), `PublicHome.${key} must not claim "${term}": ${value}`);
     }
-  }
-});
-
-test("every locale translates the headline and the two-line split matches it", () => {
-  for (const [locale, catalog] of Object.entries(messages)) {
-    const home = catalog.PublicHome;
-    assert.equal(home.heroTitle, `${home.heroLine1} ${home.heroLine2}`, `${locale} headline split`);
-    if (locale !== "en") assert.notEqual(home.heroTitle, copy.heroTitle, `${locale} headline is untranslated`);
   }
 });
