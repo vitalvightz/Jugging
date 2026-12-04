@@ -4099,6 +4099,18 @@ def _build_today_command_view(
                 view.today.recommendation_reason = "Reviewed rehab today\n" + live.get("training_hold_reason", "Your planned training is held by the current injury restrictions.") + "\nFollow only the reviewed rehab shown today."
             else:
                 view.today.recommendation_reason = "Session adjusted\nCurrent injury restrictions changed today's work.\nFollow the adjusted session shown and its current injury restrictions."
+        if (live.get("training_details_caution") and not live["safety_hold"]
+                and view.today.decision_tier in {"green", "modify"}):
+            policy_changed_guidance = True
+            if view.today.decision_tier == "green":
+                view.today.recommendation_state = "modify"
+                view.today.decision_tier = "modify"
+                view.today.recommendation_reason = (
+                    "Training caution\n" + live["training_details_caution"]
+                    + "\nAvoid restricted movements and stop if symptoms worsen.")
+            else:
+                view.today.recommendation_reason = _with_training_guidance_note(
+                    view.today.recommendation_reason, live["training_details_caution"])
         session_blocks = live["session"].get("blocks", [])
         rehab_at = [i for i, block in enumerate(session_blocks) if block.get("block_type") == "rehab"
                     and block.get("policy_id") and not block.get("_policy_held")]
@@ -4106,10 +4118,6 @@ def _build_today_command_view(
                 and view.today.decision_tier in {"green", "modify"}):
             view.today.recommendation_reason = _with_added_rehab_note(view.today.recommendation_reason,
                 before_cooldown=any(block.get("block_type") == "cooldown_recovery" for block in session_blocks[rehab_at[-1]:]))
-        if (live.get("training_details_caution") and not live["safety_hold"]
-                and view.today.decision_tier in {"green", "modify"}):
-            view.today.recommendation_reason = _with_training_guidance_note(
-                view.today.recommendation_reason, live["training_details_caution"])
         if policy_changed_guidance:
             view.today.recommendation_trigger_labels = list(dict.fromkeys([*view.today.recommendation_trigger_labels, "Current injury restrictions"]))
             view.today.recommendation_sources = list(dict.fromkeys([*view.today.recommendation_sources, "your tracked injuries"]))
