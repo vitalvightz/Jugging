@@ -7,7 +7,7 @@ import { createRoot, type Root } from "react-dom/client";
 
 import { AppSessionContext } from "./auth-provider";
 import { XpProvider, useXp } from "./xp-provider";
-import { celebrateRecoveryComplete, requestXpRefresh } from "../lib/xp-events";
+import { celebrateCompletion, requestXpRefresh } from "../lib/xp-events";
 
 type Identity = {
   athleteId: string;
@@ -300,16 +300,16 @@ test("recovery complete stays up through a quiet refresh and holds the level-up 
 
   try {
     await waitFor(() => harness.read().isHydrated, "baseline progress read did not finish");
-    await act(async () => celebrateRecoveryComplete(50));
-    assert.deepEqual(harness.read().feedback, { kind: "recovery_complete", amount: 50 });
+    await act(async () => celebrateCompletion(50, "rehab"));
+    assert.deepEqual(harness.read().feedback, { kind: "completion", activity: "rehab", amount: 50 });
 
     // A read with nothing new no longer clears it.
     await harness.refresh();
-    assert.deepEqual(harness.read().feedback, { kind: "recovery_complete", amount: 50 });
+    assert.deepEqual(harness.read().feedback, { kind: "completion", activity: "rehab", amount: 50 });
 
     // The level-up its XP caused waits until the celebration is dismissed.
     await harness.refresh();
-    assert.equal(harness.read().feedback?.kind, "recovery_complete");
+    assert.equal(harness.read().feedback?.kind, "completion");
     await act(async () => harness.read().dismissFeedback());
     assert.deepEqual(harness.read().feedback, {
       kind: "level_up",
@@ -339,8 +339,8 @@ test("a level-up already pending when recovery completes is shown after the cele
     await harness.refresh();
     assert.deepEqual(harness.read().feedback, levelUp);
 
-    await act(async () => celebrateRecoveryComplete(50));
-    assert.deepEqual(harness.read().feedback, { kind: "recovery_complete", amount: 50 });
+    await act(async () => celebrateCompletion(50, "rehab"));
+    assert.deepEqual(harness.read().feedback, { kind: "completion", activity: "rehab", amount: 50 });
 
     await act(async () => harness.read().dismissFeedback());
     assert.deepEqual(harness.read().feedback, levelUp);

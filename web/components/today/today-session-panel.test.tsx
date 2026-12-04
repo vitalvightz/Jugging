@@ -18,7 +18,7 @@ import type { ExerciseLogRecord } from "@/lib/types";
 import { buildTimerItems } from "@/lib/session-timer/plan";
 import { createTimerState, endSession } from "@/lib/session-timer/engine";
 import { SHEET_EXIT_MS } from "@/lib/use-sheet-exit";
-import { RECOVERY_COMPLETE_EVENT } from "@/lib/xp-events";
+import { COMPLETION_CELEBRATION_EVENT } from "@/lib/xp-events";
 
 test("weekday fallback never presents a stale template date as today", () => {
   const plan = {
@@ -1047,7 +1047,7 @@ for (const [status, performance, label] of [
     let refreshes = 0;
     const celebrations: unknown[] = [];
     const onCelebrate = (event: Event) => celebrations.push((event as CustomEvent).detail);
-    domWindow.addEventListener(RECOVERY_COMPLETE_EVENT, onCelebrate);
+    domWindow.addEventListener(COMPLETION_CELEBRATION_EVENT, onCelebrate);
     globalThis.fetch = (async (_input, init) => {
       if (init?.method === "POST") calls.push(JSON.parse(String(init.body)));
       return new Response(JSON.stringify({
@@ -1068,7 +1068,7 @@ for (const [status, performance, label] of [
       assert.equal(calls[0].session_rpe, null);
       assert.equal(refreshes, 1);
       // Only the full routine earns RECOVERY COMPLETE, in place of the toast.
-      assert.deepEqual(celebrations, status === "done" ? [{ xp: 50 }] : []);
+      assert.deepEqual(celebrations, status === "done" ? [{ xp: 50, activity: "rehab" }] : []);
       if (status === "done") assert.equal(container.querySelector(".toast-message"), null);
       if (status === "skipped") {
         assert.equal(container.querySelector(".toast-message")?.textContent?.trim(), "Not done");
@@ -1078,7 +1078,7 @@ for (const [status, performance, label] of [
         assert.doesNotMatch(html, /Session skipped/);
       }
     } finally {
-      domWindow.removeEventListener(RECOVERY_COMPLETE_EVENT, onCelebrate);
+      domWindow.removeEventListener(COMPLETION_CELEBRATION_EVENT, onCelebrate);
       globalThis.fetch = original; act(() => root.unmount()); container.remove();
     }
   });

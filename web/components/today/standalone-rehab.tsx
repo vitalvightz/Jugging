@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ExerciseMediaProvider } from "@/components/exercise-demo";
 import { SessionCard } from "@/components/structured-plan-renderer";
 import { submitTodaySessionCompletion } from "@/lib/api";
-import { celebrateRecoveryComplete } from "@/lib/xp-events";
+import { celebrateCompletion } from "@/lib/xp-events";
 import type { TodayCommandView } from "@/lib/types";
 
 /** The same prescribed exercise rows and completion endpoint as programme rehab. */
@@ -35,7 +35,7 @@ export function StandaloneRehab({ state, token, unavailable, refreshing = false,
       // Only the first full completion of the day celebrates; modified or stopped rehab does not.
       if (performance === "done_as_shown" && completion.completion_status === "done" && !wasDone) {
         const awards = new Map(completion.session_xp_awards?.map((award) => [award.id, award.amount]));
-        celebrateRecoveryComplete([...awards.values()].reduce((total, amount) => total + amount, 0));
+        celebrateCompletion([...awards.values()].reduce((total, amount) => total + amount, 0), "rehab");
       }
       await onRefresh();
     } catch (e) { setError(e instanceof Error ? e.message : "Could not save rehab. Refresh and try again."); }

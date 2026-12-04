@@ -26,7 +26,7 @@ async function renderFeedback(feedback: XpFeedbackEvent, onDismiss: () => void) 
 
 test("recovery complete is a full-screen dialog with the XP earned, dismissed by Continue", async () => {
   let dismissed = 0;
-  const view = await renderFeedback({ kind: "recovery_complete", amount: 50 }, () => { dismissed += 1; });
+  const view = await renderFeedback({ kind: "completion", activity: "rehab", amount: 50 }, () => { dismissed += 1; });
   try {
     const dialog = view.container.querySelector('[role="dialog"]');
     assert.ok(dialog);
@@ -47,10 +47,23 @@ test("recovery complete is a full-screen dialog with the XP earned, dismissed by
 });
 
 test("recovery complete without XP shows no XP line", async () => {
-  const view = await renderFeedback({ kind: "recovery_complete", amount: 0 }, () => {});
+  const view = await renderFeedback({ kind: "completion", activity: "rehab", amount: 0 }, () => {});
   try {
     assert.ok(view.container.querySelector('[role="dialog"]'));
     assert.equal(view.container.querySelector(".xp-recovery-award"), null);
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("session complete uses the full-screen celebration with training copy", async () => {
+  const view = await renderFeedback({ kind: "completion", activity: "session", amount: 75 }, () => {});
+  try {
+    const dialog = view.container.querySelector('[role="dialog"][aria-modal="true"]');
+    assert.ok(dialog);
+    assert.equal(dialog.querySelector("h2")?.textContent, "Session complete");
+    assert.equal(dialog.querySelector(".xp-recovery-amount")?.textContent, "+75 XP");
+    assert.equal(dialog.querySelector(".xp-recovery-award-label")?.textContent, "Training session completed");
   } finally {
     await view.unmount();
   }

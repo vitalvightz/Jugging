@@ -49,8 +49,8 @@ export function XpAwardFeedback() {
     dismissFeedback();
   }, [dismissFeedback, feedback, levelUpOffRoute, showToast]);
 
-  if (feedback?.kind === "recovery_complete") {
-    return <RecoveryCompleteFeedback amount={feedback.amount} onDone={dismissFeedback} />;
+  if (feedback?.kind === "completion") {
+    return <CompletionFeedback activity={feedback.activity} amount={feedback.amount} onDone={dismissFeedback} />;
   }
 
   if (!feedback || feedback.kind !== "level_up" || levelUpOffRoute) return null;
@@ -140,10 +140,11 @@ function LevelUpFeedback({ feedback, onDone }: { feedback: LevelUpEvent; onDone:
 }
 
 /**
- * Full-screen RECOVERY COMPLETE moment for a finished daily rehab routine.
+ * Full-screen confirmation for a completed session or daily rehab routine.
  * It stays until dismissed, then focus returns to where the athlete was.
  */
-function RecoveryCompleteFeedback({ amount, onDone }: { amount: number; onDone: () => void }) {
+function CompletionFeedback({ activity, amount, onDone }: { activity: "rehab" | "session"; amount: number; onDone: () => void }) {
+  const isRehab = activity === "rehab";
   const [leaving, setLeaving] = useState(false);
   const continueRef = useRef<HTMLButtonElement>(null);
   const close = useCallback(() => setLeaving(true), []);
@@ -185,12 +186,12 @@ function RecoveryCompleteFeedback({ amount, onDone }: { amount: number; onDone: 
         <svg className="xp-recovery-icon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6zM9 12l2 2 4-4" />
         </svg>
-        <h2 id="xp-recovery-title">Rehab complete</h2>
-        <p id="xp-recovery-copy" className="xp-recovery-copy">Another step towards full capacity.</p>
+        <h2 id="xp-recovery-title">{isRehab ? "Rehab complete" : "Session complete"}</h2>
+        <p id="xp-recovery-copy" className="xp-recovery-copy">{isRehab ? "Another step towards full capacity." : "Your training has been logged."}</p>
         {amount > 0 ? (
           <div className="xp-recovery-award">
             <p className="xp-recovery-amount">+{amount} XP</p>
-            <p className="xp-recovery-award-label">Daily rehabilitation completed</p>
+            <p className="xp-recovery-award-label">{isRehab ? "Daily rehabilitation completed" : "Training session completed"}</p>
           </div>
         ) : null}
         <button ref={continueRef} type="button" className="xp-recovery-continue" onClick={close} disabled={leaving}>

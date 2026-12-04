@@ -13,7 +13,7 @@ import {
 import { useAppSession } from "@/components/auth-provider";
 import { XP_ACTIONS, resolveXpLevel, type XpAction, type XpAwardRecord } from "@/lib/xp";
 import { getXpProgress, recordAppActivity } from "@/lib/xp-api";
-import { RECOVERY_COMPLETE_EVENT, XP_REFRESH_EVENT } from "@/lib/xp-events";
+import { COMPLETION_CELEBRATION_EVENT, XP_REFRESH_EVENT } from "@/lib/xp-events";
 import { createFreshXpProgress, type XpProgress } from "@/lib/xp-progress";
 import { earnsUnlock, streakMilestoneReached } from "@/lib/unlock-moments";
 
@@ -47,8 +47,8 @@ export type XpFeedbackEvent =
       pathname?: string;
     }
   | {
-      /** The whole daily rehab routine was completed (celebrateRecoveryComplete). */
-      kind: "recovery_complete";
+      kind: "completion";
+      activity: "rehab" | "session";
       amount: number;
     };
 
@@ -130,9 +130,9 @@ export function XpProvider({ children }: Readonly<{ children: ReactNode }>) {
   const inFlightRef = useRef<Promise<void> | null>(null);
   const trailingRefreshRef = useRef(false);
   const lastLoadedAtRef = useRef(0);
-  // The recovery celebration stays until the athlete dismisses it. Feedback
+  // The completion celebration stays until the athlete dismisses it. Feedback
   // that arrives meanwhile (often the level-up its own XP caused) waits here.
-  const recoveryShowingRef = useRef(false);
+  const completionShowingRef = useRef(false);
   const heldFeedbackRef = useRef<XpFeedbackEvent | null>(null);
 
   useEffect(() => {
@@ -146,7 +146,7 @@ export function XpProvider({ children }: Readonly<{ children: ReactNode }>) {
     inFlightRef.current = null;
     trailingRefreshRef.current = false;
     lastLoadedAtRef.current = 0;
-    recoveryShowingRef.current = false;
+    completionShowingRef.current = false;
     heldFeedbackRef.current = null;
     setView({
       ...initialViewState(),
@@ -205,7 +205,7 @@ export function XpProvider({ children }: Readonly<{ children: ReactNode }>) {
       baselineReadyRef.current = true;
       seenAwardIdsRef.current = currentIds;
       progressRef.current = next;
-      const celebrating = recoveryShowingRef.current;
+      const celebrating = completionShowingRef.current;
       if (celebrating && feedback && heldFeedbackRef.current?.kind !== "level_up") {
         heldFeedbackRef.current = feedback;
       }
@@ -282,27 +282,28 @@ export function XpProvider({ children }: Readonly<{ children: ReactNode }>) {
       void load();
     };
     const handleVisibility = () => passiveRefresh();
-    const celebrateRecovery = (event: Event) => {
-      const xp = (event as CustomEvent<{ xp?: unknown }>).detail?.xp;
-      recoveryShowingRef.current = true;
+    const handleCompletionCelebration = (event: Event) => {
+      const { xp, activity } = (event as CustomEvent<{ xp?: unknown; activity?: unknown }>).detail ?? {};
+      if (activity !== "rehab" && activity !== "session") return;
+      completionShowingRef.current = true;
       setView((current) => {
         // A level-up already pending or on screen waits behind the celebration.
         if (current.feedback?.kind === "level_up") heldFeedbackRef.current = current.feedback;
         return {
           ...current,
-          feedback: { kind: "recovery_complete", amount: typeof xp === "number" && xp > 0 ? xp : 0 },
+          feedback: { kind: "completion", activity, amount: typeof xp === "number" && xp > 0 ? xp : 0 },
         };
       });
     };
     window.addEventListener(XP_REFRESH_EVENT, refresh);
-    window.addEventListener(RECOVERY_COMPLETE_EVENT, celebrateRecovery);
+    window.addEventListener(COMPLETION_CELEBRATION_EVENT, handleCompletionCelebration);
     window.addEventListener("focus", passiveRefresh);
     document.addEventListener("visibilitychange", handleVisibility);
     const interval = window.setInterval(passiveRefresh, XP_PROGRESS_POLL_MS);
 
     return () => {
       window.removeEventListener(XP_REFRESH_EVENT, refresh);
-      window.removeEventListener(RECOVERY_COMPLETE_EVENT, celebrateRecovery);
+      window.removeEventListener(COMPLETION_CELEBRATION_EVENT, handleCompletionCelebration);
       window.removeEventListener("focus", passiveRefresh);
       document.removeEventListener("visibilitychange", handleVisibility);
       window.clearInterval(interval);
@@ -310,9 +311,9 @@ export function XpProvider({ children }: Readonly<{ children: ReactNode }>) {
   }, [accessToken, athleteId, load]);
 
   const dismissFeedback = useCallback(() => {
-    // Closing the recovery celebration hands over to anything it held back.
-    const held = recoveryShowingRef.current ? heldFeedbackRef.current : null;
-    recoveryShowingRef.current = false;
+    // Closing the completion celebration hands over to anything it held back.
+    const held = completionShowingRef.current ? heldFeedbackRef.current : null;
+    completionShowingRef.current = false;
     heldFeedbackRef.current = null;
     setView((current) => ({ ...current, feedback: held }));
   }, []);

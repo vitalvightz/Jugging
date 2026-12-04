@@ -44,7 +44,7 @@ import { announceTrainingFocusChanged, exerciseCues, focusSessionFor, relevantFo
 import { useToast } from "@/components/toast-provider";
 import { dismissTrainingFocus, getPushSettings, submitTodaySessionCompletion } from "@/lib/api";
 import { parseNotificationPreferences, updateNotificationPreferences } from "@/lib/notification-preferences";
-import { celebrateRecoveryComplete } from "@/lib/xp-events";
+import { celebrateCompletion } from "@/lib/xp-events";
 import { isPushSupported, subscribeToPushNotifications } from "@/lib/push";
 import { offerInstallPrompt, offerPushNotifications } from "@/lib/push-prompt";
 import { timerAudio } from "@/lib/session-timer/audio";
@@ -1008,16 +1008,15 @@ export function TodaySessionPanel({
       const completed = savedStatus === "done" || savedStatus === "modified";
       const awards = new Map(completion.session_xp_awards?.map((award) => [award.id, award.amount]));
       const xp = [...awards.values()].reduce((total, amount) => total + amount, 0);
-      // The whole rehab day done for the first time earns RECOVERY COMPLETE in
-      // place of the toast. Modified or not done is not a full routine, and a
-      // day already logged as done never celebrates again.
-      const recoveryComplete = rehabOnlyPrescription && nextStatus === "done" && savedStatus === "done" && status !== "done";
-      const confirm = recoveryComplete ? () => celebrateRecoveryComplete(xp) : () => showToast(rehabOnlyPrescription && savedStatus === "skipped" ? "Not done" : getCompletionLabel(savedStatus), {
-        tone: completed ? "info" : "success",
-        pathname: completed ? "/today" : undefined,
-        unlock: completed,
-        suffix: xp > 0 ? `+${xp} XP` : undefined,
-      });
+      const newlyCompleted = nextStatus === "done" && savedStatus === "done" && status !== "done";
+      const confirm = newlyCompleted
+        ? () => celebrateCompletion(xp, rehabOnlyPrescription ? "rehab" : "session")
+        : () => showToast(rehabOnlyPrescription && savedStatus === "skipped" ? "Not done" : getCompletionLabel(savedStatus), {
+            tone: completed ? "info" : "success",
+            pathname: completed ? "/today" : undefined,
+            unlock: completed,
+            suffix: xp > 0 ? `+${xp} XP` : undefined,
+          });
       if (reviewOpen && nextStatus !== "started") {
         fadeThrough(() => setReviewOpen(false), confirm);
       } else {

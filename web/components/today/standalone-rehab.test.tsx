@@ -5,7 +5,7 @@ import { createRoot } from "react-dom/client";
 import { window as domWindow } from "../test-dom";
 
 import { StandaloneRehab } from "./standalone-rehab";
-import { RECOVERY_COMPLETE_EVENT } from "@/lib/xp-events";
+import { COMPLETION_CELEBRATION_EVENT } from "@/lib/xp-events";
 import type { TodayCommandView } from "@/lib/types";
 
 function rehabDay(completion: string): TodayCommandView {
@@ -31,7 +31,7 @@ async function tap(completion: string, label: string, saved: string,
   const root = createRoot(container);
   const celebrations: unknown[] = [];
   const onCelebrate = (event: Event) => celebrations.push((event as CustomEvent).detail);
-  domWindow.addEventListener(RECOVERY_COMPLETE_EVENT, onCelebrate);
+  domWindow.addEventListener(COMPLETION_CELEBRATION_EVENT, onCelebrate);
   const original = globalThis.fetch;
   globalThis.fetch = (async () => new Response(JSON.stringify({
     completion: { id: "completion-1" }, completion_status: saved, rehab_response_prompts: [],
@@ -44,13 +44,13 @@ async function tap(completion: string, label: string, saved: string,
     await act(async () => { button.dispatchEvent(new domWindow.MouseEvent("click", { bubbles: true })); });
     return celebrations;
   } finally {
-    domWindow.removeEventListener(RECOVERY_COMPLETE_EVENT, onCelebrate);
+    domWindow.removeEventListener(COMPLETION_CELEBRATION_EVENT, onCelebrate);
     globalThis.fetch = original; act(() => root.unmount()); container.remove();
   }
 }
 
 test("completing standalone rehab as shown celebrates RECOVERY COMPLETE with the XP it earned", async () => {
-  assert.deepEqual(await tap("not_started", "Complete rehab as shown", "done"), [{ xp: 25 }]);
+  assert.deepEqual(await tap("not_started", "Complete rehab as shown", "done"), [{ xp: 25, activity: "rehab" }]);
 });
 
 test("modified or stopped standalone rehab is not a full routine and never celebrates", async () => {
@@ -64,5 +64,5 @@ test("a rehab day already logged as done does not celebrate again", async () => 
 
 test("standalone rehab counts each XP award once, by award id", async () => {
   const awards = [{ id: "award-1", amount: 25 }, { id: "award-1", amount: 25 }, { id: "award-2", amount: 50 }];
-  assert.deepEqual(await tap("not_started", "Complete rehab as shown", "done", awards), [{ xp: 75 }]);
+  assert.deepEqual(await tap("not_started", "Complete rehab as shown", "done", awards), [{ xp: 75, activity: "rehab" }]);
 });
