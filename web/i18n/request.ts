@@ -1,5 +1,4 @@
 import { getRequestConfig } from "next-intl/server";
-import { DEFAULT_LOCALE } from "./config";
-import { messages } from "./messages";
+import messages from "@/messages/en.json";
 
-export default getRequestConfig(async () => ({ locale: DEFAULT_LOCALE, messages: messages[DEFAULT_LOCALE] }));
+export default getRequestConfig(async () => ({ locale: "en", messages }));
