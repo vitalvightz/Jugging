@@ -62,6 +62,7 @@ test("session complete uses the full-screen celebration with training copy", asy
     const dialog = view.container.querySelector('[role="dialog"][aria-modal="true"]');
     assert.ok(dialog);
     assert.equal(dialog.querySelector("h2")?.textContent, "Session complete");
+    assert.equal(dialog.querySelector(".xp-recovery-copy")?.textContent, "Your training has been logged.");
     assert.equal(dialog.querySelector(".xp-recovery-amount")?.textContent, "+75 XP");
     assert.equal(dialog.querySelector(".xp-recovery-award-label")?.textContent, "Training session completed");
   } finally {
