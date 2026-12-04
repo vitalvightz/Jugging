@@ -113,8 +113,8 @@
     "footerTerms": "Terms of use",
     "footerContact": "Contact us",
     "footerLabel": "Site links",
-    "coachPrompt": "Coaching fighters?",
-    "coachLink": "See every fighter's week"
+    "coachPrompt": "See every fighter's week",
+    "coachLink": "Start as a coach"
   },
   "Auth": {
     "continueGoogle": "Continue with Google",
