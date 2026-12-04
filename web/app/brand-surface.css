@@ -1010,7 +1010,7 @@ html[data-app-surface="brand"] .panel.loading-card {
 .tour-phone::after {
   position: absolute;
   top: 24%;
-  right: -5px;
+  right: -4px;
   width: 3px;
   height: 10%;
   border-radius: 2px;
