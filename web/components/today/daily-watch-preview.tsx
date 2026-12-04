@@ -76,8 +76,15 @@ export function DailyWatchPreview({ watch, day, athleteId, locked, saving, justS
     <section className={styles.watch} data-studied={studied || undefined} aria-labelledby="daily-watch-heading">
       <h2 id="daily-watch-heading" className={styles.kicker}>
         <svg className={styles.kickerIcon} viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
-          <path d="M10 9.5v5l4.5-2.5z" fill="currentColor" />
+          {quiz ? (
+            <path d="M12 3v3m0 12v3M3 12h3m12 0h3M18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z"
+              fill="none" stroke="currentColor" strokeWidth="2" />
+          ) : (
+            <>
+              <rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
+              <path d="M10 9.5v5l4.5-2.5z" fill="currentColor" />
+            </>
+          )}
         </svg>
         Today&apos;s Watch
       </h2>
@@ -96,12 +103,11 @@ export function DailyWatchPreview({ watch, day, athleteId, locked, saving, justS
         style={{ "--reveal-duration": `${UNLOCK_TIMELINE.durationMs}ms` } as CSSProperties}>
         <div className={styles.content} aria-hidden={locked || undefined}>
           <h3>{watch.title}</h3>
-          <p>{watch.insight}</p>
           {/* Present while locked too (under the blur) so unlocking never
               changes the card's height. */}
           <p className={styles.status} aria-hidden="true">
             {studied
-              ? <><span className={styles.tick}>✓</span> {quiz ? "View your result →" : "Viewed today"}</>
+              ? <><span className={styles.tick}>✓</span> {quiz ? "View result →" : "Viewed today"}</>
               : <>{quiz ? "Answer today’s question" : "Study today’s insight"} <span>→</span></>}
           </p>
         </div>

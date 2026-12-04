@@ -10,7 +10,7 @@ import { FadeThroughProvider } from "@/components/fade-through";
 import { RoundTimerProvider } from "@/components/session-timer/round-timer-provider";
 import { timerAudio } from "@/lib/session-timer/audio";
 import { AuthProvider, AppSessionContext } from "@/components/auth-provider";
-import { previewUnlockCopy, TodaySessionBlocks, TodaySessionPanel } from "./today-session-panel";
+import { TodaySessionBlocks, TodaySessionPanel } from "./today-session-panel";
 import { resolveCurrentDay, resolveTrainingDay, toISODate } from "@/lib/camp-map";
 import type { StructuredPlan, TodayCommandView } from "@/lib/types";
 import { withHistoricalTimerLoads } from "@/lib/session-timer/history";
@@ -271,7 +271,7 @@ test("a session the backend scopes to next stays a locked preview", () => {
 
   assert.match(html, /Next up/);
   assert.match(html, /Sat 08 Aug/);
-  assert.match(html, /Unlxcks on the day once you check in\./);
+  assert.doesNotMatch(html, /Unlxcks .* once you check in|today-pending-lock/);
   assert.doesNotMatch(html, />Start session<|>Skip session<|>Mark skipped</);
 });
 
@@ -415,9 +415,9 @@ test("a previewed multi-part day is named by its parts and opens on its own prev
     assert.equal(container.querySelector(".today-session-parts")?.textContent, "Fight IQ · Controlled strength");
     const chips = [...container.querySelectorAll(".today-session-chips li")].map((chip) => chip.textContent);
     assert.deepEqual(chips, ["~About 35 min", "Technical", "2 exercises"]);
-    // The parts are not on Today itself: Preview session opens their screen.
+    // The parts are not on Today itself: Preview opens their screen.
     assert.doesNotMatch(container.textContent ?? "", /Slow-Lowered Pull-Up/);
-    const preview = [...container.querySelectorAll("button")].find((item) => item.textContent === "Preview session");
+    const preview = [...container.querySelectorAll("button")].find((item) => item.textContent === "Preview");
     assert.ok(preview);
     assert.equal(preview.getAttribute("aria-haspopup"), "dialog");
     await act(async () => {
@@ -427,6 +427,8 @@ test("a previewed multi-part day is named by its parts and opens on its own prev
     assert.ok(screen);
     assert.equal(screen.querySelector("h2")?.textContent, "Strength + Skill");
     assert.match(screen.textContent ?? "", /Slow-Lowered Pull-Up/);
+    assert.equal(container.querySelector(".today-session-date")?.textContent, "Tomorrow");
+    assert.doesNotMatch(container.textContent ?? "", /Unlxcks .* once you check in/);
     assert.doesNotMatch(container.textContent ?? "", /Slow-Lowered Pull-Up/);
 
     // An exercise opens its own sheet over the preview: the dose and stop rule
@@ -638,14 +640,15 @@ test("while the next day's parts load, the preview tray holds its place instead 
   );
 
   const loading = render(true);
-  assert.match(loading, /<button type="button" class="cta" aria-haspopup="dialog" disabled="">.*?Preview session<\/button>/);
+  assert.match(loading, /<button type="button" class="cta" aria-haspopup="dialog" disabled="">.*?Preview<\/button>/);
   assert.doesNotMatch(loading, /today-session-summary/);
 
-  // Without structured parts, keep the dated header and unlock note.
+  // Without structured parts, keep the relative day without an empty action tray.
   const settled = render(false);
-  assert.doesNotMatch(settled, />Preview session</);
+  assert.doesNotMatch(settled, />Preview</);
   assert.doesNotMatch(settled, /today-session-summary/);
-  assert.match(settled, /Sat 10 Oct/);
+  assert.match(settled, /Tomorrow/);
+  assert.doesNotMatch(settled, /Sat 10 Oct|today-action-tray/);
 });
 
 function renderPanel(state: TodayCommandView): string {
@@ -737,7 +740,7 @@ test("a declared sparring day leads with the sparring, with the app work alongsi
     /today-action-tray[\s\S]*class="cta"[^>]*>Start hard sparring<[\s\S]*class="secondary-button"[^>]*>Start Mobility flush</,
   );
   // The planned rounds cover timing, so no blank timer beside them.
-  assert.match(html, /<\/svg>Round timer<\/button>/);
+  assert.doesNotMatch(html, /<\/svg>Round timer<\/button>/);
   // The lead button already starts the rounds, so no duplicate shortcut.
   assert.doesNotMatch(html, /<\/svg>Sparring rounds<\/button>/);
   assert.doesNotMatch(html, /completion is unavailable|nothing to log/);
@@ -811,7 +814,7 @@ test("sparring rounds remain available before check-in and under a stop", () => 
   for (const tier of ["not_checked_in", "stop"] as const) {
     const html = renderPanel(contactDayState(tier));
     assert.match(html, /Sparring rounds<\/button>|>Start hard sparring</);
-    assert.match(html, /Round timer<\/button>/);
+    assert.doesNotMatch(html, /Round timer<\/button>/);
     if (tier === "not_checked_in") assert.match(html, /Check in to get today&#x27;s training guidance/);
     assert.doesNotMatch(html, /locked by|unlock after/);
   }
@@ -875,7 +878,7 @@ test("completed training previews the next main session instead of leading optio
   assert.match(html, /Next up/);
   assert.match(html, /<h2 id="today-session-heading">Strength<\/h2>/);
   // The eyebrow drops the year; the optional visualisation never names the day.
-  assert.match(html, /class="today-session-date">Sun 27 Sept? · In 2 days</);
+  assert.match(html, /class="today-session-date">In 2 days</);
   assert.doesNotMatch(html, /class="today-session-parts"/);
   assert.doesNotMatch(html, />Start session<|>Mark done</);
 });
@@ -1493,8 +1496,7 @@ test("a logged day no longer offers its sparring rounds", () => {
     state.today.completion_status = status;
     const html = renderPanel(state);
     assert.doesNotMatch(html, /Sparring rounds<\/button>|>Start hard sparring</);
-    // With the day's rounds gone, the blank timer is back.
-    assert.match(html, /<\/svg>Round timer<\/button>/);
+    assert.doesNotMatch(html, /<\/svg>Round timer<\/button>/);
   }
 });
 
@@ -1513,7 +1515,7 @@ test("current rehab uses its canonical YouTube identity through the S&C player",
   assert.doesNotMatch(wrong, /class="ex-row-thumb"/);
 });
 
-test("Home's Preview session link opens the previewed day's screen once", async () => {
+test("Home's Preview link opens the previewed day's screen once", async () => {
   const plan = {
     weeks: [{
       week_index: 1,
@@ -1538,7 +1540,7 @@ test("Home's Preview session link opens the previewed day's screen once", async 
       completion_status: "done",
     },
     risk_watch: [],
-    open_injuries: [],
+    open_injuries: [{ label: "Ankle sprain" }] as TodayCommandView["open_injuries"],
     week_summary: {},
     quick_actions: [],
   };
@@ -1559,6 +1561,9 @@ test("Home's Preview session link opens the previewed day's screen once", async 
     const screen = domWindow.document.querySelector('[role="dialog"][data-variant="screen"]');
     assert.ok(screen);
     assert.match(screen.textContent ?? "", /Slow-Lowered Pull-Up/);
+    assert.equal(container.querySelector(".today-session-date")?.textContent, "Tomorrow");
+    assert.doesNotMatch(container.textContent ?? "", /Unlxcks .* once you check in/);
+    assert.match(screen.textContent ?? "", /may be adjusted for your injury/);
     // The param is dropped so a refresh or Back does not reopen it.
     assert.equal(domWindow.location.search, "");
   } finally {
@@ -1644,17 +1649,6 @@ test("local log controls reuse the calendar projection; a new plan refreshes the
   }
 });
 
-test("a previewed session says when it opens and that an injury may still change it", () => {
-  assert.equal(previewUnlockCopy("2026-10-29", "2026-10-28", false), "Unlxcks tomorrow once you check in.");
-  assert.equal(previewUnlockCopy("2026-10-31", "2026-10-28", false), "Unlxcks Saturday once you check in.");
-  assert.equal(previewUnlockCopy("2026-11-08", "2026-10-28", false), "Unlxcks on the day once you check in.");
-  assert.equal(previewUnlockCopy(undefined, "2026-10-28", false), "Unlxcks on the day once you check in.");
-  assert.equal(
-    previewUnlockCopy("2026-10-29", "2026-10-28", true),
-    "Unlxcks tomorrow once you check in. It may be adjusted for your injury.",
-  );
-});
-
 test("YOUR FOCUS stays on the card and each UNLXCK Coach sits under its own exercise", async () => {
   const plan = {
     weeks: [{
@@ -1709,13 +1703,14 @@ test("YOUR FOCUS stays on the card and each UNLXCK Coach sits under its own exer
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
     // The fighter's words keep the session slot even though a newer cue fits; the technique cue sits beside it.
     const lines = [...container.querySelectorAll(".today-session-focus")].map((line) => line.textContent);
-    assert.deepEqual(lines, ["Your focusNeed to get in pockets", "UNLXCK CoachReturn the jab to guard.Dismiss"]);
+    assert.deepEqual(lines, ["FocusNeed to get in pockets"]);
     assert.ok(container.querySelector(".today-session-focus svg"), "target icon");
     assert.doesNotMatch(container.textContent ?? "", /Keep your foot planted|Last training focus/);
 
-    const preview = [...container.querySelectorAll("button")].find((button) => button.textContent === "Preview session");
+    const preview = [...container.querySelectorAll("button")].find((button) => button.textContent === "Preview");
     await act(async () => { preview!.dispatchEvent(new domWindow.MouseEvent("click", { bubbles: true })); });
     const screen = domWindow.document.querySelector('[role="dialog"][data-variant="screen"]')!;
+    assert.match(screen.textContent ?? "", /UNLXCK CoachReturn the jab to guard/);
     const cueOf = (name: string) => [...screen.querySelectorAll(".ex-row")]
       .find((row) => row.querySelector(".ex-row-title")?.textContent === name)?.querySelector(".ex-row-cue")?.textContent ?? null;
     assert.equal(cueOf("Assisted Pistol Squat"), "UNLXCK CoachKeep your foot planted and control the descent.Dismiss");
@@ -1873,14 +1868,14 @@ for (const tier of ["not_checked_in", "pull_back", "stop"] as const) {
   });
 }
 
-test("advisory concussion warning keeps Start and both timers accessible", () => {
+test("advisory concussion warning keeps Start and the sparring timer accessible", () => {
   const state = contactDayState("green");
   state.today.primary_safety_notice = HEAD_IMPACT_NOTICE;
   const html = renderPanel(state);
   assert.match(html, /<strong role="alert">Stop training and seek medical clearance\.<\/strong>/);
   assert.match(html, />Start session</);
   assert.match(html, /Sparring rounds<\/button>/);
-  assert.match(html, /Round timer<\/button>/);
+  assert.doesNotMatch(html, /Round timer<\/button>/);
   assert.doesNotMatch(html, /locked|unlock|Do not start this session/);
 });
 
@@ -1891,7 +1886,7 @@ test("advisory clinician warning gives a reason without locking actions", () => 
   assert.match(html, /Training caution: follow your clinician&#x27;s contact restrictions\./);
   assert.match(html, />Start session</);
   assert.match(html, /Sparring rounds<\/button>/);
-  assert.match(html, /Round timer<\/button>/);
+  assert.doesNotMatch(html, /Round timer<\/button>/);
   assert.doesNotMatch(html, /locked|unlock|Do not start this session/);
 });
 

@@ -152,7 +152,6 @@ function HabitLogContent({ accessToken, state, onSaved, variant = "compact", onL
         onSaved();
       }} />
     {prompt ? <div className={styles.prompt}>
-      <p className={styles.eyebrow}>{prompt.replace ? "Routine changed?" : "Noticed a pattern"}</p>
       <p className={styles.question}>{prompt.replace ? `Switch ${HABIT_WEEKDAYS[prompt.weekday]} to ${trainingLabel(prompt)}?` : `${trainingLabel(prompt)} every ${HABIT_WEEKDAYS[prompt.weekday]}?`}</p>
       <p className={styles.evidence}>Logged two weeks in a row.</p>
       <div className={styles.actions}>

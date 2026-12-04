@@ -39,7 +39,12 @@ export function TodayRiskWatch({
                 {timeframe ? <p className="today-risk-signal">{risk.label}</p> : null}
               </div>
               <div className="today-risk-body">
-                <p className="today-risk-text">{getRiskWatchText(risk)}</p>
+                {isHistoricalPain ? (
+                  <details>
+                    <summary>Details</summary>
+                    <p className="today-risk-text">{getRiskWatchText(risk)}</p>
+                  </details>
+                ) : <p className="today-risk-text">{getRiskWatchText(risk)}</p>}
                 {isHistoricalPain ? (
                   <a className="today-risk-action" href="#today-injury">
                     {hasActiveInjury

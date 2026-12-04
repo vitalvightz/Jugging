@@ -114,32 +114,10 @@
 }
 
 /* -- Quick actions --------------------------------------------------------- */
-.quickActions {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.quickTitle {
-  margin: 0;
-  color: var(--text-secondary);
-  font-family: var(--font-mono);
-  font-size: var(--type-label-sm);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
-}
-
 .quickRow {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-}
-
-
-@media (max-width: 480px) {
-  .quickRow {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 .quickAction {

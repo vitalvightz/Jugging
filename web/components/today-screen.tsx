@@ -301,9 +301,6 @@ export function TodayScreen() {
           <Link href="/plans" className="secondary-button">
             Open Plans
           </Link>
-          <Link href="/timer" className="secondary-button">
-            Round timer
-          </Link>
           <Link href="/" className="ghost-button">
             Overview
           </Link>
@@ -506,7 +503,6 @@ export function TodayScreen() {
               ) : null}
             </div>
             {feedbackOpen ? feedback : null}
-            {riskWatch}
           </>
         ) : collapsed ? (
           <details className={styles.collapse}>
@@ -519,7 +515,6 @@ export function TodayScreen() {
             </summary>
             <div className={styles.collapseBody}>
               {guidance}
-              {riskWatch}
               {feedback}
             </div>
           </details>
@@ -538,7 +533,7 @@ export function TodayScreen() {
           <p className={styles.sessionCompleted}><TileIcon name="check" />Session completed</p>
         ) : null}
         {collapsed ? null : guidance}
-        {collapsed ? null : riskWatch}
+        {riskWatch}
         {/* The check-in itself always sits inside the card that asks for it. */}
         {showCheckin && !watchJustSaved ? checkinForm : null}
       </section>
@@ -605,13 +600,7 @@ export function TodayScreen() {
           bar) or the session card; only the no-plan starting points are unique. */}
       {hasPlan ? null : (
         <nav className={styles.quickActions} aria-label="Quick actions">
-          <p className={styles.quickTitle}>Quick actions</p>
           <div className={styles.quickRow}>
-            <Link href="/timer" className={styles.quickAction}>
-              <TileIcon name="timer" />
-              Round timer
-              <span className={styles.chevron} aria-hidden="true" />
-            </Link>
             {(me?.plan_count ?? 0) > 0 ? (
               <Link href="/plans" className={styles.quickAction}>
                 <TileIcon name="plan" />
@@ -629,11 +618,6 @@ export function TodayScreen() {
             <Link href="/plans/custom" className={styles.quickAction}>
               <TileIcon name="plan" />
               Add my plan
-              <span className={styles.chevron} aria-hidden="true" />
-            </Link>
-            <Link href="/history" className={styles.quickAction}>
-              <TileIcon name="history" />
-              History
               <span className={styles.chevron} aria-hidden="true" />
             </Link>
           </div>

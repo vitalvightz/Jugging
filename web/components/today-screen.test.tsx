@@ -148,6 +148,7 @@ test("Watch studied state belongs to the athlete, not the browser", async () => 
       const {container, cleanup} = await renderToday(state,
         {...CONSENTED, profile: {...CONSENTED.profile, athlete_id: athleteId}});
       try {
+        assert.doesNotMatch(container.textContent ?? "", /Control distance/);
         assert.equal(container.querySelector('section[aria-labelledby="daily-watch-heading"]')?.hasAttribute("data-studied"), studied);
         assert.equal(container.querySelector('section[aria-labelledby="daily-watch-heading"]')?.textContent?.includes("Viewed today"), studied);
       } finally { await cleanup(); }
@@ -155,6 +156,29 @@ test("Watch studied state belongs to the athlete, not the browser", async () => 
   } finally {
     window.localStorage.removeItem(key);
     window.localStorage.removeItem(`${key}:athlete-a`);
+  }
+});
+
+test("the rest-day Watch keeps its insight inside the opened Watch", async () => {
+  const watch = {title: "Footwork", insight: "Control distance",
+    objective: null, instructions: [], is_recovery_day: true, fight_iq: null};
+  for (const unlocked of [false, true]) {
+    const {container, cleanup} = await renderToday({...NO_PLAN_STATE, today: {...NO_PLAN_STATE.today,
+      daily_watch: watch, daily_watch_unlocked: unlocked}}, CONSENTED);
+    try {
+      const card = container.querySelector('section[aria-labelledby="daily-watch-heading"]');
+      assert.ok(card);
+      assert.doesNotMatch(card.textContent ?? "", /Control distance/);
+      const open = card.querySelector<HTMLButtonElement>('button[aria-label="Open today\'s Watch"]');
+      if (unlocked) {
+        assert.ok(open);
+        await act(async () => { open.click(); });
+        assert.match(document.querySelector('[role="dialog"]')?.textContent ?? "", /Control distance/);
+      } else {
+        assert.equal(open, null);
+        assert.ok(card.querySelector('a[href="#today-checkin"]'));
+      }
+    } finally { await cleanup(); }
   }
 });
 
