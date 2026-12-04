@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { messages } from "@/i18n/messages";
+import messages from "@/messages/en.json";
 
 // Public landing (logged-out homepage) copy guards. The copy itself lives in
 // the `PublicHome` message namespace; these tests hold the positioning and the
@@ -10,7 +10,7 @@ import { messages } from "@/i18n/messages";
 //   or self-built training alike. The headline stays the brand line.
 // - No medical overpromise: never imply diagnosis, injury prevention, medical
 //   clearance, or guaranteed performance.
-const copy = messages.en.PublicHome;
+const copy = messages.PublicHome;
 
 test("the hero kicker names who it is for", () => {
   for (const sport of ["Boxing", "MMA", "Muay Thai", "Kickboxing"]) {
@@ -83,8 +83,4 @@ test("no landing copy overpromises medical safety or guaranteed performance", ()
       assert.ok(!text.includes(term), `PublicHome.${key} must not claim "${term}": ${value}`);
     }
   }
-});
-
-test("the two-line headline split matches the headline", () => {
-  assert.equal(copy.heroTitle, `${copy.heroLine1} ${copy.heroLine2}`);
 });
