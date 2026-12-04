@@ -24,7 +24,8 @@ function render(hasActiveInjury: boolean): string {
 test("historical pain names its timing and links to add an injury when none is active", () => {
   const html = render(false);
   assert.match(html, /Last session/);
-  assert.match(html, /Pain was logged at 8\/10/);
+  assert.match(html, /<details><summary>Details<\/summary>.*Pain was logged at 8\/10/);
+  assert.doesNotMatch(html, /<details open/);
   assert.match(html, /Still present\? Add an injury\./);
   assert.match(html, /href="#today-injury"/);
   assert.doesNotMatch(html, /Update your injury/);

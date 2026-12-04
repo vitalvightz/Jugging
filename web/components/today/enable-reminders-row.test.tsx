@@ -54,7 +54,7 @@ async function mount({ seen = true, subscribed = false, permission = "default", 
 test("an athlete who passed on the automatic offer can enable reminders from Today", async () => {
   const app = await mount();
   try {
-    assert.match(app.container.textContent!, /Reminders are off/);
+    assert.doesNotMatch(app.container.textContent!, /Reminders are off/);
     await act(async () => { app.button("Enable reminders")!.click(); await new Promise(resolve => setTimeout(resolve, 50)); });
     assert.equal(app.saves.length, 1, "the tap subscribes this device without a trip to Settings");
     assert.equal(app.button("Enable reminders"), undefined);

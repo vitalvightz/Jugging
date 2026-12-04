@@ -71,7 +71,6 @@ export function EnableRemindersRow({ token, athleteId }: { token: string; athlet
         strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M6 16h12M8 16a4 4 0 118 0M12 8V6M10 19h4" />
       </svg>
-      <span className="today-training-time-label">Reminders are off</span>
       <button type="button" className="action-utility today-training-time-save" disabled={busy}
         onClick={() => void enable()}>
         {busy ? "Enabling…" : "Enable reminders"}

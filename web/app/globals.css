@@ -3026,8 +3026,7 @@ html[data-theme="light"] .overview-next-session-blocked {
 }
 
 /* Next-planned: pending line, and Home's pending pill + caution row. */
-.overview-session-pending,
-.today-pending-line {
+.overview-session-pending {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -3105,11 +3104,6 @@ html[data-theme="light"] .overview-caution-row {
   line-height: 1.4;
 }
 
-.today-next-planned-note {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-}
 
 html[data-theme="light"] .today-safe-session {
   border-color: rgba(189, 16, 32, 0.2);

@@ -191,7 +191,7 @@ test("declining contextual consent keeps tracking and the round timer available"
   await page.getByRole("button", { name: "Log session", exact: true }).click();
   await page.getByRole("button", { name: "Not now", exact: true }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(page.getByRole("navigation", { name: "Quick actions" }).getByRole("link", { name: "Round timer" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Round timer/ })).toHaveAttribute("href", "/timer");
   expect(writes).toEqual([]);
 });
 
@@ -281,7 +281,7 @@ for (const width of [320, 390, 1280]) {
     // Phones hide Quick actions: the tab bar and + Create carry them.
     if (width <= 720) await expect(quickActions).toBeHidden();
     else {
-      await expect(quickActions.getByRole("link", { name: "Round timer" })).toBeVisible();
+      await expect(quickActions.getByRole("link", { name: "Round timer" })).toHaveCount(0);
       await expect(quickActions.getByRole("link", { name: "Generate my S&C plan" })).toBeVisible();
       await expect(quickActions.getByRole("link", { name: "Add my plan" })).toHaveAttribute("href", "/plans/custom");
     }
@@ -731,7 +731,7 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [390, "dark"],
     }
     await expect(lock).toHaveCount(0);
     await expect(watch.getByRole("heading", { name: longWatch.title }).locator("..")).toHaveCSS("filter", /^(none|blur\(0px\))$/);
-    await expect(watch.getByText(longWatch.insight, { exact: true })).toBeVisible();
+    await expect(watch.getByText(longWatch.insight, { exact: true })).toHaveCount(0);
     expect((await watch.boundingBox())?.height).toBe(lockedHeight);
     expect(await watch.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     await page.reload();
@@ -750,6 +750,7 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [390, "dark"],
     await open.click({ position: { x: 5, y: 5 } });
     const briefing = page.getByRole("dialog", { name: "Today's Watch" });
     await expect(briefing.getByRole("heading", { name: longWatch.title })).toBeVisible();
+    await expect(briefing.getByText(longWatch.insight, { exact: true })).toBeVisible();
     await expect(briefing.getByRole("heading", { name: "Your mission" })).toHaveCount(legacyWatch ? 0 : 1);
     await expect(briefing.getByRole("listitem")).toHaveText(legacyWatch ? [] : longWatch.instructions);
     expect(await briefing.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
@@ -889,7 +890,7 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [1280, "dark"]
     await expect(dialog).toHaveCount(0);
     await expect(open).toBeFocused();
     if (!blockAnswerWrite) await page.reload();
-    await expect(watch.getByText("View your result →")).toBeVisible();
+    await expect(watch.getByText("View result →")).toBeVisible();
     await open.click();
     await expect(verdict).toBeFocused();
     await expect(dialog.getByText(fightIQ.fight_iq.options[answerIndex], { exact: true })).toBeVisible();

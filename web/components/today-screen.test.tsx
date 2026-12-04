@@ -148,6 +148,7 @@ test("Watch studied state belongs to the athlete, not the browser", async () => 
       const {container, cleanup} = await renderToday(state,
         {...CONSENTED, profile: {...CONSENTED.profile, athlete_id: athleteId}});
       try {
+        assert.doesNotMatch(container.textContent ?? "", /Control distance/);
         assert.equal(container.querySelector('section[aria-labelledby="daily-watch-heading"]')?.hasAttribute("data-studied"), studied);
         assert.equal(container.querySelector('section[aria-labelledby="daily-watch-heading"]')?.textContent?.includes("Viewed today"), studied);
       } finally { await cleanup(); }
@@ -155,6 +156,29 @@ test("Watch studied state belongs to the athlete, not the browser", async () => 
   } finally {
     window.localStorage.removeItem(key);
     window.localStorage.removeItem(`${key}:athlete-a`);
+  }
+});
+
+test("the rest-day Watch keeps its insight inside the opened Watch", async () => {
+  const watch = {title: "Footwork", insight: "Control distance",
+    objective: null, instructions: [], is_recovery_day: true, fight_iq: null};
+  for (const unlocked of [false, true]) {
+    const {container, cleanup} = await renderToday({...NO_PLAN_STATE, today: {...NO_PLAN_STATE.today,
+      daily_watch: watch, daily_watch_unlocked: unlocked}}, CONSENTED);
+    try {
+      const card = container.querySelector('section[aria-labelledby="daily-watch-heading"]');
+      assert.ok(card);
+      assert.doesNotMatch(card.textContent ?? "", /Control distance/);
+      const open = card.querySelector<HTMLButtonElement>('button[aria-label="Open today\'s Watch"]');
+      if (unlocked) {
+        assert.ok(open);
+        await act(async () => { open.click(); });
+        assert.match(document.querySelector('[role="dialog"]')?.textContent ?? "", /Control distance/);
+      } else {
+        assert.equal(open, null);
+        assert.ok(card.querySelector('a[href="#today-checkin"]'));
+      }
+    } finally { await cleanup(); }
   }
 });
 
@@ -193,6 +217,19 @@ test("without a plan, a current injury hold still leads Today", async () => {
     assert.ok(container.querySelector("details > summary [data-verdict]"));
     assert.equal(container.querySelector('[aria-label="Today command status"]'), null);
     assert.equal(container.querySelector("#today-checkin"), null);
+  } finally { await cleanup(); }
+});
+
+test("a full stop omits a redundant activity list and keeps medical advice", async () => {
+  const held: TodayCommandView = {...NO_PLAN_STATE, today: {...NO_PLAN_STATE.today,
+    recommendation_state: "pull_back", decision_tier: "stop",
+    recommendation_reason: "No training today.\nRed flag detected.\nNo sparring, live rounds, clinch work, hard bag work, or conditioning.\nSeek medical advice.",
+  }};
+  const {container, cleanup} = await renderToday(held, CONSENTED);
+  try {
+    const summary = container.querySelector("details > summary:has([data-verdict])");
+    assert.match(summary?.textContent ?? "", /No training today.*Seek medical advice/);
+    assert.doesNotMatch(container.textContent ?? "", /No sparring, live rounds/);
   } finally { await cleanup(); }
 });
 

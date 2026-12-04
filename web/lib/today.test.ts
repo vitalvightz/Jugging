@@ -562,9 +562,6 @@ test("Today session card uses short preview wording and Next up label", () => {
 
   assert.equal(source.includes('kicker: "Next up"'), true);
   assert.equal(source.includes('kicker: "Next scheduled session"'), false);
-  // Brand spelling since #3464 ("Use Unlxcks in session hold copy").
-  assert.equal(source.includes("Unlxcks ${when} once you check in."), true);
-
 });
 
 test("Today recommendation styles keep preview neutral, modify amber, and pull-back red", () => {

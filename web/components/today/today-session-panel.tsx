@@ -82,7 +82,6 @@ import {
   getSessionFocus,
   getSessionTitle,
   isGuidanceOnlyRehabBlock,
-  isHardCombatSession,
   resolveTodayDecision,
   resolveSessionFocusDate,
   type SafeSessionView,
@@ -751,7 +750,7 @@ export function TodaySessionPanel({
   ), [current.sessions]);
   const hasResolvedDaySessions = current.inRange && current.sessions.length > 0;
   const isSessionPreview = resolvedDecision.displayTier === "preview" || (hasSession && !resolvedDecision.sessionIsToday);
-  // Home's "Preview session" lands here with ?preview=1: open the preview once
+  // Home's "Preview" lands here with ?preview=1: open the preview once
   // the previewed day's parts are known, then drop the param so a refresh or
   // the back button does not reopen it.
   const canOpenPreview = isSessionPreview && showStructuredBlocks;
@@ -782,7 +781,6 @@ export function TodaySessionPanel({
     resolvedDecision.useSafeReplacement && !livePrescription && !current.sessions.some(s => s.prescription_source === "athlete")
       ? getSafeSessionView(getSessionTitle(session), state.open_injuries)
       : null;
-  const nextIsHardCombat = isHardCombatSession(session);
   // Gate completion on the scope-aware "is this today" check, not just the
   // session_relation stamp: a session that reaches the card without an explicit
   // session_relation but whose scope is not "today" must still read as pending,
@@ -1191,8 +1189,7 @@ export function TodaySessionPanel({
     // Leading the tray already, the guided run needs no second button.
     const showGuided =
       Boolean(guidedVisualisation) && !(guidedLeads && (status === "not_started" || status === "started"));
-    const showFreeTimer = true;
-    const tools = !anyTimerShown && !guidedOpen && (showContact || showFreeTimer || showGuided);
+    const tools = !anyTimerShown && !guidedOpen && (showContact || showGuided);
     if (!tools && !trailing) {
       return null;
     }
@@ -1225,12 +1222,6 @@ export function TodaySessionPanel({
           >
             <ToolIcon name="voice" />
             Visualisation
-          </button>
-        ) : null}
-        {tools && showFreeTimer ? (
-          <button type="button" className="action-utility today-tool-button" onClick={roundTimer.open}>
-            <ToolIcon name="timer" />
-            Round timer
           </button>
         ) : null}
         {/* Skip shares the utilities' row rather than taking one of its own. */}
@@ -1455,12 +1446,7 @@ export function TodaySessionPanel({
     : textValue(session.weekday_with_label || session.weekday);
   const daysAway = isSessionPreview ? daysUntil(session.calendar_date, state.today.training_day) : NaN;
   const sessionWhenLabel = daysAway === 1 ? "Tomorrow" : daysAway > 1 && daysAway < 7 ? `In ${daysAway} days` : "";
-  const sessionDateText = [sessionDateLabel, sessionWhenLabel].filter(Boolean).join(" · ");
-  const unlockCopy = previewUnlockCopy(
-    session.calendar_date,
-    state.today.training_day,
-    (state.open_injuries?.length ?? 0) > 0,
-  );
+  const sessionDateText = sessionWhenLabel || sessionDateLabel;
   // A day of several parts is named by them, primary first ("Strength +
   // Skill"), with their own names underneath in the order they are trained.
   // Optional extras never name the day, and contact days keep their contact
@@ -1531,8 +1517,25 @@ export function TodaySessionPanel({
     ? relevantFocusItem(visibleFocus, focusTarget, (item) => item.origin === "inferred" && (item.scope === "sport_technique" || item.scope === "mental_skill"))
     : null;
 
+  const coachCue = sessionCue ? (
+    <p className="today-session-focus today-session-cue today-fade-in">
+      <span className="today-detail-label">UNLXCK Coach</span>
+      {sessionCue.text}
+      {sessionCue.id ? (
+        <button
+          type="button"
+          className="today-session-focus-dismiss"
+          aria-label="Dismiss UNLXCK Coach feedback"
+          onClick={() => dismissShownFocus(sessionCue.id!)}
+        >
+          Dismiss
+        </button>
+      ) : null}
+    </p>
+  ) : null;
+
   const hasFocus = [session.primary_focus, session.emphasis, session.reason, session.coach_note].some(value => value?.trim());
-  const hasSessionSummary = Boolean(session.coach_led_contact || duration || hasFocus || (!isSessionPreview && status !== "not_started"));
+  const hasSessionSummary = Boolean(session.coach_led_contact || hasFocus || (!isSessionPreview && status !== "not_started"));
   const sessionDetails = showStructuredBlocks ? (
     <TodaySessionBlocks
       planId={state.active_plan?.id}
@@ -1560,12 +1563,6 @@ export function TodaySessionPanel({
           <p>{athleteFacingSessionTitle(session.coach_led_contact)}</p>
         </div>
       ) : null}
-      {duration ? (
-        <div>
-          <p className="today-detail-label">Duration</p>
-          <p>{duration}</p>
-        </div>
-      ) : null}
       {!isSessionPreview && status !== "not_started" ? (
         <div>
           <p className="today-detail-label">Status</p>
@@ -1574,6 +1571,8 @@ export function TodaySessionPanel({
       ) : null}
     </div>
   ) : null;
+  const standaloneTools = canCompleteSession && (status === "not_started" || status === "started")
+    ? null : timerTools();
   return (
     <section
       id="today-session"
@@ -1601,26 +1600,11 @@ export function TodaySessionPanel({
             ) : null}
             {yourFocus ? (
               <p className="today-session-focus today-fade-in">
-                <span className="today-detail-label"><ToolIcon name="target" />Your focus</span>
+                <span className="today-detail-label"><ToolIcon name="target" />Focus</span>
                 {yourFocus.text}
               </p>
             ) : null}
-            {sessionCue ? (
-              <p className="today-session-focus today-session-cue today-fade-in">
-                <span className="today-detail-label">UNLXCK Coach</span>
-                {sessionCue.text}
-                {sessionCue.id ? (
-                  <button
-                    type="button"
-                    className="today-session-focus-dismiss"
-                    aria-label="Dismiss UNLXCK Coach feedback"
-                    onClick={() => dismissShownFocus(sessionCue.id!)}
-                  >
-                    Dismiss
-                  </button>
-                ) : null}
-              </p>
-            ) : null}
+            {!isSessionPreview ? coachCue : null}
           </div>
         </div>
         {injuryText && !safeSession && !isSessionPreview && !verdictLeadsSafety ? (
@@ -1676,7 +1660,7 @@ export function TodaySessionPanel({
               onClick={() => fadeThrough(() => setPreviewOpen(true))}
             >
               <ToolIcon name="play" />
-              Preview session
+              Preview
             </button>
           </div>
         ) : null}
@@ -1701,27 +1685,13 @@ export function TodaySessionPanel({
               </p>
               {summaryChips.length > 0 && !safeSession ? <SummaryChipList chips={summaryChips} /> : null}
               {safeSession ? <SafeSessionCard view={safeSession} /> : sessionDetails}
-              {isSessionPreview ? (
-                <p className="today-pending-line">
-                  <LockGlyph />
-                  <span>{unlockCopy}</span>
-                </p>
+              {isSessionPreview ? coachCue : null}
+              {isSessionPreview && (state.open_injuries?.length ?? 0) > 0 ? (
+                <p className="muted">This session may be adjusted for your injury.</p>
               ) : null}
             </div>
           </InjuryDetailSheet>
         ) : !isSessionPreview || !showStructuredBlocks ? sessionDetails : null}
-        {isSessionPreview && !safeSession ? (
-          <div className="today-next-planned-note">
-            <p className="today-pending-line">
-              <LockGlyph />
-              <span>
-                {unlockCopy}
-                {nextIsHardCombat ? " That check-in sets how hard you go." : null}
-              </span>
-            </p>
-          </div>
-        ) : null}
-
         {(concussionWarning || !resolvedDecision.canCompleteSession || livePrescription?.safety_hold || !clearanceAllowsContact) && !isSessionPreview ? (
           <div className="today-terminal-block">
             <p
@@ -1801,9 +1771,8 @@ export function TodaySessionPanel({
         ) : null}
 
         {/* Timer shortcuts remain available after logging. */}
-        {!(canCompleteSession && (status === "not_started" || status === "started")) &&
-        !anyTimerShown ? (
-          <div className="today-session-actions today-action-tray">{timerTools()}</div>
+        {standaloneTools ? (
+          <div className="today-session-actions today-action-tray">{standaloneTools}</div>
         ) : null}
 
         {rehabOnlyPrescription && (canCompleteSession || guidanceCanCheckOff) && !["done", "modified", "skipped"].includes(status) ? <div className="today-injury-guidance" role="group" aria-label={calmOnly ? "Did you follow the guidance?" : "Did you complete your rehab?"}>
@@ -1944,30 +1913,4 @@ function daysUntil(sessionDate: string | null | undefined, trainingDay: string |
   return sessionDate && trainingDay
     ? Math.round((Date.parse(`${sessionDate.slice(0, 10)}T00:00:00Z`) - Date.parse(`${trainingDay.slice(0, 10)}T00:00:00Z`)) / 86_400_000)
     : NaN;
-}
-
-function LockGlyph() {
-  return (
-    <svg className="today-pending-lock" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-      <rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
-      <path d="M8 11V8a4 4 0 018 0v3" fill="none" stroke="currentColor" strokeWidth="2" />
-    </svg>
-  );
-}
-
-/** When a previewed session opens, in the athlete's terms ("tomorrow", not
- * "on the day"), and that an open injury may still change it at check-in. */
-export function previewUnlockCopy(
-  sessionDate: string | null | undefined,
-  trainingDay: string | null | undefined,
-  hasOpenInjury: boolean,
-): string {
-  const days = daysUntil(sessionDate, trainingDay);
-  const when = days === 1
-    ? "tomorrow"
-    : days > 1 && days < 7
-      ? new Date(`${sessionDate!.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" })
-      : "on the day";
-  const unlock = `Unlxcks ${when} once you check in.`;
-  return hasOpenInjury ? `${unlock} It may be adjusted for your injury.` : unlock;
 }
