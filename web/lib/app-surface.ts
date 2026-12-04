@@ -25,11 +25,12 @@ export const AUTH_SURFACE_ROUTES: ReadonlySet<string> = new Set([
   "/reset-password",
 ]);
 
-// Brand surface = the public marketing pages (home and the coaches page) plus
-// every auth route.
+// Brand surface = the public marketing pages (home, the coaches page and the
+// fighters page) plus every auth route.
 export const BRAND_SURFACE_ROUTES: ReadonlySet<string> = new Set([
   "/",
   "/coaches",
+  "/fighters",
   ...AUTH_SURFACE_ROUTES,
 ]);
 
@@ -50,7 +51,7 @@ export function shouldShowBrandTopbar(pathname: string, hasSession: boolean): bo
 
 // Public pages that render the same for everyone, signed in or not, so they
 // keep the brand shell rather than gaining workspace chrome after sign-in.
-export const ALWAYS_PUBLIC_ROUTES: ReadonlySet<string> = new Set(["/coaches"]);
+export const ALWAYS_PUBLIC_ROUTES: ReadonlySet<string> = new Set(["/coaches", "/fighters"]);
 
 export function getShellSurface(pathname: string, hasSession: boolean): ShellSurface {
   if (pathname === "/get-started") return "entry";

@@ -79,3 +79,10 @@ test("the coaches page is a public brand page, with the brand top bar when logge
   assert.equal(shouldShowBrandTopbar("/coaches", false), true);
   assert.equal(getServerShellSurface("/coaches"), "brand");
 });
+
+test("the fighters page is public, signed in or out", () => {
+  assert.equal(getShellSurface("/fighters", false), "brand");
+  assert.equal(getShellSurface("/fighters", true), "brand");
+  assert.equal(shouldShowBrandTopbar("/fighters", false), true);
+  assert.equal(getServerShellSurface("/fighters"), "brand");
+});
