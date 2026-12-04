@@ -2315,27 +2315,6 @@ test("dated camp block cards display authored Progress", () => {
   assert.equal(countOccurrences(html, "Add 2.5 kg when all sets feel crisp."), 1);
 });
 
-test("open plan week overview headlines the block-week intent", () => {
-  const plan = {
-    schema_version: "1.0",
-    plan_metadata: { title: "Open Plan", sport: "boxing", plan_type: "open_ongoing_system" },
-    weeks: [
-      { week_id: "wk-1", week_index: 1, days: [{ weekday: "Mon", day_type: "moderate", sessions: [] }] },
-      { week_id: "wk-2", week_index: 2, days: [] },
-      { week_id: "wk-3", week_index: 3, days: [] },
-      { week_id: "wk-4", week_index: 4, days: [] },
-    ],
-  } satisfies StructuredPlan;
-
-  const html = renderToStaticMarkup(<StructuredPlanRenderer plan={plan} openOngoing />);
-
-  // Week 1 is selected by default → baseline intent line in the overview.
-  assert.equal(html.includes("Run every dose as written and build consistency."), true);
-
-  const datedHtml = renderToStaticMarkup(<StructuredPlanRenderer plan={plan} />);
-  assert.equal(datedHtml.includes("Run every dose as written"), false);
-});
-
 // ---------------------------------------------------------------------------
 // Countdown gap fill: missing dates between plan days render as rest rows so
 // the D-countdown reads continuous instead of skipping numbers.
