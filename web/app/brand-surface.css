@@ -197,27 +197,42 @@
   margin-top: 4px;
 }
 
-/* A quiet second door for coaches: opens signup with Coach already picked. */
+/* A second door for coaches, kept a line rather than a second button so Get
+   started stays the one call to action: the question as a small mono kicker,
+   the answer in the hero's condensed italic, on a red rule. */
 .public-hero-coach {
-  margin: 0;
-  color: #e0dfe0;
-  font-size: var(--type-body-sm);
-  line-height: 1.5;
+  display: inline-grid;
+  justify-self: start;
+  align-content: center;
+  gap: 3px;
+  min-height: 44px;
+  margin-top: 16px;
+  padding: 2px 0 2px 12px;
+  border-left: 2px solid var(--brand-red);
+  color: #ffffff;
+  text-decoration: none;
 }
-
-.public-hero-coach a {
+.public-hero-coach-ask {
+  /* Pinned: the landing stays dark in the light theme too. */
+  color: #a1a9b5;
+  font: 600 11px/1.3 var(--font-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.public-hero-coach-go {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  color: #ffffff;
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: rgba(181, 18, 43, 0.8);
-  text-underline-offset: 4px;
+  gap: 8px;
+  font: italic 800 21px/1.05 "Barlow Condensed", Impact, sans-serif;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
 }
-
-.public-hero-coach a:hover { text-decoration-color: #ffffff; }
-.public-hero-coach a:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; border-radius: 4px; }
+.public-hero-coach-go svg { color: #f06a7e; }
+@media (prefers-reduced-motion: no-preference) {
+  .public-hero-coach-go svg { transition: transform 180ms ease; }
+  .public-hero-coach:hover .public-hero-coach-go svg { transform: translateX(4px); }
+}
+.public-hero-coach:focus-visible { outline: 2px solid #ffffff; outline-offset: 4px; }
 
 .public-hero-cta {
   position: relative;
@@ -340,10 +355,52 @@
 }
 
 .public-section-head .kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin: 0;
   font-family: var(--font-mono);
   letter-spacing: 0.18em;
   text-transform: uppercase;
+}
+
+/* The hero's identity carried down the page, without new boxes: the motto's
+   red dash after each kicker, a large outlined section number beside the
+   heading, and a band of the brand's fine diagonal lines behind it. */
+.public-section-head .kicker::after {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: rgba(181, 18, 43, 0.68);
+}
+.public-section-head[data-index] {
+  position: relative;
+  isolation: isolate;
+}
+.public-section-head[data-index]::before {
+  content: attr(data-index);
+  position: absolute;
+  z-index: -1;
+  top: -0.32em;
+  right: 0.1em;
+  color: transparent;
+  -webkit-text-stroke: 1px #ffffff2b;
+  font: italic 800 clamp(120px, 15vw, 200px)/1 "Barlow Condensed", Impact, sans-serif;
+  letter-spacing: -0.02em;
+  pointer-events: none;
+}
+.public-section-head[data-index]::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  top: -28px;
+  bottom: -20px;
+  right: -2%;
+  width: min(380px, 70%);
+  background: repeating-linear-gradient(118deg, #ffffff12 0 1px, transparent 1px 9px);
+  clip-path: polygon(34% 0, 100% 0, 66% 100%, 0 100%);
+  mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent);
+  pointer-events: none;
 }
 
 /* The landing is always on a dark surface, so headings are pinned white
@@ -578,6 +635,14 @@
   color: #7de2a8;
 }
 
+.public-today-block-change {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
 .public-today-block-dose {
   flex-shrink: 0;
   color: var(--text-secondary);
@@ -590,11 +655,23 @@
    kept to the icons; titles are bright, descriptions muted. */
 
 .public-flex {
+  position: relative;
   display: grid;
   gap: 8px;
   min-width: 0;
   padding: 24px 4px 8px;
   border-top: 1px solid var(--public-border-strong);
+}
+/* The same red lead-in as the example session's top edge. */
+.public-flex::before {
+  content: "";
+  position: absolute;
+  inset: -2px auto auto 0;
+  width: 68px;
+  height: 4px;
+  background: var(--brand-red);
+  transform: skewX(-18deg);
+  transform-origin: left;
 }
 
 .public-section-head h2,
@@ -883,7 +960,7 @@
   .public-landing {
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
     column-gap: 56px;
-    --landing-gap: 112px;
+    --landing-gap: 80px;
     padding-top: 24px;
   }
 
@@ -1180,15 +1257,14 @@ html[data-app-surface="brand"] .panel.loading-card {
   }
 }
 
+/* Phones: each row stays on one line wherever it fits; only a name too long
+   for the width sends its tag and dose to a second line, still on the right. */
 @media (max-width: 399px) {
-  .public-today-block-row {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 4px 8px;
-  }
-  .public-today-block-tag { grid-column: 2; justify-self: start; }
-  .public-today-block-dose { grid-area: 1 / 3; }
-  .public-today-block-name { white-space: normal; }
+  .public-today-block-row { flex-wrap: wrap; gap: 4px 8px; }
+  .public-today-block-name { flex: 1 1 auto; white-space: normal; }
+  .public-today-block-change { gap: 8px; }
+  .public-today-block-tag { padding-inline: 6px; letter-spacing: 0.03em; }
+  .public-today-card { padding-inline: 14px; }
 }
 
 /* Let the photograph reach the browser edges while the reading column and
@@ -1242,8 +1318,19 @@ html[data-app-surface="brand"] .panel.loading-card {
 @media (max-width: 960px) {
   .app-shell:has(> .brand-topbar) .app-main:has(.public-landing) { padding-top: calc(var(--safe-area-top) + 48px); }
 }
-@media (max-width: 699px) {
-  .tour-stencil { top: auto; bottom: 82px; right: 4%; font-size: 24px; }
+/* Phones and tablets: beside the phone's lower corner, which the tilt pulls
+   in from the edge, and clear of the caption below. */
+@media (max-width: 899px) {
+  .tour-stencil { top: auto; bottom: 106px; right: 2%; font-size: clamp(19px, 6.2vw, 24px); }
+}
+/* Narrow tablets: the phone sits closest to the edge just past the switch to
+   two columns. */
+@media (min-width: 700px) and (max-width: 759px) {
+  .tour-stencil { right: 4px; }
+}
+/* Under 360px the phone reaches the screen edge, leaving no room beside it. */
+@media (max-width: 359px) {
+  .tour-stencil { display: none; }
 }
 
 /* Public footer links: privacy, terms and contact close the home page. They

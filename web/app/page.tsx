@@ -887,16 +887,24 @@ export default function HomePage() {
           </p>
           <div className="public-hero-actions public-rise" style={riseDelay(210)}>
             {getStartedLink}
-            <p className="public-hero-coach">
-              {publicT("coachPrompt")}{" "}
-              <Link href="/signup?role=coach">{publicT("coachLink")}</Link>
-            </p>
+            {/* The coaches' door: the question as a small kicker, the answer in
+                the hero's condensed type, on a red rule. Opens signup with
+                Coach already picked. */}
+            <Link href="/signup?role=coach" className="public-hero-coach">
+              <span className="public-hero-coach-ask">{publicT("coachPrompt")}</span>
+              <span className="public-hero-coach-go">
+                {publicT("coachLink")}
+                <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                  <path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+            </Link>
           </div>
         </section>
       </LandingTour>
 
       <section className="public-preview" aria-labelledby="public-preview-heading">
-        <div className="public-section-head public-rise" style={riseDelay(260)}>
+        <div className="public-section-head public-rise" data-index="01" style={riseDelay(260)}>
           <p className="kicker">{publicT("previewKicker")}</p>
           <h2 id="public-preview-heading">{publicT("previewTitle")}</h2>
           <p className="public-preview-lead">{publicT("previewLead")}</p>
