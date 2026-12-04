@@ -751,7 +751,8 @@ def test_today_distinguishes_missing_training_details_from_a_rehab_replacement(r
     assert view.live_prescription["rehab_only"] is conflict
     assert not view.live_prescription["safety_hold"]
     assert not view.session_hold["held"]
-    assert view.today.decision_tier == ("modify" if conflict else "green")
+    assert view.today.decision_tier == "modify"
+    assert view.today.recommendation_state == "modify"
     assert ("conflicts with" if conflict else "details are unavailable") in view.today.recommendation_reason
     assert store.get_today_checkin(ATHLETE, PLAN, DAY)["recommendation_state"] == "train_as_planned"
     live = view.live_prescription
@@ -811,6 +812,21 @@ def test_no_contact_enforces_sparring_and_warns_on_unknown_work(reviewed, contac
     known_contact = contact in ("controlled", "full") or block_type == "sparring"
     assert snapshot["rehab_only"] is known_contact
     assert ("training_details_caution" in snapshot) is not known_contact
+
+
+@pytest.mark.parametrize("tags, caution, held", [
+    (["core_development"], True, False),
+    ([], False, False),
+    (["core_development", "restricted_movement"], False, True),
+    (["restricted_movement", None], False, True),
+])
+def test_core_metadata_does_not_hide_missing_movement_details(reviewed, tags, caution, held):
+    decision = decide(reviewed)
+    decision["restrictions"] = {"blocked_regions": [], "blocked_tags": ["restricted_movement"], "contact_limit": "full"}
+    block = {"block_id": "b", "block_type": "strength", "mechanical_load_regions": [], "tags": tags}
+    live = reconcile_session_prescription({"session_id": "s", "blocks": [block]}, decisions=[decision], plan_id=PLAN, training_day=DAY)
+    assert (live["safety_hold"] or live["rehab_only"]) is held
+    assert ("training_details_caution" in live) is caution
 
 
 def test_explicit_solo_skill_remains_available_under_no_contact(reviewed):
