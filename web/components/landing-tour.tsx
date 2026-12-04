@@ -48,7 +48,9 @@ export function LandingTour({ children }: { children: ReactNode }) {
   const [drag, setDrag] = useState<number | null>(null);
   // The screen that just slid out, and which way the tour moved, so a pick from
   // the feature bar slides the old screen out on the side it should.
-  const [leaving, setLeaving] = useState<{ from: number; dir: 1 | -1 } | null>(null);
+  // `jump` marks a pick from far away: the screens in between change sides,
+  // and they do it instantly so none of them slides across the phone.
+  const [leaving, setLeaving] = useState<{ from: number; dir: 1 | -1; jump?: boolean } | null>(null);
   // A pick more than one screen away first parks that screen right beside the
   // current one, so it slides in next to it instead of across the row.
   const [staged, setStaged] = useState<{ target: number; dir: 1 | -1 } | null>(null);
@@ -57,8 +59,8 @@ export function LandingTour({ children }: { children: ReactNode }) {
   const count = screens.length;
   const playing = !reduceMotion && !hovered && !focused && drag === null && inView === true && pageVisible;
 
-  const slideTo = (target: number, dir: 1 | -1) => {
-    setLeaving({ from: index, dir });
+  const slideTo = (target: number, dir: 1 | -1, jump = false) => {
+    setLeaving({ from: index, dir, jump });
     setIndex(target);
     setRound((value) => value + 1);
   };
@@ -80,7 +82,7 @@ export function LandingTour({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     if (!staged) return;
     void phoneRef.current?.offsetWidth;
-    slideTo(staged.target, staged.dir);
+    slideTo(staged.target, staged.dir, true);
     setStaged(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per parked pick
   }, [staged]);
@@ -174,7 +176,7 @@ export function LandingTour({ children }: { children: ReactNode }) {
                   aria-hidden={i === index ? undefined : true}
                   data-active={i === index}
                   data-far={Math.abs(at) > 1 || undefined}
-                  data-parked={staged?.target === i || undefined}
+                  data-snap={staged?.target === i || (leaving?.jump && i !== index && i !== leaving.from) || undefined}
                   style={{ "--tour-at": at } as CSSProperties}
                   loading={Math.abs(at) <= 1 ? "eager" : "lazy"}
                   decoding="async"
