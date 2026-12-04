@@ -65,6 +65,17 @@
   text-transform: uppercase;
 }
 
+/* The English kicker names four sports, so on phones it drops the dash and
+   tightens its tracking to stay on one line. */
+@media (max-width: 479px) {
+  .public-hero-motto::after { display: none; }
+  .public-hero-motto .unlock-glitch { letter-spacing: 0.12em; }
+}
+
+@media (max-width: 339px) {
+  .public-hero-motto .unlock-glitch { letter-spacing: 0.05em; }
+}
+
 .unlock-glitch-accent {
   color: #e0354f;
 }

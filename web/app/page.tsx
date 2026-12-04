@@ -858,8 +858,8 @@ export default function HomePage() {
       <LandingTour>
         <section className="public-hero" aria-labelledby="public-hero-heading">
           <p className="public-hero-motto public-rise" style={riseDelay(0)}>
-            <span className="sr-only">UNLXCK {publicT("mottoTagline")}</span>
-            <UnlockGlitchText text={`UNLXCK ${publicT("mottoTagline")}`} accentLength={6} delayMs={150} durationMs={1100} />
+            <span className="sr-only">{publicT("heroKicker")}</span>
+            <UnlockGlitchText text={publicT("heroKicker")} accentLength={6} delayMs={150} durationMs={1100} />
           </p>
           <h1
             id="public-hero-heading"
