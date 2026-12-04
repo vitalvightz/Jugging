@@ -1166,7 +1166,7 @@ html[data-app-surface="brand"] .panel.loading-card {
 /* Phones: thin bars show the tour moving on by itself; no menu. */
 .tour-progress {
   display: grid;
-  grid-template-columns: repeat(7, 18px);
+  grid-template-columns: repeat(var(--tour-count, 7), 18px);
   gap: 5px;
 }
 .tour-progress > span {
@@ -1251,7 +1251,7 @@ html[data-app-surface="brand"] .panel.loading-card {
   .tour-progress { display: none; }
   .tour-options {
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--tour-count, 7), minmax(0, 1fr));
     max-width: var(--content-width);
     margin-inline: auto;
   }

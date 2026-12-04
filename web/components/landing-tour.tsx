@@ -157,7 +157,7 @@ export function LandingTour({
       ref={ref}
       className="landing-tour"
       data-playing={playing}
-      style={{ "--tour-screen-ms": `${TOUR_SCREEN_MS}ms` } as CSSProperties}
+      style={{ "--tour-screen-ms": `${TOUR_SCREEN_MS}ms`, "--tour-count": count } as CSSProperties}
       onPointerEnter={(event) => event.pointerType === "mouse" && setHovered(true)}
       onPointerLeave={() => setHovered(false)}
       onFocus={(event) => event.target.matches(":focus-visible") && setFocused(true)}

@@ -6,6 +6,8 @@ export type CoachAttentionRow = {
   reason: string;
   /** concern: act now (red). caution: keep an eye on it (amber). */
   tone: "concern" | "caution";
+  /** The severity in words, for screen readers (the dot is colour only). */
+  toneLabel: string;
 };
 
 /**
@@ -36,6 +38,7 @@ export function CoachAttentionCard({
               <span className="public-attention-reason">{row.reason}</span>
             </span>
             <span className="public-attention-dot" aria-hidden="true" />
+            <span className="sr-only">{row.toneLabel}</span>
           </li>
         ))}
       </ul>

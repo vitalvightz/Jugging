@@ -109,9 +109,9 @@ export default async function CoachesPage() {
           heading={t("attentionHeading")}
           example={t("attentionExample")}
           rows={[
-            { initials: "JM", name: "James M.", reason: t("attentionRocked"), tone: "concern" },
-            { initials: "DR", name: "Daniel R.", reason: t("attentionWeight"), tone: "caution" },
-            { initials: "AT", name: "Alex T.", reason: t("attentionMissed"), tone: "caution" },
+            { initials: "JM", name: "James M.", reason: t("attentionRocked"), tone: "concern", toneLabel: t("attentionConcern") },
+            { initials: "DR", name: "Daniel R.", reason: t("attentionWeight"), tone: "caution", toneLabel: t("attentionCaution") },
+            { initials: "AT", name: "Alex T.", reason: t("attentionMissed"), tone: "caution", toneLabel: t("attentionCaution") },
           ]}
         />
       </section>

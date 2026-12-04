@@ -74,6 +74,8 @@ test("the server defers workspace routes to the client (returns null)", () => {
 
 test("the coaches page is a public brand page, with the brand top bar when logged out", () => {
   assert.equal(getShellSurface("/coaches", false), "brand");
+  // Signed-in visitors see the same public page, without workspace chrome.
+  assert.equal(getShellSurface("/coaches", true), "brand");
   assert.equal(shouldShowBrandTopbar("/coaches", false), true);
   assert.equal(getServerShellSurface("/coaches"), "brand");
 });
