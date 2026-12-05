@@ -30,6 +30,8 @@ from typing import Any, Callable, Mapping
 
 from fastapi import HTTPException, status
 
+import sentry_sdk
+
 from api.contracts.command_view import CommandView, make_risk, sort_risk_watch
 from api.contracts.injury_checkin import injury_consequence_tier
 from api.contracts.readiness_message import (
@@ -112,8 +114,6 @@ class ReadinessContextHealth:
             exc_info=(type(exc), exc, exc.__traceback__),
         )
         try:
-            import sentry_sdk
-
             with sentry_sdk.push_scope() as scope:
                 scope.set_tag("readiness_context_component", component)
                 scope.set_tag("readiness_context_status", self.status)
@@ -163,9 +163,10 @@ class _ReadinessTrackingStore:
         *,
         limit: int = 14,
     ) -> list[dict[str, Any]]:
-        return self._call_list(
-            "recent_checkins", lambda: self._store.list_today_checkins(athlete_id, limit=limit)
-        )
+        with sentry_sdk.start_span(op="supabase.today_readiness"):
+            return self._call_list(
+                "recent_checkins", lambda: self._store.list_today_checkins(athlete_id, limit=limit)
+            )
 
     def list_session_completions(
         self,

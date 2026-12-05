@@ -1,6 +1,7 @@
 import * as Sentry from "@sentry/nextjs";
+import { isAuditedApi, safeEndpoint } from "./lib/api-measurements";
 
-// Error monitoring only. Session Replay is deliberately absent and must not be
+// Session Replay is deliberately absent and must not be
 // reintroduced without the compliance work that goes with it.
 //
 // Replay recorded 10% of all sessions and 100% of error sessions on a service
@@ -20,9 +21,38 @@ import * as Sentry from "@sentry/nextjs";
 // Adding replay back means, first: a consent mechanism defaulting to off, a
 // DPIA covering recording of child sessions, and the Age Appropriate Design
 // Code position on asking a 13-year-old for that consent.
+const configuredApi = process.env.NEXT_PUBLIC_API_BASE_URL?.trim().replace(/\/$/, "");
+const tracePropagationTargets = [
+  /^\/api(?:\/|$)/,
+  /^https:\/\/api\.unlxck\.com\/(?:api(?:[/?]|$)|health(?:[/?]|$))/,
+];
+if (configuredApi && /^https?:\/\//.test(configuredApi)) {
+  const escaped = configuredApi.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  tracePropagationTargets.push(new RegExp(`^${escaped}/(?:api(?:[/?]|$)|health(?:[/?]|$))`));
+}
+
 Sentry.init({
   dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
-  tracesSampleRate: process.env.NODE_ENV === "development" ? 1.0 : 0.1,
+  tracePropagationTargets,
+  tracesSampler({ name, inheritOrSampleWith }) {
+    const betaJourney = process.env.NEXT_PUBLIC_UNLXCK_SENTRY_BETA_TRACING === "1"
+      && (name === "/" || name === "/today" || name === "/generate" || isAuditedApi(name));
+    return inheritOrSampleWith(betaJourney || process.env.NODE_ENV === "development" ? 1 : 0.1);
+  },
+  beforeSendSpan(span) {
+    if (span.op !== "http.client") return span;
+    const url = span.data?.["url.full"] ?? span.data?.url;
+    const path = typeof url === "string" && URL.canParse(url, location.href)
+      ? new URL(url, location.href).pathname : "";
+    const data = Object.fromEntries(Object.entries(span.data ?? {}).filter(([key, value]) =>
+      key === "http.method" || key === "http.request.method"
+      || (typeof value === "number" && (key.startsWith("http.") || key.startsWith("network.")))));
+    return { ...span, description: path.startsWith("/api/") ? safeEndpoint(path) : "HTTP request", data };
+  },
+  beforeSendTransaction(event) {
+    delete event.request;
+    return event;
+  },
   enableLogs: true,
   beforeSend(event) {
     // Count only; Sentry remains the sole exception store. No exception text,

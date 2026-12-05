@@ -13,6 +13,8 @@ from typing import Any, Callable
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+import sentry_sdk
+
 from . import server_timing
 from .auth import AuthService, AuthenticatedUser, is_auth_api_error
 from .models import ProfileRecord
@@ -81,7 +83,8 @@ def require_user(
             detail="authentication required",
         )
     try:
-        user = auth.get_user_from_token(credentials.credentials)
+        with sentry_sdk.start_span(op="auth.resolve_user"):
+            user = auth.get_user_from_token(credentials.credentials)
         logger.debug(
             "[auth] token_resolved request_id=%s athlete_id=%s auth_event=%s status=%s",
             request_id,
@@ -153,7 +156,7 @@ def require_profile(
 ) -> ProfileRecord:
     request_id = getattr(request.state, "request_id", "")
     try:
-        with server_timing.measure("profile"):
+        with server_timing.measure("profile"), sentry_sdk.start_span(op="profile.ensure"):
             profile = _map_profile_row(store.ensure_profile(user))
         request.state.athlete_id = profile.athlete_id
         logger.debug(

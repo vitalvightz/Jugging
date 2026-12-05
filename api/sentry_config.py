@@ -4,8 +4,11 @@ import copy
 import os
 from collections.abc import Mapping
 from typing import Any
+from urllib.parse import urlsplit
 
 import sentry_sdk
+from sentry_sdk.integrations.openai import OpenAIIntegration
+
 from .settings import env_flag
 
 _SENSITIVE_KEYS = frozenset(
@@ -86,12 +89,64 @@ def scrub_sentry_event(event: dict[str, Any], hint: dict[str, Any] | None = None
     return _scrub_sensitive_values(scrubbed)
 
 
-def init_sentry() -> None:
+_GENERATION_STATUS_RPCS = frozenset({
+    "/rest/v1/rpc/get_generation_job_status_v2",
+    "/rest/v1/rpc/get_latest_generation_job_status_v2",
+    "/rest/v1/rpc/get_visible_active_generation_job_status_v2",
+})
+
+
+def scrub_sentry_transaction(event: dict[str, Any], hint: dict[str, Any]) -> dict[str, Any]:
+    event = scrub_sentry_event(event, hint)
+    event.pop("request", None)
+    supabase_host = urlsplit(os.getenv("SUPABASE_URL", "")).netloc
+    for span in event.get("spans", ()):
+        if span.get("op") != "http.client":
+            continue
+        data = span.get("data", {})
+        url = urlsplit(data.get("url") or "")
+        operation = "http.client"
+        if supabase_host and url.netloc == supabase_host:
+            if url.path in _GENERATION_STATUS_RPCS:
+                operation = "supabase.generation_status"
+            elif url.path.startswith("/rest/v1/rpc/"):
+                operation = "supabase.rpc"
+            elif url.path.startswith("/rest/v1/"):
+                operation = "supabase.query"
+            elif url.path.startswith("/auth/v1/"):
+                operation = "supabase.auth"
+        span["op"] = operation
+        span["description"] = operation
+        span["data"] = {
+            key: data[key] for key in ("http.method", "http.status_code") if key in data
+        }
+    return event
+
+
+def init_sentry(*, enable_logs: bool = True) -> None:
+    base_rate = _parse_traces_sample_rate()
+    beta_sampling = env_flag("UNLXCK_SENTRY_BETA_TRACING")
+
+    def traces_sampler(context: dict[str, Any]) -> float:
+        parent = context.get("parent_sampled")
+        if parent is not None:
+            return float(parent)
+        path = context.get("asgi_scope", {}).get("path", "")
+        if beta_sampling and (
+            path in {"/api/me", "/api/today", "/api/plans/generate"}
+            or path.startswith("/api/generation-jobs/")
+        ):
+            return 1.0
+        return base_rate
+
     sentry_sdk.init(
         dsn=os.getenv("SENTRY_DSN"),
         environment=os.getenv("SENTRY_ENVIRONMENT", "production"),
-        traces_sample_rate=_parse_traces_sample_rate(),
+        traces_sampler=traces_sampler,
         send_default_pii=env_flag("SENTRY_SEND_DEFAULT_PII", False),
-        enable_logs=env_flag("SENTRY_ENABLE_LOGS", True),
-        before_send=scrub_sentry_event,
+        enable_logs=enable_logs and env_flag("SENTRY_ENABLE_LOGS", True),
+        integrations=[OpenAIIntegration(include_prompts=False)],
+        # The worker adds tracing without exporting its existing error logs.
+        before_send=scrub_sentry_event if enable_logs else lambda event, hint: None,
+        before_send_transaction=scrub_sentry_transaction,
     )

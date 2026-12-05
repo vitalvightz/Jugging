@@ -14,9 +14,11 @@ import logging
 import threading
 import time
 import traceback
-from contextlib import suppress
+from contextlib import ExitStack, suppress
+from datetime import datetime
 from typing import Any, Callable
 
+import sentry_sdk
 from fastapi import HTTPException, status
 
 from ..compliance import evaluate_profile_compliance, profile_age_years
@@ -198,6 +200,7 @@ async def run_generation_job(
     seen_milestone_codes: set[str] = set()
     claimed_attempt_count: int | None = None
     profile_refresh_failed = False
+    trace = ExitStack()
 
     def _safe_error_and_frame(exc: Exception) -> tuple[str, traceback.FrameSummary | None]:
         tb = traceback.extract_tb(exc.__traceback__)
@@ -304,6 +307,28 @@ async def run_generation_job(
             logger.warning("[jobs] generation:claim_unavailable job_id=%s", job_id)
             return
         claimed_attempt_count = int(job.get("attempt_count") or 0)
+        if sentry_sdk.get_client().is_active():
+            trace_header = job.get("sentry_trace")
+            if not trace_header and sentry_sdk.get_current_span() is not None:
+                trace_header = sentry_sdk.get_traceparent()
+            trace.enter_context(sentry_sdk.isolation_scope())
+            transaction = sentry_sdk.continue_trace(
+                {"sentry-trace": trace_header} if trace_header else {},
+                op="queue.process",
+                name="generation.job",
+            )
+            trace.enter_context(sentry_sdk.start_transaction(transaction))
+            # On the first claim, these are the persisted enqueue and claim
+            # timestamps. A reclaimed attempt has no reliable new enqueue time.
+            if transaction.sampled and claimed_attempt_count == 1:
+                with suppress(KeyError, TypeError, ValueError):
+                    queued_at = datetime.fromisoformat(job["created_at"])
+                    claimed_at = datetime.fromisoformat(job["claimed_at"])
+                    if queued_at.tzinfo and claimed_at.tzinfo and queued_at <= claimed_at:
+                        sentry_sdk.start_span(
+                            op="generation.queue_wait", start_timestamp=queued_at,
+                        ).finish(end_timestamp=claimed_at)
+
         # Freeze the remaining wall-clock budget on a monotonic clock so
         # Stage 1, finalization and the card retry all spend the same budget.
         runtime_deadline = time.monotonic() + generation_job_remaining_runtime_seconds(job)
@@ -613,12 +638,13 @@ async def run_generation_job(
             )
             stage1_timeout_seconds = _stage1_planner_timeout_seconds()
             try:
-                stage1_result = await run_stage1_planner(
-                    planner_fn,
-                    planner_payload,
-                    progress_callback=progress_callback,
-                    timeout_seconds=stage1_timeout_seconds,
-                )
+                with sentry_sdk.start_span(op="generation.stage1"):
+                    stage1_result = await run_stage1_planner(
+                        planner_fn,
+                        planner_payload,
+                        progress_callback=progress_callback,
+                        timeout_seconds=stage1_timeout_seconds,
+                    )
             except asyncio.TimeoutError as exc:
                 safe_error, frame = _safe_error_and_frame(exc)
                 logger.error(
@@ -737,12 +763,13 @@ async def run_generation_job(
                     **stage1_result,
                     "_generation_source": str(job.get("source") or ""),
                 }
-                finalized_result = await finalize_stage2_with_timeout(
-                    stage2=stage2,
-                    stage1_result=stage1_result,
-                    log_context={"job_id": job_id, "athlete_id": athlete_id},
-                    remaining_runtime_seconds=max(0.0, runtime_deadline - time.monotonic()),
-                )
+                with sentry_sdk.start_span(op="generation.stage2"):
+                    finalized_result = await finalize_stage2_with_timeout(
+                        stage2=stage2,
+                        stage1_result=stage1_result,
+                        log_context={"job_id": job_id, "athlete_id": athlete_id},
+                        remaining_runtime_seconds=max(0.0, runtime_deadline - time.monotonic()),
+                    )
                 await _touch_heartbeat()
                 final_result = {**finalized_result, "full_name": request_body.athlete.full_name}
                 _emit_milestone(
@@ -800,19 +827,20 @@ async def run_generation_job(
             final_result = _mark_profile_refresh_failed(final_result)
 
         if triage_skipped:
-            await persist_triage_review_required(
-                job_id=job_id,
-                athlete_id=athlete_id,
-                plan_id=plan_id,
-                expected_attempt_count=claimed_attempt_count or 0,
-                job_source=job_source,
-                final_result=final_result,
-                admin_resume_plan_row=admin_resume_plan_row,
-                store=store,
-                emit_milestone=_emit_milestone,
-                to_thread_with_heartbeat=_to_thread_with_heartbeat,
-                t_start=t_start,
-            )
+            with sentry_sdk.start_span(op="generation.persist"):
+                await persist_triage_review_required(
+                    job_id=job_id,
+                    athlete_id=athlete_id,
+                    plan_id=plan_id,
+                    expected_attempt_count=claimed_attempt_count or 0,
+                    job_source=job_source,
+                    final_result=final_result,
+                    admin_resume_plan_row=admin_resume_plan_row,
+                    store=store,
+                    emit_milestone=_emit_milestone,
+                    to_thread_with_heartbeat=_to_thread_with_heartbeat,
+                    t_start=t_start,
+                )
             return
 
         # The job's completion is what moves the athlete off the generation
@@ -829,22 +857,23 @@ async def run_generation_job(
             raise asyncio.TimeoutError
         await _touch_heartbeat()
 
-        await persist_plan_and_finalize(
-            job=job,
-            job_id=job_id,
-            athlete_id=athlete_id,
-            plan_id=plan_id,
-            intake_id=intake_id,
-            job_source=job_source,
-            resume_from_job_only=resume_from_job_only,
-            admin_resume_plan_row=admin_resume_plan_row,
-            final_result=final_result,
-            request_body=request_body,
-            store=store,
-            emit_milestone=_emit_milestone,
-            to_thread_with_heartbeat=_to_thread_with_heartbeat,
-            t_start=t_start,
-        )
+        with sentry_sdk.start_span(op="generation.persist"):
+            await persist_plan_and_finalize(
+                job=job,
+                job_id=job_id,
+                athlete_id=athlete_id,
+                plan_id=plan_id,
+                intake_id=intake_id,
+                job_source=job_source,
+                resume_from_job_only=resume_from_job_only,
+                admin_resume_plan_row=admin_resume_plan_row,
+                final_result=final_result,
+                request_body=request_body,
+                store=store,
+                emit_milestone=_emit_milestone,
+                to_thread_with_heartbeat=_to_thread_with_heartbeat,
+                t_start=t_start,
+            )
     # Stage 2 technical failures are terminal for this generation attempt.
     # Stage 1 is planner input only and is never promoted to an athlete-facing plan.
     except asyncio.TimeoutError as exc:
@@ -946,6 +975,7 @@ async def run_generation_job(
         )
         await _fail_claimed_job("Plan generation failed unexpectedly. Check server logs with the request ID.")
     finally:
+        trace.close()
         stop_event.set()
         if progress_flush is not None:
             # Writes are throttled, so the closing milestones of the run are
