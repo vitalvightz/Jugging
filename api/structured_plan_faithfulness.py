@@ -127,7 +127,7 @@ def _source_block_segment(source: str, display_name: str) -> str:
     title = (
         r"^\s*(?:[-*•]\s*)?"
         + r"[\s\W]+".join(re.escape(token) for token in name_tokens)
-        + r"[)\]]*"
+        + r"[°)\]]*"
     )
     delimiter = r"\s*(?:[.:,—–]|\s-\s)"
     exact_pattern = re.compile(title + delimiter, re.I)
@@ -303,7 +303,9 @@ def _explicit_prescription_violations(plan: dict[str, Any], source: str, plannin
     planner_weeks = (spec.get("weekly_session_plan") or {}).get("weeks") or []
     # Later weeks with explicit deterministic prescriptions may legitimately
     # differ from the Week 1 source prose. That prose is not their dose owner.
-    source_is_reusable_week = bool(planner_weeks and spec.get("plan_type") == "open_ongoing_system")
+    from fightcamp.open_programming import AUTHORITY
+    approved_open = (spec.get("weekly_session_plan") or {}).get("authority") == AUTHORITY
+    source_is_reusable_week = bool(planner_weeks and spec.get("plan_type") == "open_ongoing_system" and not approved_open)
     from fightcamp.structured_session_identity import identity_tokens
     from fightcamp.weekly_schedule_view import normalize_weekday
 
@@ -349,8 +351,10 @@ def _explicit_prescription_violations(plan: dict[str, Any], source: str, plannin
                                 continue  # Dose remainder is not a labelled execution cue.
                             if expected.get(key) and not block.get(key):
                                 violations.append(f"{COACHING_DROPPED}: {name!r} dropped source {key}")
-                        if str(block.get("block_type")) not in _EXERCISE_BLOCK_TYPES:
+                        if str(block.get("block_type")) not in _EXERCISE_BLOCK_TYPES and not approved_open:
                             continue
+                        if approved_open and (block.get("prescribed_sets") or block.get("group_type")):
+                            violations.append(f"{PRESCRIPTION_CHANGED}: {name!r} added a training group or extra prescriptions")
                         for key in ("sets", "reps", "rounds", "duration", "work", "rest", "distance", "effort", "load"):
                             if key in expected and key in block and block[key] is not None:
                                 if _prescription_value(expected[key]) != _prescription_value(block[key]):
@@ -1306,6 +1310,9 @@ def _open_plan_membership_violations(
         return normalize_exercise_key(name)
 
     programmed = spec.get("weekly_session_plan") or {}
+    from fightcamp.open_programming import AUTHORITY
+    if programmed.get("authority") == AUTHORITY:
+        return _approved_open_membership_violations(plan, spec, identity)
     authoritative = (
         isinstance(programmed, dict)
         and programmed.get("authority") == "deterministic_open_development_block"
@@ -1363,6 +1370,46 @@ def _open_plan_membership_violations(
                         )
     return list(dict.fromkeys(violations))
 
+
+
+def _approved_open_membership_violations(plan, spec, identity):
+    """Check complete membership per appointment before any display ordering."""
+    from collections import Counter
+    from fightcamp.structured_session_identity import identity_tokens
+    from fightcamp.weekly_schedule_view import normalize_weekday
+
+    expected = {}
+    for week in spec["weekly_session_plan"]["weeks"]:
+        for session in week["sessions"]:
+            if session.get("exercises"):
+                key = (week["week"], normalize_weekday(session["weekday"]), tuple(sorted(identity_tokens(session["label"]))))
+                expected[key] = Counter(identity(item["name"]) for item in session["exercises"])
+    watch_names = set()
+    for entry in (spec.get("tactical_watch") or {}).get("weekly_rotation") or []:
+        if entry.get("weekday"):
+            key = (entry["week"], normalize_weekday(entry["weekday"]), tuple(sorted(identity_tokens(entry["label"]))))
+            watch_names.add(identity(entry["name"]))
+            expected[key] = Counter([identity(entry["name"])])
+    actual = {}
+    for position, week in enumerate(_plan_weeks(plan), 1):
+        for day in week.get("days") or []:
+            for session in day.get("sessions") or []:
+                key = (week.get("week_index") or position, normalize_weekday(day.get("weekday")),
+                       tuple(sorted(identity_tokens(session.get("title")))))
+                names = Counter(
+                    identity(block.get("display_name"))
+                    for block in session.get("blocks") or []
+                    if (key in expected or identity(block.get("display_name")) in watch_names
+                        or block.get("block_type") in _EXERCISE_BLOCK_TYPES | {"sparring", "skill"})
+                )
+                if names:
+                    actual.setdefault(key, Counter()).update(names)
+    return [
+        f"{INTRODUCED}: open week {week} {weekday} {' '.join(title)} membership differs from the approved appointment"
+        for key in expected.keys() | actual.keys()
+        if expected.get(key) != actual.get(key)
+        for week, weekday, title in (key,)
+    ]
 
 def _check(structured_plan: Any, source_markdown: str, planning_brief: Any = None) -> list[str]:
     plan = structured_plan if isinstance(structured_plan, dict) else {}

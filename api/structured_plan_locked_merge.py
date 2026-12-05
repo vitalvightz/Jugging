@@ -369,6 +369,25 @@ def _restore_open_plan_tactical_watches(
             if isinstance(block, dict)
             and _normalise(block.get("display_name")) == _normalise(name)
         ]
+        if not targets and entry.get("weekday"):
+            # New open programmes stamp the watch appointment in the approved
+            # weekly spine, so a converter omission can be restored exactly.
+            from fightcamp.weekly_schedule_view import normalize_weekday
+
+            host = next((day for week in plan.get("weeks") or []
+                         if week.get("week_index") == entry.get("week")
+                         for day in week.get("days") or []
+                         if normalize_weekday(day.get("weekday")) == normalize_weekday(entry["weekday"])), None)
+            if host is not None:
+                watch_spec = _LOCKED_CONTENT_SPECS[0]
+                label = f"Week {entry['week']} {entry['weekday']}"
+                session = _new_watch_session(
+                    day_label=label, title=watch_spec.session_title, name=name, watch=watch, spec=watch_spec,
+                )
+                block = _new_watch_block(day_label=label, name=name, watch=watch, spec=watch_spec)
+                session["blocks"].append(block)
+                host.setdefault("sessions", []).append(session)
+                targets = [(session, block)]
         if len(targets) != 1:
             continue
 
