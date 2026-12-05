@@ -308,3 +308,65 @@
 @media (prefers-reduced-motion: no-preference) {
   .option[data-picked] { transition: border-color 120ms ease, background-color 120ms ease; }
 }
+
+/* The day's camp note: one quiet, centred line under the Watch, cut off until
+   tapped open so it never takes more than a line of the page. */
+.campNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  /* Room for the close button on both sides keeps the text truly centred. */
+  padding: 8px 0 8px 32px;
+  border-bottom: 1px solid var(--border-subtle);
+  /* The app's XP gold, darker in light mode for contrast. */
+  color: var(--progress-gold);
+  font-size: var(--type-body-sm);
+  line-height: 1.45;
+  /* Never let the one-line text widen the column it sits in. */
+  contain: inline-size;
+}
+.campNoteText {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  text-transform: none;
+  cursor: pointer;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.campNoteText[data-expanded] { white-space: normal; }
+.campNoteText:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.campNoteLabel {
+  margin-right: 4px;
+  color: inherit;
+  opacity: 0.75;
+  font-family: var(--font-mono);
+  font-size: var(--type-label-sm);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.campNoteClose {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: -2px -4px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 150ms ease, background-color 150ms ease;
+}
+.campNoteClose:hover { opacity: 1; background: var(--bg-surface-alt); }
+.campNoteClose:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; opacity: 1; }
+.campNoteClose svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; }

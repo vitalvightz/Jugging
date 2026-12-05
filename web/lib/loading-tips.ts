@@ -413,3 +413,50 @@ export function buildTipDeck(
   }
   return deck;
 }
+
+/** What today's check-in decided, from the Today command view. */
+export type CampNoteTier = "green" | "modify" | "not_checked_in" | "pull_back" | "stop";
+
+// On a day the check-in holds the athlete back, a general training tip could
+// contradict that advice, so only recovery-minded tips are eligible.
+const HOLD_CATEGORIES: LoadingTipCategory[] = ["injury_safety", "recovery", "sleep", "brain_health"];
+const RECOVERY_DAY_CATEGORIES: LoadingTipCategory[] = ["recovery", "sleep", "nutrition", "hydration", "micronutrients"];
+const PUSHING_CATEGORIES = new Set<LoadingTipCategory>(["training", "combat_performance"]);
+
+function seededRandom(text: string): () => number {
+  let state = 0;
+  for (const char of text) state = (Math.imul(state, 31) + char.charCodeAt(0)) >>> 0;
+  return () => { // mulberry32
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
+  };
+}
+
+/**
+ * The day's one camp note under the Watch. Today's check-in decides what is
+ * safe to say, then the athlete's camp (injury, weight, fight week) narrows it.
+ * The same note all day; each athlete walks their own shuffled order, so no
+ * note repeats until the whole eligible set has shown.
+ */
+export function campNoteFor(
+  intake: PlanRequest | null | undefined,
+  { tier, recoveryDay, day, athleteId }: { tier: CampNoteTier; recoveryDay: boolean; day: string; athleteId: string },
+): LoadingTip | null {
+  const dayMs = Date.parse(`${day}T00:00:00Z`);
+  if (!Number.isFinite(dayMs)) return null;
+  let pool: LoadingTip[];
+  if (tier === "stop" || tier === "pull_back") {
+    pool = LOADING_TIPS.filter((tip) => HOLD_CATEGORIES.includes(tip.category));
+  } else if (recoveryDay) {
+    pool = LOADING_TIPS.filter((tip) => RECOVERY_DAY_CATEGORIES.includes(tip.category));
+  } else {
+    pool = selectLoadingTips(intake, dayMs);
+    if (tier === "modify") pool = pool.filter((tip) => !PUSHING_CATEGORIES.has(tip.category));
+  }
+  if (!pool.length) return null;
+  const order = shuffle(pool, seededRandom(`${athleteId}:${pool.length}`));
+  return order[Math.floor(dayMs / DAY_MS) % order.length];
+}
