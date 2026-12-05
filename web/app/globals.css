@@ -612,6 +612,7 @@ select:focus-visible {
 .plan-summary-title,
 .hero-title,
 .panel h1,
+.settings-heading h1,
 .viewer-panel h2,
 .viewer-panel h3,
 .auth-rail h1 {
@@ -871,6 +872,7 @@ select:focus-visible {
 
 .hero-title,
 .panel h1,
+.settings-heading h1,
 .auth-rail h1 {
   line-height: 0.98;
   letter-spacing: -0.04em;
@@ -878,6 +880,7 @@ select:focus-visible {
 }
 
 .panel h2,
+.settings-card h2.form-section-title,
 .list-card h2,
 .plan-text-panel h2,
 .auth-card h2,
@@ -6224,33 +6227,70 @@ button.mobile-step-rail-item {
 
 .settings-page {
   display: grid;
-  gap: 24px;
-  width: min(100%, 1180px);
+  width: min(100%, 1400px);
   margin-inline: auto;
-  --settings-card-radius: var(--radius-card);
-  --settings-inner-radius: var(--radius-stat);
+  gap: 20px;
+}
+
+.settings-header {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.settings-heading {
+  flex: 1 1 300px;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.settings-heading > * {
+  margin: 0;
+}
+
+.settings-admin-status {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.settings-quick-account {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 4px;
 }
 
 .settings-layout {
   display: grid;
-  grid-template-columns: 232px minmax(0, 1fr);
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
   align-items: start;
+  scroll-margin-top: calc(var(--mobile-nav-clearance, 64px) + 8px);
+}
+
+.settings-main,
+.settings-stack,
+.settings-card,
+.settings-card > * {
   min-width: 0;
 }
 
-.settings-main {
-  display: grid;
-  gap: 24px;
-  min-width: 0;
+.settings-feedback > * {
+  margin-bottom: 12px;
 }
 
 .settings-card {
-  scroll-margin-top: 32px;
-  display: grid;
-  gap: 24px;
-  padding: 24px;
-  border-radius: var(--settings-card-radius);
+  scroll-margin-top: calc(var(--mobile-nav-clearance) + 8px);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: clamp(16px, 2vw, 28px);
 }
 
 .settings-card[hidden] { display: none; }
@@ -6266,7 +6306,7 @@ button.mobile-step-rail-item {
   justify-content: space-between;
   gap: 12px;
   min-height: 52px;
-  padding: 12px 2px;
+  padding: 10px 2px;
   color: var(--text-primary);
   font-weight: 650;
   cursor: pointer;
@@ -6274,9 +6314,9 @@ button.mobile-step-rail-item {
 }
 
 .settings-disclosure > summary::-webkit-details-marker { display: none; }
-.settings-disclosure > summary::after { content: "+"; color: var(--text-secondary); font-size: var(--type-title-md); font-weight: 400; }
+.settings-disclosure > summary::after { content: "+"; color: var(--text-secondary); font-size: 20px; font-weight: 400; }
 .settings-disclosure[open] > summary::after { content: "−"; }
-.settings-disclosure > summary span { margin-left: auto; color: var(--text-muted); font-size: var(--type-meta); font-weight: 400; }
+.settings-disclosure > summary span { margin-left: auto; color: var(--text-muted); font-size: 12px; font-weight: 400; }
 .settings-disclosure > summary:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
 .settings-disclosure-body { display: grid; gap: 16px; padding: 4px 0 16px; }
 
@@ -6285,15 +6325,100 @@ button.mobile-step-rail-item {
   margin-bottom: 0;
 }
 
-.settings-card .appearance-mode-grid {
-  justify-content: start;
+.settings-card-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.settings-card-xs   { grid-column: span 3; }
+.settings-card-sm   { grid-column: span 4; }
+.settings-card-md   { grid-column: span 6; }
+.settings-card-lg   { grid-column: span 8; }
+.settings-card-full { grid-column: 1 / -1; }
+
+.settings-appearance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-block: 12px;
+  border-block: 1px solid var(--border-default);
+}
+
+.settings-appearance .settings-theme-options {
+  width: min(100%, 244px);
+  gap: 4px;
+}
+
+.settings-appearance .settings-theme-options button {
+  display: grid;
+  gap: 6px;
+  padding: 6px;
+}
+
+.settings-theme-preview {
+  --preview-background: #101216;
+  --preview-panel: #252a31;
+  --preview-line: #626774;
+  display: grid;
+  gap: 4px;
+  padding: 6px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  background: var(--preview-background);
+}
+
+.settings-theme-preview[data-mode="light"] {
+  --preview-background: #f4f6f9;
+  --preview-panel: #ffffff;
+  --preview-line: #b1b6c1;
+}
+
+.settings-theme-preview-heading,
+.settings-theme-preview-line {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--preview-line);
+}
+
+.settings-theme-preview-heading {
+  width: 42%;
+}
+
+.settings-theme-preview-panel {
+  height: 14px;
+  border-radius: 3px;
+  background: var(--preview-panel);
+}
+
+.settings-theme-preview-line {
+  width: 66%;
+}
+
+.settings-summary-line {
+  margin: 0;
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  padding: 12px 16px;
+  border-left: 2px solid rgba(181, 18, 43, 0.42);
+  overflow-wrap: anywhere;
+}
+
+.settings-utility-card {
+  max-width: 460px;
+  margin-left: auto;
+  padding: 20px;
 }
 
 .settings-subsection {
   display: grid;
   gap: 16px;
-  padding: 24px;
-  border-radius: var(--settings-inner-radius);
+  padding: 20px;
+  border-radius: var(--radius-support);
   border: 1px solid var(--border-default);
   background: rgba(255, 255, 255, 0.02);
 }
@@ -6308,7 +6433,7 @@ button.mobile-step-rail-item {
 
 .settings-subsection-title {
   margin: 0;
-  font-size: var(--type-body-lg);
+  font-size: 16px;
   font-weight: 600;
   color: var(--text-primary);
   letter-spacing: 0.01em;
@@ -6331,50 +6456,49 @@ button.mobile-step-rail-item {
   position: absolute;
   left: 14px;
   font-family: var(--font-mono), monospace;
-  font-size: var(--type-body);
+  font-size: 14px;
   color: var(--text-secondary);
   pointer-events: none;
 }
 
 .settings-username-field input {
-  padding-left: 32px;
+  padding-left: 30px;
 }
 
-/* Desktop: a sticky rail beside the cards. The stacked layout below 960px
-   turns it into a horizontal chip scroller (see the media queries). */
 .settings-section-nav {
   position: sticky;
-  top: 20px;
-  z-index: 2;
-  display: grid;
-  gap: 4px;
-  padding: 12px;
-  border-radius: var(--settings-inner-radius);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02)),
-    rgba(14, 16, 20, 0.84);
-  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.22);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  top: var(--mobile-nav-clearance, 64px);
+  z-index: 4;
 }
 
-.settings-section-nav-label {
-  margin: 0 0 8px;
-  padding-inline: 8px;
-  font-family: var(--font-mono), monospace;
-  font-size: var(--type-label-xs);
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  line-height: 1;
-  text-transform: uppercase;
-  color: var(--text-muted);
+.settings-section-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 0 12px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-support);
+  background: var(--bg-panel);
+  color: var(--text-secondary);
+  font-size: 13px;
 }
 
-.settings-section-nav-list {
-  display: grid;
-  gap: 4px;
+.settings-section-picker select {
+  flex: 1;
   min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--radius-btn);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.settings-section-nav-label,
+.settings-section-nav-list {
+  display: none;
 }
 
 .settings-section-nav-link {
@@ -6382,31 +6506,59 @@ button.mobile-step-rail-item {
   align-items: center;
   min-height: 44px;
   padding: 8px 12px;
-  border-radius: var(--radius-btn);
-  border: 1px solid transparent;
-  background: transparent;
-  font-family: var(--font-mono), monospace;
-  font-size: var(--type-label-sm);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  border-inline-start: 2px solid transparent;
+  border-radius: 8px;
   color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
   text-decoration: none;
-  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  transition: color var(--transition-fast), background var(--transition-fast);
 }
 
 .settings-section-nav-link:hover,
-.settings-section-nav-link:focus-visible {
+.settings-section-nav-link[aria-current="true"] {
   color: var(--text-primary);
-  border-color: rgba(181, 18, 43, 0.42);
-  background: rgba(181, 18, 43, 0.14);
-  outline: none;
+  background: color-mix(in srgb, var(--text-primary) 5%, transparent);
 }
 
 .settings-section-nav-link[aria-current="true"] {
-  color: var(--text-primary);
-  border-color: rgba(181, 18, 43, 0.55);
-  background: rgba(181, 18, 43, 0.18);
+  border-inline-start-color: var(--brand-red);
+}
+
+.settings-section-nav-link:focus-visible,
+.settings-section-picker select:focus-visible,
+.settings-segmented-control button:focus-visible {
+  outline: 2px solid var(--brand-red);
+  outline-offset: -2px;
+}
+
+@media (min-width: 1400px) {
+  .settings-layout {
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .settings-section-nav {
+    top: 20px;
+  }
+
+  .settings-section-picker { display: none; }
+
+  .settings-section-nav-label {
+    display: block;
+    margin: 0 0 8px;
+    padding-inline: 12px;
+    color: var(--text-muted);
+    font: 600 11px/1.2 var(--font-mono), monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .settings-section-nav-list {
+    display: grid;
+    gap: 2px;
+  }
 }
 
 /* Save controls live with the fields they save; this bar only appears once
@@ -6420,11 +6572,11 @@ button.mobile-step-rail-item {
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 16px;
-  padding: 12px 12px 12px 24px;
-  border-radius: var(--radius-card);
-  border: 1px solid rgba(181, 18, 43, 0.38);
-  background: #101216;
+  gap: 8px 16px;
+  padding: 8px 12px;
+  border-radius: var(--radius-support);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-panel);
   box-shadow: 0 22px 48px rgba(0, 0, 0, 0.42);
   animation: settings-save-bar-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -6432,7 +6584,7 @@ button.mobile-step-rail-item {
 .settings-save-bar-text {
   margin: 0;
   font-family: var(--font-mono), monospace;
-  font-size: var(--type-label-sm);
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -6442,7 +6594,7 @@ button.mobile-step-rail-item {
 .settings-save-bar-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 @keyframes settings-save-bar-in {
@@ -6468,28 +6620,39 @@ button.mobile-step-rail-item {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding-top: 4px;
+  gap: 4px 12px;
 }
 
 .settings-account-actions-status {
   margin: 0;
   color: var(--text-muted);
-  font-size: var(--type-body-sm);
+  font-size: 13px;
 }
 
 .settings-account-actions-buttons {
-  margin: 0;
+  margin: 0 0 0 auto;
   justify-content: flex-end;
+}
+
+.settings-page .settings-account-actions-buttons .cta:disabled {
+  border-color: var(--border-default);
+  background: var(--bg-surface);
+  box-shadow: none;
+  color: var(--text-muted);
+  opacity: 1;
 }
 
 .settings-stack {
   display: grid;
-  gap: 24px;
 }
 
+.settings-profile-fields,
 .settings-identity-grid {
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+}
+
+.settings-profile-fields > .avatar-editor-row {
+  grid-column: 1 / -1;
 }
 
 .settings-password-grid {
@@ -6530,8 +6693,8 @@ button.mobile-step-rail-item {
   justify-content: space-between;
   gap: 16px;
   min-height: 64px;
-  padding: 12px 16px;
-  border-radius: var(--radius-card);
+  padding: 14px 16px;
+  border-radius: 18px;
   border: 1px solid var(--border-default);
   background: rgba(255, 255, 255, 0.02);
   color: var(--text-primary);
@@ -6549,7 +6712,7 @@ button.mobile-step-rail-item {
   height: 24px;
   margin: 0;
   appearance: none;
-  border-radius: var(--radius-pill);
+  border-radius: 999px;
   border: 1px solid var(--border-default);
   background: rgba(255, 255, 255, 0.08);
   cursor: pointer;
@@ -6591,23 +6754,21 @@ button.mobile-step-rail-item {
 
 .settings-toggle-detail {
   color: var(--text-secondary);
-  font-size: var(--type-body-sm);
+  font-size: 13px;
   line-height: 1.35;
 }
 
 .settings-action-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+  margin: 0;
 }
 
 .settings-coming-soon {
   margin: 0;
   max-width: 760px;
-  padding: 12px;
+  padding: 12px 14px;
   border-left: 2px solid rgba(181, 18, 43, 0.42);
   color: var(--text-secondary);
-  font-size: var(--type-body-sm);
+  font-size: 13px;
   line-height: 1.5;
   background: rgba(255, 255, 255, 0.02);
 }
@@ -6615,37 +6776,38 @@ button.mobile-step-rail-item {
 .settings-segmented-control {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  padding: 4px;
-  border-radius: var(--radius-stat);
+  gap: 3px;
+  padding: 3px;
+  border-radius: var(--radius-btn);
   border: 1px solid var(--border-default);
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--bg-surface);
 }
 
 .settings-segmented-control button {
   min-height: 44px;
+  padding: 6px 10px;
   border: 1px solid transparent;
-  border-radius: var(--radius-btn);
+  border-radius: 6px;
   background: transparent;
   color: var(--text-secondary);
-  font-family: var(--font-mono), monospace;
-  font-size: var(--type-label-sm);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
 }
 
-.settings-segmented-control button:hover,
-.settings-segmented-control button:focus-visible,
-.settings-segmented-control .settings-segment-active {
-  border-color: rgba(181, 18, 43, 0.36);
-  background: rgba(181, 18, 43, 0.12);
+.settings-segmented-control button:hover {
   color: var(--text-primary);
-  outline: none;
+}
+
+.settings-segmented-control button[aria-checked="true"] {
+  border-color: var(--border-strong);
+  background: color-mix(in srgb, var(--text-primary) 7%, transparent);
+  color: var(--text-primary);
 }
 
 .settings-template-grid {
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
 }
 
 .settings-template-grid textarea {
@@ -6659,130 +6821,119 @@ button.mobile-step-rail-item {
   opacity: 0.58;
 }
 
-@media (max-width: 960px) {
-  .settings-layout {
-    /* minmax(0, …) — an auto minimum would let the chip scroller's content
-       push the whole column past the viewport. */
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
+.settings-utility-card .plan-summary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Keep actions compact even where the global mobile layout stacks buttons. */
+.settings-page :is(
+  .settings-card-header-row,
+  .settings-subsection-actions,
+  .settings-account-actions-buttons,
+  .settings-save-bar-actions,
+  .pwa-install-actions,
+  .settings-push-row
+) :is(.cta, .secondary-button, .ghost-button) {
+  width: auto;
+  min-height: 44px;
+  padding-inline: 12px;
+  font-size: var(--type-body-sm);
+}
+
+.settings-page :is(.settings-subsection-actions, .settings-account-actions-buttons, .settings-action-row) {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.settings-card .settings-toggle-row {
+  min-height: 60px;
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--border-default);
+  border-radius: 0;
+  background: transparent;
+}
+
+.settings-card .settings-push-row {
+  flex-wrap: wrap;
+}
+
+.settings-push-row > span {
+  flex: 1 1 190px;
+}
+
+.settings-card .pwa-install-panel {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.settings-card .pwa-install-mark {
+  width: 44px;
+  height: 44px;
+}
+
+.settings-card .settings-disclosure-body > .settings-subsection {
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid var(--border-default);
+  border-radius: 0;
+  background: transparent;
+}
+
+@media (min-width: 1100px) {
+  .settings-profile-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  /* Stacked layout: the rail becomes a one-line chip scroller so it costs a
-     single row of height instead of a block of the first screen. */
-  .settings-section-nav {
-    position: static;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-    padding: 12px;
-    border-radius: var(--radius-stat);
-    box-shadow: none;
+  .settings-card .settings-toggle-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
   }
-
-  .settings-section-nav-label {
-    margin: 0;
-    padding-inline: 0;
-    flex: 0 0 auto;
-  }
-
-  .settings-section-nav-list {
-    display: flex;
-    gap: 8px;
-    min-width: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-    scroll-snap-type: x proximity;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 2px;
-  }
-
-  .settings-section-nav-list::-webkit-scrollbar {
-    display: none;
-  }
-
-  .settings-section-nav-link {
-    flex: 0 0 auto;
-    min-height: 44px;
-    padding: 8px 12px;
-    border-radius: var(--radius-btn);
-    border-color: rgba(255, 255, 255, 0.07);
-    background: rgba(255, 255, 255, 0.03);
-    white-space: nowrap;
-    scroll-snap-align: start;
-  }
-
-  /* Anchor jumps must clear the floating nav toggle pinned to the top edge. */
-  .settings-card {
-    scroll-margin-top: calc(var(--mobile-nav-clearance) + 8px);
-  }
-
 }
 
 @media (max-width: 720px) {
-  .settings-section-nav {
-    display: grid;
-    gap: 8px;
-    padding: 12px;
-  }
+  .settings-page { gap: 14px; }
 
-  .settings-section-nav-link {
-    min-height: 44px;
-    font-size: var(--type-label-sm);
-    letter-spacing: 0.08em;
-  }
-
-  .settings-subsection {
-    padding: 16px;
-  }
-
-  .settings-card {
-    gap: 24px;
-    padding: 16px;
-    border-radius: var(--radius-card);
-  }
-
-  /* The athlete sync card costs most of the first screen on a phone and repeats
-     the "last saved" line the account card now carries. The admin profile card
-     shares the .status-card markup but is not a duplicate, so it stays. */
-  .settings-sync-card {
-    display: none;
-  }
-
-  .settings-account-actions {
-    justify-content: stretch;
-  }
-
-  .settings-account-actions-status {
-    order: 2;
-  }
-
-  .settings-account-actions-buttons {
+  .settings-appearance .settings-theme-options {
     width: 100%;
-    order: 1;
   }
 
-  /* Full-width above the tab bar: on a phone the bar is the save affordance. */
+  .settings-header {
+    gap: 6px;
+    padding-bottom: 4px;
+  }
+
+  .settings-disclosure > summary > span {
+    order: 3;
+    flex-basis: 100%;
+    margin: 0;
+  }
+
+  .settings-disclosure > summary {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+
+  .settings-subsection { padding: 12px; }
+
+  .settings-utility-card {
+    max-width: none;
+    margin-left: 0;
+  }
+
   .settings-save-bar {
     right: calc(12px + var(--safe-area-right));
     left: calc(12px + var(--safe-area-left));
     bottom: calc(var(--mobile-tab-bar-clearance) + 12px);
     justify-content: space-between;
-    gap: 12px;
-    padding: 12px 12px 12px 12px;
-  }
-
-  .settings-save-bar-text {
-    flex: 1 1 100%;
-    font-size: var(--type-label-xs);
   }
 
   .settings-save-bar-actions {
-    flex: 1 1 auto;
-  }
-
-  .settings-save-bar-actions .cta {
-    flex: 1 1 auto;
+    margin-inline-start: auto;
   }
 }
 
@@ -10011,6 +10162,7 @@ html[data-theme="light"] .today-injury-other-warning {
 
   .hero-title,
   .panel h1,
+  .settings-heading h1,
   .auth-rail h1 {
     font-size: 30px;
   }
@@ -10409,32 +10561,18 @@ html[data-theme="light"] .today-injury-other-warning {
 /* Horizontal row: circle on left, actions on right */
 .avatar-editor-row {
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
+  justify-items: start;
   align-items: center;
-  gap: 24px;
-  padding: 16px;
-  border-radius: var(--settings-inner-radius, 18px);
-  border: 1px solid var(--border-default);
-  background: rgba(255, 255, 255, 0.02);
-}
-
-/* Action stack to the right of the circle */
-.avatar-editor-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+}
+
+.avatar-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 6px;
   min-width: 0;
-  padding-top: 0;
-}
-
-.avatar-upload-btn {
-  width: 100%;
-}
-
-/* With no photo saved there is no Remove button, so upload takes the full row
-   instead of leaving a dead column beside it. */
-.avatar-editor-actions > .avatar-upload-btn:only-of-type {
-  grid-column: 1 / -1;
 }
 
 /* Clickable trigger button — resets browser button styling */
@@ -10454,8 +10592,8 @@ html[data-theme="light"] .today-injury-other-warning {
 .avatar-upload-circle {
   position: relative;
   flex-shrink: 0;
-  width: 100px;
-  height: 100px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   background: linear-gradient(135deg, rgba(181, 18, 43, 0.22), rgba(181, 18, 43, 0.08));
   border: 1.5px solid rgba(181, 18, 43, 0.35);
@@ -10506,31 +10644,6 @@ html[data-theme="light"] .today-injury-other-warning {
 /* "Use URL instead" toggle link-style button */
 
 /* URL input field */
-.avatar-url-field {
-  grid-column: 1 / -1;
-  max-width: none;
-}
-
-.avatar-editor-actions > .ghost-button,
-.avatar-editor-actions > .secondary-button {
-  width: 100%;
-}
-
-/* Keep legacy preview-img and preview-initials classes — used by avatar-upload-circle */
-@media (max-width: 720px) {
-  .avatar-editor-row {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    gap: 16px;
-    padding: 16px;
-  }
-
-  /* Keep photo actions side by side so the editor stays one screen-block tall. */
-  .avatar-editor-actions {
-    width: 100%;
-  }
-}
-
 .avatar-preview-img {
   width: 100%;
   height: 100%;
@@ -13759,134 +13872,6 @@ html[data-theme="light"] .gi-notes-toggle:hover {
   }
 }
 
-.appearance-mode-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
-}
-
-.appearance-mode-card {
-  display: grid;
-  gap: 12px;
-  padding: 16px;
-  border-radius: var(--radius-card);
-  border: 1px solid var(--border-default);
-  background: linear-gradient(180deg, rgba(20, 22, 27, 0.98), rgba(15, 17, 21, 0.98));
-  text-align: left;
-  color: var(--text-primary);
-  cursor: pointer;
-  box-shadow: var(--shadow-support);
-}
-
-.appearance-mode-card:hover {
-  border-color: var(--border-strong);
-  transform: translateY(-1px);
-}
-
-.appearance-mode-card-active {
-  border-color: rgba(181, 18, 43, 0.34);
-  box-shadow: inset 0 0 0 1px rgba(181, 18, 43, 0.12), 0 14px 28px rgba(181, 18, 43, 0.12);
-}
-
-.appearance-mode-preview {
-  position: relative;
-  min-height: 108px;
-  border-radius: var(--radius-card);
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.appearance-mode-preview::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-
-.appearance-mode-preview-header,
-.appearance-mode-preview-panel,
-.appearance-mode-preview-line {
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  border-radius: var(--radius-pill);
-}
-
-.appearance-mode-preview-header {
-  top: 14px;
-  height: 11px;
-  right: 50%;
-}
-
-.appearance-mode-preview-panel {
-  top: 34px;
-  height: 34px;
-  border-radius: var(--radius-btn);
-}
-
-.appearance-mode-preview-line {
-  top: 78px;
-  height: 8px;
-  right: 28%;
-}
-
-.appearance-mode-preview-line-short {
-  top: 92px;
-  right: 44%;
-}
-
-.appearance-mode-preview-dark {
-  background:
-    radial-gradient(circle at top left, rgba(181, 18, 43, 0.18), transparent 34%),
-    radial-gradient(circle at bottom right, rgba(181, 18, 43, 0.12), transparent 28%),
-    linear-gradient(180deg, #111317 0%, #0d0f13 100%);
-}
-
-.appearance-mode-preview-dark::before {
-  background-image: linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: 22px 22px;
-  opacity: 0.3;
-}
-
-.appearance-mode-preview-dark .appearance-mode-preview-header,
-.appearance-mode-preview-dark .appearance-mode-preview-line,
-.appearance-mode-preview-dark .appearance-mode-preview-line-short {
-  background: rgba(255, 255, 255, 0.12);
-}
-
-.appearance-mode-preview-dark .appearance-mode-preview-panel {
-  background: linear-gradient(180deg, rgba(30, 34, 40, 0.94), rgba(19, 22, 27, 0.98));
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.appearance-mode-copy {
-  display: grid;
-  gap: 8px;
-}
-
-.appearance-mode-title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.appearance-mode-title,
-.appearance-mode-description {
-  margin: 0;
-}
-
-.appearance-mode-title {
-  font-size: var(--type-body-lg);
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.appearance-mode-description {
-  color: var(--text-secondary);
-  font-size: var(--type-body);
-  line-height: 1.5;
-}
-
 /* The shared brand asset is flat white. In the light workspace sidebar, invert
    only the mark so it retains the same contrast as the previous red wordmark. */
 html[data-theme="light"] .sidebar-brand-logo {
@@ -13947,8 +13932,7 @@ html[data-theme="light"] .field select,
 html[data-theme="light"] .field .custom-select-trigger,
 html[data-theme="light"] .readonly-field,
 html[data-theme="light"] .checkbox-card,
-html[data-theme="light"] .equipment-tile,
-html[data-theme="light"] .appearance-mode-card {
+html[data-theme="light"] .equipment-tile {
   border-color: var(--border-default);
   background: linear-gradient(180deg, rgba(251, 253, 255, 0.98), rgba(247, 249, 252, 0.98));
   color: var(--text-primary);
@@ -14164,14 +14148,6 @@ html[data-theme="light"] .loading-stage1-preview-chip {
   color: var(--brand-red);
 }
 
-html[data-theme="light"] .settings-section-nav {
-  border-color: rgba(68, 69, 72, 0.14);
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(246, 248, 251, 0.74)),
-    rgba(249, 251, 254, 0.92);
-  box-shadow: 0 18px 36px rgba(63, 64, 67, 0.12);
-}
-
 /* The default pill is dark-on-dark; in light mode it has to invert or it reads
    as a disabled block sitting on white. */
 html[data-theme="light"] .password-toggle {
@@ -14186,32 +14162,9 @@ html[data-theme="light"] .password-toggle:focus-visible {
   color: var(--brand-red);
 }
 
-html[data-theme="light"] .settings-section-nav-label {
-  color: #696a6d;
-}
-
-html[data-theme="light"] .settings-section-nav-link {
-  color: #494a4d;
-}
-
-html[data-theme="light"] .settings-section-nav-link:hover,
-html[data-theme="light"] .settings-section-nav-link:focus-visible,
-html[data-theme="light"] .settings-section-nav-link[aria-current="true"] {
-  border-color: rgba(189, 16, 32, 0.2);
-  background: rgba(189, 16, 32, 0.08);
-  color: var(--brand-red);
-}
-
-@media (max-width: 960px) {
-  html[data-theme="light"] .settings-section-nav-link {
-    border-color: rgba(68, 69, 72, 0.12);
-    background: rgba(255, 255, 255, 0.58);
-  }
-}
-
 html[data-theme="light"] .settings-save-bar {
-  border-color: rgba(189, 16, 32, 0.24);
-  background: #ffffff;
+  border-color: var(--border-strong);
+  background: var(--bg-panel);
   box-shadow: 0 22px 44px rgba(63, 64, 67, 0.18);
 }
 
@@ -14227,33 +14180,6 @@ html[data-theme="light"] .plan-dialog {
   border-color: rgba(68, 69, 72, 0.16);
   background: linear-gradient(180deg, rgba(250, 252, 255, 0.98), rgba(240, 242, 245, 0.98));
   box-shadow: 0 24px 54px rgba(63, 64, 67, 0.18);
-}
-
-/* Light theme refinement: calmer editorial paper treatment with restrained accents. */
-.appearance-mode-preview-light {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0) 36%),
-    linear-gradient(180deg, #fbfcfd 0%, #f1f3f6 100%);
-}
-
-.appearance-mode-preview-light::before {
-  background-image:
-    linear-gradient(rgba(40, 46, 56, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(40, 46, 56, 0.025) 1px, transparent 1px);
-  background-size: 24px 24px;
-  opacity: 0.22;
-}
-
-.appearance-mode-preview-light .appearance-mode-preview-header,
-.appearance-mode-preview-light .appearance-mode-preview-line,
-.appearance-mode-preview-light .appearance-mode-preview-line-short {
-  background: rgba(80, 81, 84, 0.16);
-}
-
-.appearance-mode-preview-light .appearance-mode-preview-panel {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(243, 245, 248, 0.98));
-  border: 1px solid rgba(68, 69, 72, 0.1);
-  box-shadow: 0 12px 30px rgba(20, 24, 34, 0.08);
 }
 
 html[data-theme="light"] {
@@ -14496,16 +14422,10 @@ html[data-theme="light"] .field textarea,
 html[data-theme="light"] .field select,
 html[data-theme="light"] .field .custom-select-trigger,
 html[data-theme="light"] .readonly-field,
-html[data-theme="light"] .checkbox-card,
-html[data-theme="light"] .appearance-mode-card {
+html[data-theme="light"] .checkbox-card {
   border-color: var(--border-default);
   background: rgba(255, 255, 255, 0.97);
   color: var(--text-primary);
-}
-
-html[data-theme="light"] .appearance-mode-card-active {
-  border-color: rgba(189, 16, 32, 0.14);
-  box-shadow: inset 0 0 0 1px rgba(189, 16, 32, 0.08);
 }
 
 html[data-theme="light"] .overview-command-shell::before {
@@ -14896,13 +14816,6 @@ html[data-theme="light"] .settings-toggle-row,
 html[data-theme="light"] .settings-segmented-control,
 html[data-theme="light"] .settings-coming-soon {
   border-color: rgba(80, 81, 84, 0.1);
-}
-
-html[data-theme="light"] .settings-segmented-control button:hover,
-html[data-theme="light"] .settings-segmented-control button:focus-visible,
-html[data-theme="light"] .settings-segmented-control .settings-segment-active {
-  border-color: rgba(189, 16, 32, 0.2);
-  background: rgba(189, 16, 32, 0.08);
 }
 
 /* Today uses custom dark cards; keep light mode explicit so it cannot regress. */
@@ -16795,7 +16708,7 @@ body[data-pwa-install-sheet="open"] {
   justify-content: flex-end;
 }
 
-.pwa-install-actions .cta {
+.pwa-install-actions .secondary-button {
   min-height: 44px;
   white-space: nowrap;
 }
@@ -16979,7 +16892,7 @@ body[data-pwa-install-sheet="open"] {
     grid-column: 1 / -1;
   }
 
-  .pwa-install-actions .cta {
+  .pwa-install-actions .secondary-button {
     width: 100%;
   }
 

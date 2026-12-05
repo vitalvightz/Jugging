@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
+import { useAppSession } from "@/components/auth-provider";
 
 import {
   applyPerfQueryFlag,
@@ -25,16 +26,25 @@ function usePerfEnabled(): boolean {
   return enabled;
 }
 
-/** Mounted once in the root layout; renders nothing unless switched on. */
-export function PerfDiagnostics() {
+/** The recorder and the Settings switch share the same account permission. */
+export function PerfDiagnostics({
+  placement = "recorder",
+}: Readonly<{ placement?: "recorder" | "settings" }> = {}) {
+  const { me, session } = useAppSession();
+  if (!session || !(me?.speed_report_allowed || me?.effective_admin)) return null;
+
+  return placement === "settings" ? <PerfDiagnosticsToggle /> : <ActivePerfDiagnostics />;
+}
+
+function ActivePerfDiagnostics() {
   return usePerfEnabled() ? <PerfRecorder /> : null;
 }
 
 /** Settings switch: the installed iPhone app has no address bar for `?perf=1`. */
-export function PerfDiagnosticsToggle() {
+function PerfDiagnosticsToggle() {
   const enabled = usePerfEnabled();
   return (
-    <button type="button" className="ghost-button" aria-pressed={enabled} onClick={() => setPerfDiagnosticsEnabled(!enabled)}>
+    <button type="button" className="action-utility" aria-pressed={enabled} onClick={() => setPerfDiagnosticsEnabled(!enabled)}>
       {enabled ? "Speed report: on" : "Speed report: off"}
     </button>
   );

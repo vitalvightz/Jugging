@@ -469,7 +469,7 @@ export function InstallUnlxck({ variant = "panel" }: { variant?: "panel" | "inli
           </p>
         </div>
         <div className="pwa-install-actions">
-          <button ref={triggerRef} type="button" className="cta" onClick={() => void handleInstall()}>
+          <button ref={triggerRef} type="button" className="secondary-button" onClick={() => void handleInstall()}>
             {canPromptInstall ? "Install UNLXCK" : inInstagram ? "View browser steps" : "View iPhone steps"}
           </button>
         </div>

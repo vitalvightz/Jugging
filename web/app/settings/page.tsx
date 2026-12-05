@@ -3,7 +3,7 @@ import { AnalyticsPreference } from "@/components/analytics-preference";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { PerfDiagnosticsToggle } from "@/components/perf-diagnostics";
+import { PerfDiagnostics } from "@/components/perf-diagnostics";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 
@@ -149,22 +149,10 @@ const ADMIN_SETTINGS_SECTIONS: SettingsSection[] = [
   { id: "send-feedback", label: "Send feedback" },
 ];
 
-const APPEARANCE_OPTIONS: Array<{
-  value: AppearanceMode;
-  label: string;
-  description: string;
-}> = [
-  {
-    value: "dark",
-    label: "Dark",
-    description: "Higher contrast workspace.",
-  },
-  {
-    value: "light",
-    label: "Light",
-    description: "Brighter workspace.",
-  },
-];
+const APPEARANCE_OPTIONS = [
+  { value: "dark", label: "Dark" },
+  { value: "light", label: "Light" },
+] as const satisfies ReadonlyArray<{ value: AppearanceMode; label: string }>;
 
 const DEFAULT_PROGRAMME_CONTROLS: ProgrammeControls = {
   injuryFiltering: "strict",
@@ -215,10 +203,10 @@ function formatNextAvailable(iso: string | null | undefined): string | null {
   return formatAppDate(iso);
 }
 
-function formatDateTime(iso: string | null | undefined): string {
-  if (!iso) return "Not saved yet";
+function formatDateTime(iso: string | null | undefined): string | null {
+  if (!iso) return null;
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "Not saved yet";
+  if (Number.isNaN(date.getTime())) return null;
   return formatAppDateTime(iso);
 }
 
@@ -925,7 +913,7 @@ export default function SettingsPage() {
           <div className="avatar-editor-actions">
             <button
               type="button"
-              className="secondary-button avatar-upload-btn"
+              className="action-utility"
               onClick={() => fileInputRef.current?.click()}
               disabled={isAvatarProcessing}
             >
@@ -935,29 +923,13 @@ export default function SettingsPage() {
             {hasAvatar ? (
               <button
                 type="button"
-                className="ghost-button danger-button"
+                className="action-utility danger-button"
                 onClick={handleRemoveAvatar}
                 disabled={isAvatarProcessing}
               >
                 Remove
               </button>
             ) : null}
-
-            <div className="field avatar-url-field">
-              <label htmlFor="settingsAvatarUrl">Or paste image URL</label>
-              <input
-                id="settingsAvatarUrl"
-                type="url"
-                value={urlInputValue}
-                onChange={(event) => {
-                  setUrlInputValue(event.target.value);
-                  setAvatarUrl(event.target.value);
-                }}
-                maxLength={AVATAR_URL_MAX}
-                placeholder="https://example.com/photo.jpg"
-                disabled={isAvatarProcessing}
-              />
-            </div>
           </div>
         </div>
       </>
@@ -967,7 +939,23 @@ export default function SettingsPage() {
   function renderAccountControls() {
     return (
       <>
-        <div className="form-grid settings-identity-grid">
+        <div className="form-grid settings-profile-fields">
+          {renderAvatarEditor()}
+          <div className="field">
+            <label htmlFor="settingsAvatarUrl">Or paste image URL</label>
+            <input
+              id="settingsAvatarUrl"
+              type="url"
+              value={urlInputValue}
+              onChange={(event) => {
+                setUrlInputValue(event.target.value);
+                setAvatarUrl(event.target.value);
+              }}
+              maxLength={AVATAR_URL_MAX}
+              placeholder="https://example.com/photo.jpg"
+              disabled={isAvatarProcessing}
+            />
+          </div>
           <div className="field">
             <label htmlFor="settingsFullName">Name</label>
             <input
@@ -1035,7 +1023,7 @@ export default function SettingsPage() {
                       ? "Confirm date of birth"
                       : "Update date of birth"}
                 </button>
-                <button type="button" className="ghost-button" onClick={cancelDateOfBirthEdit}>
+                <button type="button" className="action-utility" onClick={cancelDateOfBirthEdit}>
                   Cancel
                 </button>
               </div>
@@ -1062,7 +1050,7 @@ export default function SettingsPage() {
               {dateOfBirthMessage ? <p className="success-text">{dateOfBirthMessage}</p> : null}
               {dateOfBirthError ? <p className="error-text">{dateOfBirthError}</p> : null}
               <div className="form-actions settings-subsection-actions">
-                <button type="button" className="ghost-button" onClick={beginDateOfBirthEdit}>
+                <button type="button" className="action-utility" onClick={beginDateOfBirthEdit}>
                   Change date of birth
                 </button>
               </div>
@@ -1116,7 +1104,7 @@ export default function SettingsPage() {
             {currentUsername && usernameDraft.trim().toLowerCase() !== currentUsername.toLowerCase() ? (
               <button
                 type="button"
-                className="ghost-button"
+                className="action-utility"
                 onClick={() => {
                   setUsernameDraft(currentUsername);
                   setUsernameError(null);
@@ -1189,7 +1177,7 @@ export default function SettingsPage() {
             >
               {isPasswordPending ? "Updating..." : "Update password"}
             </button>
-            <Link href="/forgot-password" className="ghost-button">
+            <Link href="/forgot-password" className="action-utility">
               Forgot password?
             </Link>
           </div>
@@ -1198,44 +1186,32 @@ export default function SettingsPage() {
           </div>
         </details>
 
-        <div className="settings-subsection">
-          <div className="settings-subsection-header">
-            <h3 className="settings-subsection-title">Appearance</h3>
-          </div>
-          <div className="appearance-mode-grid" role="radiogroup" aria-label="Workspace theme">
-            {APPEARANCE_OPTIONS.map((option) => {
-              const isSelected = appearanceMode === option.value;
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={isSelected}
-                  className={`appearance-mode-card ${isSelected ? "appearance-mode-card-active" : ""}`.trim()}
-                  onClick={async () => {
-                    if (appearanceMode === option.value || isPending) {
-                      return;
-                    }
-                    setAppearanceMode(option.value);
-                    previewAppearanceMode(option.value);
-                    await saveAppearanceMode(option.value);
-                  }}
-                >
-                  <span className={`appearance-mode-preview appearance-mode-preview-${option.value}`} aria-hidden="true">
-                    <span className="appearance-mode-preview-header" />
-                    <span className="appearance-mode-preview-panel" />
-                    <span className="appearance-mode-preview-line" />
-                    <span className="appearance-mode-preview-line appearance-mode-preview-line-short" />
-                  </span>
-                  <span className="appearance-mode-copy">
-                    <span className="appearance-mode-title-row">
-                      <span className="appearance-mode-title">{option.label}</span>
-                    </span>
-                    <span className="appearance-mode-description">{option.description}</span>
-                  </span>
-                </button>
-              );
-            })}
+        <div className="settings-appearance">
+          <h3 className="settings-subsection-title">Appearance</h3>
+          <div className="settings-segmented-control settings-theme-options" role="radiogroup" aria-label="Workspace theme">
+            {APPEARANCE_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                role="radio"
+                aria-checked={appearanceMode === option.value}
+                onClick={async () => {
+                  if (appearanceMode === option.value || isPending) {
+                    return;
+                  }
+                  setAppearanceMode(option.value);
+                  previewAppearanceMode(option.value);
+                  await saveAppearanceMode(option.value);
+                }}
+              >
+                <span className="settings-theme-preview" data-mode={option.value} aria-hidden="true">
+                  <span className="settings-theme-preview-heading" />
+                  <span className="settings-theme-preview-panel" />
+                  <span className="settings-theme-preview-line" />
+                </span>
+                {option.label}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -1243,11 +1219,11 @@ export default function SettingsPage() {
 
         <div ref={accountActionsRef} className="settings-account-actions">
           <p className="settings-account-actions-status" aria-live="polite">
-            {hasUnsavedAccountChanges ? "Unsaved changes to your name or photo." : `Last saved ${lastUpdatedLabel}`}
+            {hasUnsavedAccountChanges ? "Unsaved changes to your name or photo." : lastUpdatedLabel ? `Last saved ${lastUpdatedLabel}` : "Not saved yet"}
           </p>
           <div className="form-actions settings-account-actions-buttons">
             {hasUnsavedAccountChanges ? (
-              <button type="button" className="ghost-button" onClick={handleDiscardAccountChanges} disabled={isPending}>
+              <button type="button" className="action-utility" onClick={handleDiscardAccountChanges} disabled={isPending}>
                 Discard
               </button>
             ) : null}
@@ -1273,7 +1249,6 @@ export default function SettingsPage() {
             <p className="kicker">Account</p>
             <h2 className="form-section-title">Profile and sign-in</h2>
           </div>
-          {renderAvatarEditor()}
           {renderAccountControls()}
         </article>
 
@@ -1320,18 +1295,18 @@ export default function SettingsPage() {
         </article>
 
         <article id="privacy" className="step-card settings-card" hidden={activeSection !== "privacy"}>
-          <AnalyticsPreference />
           <div className="form-section-header">
             <p className="kicker">Privacy</p>
             <h2 className="form-section-title">Data and consent</h2>
           </div>
+          <AnalyticsPreference />
           {/* "Account required data only" was not true: UNLXCK processes
               injuries, readiness and bodyweight, which is special-category
               health data. The summary now states the actual consent record. */}
           <div className="settings-profile-summary-grid">
             <SettingsSummaryItem label="Terms of Use" value={termsSummary(me)} />
             <SettingsSummaryItem label="Health-data consent" value={healthConsentSummary(me)} />
-            <SettingsSummaryItem label="Last profile update" value={lastUpdatedLabel} />
+            <SettingsSummaryItem label="Last profile update" value={lastUpdatedLabel ?? "Not saved yet"} />
             <SettingsSummaryItem label="Detected time zone" value={detectedTimeZone} />
           </div>
           <p className="muted">{consentCopy.privacySummary}</p>
@@ -1367,7 +1342,7 @@ export default function SettingsPage() {
           <div className="plan-summary-actions settings-action-row">
             <button
               type="button"
-              className="ghost-button"
+              className="action-utility"
               onClick={() => void toggleHealthConsent(!healthConsentGranted)}
               disabled={isConsentSaving}
             >
@@ -1378,11 +1353,11 @@ export default function SettingsPage() {
                   : "Give health-data consent"}
             </button>
             {deletionRequestHref ? (
-              <a className="ghost-button" href={deletionRequestHref}>
+              <a className="action-utility" href={deletionRequestHref}>
                 Request account & data deletion
               </a>
             ) : null}
-            <button type="button" className="ghost-button" onClick={() => void signOut()}>
+            <button type="button" className="action-utility" onClick={() => void signOut()}>
               Sign out
             </button>
           </div>
@@ -1426,7 +1401,6 @@ export default function SettingsPage() {
             <p className="kicker">Admin Account</p>
             <h2 className="form-section-title">Profile and sign-in</h2>
           </div>
-          {renderAvatarEditor()}
           {renderAccountControls()}
         </article>
 
@@ -1473,7 +1447,8 @@ export default function SettingsPage() {
                   <button
                     key={value}
                     type="button"
-                    className={programmeControls.injuryFiltering === value ? "settings-segment-active" : ""}
+                    role="radio"
+                    aria-checked={programmeControls.injuryFiltering === value}
                     onClick={() => updateProgrammeControls({ ...programmeControls, injuryFiltering: value })}
                   >
                     {value}
@@ -1491,7 +1466,8 @@ export default function SettingsPage() {
                   <button
                     key={value}
                     type="button"
-                    className={programmeControls.fatigueAdjustment === value ? "settings-segment-active" : ""}
+                    role="radio"
+                    aria-checked={programmeControls.fatigueAdjustment === value}
                     onClick={() => updateProgrammeControls({ ...programmeControls, fatigueAdjustment: value })}
                   >
                     {value}
@@ -1569,7 +1545,7 @@ export default function SettingsPage() {
             <SettingsSummaryItem label="Failed payments" value="None" />
           </div>
           <div className="plan-summary-actions settings-action-row">
-            <button type="button" className="ghost-button" onClick={() => void signOut()}>
+            <button type="button" className="action-utility" onClick={() => void signOut()}>
               Sign out
             </button>
           </div>
@@ -1602,41 +1578,39 @@ export default function SettingsPage() {
 
   return (
     <RequireAuth>
-      <section className="panel settings-page">
-        <div className="section-heading">
-          <div className="athlete-motion-slot athlete-motion-header">
-            <p className="kicker">{t("settings")}</p>
+      <section className="settings-page">
+        <header className="settings-header athlete-motion-slot athlete-motion-header">
+          <div className="settings-heading">
             <h1>{coachSettings ? t("settings") : isAdmin ? t("adminSettings") : t("athleteSettings")}</h1>
-            {!coachSettings ? <p className="muted">
-              {isAdmin ? t("adminSettingsSummary") : t("athleteSettingsSummary")}
-            </p> : null}
-            {/* Account controls that the phone avatar button leads here for. */}
-            <div className="sidebar-user-actions settings-quick-account">
-              <Link href={pathname.startsWith("/coach/") ? "/coach/invitations" : "/settings/coach-access"} className="ghost-button">Coach access</Link>
-              {isAdmin ? <Link href="/coach" className="ghost-button">Coach workspace</Link> : null}
-              {shouldShowAdminPanelLink(me?.profile.role) ? (
-                <Link href="/admin" className="ghost-button">{tNav("adminPanel")}</Link>
-              ) : null}
-              <button type="button" className="ghost-button" onClick={() => void signOut()}>
-                {tNav("signOut")}
-              </button>
-              <PerfDiagnosticsToggle />
-            </div>
+            {!coachSettings ? (
+              <p className="muted">{isAdmin ? t("adminSettingsSummary") : t("athleteSettingsSummary")}</p>
+            ) : null}
+            {isAdmin ? (
+              <p className="muted settings-admin-status">
+                {t("adminProfile")} · {professionalStatusLabel} · {me.profile.email || t("unavailable")}
+              </p>
+            ) : null}
           </div>
-          <div
-            className={`status-card athlete-motion-slot athlete-motion-status${isAdmin ? "" : " settings-sync-card"}`}
-          >
-            <p className="status-label">{isAdmin ? t("adminProfile") : t("profileSync")}</p>
-            <h2 className="plan-summary-title">{isAdmin ? professionalStatusLabel : t("savedAccount")}</h2>
-            <p className="muted">{isAdmin ? me?.profile.email || t("unavailable") : t("lastUpdated", { time: lastUpdatedLabel })}</p>
+          <div className="settings-quick-account">
+            <Link href={pathname.startsWith("/coach/") ? "/coach/invitations" : "/settings/coach-access"} className="action-utility">
+              Coach access
+            </Link>
+            {isAdmin ? <Link href="/coach" className="action-utility">Coach workspace</Link> : null}
+            {shouldShowAdminPanelLink(me.profile.role) ? (
+              <Link href="/admin" className="action-utility">{tNav("adminPanel")}</Link>
+            ) : null}
+            <button type="button" className="action-utility" onClick={() => void signOut()}>
+              {tNav("signOut")}
+            </button>
+            <PerfDiagnostics placement="settings" />
           </div>
-        </div>
+        </header>
 
         <div className="settings-layout">
           <SettingsNav sections={sections} activeSection={activeSection} onSelect={selectSection} />
 
           <div className="settings-main">
-            <div aria-live="polite">
+            <div className="settings-feedback" aria-live="polite">
               {message ? <div className="success-banner">{message}</div> : null}
               {error ? <div className="error-banner">{error}</div> : null}
             </div>
@@ -1649,7 +1623,7 @@ export default function SettingsPage() {
           <div className="settings-save-bar" role="group" aria-label={t("unsavedChanges")}>
             <p className="settings-save-bar-text">{t("unsavedChanges")}</p>
             <div className="settings-save-bar-actions">
-              <button type="button" className="ghost-button" onClick={handleDiscardAccountChanges} disabled={isPending}>
+              <button type="button" className="action-utility" onClick={handleDiscardAccountChanges} disabled={isPending}>
                 {t("discard")}
               </button>
               <button
