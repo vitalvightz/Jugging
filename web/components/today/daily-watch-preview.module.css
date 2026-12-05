@@ -318,7 +318,8 @@
   /* Room for the close button on both sides keeps the text truly centred. */
   padding: 8px 0 8px 32px;
   border-bottom: 1px solid var(--border-subtle);
-  color: var(--text-secondary);
+  /* The app's XP gold, darker in light mode for contrast. */
+  color: var(--progress-gold);
   font-size: var(--type-body-sm);
   line-height: 1.45;
   /* Never let the one-line text widen the column it sits in. */
@@ -343,7 +344,8 @@
 .campNoteText:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .campNoteLabel {
   margin-right: 4px;
-  color: var(--text-muted);
+  color: inherit;
+  opacity: 0.75;
   font-family: var(--font-mono);
   font-size: var(--type-label-sm);
   letter-spacing: 0.1em;
@@ -360,7 +362,7 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--text-secondary);
+  color: inherit;
   cursor: pointer;
   opacity: 0.7;
   transition: opacity 150ms ease, background-color 150ms ease;
