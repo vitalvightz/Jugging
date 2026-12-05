@@ -199,6 +199,8 @@ REQUIRED_GENERATION_JOBS_COLUMNS: tuple[str, ...] = (
     "progress_milestones",
     "request_payload",
     "payload_hash",
+    "sentry_trace",
+    "sentry_baggage",
     "stage1_result",
     "final_result",
     *GENERATION_JOB_STAGE2_COST_COLUMNS,
@@ -615,6 +617,7 @@ REQUIRED_FUNCTIONS: tuple[str, ...] = (
     "public.check_plan_generation_short_window_limit",
     "public.create_generation_job_with_daily_limit",
     "public.claim_generation_job",
+    "private.capture_generation_job_sentry_trace",
     "public.complete_generation_job",
     "public.fail_generation_job",
     # Internal trigger/policy helpers moved to the private schema by

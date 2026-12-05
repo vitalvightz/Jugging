@@ -90,6 +90,32 @@ def scrub_sentry_event(event: dict[str, Any], hint: dict[str, Any] | None = None
     return _scrub_sensitive_values(scrubbed)
 
 
+def scrub_worker_error(event: dict[str, Any], _hint: dict[str, Any]) -> dict[str, Any] | None:
+    """Keep exception types and code locations without exception text or inputs."""
+    exceptions = event.get("exception", {}).get("values", [])
+    if not exceptions:
+        return None
+    safe = {
+        key: event[key] for key in ("event_id", "timestamp", "platform", "level", "environment", "release")
+        if key in event
+    }
+    trace = event.get("contexts", {}).get("trace", {})
+    safe["contexts"] = {"trace": {
+        key: trace[key] for key in ("trace_id", "span_id", "parent_span_id") if key in trace
+    }} if trace else {}
+    safe["exception"] = {"values": [
+        {
+            "type": exception.get("type"),
+            "stacktrace": {"frames": [
+                {key: frame[key] for key in ("filename", "function", "lineno") if key in frame}
+                for frame in (exception.get("stacktrace") or {}).get("frames", [])
+            ]},
+        }
+        for exception in exceptions
+    ]}
+    return safe
+
+
 _GENERATION_STATUS_RPCS = frozenset({
     "/rest/v1/rpc/get_generation_job_status_v2",
     "/rest/v1/rpc/get_latest_generation_job_status_v2",
@@ -151,6 +177,6 @@ def init_sentry(*, enable_logs: bool = True) -> None:
         # or attaching local variables from the generation pipeline.
         disabled_integrations=[] if enable_logs else [LoggingIntegration],
         include_local_variables=enable_logs,
-        before_send=scrub_sentry_event,
+        before_send=scrub_sentry_event if enable_logs else scrub_worker_error,
         before_send_transaction=scrub_sentry_transaction,
     )

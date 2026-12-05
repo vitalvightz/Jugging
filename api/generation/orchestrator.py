@@ -317,8 +317,11 @@ async def run_generation_job(
             if not trace_header and sentry_sdk.get_current_span() is not None:
                 trace_header = sentry_sdk.get_traceparent()
             trace.enter_context(sentry_sdk.isolation_scope())
+            trace_headers = {"sentry-trace": trace_header} if trace_header else {}
+            if trace_header and job.get("sentry_baggage"):
+                trace_headers["baggage"] = job["sentry_baggage"]
             transaction = sentry_sdk.continue_trace(
-                {"sentry-trace": trace_header} if trace_header else {},
+                trace_headers,
                 op="queue.process",
                 name="generation.job",
             )

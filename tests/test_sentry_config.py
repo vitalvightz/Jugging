@@ -14,7 +14,7 @@ from api.app import create_app
 from api import server_timing
 from api.generation import orchestrator
 from api.read_diagnostics import DiagnosticHttpClient
-from api.sentry_config import init_sentry, scrub_sentry_event
+from api.sentry_config import init_sentry, scrub_sentry_event, scrub_worker_error
 from support import FakeAuthService, FakeStage2Automator, FakeStore, _build_client, _build_request, seed_default_profiles
 
 
@@ -49,6 +49,39 @@ def test_scrub_sentry_event_removes_sensitive_request_data():
     assert "data" not in scrubbed["request"]
     assert scrubbed["extra"]["programme"] == "[Filtered]"
     assert scrubbed["extra"]["safe_value"] == "kept"
+
+
+def test_worker_errors_exclude_exception_text_and_request_data():
+    raw = {
+        "message": "private text",
+        "request": {"query_string": "private query"},
+        "breadcrumbs": {"values": [{"message": "private breadcrumb"}]},
+        "contexts": {"trace": {"trace_id": "test-trace", "data": {"input": "private trace data"}}},
+        "exception": {"values": [{
+            "type": "ValueError",
+            "value": "private user input",
+            "stacktrace": {"frames": [{
+                "filename": "api/generation/orchestrator.py",
+                "function": "run_generation_job",
+                "lineno": 10,
+                "context_line": "private source snippet",
+                "vars": {"payload": "private variables"},
+            }]},
+        }]},
+    }
+
+    assert scrub_worker_error(raw, {}) == {
+        "contexts": {"trace": {"trace_id": "test-trace"}},
+        "exception": {"values": [{
+            "type": "ValueError",
+            "stacktrace": {"frames": [{
+                "filename": "api/generation/orchestrator.py",
+                "function": "run_generation_job",
+                "lineno": 10,
+            }]},
+        }]},
+    }
+    assert scrub_worker_error({"message": "private log record"}, {}) is None
 
 
 def test_sentry_debug_route_is_disabled_by_default(monkeypatch):
@@ -89,7 +122,10 @@ def captured_transactions(monkeypatch):
             envelopes.append(envelope)
 
     def transactions():
-        return [item.payload.json for e in envelopes for item in e.items if item.type == "transaction"]
+        return [
+            dict(item.payload.json, envelope_trace=envelope.headers.get("trace"))
+            for envelope in envelopes for item in envelope.items if item.type == "transaction"
+        ]
 
     original_client = sentry_sdk.get_client()
     original_init = sentry_sdk.init
@@ -177,6 +213,7 @@ def test_generation_worker_continues_stored_trace(monkeypatch, captured_transact
         "source": "admin_latest_intake",
         "created_at": (datetime.now(timezone.utc) - timedelta(seconds=3)).isoformat(),
         "sentry_trace": f"{trace_id}-{parent}-1",
+        "sentry_baggage": f"sentry-trace_id={trace_id},sentry-sampled=true,sentry-sample_rate=0.1,sentry-sample_rand=0.075",
         "request_payload": _build_request().model_dump(mode="json"),
         "intake_id": None,
     }
@@ -199,5 +236,6 @@ def test_generation_worker_continues_stored_trace(monkeypatch, captured_transact
     assert transaction["contexts"]["trace"]["trace_id"] == trace_id
     assert transaction["contexts"]["trace"]["parent_span_id"] == parent
     assert transaction["contexts"]["trace"]["status"] == "internal_error"
+    assert float(transaction["envelope_trace"]["sample_rand"]) == 0.075
     assert [s["op"] for s in transaction["spans"]] == ["generation.queue_wait"]
     assert "job-1" not in repr(transaction)
