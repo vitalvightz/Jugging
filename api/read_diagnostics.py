@@ -13,6 +13,8 @@ from typing import Any
 
 import httpx
 
+from . import server_timing
+
 _current: ContextVar[ReadDiagnostics | None] = ContextVar("read_diagnostics", default=None)
 
 
@@ -49,7 +51,7 @@ def end(token):
 
 
 class DiagnosticHttpClient(httpx.Client):
-    """Same client behaviour; disabled path is one ContextVar lookup per send.
+    """Measure Data API sends in the existing request-local timing recorder.
 
     Count every HTTP attempt, including exceptions and HTTP errors. RPCs are
     operations of unknown read/write type, not inferred reads. Auth/storage
@@ -57,9 +59,12 @@ class DiagnosticHttpClient(httpx.Client):
     """
 
     def send(self, request, *args, **kwargs):
-        diagnostics = _current.get()
-        if diagnostics is None or not request.url.path.startswith("/rest/v1/"):
+        if not request.url.path.startswith("/rest/v1/"):
             return super().send(request, *args, **kwargs)
+        diagnostics = _current.get()
+        if diagnostics is None:
+            with server_timing.measure("db"):
+                return super().send(request, *args, **kwargs)
         read = request.method in {"GET", "HEAD"} and "/rpc/" not in request.url.path
         # Only fixed safe categories leave this module; table/column names,
         # filters, RPC params, headers, bodies and errors are never exported.
@@ -90,8 +95,9 @@ class DiagnosticHttpClient(httpx.Client):
             failed = response.is_error
             return response
         finally:
+            duration_ms = (time.perf_counter() - started) * 1000
+            server_timing.record("db", duration_ms)
             with diagnostics._lock:
-                duration_ms = (time.perf_counter() - started) * 1000
                 diagnostics.operation_ms += duration_ms
                 diagnostics.attempts.append({"category": category, "read": read,
                                              "duration_ms": round(duration_ms, 3), "failed": failed})

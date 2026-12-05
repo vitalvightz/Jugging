@@ -13,6 +13,7 @@ from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request, s
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from postgrest.exceptions import APIError as PostgrestAPIError
+from sentry_sdk import get_current_scope
 
 from fightcamp.logging_utils import bind_log_context, clear_log_context, configure_logging
 
@@ -419,7 +420,7 @@ def create_app(
         allow_origin_regex=cors_regex,
         allow_credentials=True,
         allow_methods=["*"],
-        allow_headers=["*"],
+        allow_headers=["*"],  # Mirrors preflight headers, including sentry-trace and baggage.
     )
     # Hard ceiling on the actual number of body bytes received, enforced as the
     # body streams in. This backstops the Content-Length check below, which a
@@ -498,6 +499,9 @@ def create_app(
     async def log_requests(request: Request, call_next):
         request_id = str(uuid.uuid4())[:8]
         request.state.request_id = request_id
+        transaction = get_current_scope().transaction
+        if transaction is not None and transaction.sampled:
+            transaction.set_tag("request_id", request_id)
         started = time.perf_counter()
         bind_log_context(request_id=request_id, method=request.method, path=request.url.path)
 
@@ -622,7 +626,11 @@ def create_app(
             response = await _dispatch_with_diagnostics(request, invalidate_caches)
         finally:
             server_timing.end(timing_token)
-        timings.add("app", (time.perf_counter() - request_started) * 1000)
+        app_ms = (time.perf_counter() - request_started) * 1000
+        timings.add("app", app_ms)
+        transaction = get_current_scope().transaction
+        if transaction is not None and transaction.sampled:
+            transaction.set_data("app_ms", app_ms)
         response.headers["Server-Timing"] = timings.header_value()
         # Cross-origin callers (the web app) can only read Server-Timing in
         # DevTools / PerformanceResourceTiming when the origin is allowed. Only

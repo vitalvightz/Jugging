@@ -17,6 +17,7 @@ from .stage2_automation import build_default_stage2_automator
 from .store import AppStore, SupabaseAppStore, is_pre_start_stale_generation_job
 from .worker_recovery import recover_stale_generation_jobs
 from .settings import env_flag, env_float, env_int
+from .sentry_config import init_sentry
 
 logger = logging.getLogger(__name__)
 
@@ -506,6 +507,7 @@ async def run_worker() -> None:
     if should_default_to_production():
         apply_production_environment_defaults()
 
+    init_sentry(enable_logs=False)
     store = SupabaseAppStore.from_env()
     store.validate_runtime_schema()
     mode = "supabase"

@@ -21,13 +21,17 @@ _SAFE_TOKEN = re.compile(r"^[a-z][a-z0-9_-]{0,31}$")
 @dataclass
 class ServerTimings:
     entries: list[tuple[str, float, str | None]] = field(default_factory=list)
+    db_ms: float | None = None
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
     def add(self, name: str, duration_ms: float, desc: str | None = None) -> None:
         if not _SAFE_TOKEN.match(name) or (desc is not None and not _SAFE_TOKEN.match(desc)):
             return
         with self._lock:
-            self.entries.append((name, duration_ms, desc))
+            if name == "db":
+                self.db_ms = (self.db_ms or 0) + duration_ms
+            else:
+                self.entries.append((name, duration_ms, desc))
 
     def header_value(self) -> str:
         with self._lock:
@@ -37,12 +41,19 @@ class ServerTimings:
                 if desc:
                     part += f';desc="{desc}"'
                 parts.append(part)
+            if self.db_ms is not None:
+                parts.append(f"db;dur={self.db_ms:.1f}")
             return ", ".join(parts)
 
 
 def begin() -> tuple[ServerTimings, object]:
     timings = ServerTimings()
     return timings, _current.set(timings)
+
+
+def suspend() -> object:
+    """Detach background work from the request's timing recorder."""
+    return _current.set(None)
 
 
 def end(token: object) -> None:
@@ -75,8 +86,12 @@ def record(name: str, duration_ms: float, desc: str | None = None) -> None:
 
 @contextmanager
 def measure(name: str, desc: str | None = None) -> Iterator[None]:
+    timings = _current.get()
+    if timings is None:
+        yield
+        return
     started = time.perf_counter()
     try:
         yield
     finally:
-        record(name, (time.perf_counter() - started) * 1000, desc)
+        timings.add(name, (time.perf_counter() - started) * 1000, desc)

@@ -134,6 +134,19 @@ def test_private_helpers_are_required_in_the_private_schema():
     ]
 
 
+def test_generation_trace_capture_is_required_by_the_deploy_gate():
+    columns = {table: list(cols) for table, cols in REQUIRED_COLUMNS.items()}
+    for column in ("sentry_trace", "sentry_baggage"):
+        columns["generation_jobs"].remove(column)
+        assert f"generation_jobs.{column}" in find_missing_columns(columns)
+
+    private = set(_bare_function_names("private"))
+    private.remove("capture_generation_job_sentry_trace")
+    assert find_missing_functions(_bare_function_names(), private) == [
+        "private.capture_generation_job_sentry_trace"
+    ]
+
+
 def test_introspection_reads_private_functions():
     snapshot = SchemaIntrospection.from_payload({"private_functions": ["is_admin"]})
     assert snapshot.private_functions == {"is_admin"}
