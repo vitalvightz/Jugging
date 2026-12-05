@@ -745,6 +745,12 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [390, "dark"],
     if (width === 390) await page.screenshot({ path: test.info().outputPath(`camp-note-${appearance}.png`) });
     // One line until tapped open.
     const noteText = note.getByRole("button", { name: /^Camp note/ });
+    // A tip too long for the line glides across so it reads without a tap.
+    if (width === 390 && appearance === "light") {
+      await expect(noteText).toHaveAttribute("data-scroll", "true");
+      await page.waitForTimeout(4000);
+      await page.screenshot({ path: test.info().outputPath("camp-note-scrolling.png") });
+    }
     await expect(noteText).toHaveAttribute("aria-expanded", "false");
     expect((await note.boundingBox())!.height).toBeLessThanOrEqual(40);
     await noteText.click();
