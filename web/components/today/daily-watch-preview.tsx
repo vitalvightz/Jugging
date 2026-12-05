@@ -65,11 +65,15 @@ export function DailyWatchPreview({ watch, day, athleteId, locked, saving, justS
   const noteLine = useRef<HTMLButtonElement>(null);
   const noteTrack = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
-    const line = noteLine.current;
-    if (!line) return;
-    const measure = () => setNoteOverflow(Math.max(0, Math.ceil(line.scrollWidth - line.clientWidth)));
+    const line = noteLine.current, track = noteTrack.current;
+    if (!line || !track) return;
+    // The track's own width, not the button's scrollWidth, which Safari
+    // misreports for buttons; re-measured once web fonts land.
+    const measure = () => setNoteOverflow(Math.max(0, Math.ceil(track.scrollWidth - line.clientWidth)));
     const observer = new ResizeObserver(measure);
     observer.observe(line);
+    observer.observe(track);
+    void document.fonts?.ready.then(measure);
     return () => observer.disconnect();
   }, [note]);
   const showNote = Boolean(note) && !locked && !noteClosedStored && !noteClosedNow;

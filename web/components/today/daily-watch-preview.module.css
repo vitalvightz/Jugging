@@ -315,8 +315,7 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  /* Room for the close button on both sides keeps the text truly centred. */
-  padding: 8px 0 8px 32px;
+  padding: 8px 0;
   border-bottom: 1px solid var(--border-subtle);
   /* The app's XP gold, darker in light mode for contrast. */
   color: var(--progress-gold);
@@ -326,6 +325,7 @@
   contain: inline-size;
 }
 .campNoteText {
+  display: block;
   flex: 1;
   min-width: 0;
   padding: 0;
@@ -333,25 +333,24 @@
   background: none;
   color: inherit;
   font: inherit;
-  text-align: center;
+  text-align: left;
   text-transform: none;
   cursor: pointer;
   overflow: hidden;
   white-space: nowrap;
-  text-overflow: ellipsis;
 }
-.campNoteText[data-expanded] { white-space: normal; }
-/* Too long for one line: it glides across, pausing at each end, so the whole
-   tip reads without a tap. Tapping still opens it in full. */
+.campNoteTrack { display: inline-block; white-space: nowrap; }
+.campNoteText[data-expanded], .campNoteText[data-expanded] .campNoteTrack { white-space: normal; }
+/* Too long for one line: the end fades out, and the tip glides across,
+   pausing at each end, so it reads without a tap. Tapping opens it in full. */
+.campNoteText[data-scroll] {
+  mask-image: linear-gradient(90deg, #000 calc(100% - 20px), transparent);
+}
 @media (prefers-reduced-motion: no-preference) {
   .campNoteText[data-scroll] {
-    text-align: left;
-    text-overflow: clip;
-    /* Soft edges, so words fade in and out rather than being cut. */
-    mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 20px), transparent);
   }
   .campNoteText[data-scroll] .campNoteTrack {
-    display: inline-block;
     animation: note-scroll var(--note-scroll) ease-in-out infinite;
   }
 }
