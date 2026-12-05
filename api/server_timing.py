@@ -51,6 +51,11 @@ def begin() -> tuple[ServerTimings, object]:
     return timings, _current.set(timings)
 
 
+def suspend() -> object:
+    """Detach background work from the request's timing recorder."""
+    return _current.set(None)
+
+
 def end(token: object) -> None:
     _current.reset(token)  # type: ignore[arg-type]
 

@@ -165,7 +165,7 @@ def test_api_trace_cors_and_server_timing(monkeypatch, captured_transactions):
     assert len([e for e in captured_transactions() if e["contexts"]["trace"]["trace_id"] == trace_id]) == 1
 
 
-def test_generation_worker_continues_stored_trace(captured_transactions):
+def test_generation_worker_continues_stored_trace(monkeypatch, captured_transactions):
     store = FakeStore()
     seed_default_profiles(store)
     trace_id = "0123456789abcdef" * 2
@@ -180,9 +180,21 @@ def test_generation_worker_continues_stored_trace(captured_transactions):
         "request_payload": _build_request().model_dump(mode="json"),
         "intake_id": None,
     }
-    asyncio.run(orchestrator.run_generation_job(
-        job_id="job-1", store=store, planner_fn=lambda _: {}, stage2=FakeStage2Automator(), active_tasks=set(),
-    ))
+    original_claim = store.claim_generation_job_start
+
+    def claim(job_id):
+        server_timing.record("db", 5)
+        return original_claim(job_id)
+
+    monkeypatch.setattr(store, "claim_generation_job_start", claim)
+    timings, token = server_timing.begin()
+    try:
+        asyncio.run(orchestrator.run_generation_job(
+            job_id="job-1", store=store, planner_fn=lambda _: {}, stage2=FakeStage2Automator(), active_tasks=set(),
+        ))
+        assert timings.header_value() == ""
+    finally:
+        server_timing.end(token)
     transaction = next(e for e in captured_transactions() if e["transaction"] == "generation.job")
     assert transaction["contexts"]["trace"]["trace_id"] == trace_id
     assert transaction["contexts"]["trace"]["parent_span_id"] == parent

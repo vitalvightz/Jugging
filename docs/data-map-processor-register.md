@@ -28,7 +28,7 @@ Internal record of the main personal-data flows used by UNLXCK. Keep this aligne
 | **Hetzner** | Backend and generation-worker hosting | Data processed by backend/worker in transit and memory; server logs | **VERIFIED** — Nuremberg, Germany; AVV/DPA accepted |
 | **Resend** | Service/feedback email | Privacy-minimised email and feedback notification data | **VERIFIED** — DPA and UK transfer framework documented |
 | **Cloudflare Turnstile** | Signup/login abuse prevention | Device/network/security-challenge information | **VERIFIED** — DPA and UK transfer safeguards documented; health data must not be sent |
-| **Sentry** | Error diagnostics, frontend and backend | Error events, technical context, scrubbed request metadata. No session recording. | **NOT VERIFIED** — see below |
+| **Sentry** | Frontend and backend error diagnostics and performance tracing | Error events, technical context, scrubbed request metadata, sampled timings and trace IDs. | **NOT VERIFIED** — see below |
 
 ## Sentry
 
@@ -37,7 +37,7 @@ This register previously recorded that Sentry was not used. That was wrong, and 
 Sentry is live in both surfaces:
 
 - frontend — `@sentry/nextjs` in `web/package.json`, initialised in `web/instrumentation-client.ts`, plus server and edge configs;
-- backend — `sentry-sdk` in `requirements.txt`, `init_sentry()` called unconditionally at `api/app.py`.
+- backend — `sentry-sdk` in `requirements.txt`, initialised in `api/app.py` and the generation worker. The [beta sampling scope](performance/sentry-baseline.md) covers Home startup, Today readiness and generation.
 
 **Session Replay has been removed** (see `docs/cookies-and-local-storage.md`). Sentry no longer records athlete sessions, which closes the PECR question and the child-session recording question. It does not change Sentry's status as a processor receiving personal data.
 

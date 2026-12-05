@@ -21,6 +21,7 @@ from typing import Any, Callable
 import sentry_sdk
 from fastapi import HTTPException, status
 
+from .. import server_timing
 from ..compliance import evaluate_profile_compliance, profile_age_years
 from ..error_sanitizer import sanitize_error_text
 from ..generation_health import (
@@ -202,6 +203,7 @@ async def run_generation_job(
     profile_refresh_failed = False
     trace = ExitStack()
     transaction = None
+    timing_token = server_timing.suspend()
 
     def _safe_error_and_frame(exc: Exception) -> tuple[str, traceback.FrameSummary | None]:
         tb = traceback.extract_tb(exc.__traceback__)
@@ -978,15 +980,18 @@ async def run_generation_job(
         )
         await _fail_claimed_job("Plan generation failed unexpectedly. Check server logs with the request ID.")
     finally:
-        trace.close()
-        stop_event.set()
-        if progress_flush is not None:
-            # Writes are throttled, so the closing milestones of the run are
-            # usually still pending here. Never let the job end without them.
-            with suppress(Exception):
-                await asyncio.to_thread(progress_flush)
-        if heartbeat_task is not None:
-            heartbeat_task.cancel()
-            with suppress(asyncio.CancelledError):
-                await heartbeat_task
-        active_tasks.discard(job_id)
+        try:
+            trace.close()
+            stop_event.set()
+            if progress_flush is not None:
+                # Writes are throttled, so the closing milestones of the run are
+                # usually still pending here. Never let the job end without them.
+                with suppress(Exception):
+                    await asyncio.to_thread(progress_flush)
+            if heartbeat_task is not None:
+                heartbeat_task.cancel()
+                with suppress(asyncio.CancelledError):
+                    await heartbeat_task
+            active_tasks.discard(job_id)
+        finally:
+            server_timing.end(timing_token)
