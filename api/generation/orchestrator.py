@@ -201,6 +201,7 @@ async def run_generation_job(
     claimed_attempt_count: int | None = None
     profile_refresh_failed = False
     trace = ExitStack()
+    transaction = None
 
     def _safe_error_and_frame(exc: Exception) -> tuple[str, traceback.FrameSummary | None]:
         tb = traceback.extract_tb(exc.__traceback__)
@@ -230,6 +231,8 @@ async def run_generation_job(
             )
 
     async def _fail_claimed_job(error: str, *, now_iso: str | None = None) -> None:
+        if transaction is not None:
+            transaction.set_status("internal_error")
         failed_at = now_iso or utc_now_iso()
         if claimed_attempt_count is None:
             with suppress(Exception):

@@ -7,6 +7,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 import sentry_sdk
+from sentry_sdk.integrations.logging import LoggingIntegration
 from sentry_sdk.integrations.openai import OpenAIIntegration
 
 from .settings import env_flag
@@ -146,7 +147,10 @@ def init_sentry(*, enable_logs: bool = True) -> None:
         send_default_pii=env_flag("SENTRY_SEND_DEFAULT_PII", False),
         enable_logs=enable_logs and env_flag("SENTRY_ENABLE_LOGS", True),
         integrations=[OpenAIIntegration(include_prompts=False)],
-        # The worker adds tracing without exporting its existing error logs.
-        before_send=scrub_sentry_event if enable_logs else lambda event, hint: None,
+        # Keep worker exceptions available without forwarding existing log text
+        # or attaching local variables from the generation pipeline.
+        disabled_integrations=[] if enable_logs else [LoggingIntegration],
+        include_local_variables=enable_logs,
+        before_send=scrub_sentry_event,
         before_send_transaction=scrub_sentry_transaction,
     )

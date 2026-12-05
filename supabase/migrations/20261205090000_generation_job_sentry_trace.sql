@@ -19,6 +19,7 @@ begin
 end;
 $$;
 
+drop trigger if exists generation_job_sentry_trace on public.generation_jobs;
 create trigger generation_job_sentry_trace
 before insert on public.generation_jobs
 for each row execute function public.capture_generation_job_sentry_trace();

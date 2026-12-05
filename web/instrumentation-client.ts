@@ -40,14 +40,20 @@ Sentry.init({
     return inheritOrSampleWith(betaJourney || process.env.NODE_ENV === "development" ? 1 : 0.1);
   },
   beforeSendSpan(span) {
-    if (span.op !== "http.client") return span;
-    const url = span.data?.["url.full"] ?? span.data?.url;
-    const path = typeof url === "string" && URL.canParse(url, location.href)
-      ? new URL(url, location.href).pathname : "";
+    if (span.op !== "http.client" && !span.op?.startsWith("resource.")) return span;
+    const url = span.data?.["url.full"] ?? span.data?.url ?? span.description;
+    let path = "";
+    if (typeof url === "string") {
+      try {
+        path = new URL(url, location.href).pathname;
+      } catch {
+        // Keep a fixed description for malformed URLs.
+      }
+    }
     const data = Object.fromEntries(Object.entries(span.data ?? {}).filter(([key, value]) =>
       key === "http.method" || key === "http.request.method"
       || (typeof value === "number" && (key.startsWith("http.") || key.startsWith("network.")))));
-    return { ...span, description: path.startsWith("/api/") ? safeEndpoint(path) : "HTTP request", data };
+    return { ...span, description: path.startsWith("/api/") ? safeEndpoint(path) : span.op, data };
   },
   beforeSendTransaction(event) {
     delete event.request;

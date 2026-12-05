@@ -186,5 +186,6 @@ def test_generation_worker_continues_stored_trace(captured_transactions):
     transaction = next(e for e in captured_transactions() if e["transaction"] == "generation.job")
     assert transaction["contexts"]["trace"]["trace_id"] == trace_id
     assert transaction["contexts"]["trace"]["parent_span_id"] == parent
+    assert transaction["contexts"]["trace"]["status"] == "internal_error"
     assert [s["op"] for s in transaction["spans"]] == ["generation.queue_wait"]
     assert "job-1" not in repr(transaction)
