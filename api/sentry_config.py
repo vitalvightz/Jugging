@@ -96,9 +96,9 @@ _GENERATION_STATUS_RPCS = frozenset({
 })
 
 
-def scrub_sentry_transaction(event: dict[str, Any], hint: dict[str, Any]) -> dict[str, Any]:
-    event = scrub_sentry_event(event, hint)
+def scrub_sentry_transaction(event: dict[str, Any], _hint: dict[str, Any]) -> dict[str, Any]:
     event.pop("request", None)
+    event = _scrub_sensitive_values(event)
     supabase_host = urlsplit(os.getenv("SUPABASE_URL", "")).netloc
     for span in event.get("spans", ()):
         if span.get("op") != "http.client":
