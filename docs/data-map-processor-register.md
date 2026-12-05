@@ -39,6 +39,8 @@ Sentry is live in both surfaces:
 - frontend — `@sentry/nextjs` in `web/package.json`, initialised in `web/instrumentation-client.ts`, plus server and edge configs;
 - backend — `sentry-sdk` in `requirements.txt`, initialised in `api/app.py` and the generation worker. The [beta sampling scope](performance/sentry-baseline.md) covers Home startup, Today readiness and generation.
 
+Generation jobs store the enqueue trace header and allowlisted Sentry sampling values in `generation_jobs.sentry_trace` and `generation_jobs.sentry_baggage` in Supabase Postgres. These diagnostic fields are linked to the job and follow its retention lifecycle.
+
 **Session Replay has been removed** (see `docs/cookies-and-local-storage.md`). Sentry no longer records athlete sessions, which closes the PECR question and the child-session recording question. It does not change Sentry's status as a processor receiving personal data.
 
 **Outstanding before this can be marked VERIFIED:**
