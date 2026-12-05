@@ -2862,8 +2862,13 @@ def _open_plan_contract_errors(
         errors.append("open_plan_contract: countdown_labels must be empty")
 
     weeks = plan_dict.get("weeks")
-    if not isinstance(weeks, list) or len(weeks) not in {1, 4}:
-        errors.append("open_plan_contract: weeks must contain one reusable template or four weeks")
+    from fightcamp.open_programming import AUTHORITY
+
+    approved = (spec.get("weekly_session_plan") or {}).get("authority") == AUTHORITY
+    allowed_lengths = {4} if approved else {1, 4}
+    if not isinstance(weeks, list) or len(weeks) not in allowed_lengths:
+        errors.append("open_plan_contract: expected four approved weeks" if approved
+                      else "open_plan_contract: weeks must contain one reusable template or four weeks")
         return errors
 
     for position, week in enumerate(weeks, start=1):
@@ -3918,6 +3923,18 @@ def _open_plan_prompt_contract(planning_brief: Any) -> str:
     except (TypeError, ValueError):
         spec_json = "{}"
 
+    from fightcamp.open_programming import AUTHORITY
+    if (spec.get("weekly_session_plan") or {}).get("authority") == AUTHORITY:
+        appointment_rules = """- Match every appointment's title and weekday and copy that week's exercise doses exactly.
+  Preserve exercise order and coaching from each card. Do not reuse a baseline
+  dose on later weeks or infer new work from a week note. Use each week note
+  as that week's goal and readiness guidance.
+- Use the prescribed fields directly on each exercise block. Leave prescribed_sets
+  empty and group_type unset. Render coach-led contact as a day note. Render
+  Tactical Focus as a mindset block and copy its title."""
+    else:
+        appointment_rules = """- Preserve the source session spine. The 4-week development rules describe how
+  the same spine progresses; do not invent additional exercises to fill weeks."""
     return f"""\
 OPEN ONGOING PLAN CONTRACT (authoritative; overrides the fight-camp example
 values in the generic root skeleton):
@@ -3932,12 +3949,10 @@ values in the generic root skeleton):
 - Every emitted week.days array MUST contain exactly these training weekdays in
   this order: {json.dumps(weekdays)}. Set each day.weekday to that exact short
   value. Do not emit OFF/rest-only weekdays and do not infer extra training days.
-- Preserve the source session spine. The 4-week development rules describe how
-  the same spine progresses; do not invent additional exercises to fill weeks.
+{appointment_rules}
 - The generic schema still requires phase_label; use the source value when
   stated, otherwise use "GPP" as a neutral internal value. Never surface phase
   labels as open-plan headings.
-
 OPEN-PLAN DELOAD
 - Preserve each source "progression_rule" and "deload_rule" verbatim. Never create a
   progression or Easier note from exercise type or a generic week policy.

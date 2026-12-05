@@ -103,6 +103,14 @@ def validate_source_coaching(brief: dict, text: str) -> tuple[str, list[dict]]:
     Missing instructions remain missing. Reports name rejected fields/reasons,
     without replacing the AI's coaching or adjusting the planned dose.
     """
+    from .open_programming import AUTHORITY
+
+    # Open cards validate qualitative coaching and exact locked bodies against
+    # their own weekly appointments. Their watch Progress lines are bank-owned.
+    spec = brief.get("open_plan_spec") or {}
+    if (spec.get("weekly_session_plan") or {}).get("authority") == AUTHORITY:
+        return text, []
+
     context = build_progression_context(brief)
     selected = {}
     nonphysical = set()

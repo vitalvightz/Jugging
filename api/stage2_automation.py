@@ -1535,12 +1535,15 @@ class OpenAIStage2Automator:
             len(draft_plan_text),
         )
 
+        ai_programming = bool(package["planning_brief"].get("open_programming"))
+        response_options = {"response_format": {"type": "json_object"}} if ai_programming else {}
         try:
             first_pass_text, first_pass_cost = await self._generate_text(
                 handoff_text,
                 attempt_label="first_pass",
                 source=source,
                 log_context=log_context,
+                **response_options,
             )
         except Stage2CallDeadlineError:
             # A hung plan-text call is retried once. The whole-finalize cap in
@@ -1555,7 +1558,31 @@ class OpenAIStage2Automator:
                 attempt_label="first_pass_retry",
                 source=source,
                 log_context=log_context,
+                **response_options,
             )
+        if ai_programming:
+            from fightcamp.open_programming import authorize_open_programme
+            try:
+                if first_pass_cost.get("stage2_incomplete_response"):
+                    raise ValueError("The model returned an incomplete programming proposal.")
+                approved, first_pass_text = authorize_open_programme(package["planning_brief"], first_pass_text)
+            except ValueError as exc:
+                _annotate_call(first_pass_cost, outcome="hold")
+                report = apply_stage2_release_policy({"errors": [{
+                    "code": "open_programme_rejected", "message": str(exc),
+                }]})
+                report.update(release_decision="hold", is_athlete_releasable=False, is_publishable=False,
+                              validator_findings_observational=False)
+                result = _reviewed_result(
+                    stage1_result, draft_plan_text=draft_plan_text, final_plan_text="",
+                    validator_report=report, attempt_count=1, stage2_cost=first_pass_cost,
+                )
+                record_stage2_model_calls(result)
+                return result
+            package["planning_brief"] = approved
+            stage1_result = {**stage1_result, "planning_brief": approved}
+            goal_errors = validate_goal_preservation(approved)
+
         from fightcamp.programme_fidelity import reconcile_authoritative_programme
         programme_reconciliation = reconcile_authoritative_programme(package["planning_brief"], first_pass_text)
         first_pass_text = programme_reconciliation["text"]

@@ -47,7 +47,8 @@ LATE_PHYSICAL_ROLE_SAFE_OMISSION_CODE = "late_physical_role_safely_omitted"
 # policy ("validators are observational once usable plan text exists") intact for
 # everything except genuinely unsafe output.
 AUTHORITY_RELEASE_HOLD_CODES = frozenset(
-    PLANNER_AUTHORITY_BLOCKER_CODES - {"late_physical_role_missing_assignment"}
+    (PLANNER_AUTHORITY_BLOCKER_CODES - {"late_physical_role_missing_assignment"})
+    | {"open_programme_render_mismatch"}
 )
 _AUTHORITY_ADMIN_FLAG_CODES = frozenset(
     PLANNER_AUTHORITY_BLOCKER_CODES - AUTHORITY_RELEASE_HOLD_CODES

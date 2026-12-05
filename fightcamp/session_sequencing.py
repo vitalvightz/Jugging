@@ -714,12 +714,42 @@ def sequence_structured_plan(structured_plan: Any, planning_brief: Any = None) -
 
 
 def _sequence_plan_days(structured_plan: dict[str, Any], planning_brief: Any) -> None:
+    from .open_programming import AUTHORITY
+
+    spec = (planning_brief or {}).get("open_plan_spec") or {} if isinstance(planning_brief, dict) else {}
+    programme = spec.get("weekly_session_plan") or {}
+    open_weeks = ({week["week"]: week["sessions"] for week in programme["weeks"]}
+                  if programme.get("authority") == AUTHORITY else {})
     roles_by_dday = _brief_roles_by_dday(planning_brief)
     for week in structured_plan.get("weeks") or []:
         if not isinstance(week, dict):
             continue
         for day in week.get("days") or []:
             if not isinstance(day, dict) or not isinstance(day.get("sessions"), list):
+                continue
+            if open_weeks:
+                from .exercise_identity import normalize_exercise_key
+                from .structured_session_identity import identity_tokens
+                from .weekly_schedule_view import normalize_weekday
+
+                approved = {
+                    frozenset(identity_tokens(item["label"])): item
+                    for item in open_weeks.get(week.get("week_index"), [])
+                    if normalize_weekday(item["weekday"]) == normalize_weekday(day.get("weekday"))
+                }
+                day["sessions"].sort(key=lambda session: approved.get(
+                    frozenset(identity_tokens(session.get("title"))), {},
+                ).get("execution_order") or float("inf"))
+                for order, session in enumerate(day["sessions"], 1):
+                    session["execution_order"] = order
+                    item = approved.get(frozenset(identity_tokens(session.get("title")))) or {}
+                    names = {normalize_exercise_key(block["name"]): index
+                             for index, block in enumerate(item.get("exercises") or [])}
+                    blocks = session.get("blocks") or []
+                    blocks.sort(key=lambda block: names.get(normalize_exercise_key(block.get("display_name")), len(names)))
+                    for index, block in enumerate(blocks):
+                        if block.get("order_index") is not None:
+                            block["order_index"] = index
                 continue
             d_day = _countdown_dday(day.get("countdown_label"))
             non_sessions = [item for item in day["sessions"] if not isinstance(item, dict)]

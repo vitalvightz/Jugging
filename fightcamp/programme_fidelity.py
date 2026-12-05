@@ -39,7 +39,38 @@ def _blocks(text: str) -> list[tuple]:
     return [(d, weekday, label, tuple(body)) for d, weekday, label, body in blocks]
 
 
+
+def _open_coaching_line(line: str, field: str) -> bool:
+    from .exercise_coaching import easier_rejection
+    from .open_programming import _plain
+
+    prefix = f"{field}: "
+    if not line.startswith(prefix):
+        return False
+    try:
+        return not easier_rejection(_plain(line[len(prefix):]), {}, {}, {})
+    except ValueError:
+        return False
+
 def programme_fidelity_findings(planning_brief: dict, text: str) -> list[dict]:
+    from .open_programming import AUTHORITY, open_card_rows
+
+    spec = planning_brief.get("open_plan_spec") or {}
+    if (spec.get("weekly_session_plan") or {}).get("authority") == AUTHORITY:
+        body = text.partition("## Session Cards\n")[2].partition("## 4-Week Development Block")[0]
+        actual = iter(line.strip() for line in body.splitlines() if line.strip())
+        for expected, name in open_card_rows(spec):
+            if next(actual, None) != expected.strip():
+                break
+            if name and not all(_open_coaching_line(next(actual, ""), field)
+                                for field in ("How", "Cue", "Purpose", "Easier", "Stop")):
+                break
+        else:
+            if next(actual, None) is None:
+                return []
+        return [{"code": "open_programme_render_mismatch", "severity": "blocker", "confidence": "high",
+                 "message": "The session cards differ from the approved open programme."}]
+
     expected = render_weekly_schedule_section(planning_brief=planning_brief, blocks=None)
     if not expected:
         return []  # Separate direct-countdown/open programme owner.

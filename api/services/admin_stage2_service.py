@@ -186,7 +186,7 @@ async def _attach_structured_plan(
         return result
     from ..stage2_automation import attempt_structured_plan_for_result
 
-    planning_brief = _decode_structured_text(plan_row.get("planning_brief")) or {}
+    planning_brief = result.get("planning_brief") or _decode_structured_text(plan_row.get("planning_brief")) or {}
     result, _costs = await attempt_structured_plan_for_result(
         result,
         planning_brief=planning_brief,
@@ -442,6 +442,18 @@ def _manual_stage2_result(
             detail="No usable Stage 2 plan text.",
         )
     planning_brief = _decode_structured_text(plan_row.get("planning_brief")) or {}
+    approved = {}
+    if planning_brief.get("open_programming"):
+        from fightcamp.open_programming import authorize_open_programme
+        from ..stage2_automation import _strip_wrapping_code_fence
+
+        try:
+            planning_brief, final_plan_text = authorize_open_programme(
+                planning_brief, _strip_wrapping_code_fence(final_plan_text),
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+        approved["planning_brief"] = planning_brief
     review = review_stage2_output(
         planning_brief=planning_brief, final_plan_text=final_plan_text
     )
@@ -456,7 +468,7 @@ def _manual_stage2_result(
         else {}
     )
     return _reviewed_result(
-        {},
+        approved,
         draft_plan_text=str(
             plan_row.get("draft_plan_text") or plan_row.get("plan_text") or ""
         ),
@@ -468,6 +480,12 @@ def _manual_stage2_result(
 
 
 def _admin_approved_result(plan_row: dict[str, Any]) -> dict[str, Any]:
+    planning_brief = _decode_structured_text(plan_row.get("planning_brief")) or {}
+    if planning_brief.get("open_programming"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Submit a valid open programme proposal before releasing this plan.",
+        )
     approved_text = str(
         plan_row.get("final_plan_text")
         or plan_row.get("draft_plan_text")
@@ -479,7 +497,6 @@ def _admin_approved_result(plan_row: dict[str, Any]) -> dict[str, Any]:
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="No saved Stage 2 or draft text is available to approve.",
         )
-    planning_brief = _decode_structured_text(plan_row.get("planning_brief")) or {}
     prior_report = plan_row.get("stage2_validator_report")
     prior_report = dict(prior_report) if isinstance(prior_report, dict) else {}
     validator_report = dict(prior_report)
@@ -488,6 +505,11 @@ def _admin_approved_result(plan_row: dict[str, Any]) -> dict[str, Any]:
 
         review = review_stage2_output(planning_brief=planning_brief, final_plan_text=approved_text)
         fresh_report = review.get("validator_report")
+        if any(item.get("code") == "open_programme_render_mismatch" for item in (fresh_report or {}).get("errors") or []):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="The session cards must match the approved open programme before release.",
+            )
         validator_report = dict(fresh_report) if isinstance(fresh_report, dict) else {}
         # Revalidation intentionally rebuilds the Stage 2 report, but the
         # structured-card lifecycle is an independent projection. Carry its

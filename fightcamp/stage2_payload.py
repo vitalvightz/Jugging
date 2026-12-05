@@ -2259,7 +2259,14 @@ def _attach_open_development_block(
     spec["weekly_session_plan"] = _project_open_development_block(block)
     spec["goal_coverage"] = _project_open_goal_coverage(block)
     spec["render_rules"] = [*(spec.get("render_rules") or []), *_OPEN_BLOCK_RENDER_RULES]
-    return {**brief, "open_plan_spec": spec, "candidate_pools": block_pools}
+    result = {**brief, "open_plan_spec": spec, "candidate_pools": block_pools}
+    # Keep clinician/restriction-owned programmes on the existing rendering path.
+    if not restrictions and not _has_active_injury_from_athlete_model(athlete_model):
+        from .open_programming import build_open_programming
+        programming = build_open_programming(block, slots=block_pools[OPEN_BLOCK_PHASE])
+        if programming:
+            result["open_programming"] = programming
+    return result
 
 
 def build_planning_brief(
@@ -4555,6 +4562,10 @@ def build_stage2_handoff_text(
     coach_notes: str = "",
     planning_brief: dict | None = None,
 ) -> str:
+    if (planning_brief or {}).get("open_programming"):
+        from .open_programming import open_programming_prompt
+        return open_programming_prompt(planning_brief)
+
     planning_brief = build_stage2_llm_planning_brief(planning_brief)
     finalizer_packet = build_stage2_finalizer_packet(
         stage2_payload=stage2_payload,
