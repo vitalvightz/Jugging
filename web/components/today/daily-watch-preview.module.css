@@ -310,7 +310,7 @@
 }
 
 /* The day's camp note: one quiet line just under the Watch. */
-.note {
+.campNote {
   display: flex;
   align-items: flex-start;
   gap: 8px;
@@ -320,8 +320,8 @@
   font-size: var(--type-body-sm);
   line-height: 1.45;
 }
-.note p { flex: 1; margin: 0; }
-.noteLabel {
+.campNote p { flex: 1; margin: 0; }
+.campNoteLabel {
   margin-right: 4px;
   color: var(--text-muted);
   font-family: var(--font-mono);
@@ -329,7 +329,7 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
-.noteClose {
+.campNoteClose {
   display: grid;
   flex: none;
   place-items: center;
@@ -345,6 +345,6 @@
   opacity: 0.7;
   transition: opacity 150ms ease, background-color 150ms ease;
 }
-.noteClose:hover { opacity: 1; background: var(--bg-surface-alt); }
-.noteClose:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; opacity: 1; }
-.noteClose svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; }
+.campNoteClose:hover { opacity: 1; background: var(--bg-surface-alt); }
+.campNoteClose:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; opacity: 1; }
+.campNoteClose svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; }

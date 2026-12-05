@@ -160,9 +160,9 @@ export function DailyWatchPreview({ watch, day, athleteId, locked, saving, justS
       )}
     </section>
     {showNote && note && (
-      <aside className={styles.note} aria-label="Camp note">
-        <p><span className={styles.noteLabel}>Camp note</span> {note.text}</p>
-        <button type="button" className={styles.noteClose} aria-label="Close camp note"
+      <aside className={styles.campNote} aria-label="Camp note">
+        <p><span className={styles.campNoteLabel}>Camp note</span> {note.text}</p>
+        <button type="button" className={styles.campNoteClose} aria-label="Close camp note"
           onClick={() => {
             if (day && athleteId) {
               try { window.localStorage.setItem(`${NOTE_CLOSED_KEY}:${athleteId}`, day); } catch { /* closed for this visit */ }
