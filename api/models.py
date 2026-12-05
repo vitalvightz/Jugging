@@ -1914,6 +1914,7 @@ class AdminGenerationJobDiagnostic(BaseModel):
 class MeResponse(BaseModel):
     profile: ProfileRecord
     effective_admin: bool = False
+    speed_report_allowed: bool = False
     latest_intake: dict[str, Any] | None = None
     latest_plan: PlanSummary | None = None
     plan_count: int = 0

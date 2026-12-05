@@ -27,36 +27,12 @@
   color: var(--text-primary);
 }
 
-/* 3. Settings: the main column had no explicit track, so one wide child sized
-      the implicit column to its min-content and every section card overflowed
-      the page panel on a phone. */
-.settings-main,
-.settings-stack,
-.settings-subsection {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.settings-stack > *,
-.settings-card > * {
-  min-width: 0;
-}
-
-/* The theme picker's 280px minimum track is wider than a phone's card. */
-
 @media (max-width: 720px) {
   /* 6. Auth card: the sticky action tray is a square, full-bleed gradient, so
         it painted over the card's rounded bottom corners and border. */
   .auth-form-actions {
     margin: 4px -16px -16px;
     border-radius: 0 0 19px 19px;
-  }
-
-  /* 7. Settings "Save account": `flex: 1 1 140px` was written for a row, but
-        the action group stacks on a phone, so the basis became a 140px-tall
-        button. */
-  .settings-account-actions-buttons .cta,
-  .settings-account-actions-buttons .ghost-button {
-    flex: 0 0 auto;
   }
 
   /* 8. Camp Setup / Quick Build option lists were one full-width 72px row per
@@ -96,85 +72,6 @@
   .checkbox-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-
-/* Settings' account row (language, Admin panel, Sign out) sits near the top of
-   the page. The language control leads the row so its list can open down and
-   to the right without leaving the screen, even when the row wraps. */
-.settings-quick-account {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  max-width: 420px;
-}
-
-.settings-quick-account > .ghost-button {
-  width: auto;
-  flex: 0 0 auto;
-  white-space: nowrap;
-}
-
-.settings-section-picker { display: none; }
-.settings-page .settings-sync-card { display: none; }
-.settings-card .appearance-mode-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.settings-card .appearance-mode-preview { height: 64px; }
-.settings-card .appearance-mode-card { min-width: 0; padding: 12px; }
-.settings-card .settings-toggle-row { min-height: 60px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--border-subtle); border-radius: 0; background: transparent; }
-
-@media (max-width: 1399px) {
-  .settings-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .settings-section-nav { position: sticky; top: var(--mobile-nav-clearance, 64px); z-index: 4; display: block; padding: 12px; }
-  .settings-section-nav-label, .settings-section-nav-list { display: none; }
-  .settings-section-picker { display: flex; align-items: center; gap: 12px; color: var(--text-secondary); font-size: var(--type-meta); }
-  .settings-section-picker select { flex: 1; min-width: 0; min-height: 44px; margin: 0; color: var(--text-primary); background: var(--bg-panel); border: 1px solid var(--border-default); border-radius: var(--radius-btn); padding: 8px 12px; font: inherit; font-size: var(--type-body); }
-  .settings-layout { scroll-margin-top: calc(var(--mobile-nav-clearance, 64px) + 8px); }
-  .settings-disclosure > summary { flex-wrap: wrap; gap: 4px 12px; }
-  .settings-disclosure > summary span { order: 3; flex-basis: 100%; margin-left: 0; }
-}
-
-/* Desktop keeps the editing surface wide and uses columns for related fields. */
-@media (min-width: 1100px) {
-  .settings-page { width: min(100%, 1400px); gap: 24px; }
-  .settings-page > .section-heading > .athlete-motion-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; align-items: center; width: 100%; }
-  .settings-page > .section-heading .kicker,
-  .settings-page > .section-heading h1,
-  .settings-page > .section-heading .muted { grid-column: 1; }
-  .settings-quick-account { grid-column: 2; grid-row: 1 / 4; margin: 0; }
-  .settings-card { padding: 24px; gap: 24px; }
-  #account.settings-card, #admin-account.settings-card { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
-  #account.settings-card > *, #admin-account.settings-card > * { grid-column: 1 / -1; }
-  #account.settings-card > .avatar-editor-row, #admin-account.settings-card > .avatar-editor-row { grid-column: 1; grid-row: 2; grid-template-columns: 88px minmax(0, 1fr); gap: 16px; height: 100%; box-sizing: border-box; }
-  #account.settings-card > .settings-identity-grid, #admin-account.settings-card > .settings-identity-grid { grid-column: 2; grid-row: 2; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .settings-card .appearance-mode-grid { max-width: 680px; }
-  .settings-card .appearance-mode-preview { height: 108px; }
-  .settings-profile-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .settings-card .settings-toggle-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
-}
-
-@media (min-width: 1400px) {
-  .settings-layout { grid-template-columns: 200px minmax(0, 1fr); gap: 24px; }
-  .settings-section-nav { padding: 12px; box-shadow: none; }
-  .settings-section-nav-link { min-height: 44px; letter-spacing: 0.04em; }
-}
-
-/* The heading's entrance animation makes it a stacking context; lift it so the
-   open language list draws over the cards that follow. */
-.settings-page > .section-heading {
-  position: relative;
-  z-index: 3;
-}
-
-.settings-page > .section-heading > .athlete-motion-header {
-  position: relative;
-  z-index: 1;
-}
-
-.settings-quick-account .unlxck-language-menu {
-  top: calc(100% + 8px);
-  right: auto;
-  bottom: auto;
-  left: 0;
 }
 
 /* Preserve the original navigation, with a slightly shorter footprint. */

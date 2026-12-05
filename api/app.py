@@ -52,6 +52,7 @@ from .services.generation_retry_service import (
     cancel_generation_job as cancel_generation_job_service,
     retry_generation_job as retry_generation_job_service,
 )
+from .internal_accounts import INTERNAL_ACCOUNT_EMAILS
 from .json_limits import MAX_REQUEST_BODY_BYTES
 from .cors_config import (
     get_cors_origins as get_cors_origins,
@@ -240,14 +241,10 @@ def _daily_generation_cap_exempt_emails() -> frozenset[str]:
     return frozenset(env_csv("APP_DAILY_GENERATION_CAP_EXEMPT_EMAILS", lower=True))
 
 
-# Always exempt from the daily generation cap, on top of the env-configured list.
-_ALWAYS_DAILY_GENERATION_CAP_EXEMPT_EMAILS = frozenset({"vitalvightz@gmail.com", "jjjjjjj@hotmail.com"})
-
-
 def _is_exempt_from_daily_generation_cap(email: str) -> bool:
     normalized = email.strip().lower()
     return (
-        normalized in _ALWAYS_DAILY_GENERATION_CAP_EXEMPT_EMAILS
+        normalized in INTERNAL_ACCOUNT_EMAILS
         or normalized in _daily_generation_cap_exempt_emails()
     )
 

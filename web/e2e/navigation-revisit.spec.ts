@@ -111,9 +111,9 @@ test("tab taps do not wait on a route payload from the server", async ({ page, b
 });
 
 test("speed diagnostics stay off by default, record navigations when on, and leak no ids", async ({ page, baseURL }) => {
-  await mockAthlete(page, baseURL!);
-  await page.goto("/");
-  await expect(decisionAction(page)).toBeVisible();
+  await mockAthlete(page, baseURL!, { speedReportAllowed: true });
+  await page.goto("/settings");
+  await expect(page.getByRole("button", { name: "Speed report: off" })).toBeVisible();
   await expect(page.locator("[data-perf-panel]")).toHaveCount(0);
 
   await page.goto("/?perf=1");
@@ -143,6 +143,15 @@ test("speed diagnostics stay off by default, record navigations when on, and lea
   await page.getByRole("button", { name: "Turn off" }).click();
   await expect(page.locator("[data-perf-panel]")).toHaveCount(0);
   expect(await page.evaluate(() => [localStorage.getItem("unlxck-perf-diagnostics"), localStorage.getItem("unlxck-perf-diagnostics-log")])).toEqual([null, null]);
+});
+
+test("Speed report is unavailable without account permission", async ({ page, baseURL }) => {
+  await mockAthlete(page, baseURL!);
+  await page.addInitScript(() => localStorage.setItem("unlxck-perf-diagnostics", "1"));
+  await page.goto("/settings?perf=1");
+  await expect(page.getByRole("heading", { name: "Profile and sign-in" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Speed report:/ })).toHaveCount(0);
+  await expect(page.locator("[data-perf-panel]")).toHaveCount(0);
 });
 
 test("a revisited Plans list shows at once and is still read again", async ({ page, baseURL }) => {

@@ -18,6 +18,7 @@ from fightcamp.weekly_schedule_view import extract_weekly_schedule
 
 from .compliance import evaluate_profile_compliance
 from .contracts.training_day import current_training_day
+from .internal_accounts import INTERNAL_ACCOUNT_EMAILS
 
 from .models import (
     AdminIntakeInjuries,
@@ -84,9 +85,11 @@ def _build_me_response(profile: ProfileRecord, store: AppStore) -> MeResponse:
     plans = _visible_plans_for_athlete(store.list_user_plans(profile.athlete_id))
     training_day = current_training_day(athlete_timezone=profile.athlete_timezone)
     latest_plan = _map_plan_summary(plans[0], current_training_day=training_day) if plans else None
+    effective_admin = is_effective_admin_profile(profile, store)
     return MeResponse(
         profile=profile,
-        effective_admin=is_effective_admin_profile(profile, store),
+        effective_admin=effective_admin,
+        speed_report_allowed=effective_admin or profile.email.strip().lower() in INTERNAL_ACCOUNT_EMAILS,
         latest_intake=latest_intake.get("intake") if latest_intake else None,
         latest_plan=latest_plan,
         plan_count=len(plans),

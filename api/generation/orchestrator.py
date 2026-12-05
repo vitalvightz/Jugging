@@ -30,6 +30,7 @@ from ..generation_health import (
     build_non_health_generation_payload,
     non_health_planner_payload,
 )
+from ..internal_accounts import INTERNAL_ACCOUNT_EMAILS
 from ..minor_safety import minor_safe_stage1_payload
 from ..services.rehab_stage_snapshot import annotate_payload_with_rehab_stage
 from ..services.sparring_readiness_snapshot import annotate_payload_with_sparring_readiness
@@ -93,11 +94,6 @@ def _athlete_is_minor(store: AppStore, athlete_id: str) -> bool:
     return evaluate_profile_compliance(profile_row).is_minor
 
 
-# Accounts whose plans may schedule training on the generation day itself. The
-# normal pathway starts the camp the day after generation.
-_GENERATION_DAY_INCLUDED_EMAILS = frozenset({"vitalvightz@gmail.com", "jjjjjjj@hotmail.com"})
-
-
 def _athlete_includes_generation_day(store: AppStore, athlete_id: str) -> bool:
     try:
         profile_row = store.get_profile(athlete_id)
@@ -106,7 +102,7 @@ def _athlete_includes_generation_day(store: AppStore, athlete_id: str) -> bool:
     if not isinstance(profile_row, dict):
         return False
     email = str(profile_row.get("email") or "").strip().lower()
-    return email in _GENERATION_DAY_INCLUDED_EMAILS
+    return email in INTERNAL_ACCOUNT_EMAILS
 
 
 def _athlete_saved_timezone(store: AppStore, athlete_id: str) -> str:

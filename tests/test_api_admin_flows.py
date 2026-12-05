@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 from api.app import create_app
 from api.auth import AuthenticatedUser
 from api.generation.persistence import persist_plan_and_finalize
+from api.internal_accounts import INTERNAL_ACCOUNT_EMAILS
 from api.models import ManualStage2SubmissionRequest
 from support import (
     FakeAuthService,
@@ -72,8 +73,35 @@ def test_admin_endpoints_require_admin_role():
 
     assert forbidden.status_code == 403
     assert allowed.status_code == 200
-    assert client.get("/api/me", headers={"Authorization": "Bearer athlete-token"}).json()["effective_admin"] is False
-    assert client.get("/api/me", headers={"Authorization": "Bearer admin-token"}).json()["effective_admin"] is True
+    athlete_me = client.get("/api/me", headers={"Authorization": "Bearer athlete-token"}).json()
+    admin_me = client.get("/api/me", headers={"Authorization": "Bearer admin-token"}).json()
+    assert athlete_me["effective_admin"] is False
+    assert athlete_me["speed_report_allowed"] is False
+    assert admin_me["effective_admin"] is True
+    assert admin_me["speed_report_allowed"] is True
+
+
+def test_internal_owner_accounts_get_speed_report_without_admin_access():
+    owners = {
+        f"owner-token-{index}": AuthenticatedUser(
+            user_id=f"owner-{index}",
+            email=email,
+            full_name="Internal Owner",
+            metadata={},
+        )
+        for index, email in enumerate(sorted(INTERNAL_ACCOUNT_EMAILS))
+    }
+    store = FakeStore()
+    for owner in owners.values():
+        store.ensure_profile(owner)
+    client = TestClient(create_app(store=store, auth_service=FakeAuthService(owners)))
+
+    assert len(owners) == 2
+    for token in owners:
+        response = client.get("/api/me", headers={"Authorization": f"Bearer {token}"})
+        assert response.status_code == 200
+        assert response.json()["effective_admin"] is False
+        assert response.json()["speed_report_allowed"] is True
 
 
 def test_admin_routes_require_stored_profile_role_even_when_email_is_allowlisted():
@@ -111,6 +139,7 @@ def test_admin_routes_require_stored_profile_role_even_when_email_is_allowlisted
     assert me_response.status_code == 200
     assert me_response.json()["profile"]["role"] == "athlete"
     assert me_response.json()["effective_admin"] is False
+    assert me_response.json()["speed_report_allowed"] is False
 
 
 def test_ensure_profile_preserves_demoted_existing_role_even_when_email_is_allowlisted():
