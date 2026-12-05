@@ -743,6 +743,13 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [390, "dark"],
     if (width === 390) await page.locator("#today-watch, section[aria-labelledby='daily-watch-heading']").first()
       .evaluate(el => el.scrollIntoView({ block: "center" }));
     if (width === 390) await page.screenshot({ path: test.info().outputPath(`camp-note-${appearance}.png`) });
+    // One line until tapped open.
+    const noteText = note.getByRole("button", { name: /^Camp note/ });
+    await expect(noteText).toHaveAttribute("aria-expanded", "false");
+    expect((await note.boundingBox())!.height).toBeLessThanOrEqual(40);
+    await noteText.click();
+    await expect(noteText).toHaveAttribute("aria-expanded", "true");
+    if (width === 390) await page.screenshot({ path: test.info().outputPath(`camp-note-${appearance}-open.png`) });
     await note.getByRole("button", { name: "Close camp note" }).click();
     await expect(note).toHaveCount(0);
     await page.reload();

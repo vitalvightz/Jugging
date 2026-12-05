@@ -309,18 +309,38 @@
   .option[data-picked] { transition: border-color 120ms ease, background-color 120ms ease; }
 }
 
-/* The day's camp note: one quiet line just under the Watch. */
+/* The day's camp note: one quiet, centred line under the Watch, cut off until
+   tapped open so it never takes more than a line of the page. */
 .campNote {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  padding: 10px 0 12px;
+  /* Room for the close button on both sides keeps the text truly centred. */
+  padding: 8px 0 8px 32px;
   border-bottom: 1px solid var(--border-subtle);
   color: var(--text-secondary);
   font-size: var(--type-body-sm);
   line-height: 1.45;
+  /* Never let the one-line text widen the column it sits in. */
+  contain: inline-size;
 }
-.campNote p { flex: 1; margin: 0; }
+.campNoteText {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  text-transform: none;
+  cursor: pointer;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.campNoteText[data-expanded] { white-space: normal; }
+.campNoteText:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .campNoteLabel {
   margin-right: 4px;
   color: var(--text-muted);

@@ -59,6 +59,7 @@ export function DailyWatchPreview({ watch, day, athleteId, locked, saving, justS
   const [openedNow, setOpenedNow] = useState(false);
   const noteClosedStored = useSyncExternalStore(subscribeStorage, () => readNoteClosed(day, athleteId), () => true);
   const [noteClosedNow, setNoteClosedNow] = useState(false);
+  const [noteExpanded, setNoteExpanded] = useState(false);
   const showNote = Boolean(note) && !locked && !noteClosedStored && !noteClosedNow;
   const quiz = watch.fight_iq;
   const answerKey = quiz && day && athleteId ? `${ANSWER_KEY}:${athleteId}:${day}:${quiz.key}` : undefined;
@@ -161,7 +162,10 @@ export function DailyWatchPreview({ watch, day, athleteId, locked, saving, justS
     </section>
     {showNote && note && (
       <aside className={styles.campNote} aria-label="Camp note">
-        <p><span className={styles.campNoteLabel}>Camp note</span> {note.text}</p>
+        <button type="button" className={styles.campNoteText} aria-expanded={noteExpanded}
+          data-expanded={noteExpanded || undefined} onClick={() => setNoteExpanded(value => !value)}>
+          <span className={styles.campNoteLabel}>Camp note</span> {note.text}
+        </button>
         <button type="button" className={styles.campNoteClose} aria-label="Close camp note"
           onClick={() => {
             if (day && athleteId) {
