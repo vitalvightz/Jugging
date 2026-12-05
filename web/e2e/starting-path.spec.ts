@@ -748,7 +748,11 @@ for (const [width, appearance] of [[320, "dark"], [320, "light"], [390, "dark"],
     // A tip too long for the line glides across so it reads without a tap.
     if (width === 390 && appearance === "light") {
       await expect(noteText).toHaveAttribute("data-scroll", "true");
+      // It really moves: the track ends up somewhere else a few seconds on.
+      const track = noteText.locator("span").first();
+      const start = await track.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).m41);
       await page.waitForTimeout(4000);
+      expect(await track.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).m41)).toBeLessThan(start - 5);
       await page.screenshot({ path: test.info().outputPath("camp-note-scrolling.png") });
     }
     await expect(noteText).toHaveAttribute("aria-expanded", "false");
