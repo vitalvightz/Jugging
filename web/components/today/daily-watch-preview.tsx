@@ -8,10 +8,12 @@ import { UNLOCK_TIMELINE } from "@/lib/brand/unlxck-mark";
 import { InjuryDetailSheet } from "./injury-detail-sheet";
 import { FightIQArena } from "./fight-iq-arena";
 import { unlockFightIQAudio } from "@/lib/fight-iq-sound";
+import type { LoadingTip } from "@/lib/loading-tips";
 import styles from "./daily-watch-preview.module.css";
 
 const STUDIED_KEY = "unlxck:watch-studied:v1";
 const ANSWER_KEY = "unlxck:watch-answer:v1";
+const NOTE_CLOSED_KEY = "unlxck:camp-note-closed:v1";
 
 function readAnswer(key: string | undefined, options: readonly string[] | undefined): string | null {
   if (!key || !options) return null;
@@ -38,8 +40,15 @@ function markStudied(day: string | undefined, athleteId: string | undefined) {
   try { window.localStorage.setItem(`${STUDIED_KEY}:${athleteId}`, day); } catch { /* private mode: stay unseen */ }
 }
 
-export function DailyWatchPreview({ watch, day, athleteId, locked, saving, justSaved, onPreviewSession }: {
+/** The day's camp note was closed: hidden until tomorrow's note. */
+function readNoteClosed(day: string | undefined, athleteId: string | undefined): boolean {
+  if (!day || !athleteId) return false;
+  try { return window.localStorage.getItem(`${NOTE_CLOSED_KEY}:${athleteId}`) === day; } catch { return false; }
+}
+
+export function DailyWatchPreview({ watch, day, athleteId, locked, saving, justSaved, onPreviewSession, note }: {
   watch: DailyWatch; day?: string; athleteId?: string; locked: boolean; saving: boolean; justSaved: boolean; onPreviewSession?: () => void;
+  note?: LoadingTip | null;
 }) {
   // Moving the day's Watch between columns mounts a new, already-unlocked preview.
   const [mountedLocked] = useState(locked);
@@ -48,6 +57,9 @@ export function DailyWatchPreview({ watch, day, athleteId, locked, saving, justS
   // Read from storage without an effect; the server render reads unseen.
   const stored = useSyncExternalStore(subscribeStorage, () => readStudied(day, athleteId), () => false);
   const [openedNow, setOpenedNow] = useState(false);
+  const noteClosedStored = useSyncExternalStore(subscribeStorage, () => readNoteClosed(day, athleteId), () => true);
+  const [noteClosedNow, setNoteClosedNow] = useState(false);
+  const showNote = Boolean(note) && !locked && !noteClosedStored && !noteClosedNow;
   const quiz = watch.fight_iq;
   const answerKey = quiz && day && athleteId ? `${ANSWER_KEY}:${athleteId}:${day}:${quiz.key}` : undefined;
   const savedAnswer = useSyncExternalStore(subscribeStorage, () => readAnswer(answerKey, quiz?.options), () => null);
@@ -73,6 +85,7 @@ export function DailyWatchPreview({ watch, day, athleteId, locked, saving, justS
   }, [saving, reveal]);
 
   return (
+    <>
     <section className={styles.watch} data-studied={studied || undefined} aria-labelledby="daily-watch-heading">
       <h2 id="daily-watch-heading" className={styles.kicker}>
         <svg className={styles.kickerIcon} viewBox="0 0 24 24" aria-hidden="true">
@@ -146,5 +159,20 @@ export function DailyWatchPreview({ watch, day, athleteId, locked, saving, justS
         </InjuryDetailSheet>
       )}
     </section>
+    {showNote && note && (
+      <aside className={styles.note} aria-label="Camp note">
+        <p><span className={styles.noteLabel}>Camp note</span> {note.text}</p>
+        <button type="button" className={styles.noteClose} aria-label="Close camp note"
+          onClick={() => {
+            if (day && athleteId) {
+              try { window.localStorage.setItem(`${NOTE_CLOSED_KEY}:${athleteId}`, day); } catch { /* closed for this visit */ }
+            }
+            setNoteClosedNow(true);
+          }}>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+        </button>
+      </aside>
+    )}
+    </>
   );
 }

@@ -21,6 +21,8 @@ import { AutoHeight } from "@/components/today/auto-height";
 import { TodayDecisionPanel } from "@/components/today/today-decision-panel";
 import { TodayInjuryManager, type TrainingSummary } from "@/components/today/today-injury-manager";
 import { DailyWatchPreview } from "@/components/today/daily-watch-preview";
+import { campNoteFor } from "@/lib/loading-tips";
+import type { PlanRequest } from "@/lib/types";
 import { TodayReadinessForm } from "@/components/today/today-readiness-form";
 import { TodayRiskWatch } from "@/components/today/today-risk-watch";
 import { StandaloneRehab } from "@/components/today/standalone-rehab";
@@ -445,7 +447,11 @@ export function TodayScreen() {
       onPreviewSession={state.today.daily_watch_unlocked && hasPlan && !fightDay && !state.today.daily_watch.is_recovery_day && resolvedDecision.hasSession && resolvedDecision.sessionIsToday
         ? () => setWatchSessionDay(state.today.training_day) : undefined}
       locked={!watchJustSaved && !state.today.daily_watch_unlocked}
-      saving={savingWatch && !watchJustSaved} justSaved={watchJustSaved} />
+      saving={savingWatch && !watchJustSaved} justSaved={watchJustSaved}
+      note={me?.profile.athlete_id ? campNoteFor(me.latest_intake as PlanRequest | null, {
+        tier: state.today.decision_tier ?? "not_checked_in", recoveryDay: state.today.daily_watch.is_recovery_day,
+        day: state.today.training_day, athleteId: me.profile.athlete_id,
+      }) : null} />
   ) : null;
   const sessionPanel = fightDay ? null : hasPlan ? (
     <TodaySessionPanel

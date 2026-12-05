@@ -308,3 +308,43 @@
 @media (prefers-reduced-motion: no-preference) {
   .option[data-picked] { transition: border-color 120ms ease, background-color 120ms ease; }
 }
+
+/* The day's camp note: one quiet line just under the Watch. */
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 0 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: var(--type-body-sm);
+  line-height: 1.45;
+}
+.note p { flex: 1; margin: 0; }
+.noteLabel {
+  margin-right: 4px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--type-label-sm);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.noteClose {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: -2px -4px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 150ms ease, background-color 150ms ease;
+}
+.noteClose:hover { opacity: 1; background: var(--bg-surface-alt); }
+.noteClose:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; opacity: 1; }
+.noteClose svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; }

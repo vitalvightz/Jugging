@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   buildTipDeck,
+  campNoteFor,
   LOADING_TIPS,
   resolveLoadingTipContexts,
   selectLoadingTips,
@@ -146,5 +147,28 @@ test("cycling decks never shows the same tip twice in a row", () => {
       previous = tip.id;
     }
     deck = buildTipDeck(primary, { avoidFirstId: previous });
+  }
+});
+
+test("the camp note holds all day, changes daily and never repeats within a pass", () => {
+  const base = { tier: "green" as const, recoveryDay: false, athleteId: "a1" };
+  assert.equal(campNoteFor(null, { ...base, day: "2026-12-05" })?.id, campNoteFor(null, { ...base, day: "2026-12-05" })?.id);
+  const ids = Array.from({ length: 30 }, (_, i) => campNoteFor(null, { ...base, day: new Date(Date.UTC(2026, 11, 1 + i)).toISOString().slice(0, 10) })?.id);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.notDeepEqual(ids, Array.from({ length: 30 }, (_, i) => campNoteFor(null, { ...base, athleteId: "b2", day: new Date(Date.UTC(2026, 11, 1 + i)).toISOString().slice(0, 10) })?.id));
+  assert.equal(campNoteFor(null, { ...base, day: "not a day" }), null);
+});
+
+test("the camp note never pushes training on a day the check-in holds back", () => {
+  for (let i = 0; i < 60; i++) {
+    const day = new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
+    for (const tier of ["stop", "pull_back"] as const) {
+      const note = campNoteFor(null, { tier, recoveryDay: false, day, athleteId: "a1" });
+      assert.ok(note && ["injury_safety", "recovery", "sleep", "brain_health"].includes(note.category));
+    }
+    const modify = campNoteFor(null, { tier: "modify", recoveryDay: false, day, athleteId: "a1" });
+    assert.ok(modify && !["training", "combat_performance"].includes(modify.category));
+    const rest = campNoteFor(null, { tier: "green", recoveryDay: true, day, athleteId: "a1" });
+    assert.ok(rest && ["recovery", "sleep", "nutrition", "hydration", "micronutrients"].includes(rest.category));
   }
 });
