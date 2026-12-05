@@ -60,6 +60,18 @@ export function DailyWatchPreview({ watch, day, athleteId, locked, saving, justS
   const noteClosedStored = useSyncExternalStore(subscribeStorage, () => readNoteClosed(day, athleteId), () => true);
   const [noteClosedNow, setNoteClosedNow] = useState(false);
   const [noteExpanded, setNoteExpanded] = useState(false);
+  // How far a too-long note must travel to show its end; 0 when it fits.
+  const [noteOverflow, setNoteOverflow] = useState(0);
+  const noteLine = useRef<HTMLButtonElement>(null);
+  const noteTrack = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const line = noteLine.current;
+    if (!line) return;
+    const measure = () => setNoteOverflow(Math.max(0, Math.ceil(line.scrollWidth - line.clientWidth)));
+    const observer = new ResizeObserver(measure);
+    observer.observe(line);
+    return () => observer.disconnect();
+  }, [note]);
   const showNote = Boolean(note) && !locked && !noteClosedStored && !noteClosedNow;
   const quiz = watch.fight_iq;
   const answerKey = quiz && day && athleteId ? `${ANSWER_KEY}:${athleteId}:${day}:${quiz.key}` : undefined;
@@ -162,9 +174,13 @@ export function DailyWatchPreview({ watch, day, athleteId, locked, saving, justS
     </section>
     {showNote && note && (
       <aside className={styles.campNote} aria-label="Camp note">
-        <button type="button" className={styles.campNoteText} aria-expanded={noteExpanded}
-          data-expanded={noteExpanded || undefined} onClick={() => setNoteExpanded(value => !value)}>
-          <span className={styles.campNoteLabel}>Camp note</span> {note.text}
+        <button ref={noteLine} type="button" className={styles.campNoteText} aria-expanded={noteExpanded}
+          data-expanded={noteExpanded || undefined} data-scroll={!noteExpanded && noteOverflow > 0 || undefined}
+          style={{ "--note-travel": `-${noteOverflow}px`, "--note-scroll": `${6 + noteOverflow / 30}s` } as CSSProperties}
+          onClick={() => setNoteExpanded(value => !value)}>
+          <span ref={noteTrack} className={styles.campNoteTrack}>
+            <span className={styles.campNoteLabel}>Camp note</span> {note.text}
+          </span>
         </button>
         <button type="button" className={styles.campNoteClose} aria-label="Close camp note"
           onClick={() => {
