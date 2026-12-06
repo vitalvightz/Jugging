@@ -1370,9 +1370,11 @@ html[data-theme="light"] .cta:disabled {
   background: var(--bg-input);
 }
 
-:is(.quick-build-form, .onboarding-panel) .checkbox-grid {
-  display: flex;
-  flex-wrap: wrap;
+:is(.quick-build-form, .onboarding-panel) .checkbox-grid,
+.equipment-selector .equipment-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
+  grid-auto-rows: 1fr;
   gap: 6px;
 }
 
@@ -1390,6 +1392,18 @@ html[data-theme="light"] .cta:disabled {
 
 :is(.quick-build-form, .onboarding-panel) .field > .checkbox-card {
   justify-self: start;
+}
+
+:is(.quick-build-form, .onboarding-panel) .checkbox-grid .checkbox-card {
+  display: grid;
+  /* Keep space for the availability tooltip when the option becomes disabled. */
+  grid-template-columns: 16px minmax(0, 1fr) 16px;
+  gap: 6px;
+  padding-inline: 8px;
+}
+
+:is(.quick-build-form, .onboarding-panel) .checkbox-grid .checkbox-card:hover {
+  transform: none;
 }
 
 :is(.quick-build-form, .onboarding-panel) .field > :is(.custom-select-trigger, #fullName, #qb-full-name) {
@@ -1446,9 +1460,13 @@ html[data-theme="light"] .cta:disabled {
 }
 
 :is(.quick-build-form, .onboarding-panel) :is(.injury-severity-chip, .injury-trend-chip) {
-  flex: 0 1 auto;
   padding: 6px 10px;
   white-space: normal;
+}
+
+.quick-build-form .injury-severity-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .onboarding-panel .priority-clarification-options {
@@ -1557,8 +1575,9 @@ html[data-theme="light"] .cta:disabled {
 }
 
 .quick-build-starter-grid {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+  grid-auto-rows: 1fr;
   gap: 8px;
 }
 
@@ -4910,12 +4929,6 @@ html[data-theme="light"]:root a.weigh-in-surface:focus-visible {
 
 .equipment-selector .equipment-groups {
   gap: 14px;
-}
-
-.equipment-selector .equipment-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
 }
 
 .equipment-selector .equipment-tile {
@@ -10135,7 +10148,6 @@ html[data-theme="light"] .today-injury-other-warning {
   }
 
   .quick-build-starter-grid {
-    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
