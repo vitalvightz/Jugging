@@ -179,8 +179,9 @@
 .tacticalPlayer {
   overflow: hidden;
   border: 1px solid var(--border-default);
-  border-radius: var(--radius-btn);
+  border-radius: 14px;
   background: var(--bg-panel);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
 }
 .tacticalPlayer :global(.ex-demo-frame) { border-radius: 0; }
 .tacticalPlayer :global(.ex-demo-caption) {
@@ -213,7 +214,9 @@
   font-size: 1rem;
   line-height: 1.55;
 }
-.videoMission { border-inline-start: 2px solid var(--brand-red); padding-inline-start: 10px; }
+.videoNotes section + section { padding-top: 16px; border-top: 1px solid var(--border-subtle); }
+.videoMission { border-inline-start: 2px solid var(--progress-gold); padding-inline-start: 12px; }
+.videoMission h2 { color: var(--progress-gold); }
 
 .options { display: grid; gap: 8px; }
 .option {
