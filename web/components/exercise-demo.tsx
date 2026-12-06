@@ -156,6 +156,7 @@ export function ExerciseDemo({
   onLeadCuePinnedChange,
   preview = false,
   guidanceAbove = false,
+  presentation = "exercise",
 }: {
   media: ExerciseMedia;
   exerciseName: string;
@@ -167,6 +168,7 @@ export function ExerciseDemo({
   onLeadCuePinnedChange?: (pinned: boolean) => void;
   /** Clip selection always shows the current portion, even on a watched video. */
   preview?: boolean;
+  presentation?: "exercise" | "tactical-watch";
 }) {
   const [mode, setMode] = useState<DemoMode>("facade");
   // Server snapshot is "not watched", so SSR and hydration agree; the client
@@ -193,6 +195,7 @@ export function ExerciseDemo({
   const start = Math.max(0, Math.floor(media.start_s || 0));
   const end = media.end_s != null && media.end_s > start ? Math.floor(media.end_s) : null;
   const segment = demoSegmentLabel(media);
+  const tacticalWatch = presentation === "tactical-watch";
   const isCoach = media.source === "coach";
   const channel = media.channel_title?.trim() || null;
   // Only an explicit "portrait" changes the frame: null, undefined and
@@ -245,7 +248,7 @@ export function ExerciseDemo({
               if (cancelled) return;
               if (event.data === YT.PlayerState.PLAYING) {
                 setMode("playing");
-                if (!watchRecordedRef.current) {
+                if (!tacticalWatch && !watchRecordedRef.current) {
                   watchRecordedRef.current = true;
                   markDemoWatched(media.video_id);
                 }
@@ -280,7 +283,7 @@ export function ExerciseDemo({
     return () => {
       cancelled = true;
     };
-  }, [end, media.video_id, playerActive, start]);
+  }, [end, media.video_id, playerActive, start, tacticalWatch]);
 
   // Segment loop guard: `end` only fires ENDED on the first pass, and a seek
   // (Replay) can clear it, so the playhead is also checked while playing.
@@ -349,7 +352,8 @@ export function ExerciseDemo({
   if (mode === "error") {
     return (
       <div className="ex-demo-unavailable" role="status">
-        <span>{guidanceAbove ? "Video unavailable here. Follow the instructions above." : "Video unavailable here. Use the cues below."}</span>
+        <span>{tacticalWatch ? "Video unavailable. You can still read the lesson below."
+          : guidanceAbove ? "Video unavailable here. Follow the instructions above." : "Video unavailable here. Use the cues below."}</span>
         <a href={demoFullVideoUrl(media)} target="_blank" rel="noopener noreferrer">
           Watch on YouTube
         </a>
@@ -388,7 +392,7 @@ export function ExerciseDemo({
             type="button"
             className="ex-demo-facade"
             onClick={() => setMode("loading")}
-            aria-label={`Play ${exerciseName} demo`}
+            aria-label={tacticalWatch ? "Watch key moment" : `Play ${exerciseName} demo`}
           >
             {thumbFailed ? null : (
               // eslint-disable-next-line @next/next/no-img-element -- remote YouTube thumbnail, not a local asset
@@ -407,7 +411,12 @@ export function ExerciseDemo({
 
       {/* Nothing is drawn over the frame: labels and attribution sit under
           it, and the full video is one tap away before and during playback. */}
-      <div className="ex-demo-caption">
+      {tacticalWatch ? (
+        <div className="ex-demo-caption">
+          <strong>Watch key moment</strong>
+          {segment && <span className="ex-demo-meta">{segment}</span>}
+        </div>
+      ) : <div className="ex-demo-caption">
         {isCoach ? <span className="ex-demo-badge">Coach demo</span> : null}
         <span className="ex-demo-meta">
           {["Demo", segment, channel].filter(Boolean).join(" · ")}
@@ -415,7 +424,7 @@ export function ExerciseDemo({
         <a className="ex-demo-external" href={demoFullVideoUrl(media)} target="_blank" rel="noopener noreferrer">
           Watch on YouTube
         </a>
-      </div>
+      </div>}
 
       {playerActive ? (
         <div className="ex-demo-controls" role="group" aria-label="Demo controls">

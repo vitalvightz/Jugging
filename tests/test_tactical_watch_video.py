@@ -1,0 +1,71 @@
+from collections import Counter
+from datetime import date, timedelta
+
+import pytest
+from pydantic import ValidationError
+
+from api.services.tactical_watch_video import TacticalVideoBank, load_tactical_video_bank
+from api.services.today_service import _daily_watch_choices
+
+
+def _plan(sport):
+    return {"planning_brief": {"athlete_model": {"sport": sport, "tactical_style": "distance striker"}}}
+
+
+def test_reviewed_video_bank_uses_ai_clip_bounds():
+    lessons = load_tactical_video_bank().lessons
+    counts = Counter(lesson.sport for lesson in lessons)
+    assert counts["boxing"] >= 12
+    assert counts["kickboxing"] >= 10
+    assert counts["mma"] >= 10
+    reviewed = {lesson.key: lesson for lesson in lessons}
+    assert (reviewed["boxing-stance-1"].start_s, reviewed["boxing-stance-1"].end_s) == (20, 35)
+    assert (reviewed["kickboxing-stance-8"].start_s, reviewed["kickboxing-stance-8"].end_s) == (7, 23)
+    assert (reviewed["mma-stance-10"].start_s, reviewed["mma-stance-10"].end_s) == (235, 275)
+
+
+@pytest.mark.parametrize("sport", ["boxing", "kickboxing", "MMA"])
+def test_home_and_today_share_the_sport_specific_daily_film(sport):
+    eligible = {lesson.key for lesson in load_tactical_video_bank().lessons if lesson.sport == sport.lower()}
+    films = []
+    start = date(2026, 6, 21)
+    for offset in range(len(eligible) + 1):
+        day = start + timedelta(days=offset)
+        daily, activities = _daily_watch_choices(_plan(sport), day.isoformat(), "GPP")
+        film = activities.tactical_watch
+        assert film.video.sport == sport.lower()
+        assert film.instructions and film.insight
+        assert _daily_watch_choices(_plan(sport), day.isoformat(), "TAPER")[1].tactical_watch == film
+        if day.toordinal() % 4 == 3:
+            assert daily == film
+        films.append(film.video.key)
+    assert set(films[:-1]) == eligible
+    assert films[-1] == films[0]
+
+
+@pytest.mark.parametrize("change", [
+    {"url": "https://example.com/watch?v=uTDuPumQWVQ"},
+    {"start_s": -1},
+    {"start_s": 21, "end_s": 35},
+    {"start_s": 0, "end_s": 121},
+])
+def test_bad_video_rows_are_rejected(change):
+    lesson = {**load_tactical_video_bank().lessons[0].model_dump(), **change}
+    with pytest.raises(ValidationError):
+        TacticalVideoBank.model_validate({"lessons": (lesson,)})
+
+
+def test_film_is_text_only_without_a_matching_sport():
+    daily, activities = _daily_watch_choices(_plan("BJJ"), "2026-06-24", "GPP")
+    assert daily == activities.tactical_watch
+    assert daily.video is None and daily.instructions and daily.insight
+
+
+def test_unavailable_bank_keeps_the_text_film(monkeypatch):
+    def unavailable():
+        raise FileNotFoundError("Tactical Watch video bank")
+
+    monkeypatch.setattr("api.services.tactical_watch_video.load_tactical_video_bank", unavailable)
+    daily, activities = _daily_watch_choices(_plan("boxing"), "2026-06-24", "GPP")
+    assert daily == activities.tactical_watch
+    assert daily.video is None and daily.instructions and daily.insight

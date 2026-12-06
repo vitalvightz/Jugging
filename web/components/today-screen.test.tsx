@@ -141,7 +141,7 @@ test("Watch studied state belongs to the athlete, not the browser", async () => 
   const key = "unlxck:watch-studied:v1";
   const state: TodayCommandView = {...NO_PLAN_STATE, today: {...NO_PLAN_STATE.today,
     daily_watch_unlocked: true, daily_watch: {title: "Footwork", insight: "Control distance",
-      objective: null, instructions: [], is_recovery_day: false, fight_iq: null, education: null}}};
+      objective: null, instructions: [], is_recovery_day: false, fight_iq: null, education: null, video: null}}};
   window.localStorage.setItem(key, day);
   window.localStorage.setItem(`${key}:athlete-a`, day);
   try {
@@ -162,7 +162,7 @@ test("Watch studied state belongs to the athlete, not the browser", async () => 
 
 test("the rest-day Watch keeps its insight inside the opened Watch", async () => {
   const watch = {title: "Footwork", insight: "Control distance",
-    objective: null, instructions: [], is_recovery_day: true, fight_iq: null, education: null};
+    objective: null, instructions: [], is_recovery_day: true, fight_iq: null, education: null, video: null};
   for (const unlocked of [false, true]) {
     const {container, cleanup} = await renderToday({...NO_PLAN_STATE, today: {...NO_PLAN_STATE.today,
       daily_watch: watch, daily_watch_unlocked: unlocked}}, CONSENTED);
@@ -195,7 +195,7 @@ test("Watch activities use the check-in gate and share completion between Today 
     const answer = kind === "myth_or_fact" ? "Fact" as const : null;
     const film = kind === "tactical_watch";
     const watch = {title: film ? "Film briefing" : answer ? "Myth or Fact" : "Did You Know", insight: "Range matters.",
-      objective: film ? explanation : null, instructions: [], is_recovery_day: true, fight_iq: null,
+      objective: film ? explanation : null, instructions: [], is_recovery_day: true, fight_iq: null, video: null,
       education: film ? null : {key: answer ? "MF-1" : "DYK-1", explanation, answer}};
     const state = (unlocked: boolean): TodayCommandView => ({...NO_PLAN_STATE, today: {
       ...NO_PLAN_STATE.today, daily_watch: watch, daily_watch_unlocked: unlocked,

@@ -155,6 +155,65 @@
 .briefing li::marker { color: var(--text-secondary); font: 600 var(--type-meta) var(--font-mono); }
 .briefing > button { margin-top: auto; min-height: 48px; }
 
+.videoLesson:global(.today-preview-screen) {
+  max-width: 728px;
+  margin-inline: auto;
+  gap: 18px;
+  padding-block-start: clamp(20px, 4vh, 32px);
+}
+.videoCategory {
+  margin: 0 0 8px;
+  color: var(--brand-red-ink);
+  font: 700 var(--type-body-sm)/1.4 var(--font-sans);
+}
+.videoCategory::first-letter { text-transform: uppercase; }
+.videoLesson h1 {
+  max-width: 100%;
+  margin: 0;
+  font-size: clamp(24px, 5vw, 38px);
+  line-height: 1.12;
+  letter-spacing: -.035em;
+  text-wrap: pretty;
+}
+.tacticalPlayer {
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-btn);
+  background: var(--bg-panel);
+}
+.tacticalPlayer :global(.ex-demo-frame) { border-radius: 0; }
+.tacticalPlayer :global(.ex-demo-caption) {
+  justify-content: space-between;
+  margin: 0;
+  padding: 10px 12px;
+  border-top: 1px solid var(--border-default);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+}
+.tacticalPlayer :global(.ex-demo-meta) {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+.tacticalPlayer :global(.ex-demo-controls),
+.tacticalPlayer :global(.ex-demo-unavailable) { padding: 10px 12px; }
+.videoNotes { display: grid; gap: 16px; }
+.videoNotes h2 {
+  margin-bottom: 4px;
+  color: var(--text-primary);
+  font: 750 0.875rem/1.4 var(--font-sans);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.videoNotes p {
+  max-width: 64ch;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+.videoMission { border-inline-start: 2px solid var(--brand-red); padding-inline-start: 10px; }
+
 .options { display: grid; gap: 8px; }
 .option {
   display: grid;

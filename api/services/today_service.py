@@ -40,7 +40,7 @@ from api.contracts.injury_policy import resolve_injury_policy, reconcile_session
 from api.contracts.clinician_clearance import effective_clinician_clearance
 from api.services.injury_episode_service import apply_episode_observations, episode_observations, delayed_rehab_prompts, exposure_rows_with_observations
 
-from api.contracts.command_view import CommandView, DailyWatch, DailyWatchEducation, DailyWatchQuestion, FightIQPractice, FightIQPracticeQuestion, RiskWatchItem, WatchActivities, build_command_view, make_risk
+from api.contracts.command_view import CommandView, DailyWatch, DailyWatchEducation, DailyWatchQuestion, DailyWatchVideo, FightIQPractice, FightIQPracticeQuestion, RiskWatchItem, WatchActivities, build_command_view, make_risk
 from api.contracts.completion import (
     TERMINAL_COMPLETION_STATUSES,
     SessionCompletionRecord,
@@ -2434,6 +2434,7 @@ def build_fight_iq_practice(
 def _daily_watch_choices(
     plan_row: Mapping[str, Any], training_day: str, phase: str,
 ) -> tuple[DailyWatch | None, WatchActivities | None]:
+    from api.services.tactical_watch_video import select_tactical_video
     from fightcamp.educational_watch_library import EducationalFormat, MythOrFactCard, select_educational_card
     from fightcamp.fight_iq_library import select_fight_iq
     from fightcamp.tactical_watch_library import extract_tactical_style, ordered_phase_bank, watch_metadata
@@ -2489,15 +2490,30 @@ def _daily_watch_choices(
 
     daily = (myth, insight, quiz, None)[slot]
     film = None
-    bank = ordered_phase_bank(style, phase)
-    if bank:
-        study = bank[day_index % len(bank)]
-        content = watch_metadata(study)["tactical_watch"]
+    try:
+        lesson = select_tactical_video(style.sport, day_index)
+    except (OSError, ValidationError):
+        logger.exception("Could not load the Tactical Watch video bank")
+        lesson = None
+    if lesson:
         film = DailyWatch(
             is_recovery_day=recovery,
-            title=content["name"], insight=content["why"],
-            objective=content["mindset"]["intent"] or None, instructions=content["instructions"],
+            title=lesson.title, insight=lesson.explanation, instructions=[lesson.observe], objective=lesson.mission,
+            video=DailyWatchVideo(
+                key=lesson.key, sport=lesson.sport, category=lesson.category,
+                video_id=lesson.video_id, start_s=lesson.start_s, end_s=lesson.end_s,
+            ),
         )
+    else:
+        bank = ordered_phase_bank(style, phase)
+        if bank:
+            study = bank[day_index % len(bank)]
+            content = watch_metadata(study)["tactical_watch"]
+            film = DailyWatch(
+                is_recovery_day=recovery,
+                title=content["name"], insight=content["why"],
+                objective=content["mindset"]["intent"] or None, instructions=content["instructions"],
+            )
     return daily or film, WatchActivities(myth_or_fact=myth, did_you_know=insight, tactical_watch=film)
 
 

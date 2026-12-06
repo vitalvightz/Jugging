@@ -853,6 +853,7 @@ export type DailyWatch = {
   instructions: string[];
   fight_iq: DailyWatchQuestion | null;
   education: DailyWatchEducation | null;
+  video: DailyWatchVideo | null;
 };
 
 export type DailyWatchEducation = {
@@ -867,6 +868,15 @@ export type DailyWatchQuestion = {
   correct_index: 0 | 1 | 2;
   explanation: string;
   takeaway: string;
+};
+
+export type DailyWatchVideo = {
+  key: string;
+  sport: string;
+  category: string;
+  video_id: string;
+  start_s: number;
+  end_s: number;
 };
 
 /** A calendar day in the plan (Section J). */
