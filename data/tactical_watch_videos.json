@@ -7,9 +7,9 @@
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=uTDuPumQWVQ",
       "start_s": 20,
-      "end_s": 35,
-      "observe": "Watch where the southpaw’s front foot lands before the straight punch.",
-      "explanation": "The outside step opens a line for the rear hand and can move the boxer away from the other rear hand."
+      "end_s": 60,
+      "observe": "Boxing instructional breakdown and historical footage demonstrating how a southpaw steps outside the lead foot of an orthodox opponent to create an advantageous angle.",
+      "explanation": "By stepping the lead foot to the outside of the opponent's lead foot, the southpaw aligns their power hand along a direct, unobstructed path to the center line while moving out of the opponent's primary punching lane."
     },
     {
       "key": "boxing-stance-2",
@@ -18,9 +18,9 @@
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=qT21ps80lu0",
       "start_s": 70,
-      "end_s": 85,
-      "observe": "Watch how the boxer touches the other lead hand before sending their own punch up the middle.",
-      "explanation": "The touch helps the boxer read the range. The punch takes a different path when the two lead hands meet."
+      "end_s": 150,
+      "observe": "Boxing coaching demonstration on how to manage lead hand control in an open stance between an orthodox and southpaw fighter.",
+      "explanation": "In an open stance, lead hands conflict directly. Using a lead long uppercut or spear jab off the opponent's lead hand touch allows a fighter to exploit the off-center angle and establish dominant outside foot position."
     },
     {
       "key": "boxing-stance-3",
@@ -28,10 +28,10 @@
       "sport": "boxing",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=tL8FeeVv13w",
-      "start_s": 90,
-      "end_s": 122,
-      "observe": "Compare a parry, a slip and a pivot as the jab comes in.",
-      "explanation": "A parry moves the jab. A slip moves the head. A pivot changes where the next punch can come from."
+      "start_s": 18,
+      "end_s": 98,
+      "observe": "Boxing coaching demonstration showing how to defend the jab in an orthodox versus orthodox stance matchup using various techniques like parrying, dipping, and slipping.",
+      "explanation": "In an orthodox versus orthodox stance, both fighters share the same lead hand and lead foot forward. Defending the jab requires managing the centerline by parrying, dipping, or slipping inside and outside to evade the opponent's linear attack while avoiding their oncoming rear hand."
     },
     {
       "key": "boxing-stance-4",
@@ -39,10 +39,10 @@
       "sport": "boxing",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=3IsS6ZENgwU",
-      "start_s": 38,
-      "end_s": 80,
-      "observe": "Watch the front feet as the two southpaws pivot and look for a new angle.",
-      "explanation": "The pivot can open a line for a straight punch while moving the boxer away from the other rear hand."
+      "start_s": 74,
+      "end_s": 126,
+      "observe": "Boxing coaching demonstration and archival match footage showing how southpaw fighters use footwork, pivots, and the jab-and-step technique to position their lead foot outside the opponent's lead foot in a southpaw vs southpaw matchup.",
+      "explanation": "Placing the lead foot outside the opponent's lead foot creates an unobstructed straight-line angle for the power hand while blocking the opponent's power hand path, achieving a geometric advantage."
     },
     {
       "key": "boxing-stance-5",
@@ -51,20 +51,20 @@
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=BXQByUvIyoI",
       "start_s": 0,
-      "end_s": 40,
-      "observe": "Notice when the boxer works from the inside of the other front foot and when they move again.",
-      "explanation": "The inside position can open a line for a punch. If the other boxer steps outside, that line changes."
+      "end_s": 30,
+      "observe": "A coach demonstrating lead foot positioning and inside lead foot tactics in a combat sports training environment.",
+      "explanation": "Maintaining proper foot placement allows a fighter to control angles and dominate inside space effectively."
     },
     {
       "key": "boxing-stance-6",
       "title": "Defending the rear hand in open stance",
       "sport": "boxing",
       "category": "Stance matchups",
-      "url": "https://www.youtube.com/watch?v=9Gfu_hclxNg",
-      "start_s": 138,
-      "end_s": 180,
-      "observe": "Watch the back hand turn the straight punch aside while the other hand stays up.",
-      "explanation": "A small turn can guide the punch past the guard without pulling the boxer off balance."
+      "url": "https://www.youtube.com/watch?v=2tx4H3mWaYQ",
+      "start_s": 240,
+      "end_s": 315,
+      "observe": "A boxing coaching demonstration explaining how to defend against and counter the rear hand/straight punch of an opponent in an open stance using framing, angle control, and blind-spot uppercuts.",
+      "explanation": "By stepping to the outside and slipping underneath or inside the opponent's rear hand, the defender uses the opponent's own shoulder rotation and blind spot to land unseen counter uppercuts."
     },
     {
       "key": "boxing-stance-7",
@@ -72,10 +72,10 @@
       "sport": "boxing",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=6hzoKPKxqDk",
-      "start_s": 138,
-      "end_s": 202,
-      "observe": "Notice how the lead hand checks distance and how the boxer responds when it is touched.",
-      "explanation": "The lead hand gives the boxer a feel for range. A quick redirect can open space when the other boxer presses in."
+      "start_s": 60,
+      "end_s": 120,
+      "observe": "A boxing coach demonstrating lead hand battle techniques and range finding in a boxing ring.",
+      "explanation": "The coach explains how to use the lead hand to probe, distract, and control distance, acting as a range finder to set up attacks while neutralizing the opponent's lead hand."
     },
     {
       "key": "boxing-stance-8",
@@ -83,10 +83,10 @@
       "sport": "boxing",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=oXdYa2vgC9c",
-      "start_s": 114,
-      "end_s": 210,
-      "observe": "Watch the boxer turn or step sideways and check where their weight lands.",
-      "explanation": "Keeping weight over the feet lets the boxer change angle and stay ready to move again."
+      "start_s": 120,
+      "end_s": 180,
+      "observe": "Boxing instruction and footage demonstrating how to create and exploit angles through pivots and side steps while maintaining body weight and balance.",
+      "explanation": "By keeping the center of gravity over the lead foot and driving the rear foot in a circular motion, the boxer maintains stability and balance while shifting the base of support to create a new attacking angle."
     },
     {
       "key": "boxing-stance-9",
@@ -95,42 +95,42 @@
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=qm2kqtiCYlo",
       "start_s": 0,
-      "end_s": 59,
-      "observe": "Watch the lead hand and head movement as the boxer on the other side changes stance.",
-      "explanation": "A light touch helps judge distance. Moving the head off the line can make the next attack harder to read."
+      "end_s": 60,
+      "observe": "A boxing coach demonstrating tactics to defend against and pressure a switch hitter, using lead hand touches, coordinated footwork, head movement, and body attacks.",
+      "explanation": "Applying forward pressure takes away the opponent's thinking time for creating new angles. Coordinated lead hand touches and head movement off the line make you a harder target while closing distance."
     },
     {
       "key": "boxing-stance-10",
       "title": "Recognising vulnerable stance transitions",
       "sport": "boxing",
       "category": "Stance matchups",
-      "url": "https://www.youtube.com/watch?v=An0MSIFq2qw",
-      "start_s": 325,
-      "end_s": 351,
-      "observe": "Watch Pacquiao’s small extra step before he moves in and see when Márquez reacts.",
-      "explanation": "A repeated step can give away the timing of an entry. Márquez reacts before Pacquiao has set his feet again."
+      "url": "https://www.youtube.com/watch?v=e2S6-gwR0es",
+      "start_s": 5,
+      "end_s": 80,
+      "observe": "A boxing coach demonstrating how standing too square exposes a larger target area, whereas blading the stance reduces vulnerability and provides a smaller target.",
+      "explanation": "Standing square increases the frontal surface area and exposes the torso to straight punches, while turning the shoulders into a bladed stance reduces the target profile and facilitates effective rotation and counter-punching."
     },
     {
       "key": "boxing-stance-11",
       "title": "Disguising attacks through stance switches",
       "sport": "boxing",
       "category": "Stance matchups",
-      "url": "https://www.youtube.com/watch?v=M0CwZOCdoTc",
-      "start_s": 45,
-      "end_s": 95,
-      "observe": "Watch for the feint or small foot change that happens at the same time as the stance switch.",
-      "explanation": "When both happen together, the other boxer has less time to read the new angle."
+      "url": "https://www.youtube.com/watch?v=iROiAJBORdc",
+      "start_s": 164,
+      "end_s": 216,
+      "observe": "Boxing coaching demonstration showing how to execute the D'Amato shift to move laterally across the opponent and switch stances to disguise attacks.",
+      "explanation": "The athlete dips and shifts weight across the legs to quickly change stance and create new attack angles before the opponent can react."
     },
     {
       "key": "boxing-stance-12",
       "title": "Adapting after losing the outside angle",
       "sport": "boxing",
       "category": "Stance matchups",
-      "url": "https://www.youtube.com/watch?v=8MWeKLrdwuY",
-      "start_s": 0,
-      "end_s": 53,
-      "observe": "Notice what the boxer does after the other fighter gets their front foot outside.",
-      "explanation": "The slip changes the line of the punch. The pivot gives the boxer a way out without having to win the same spot back."
+      "url": "https://www.youtube.com/watch?v=jyksNW8anZM",
+      "start_s": 380,
+      "end_s": 455,
+      "observe": "Boxing coach explaining why circling left against another southpaw opponent puts the athlete directly into the opponent's power hand, and demonstrating how circling right adapts and moves away from the power line to recover the outside angle.",
+      "explanation": "In physics and biomechanics, circling toward the opponent's power side (left) intersects trajectories and shortens the distance for their linear strike, whereas circling away (right) increases angular displacement and repositions outside their line of fire."
     },
     {
       "key": "kickboxing-stance-1",
@@ -138,10 +138,10 @@
       "sport": "kickboxing",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=jUqGKfS3mjs",
-      "start_s": 36,
-      "end_s": 75,
-      "observe": "Watch the southpaw use the lead hand to check range before the rear kick.",
-      "explanation": "The lead hand helps judge distance. With opposite feet forward, the rear kick can have a clearer path to the body."
+      "start_s": 35,
+      "end_s": 115,
+      "observe": "A southpaw fighter demonstrates how to use the lead hand to gauge distance and land the left kick against an orthodox opponent.",
+      "explanation": "In an open stance (southpaw vs orthodox), the southpaw's rear leg/left side faces the orthodox opponent's open side, allowing the rear/left kick to target the body efficiently by managing distance and speed."
     },
     {
       "key": "kickboxing-stance-2",
@@ -149,10 +149,10 @@
       "sport": "kickboxing",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=rgPRe7yccww",
-      "start_s": 150,
-      "end_s": 190,
-      "observe": "Watch where the orthodox fighter places the front foot before the leg kick.",
-      "explanation": "The outside step changes the line of the kick and can make it easier to stay in range."
+      "start_s": 120,
+      "end_s": 180,
+      "observe": "A kickboxing coach demonstrating footwork and kicking angles in an orthodox versus southpaw matchup, explaining how to circle and step to land leg kicks effectively.",
+      "explanation": "Circling toward the opponent's lead leg and moving against their stance forces them to step and adjust, locking their legs and opening up openings for powerful roundhouse kicks in a cross-stance matchup."
     },
     {
       "key": "kickboxing-stance-3",
@@ -160,21 +160,21 @@
       "sport": "kickboxing",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=kVtArKoc7ns",
-      "start_s": 220,
-      "end_s": 260,
-      "observe": "Look for the short punches that come just before the low kick.",
-      "explanation": "The punches draw the guard up. That can give the fighter room to throw the next kick from close range."
+      "start_s": 200,
+      "end_s": 230,
+      "observe": "kickboxers demonstrating same-stance low kick and punch combinations at close range",
+      "explanation": "using compact strikes and hooks as a distraction to set up the low kick effectively in same-stance exchanges"
     },
     {
       "key": "kickboxing-stance-4",
       "title": "Fighting a wide-stance opponent",
       "sport": "kickboxing",
       "category": "Stance matchups",
-      "url": "https://www.youtube.com/watch?v=6klb7bvhq-o",
-      "start_s": 45,
-      "end_s": 75,
-      "observe": "Compare how the wide stance helps the fighter turn and how much of the body it leaves open.",
-      "explanation": "A wider base can help the fighter turn their hips for power. It can also leave more of the body open."
+      "url": "https://www.youtube.com/watch?v=Dt6VfJOCTwU",
+      "start_s": 90,
+      "end_s": 140,
+      "observe": "A kickboxing coach demonstrating techniques and tactics from an open stance against a wide-stance/orthodox opponent, specifically explaining how to use body kicks and inside low kicks to exploit openings.",
+      "explanation": "The coach explains that standing in an open stance allows the lead side to generate immense rotational force and power for kicks like the inside low kick and liver kick, while countering an opponent's punches."
     },
     {
       "key": "kickboxing-stance-5",
@@ -182,10 +182,10 @@
       "sport": "kickboxing",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=ndIa69fEgJY",
-      "start_s": 0,
-      "end_s": 59,
-      "observe": "Watch when the fighter puts most of their weight on the front leg and how their balance changes.",
-      "explanation": "A leg with weight on it takes longer to lift. That can make a kick or sweep harder to check in time."
+      "start_s": 35,
+      "end_s": 95,
+      "observe": "Coaching demonstration of targeting the lead leg of a forward-weighted opponent (such as a boxer stance) with a low kick or foot sweep in kickboxing/striking.",
+      "explanation": "Targeting the heavily weighted lead leg of an opponent makes them vulnerable to being swept or destabilized because their weight is fully committed to that leg."
     },
     {
       "key": "kickboxing-stance-6",
@@ -193,32 +193,32 @@
       "sport": "kickboxing",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=UminBdNvJSg",
-      "start_s": 150,
-      "end_s": 200,
-      "observe": "Watch how the front foot changes as the fighter brings the kicking leg down.",
-      "explanation": "The landing step can hide the stance change and put the fighter on a new line without a separate jump."
+      "start_s": 155,
+      "end_s": 195,
+      "observe": "Kickboxing coach demonstrating subtle ways to switch stances using kicks as concealment.",
+      "explanation": "Disguising stance switches behind kicks allows a kickboxer to transition between orthodox and southpaw stances without telegraphing the change to the opponent."
     },
     {
       "key": "kickboxing-stance-7",
       "title": "Open-stance body-kick exchanges",
       "sport": "kickboxing",
       "category": "Stance matchups",
-      "url": "https://www.youtube.com/watch?v=K30fUFvwrHc",
-      "start_s": 98,
-      "end_s": 128,
-      "observe": "Notice the lead-hand contact just before the kick to the body.",
-      "explanation": "The lead hands meet in opposite stances. Moving the other hand aside can leave a clearer path for the kick."
+      "url": "https://www.youtube.com/watch?v=9PngjI_bJ0E",
+      "start_s": 170,
+      "end_s": 225,
+      "observe": "Instructors demonstrating open-stance kickboxing exchanges, focusing on timing body kicks during hand fights.",
+      "explanation": "The athlete maintains guard and matches lead hands, using the opponent's arm extension timing to launch the rear roundhouse kick to the body cleanly."
     },
     {
       "key": "kickboxing-stance-8",
       "title": "Managing lead-leg exposure",
       "sport": "kickboxing",
       "category": "Stance matchups",
-      "url": "https://www.youtube.com/watch?v=6r7DpF14n-U",
-      "start_s": 7,
-      "end_s": 23,
-      "observe": "Look at how far apart the fighter’s feet are and how sideways they stand.",
-      "explanation": "If the stance is too long, it can take longer to lift the lead leg. A shorter base can make it easier to move or check a kick."
+      "url": "https://www.youtube.com/watch?v=3p0XnRmnSuI",
+      "start_s": 92,
+      "end_s": 152,
+      "observe": "Kickboxing coaching and fight footage demonstrating how to manage lead-leg exposure by drawing the lead leg back and using probes to set traps.",
+      "explanation": "Managing lead-leg exposure safely requires retracting the lead leg into a southpaw stance after throwing probes, preventing opponents from capitalizing on forward momentum."
     },
     {
       "key": "kickboxing-stance-9",
@@ -227,9 +227,9 @@
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=qRJUfr90O9A",
       "start_s": 18,
-      "end_s": 90,
-      "observe": "Watch which foot lands in front after the last punch of the combination.",
-      "explanation": "The new stance changes where the next kick or punch can come from."
+      "end_s": 98,
+      "observe": "kickboxer demonstrating combinations ending with a switch of stance on the pads",
+      "explanation": "switching stance immediately after throwing a combination creates a tactical change in angle and guard, confusing the opponent's counter-attack options"
     },
     {
       "key": "kickboxing-stance-10",
@@ -237,10 +237,10 @@
       "sport": "kickboxing",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=EZiRf-_5PIs",
-      "start_s": 128,
-      "end_s": 145,
-      "observe": "Watch the diagonal step before the side kick and notice how the distance changes.",
-      "explanation": "The step moves the fighter away from the centre line and creates room for the kick."
+      "start_s": 95,
+      "end_s": 115,
+      "observe": "An instructor demonstrating a side kick counter against an opposite-stance opponent in kickboxing by stepping diagonally across to create an angle.",
+      "explanation": "Stepping diagonally off-line against an opposite-stance opponent changes the angle of attack, creating a clear opening for a counter side kick while avoiding incoming attacks."
     },
     {
       "key": "mma-stance-1",
@@ -248,10 +248,10 @@
       "sport": "mma",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=SmAU7FiCpkw",
-      "start_s": 8,
-      "end_s": 30,
-      "observe": "Watch the lead-hand contact and the slip as the southpaw throws the straight left.",
-      "explanation": "The hand contact helps the fighter read the range. Slipping outside can make space for a counter."
+      "start_s": 10,
+      "end_s": 72,
+      "observe": "An instructor demonstrating various counter-striking tactics against a southpaw opponent when fighting from an orthodox stance, including slipping outside the left straight to counter with a cross.",
+      "explanation": "By using the lead hand to touch and control the opponent's lead hand, an orthodox fighter blocks the punching path, drawing the southpaw into a predictable left straight punch. Slipping to the outside creates the necessary angle to land a powerful counter cross while minimizing exposure to incoming fire."
     },
     {
       "key": "mma-stance-2",
@@ -259,32 +259,33 @@
       "sport": "mma",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=SorktixpbqI",
-      "start_s": 24,
-      "end_s": 43,
-      "observe": "Watch the outside step and the position of the other fighter’s front leg.",
-      "explanation": "A side-on stance leaves the front leg more exposed. The outside step changes the angle of the kick."
+      "start_s": 30,
+      "end_s": 90,
+      "observe": "An MMA coaching demonstration showing how to properly step outside of the opponent's center line and target the calf muscle with low kicks.",
+      "explanation": "Stepping outside the opponent's bladed stance prevents hitting their hard shin bone with your own shin, allowing maximum force transfer into the vulnerable superficial fibular nerve and calf muscle."
     },
     {
       "key": "mma-stance-3",
-      "title": "MMA using front kicks against wrestlers",
+      "title": "Jab into a single-leg takedown",
       "sport": "mma",
       "category": "Stance matchups",
-      "url": "https://www.youtube.com/watch?v=LO9UXb0lw2U",
-      "start_s": 2,
-      "end_s": 20,
-      "observe": "Notice the distance between the fighters when the front kick meets the wrestling entry.",
-      "explanation": "The kick can interrupt the approach while the fighters are still apart. The timing matters as much as the distance."
+      "url": "https://www.youtube.com/watch?v=dnL-xybXBk4",
+      "start_s": 40,
+      "end_s": 85,
+      "observe": "Watch the jab, then look for when the fighter bends their knees and goes for one leg.",
+      "explanation": "The jab draws attention to the guard and helps the fighter close the gap. That reaction can hide the level change as the fighter drops lower and reaches for one leg.",
+      "mission": "Watch once for the guard reaction, then again for when the fighter drops lower."
     },
     {
       "key": "mma-stance-4",
       "title": "MMA intercepting knees against advancing opponents",
       "sport": "mma",
       "category": "Stance matchups",
-      "url": "https://www.youtube.com/watch?v=rW7vvwWsufQ",
-      "start_s": 60,
-      "end_s": 80,
-      "observe": "Watch when the level change starts and when the other fighter responds with a knee.",
-      "explanation": "The fighters close the gap quickly during a takedown entry. The clip shows why a counter depends on reading that timing early."
+      "url": "https://www.youtube.com/watch?v=MkcVlM0nnLo",
+      "start_s": 377,
+      "end_s": 412,
+      "observe": "An instructor demonstrating how to step forward with the front leg to intercept an advancing opponent with a knee strike in MMA/Karate context.",
+      "explanation": "The athlete steps forward with the lead leg to cut the distance and time of the opponent's advance, driving the hip forward while keeping the support leg bent to land a sharp knee strike directly into the opponent's torso."
     },
     {
       "key": "mma-stance-5",
@@ -293,20 +294,20 @@
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=6OFwa7jW95M",
       "start_s": 110,
-      "end_s": 149,
-      "observe": "Watch the feet spread and the hips move as the defender turns near the cage.",
-      "explanation": "A split stance gives the defender a wider base. Moving the hips can help keep the attacker from joining their hands."
+      "end_s": 150,
+      "observe": "Coaches demonstrating and explaining how adjusting stance by splitting the base and reversing the split helps defend against a double leg takedown in MMA.",
+      "explanation": "By widening and reversing the split stance, the defender changes levels and generates power from the hips rather than just the arms, preventing the opponent from linking their hands and completing the takedown."
     },
     {
       "key": "mma-stance-6",
       "title": "MMA switching stance during combinations",
       "sport": "mma",
       "category": "Stance matchups",
-      "url": "https://www.youtube.com/watch?v=r9E64DGC8mM",
-      "start_s": 98,
-      "end_s": 135,
-      "observe": "Watch which foot lands as the fighter steps out and throws the jab.",
-      "explanation": "The stance change moves the jab onto a different line and gives the fighter a base to punch from."
+      "url": "https://www.youtube.com/watch?v=G3hWx_8C07M",
+      "start_s": 175,
+      "end_s": 235,
+      "observe": "An MMA fighter switching stances mid-combination while throwing a jab and following up with an overhand punch to close distance quickly and unpredictably.",
+      "explanation": "Switching stances while throwing punches shifts weight efficiently onto the front foot and leverages momentum to generate explosive power and unpredictable angles, closing the distance before the opponent can react."
     },
     {
       "key": "mma-stance-7",
@@ -314,10 +315,10 @@
       "sport": "mma",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=Hqumb0a5Sgg",
-      "start_s": 6,
+      "start_s": 10,
       "end_s": 50,
-      "observe": "Notice when the fighter reacts to the other person shifting weight between their feet.",
-      "explanation": "During a weight shift, it can take a moment to reset the feet and guard. The clip shows how timing can open a gap."
+      "observe": "An MMA coaching demonstration by Owen Roddy showing how to attack as an opponent shifts their weight forward and backward during stance transitions and range adjustments.",
+      "explanation": "The athlete should observe the opponent's weight shifting forward and backward; the tactic works because attacking during stance transitions exploits the moment when the opponent is off-balance and vulnerable during weight transfer."
     },
     {
       "key": "mma-stance-8",
@@ -325,21 +326,21 @@
       "sport": "mma",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=Ih6ONHGIKyk",
-      "start_s": 11,
-      "end_s": 73,
-      "observe": "Watch the step or pivot that comes before the rear kick to the body.",
-      "explanation": "Opposite stances can leave more room on the rear side. The pivot changes the line from the hip to the target."
+      "start_s": 24,
+      "end_s": 60,
+      "observe": "An MMA coach demonstrating open stance footwork and striking combinations in an MMA gym setting.",
+      "explanation": "By using pendulum footwork to step around the opponent's lead foot in an open stance setup, the fighter creates an angle to exploit openings on the outside, landing kicks and follow-up strikes effectively."
     },
     {
       "key": "mma-stance-9",
       "title": "MMA adjusting striking stance against wrestlers",
       "sport": "mma",
       "category": "Stance matchups",
-      "url": "https://www.youtube.com/watch?v=fRWed_3zyaI",
-      "start_s": 190,
-      "end_s": 270,
-      "observe": "Watch how the striker’s stance and posture change when the wrestlers move into the clinch.",
-      "explanation": "Once the fighters are upright and close, they have different options. The clinch can break up the rhythm of repeated takedown attempts."
+      "url": "https://www.youtube.com/watch?v=p27vx8Zf3wY",
+      "start_s": 74,
+      "end_s": 102,
+      "observe": "An MMA instructor demonstrating how to throw a rear hand strike (cross) to close distance and transition directly into an under-over clinch and body lock against a wrestler.",
+      "explanation": "The athlete uses punches to mask the level change and forward movement, neutralizing the opponent's wrestling stance by establishing an underhook on the same side as the rear leg."
     },
     {
       "key": "mma-stance-10",
@@ -347,10 +348,10 @@
       "sport": "mma",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=pbE7z1HRkWc",
-      "start_s": 235,
-      "end_s": 275,
-      "observe": "Watch where the fighter ends up after changing stance during the exchange.",
-      "explanation": "The switch changes the line of the next attack and can make the other fighter turn to face it."
+      "start_s": 137,
+      "end_s": 194,
+      "observe": "An MMA fighter demonstrates switching stances while striking to disguise takedown entries and create attacking angles.",
+      "explanation": "Switching stances shifts the body's weight and momentum, disguising the penetration step and allowing the fighter to change levels seamlessly for a takedown before the opponent can react."
     }
   ]
 }
