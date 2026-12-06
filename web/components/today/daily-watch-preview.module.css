@@ -162,11 +162,12 @@
   padding-block-start: clamp(20px, 4vh, 32px);
 }
 .videoCategory {
-  margin: 0 0 8px;
+  margin: 0 0 10px;
   color: var(--brand-red-ink);
-  font: 700 var(--type-body-sm)/1.4 var(--font-sans);
+  font: 600 var(--type-label-sm)/1.4 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
-.videoCategory::first-letter { text-transform: uppercase; }
 .videoLesson h1 {
   max-width: 100%;
   margin: 0;
@@ -197,19 +198,19 @@
 }
 .tacticalPlayer :global(.ex-demo-controls),
 .tacticalPlayer :global(.ex-demo-unavailable) { padding: 10px 12px; }
-.videoNotes { display: grid; gap: 16px; }
+.videoNotes { display: grid; gap: 20px; padding-top: 4px; }
 .videoNotes h2 {
-  margin-bottom: 4px;
-  color: var(--text-primary);
-  font: 750 0.875rem/1.4 var(--font-sans);
-  letter-spacing: normal;
-  text-transform: none;
+  margin-bottom: 6px;
+  color: var(--text-muted);
+  font: 600 var(--type-label-sm)/1.4 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 .videoNotes p {
   max-width: 64ch;
   margin: 0;
-  color: var(--text-secondary);
-  font-size: 0.9375rem;
+  color: var(--text-primary);
+  font-size: 1rem;
   line-height: 1.55;
 }
 .videoMission { border-inline-start: 2px solid var(--brand-red); padding-inline-start: 10px; }

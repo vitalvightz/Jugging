@@ -1298,6 +1298,13 @@ export function TodaySessionPanel({
             fadeThrough(() => setSparringDraft(draft));
           }
           if (source === "session") {
+            // A run that met the plan is the session done: save it and go
+            // straight to the Session Complete celebration. Anything short of
+            // that, or with rounds to log, still opens the log to check.
+            const fullRun = summary.complete && !(summary.sparring && summary.sparring.rounds > 0)
+              && canCompleteSession && (status === "not_started" || status === "started")
+              && !(rehabChoiceRequired && !rehabPerformance && !rehabOnlyPrescription);
+            if (fullRun && await saveCompletion("done", { notes: summary.notes.slice(0, 2000) })) return;
             fadeThrough(() => openReview(true));
             return;
           }
