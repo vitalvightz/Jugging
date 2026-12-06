@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { isolateFromNetwork } from "./support";
 
 async function setup(page: Page, baseURL: string) {
@@ -45,6 +45,7 @@ test("Quick Build jumps to sections and focuses the first missing answer", async
   await page.getByRole("checkbox", { name: /No scheduled fight/ }).check();
   await generate.click();
   await expect(page.getByRole("group", { name: "Days you’re available to train" })).toBeFocused();
+  await expectStableSparringCards(page, page.getByRole("group", { name: "Days you’re available to train" }));
   await page.getByRole("button", { name: /^Balanced camp/ }).click();
   await expect(progress.getByText("4 of 4 complete")).toBeVisible();
 });
@@ -58,9 +59,7 @@ test("Athletes can switch builds and edit equipment in Camp Setup", async ({ pag
   const name = page.getByRole("textbox", { name: "Full name" });
   await expect(name).toHaveValue("Alex");
   await expect(name).toBeInViewport({ ratio: 1 });
-  const guide = page.getByText("How Unlxck works", { exact: true });
-  await expect(guide).toBeVisible();
-  await expect.poll(async () => (await name.boundingBox())!.y < (await guide.boundingBox())!.y).toBe(true);
+  await expect(page.getByText("How Unlxck works", { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: /Profile Step 1 of 6 All steps/ }).click();
   await expect(page.getByRole("button", { name: /Fight Context, step 2/ })).toBeVisible();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
@@ -68,20 +67,53 @@ test("Athletes can switch builds and edit equipment in Camp Setup", async ({ pag
   await page.getByRole("checkbox", { name: "No scheduled fight yet" }).check();
   await page.getByLabel("Training days per week", { exact: true }).fill("4");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await expectCompactEquipment(page);
+  await expectStableSparringCards(page, page.getByRole("group", { name: "Training Availability", exact: true }));
+  await expectAlignedEquipment(page);
   await page.getByRole("link", { name: "Use Quick Build", exact: true }).click();
   await expect(page).toHaveURL(/\/quick-build$/);
   await expect(page.getByRole("heading", { name: "Quick Build", exact: true })).toBeVisible();
 });
 
-async function expectCompactEquipment(page: Page) {
+async function expectStableSparringCards(page: Page, availability: Locator) {
+  const monday = availability.getByRole("checkbox", { name: "Monday", exact: true });
+  const sparring = page.getByRole("group", { name: "Hard sparring days", exact: true });
+  const info = sparring.getByRole("button", { name: "Why Monday is unavailable" });
+  const positions = () => sparring.locator(".checkbox-card").evaluateAll((cards) => cards.map((card) => {
+    const { x, y, width, height } = card.getBoundingClientRect();
+    const grid = card.parentElement!.getBoundingClientRect();
+    return [Math.round(x - grid.x), Math.round(y - grid.y), Math.round(width), Math.round(height)];
+  }));
+
+  await expect(info).toBeVisible();
+  const spacing = await info.evaluate((button) => {
+    const card = button.closest(".checkbox-card")!;
+    const label = card.querySelector(".checkbox-card-title")!.getBoundingClientRect();
+    const icon = button.getBoundingClientRect();
+    return { gap: icon.left - label.right, inset: card.getBoundingClientRect().right - icon.right };
+  });
+  expect(spacing.gap).toBeCloseTo(6, 0);
+  expect(spacing.inset).toBeGreaterThanOrEqual(8);
+  const before = await positions();
+  expect(before).toHaveLength(7);
+  expect(new Set(before.map(([, , width, height]) => `${width}×${height}`)).size).toBe(1);
+  await monday.check();
+  await expect(info).toHaveCount(0);
+  expect(await positions()).toEqual(before);
+  await monday.uncheck();
+  await expect(info).toBeVisible();
+  expect(await positions()).toEqual(before);
+}
+
+async function expectAlignedEquipment(page: Page) {
   const equipment = page.getByRole("group", { name: "Equipment access" });
   const short = equipment.getByRole("checkbox", { name: "Log", exact: true });
   const long = equipment.getByRole("checkbox", { name: "45° Back-Extension Bench", exact: true });
   await expect(short).toBeVisible();
-  const shortWidth = await short.evaluate((option) => option.closest("label")!.getBoundingClientRect().width);
-  const longWidth = await long.evaluate((option) => option.closest("label")!.getBoundingClientRect().width);
-  expect(shortWidth).toBeLessThan(longWidth);
+  const cardSize = (option: Locator) => option.evaluate((input) => {
+    const { width, height } = input.closest("label")!.getBoundingClientRect();
+    return [Math.round(width), Math.round(height)];
+  });
+  expect(await cardSize(short)).toEqual(await cardSize(long));
   const wasChecked = await short.isChecked();
   await short.setChecked(!wasChecked);
   await short.setChecked(wasChecked);
@@ -145,7 +177,7 @@ for (const width of [320, 390, 430, 1280]) {
       await page.getByRole("button", { name: /^Power build/ }).click();
       await page.getByRole("checkbox", { name: /No scheduled fight/ }).check();
       await page.locator(".quick-build-equipment-details summary").click();
-      await expectCompactEquipment(page);
+      await expectAlignedEquipment(page);
       await expectFits(page, width);
       await page.locator("#qb-injuries").fill("Sometimes my left knee hurts");
       const impact = page.getByRole("group", { name: "How much is it affecting you?" });

@@ -48,7 +48,6 @@ import {
 import { StepValidationPanel, type StepValidationCheck } from "@/components/onboarding-step-validation";
 import { GuidedInjuryCard, recognizedGuidedType } from "@/components/guided-injury-card";
 import { formatInjuryDetail, stripInternalMarkers } from "@/lib/injury-display";
-import { OnboardingTrustNote } from "@/components/onboarding-trust-note";
 import { SafetyNote } from "@/components/safety-note";
 import { WhyTooltip } from "@/components/why-tooltip";
 import { INJURY_INTAKE_SAFETY } from "@/lib/safety-copy";
@@ -3546,7 +3545,6 @@ export function PlanIntakeForm() {
 
         <div>
           {!isReviewStep ? stepChecklist : null}
-          {currentStep === 0 ? <OnboardingTrustNote /> : null}
           <nav className="plan-setup-links" aria-label="Other ways to build a plan">
             <ActionLink href="/quick-build">Use Quick Build</ActionLink>
             <ActionLink href="/plans/custom">Add my plan</ActionLink>
