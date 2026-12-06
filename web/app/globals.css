@@ -1478,14 +1478,14 @@ html[data-theme="light"] .cta:disabled {
   max-inline-size: 54ch;
 }
 
-:is(.quick-build-form, .onboarding-panel) :is(.quick-build-optional-disclosure, .onboarding-optional-disclosure, .onboarding-trust-note, .onboarding-validation-compact):not([open]) {
+:is(.quick-build-form, .onboarding-panel) :is(.quick-build-optional-disclosure, .onboarding-optional-disclosure, .onboarding-validation-compact):not([open]) {
   margin: 0;
   padding: 0;
   border: 0;
   background: none;
 }
 
-:is(.quick-build-form, .onboarding-panel) :is(.quick-build-optional-disclosure, .onboarding-optional-disclosure, .onboarding-trust-note, .onboarding-validation-compact):not([open]) > summary {
+:is(.quick-build-form, .onboarding-panel) :is(.quick-build-optional-disclosure, .onboarding-optional-disclosure, .onboarding-validation-compact):not([open]) > summary {
   width: fit-content;
   max-width: 100%;
   min-height: 44px;
@@ -19807,60 +19807,6 @@ html[data-theme="light"] .sp-status-tag[data-tone="neutral"] {
   }
 }
 
-/* Intake trust note — how Unlxck builds the camp and what the athlete controls.
-   Sits above the first question, styled as supporting context rather than a
-   warning, so it reads as an explanation and not as a disclaimer. */
-.onboarding-trust-note {
-  display: block;
-  margin: 0 0 var(--space-3);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-support);
-  background: var(--bg-surface);
-}
-
-.onboarding-trust-note .form-section-header {
-  margin-bottom: var(--space-2);
-}
-
-/* Four scannable cards rather than a wall of prose. Two columns wherever there
-   is room; a single column on a phone, which is where intake actually happens. */
-.onboarding-trust-points {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-2);
-  margin: var(--space-2) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-@media (min-width: 640px) {
-  .onboarding-trust-points {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.onboarding-trust-point {
-  padding: var(--space-2);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-support);
-  background: var(--bg-panel);
-}
-
-.onboarding-trust-point-title {
-  margin: 0 0 3px;
-  font-size: 0.9rem;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--text-primary);
-}
-
-.onboarding-trust-point-body {
-  margin: 0;
-  font-size: 0.85rem;
-  line-height: 1.45;
-  color: var(--text-secondary);
-}
-
 /* History: the at-a-glance card above each tab's list, and quick-scan chips.
    Plain counts only: no charts or trends to interpret. */
 .history-tab-body {
@@ -20259,44 +20205,6 @@ fieldset.priority-clarification-options,
 
 .onboarding-optional-disclosure > .overview-disclosure-summary {
   padding-block: 12px;
-}
-
-.onboarding-trust-note {
-  padding: 12px var(--space-3);
-}
-
-.onboarding-trust-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  color: var(--text-primary);
-  font-size: var(--type-body-lg);
-  font-weight: 600;
-  cursor: pointer;
-  list-style: none;
-}
-
-.onboarding-trust-summary::-webkit-details-marker {
-  display: none;
-}
-
-.onboarding-trust-summary::after {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(45deg);
-  transition: transform var(--transition-base);
-}
-
-.onboarding-trust-note[open] .onboarding-trust-summary::after {
-  transform: rotate(-135deg);
-}
-
-.onboarding-trust-note[open] .onboarding-trust-points {
-  margin-top: 12px;
 }
 
 .priority-clarification-option {

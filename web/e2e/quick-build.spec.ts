@@ -59,9 +59,7 @@ test("Athletes can switch builds and edit equipment in Camp Setup", async ({ pag
   const name = page.getByRole("textbox", { name: "Full name" });
   await expect(name).toHaveValue("Alex");
   await expect(name).toBeInViewport({ ratio: 1 });
-  const guide = page.getByText("How Unlxck works", { exact: true });
-  await expect(guide).toBeVisible();
-  await expect.poll(async () => (await name.boundingBox())!.y < (await guide.boundingBox())!.y).toBe(true);
+  await expect(page.getByText("How Unlxck works", { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: /Profile Step 1 of 6 All steps/ }).click();
   await expect(page.getByRole("button", { name: /Fight Context, step 2/ })).toBeVisible();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
