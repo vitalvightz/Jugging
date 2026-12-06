@@ -1,10 +1,11 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import type { DailyWatch } from "@/lib/api-schema.generated";
 import { UnlxckMark } from "@/components/brand/unlxck-mark";
 import { useFadeThrough } from "@/components/fade-through";
-import { UNLOCK_TIMELINE } from "@/lib/brand/unlxck-mark";
+import { UNLOCK_HAPTIC_MS, UNLOCK_TIMELINE } from "@/lib/brand/unlxck-mark";
+import { prefersReducedMotion } from "@/lib/reduced-motion";
 import { InjuryDetailSheet } from "./injury-detail-sheet";
 import { FightIQArena } from "./fight-iq-arena";
 import { unlockFightIQAudio } from "@/lib/fight-iq-sound";
@@ -14,6 +15,15 @@ import styles from "./daily-watch-preview.module.css";
 const STUDIED_KEY = "unlxck:watch-studied:v1";
 const ANSWER_KEY = "unlxck:watch-answer:v1";
 const NOTE_CLOSED_KEY = "unlxck:camp-note-closed:v1";
+const MYTH_OPTIONS = ["Myth", "Fact"] as const;
+const EDUCATION_CATEGORIES: Readonly<Partial<Record<string, string>>> = {
+  CT: "Combat tactics",
+  SC: "Strength and conditioning",
+  SP: "Sport psychology",
+  CS: "Combat science",
+  RC: "Recovery",
+  NU: "Nutrition",
+};
 
 function readAnswer(key: string | undefined, options: readonly string[] | undefined): string | null {
   if (!key || !options) return null;
@@ -25,9 +35,9 @@ function readAnswer(key: string | undefined, options: readonly string[] | undefi
 
 /** The day's Watch counts as viewed once its briefing is opened. Kept on this
  * device only: it is a nudge, not a record, so a failed read just reads unseen. */
-function readStudied(day: string | undefined, athleteId: string | undefined): boolean {
-  if (!day || !athleteId) return false;
-  try { return window.localStorage.getItem(`${STUDIED_KEY}:${athleteId}`) === day; } catch { return false; }
+function readStudied(day: string | undefined, storageKey: string | undefined): boolean {
+  if (!day || !storageKey) return false;
+  try { return window.localStorage.getItem(storageKey) === day; } catch { return false; }
 }
 
 function subscribeStorage(onChange: () => void): () => void {
@@ -35,9 +45,9 @@ function subscribeStorage(onChange: () => void): () => void {
   return () => window.removeEventListener("storage", onChange);
 }
 
-function markStudied(day: string | undefined, athleteId: string | undefined) {
-  if (!day || !athleteId) return;
-  try { window.localStorage.setItem(`${STUDIED_KEY}:${athleteId}`, day); } catch { /* private mode: stay unseen */ }
+function markStudied(day: string | undefined, storageKey: string | undefined) {
+  if (!day || !storageKey) return;
+  try { window.localStorage.setItem(storageKey, day); } catch { /* private mode: stay unseen */ }
 }
 
 /** The day's camp note was closed: hidden until tomorrow's note. */
@@ -46,16 +56,22 @@ function readNoteClosed(day: string | undefined, athleteId: string | undefined):
   try { return window.localStorage.getItem(`${NOTE_CLOSED_KEY}:${athleteId}`) === day; } catch { return false; }
 }
 
-export function DailyWatchPreview({ watch, day, athleteId, locked, saving, justSaved, onPreviewSession, note }: {
-  watch: DailyWatch; day?: string; athleteId?: string; locked: boolean; saving: boolean; justSaved: boolean; onPreviewSession?: () => void;
+export function DailyWatchPreview({ watch, day, athleteId, locked, saving, justSaved, onPreviewSession, note,
+  renderTrigger, dialogTitle, closeLabel = "Back to Today" }: {
+  watch: DailyWatch; day?: string; athleteId?: string; locked: boolean; saving?: boolean; justSaved?: boolean; onPreviewSession?: () => void;
   note?: LoadingTip | null;
+  renderTrigger?: (open: () => void, studied: boolean) => ReactNode;
+  dialogTitle?: string;
+  closeLabel?: string;
 }) {
   // Moving the day's Watch between columns mounts a new, already-unlocked preview.
   const [mountedLocked] = useState(locked);
   const reveal = mountedLocked && !locked && justSaved;
   const [open, setOpen] = useState(false);
   // Read from storage without an effect; the server render reads unseen.
-  const stored = useSyncExternalStore(subscribeStorage, () => readStudied(day, athleteId), () => false);
+  const educationKey = watch.education?.key;
+  const studiedKey = athleteId ? `${STUDIED_KEY}:${athleteId}${educationKey ? `:${educationKey}` : ""}` : undefined;
+  const stored = useSyncExternalStore(subscribeStorage, () => readStudied(day, studiedKey), () => false);
   const [openedNow, setOpenedNow] = useState(false);
   const noteClosedStored = useSyncExternalStore(subscribeStorage, () => readNoteClosed(day, athleteId), () => true);
   const [noteClosedNow, setNoteClosedNow] = useState(false);
@@ -78,17 +94,22 @@ export function DailyWatchPreview({ watch, day, athleteId, locked, saving, justS
   }, [note]);
   const showNote = Boolean(note) && !locked && !noteClosedStored && !noteClosedNow;
   const quiz = watch.fight_iq;
-  const answerKey = quiz && day && athleteId ? `${ANSWER_KEY}:${athleteId}:${day}:${quiz.key}` : undefined;
-  const savedAnswer = useSyncExternalStore(subscribeStorage, () => readAnswer(answerKey, quiz?.options), () => null);
+  const education = watch.education;
+  const mythAnswer = education?.answer;
+  const options = quiz?.options ?? (mythAnswer ? MYTH_OPTIONS : undefined);
+  const cardKey = quiz?.key ?? education?.key;
+  const answerKey = options && cardKey && day && athleteId ? `${ANSWER_KEY}:${athleteId}:${day}:${cardKey}` : undefined;
+  const savedAnswer = useSyncExternalStore(subscribeStorage, () => readAnswer(answerKey, options), () => null);
   const [answerNow, setAnswerNow] = useState<string | null>(null);
   // Store the answer text so a saved choice keeps its meaning if order changes.
-  const selected = quiz?.options.indexOf(savedAnswer ?? answerNow ?? "") ?? -1;
+  const selected = options?.findIndex(option => option === (savedAnswer ?? answerNow)) ?? -1;
   const answered = selected >= 0;
-  const studied = quiz ? answered : stored || openedNow;
+  const mythCorrect = MYTH_OPTIONS[selected] === mythAnswer;
+  const studied = options ? answered : stored || openedNow;
 
   function answer(option: string) {
-    if (!quiz || answered) return false;
-    if (readAnswer(answerKey, quiz.options) !== null) return false;
+    if (!options || answered) return false;
+    if (readAnswer(answerKey, options) !== null) return false;
     if (answerKey) {
       try { window.localStorage.setItem(answerKey, option); } catch { /* retain the result in memory */ }
     }
@@ -96,6 +117,17 @@ export function DailyWatchPreview({ watch, day, athleteId, locked, saving, justS
     return true;
   }
   const fadeThrough = useFadeThrough();
+
+  function openWatch() {
+    if (locked) return;
+    // A Fight IQ question's heartbeat needs audio unlocked in this tap.
+    if (quiz) unlockFightIQAudio();
+    fadeThrough(() => {
+      if (!options) { markStudied(day, studiedKey); setOpenedNow(true); }
+      setOpen(true);
+    });
+  }
+
   const cover = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (saving || reveal) cover.current?.scrollIntoView({ block: "center", behavior: "instant" });
@@ -103,12 +135,15 @@ export function DailyWatchPreview({ watch, day, athleteId, locked, saving, justS
 
   return (
     <>
+    {renderTrigger ? renderTrigger(openWatch, studied) : (
     <section className={styles.watch} data-studied={studied || undefined} aria-labelledby="daily-watch-heading">
       <h2 id="daily-watch-heading" className={styles.kicker}>
         <svg className={styles.kickerIcon} viewBox="0 0 24 24" aria-hidden="true">
-          {quiz ? (
+          {options ? (
             <path d="M12 3v3m0 12v3M3 12h3m12 0h3M18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z"
               fill="none" stroke="currentColor" strokeWidth="2" />
+          ) : education ? (
+            <path d="M5 4h14v16H5zM8 8h8m-8 4h8m-8 4h5" fill="none" stroke="currentColor" strokeWidth="2" />
           ) : (
             <>
               <rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
@@ -120,14 +155,7 @@ export function DailyWatchPreview({ watch, day, athleteId, locked, saving, justS
       </h2>
       {!locked && (
         <button type="button" className={styles.open} aria-label="Open today's Watch"
-          onClick={() => {
-            // A Fight IQ question's heartbeat needs audio unlocked in this tap.
-            if (quiz) unlockFightIQAudio();
-            fadeThrough(() => {
-              if (!quiz) { markStudied(day, athleteId); setOpenedNow(true); }
-              setOpen(true);
-            });
-          }} />
+          onClick={openWatch} />
       )}
       <div className={styles.study} data-locked={locked || undefined} data-reveal={reveal || undefined}
         style={{ "--reveal-duration": `${UNLOCK_TIMELINE.durationMs}ms` } as CSSProperties}>
@@ -137,8 +165,8 @@ export function DailyWatchPreview({ watch, day, athleteId, locked, saving, justS
               changes the card's height. */}
           <p className={styles.status} aria-hidden="true">
             {studied
-              ? <><span className={styles.tick}>✓</span> {quiz ? "View result →" : "Viewed today"}</>
-              : <>{quiz ? "Answer today’s question" : "Study today’s insight"} <span>→</span></>}
+              ? <><span className={styles.tick}>✓</span> {options ? "View result →" : "Viewed today"}</>
+              : <>{options ? "Answer today’s question" : "Study today’s insight"} <span>→</span></>}
           </p>
         </div>
         <div ref={cover} className={styles.cover} aria-hidden={!locked || undefined}>
@@ -149,12 +177,46 @@ export function DailyWatchPreview({ watch, day, athleteId, locked, saving, justS
           </a>
         </div>
       </div>
+    </section>
+    )}
       {open && !locked && (
-        <InjuryDetailSheet title="Today's Watch" variant="screen" closeLabel="Back to Today"
+        <InjuryDetailSheet title={dialogTitle ?? (education ? watch.title : "Today's Watch")} variant="screen" closeLabel={closeLabel}
           panelClassName={styles.screen} onClose={() => fadeThrough(() => setOpen(false))}>
-          <div className={`today-preview-screen ${styles.briefing} ${quiz ? styles.arenaShell : ""}`}>
+          <div className={`today-preview-screen ${styles.briefing} ${quiz ? styles.arenaShell : education ? styles.education : ""}`}>
             {quiz ? <FightIQArena quiz={quiz} title={watch.title} question={watch.insight}
-              selected={selected} onAnswer={answer} /> : <><header>
+              selected={selected} onAnswer={answer} /> : education ? (
+              <div className={styles.educationBody}>
+                <p className={styles.category}>{EDUCATION_CATEGORIES[education.key.split("-")[0]] ?? "Daily insight"}</p>
+                <h1 id="daily-watch-statement" className={styles.statement}>{watch.insight}</h1>
+                {mythAnswer && (
+                  <div className={`${styles.options} ${styles.choices}`} role="group" aria-labelledby="daily-watch-statement">
+                    {MYTH_OPTIONS.map((option, index) => {
+                      const outcome = !answered ? undefined : option === mythAnswer ? "correct" : index === selected ? "incorrect" : undefined;
+                      const check = answered ? outcome === "correct" : option === "Fact";
+                      return <button key={option} type="button" className={styles.option} aria-disabled={answered || undefined}
+                        data-result={outcome} onClick={() => {
+                          if (answer(option) && !prefersReducedMotion()) navigator.vibrate?.(option === mythAnswer ? UNLOCK_HAPTIC_MS : 8);
+                        }}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true" className={styles.choiceMark}
+                          data-hidden={answered && !outcome || undefined}>
+                          <path d={check ? "m5 12 4 4L19 6" : "m6 6 12 12M18 6 6 18"} />
+                        </svg>
+                        {option}
+                        {outcome && <span className="sr-only">{outcome === "correct" ? "Correct answer" : "Incorrect"}</span>}
+                      </button>;
+                    })}
+                  </div>
+                )}
+                <div className={styles.explanation} aria-live={mythAnswer ? "polite" : undefined}>
+                  {(!mythAnswer || answered) && (
+                    <div className={`${styles.lesson} ${answerNow !== null ? styles.result : ""}`}>
+                      {mythAnswer && <h2 data-result={mythCorrect ? "correct" : "incorrect"}>{mythCorrect ? "Correct" : "Not quite"}</h2>}
+                      <p>{education.explanation}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : <><header>
               <p className="today-preview-meta">Film study</p>
               <h1>{watch.title}</h1>
               <p className={styles.insight}>{watch.insight}</p>
@@ -168,14 +230,13 @@ export function DailyWatchPreview({ watch, day, athleteId, locked, saving, justS
               </ol></section>
             )}
             </>}
-            <button type="button" className="cta" onClick={() => fadeThrough(() => {
+            {(!education || onPreviewSession) && <button type="button" className={mythAnswer && !answered ? "secondary-button" : "cta"} onClick={() => fadeThrough(() => {
               setOpen(false);
               onPreviewSession?.();
-            })}>{onPreviewSession ? "Preview today’s session" : "Back to Today"}</button>
+            })}>{onPreviewSession ? (education ? "Preview session" : "Preview today’s session") : closeLabel}</button>}
           </div>
         </InjuryDetailSheet>
       )}
-    </section>
     {showNote && note && (
       <aside className={styles.campNote} aria-label="Camp note">
         <button ref={noteLine} type="button" className={styles.campNoteText} aria-expanded={noteExpanded}

@@ -15,6 +15,7 @@ import { getFightCountdown } from "@/lib/fight-countdown";
 import { InstallUnlxck } from "@/components/install-unlxck";
 import { CoachLanding } from "@/components/coach-landing";
 import { FighterLanding } from "@/components/fighter-landing";
+import { HomeFightIQ } from "@/components/home-fight-iq";
 import { useStoredFlag } from "@/components/once-hint";
 import { LANDING_CHOICE_KEY } from "@/lib/landing-choice";
 import { PlansFeaturedSkeleton, Skeleton } from "@/components/skeleton";
@@ -509,6 +510,7 @@ export default function HomePage() {
 
     if (isFirstTimeUser) {
       return (
+        <>
         <section className="hero-panel welcome-panel athlete-motion-slot athlete-motion-header">
           <div className="hero-panel-copy welcome-copy">
             <p className="eyebrow">Welcome to UNLXCK</p>
@@ -530,6 +532,8 @@ export default function HomePage() {
             <InstallUnlxck variant="inline" />
           </div>
         </section>
+        <HomeFightIQ athleteId={me.profile.athlete_id} setupHref="/quick-build" />
+        </>
       );
     }
 
@@ -675,7 +679,7 @@ export default function HomePage() {
         {/* Primary command area — today's decision, the session it affects, and
             one dominant action lead the first viewport. */}
         <section className="hero-panel overview-command-shell overview-command-primary athlete-motion-slot athlete-motion-header" data-tone={verifyingDecision ? undefined : hero.tone}>
-          <div className="overview-primary-grid">
+          <div className="overview-primary-grid overview-primary-grid--with-watch">
             {verifyingDecision ? (
               <div className="overview-decision-lead" aria-busy={commandError ? undefined : "true"}>
                 <p className="eyebrow">Today</p>
@@ -723,6 +727,8 @@ export default function HomePage() {
               </div>
             </div>
             )}
+            <HomeFightIQ today={commandState?.today} athleteId={me.profile.athlete_id}
+              setupHref={commandState && !hasActivePlan ? (hasSavedPlans ? "/plans" : "/quick-build") : undefined} />
             <div className="overview-primary-session">
               {showCountdown ? <FightCountdown key={activePlanId} {...countdownProps} /> : <XpProgressCard />}
               {/* No fight scheduled: the target still shows, as on the countdown card. */}
@@ -800,8 +806,6 @@ export default function HomePage() {
           <WeighInShortcut token={session?.access_token ?? null}
             showStatus={!tracking && hasActivePlan && !openOngoing && inFinalWeeks(activePlan.fight_date, trainingDay)
               && !me.profile.is_minor && hasHealthDataConsent(me)} />
-          {/* Phones have no sidebar, so Home carries the way into Fight IQ. */}
-          <Link href="/fight-iq" className="overview-risk-more">Fight IQ: make smarter calls in the ring →</Link>
           {verifyingDecision ? (
             <article className="status-card overview-command-card overview-risk-card" aria-busy={commandError ? undefined : "true"}>
               <p className="status-label">Training alerts</p>

@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
-from datetime import date
 from functools import lru_cache
 from itertools import permutations, zip_longest
-from typing import Annotated, Literal, Sequence
+from typing import Annotated, Literal, Protocol, Sequence, TypeVar
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
@@ -27,6 +26,23 @@ _DIFFICULTY_BY_MATURITY: dict[str, Difficulty] = {
     "established_pro": "advanced",
 }
 _ANSWER_ORDERS = tuple(permutations(range(3)))
+
+
+class _HasDifficulty(Protocol):
+    difficulty: Difficulty
+
+
+WatchCard = TypeVar("WatchCard", bound=_HasDifficulty)
+
+
+def difficulty_rotation(cards: Sequence[WatchCard], style: TacticalStyleSelection) -> list[WatchCard]:
+    preferred = _DIFFICULTY_BY_MATURITY.get(style.competitive_maturity, "foundational")
+    # Interleave suitable tiers, starting with the athlete's preferred tier.
+    tiers = [
+        [card for card in cards if card.difficulty == difficulty]
+        for difficulty in _SUITABLE_TIERS[preferred]
+    ]
+    return [card for group in zip_longest(*tiers) for card in group if card is not None]
 
 
 class FightIQQuestion(BaseModel):
@@ -77,19 +93,12 @@ def load_fight_iq_bank() -> FightIQBank:
 
 def fight_iq_rotation(style: TacticalStyleSelection) -> list[FightIQQuestion]:
     """Every question suited to this athlete, in the order the Watch rotates them."""
-    preferred = _DIFFICULTY_BY_MATURITY.get(style.competitive_maturity, "foundational")
     matching = [
         question for question in load_fight_iq_bank().questions
         if (question.sport == style.sport and question.style == style)
         or (question.sport == "cross_sport" and question.style in (style, "generic"))
     ]
-    # Start each group with the preferred tier and work in other suitable
-    # questions. Foundational athletes can stretch into intermediate material.
-    tiers = [
-        [question for question in matching if question.difficulty == difficulty]
-        for difficulty in _SUITABLE_TIERS[preferred]
-    ]
-    return [question for group in zip_longest(*tiers) for question in group if question is not None]
+    return difficulty_rotation(matching, style)
 
 
 def with_answer_orders(
@@ -110,12 +119,8 @@ def fight_iq_practice_set(
 
 
 def select_fight_iq(
-    style: TacticalStyleSelection, training_day: date,
+    style: TacticalStyleSelection, turn: int,
 ) -> tuple[FightIQQuestion, tuple[int, int, int]] | None:
-    turn, briefing = divmod(training_day.toordinal(), 2)
-    if briefing:
-        return None
-
     rotation = fight_iq_rotation(style)
     if not rotation:
         return None

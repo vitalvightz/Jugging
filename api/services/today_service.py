@@ -40,7 +40,7 @@ from api.contracts.injury_policy import resolve_injury_policy, reconcile_session
 from api.contracts.clinician_clearance import effective_clinician_clearance
 from api.services.injury_episode_service import apply_episode_observations, episode_observations, delayed_rehab_prompts, exposure_rows_with_observations
 
-from api.contracts.command_view import CommandView, DailyWatch, DailyWatchQuestion, FightIQPractice, FightIQPracticeQuestion, RiskWatchItem, build_command_view, make_risk
+from api.contracts.command_view import CommandView, DailyWatch, DailyWatchEducation, DailyWatchQuestion, FightIQPractice, FightIQPracticeQuestion, RiskWatchItem, WatchActivities, build_command_view, make_risk
 from api.contracts.completion import (
     TERMINAL_COMPLETION_STATUSES,
     SessionCompletionRecord,
@@ -2431,28 +2431,51 @@ def build_fight_iq_practice(
     ])
 
 
-def _daily_tactical_study(plan_row: Mapping[str, Any], training_day: str, phase: str) -> DailyWatch | None:
+def _daily_watch_choices(
+    plan_row: Mapping[str, Any], training_day: str, phase: str,
+) -> tuple[DailyWatch | None, WatchActivities | None]:
+    from fightcamp.educational_watch_library import EducationalFormat, MythOrFactCard, select_educational_card
     from fightcamp.fight_iq_library import select_fight_iq
     from fightcamp.tactical_watch_library import extract_tactical_style, ordered_phase_bank, watch_metadata
 
     model = _plan_athlete_model(plan_row)
     if model is None:
-        return None
+        return None, None
 
-    day_date = date.fromisoformat(training_day)
+    # Use one turn per format every four days, so each pool is exhausted before repeating.
+    turn, slot = divmod(date.fromisoformat(training_day).toordinal(), 4)
     style = extract_tactical_style(model)
     matched = _structured_day_for_training_day(plan_row, training_day)
     day = matched[0] if matched else {}
     recovery = day.get("day_type") in {"rest", "recovery"}
-    try:
-        selection = select_fight_iq(style, day_date)
-    except (OSError, ValidationError):
-        logger.exception("Could not load the Fight IQ bank")
-        selection = None
+    def education(kind: EducationalFormat) -> DailyWatch | None:
+        try:
+            card = select_educational_card(style, kind, turn)
+        except (OSError, ValidationError):
+            logger.exception("Could not load the educational Watch bank")
+            return None
+        if card is None:
+            return None
+        answer = card.answer if isinstance(card, MythOrFactCard) else None
+        return DailyWatch(
+            is_recovery_day=recovery, title="Myth or Fact" if answer else "Did You Know",
+            insight=card.statement,
+            education=DailyWatchEducation(key=card.key, explanation=card.explanation, answer=answer),
+        )
+
+    myth = education("myth_or_fact")
+    insight = education("did_you_know")
+    quiz = None
+    selection = None
+    if slot == 2:
+        try:
+            selection = select_fight_iq(style, turn)
+        except (OSError, ValidationError):
+            logger.exception("Could not load the Fight IQ bank")
     if selection:
         question, order = selection
         first, second, third = order
-        return DailyWatch(
+        quiz = DailyWatch(
             is_recovery_day=recovery, title=question.title, insight=question.question,
             fight_iq=DailyWatchQuestion(
                 key=question.key,
@@ -2462,26 +2485,27 @@ def _daily_tactical_study(plan_row: Mapping[str, Any], training_day: str, phase:
             ),
         )
 
+    daily = (myth, insight, quiz, None)[slot]
+    film = None
     bank = ordered_phase_bank(style, phase)
-    if not bank:
-        return None
-    scheduled_names = {
-        _clean_text(block.get("display_name")).casefold()
-        for session in _iter_mapping_items(day.get("sessions"))
-        for block in _iter_mapping_items(session.get("blocks"))
-        if block.get("block_type") == "mindset"
-    }
-    # Keep specific studies ahead of generic ones and use the server's day
-    # so refreshing Today or changing the check-in cannot reroll the choice.
-    preferred = tuple(study for study in bank if study.style == bank[0].style)
-    daily_index = day_date.toordinal() % len(preferred)
-    study = next((study for study in bank if study.name.casefold() in scheduled_names), preferred[daily_index])
-    content = watch_metadata(study)["tactical_watch"]
-    return DailyWatch(
-        is_recovery_day=recovery,
-        title=content["name"], insight=content["why"],
-        objective=content["mindset"]["intent"] or None, instructions=content["instructions"],
-    )
+    if bank:
+        scheduled_names = {
+            _clean_text(block.get("display_name")).casefold()
+            for session in _iter_mapping_items(day.get("sessions"))
+            for block in _iter_mapping_items(session.get("blocks"))
+            if block.get("block_type") == "mindset"
+        }
+        # Keep the existing film fallback on days without an eligible daily card.
+        preferred = tuple(study for study in bank if study.style == bank[0].style)
+        daily_index = (turn if daily else turn + slot - 3) % len(preferred)
+        study = next((study for study in bank if study.name.casefold() in scheduled_names), preferred[daily_index])
+        content = watch_metadata(study)["tactical_watch"]
+        film = DailyWatch(
+            is_recovery_day=recovery,
+            title=content["name"], insight=content["why"],
+            objective=content["mindset"]["intent"] or None, instructions=content["instructions"],
+        )
+    return daily or film, WatchActivities(myth_or_fact=myth, did_you_know=insight, tactical_watch=film)
 
 
 def _structured_today_session_entry(plan_row: Mapping[str, Any], training_day: str) -> dict[str, Any] | None:
@@ -4069,9 +4093,12 @@ def _build_today_command_view(
         ),
         open_injuries=open_injuries,
     )
-    watch = _daily_tactical_study(plan_row, training_day, str(resolved_plan.get("phase") or ""))
+    watch, activities = _daily_watch_choices(plan_row, training_day, str(resolved_plan.get("phase") or ""))
     view.today.daily_watch = watch
-    view.today.daily_watch_unlocked = watch is not None and bool(today_checkin)
+    view.today.watch_activities = activities
+    view.today.daily_watch_unlocked = bool(today_checkin) and (watch is not None or (
+        activities is not None and any((activities.myth_or_fact, activities.did_you_know, activities.tactical_watch))
+    ))
     # Only a missing check-in needs to know whether one can be given (consent).
     can_check_in = view.today.decision_tier != "not_checked_in" or check_in_possible(store, athlete_id)
     if live:

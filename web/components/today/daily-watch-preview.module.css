@@ -184,6 +184,85 @@
 .result p { margin: 0; max-width: 60ch; line-height: 1.5; }
 .result p + h2 { margin-top: 20px; }
 
+.education:global(.today-preview-screen) {
+  max-width: 720px;
+  margin-inline: auto;
+  gap: clamp(24px, 5vh, 48px);
+  padding-block-start: 24px;
+}
+.educationBody {
+  display: grid;
+  justify-items: center;
+  gap: clamp(16px, 4vh, 32px);
+  width: 100%;
+  margin-block: auto;
+  text-align: center;
+}
+.category {
+  margin: 0;
+  color: var(--brand-red-ink);
+  font: 750 var(--type-body-sm)/1.4 var(--font-sans);
+}
+.education .statement {
+  max-width: 28ch;
+  margin: 0;
+  font-size: clamp(26px, 4.3vw, 44px);
+  line-height: 1.12;
+  letter-spacing: -.035em;
+  text-wrap: pretty;
+}
+.choices {
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 2.6vw, 16px);
+}
+.choices .option {
+  place-content: center;
+  justify-items: center;
+  gap: 9px;
+  min-height: clamp(94px, 16vh, 120px);
+  font: 750 clamp(18px, 3vw, 22px)/1.15 var(--font-display);
+  text-align: center;
+}
+.choiceMark {
+  width: 25px;
+  height: 25px;
+  color: var(--answer-ink, var(--text-secondary));
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+.choiceMark[data-hidden] { visibility: hidden; }
+.explanation { width: 100%; }
+.explanation:empty { position: absolute; }
+.lesson { max-width: 49ch; margin-inline: auto; }
+.lesson::before {
+  content: "";
+  display: block;
+  width: 2rem;
+  height: 2px;
+  margin: 0 auto 16px;
+  background: var(--brand-red);
+}
+.lesson h2 {
+  margin-bottom: 8px;
+  color: var(--text-primary);
+  font: 750 1rem/1.4 var(--font-sans);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.lesson h2[data-result="correct"] { color: var(--success-ink); }
+.lesson h2[data-result="incorrect"] { color: var(--danger-ink); }
+.lesson p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: clamp(16px, 2.4vw, 19px);
+  line-height: 1.5;
+}
+.education > button { margin-top: 0; }
+
 @media (prefers-reduced-motion: no-preference) {
   .option { transition: border-color 160ms ease, background-color 160ms ease; }
   .result { animation: reveal-result 180ms ease-out; }

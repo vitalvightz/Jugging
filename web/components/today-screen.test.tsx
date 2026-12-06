@@ -140,7 +140,7 @@ test("Watch studied state belongs to the athlete, not the browser", async () => 
   const key = "unlxck:watch-studied:v1";
   const state: TodayCommandView = {...NO_PLAN_STATE, today: {...NO_PLAN_STATE.today,
     daily_watch_unlocked: true, daily_watch: {title: "Footwork", insight: "Control distance",
-      objective: null, instructions: [], is_recovery_day: false, fight_iq: null}}};
+      objective: null, instructions: [], is_recovery_day: false, fight_iq: null, education: null}}};
   window.localStorage.setItem(key, day);
   window.localStorage.setItem(`${key}:athlete-a`, day);
   try {
@@ -161,7 +161,7 @@ test("Watch studied state belongs to the athlete, not the browser", async () => 
 
 test("the rest-day Watch keeps its insight inside the opened Watch", async () => {
   const watch = {title: "Footwork", insight: "Control distance",
-    objective: null, instructions: [], is_recovery_day: true, fight_iq: null};
+    objective: null, instructions: [], is_recovery_day: true, fight_iq: null, education: null};
   for (const unlocked of [false, true]) {
     const {container, cleanup} = await renderToday({...NO_PLAN_STATE, today: {...NO_PLAN_STATE.today,
       daily_watch: watch, daily_watch_unlocked: unlocked}}, CONSENTED);
@@ -179,6 +179,61 @@ test("the rest-day Watch keeps its insight inside the opened Watch", async () =>
         assert.ok(card.querySelector('a[href="#today-checkin"]'));
       }
     } finally { await cleanup(); }
+  }
+});
+
+test("educational Watch cards use the check-in gate and remember completion", async () => {
+  const athleteId = "education-athlete";
+  const day = NO_PLAN_STATE.today.training_day;
+  const me = {...CONSENTED, profile: {...CONSENTED.profile, athlete_id: athleteId}};
+  const explanation = "Distance changes which moves you can use.";
+  const openSelector = 'button[aria-label="Open today\'s Watch"]';
+  const dialog = () => document.querySelector('[role="dialog"]');
+
+  for (const answer of ["Fact", null] as const) {
+    const watch = {title: answer ? "Myth or Fact" : "Did You Know", insight: "Range matters.",
+      objective: null, instructions: [], is_recovery_day: true, fight_iq: null,
+      education: {key: answer ? "MF-1" : "DYK-1", explanation, answer}};
+    const state = (unlocked: boolean): TodayCommandView => ({...NO_PLAN_STATE, today: {
+      ...NO_PLAN_STATE.today, daily_watch: watch, daily_watch_unlocked: unlocked,
+    }});
+    const locked = await renderToday(state(false), me);
+    try {
+      assert.equal(locked.container.querySelector(openSelector), null);
+      assert.ok(locked.container.querySelector('a[href="#today-checkin"]'));
+    } finally { await locked.cleanup(); }
+
+    try {
+      const unlocked = await renderToday(state(true), me);
+      try {
+        await act(async () => { unlocked.container.querySelector<HTMLButtonElement>(openSelector)!.click(); });
+        assert.ok(dialog()?.textContent?.includes(watch.insight));
+        if (answer) {
+          assert.ok(!dialog()?.textContent?.includes(explanation));
+          assert.doesNotMatch(unlocked.container.textContent ?? "", /View result/);
+          const options = dialog()!.querySelectorAll<HTMLButtonElement>('[role="group"] button');
+          assert.deepEqual([...options].map(option => option.textContent), ["Myth", "Fact"]);
+          await act(async () => { options[0].click(); });
+          assert.equal(options[0].getAttribute("data-result"), "incorrect");
+          assert.equal(options[1].getAttribute("data-result"), "correct");
+          await act(async () => { options[1].click(); });
+          assert.match(dialog()!.textContent ?? "", /Not quite/);
+        } else {
+          assert.equal(dialog()!.querySelector('[role="group"]'), null);
+        }
+        assert.ok(dialog()?.textContent?.includes(explanation));
+      } finally { await unlocked.cleanup(); }
+
+      const reopened = await renderToday(state(true), me);
+      try {
+        assert.match(reopened.container.textContent ?? "", answer ? /View result/ : /Viewed today/);
+        await act(async () => { reopened.container.querySelector<HTMLButtonElement>(openSelector)!.click(); });
+        assert.ok(dialog()?.textContent?.includes(explanation));
+      } finally { await reopened.cleanup(); }
+    } finally {
+      window.localStorage.removeItem(`unlxck:watch-answer:v1:${athleteId}:${day}:${watch.education.key}`);
+      window.localStorage.removeItem(`unlxck:watch-studied:v1:${athleteId}:${watch.education.key}`);
+    }
   }
 });
 

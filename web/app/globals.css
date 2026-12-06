@@ -2639,6 +2639,13 @@ html[data-theme="light"] .cta:disabled {
   align-items: stretch;
 }
 
+@media (min-width: 901px) {
+  .overview-primary-grid--with-watch > [data-home-fight-iq] {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
 .overview-decision-lead {
   display: grid;
   gap: 12px;

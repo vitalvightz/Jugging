@@ -2666,13 +2666,17 @@ class TestCommandView:
         locked = today(now)
         assert locked.session_scope == "next"
         assert locked.daily_watch is not None
-        assert locked.daily_watch.objective
-        assert locked.daily_watch.instructions
+        assert locked.daily_watch.title == "Did You Know"
+        assert locked.daily_watch.education.explanation
+        assert locked.watch_activities.did_you_know == locked.daily_watch
+        assert locked.watch_activities.myth_or_fact.education.answer
+        assert locked.watch_activities.tactical_watch.instructions
         assert not locked.daily_watch_unlocked
 
         submit_today_checkin(store, athlete_id=ATHLETE, athlete_timezone="", payload=_checkin_payload(), now=now)
         unlocked = today(now)
         assert unlocked.daily_watch == locked.daily_watch
+        assert unlocked.watch_activities == locked.watch_activities
         assert unlocked.daily_watch_unlocked
         assert today(now).daily_watch == unlocked.daily_watch
 
@@ -2686,7 +2690,7 @@ class TestCommandView:
             brief = _monday_rest_tuesday_training_brief()
             brief["athlete_model"] = {"sport": "boxing", "tactical_style": style}
             store.plans[plan_id] = {**store.plans[PLAN], "id": plan_id, "planning_brief": brief}
-        now = datetime(2026, 6, 22, 12, 0, tzinfo=timezone.utc)
+        now = datetime(2026, 6, 24, 12, 0, tzinfo=timezone.utc)
         submit_today_checkin(store, athlete_id=ATHLETE, athlete_timezone="", payload=_checkin_payload(), now=now)
         before = build_today_command_view(store, athlete_id=ATHLETE, athlete_timezone="", now=now)
         assert before.today.daily_watch_unlocked

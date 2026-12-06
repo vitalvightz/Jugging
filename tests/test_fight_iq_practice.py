@@ -1,7 +1,5 @@
 """Open Fight IQ practice (/fight-iq), available to every signed-in athlete."""
 
-from datetime import date
-
 from fightcamp.fight_iq_library import fight_iq_practice_set, fight_iq_rotation, select_fight_iq
 from fightcamp.tactical_watch_library import extract_tactical_style
 from tests.support import _build_client
@@ -49,13 +47,13 @@ def test_athletes_without_a_sport_or_style_still_get_questions():
         assert practice.scope == "all"
 
 
-def test_the_watch_rotation_is_unchanged():
+def test_daily_watch_and_practice_use_the_same_question_pool():
     style = extract_tactical_style({"sport": "boxing", "tactical_style": "distance striker"})
     rotation = fight_iq_rotation(style)
-    day = date(2026, 6, 23)
-    question, _ = select_fight_iq(style, day)
-    assert question == rotation[(day.toordinal() // 2) % len(rotation)]
-    assert select_fight_iq(style, date(2026, 6, 22)) is None
+    turn = len(rotation) + 1
+    question, _ = select_fight_iq(style, turn)
+    assert question == rotation[1]
+    assert [card for card, _ in fight_iq_practice_set(style)] == rotation
 
 
 def test_a_plan_without_a_style_uses_the_profile_style():
