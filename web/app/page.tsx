@@ -684,11 +684,11 @@ export default function HomePage() {
               <div className="overview-decision-lead" aria-busy={commandError ? undefined : "true"}>
                 <p className="eyebrow">Today</p>
                 <h1 className="hero-title overview-decision-headline">
-                  {commandError ? "Today's status unavailable" : <><span className="sr-only">Checking today&apos;s status</span><Skeleton variant="text" width="70%" height={40} /></>}
+                  {commandError ? "Today's status unavailable" : <><span className="sr-only">Checking today&apos;s status</span><Skeleton variant="block" width="70%" height="1lh" /></>}
                 </h1>
                 <div className="overview-decision-copy">
                   <p className="muted" role="status">
-                    {commandError ? "We couldn’t confirm today’s training decision. Retry before you train." : <><span className="sr-only">Checking today’s training decision…</span><Skeleton width="95%" height={16} /><Skeleton width="80%" height={16} /></>}
+                    {commandError ? "We couldn’t confirm today’s training decision. Retry before you train." : <><span className="sr-only">Checking today’s training decision…</span><Skeleton width="95%" height={12} /><Skeleton width="80%" height={12} /></>}
                   </p>
                 </div>
                 <div className="action-stack overview-primary-actions">
