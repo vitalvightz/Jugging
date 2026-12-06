@@ -51,11 +51,11 @@ export type ExerciseLogging = {
   logs: Readonly<Record<string, ExerciseLogRecord>>;
   /** Saves (or corrects) one block's log. Rejects with a message to show. */
   save: (request: Omit<ExerciseLogRequest, "plan_id">) => Promise<void>;
-  /** Saves several blocks at once (all or none), e.g. what the timer recorded. */
+  /** Saves several blocks at once. May return the stored logs, including rows kept by the server. */
   saveMany?: (
     requests: Omit<ExerciseLogRequest, "plan_id">[],
     options?: { keepExisting?: boolean },
-  ) => Promise<void>;
+  ) => Promise<void | Readonly<Record<string, ExerciseLogRecord>>>;
   /** Pain is health data: the reason is only offered with health consent. */
   painReasonAllowed: boolean;
   /** Last measured weights, offered as unconfirmed drafts. */

@@ -38,6 +38,7 @@ export function SessionReview({
   logging,
   blocks,
   hint,
+  initialNotes = "",
   extraAction,
   canCollectPain,
   rehabChoice,
@@ -54,6 +55,7 @@ export function SessionReview({
   blocks: ReactNode;
   /** One line under the title: where the ticks came from. */
   hint: string;
+  initialNotes?: string;
   /** A shortcut beside the tick-the-rest chip (playing a skipped visualisation). */
   extraAction?: ReactNode;
   canCollectPain: boolean;
@@ -77,7 +79,7 @@ export function SessionReview({
   const [painAfter, setPainAfter] = useState<number | null>(null);
   // Null until the athlete edits it: until then it follows the exercise logs.
   const [reasonEdit, setReasonEdit] = useState<string | null>(null);
-  const [notes, setNotes] = useState("");
+  const [notes, setNotes] = useState(initialNotes);
   const [error, setError] = useState<string | null>(null);
   const [tickingRest, setTickingRest] = useState(false);
   const [saving, setSaving] = useState(false);

@@ -104,6 +104,7 @@ export function useTodayExerciseLogs({
         scope,
         logs: { ...(current.scope === scope ? current.logs : {}), ...saved },
       }));
+      return saved;
     },
     [token, planId, scope],
   );
