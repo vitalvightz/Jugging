@@ -60,7 +60,7 @@ def load_tactical_video_bank() -> TacticalVideoBank:
     return TacticalVideoBank.model_validate_json((DATA_DIR / "tactical_watch_videos.json").read_bytes())
 
 
-def select_tactical_video(sport: str, day_index: int) -> TacticalVideoLesson | None:
+def select_tactical_video(sport: str, turn: int) -> TacticalVideoLesson | None:
     sport = normalize_sport(sport)
     eligible = [lesson for lesson in load_tactical_video_bank().lessons if lesson.sport == sport]
-    return eligible[day_index % len(eligible)] if eligible else None
+    return eligible[turn % len(eligible)] if eligible else None

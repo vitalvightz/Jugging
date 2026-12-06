@@ -2446,7 +2446,7 @@ def _daily_watch_choices(
     # Home advances each shared activity daily. Today picks a format from
     # those same cards, with Fight IQ advancing only on its own slot.
     day_index = date.fromisoformat(training_day).toordinal()
-    quiz_turn, slot = divmod(day_index, 4)
+    turn, slot = divmod(day_index, 4)
     style = extract_tactical_style(model)
     matched = _structured_day_for_training_day(plan_row, training_day)
     day = matched[0] if matched else {}
@@ -2472,7 +2472,7 @@ def _daily_watch_choices(
     selection = None
     if slot == 2:
         try:
-            selection = select_fight_iq(style, quiz_turn)
+            selection = select_fight_iq(style, turn)
         except (OSError, ValidationError):
             logger.exception("Could not load the Fight IQ bank")
     if selection:
@@ -2491,7 +2491,9 @@ def _daily_watch_choices(
     daily = (myth, insight, quiz, None)[slot]
     film = None
     try:
-        lesson = select_tactical_video(style.sport, day_index)
+        # Today's film slot advances by one per cycle. Offset the other days
+        # so Home still offers a changing lesson between regular film slots.
+        lesson = select_tactical_video(style.sport, turn + (slot + 1) % 4)
     except (OSError, ValidationError):
         logger.exception("Could not load the Tactical Watch video bank")
         lesson = None

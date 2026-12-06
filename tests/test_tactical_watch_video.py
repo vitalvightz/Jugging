@@ -25,22 +25,25 @@ def test_reviewed_video_bank_uses_ai_clip_bounds():
 
 
 @pytest.mark.parametrize("sport", ["boxing", "kickboxing", "MMA"])
-def test_home_and_today_share_the_sport_specific_daily_film(sport):
+def test_today_film_slots_exhaust_the_sport_pool_and_match_home(sport):
     eligible = {lesson.key for lesson in load_tactical_video_bank().lessons if lesson.sport == sport.lower()}
-    films = []
+    film_slots = []
+    previous = None
     start = date(2026, 6, 21)
-    for offset in range(len(eligible) + 1):
+    for offset in range(4 * (len(eligible) + 1)):
         day = start + timedelta(days=offset)
         daily, activities = _daily_watch_choices(_plan(sport), day.isoformat(), "GPP")
         film = activities.tactical_watch
         assert film.video.sport == sport.lower()
         assert film.instructions and film.insight
         assert _daily_watch_choices(_plan(sport), day.isoformat(), "TAPER")[1].tactical_watch == film
+        assert film.video.key != previous
+        previous = film.video.key
         if day.toordinal() % 4 == 3:
             assert daily == film
-        films.append(film.video.key)
-    assert set(films[:-1]) == eligible
-    assert films[-1] == films[0]
+            film_slots.append(film.video.key)
+    assert set(film_slots[:-1]) == eligible
+    assert film_slots[-1] == film_slots[0]
 
 
 @pytest.mark.parametrize("change", [
