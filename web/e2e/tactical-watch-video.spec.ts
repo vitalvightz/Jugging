@@ -8,7 +8,7 @@ const watch = { title: "Southpaw vs orthodox outside angle", is_recovery_day: fa
   insight: "The outside step opens a line for the rear hand and can move the boxer away from the other rear hand.",
   objective: null, instructions: ["Watch where the southpaw’s front foot lands before the straight punch."], video };
 
-test("Home and Today share the locked film and retain its text when playback fails", async ({ page, baseURL }) => {
+test("Home and Today share the locked film, play with sound, and retain the text when playback fails", async ({ page, baseURL }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await mockAthlete(page, baseURL!);
@@ -32,7 +32,18 @@ test("Home and Today share the locked film and retain its text when playback fai
         const frame = document.createElement('iframe');
         Object.assign(frame.dataset, {host: options.host, start: options.playerVars.start, end: options.playerVars.end});
         target.replaceWith(frame);
-        this.playVideo = () => options.events.onStateChange({ data: 1, target: this });
+        let firstPlay = true;
+        frame.dataset.muted = 'true';
+        this.mute = () => { frame.dataset.muted = 'true'; };
+        this.unMute = () => { frame.dataset.muted = 'false'; };
+        this.playVideo = () => {
+          if (firstPlay) {
+            firstPlay = false;
+            options.events.onAutoplayBlocked({ target: this });
+          } else {
+            options.events.onStateChange({ data: 1, target: this });
+          }
+        };
         this.getCurrentTime = () => options.playerVars.start;
         this.destroy = () => frame.remove();
         queueMicrotask(() => options.events[${unavailable ? "'onError'" : "'onReady'"}]({ target: this }));
@@ -62,7 +73,14 @@ test("Home and Today share the locked film and retain its text when playback fai
   await expect(frame).toHaveAttribute("data-host", "https://www.youtube-nocookie.com");
   await expect(frame).toHaveAttribute("data-start", "20");
   await expect(frame).toHaveAttribute("data-end", "35");
+  await expect(frame).toHaveAttribute("data-muted", "false");
+  await expect(film.getByRole("button", { name: "Sound on" })).toHaveAttribute("aria-pressed", "true");
+  await film.getByRole("button", { name: "Play", exact: true }).click();
   await expect(film.getByRole("button", { name: "Pause", exact: true })).toBeEnabled();
+  await film.getByRole("button", { name: "Sound on" }).click();
+  await expect(frame).toHaveAttribute("data-muted", "true");
+  await film.getByRole("button", { name: "Sound off" }).click();
+  await expect(frame).toHaveAttribute("data-muted", "false");
 
   unavailable = true;
   await page.goto("/today");

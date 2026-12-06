@@ -116,6 +116,7 @@ export type YouTubeNamespace = {
       playerVars?: Record<string, string | number>;
       events?: {
         onReady?: (event: YouTubePlayerEvent) => void;
+        onAutoplayBlocked?: (event: YouTubePlayerEvent) => void;
         onStateChange?: (event: YouTubePlayerEvent) => void;
         onError?: (event: YouTubePlayerEvent) => void;
       };
