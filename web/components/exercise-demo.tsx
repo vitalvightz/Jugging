@@ -170,6 +170,7 @@ export function ExerciseDemo({
   preview?: boolean;
   presentation?: "exercise" | "tactical-watch";
 }) {
+  const tacticalWatch = presentation === "tactical-watch";
   const [mode, setMode] = useState<DemoMode>("facade");
   // Server snapshot is "not watched", so SSR and hydration agree; the client
   // then reads this device's memory.
@@ -179,7 +180,7 @@ export function ExerciseDemo({
     () => false,
   );
   const [slow, setSlow] = useState(false);
-  const [muted, setMuted] = useState(true);
+  const [muted, setMuted] = useState(!tacticalWatch);
   const [thumbFailed, setThumbFailed] = useState(false);
   // iPhone Safari cannot fullscreen an iframe, so the control only shows
   // where the browser supports it.
@@ -195,7 +196,6 @@ export function ExerciseDemo({
   const start = Math.max(0, Math.floor(media.start_s || 0));
   const end = media.end_s != null && media.end_s > start ? Math.floor(media.end_s) : null;
   const segment = demoSegmentLabel(media);
-  const tacticalWatch = presentation === "tactical-watch";
   const isCoach = media.source === "coach";
   const channel = media.channel_title?.trim() || null;
   // Only an explicit "portrait" changes the frame: null, undefined and
@@ -225,10 +225,9 @@ export function ExerciseDemo({
           width: "100%",
           height: "100%",
           playerVars: {
-            autoplay: 1,
-            // Muted so autoplay after the tap is allowed on iOS; the athlete
-            // can turn sound on for coach demos that talk through the rep.
-            mute: 1,
+            // Keep exercise demos eligible for muted autoplay. Tactical Watch
+            // starts with sound once the player is ready.
+            ...(tacticalWatch ? {} : { autoplay: 1, mute: 1 }),
             playsinline: 1,
             controls: 0,
             // Keyboard shortcuts and fullscreen stay enabled; only the control
@@ -242,7 +241,11 @@ export function ExerciseDemo({
           events: {
             onReady: (event) => {
               if (cancelled) return;
+              if (tacticalWatch) event.target.unMute();
               event.target.playVideo();
+            },
+            onAutoplayBlocked: () => {
+              if (!cancelled && tacticalWatch) setMode("paused");
             },
             onStateChange: (event) => {
               if (cancelled) return;
