@@ -24,8 +24,67 @@ async function setup(page: Page, baseURL: string) {
   });
   page.on("dialog", dialog => dialog.accept());
   await page.goto("/quick-build");
-  await expect(page.getByRole("heading", { name: /^Generate your plan in/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Quick Build", exact: true })).toBeVisible();
   return writes;
+}
+
+test("Quick Build jumps to sections and focuses the first missing answer", async ({ page, baseURL }) => {
+  const writes = await setup(page, baseURL!);
+  const progress = page.getByRole("navigation", { name: "Quick Build sections" });
+  const goals = page.getByRole("heading", { name: "Goals and weak areas" });
+  await progress.getByRole("button", { name: /^Goals/ }).focus();
+  await page.keyboard.press("Enter");
+  await expect(goals).toBeFocused();
+
+  const generate = page.getByRole("button", { name: "Generate Plan", exact: true });
+  await generate.click();
+  await expect(page.getByLabel("Fight date", { exact: true })).toBeFocused();
+  await expect(page.getByText("Add a fight date or choose open camp.")).toBeVisible();
+  expect(writes).toHaveLength(0);
+
+  await page.getByRole("checkbox", { name: /No scheduled fight/ }).check();
+  await generate.click();
+  await expect(page.getByRole("group", { name: "Days you’re available to train" })).toBeFocused();
+  await page.getByRole("button", { name: /^Balanced camp/ }).click();
+  await expect(progress.getByText("4 of 4 complete")).toBeVisible();
+});
+
+test("Athletes can switch builds and edit equipment in Camp Setup", async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await setup(page, baseURL!);
+  await page.getByRole("link", { name: "Use Camp Setup", exact: true }).click();
+  await expect(page).toHaveURL(/\/onboarding$/);
+  await expect(page.getByRole("heading", { name: "Camp Setup", exact: true })).toBeVisible();
+  const name = page.getByRole("textbox", { name: "Full name" });
+  await expect(name).toHaveValue("Alex");
+  await expect(name).toBeInViewport({ ratio: 1 });
+  const guide = page.getByText("How Unlxck works", { exact: true });
+  await expect(guide).toBeVisible();
+  await expect.poll(async () => (await name.boundingBox())!.y < (await guide.boundingBox())!.y).toBe(true);
+  await page.getByRole("button", { name: /Profile Step 1 of 6 All steps/ }).click();
+  await expect(page.getByRole("button", { name: /Fight Context, step 2/ })).toBeVisible();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Camp timing and load" })).toBeVisible();
+  await page.getByRole("checkbox", { name: "No scheduled fight yet" }).check();
+  await page.getByLabel("Training days per week", { exact: true }).fill("4");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await expectCompactEquipment(page);
+  await page.getByRole("link", { name: "Use Quick Build", exact: true }).click();
+  await expect(page).toHaveURL(/\/quick-build$/);
+  await expect(page.getByRole("heading", { name: "Quick Build", exact: true })).toBeVisible();
+});
+
+async function expectCompactEquipment(page: Page) {
+  const equipment = page.getByRole("group", { name: "Equipment access" });
+  const short = equipment.getByRole("checkbox", { name: "Log", exact: true });
+  const long = equipment.getByRole("checkbox", { name: "45° Back-Extension Bench", exact: true });
+  await expect(short).toBeVisible();
+  const shortWidth = await short.evaluate((option) => option.closest("label")!.getBoundingClientRect().width);
+  const longWidth = await long.evaluate((option) => option.closest("label")!.getBoundingClientRect().width);
+  expect(shortWidth).toBeLessThan(longWidth);
+  const wasChecked = await short.isChecked();
+  await short.setChecked(!wasChecked);
+  await short.setChecked(wasChecked);
 }
 
 async function expectFits(page: Page, width: number) {
@@ -75,6 +134,7 @@ for (const width of [320, 390, 430, 1280]) {
       ]) {
         await page.locator(`#${id}`).click();
         await expectFits(page, width);
+        if (width >= 720) await expect(page.locator(".custom-select-menu")).toBeInViewport({ ratio: 0.99 });
         await page.getByRole("option", { name: option as RegExp }).click();
         await expect(page.getByRole("listbox")).toHaveCount(0);
         await expect(page.locator(`#${id}`)).toContainText(selected as RegExp);
@@ -85,6 +145,7 @@ for (const width of [320, 390, 430, 1280]) {
       await page.getByRole("button", { name: /^Power build/ }).click();
       await page.getByRole("checkbox", { name: /No scheduled fight/ }).check();
       await page.locator(".quick-build-equipment-details summary").click();
+      await expectCompactEquipment(page);
       await expectFits(page, width);
       await page.locator("#qb-injuries").fill("Sometimes my left knee hurts");
       const impact = page.getByRole("group", { name: "How much is it affecting you?" });

@@ -1,14 +1,8 @@
 import { TRUST_INTRO_HEADING, TRUST_POINTS } from "@/lib/trust-copy";
 
 /**
- * Sets expectations at the start of intake: what the camp is built from, that
- * daily check-ins adjust the session rather than rewrite the plan, that a
- * changed session shows its reasons, and that the athlete keeps the final call.
- *
- * Placed before the first question deliberately. An athlete who learns on day
- * nine that the app quietly downgraded their sparring reads it as the app
- * overruling them; one who was told on day zero reads the same change as the
- * thing they signed up for.
+ * Explains what the camp is built from, how check-ins adjust sessions, and
+ * where athletes can see why a session changed.
  */
 export function OnboardingTrustNote() {
   return (

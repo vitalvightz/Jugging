@@ -19,7 +19,7 @@ import { lockOverlayScroll } from "@/lib/overlay-scroll-lock";
 type CustomSelectProps = {
   id: string;
   value: string;
-  options: IntakeOption[];
+  options: (IntakeOption & { shortLabel?: string })[];
   placeholder: string;
   onChange: (value: string) => void;
   includeEmptyOption?: boolean;
@@ -84,8 +84,8 @@ export function CustomSelect({
     ? [{ label: placeholder, value: "" }, ...options]
     : options;
   const selectedIndex = optionList.findIndex((option) => option.value === shownValue);
-  const selectedLabel = options.find((option) => option.value === shownValue)?.label ?? shownValue;
-  const triggerLabel = selectedLabel || placeholder;
+  const selectedOption = options.find((option) => option.value === shownValue);
+  const triggerLabel = (selectedOption?.shortLabel ?? selectedOption?.label ?? shownValue) || placeholder;
   const hasValue = Boolean(shownValue);
 
   function findEnabledIndex(startIndex: number, direction: 1 | -1): number {
@@ -119,10 +119,15 @@ export function CustomSelect({
       return;
     }
     const rect = triggerRef.current.getBoundingClientRect();
+    const viewportHeight = window.innerHeight;
+    const spaceBelow = viewportHeight - rect.bottom - MENU_OFFSET * 2;
+    const spaceAbove = rect.top - MENU_OFFSET * 2;
+    const opensAbove = spaceBelow < 320 && spaceAbove > spaceBelow;
     setMenuStyle({
       left: rect.left,
-      top: rect.bottom + MENU_OFFSET,
+      ...(opensAbove ? { bottom: viewportHeight - rect.top + MENU_OFFSET } : { top: rect.bottom + MENU_OFFSET }),
       width: rect.width,
+      maxHeight: Math.max(0, Math.min(320, opensAbove ? spaceAbove : spaceBelow)),
     });
   }, [isSheetMode]);
 
