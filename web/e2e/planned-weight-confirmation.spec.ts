@@ -4,7 +4,7 @@ import { isolateFromNetwork } from "./support";
 import { buildTimerItems } from "../lib/session-timer/plan";
 import { createTimerState, startItem } from "../lib/session-timer/engine";
 
-for (const width of [320, 390, 1280]) test(`historical Back Squat → preview → planned timer → confirmed sets → review → next exposure (${width}px)`, async ({ page, baseURL }) => {
+for (const width of [320, 390, 1280]) test(`historical Back Squat → preview → planned timer → confirmed sets → celebration → next exposure (${width}px)`, async ({ page, baseURL }) => {
   await page.setViewportSize({ width, height: width < 400 ? 844 : 900 });
   await isolateFromNetwork(page, baseURL!);
   let now = Date.parse("2026-10-05T12:00:00Z");
@@ -106,27 +106,16 @@ for (const width of [320, 390, 1280]) test(`historical Back Squat → preview �
       await timer.getByRole("button", { name: `Start set ${index + 2}`, exact: true }).click();
     }
   }
-  await expect(page.locator(".today-review-root")).toBeVisible();
+  const celebration = page.getByRole("dialog", { name: "Session complete" });
+  await expect(celebration).toBeVisible();
+  await expect(page.locator(".today-review-root")).toHaveCount(0);
   expect(batches).toHaveLength(1);
   expect(batches[0].entries[0].actual.set_entries.map(row => row.load.value)).toEqual([115, 110, 125]);
   expect((batches[0].entries[0].actual.set_entries[0] as { rpe?: number }).rpe).toBe(7.5);
-  const review = page.locator(".today-review-root");
-  await expect(review).toContainText("110–125 kg");
-  await expect(review.locator(".today-review-discovery")).toHaveText(/Your results guide next time/);
-  await expect(review.locator(".today-review-hint")).toHaveCount(0);
-  await expect(review.getByText("How hard was the whole session?", {exact: true})).toBeVisible();
-  if (process.env.WEIGHT_QA_DIR) await review.screenshot({ path: `${process.env.WEIGHT_QA_DIR}/review-help-${width}.png`, animations: "disabled" });
-  await review.getByRole("button", { name: "Back Squat", exact: true }).click();
-  const detail = page.getByRole("dialog", { name: "Back Squat", exact: true });
-  await expect(detail.getByRole("group", { name: "Today's actual" })).toContainText("115");
-  await detail.getByRole("button", { name: "Close", exact: true }).click();
-  await expect(detail).toHaveCount(0);
-  await review.getByRole("slider", { name: "Session effort" }).press("ArrowRight");
-  await review.getByRole("radio", { name: "None", exact: true }).click();
-  await review.getByRole("button", { name: "Save session", exact: true }).click();
-  await expect(review).toHaveCount(0);
   expect(sessionSaved).toBe(true);
-  expect(await page.evaluate(() => localStorage.getItem("discovery-session-review-seen"))).toBe("1");
+  await celebration.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(celebration).toHaveCount(0);
+  await expect(page.locator(".ex-row").filter({ hasText: "Back Squat" })).toContainText("110–125 kg");
   view.today.completion_status = "started";
   view.today.training_day = "2026-10-06";
   view.today.next_session.calendar_date = "2026-10-06";

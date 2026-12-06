@@ -56,7 +56,7 @@ import {
   savedRoundFormat,
   type ContactTimerTarget,
 } from "@/lib/session-timer/contact";
-import { isLoggableBlock, progressionOpen } from "@/lib/exercise-log";
+import { deriveSessionOutcome, isLoggableBlock, progressionOpen } from "@/lib/exercise-log";
 import { timerExerciseLogs } from "@/lib/session-timer/logs";
 import { cleanText, getBlocks, isZeroLoadSupportSession } from "@/lib/structured-plan";
 import { dayTimerItems, timerSessionFor, type TimerItem } from "@/lib/session-timer/plan";
@@ -942,8 +942,9 @@ export function TodaySessionPanel({
       modificationReason?: string;
       notes?: string;
     } = {},
+    { fromTimer = false } = {},
   ): Promise<boolean> {
-    if (timerHandoffPending) {
+    if (timerHandoffPending && !fromTimer) {
       showToast("Save the timer results before completing this session.", { tone: "error" });
       return false;
     }
@@ -1270,9 +1271,23 @@ export function TodaySessionPanel({
               const block = dayBlocksById.get(entry.block_id);
               return !block || isLoggableBlock(block);
             });
-            if (entries.length > 0) {
-              await exerciseLogging.saveMany(entries, { keepExisting: true });
+            const savedLogs = entries.length > 0
+              ? await exerciseLogging.saveMany(entries, { keepExisting: true })
+              : undefined;
+            const notes = summary.notes.slice(0, 2000);
+            const fullRun = summary.complete && !summary.sparring?.rounds
+              && canCompleteSession && (status === "started" || status === "not_started") && !reviewOpen && !intent
+              && !(sessionHasRehab && !rehabPerformance) && !rehabCheckOffPending
+              && deriveSessionOutcome(current.sessions, { ...exerciseLogging.logs, ...savedLogs }).status === "done";
+            if (fullRun) {
+              // Keep the finished timer until the completion write also succeeds.
+              if (!await saveCompletion("done", { notes }, { fromTimer: true })) {
+                throw new Error("Could not save the session.");
+              }
+              setTimerHandoffPending(false);
+              return;
             }
+            setTimerNotes(notes);
             setTimerHandoffPending(false);
           }
           clearSavedRun(storageKey);
@@ -1802,6 +1817,7 @@ export function TodaySessionPanel({
           title={headline}
           sessions={showStructuredBlocks ? current.sessions : []}
           logging={exerciseLogging}
+          initialNotes={timerNotes}
           hint={
             reviewFromTimer
               ? "Ticked from your timer. Tap an exercise to add weight or edit it."
