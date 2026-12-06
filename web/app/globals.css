@@ -1397,9 +1397,13 @@ html[data-theme="light"] .cta:disabled {
 :is(.quick-build-form, .onboarding-panel) .checkbox-grid .checkbox-card {
   display: grid;
   /* Keep space for the availability tooltip when the option becomes disabled. */
-  grid-template-columns: 16px minmax(0, 1fr) 16px;
+  grid-template-columns: 16px minmax(0, max-content) 16px;
   gap: 6px;
   padding-inline: 8px;
+}
+
+:is(.quick-build-form, .onboarding-panel) .checkbox-grid .checkbox-card .why-tooltip {
+  margin-inline-start: 0;
 }
 
 :is(.quick-build-form, .onboarding-panel) .checkbox-grid .checkbox-card:hover {

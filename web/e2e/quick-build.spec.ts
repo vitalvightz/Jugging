@@ -87,6 +87,14 @@ async function expectStableSparringCards(page: Page, availability: Locator) {
   }));
 
   await expect(info).toBeVisible();
+  const spacing = await info.evaluate((button) => {
+    const card = button.closest(".checkbox-card")!;
+    const label = card.querySelector(".checkbox-card-title")!.getBoundingClientRect();
+    const icon = button.getBoundingClientRect();
+    return { gap: icon.left - label.right, inset: card.getBoundingClientRect().right - icon.right };
+  });
+  expect(spacing.gap).toBeCloseTo(6, 0);
+  expect(spacing.inset).toBeGreaterThanOrEqual(8);
   const before = await positions();
   expect(before).toHaveLength(7);
   expect(new Set(before.map(([, , width, height]) => `${width}×${height}`)).size).toBe(1);
