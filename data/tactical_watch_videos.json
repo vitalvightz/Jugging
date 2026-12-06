@@ -7,9 +7,9 @@
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=uTDuPumQWVQ",
       "start_s": 20,
-      "end_s": 35,
-      "observe": "Watch where the southpaw’s front foot lands before the straight punch.",
-      "explanation": "The outside step opens a line for the rear hand and can move the boxer away from the other rear hand."
+      "end_s": 60,
+      "observe": "Watch where the southpaw puts their front foot before throwing the straight left.",
+      "explanation": "Stepping outside the other front foot opens a path for your straight left and takes you away from their rear hand."
     },
     {
       "key": "boxing-stance-2",
@@ -18,9 +18,9 @@
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=qT21ps80lu0",
       "start_s": 70,
-      "end_s": 85,
-      "observe": "Watch how the boxer touches the other lead hand before sending their own punch up the middle.",
-      "explanation": "The touch helps the boxer read the range. The punch takes a different path when the two lead hands meet."
+      "end_s": 150,
+      "observe": "Watch what the boxer throws after touching the other fighter’s front hand.",
+      "explanation": "That touch helps you judge range and find a gap around their guard."
     },
     {
       "key": "boxing-stance-3",
@@ -28,10 +28,10 @@
       "sport": "boxing",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=tL8FeeVv13w",
-      "start_s": 90,
-      "end_s": 122,
-      "observe": "Compare a parry, a slip and a pivot as the jab comes in.",
-      "explanation": "A parry moves the jab. A slip moves the head. A pivot changes where the next punch can come from."
+      "start_s": 18,
+      "end_s": 98,
+      "observe": "Watch how the boxer taps the jab away or moves their head to let it pass.",
+      "explanation": "A small move can take you off the line of the jab while keeping you ready for the next punch."
     },
     {
       "key": "boxing-stance-4",
@@ -39,10 +39,10 @@
       "sport": "boxing",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=3IsS6ZENgwU",
-      "start_s": 38,
-      "end_s": 80,
-      "observe": "Watch the front feet as the two southpaws pivot and look for a new angle.",
-      "explanation": "The pivot can open a line for a straight punch while moving the boxer away from the other rear hand."
+      "start_s": 74,
+      "end_s": 126,
+      "observe": "Watch how the boxer steps and turns as they jab to get outside the other southpaw’s front foot.",
+      "explanation": "That step opens a line for your rear hand and makes it harder for theirs to reach you."
     },
     {
       "key": "boxing-stance-5",
@@ -51,20 +51,20 @@
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=BXQByUvIyoI",
       "start_s": 0,
-      "end_s": 40,
-      "observe": "Notice when the boxer works from the inside of the other front foot and when they move again.",
-      "explanation": "The inside position can open a line for a punch. If the other boxer steps outside, that line changes."
+      "end_s": 30,
+      "observe": "Watch where the boxer puts their front foot when they step inside the other fighter’s stance.",
+      "explanation": "That foot position gives you a better angle when you’re close."
     },
     {
       "key": "boxing-stance-6",
       "title": "Defending the rear hand in open stance",
       "sport": "boxing",
       "category": "Stance matchups",
-      "url": "https://www.youtube.com/watch?v=9Gfu_hclxNg",
-      "start_s": 138,
-      "end_s": 180,
-      "observe": "Watch the back hand turn the straight punch aside while the other hand stays up.",
-      "explanation": "A small turn can guide the punch past the guard without pulling the boxer off balance."
+      "url": "https://www.youtube.com/watch?v=2tx4H3mWaYQ",
+      "start_s": 240,
+      "end_s": 315,
+      "observe": "Watch how the boxer moves their head past the straight rear hand before coming back with an uppercut.",
+      "explanation": "Moving off the line makes the straight punch harder to land. It can also leave you at an angle where the uppercut is harder to see."
     },
     {
       "key": "boxing-stance-7",
@@ -72,10 +72,10 @@
       "sport": "boxing",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=6hzoKPKxqDk",
-      "start_s": 138,
-      "end_s": 202,
-      "observe": "Notice how the lead hand checks distance and how the boxer responds when it is touched.",
-      "explanation": "The lead hand gives the boxer a feel for range. A quick redirect can open space when the other boxer presses in."
+      "start_s": 60,
+      "end_s": 120,
+      "observe": "Watch how the boxer uses their front hand to check the gap before throwing.",
+      "explanation": "A light touch helps you judge whether you’re close enough to punch. It can also keep the other front hand busy."
     },
     {
       "key": "boxing-stance-8",
@@ -83,10 +83,10 @@
       "sport": "boxing",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=oXdYa2vgC9c",
-      "start_s": 114,
-      "end_s": 210,
-      "observe": "Watch the boxer turn or step sideways and check where their weight lands.",
-      "explanation": "Keeping weight over the feet lets the boxer change angle and stay ready to move again."
+      "start_s": 120,
+      "end_s": 180,
+      "observe": "Watch how the boxer turns on their front foot and brings the back foot round.",
+      "explanation": "Keeping your weight over your front foot during the turn helps you stay balanced. You can then punch from the new angle."
     },
     {
       "key": "boxing-stance-9",
@@ -95,42 +95,42 @@
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=qm2kqtiCYlo",
       "start_s": 0,
-      "end_s": 59,
-      "observe": "Watch the lead hand and head movement as the boxer on the other side changes stance.",
-      "explanation": "A light touch helps judge distance. Moving the head off the line can make the next attack harder to read."
+      "end_s": 60,
+      "observe": "Watch how the boxer uses their front hand and moves their head as they close in on the switch hitter.",
+      "explanation": "Closing the gap gives the other fighter less time to find a new angle. Moving your head makes you harder to hit on the way in."
     },
     {
       "key": "boxing-stance-10",
-      "title": "Recognising vulnerable stance transitions",
+      "title": "Recognising vulnerabilities in stance positioning",
       "sport": "boxing",
       "category": "Stance matchups",
-      "url": "https://www.youtube.com/watch?v=An0MSIFq2qw",
-      "start_s": 325,
-      "end_s": 351,
-      "observe": "Watch Pacquiao’s small extra step before he moves in and see when Márquez reacts.",
-      "explanation": "A repeated step can give away the timing of an entry. Márquez reacts before Pacquiao has set his feet again."
+      "url": "https://www.youtube.com/watch?v=e2S6-gwR0es",
+      "start_s": 5,
+      "end_s": 80,
+      "observe": "Watch how much of the body becomes exposed when the boxer moves between a square and side-on stance.",
+      "explanation": "A square stance leaves more of the body exposed. Recognising this helps you spot openings in your opponent’s stance and weaknesses in your own."
     },
     {
       "key": "boxing-stance-11",
       "title": "Disguising attacks through stance switches",
       "sport": "boxing",
       "category": "Stance matchups",
-      "url": "https://www.youtube.com/watch?v=M0CwZOCdoTc",
-      "start_s": 45,
-      "end_s": 95,
-      "observe": "Watch for the feint or small foot change that happens at the same time as the stance switch.",
-      "explanation": "When both happen together, the other boxer has less time to read the new angle."
+      "url": "https://www.youtube.com/watch?v=iROiAJBORdc",
+      "start_s": 164,
+      "end_s": 216,
+      "observe": "Watch the dip and step to the side as the boxer changes which foot is in front.",
+      "explanation": "The dip can hide the switch. The side step gives you a new angle to punch from."
     },
     {
       "key": "boxing-stance-12",
       "title": "Adapting after losing the outside angle",
       "sport": "boxing",
       "category": "Stance matchups",
-      "url": "https://www.youtube.com/watch?v=8MWeKLrdwuY",
-      "start_s": 0,
-      "end_s": 53,
-      "observe": "Notice what the boxer does after the other fighter gets their front foot outside.",
-      "explanation": "The slip changes the line of the punch. The pivot gives the boxer a way out without having to win the same spot back."
+      "url": "https://www.youtube.com/watch?v=jyksNW8anZM",
+      "start_s": 380,
+      "end_s": 455,
+      "observe": "Watch which way the boxer circles to move away from the other southpaw’s rear hand.",
+      "explanation": "Circling away from the rear hand gets you off the line of its straight punch. It also gives you a chance to get back outside their front foot."
     },
     {
       "key": "kickboxing-stance-1",
@@ -138,10 +138,10 @@
       "sport": "kickboxing",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=jUqGKfS3mjs",
-      "start_s": 36,
-      "end_s": 75,
-      "observe": "Watch the southpaw use the lead hand to check range before the rear kick.",
-      "explanation": "The lead hand helps judge distance. With opposite feet forward, the rear kick can have a clearer path to the body."
+      "start_s": 35,
+      "end_s": 115,
+      "observe": "Watch how the southpaw checks the distance with their front hand before throwing the left body kick.",
+      "explanation": "The hand helps you judge whether the kick will reach. Your back leg already lines up with the open side of their body."
     },
     {
       "key": "kickboxing-stance-2",
@@ -149,10 +149,10 @@
       "sport": "kickboxing",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=rgPRe7yccww",
-      "start_s": 150,
-      "end_s": 190,
-      "observe": "Watch where the orthodox fighter places the front foot before the leg kick.",
-      "explanation": "The outside step changes the line of the kick and can make it easier to stay in range."
+      "start_s": 120,
+      "end_s": 180,
+      "observe": "Watch where the orthodox fighter steps before kicking the southpaw’s front leg.",
+      "explanation": "Circling makes the other fighter move their feet. As they step, you may find a clearer angle for the kick."
     },
     {
       "key": "kickboxing-stance-3",
@@ -160,21 +160,21 @@
       "sport": "kickboxing",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=kVtArKoc7ns",
-      "start_s": 220,
-      "end_s": 260,
-      "observe": "Look for the short punches that come just before the low kick.",
-      "explanation": "The punches draw the guard up. That can give the fighter room to throw the next kick from close range."
+      "start_s": 200,
+      "end_s": 230,
+      "observe": "Watch which short punches come just before the low kick when both fighters have the same foot forward.",
+      "explanation": "The punches keep the other fighter’s guard busy. That can give you a chance to kick low."
     },
     {
       "key": "kickboxing-stance-4",
       "title": "Fighting a wide-stance opponent",
       "sport": "kickboxing",
       "category": "Stance matchups",
-      "url": "https://www.youtube.com/watch?v=6klb7bvhq-o",
-      "start_s": 45,
-      "end_s": 75,
-      "observe": "Compare how the wide stance helps the fighter turn and how much of the body it leaves open.",
-      "explanation": "A wider base can help the fighter turn their hips for power. It can also leave more of the body open."
+      "url": "https://www.youtube.com/watch?v=Dt6VfJOCTwU",
+      "start_s": 90,
+      "end_s": 140,
+      "observe": "Watch where the body kick and the inside low kick land when the other fighter stands wide.",
+      "explanation": "With opposite feet forward, you have a line to the inside of their front leg and the open side of their body."
     },
     {
       "key": "kickboxing-stance-5",
@@ -182,10 +182,10 @@
       "sport": "kickboxing",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=ndIa69fEgJY",
-      "start_s": 0,
-      "end_s": 59,
-      "observe": "Watch when the fighter puts most of their weight on the front leg and how their balance changes.",
-      "explanation": "A leg with weight on it takes longer to lift. That can make a kick or sweep harder to check in time."
+      "start_s": 35,
+      "end_s": 95,
+      "observe": "Watch how much weight is on the front leg when the low kick or sweep comes in.",
+      "explanation": "When their weight is on that leg, it’s harder for them to lift it or step away."
     },
     {
       "key": "kickboxing-stance-6",
@@ -193,32 +193,32 @@
       "sport": "kickboxing",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=UminBdNvJSg",
-      "start_s": 150,
-      "end_s": 200,
-      "observe": "Watch how the front foot changes as the fighter brings the kicking leg down.",
-      "explanation": "The landing step can hide the stance change and put the fighter on a new line without a separate jump."
+      "start_s": 155,
+      "end_s": 195,
+      "observe": "Watch which foot lands in front after each kick.",
+      "explanation": "The kick draws attention while you change stance. The other fighter may spot the switch later."
     },
     {
       "key": "kickboxing-stance-7",
       "title": "Open-stance body-kick exchanges",
       "sport": "kickboxing",
       "category": "Stance matchups",
-      "url": "https://www.youtube.com/watch?v=K30fUFvwrHc",
-      "start_s": 98,
-      "end_s": 128,
-      "observe": "Notice the lead-hand contact just before the kick to the body.",
-      "explanation": "The lead hands meet in opposite stances. Moving the other hand aside can leave a clearer path for the kick."
+      "url": "https://www.youtube.com/watch?v=9PngjI_bJ0E",
+      "start_s": 170,
+      "end_s": 225,
+      "observe": "Watch for the moment the other fighter reaches with their front hand before the body kick comes in.",
+      "explanation": "A reaching arm can leave a gap at the side of the body. That gives your back-leg kick a clearer path."
     },
     {
       "key": "kickboxing-stance-8",
       "title": "Managing lead-leg exposure",
       "sport": "kickboxing",
       "category": "Stance matchups",
-      "url": "https://www.youtube.com/watch?v=6r7DpF14n-U",
-      "start_s": 7,
-      "end_s": 23,
-      "observe": "Look at how far apart the fighter’s feet are and how sideways they stand.",
-      "explanation": "If the stance is too long, it can take longer to lift the lead leg. A shorter base can make it easier to move or check a kick."
+      "url": "https://www.youtube.com/watch?v=3p0XnRmnSuI",
+      "start_s": 92,
+      "end_s": 152,
+      "observe": "Watch how the fighter draws their front leg back after testing the range.",
+      "explanation": "Pulling the leg back takes it out of range. It also leaves you in a stance from which you can answer."
     },
     {
       "key": "kickboxing-stance-9",
@@ -227,9 +227,9 @@
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=qRJUfr90O9A",
       "start_s": 18,
-      "end_s": 90,
-      "observe": "Watch which foot lands in front after the last punch of the combination.",
-      "explanation": "The new stance changes where the next kick or punch can come from."
+      "end_s": 98,
+      "observe": "Watch which foot ends up in front after the last strike on the pads.",
+      "explanation": "Changing stance after a combination shifts your angle. The other fighter has to adjust before they can counter."
     },
     {
       "key": "kickboxing-stance-10",
@@ -237,10 +237,10 @@
       "sport": "kickboxing",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=EZiRf-_5PIs",
-      "start_s": 128,
-      "end_s": 145,
-      "observe": "Watch the diagonal step before the side kick and notice how the distance changes.",
-      "explanation": "The step moves the fighter away from the centre line and creates room for the kick."
+      "start_s": 95,
+      "end_s": 115,
+      "observe": "Watch the step across before the fighter throws the side kick.",
+      "explanation": "The step moves you away from the line of the attack. It also opens a path for your side kick."
     },
     {
       "key": "mma-stance-1",
@@ -248,10 +248,10 @@
       "sport": "mma",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=SmAU7FiCpkw",
-      "start_s": 8,
-      "end_s": 30,
-      "observe": "Watch the lead-hand contact and the slip as the southpaw throws the straight left.",
-      "explanation": "The hand contact helps the fighter read the range. Slipping outside can make space for a counter."
+      "start_s": 10,
+      "end_s": 72,
+      "observe": "Watch for the front-hand touch, then the head move outside the southpaw’s straight left.",
+      "explanation": "The touch can draw out the straight left. Slipping outside takes you off its line and opens a path for your straight right."
     },
     {
       "key": "mma-stance-2",
@@ -259,32 +259,33 @@
       "sport": "mma",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=SorktixpbqI",
-      "start_s": 24,
-      "end_s": 43,
-      "observe": "Watch the outside step and the position of the other fighter’s front leg.",
-      "explanation": "A side-on stance leaves the front leg more exposed. The outside step changes the angle of the kick."
+      "start_s": 30,
+      "end_s": 90,
+      "observe": "Watch where the fighter steps before the low kick reaches the calf.",
+      "explanation": "Stepping to the side can give you a clearer line to the calf and help you avoid striking the shin."
     },
     {
       "key": "mma-stance-3",
-      "title": "MMA using front kicks against wrestlers",
+      "title": "Jab into a single-leg takedown",
       "sport": "mma",
       "category": "Stance matchups",
-      "url": "https://www.youtube.com/watch?v=LO9UXb0lw2U",
-      "start_s": 2,
-      "end_s": 20,
-      "observe": "Notice the distance between the fighters when the front kick meets the wrestling entry.",
-      "explanation": "The kick can interrupt the approach while the fighters are still apart. The timing matters as much as the distance."
+      "url": "https://www.youtube.com/watch?v=dnL-xybXBk4",
+      "start_s": 40,
+      "end_s": 85,
+      "observe": "Watch how the jab draws the guard up before the fighter drops lower and goes for one leg.",
+      "explanation": "The jab helps you close the gap while drawing their guard up. That reaction can hide the level change for your single-leg takedown.",
+      "mission": "Watch once for the guard reaction, then again for when the fighter drops lower."
     },
     {
       "key": "mma-stance-4",
       "title": "MMA intercepting knees against advancing opponents",
       "sport": "mma",
       "category": "Stance matchups",
-      "url": "https://www.youtube.com/watch?v=rW7vvwWsufQ",
-      "start_s": 60,
-      "end_s": 80,
-      "observe": "Watch when the level change starts and when the other fighter responds with a knee.",
-      "explanation": "The fighters close the gap quickly during a takedown entry. The clip shows why a counter depends on reading that timing early."
+      "url": "https://www.youtube.com/watch?v=MkcVlM0nnLo",
+      "start_s": 377,
+      "end_s": 412,
+      "observe": "Watch when the fighter steps in with the knee as their partner comes forward.",
+      "explanation": "Meeting them as they step can cut off their advance before they settle in range."
     },
     {
       "key": "mma-stance-5",
@@ -293,20 +294,20 @@
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=6OFwa7jW95M",
       "start_s": 110,
-      "end_s": 149,
-      "observe": "Watch the feet spread and the hips move as the defender turns near the cage.",
-      "explanation": "A split stance gives the defender a wider base. Moving the hips can help keep the attacker from joining their hands."
+      "end_s": 150,
+      "observe": "Watch how the defender spreads their feet and changes which foot is in front during the takedown attempt.",
+      "explanation": "A wider stance helps you stay steady. Turning your hips can make it harder for the other fighter to join their hands around your legs."
     },
     {
       "key": "mma-stance-6",
       "title": "MMA switching stance during combinations",
       "sport": "mma",
       "category": "Stance matchups",
-      "url": "https://www.youtube.com/watch?v=r9E64DGC8mM",
-      "start_s": 98,
-      "end_s": 135,
-      "observe": "Watch which foot lands as the fighter steps out and throws the jab.",
-      "explanation": "The stance change moves the jab onto a different line and gives the fighter a base to punch from."
+      "url": "https://www.youtube.com/watch?v=G3hWx_8C07M",
+      "start_s": 175,
+      "end_s": 235,
+      "observe": "Watch which foot comes forward between the jab and the overhand punch.",
+      "explanation": "Changing stance as you punch helps you cover ground. It also changes the angle of the next punch."
     },
     {
       "key": "mma-stance-7",
@@ -314,10 +315,10 @@
       "sport": "mma",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=Hqumb0a5Sgg",
-      "start_s": 6,
+      "start_s": 10,
       "end_s": 50,
-      "observe": "Notice when the fighter reacts to the other person shifting weight between their feet.",
-      "explanation": "During a weight shift, it can take a moment to reset the feet and guard. The clip shows how timing can open a gap."
+      "observe": "Watch for the attack just as the other fighter shifts their weight between feet.",
+      "explanation": "While their weight is moving, it can be harder for them to step away or get set to answer."
     },
     {
       "key": "mma-stance-8",
@@ -325,21 +326,21 @@
       "sport": "mma",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=Ih6ONHGIKyk",
-      "start_s": 11,
-      "end_s": 73,
-      "observe": "Watch the step or pivot that comes before the rear kick to the body.",
-      "explanation": "Opposite stances can leave more room on the rear side. The pivot changes the line from the hip to the target."
+      "start_s": 24,
+      "end_s": 60,
+      "observe": "Watch the small step around the other fighter’s front foot before the body kick.",
+      "explanation": "That step takes you off the line in front of them and can open the side of their body for a kick."
     },
     {
       "key": "mma-stance-9",
-      "title": "MMA adjusting striking stance against wrestlers",
+      "title": "Striking into a body lock",
       "sport": "mma",
       "category": "Stance matchups",
-      "url": "https://www.youtube.com/watch?v=fRWed_3zyaI",
-      "start_s": 190,
-      "end_s": 270,
-      "observe": "Watch how the striker’s stance and posture change when the wrestlers move into the clinch.",
-      "explanation": "Once the fighters are upright and close, they have different options. The clinch can break up the rhythm of repeated takedown attempts."
+      "url": "https://www.youtube.com/watch?v=p27vx8Zf3wY",
+      "start_s": 74,
+      "end_s": 102,
+      "observe": "Watch how the fighter closes the distance behind a punch before securing the body lock.",
+      "explanation": "The punch draws attention to the upper body, helping you close the gap. The body lock gives you control at close range."
     },
     {
       "key": "mma-stance-10",
@@ -347,10 +348,10 @@
       "sport": "mma",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=pbE7z1HRkWc",
-      "start_s": 235,
-      "end_s": 275,
-      "observe": "Watch where the fighter ends up after changing stance during the exchange.",
-      "explanation": "The switch changes the line of the next attack and can make the other fighter turn to face it."
+      "start_s": 137,
+      "end_s": 194,
+      "observe": "Watch which foot moves forward as the fighter punches before dropping for the takedown.",
+      "explanation": "Changing stance behind a punch can hide the step in. You can then drop lower from a new angle."
     }
   ]
 }

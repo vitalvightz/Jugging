@@ -15,13 +15,20 @@ def _plan(sport):
 def test_reviewed_video_bank_uses_ai_clip_bounds():
     lessons = load_tactical_video_bank().lessons
     counts = Counter(lesson.sport for lesson in lessons)
-    assert counts["boxing"] >= 12
-    assert counts["kickboxing"] >= 10
-    assert counts["mma"] >= 10
+    assert counts == {"boxing": 12, "kickboxing": 10, "mma": 10}
     reviewed = {lesson.key: lesson for lesson in lessons}
-    assert (reviewed["boxing-stance-1"].start_s, reviewed["boxing-stance-1"].end_s) == (20, 35)
-    assert (reviewed["kickboxing-stance-8"].start_s, reviewed["kickboxing-stance-8"].end_s) == (7, 23)
-    assert (reviewed["mma-stance-10"].start_s, reviewed["mma-stance-10"].end_s) == (235, 275)
+    assert (reviewed["boxing-stance-1"].start_s, reviewed["boxing-stance-1"].end_s) == (20, 60)
+    assert (reviewed["kickboxing-stance-8"].start_s, reviewed["kickboxing-stance-8"].end_s) == (92, 152)
+    assert (reviewed["mma-stance-10"].start_s, reviewed["mma-stance-10"].end_s) == (137, 194)
+
+
+def test_mma_single_leg_lesson_replaces_the_front_kick_lesson():
+    lesson = next(lesson for lesson in load_tactical_video_bank().lessons if lesson.key == "mma-stance-3")
+    assert lesson.video_id == "dnL-xybXBk4"
+    assert (lesson.start_s, lesson.end_s) == (40, 85)
+    assert lesson.title == "Jab into a single-leg takedown"
+    assert "jab" in lesson.observe and "guard" in lesson.explanation
+    assert lesson.mission and "drops lower" in lesson.mission
 
 
 @pytest.mark.parametrize("sport", ["boxing", "kickboxing", "MMA"])
