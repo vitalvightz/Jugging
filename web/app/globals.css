@@ -20481,17 +20481,8 @@ a, button, summary, [role="button"] { -webkit-tap-highlight-color: transparent; 
   inset: -8px -6px;
 }
 
-/* Reserve the normal two-line command and four-line explanation in both states.
-   Minimums allow longer safety guidance and larger text to grow without clipping. */
-.overview-decision-headline { min-block-size: 2.08em; }
-.overview-decision-copy { min-block-size: 6em; align-content: start; }
-.overview-decision-copy [role="status"] .skeleton { display: block; margin-top: 8px; }
-/* Beside the XP card the headline is one line and the copy two, so wide
-   screens reserve that much: the loading state still matches, without
-   leaving bands of empty card. */
+.overview-decision-copy [role="status"] .skeleton + .skeleton { margin-top: 8px; }
 @media (min-width: 901px) {
-  .overview-decision-headline { min-block-size: 1.04em; }
-  .overview-decision-copy { min-block-size: 3em; }
   /* The action is a button beside its link, not a banner. */
   .action-stack.overview-primary-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; }
   .action-stack.overview-primary-actions > .cta { flex: 1 1 240px; width: auto; max-width: 360px; }
