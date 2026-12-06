@@ -195,6 +195,11 @@
 .tacticalPlayer :global(.ex-demo-meta) {
   flex: 0 0 auto;
   margin-inline-start: auto;
+  padding: 2px 8px;
+  border: 1px solid color-mix(in srgb, var(--progress-gold) 45%, transparent);
+  border-radius: 999px;
+  color: var(--progress-gold);
+  font: 600 var(--type-label-sm)/1.4 var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 .tacticalPlayer :global(.ex-demo-controls),
