@@ -29,6 +29,11 @@ globalAny.requestAnimationFrame = window.requestAnimationFrame.bind(window);
 globalAny.cancelAnimationFrame = window.cancelAnimationFrame.bind(window);
 // jsdom has no scrolling layout; overlay cleanup restores scroll in browsers.
 window.scrollTo = () => {};
+// jsdom does not measure element layout.
+globalAny.ResizeObserver = class {
+  observe() {}
+  disconnect() {}
+};
 // next/link's intersection-observer fallback reads `self` at module scope and
 // throws a ReferenceError without it.
 globalAny.self = window;

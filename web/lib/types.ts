@@ -1,4 +1,4 @@
-import type { DailyWatch, SessionCompletionXpAward } from "./api-schema.generated";
+import type { DailyWatch, SessionCompletionXpAward, WatchActivities } from "./api-schema.generated";
 import type { TrainingHabitPreferences } from "./training-habits";
 // Roles for the single UNLXCK app. New members may select athlete or coach;
 // admin and gym_owner remain operator-managed.
@@ -1326,6 +1326,7 @@ export type TodayCommandView = {
     training_day: string;
     daily_watch_unlocked?: boolean;
     daily_watch?: DailyWatch | null;
+    watch_activities?: WatchActivities | null;
     recommendation_state: TodayRecommendationState;
     recommendation_reason?: string | null;
     // Authoritative decision tier computed by the backend. The banner and the

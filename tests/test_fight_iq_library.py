@@ -4,13 +4,14 @@ from datetime import date, timedelta
 import pytest
 from pydantic import ValidationError
 
-from api.services.today_service import _daily_tactical_study
+from api.services.today_service import _daily_watch_choices
 from fightcamp.config import DATA_DIR
 from fightcamp.fight_iq_library import FightIQBank, load_fight_iq_bank, select_fight_iq
 from fightcamp.tactical_watch_library import extract_tactical_style
 
 
 QUIZ_DAY = date(2026, 6, 23)
+QUIZ_TURN = QUIZ_DAY.toordinal() // 4
 
 
 @pytest.mark.parametrize("invalid", [
@@ -75,34 +76,34 @@ def test_rotation_filters_and_exhausts_the_difficulty_pool(label, style, maturit
             or (q.sport == "cross_sport" and q.style in (style, "generic"))
         )
     }
-    cycle_start = date.fromordinal(2 * len(eligible))
+    cycle_start = len(eligible)
     assert select_fight_iq(athlete, cycle_start)[0].difficulty == difficulty
-    assert select_fight_iq(athlete, cycle_start + timedelta(days=2))[0].difficulty != difficulty
+    assert select_fight_iq(athlete, cycle_start + 1)[0].difficulty != difficulty
     seen = set()
     correct_positions = set()
     for turn in range(len(eligible)):
-        day = QUIZ_DAY + timedelta(days=2 * turn)
-        question, order = select_fight_iq(athlete, day)
-        assert (question, order) == select_fight_iq(athlete, day)
-        assert select_fight_iq(athlete, day + timedelta(days=1)) is None
+        position = QUIZ_TURN + turn
+        question, order = select_fight_iq(athlete, position)
+        assert (question, order) == select_fight_iq(athlete, position)
         assert question.key not in seen
         assert sorted(order) == [0, 1, 2]
         correct_positions.add(order.index(question.correct_index))
         seen.add(question.key)
     assert seen == eligible
     assert correct_positions == {0, 1, 2}
-    assert select_fight_iq(athlete, QUIZ_DAY + timedelta(days=2 * len(eligible)))[0].key in seen
+    assert select_fight_iq(athlete, QUIZ_TURN + len(eligible))[0].key in seen
 
 
 def test_today_returns_the_same_question_across_phases_with_index_remapped():
     model = {"sport": "boxing", "tactical_style": "counter puncher", "competitive_maturity": "developing_pro"}
     plan = {"planning_brief": {"athlete_model": model}}
-    question, _ = select_fight_iq(extract_tactical_style(model), QUIZ_DAY)
-    watch = _daily_tactical_study(plan, QUIZ_DAY.isoformat(), "GPP")
+    question, _ = select_fight_iq(extract_tactical_style(model), QUIZ_TURN)
+    watch, activities = _daily_watch_choices(plan, QUIZ_DAY.isoformat(), "GPP")
     assert watch.fight_iq.key == question.key
     assert watch.fight_iq.options[watch.fight_iq.correct_index] == question.options[question.correct_index]
-    assert watch == _daily_tactical_study(plan, QUIZ_DAY.isoformat(), "TAPER")
-    briefing = _daily_tactical_study(plan, (QUIZ_DAY + timedelta(days=1)).isoformat(), "SPP")
+    assert activities.myth_or_fact and activities.did_you_know and activities.tactical_watch
+    assert watch == _daily_watch_choices(plan, QUIZ_DAY.isoformat(), "TAPER")[0]
+    briefing, _ = _daily_watch_choices(plan, (QUIZ_DAY + timedelta(days=1)).isoformat(), "SPP")
     assert briefing.fight_iq is None and briefing.instructions
 
 
@@ -114,7 +115,7 @@ def test_uncovered_sport_or_style_gets_a_briefing_on_quiz_day(sport, style, monk
     })
     monkeypatch.setattr("fightcamp.fight_iq_library.load_fight_iq_bank", lambda: distance_only)
     plan = {"planning_brief": {"athlete_model": {"sport": sport, "tactical_style": style}}}
-    watch = _daily_tactical_study(plan, QUIZ_DAY.isoformat(), "GPP")
+    watch, _ = _daily_watch_choices(plan, QUIZ_DAY.isoformat(), "GPP")
     assert watch.fight_iq is None and watch.instructions
 
 
@@ -124,7 +125,7 @@ def test_unavailable_bank_leaves_the_briefing_available(monkeypatch):
 
     monkeypatch.setattr("fightcamp.fight_iq_library.load_fight_iq_bank", unavailable)
     plan = {"planning_brief": {"athlete_model": {"sport": "boxing", "tactical_style": "counter striker"}}}
-    watch = _daily_tactical_study(plan, QUIZ_DAY.isoformat(), "GPP")
+    watch, _ = _daily_watch_choices(plan, QUIZ_DAY.isoformat(), "GPP")
     assert watch.fight_iq is None and watch.instructions
 
 
@@ -146,6 +147,6 @@ def test_cross_sport_questions_extend_eligible_pool_without_leaking_other_sports
     ]:
         athlete = extract_tactical_style({"sport": sport, "tactical_style": style})
         assert {
-            select_fight_iq(athlete, QUIZ_DAY + timedelta(days=2 * turn))[0].key
+            select_fight_iq(athlete, QUIZ_TURN + turn)[0].key
             for turn in range(len(expected))
         } == expected

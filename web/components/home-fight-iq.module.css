@@ -1,0 +1,95 @@
+.section {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.challenge, .tile {
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+  text-decoration: none;
+}
+
+.challenge {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(12px, 3vw, 22px);
+  padding: 16px clamp(14px, 3vw, 24px);
+  border-inline-start: 3px solid var(--brand-red);
+  border-radius: 12px;
+  background: var(--bg-panel);
+}
+
+.challengeCopy, .tileCopy {
+  display: grid;
+  gap: 4px;
+}
+
+.challengeCopy strong {
+  font: 750 clamp(24px, 4vw, 32px)/1 var(--font-display);
+  letter-spacing: -.035em;
+}
+
+.challengeCopy span, .tileCopy > span {
+  color: var(--text-secondary);
+  font: 550 var(--type-body-sm)/1.2 var(--font-sans);
+}
+
+.target, .arrow, .tileIcon {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.target {
+  width: clamp(34px, 7vw, 50px);
+  height: auto;
+  color: var(--brand-red-ink);
+}
+
+.arrow { color: var(--text-secondary); }
+
+.heading {
+  margin: 6px 0 0;
+  color: var(--text-primary);
+  font: 700 1rem/1.25 var(--font-sans);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(6px, 1.5vw, 12px);
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: clamp(12px, 3vw, 22px);
+  min-width: 0;
+  min-height: 106px;
+  padding: clamp(9px, 2.5vw, 16px);
+  border-radius: 10px;
+  background: var(--bg-panel);
+  font: inherit;
+  text-align: start;
+}
+
+.tileIcon { color: var(--brand-red-ink); }
+.tileCopy strong { font: 750 clamp(13px, 2.6vw, 18px)/1.12 var(--font-display); }
+.tileCopy > span { font-size: 12px; }
+.tile[data-studied] .tileCopy > span { color: var(--success-ink); }
+button.tile { cursor: pointer; }
+
+@media (max-width: 560px) {
+  .tileCopy strong { min-height: 2lh; }
+}
+
+.challenge:hover, .tile:is(a, button):hover { border-color: var(--brand-red-ink); }
+.challenge:focus-visible, .tile:focus-visible { outline: 2px solid var(--brand-red-ink); outline-offset: 3px; }

@@ -574,6 +574,7 @@ export type CommandViewToday = {
   fight_day: boolean;
   daily_watch_unlocked: boolean;
   daily_watch: DailyWatch | null;
+  watch_activities: WatchActivities | null;
 };
 
 export type CommunityContributor = {
@@ -851,6 +852,13 @@ export type DailyWatch = {
   objective: string | null;
   instructions: string[];
   fight_iq: DailyWatchQuestion | null;
+  education: DailyWatchEducation | null;
+};
+
+export type DailyWatchEducation = {
+  key: string;
+  explanation: string;
+  answer: "Fact" | "Myth" | null;
 };
 
 export type DailyWatchQuestion = {
@@ -3357,6 +3365,12 @@ export type ValidationError = {
   type: string;
   input: unknown;
   ctx: Record<string, unknown>;
+};
+
+export type WatchActivities = {
+  myth_or_fact: DailyWatch | null;
+  did_you_know: DailyWatch | null;
+  tactical_watch: DailyWatch | null;
 };
 
 /** A training week (Section G). */

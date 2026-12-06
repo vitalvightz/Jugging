@@ -350,6 +350,12 @@ class FightIQPractice(BaseModel):
     questions: list[FightIQPracticeQuestion] = Field(default_factory=list)
 
 
+class DailyWatchEducation(BaseModel):
+    key: str
+    explanation: str
+    answer: Literal["Myth", "Fact"] | None = None
+
+
 class DailyWatch(BaseModel):
     is_recovery_day: bool = False
     title: str
@@ -357,6 +363,13 @@ class DailyWatch(BaseModel):
     objective: str | None = None
     instructions: list[str] = Field(default_factory=list)
     fight_iq: DailyWatchQuestion | None = None
+    education: DailyWatchEducation | None = None
+
+
+class WatchActivities(BaseModel):
+    myth_or_fact: DailyWatch | None = None
+    did_you_know: DailyWatch | None = None
+    tactical_watch: DailyWatch | None = None
 
 
 class CommandViewToday(BaseModel):
@@ -416,6 +429,7 @@ class CommandViewToday(BaseModel):
     # The written preview is public coaching copy. Check-in controls its visual reveal.
     daily_watch_unlocked: bool = False
     daily_watch: DailyWatch | None = None
+    watch_activities: WatchActivities | None = None
 
 
 class CommandView(BaseModel):
