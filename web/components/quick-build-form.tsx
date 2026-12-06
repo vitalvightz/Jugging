@@ -127,14 +127,36 @@ const QUICK_BUILD_STARTERS: QuickBuildStarter[] = [
   },
 ];
 
-type QuickBuildGuideStep = {
+const QUICK_BUILD_SECTIONS = [
+  { key: "athlete", label: "Athlete", fields: [
+    ["full_name", "qb-full-name"],
+    ["technical_style", "qb-technical-style"],
+    ["tactical_style", "qb-tactical-style"],
+  ] },
+  { key: "fight", label: "Fight", fields: [
+    ["fight_date", "qb-fight-date"],
+    ["target_weight_kg", "qb-target-weight"],
+    ["rounds_format", "qb-round-count"],
+  ] },
+  { key: "schedule", label: "Schedule", fields: [
+    ["training_availability", "qb-availability"],
+    ["weekly_training_frequency", "qb-weekly-frequency"],
+    ["combat_sessions", "qb-hard-sparring"],
+    ["equipment_access", "qb-equipment-preset"],
+  ] },
+  { key: "goals", label: "Goals", fields: [
+    ["key_goals", "qb-key-goals"],
+    ["weak_areas", "qb-weak-areas"],
+    ["focus_cap", "qb-key-goals"],
+  ] },
+] as const satisfies readonly {
   key: string;
   label: string;
-  detail: string;
-  complete: boolean;
-};
+  fields: readonly (readonly [keyof QuickBuildValidationErrors, string])[];
+}[];
 
 type ChipMultiSelectProps = {
+  id?: string;
   label: string;
   options: IntakeOption[];
   selectedValues: string[];
@@ -147,6 +169,7 @@ type ChipMultiSelectProps = {
 };
 
 function ChipMultiSelect({
+  id,
   label,
   options,
   selectedValues,
@@ -159,8 +182,8 @@ function ChipMultiSelect({
 }: ChipMultiSelectProps) {
   const disabledValueSet = disabledValues && disabledValues.length > 0 ? new Set(disabledValues) : null;
   return (
-    <div className="field">
-      <span className="checkbox-group-label">{label}</span>
+    <div className="field" id={id} role={id ? "group" : undefined} aria-labelledby={id ? `${id}-label` : undefined} tabIndex={id ? -1 : undefined}>
+      <span className="checkbox-group-label" id={id ? `${id}-label` : undefined}>{label}</span>
       <div className="checkbox-grid">
         {options.map((option) => {
           const checked = selectedValues.includes(option.value);
@@ -209,40 +232,45 @@ function FieldError({ message }: { message?: string }) {
   );
 }
 
-function QuickBuildGuide({ steps }: { steps: QuickBuildGuideStep[] }) {
-  const completedCount = steps.filter((step) => step.complete).length;
-  const totalCount = steps.length;
-  const nextStep = steps.find((step) => !step.complete);
+function focusQuickBuildTarget(target: HTMLElement | null) {
+  if (!target) return;
+  const disclosure = target.closest("details");
+  if (disclosure) disclosure.open = true;
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: "start" });
+}
 
+function QuickBuildGuide({ errors }: { errors: QuickBuildValidationErrors }) {
+  const sections = QUICK_BUILD_SECTIONS.map((section) => ({
+    ...section,
+    complete: section.fields.every(([field]) => !errors[field]),
+  }));
+  const nextSection = sections.find((section) => !section.complete);
   return (
-    <details className="quick-build-guide" aria-label="Quick Build progress">
-      <summary className="quick-build-guide-summary">
-        <span className="quick-build-guide-summary-title">Setup status</span>
-        <span className="quick-build-guide-summary-next">
-          {nextStep ? `Next: ${nextStep.label}` : "Ready to generate"}
-        </span>
-        <span className={completedCount === totalCount ? "badge status-badge-success" : "badge status-badge-neutral"}>
-          {completedCount}/{totalCount} ready
-        </span>
-      </summary>
-      <div className="quick-build-guide-steps">
-        {steps.map((step, index) => {
-          const isCurrent = nextStep?.key === step.key;
-          return (
-            <div
-              key={step.key}
-              className={`quick-build-guide-step ${step.complete ? "quick-build-guide-step-complete" : ""} ${isCurrent ? "quick-build-guide-step-current" : ""}`.trim()}
-            >
-              <span className="quick-build-guide-step-index">{String(index + 1).padStart(2, "0")}</span>
-              <span className="quick-build-guide-step-copy">
-                <span className="quick-build-guide-step-label">{step.label}</span>
-                <span className="quick-build-guide-step-detail">{step.complete ? "Ready" : step.detail}</span>
-              </span>
-            </div>
-          );
-        })}
+    <nav className="quick-build-guide" aria-label="Quick Build sections">
+      <div className="quick-build-guide-header">
+        <p>Setup progress</p>
+        <p className="muted">{sections.filter((section) => section.complete).length} of {sections.length} complete</p>
       </div>
-    </details>
+      <ol className="quick-build-guide-steps">
+        {sections.map((section, index) => (
+          <li key={section.key}>
+            <button
+              type="button"
+              className="quick-build-guide-step"
+              data-state={section.complete ? "complete" : section === nextSection ? "next" : "todo"}
+              aria-label={`${section.label}, ${section.complete ? "complete" : section === nextSection ? "next to complete" : "incomplete"}`}
+              onClick={() => focusQuickBuildTarget(document.getElementById(`qb-section-${section.key}`))}
+            >
+              <span className="quick-build-guide-step-index" aria-hidden="true">
+                {section.complete ? <svg viewBox="0 0 16 16"><path d="m3.5 8 3 3 6-6" /></svg> : index + 1}
+              </span>
+              {section.label}
+            </button>
+          </li>
+        ))}
+      </ol>
+    </nav>
   );
 }
 
@@ -252,9 +280,12 @@ type LabelledPreset = {
   description: string;
 };
 
-function presetToOption(preset: LabelledPreset): IntakeOption {
+type PresetOption = IntakeOption & { shortLabel: string };
+
+function presetToOption(preset: LabelledPreset): PresetOption {
   return {
     label: `${preset.label} - ${preset.description}`,
+    shortLabel: preset.label,
     value: preset.key,
   };
 }
@@ -270,12 +301,12 @@ function PresetSelect({
   id: string;
   label: string;
   placeholder: string;
-  options: IntakeOption[];
+  options: PresetOption[];
   activeKey: string | null;
   onSelect: (key: string) => void;
 }) {
   return (
-    <div className="field">
+    <div className="field quick-build-preset-field">
       <label htmlFor={id}>{label}</label>
       <CustomSelect
         id={id}
@@ -405,46 +436,24 @@ function QuickBuildFormInner() {
     return QUICK_BUILD_STARTERS.filter((starter) => availableFocusKeys.has(starter.focusPreset));
   }, [availableFocusPresets]);
 
-  const trainingPresetOptions: IntakeOption[] = useMemo(
+  const trainingPresetOptions = useMemo(
     () => TRAINING_PRESETS.map((preset) => presetToOption(preset)),
     [],
   );
 
-  const equipmentPresetOptions: IntakeOption[] = useMemo(
+  const equipmentPresetOptions = useMemo(
     () => EQUIPMENT_PRESETS.map((preset) => presetToOption(preset)),
     [],
   );
 
-  const focusPresetOptions: IntakeOption[] = useMemo(
+  const focusPresetOptions = useMemo(
     () =>
       availableFocusPresets
         .filter((entry) => !entry.disabledReason)
         .map((entry) => presetToOption(entry.preset)),
     [availableFocusPresets],
   );
-  const hasValidationErrors = Object.keys(errors).length > 0;
-  const quickBuildGuideSteps: QuickBuildGuideStep[] = useMemo(() => {
-    const profileComplete = Boolean(input.full_name.trim()) && input.technical_style.length > 0 && !errors.full_name && !errors.technical_style;
-    const fightComplete = Boolean(input.no_scheduled_fight || input.fight_date) && !errors.fight_date && !errors.rounds_format;
-    const scheduleComplete =
-      input.training_availability.length > 0 &&
-      input.equipment_access.length > 0 &&
-      !errors.training_availability &&
-      !errors.weekly_training_frequency &&
-      !errors.combat_sessions &&
-      !errors.equipment_access;
-    const focusComplete = input.key_goals.length > 0 && !errors.key_goals && !errors.weak_areas && !errors.focus_cap;
-    const generateComplete = Object.keys(errors).length === 0;
-
-    return [
-      { key: "profile", label: "Profile", detail: "Name and style", complete: profileComplete },
-      { key: "fight", label: "Fight", detail: "Date or open camp", complete: fightComplete },
-      { key: "schedule", label: "Schedule", detail: "Training days, kit", complete: scheduleComplete },
-      { key: "focus", label: "Focus", detail: "Goals selected", complete: focusComplete },
-      { key: "generate", label: "Generate", detail: "Ready to build", complete: generateComplete },
-    ];
-  }, [input, errors]);
-  const readyToGenerate = !hasValidationErrors;
+  const readyToGenerate = Object.keys(errors).length === 0;
 
   useEffect(() => {
     setInput((current) => {
@@ -739,7 +748,18 @@ function QuickBuildFormInner() {
     if (Object.keys(currentErrors).length > 0) {
       setShowErrors(true);
       const errorCount = Object.keys(currentErrors).length;
-      setSubmitError(`Fix ${errorCount} highlighted ${errorCount === 1 ? "field" : "fields"} before generating.`);
+      setSubmitError(`Check ${errorCount} ${errorCount === 1 ? "answer" : "answers"} before generating.`);
+      requestAnimationFrame(() => {
+        for (const section of QUICK_BUILD_SECTIONS) {
+          for (const [field, id] of section.fields) {
+            if (!currentErrors[field]) continue;
+            const target = document.getElementById(id);
+            if (!target || target.matches(":disabled")) continue;
+            focusQuickBuildTarget(target);
+            return;
+          }
+        }
+      });
       return;
     }
     if (!session?.access_token) {
@@ -823,20 +843,20 @@ function QuickBuildFormInner() {
 
   return (
     <form onSubmit={handleSubmit} className="onboarding-form quick-build-form">
-      <section className="hero-panel">
-        <p className="eyebrow">Quick Build</p>
-        <h1 className="hero-title">Generate your plan in 5–10 minutes.</h1>
-        <p className="muted">
-          Safe defaults for fatigue, sparring and goals. Refine later in Camp Setup.
-        </p>
-      </section>
+      <header className="plan-setup-header">
+        <div>
+          <h1>Quick Build</h1>
+          <p>Build a plan around your training week.</p>
+        </div>
+        <nav className="plan-setup-links" aria-label="Other ways to build a plan">
+          <ActionLink href="/onboarding">Use Camp Setup</ActionLink>
+        </nav>
+      </header>
 
       <section className="quick-build-starters" aria-label="Starter setups">
         <div className="quick-build-starters-copy">
-          <span className="checkbox-group-label">One-tap starters</span>
-          <p className="muted">
-            Fills schedule, equipment and focus. Tap again to clear.
-          </p>
+          <h2 className="form-section-title">Start with a preset</h2>
+          <p className="muted">Fills your schedule, kit and goals. Select again to clear.</p>
         </div>
         <div className="quick-build-starter-grid">
           {availableStarters.map((starter) => {
@@ -857,12 +877,11 @@ function QuickBuildFormInner() {
         </div>
       </section>
 
-      <QuickBuildGuide steps={quickBuildGuideSteps} />
+      <QuickBuildGuide errors={errors} />
 
-      <article className="step-card">
+      <article className="step-card quick-build-athlete">
         <div className="form-section-header">
-          <p className="kicker">Profile</p>
-          <h2 className="form-section-title">Athlete</h2>
+          <h2 className="form-section-title" id="qb-section-athlete" tabIndex={-1}>Athlete</h2>
         </div>
         <div className="field">
           <label htmlFor="qb-full-name">Full name</label>
@@ -892,9 +911,7 @@ function QuickBuildFormInner() {
         <details className="overview-disclosure quick-build-optional-disclosure">
           <summary className="overview-disclosure-summary">
             <div className="overview-disclosure-copy">
-              <p className="kicker">Optional</p>
-              <p className="overview-disclosure-title">Add your fighting style</p>
-              <p className="muted">How you usually fight within your combat sport.</p>
+              <p className="overview-disclosure-title">Fighting style <span className="muted">(optional)</span></p>
             </div>
             <span className="overview-disclosure-meta">
               <span className="overview-disclosure-chevron" aria-hidden="true" />
@@ -917,10 +934,9 @@ function QuickBuildFormInner() {
         </details>
       </article>
 
-      <article className="step-card">
+      <article className="step-card quick-build-fight">
         <div className="form-section-header">
-          <p className="kicker">Fight context</p>
-          <h2 className="form-section-title">When are you fighting?</h2>
+          <h2 className="form-section-title" id="qb-section-fight" tabIndex={-1}>Fight setup</h2>
         </div>
         <div className="field">
           <label className="checkbox-card" style={{ maxWidth: "100%" }}>
@@ -940,7 +956,7 @@ function QuickBuildFormInner() {
             />
             <span className="checkbox-card-copy">
               <span className="checkbox-card-title">No scheduled fight</span>
-              <span className="checkbox-card-tag">Open camp - General prep</span>
+              <span className="checkbox-card-tag">Build an open camp for general preparation.</span>
             </span>
           </label>
         </div>
@@ -1004,7 +1020,7 @@ function QuickBuildFormInner() {
             />
           </div>
           <div className="field">
-            <label htmlFor="qb-round-duration">Minutes per fight round</label>
+            <label htmlFor="qb-round-duration">Minutes per round</label>
             <CustomSelect
               id="qb-round-duration"
               value={parsedRounds.roundDuration}
@@ -1021,8 +1037,7 @@ function QuickBuildFormInner() {
 
       <article className="step-card">
         <div className="form-section-header">
-          <p className="kicker">Training</p>
-          <h2 className="form-section-title">Weekly schedule</h2>
+          <h2 className="form-section-title" id="qb-section-schedule" tabIndex={-1}>Weekly schedule and equipment</h2>
         </div>
         <PresetSelect
           id="qb-training-preset"
@@ -1033,13 +1048,15 @@ function QuickBuildFormInner() {
           onSelect={handleTrainingPresetSelect}
         />
         <ChipMultiSelect
+          id="qb-availability"
           label="Days you’re available to train"
           options={TRAINING_AVAILABILITY_OPTIONS}
           selectedValues={input.training_availability}
           onToggle={(value) => toggleField("training_availability", value)}
         />
+        <FieldError message={visibleError("training_availability")} />
         <div className="field">
-          <label htmlFor="qb-weekly-frequency">How many days per week do you want to train?</label>
+          <label htmlFor="qb-weekly-frequency">Training days per week</label>
           <CustomSelect
             id="qb-weekly-frequency"
             value={sessionsSelectDisabled ? "" : String(input.weekly_training_frequency)}
@@ -1057,9 +1074,9 @@ function QuickBuildFormInner() {
             </p>
           ) : null}
           <FieldError message={visibleError("weekly_training_frequency")} />
-          <FieldError message={visibleError("training_availability")} />
         </div>
         <ChipMultiSelect
+          id="qb-hard-sparring"
           label="Hard sparring days"
           options={TRAINING_AVAILABILITY_OPTIONS}
           selectedValues={input.hard_sparring_days}
@@ -1099,14 +1116,14 @@ function QuickBuildFormInner() {
           <div className="field">
             <button
               type="button"
-              className="secondary-button"
+              className="secondary-button plan-setup-utility"
               onClick={() => {
                 setSubmitError(null);
                 setInput((current) => ({ ...current, no_scheduled_fight: true, fight_date: "", event_name: "", target_weight_kg: null }));
                 setMessage("Open Plan selected. Continue with your available training schedule.");
               }}
             >
-              I don&apos;t currently have a scheduled combat session
+              Switch to open camp
             </button>
           </div>
         ) : null}
@@ -1136,8 +1153,7 @@ function QuickBuildFormInner() {
 
       <article className="step-card">
         <div className="form-section-header">
-          <p className="kicker">Performance</p>
-          <h2 className="form-section-title">Goals and weak areas</h2>
+          <h2 className="form-section-title" id="qb-section-goals" tabIndex={-1}>Goals and weak areas</h2>
         </div>
         <PresetSelect
           id="qb-focus-preset"
@@ -1148,6 +1164,7 @@ function QuickBuildFormInner() {
           onSelect={handleFocusPresetSelect}
         />
         <ChipMultiSelect
+          id="qb-key-goals"
           label={sharedFocusCap !== null ? `Key goals (shared cap: ${sharedFocusCap})` : `Key goals (pick up to ${QUICK_BUILD_KEY_GOAL_CAP})`}
           options={KEY_GOAL_OPTIONS}
           selectedValues={input.key_goals}
@@ -1164,6 +1181,7 @@ function QuickBuildFormInner() {
         />
         <FieldError message={visibleError("key_goals")} />
         <ChipMultiSelect
+          id="qb-weak-areas"
           label={sharedFocusCap !== null ? `Weak areas (shared cap: ${sharedFocusCap})` : `Weak areas (optional, up to ${QUICK_BUILD_WEAK_AREA_CAP})`}
           options={WEAK_AREA_OPTIONS}
           selectedValues={input.weak_areas}
@@ -1186,11 +1204,11 @@ function QuickBuildFormInner() {
 
       <article className="step-card">
         <div className="form-section-header">
-          <p className="kicker">Restrictions (optional)</p>
           <h2 className="form-section-title">Injuries or limitations</h2>
+          <p className="muted">Optional. Add anything your plan should work around.</p>
         </div>
         {healthConsentGranted ? <div className="field">
-          <label htmlFor="qb-injuries">Anything the planner should avoid (injuries, pain, or limitations)</label>
+          <label htmlFor="qb-injuries">Injury, pain or movement to avoid</label>
           <textarea
             id="qb-injuries"
             value={input.injuries}
@@ -1216,30 +1234,25 @@ function QuickBuildFormInner() {
       <div className="form-actions quick-build-action-bar">
         <div className="quick-build-action-copy">
           <p className="quick-build-action-title">
-            {readyToGenerate ? "Ready to generate." : "Quick Build is almost ready."}
+            {readyToGenerate ? "Ready to generate" : "Finish your setup"}
           </p>
-          <p className="muted">Refine fatigue, sparring days and weaknesses later from the plan page.</p>
+          <p className="muted">
+            {readyToGenerate ? "You can refine your plan later in Camp Setup." : "Generate Plan will take you to any missing answers."}
+          </p>
         </div>
         {message ? (
           <div className="quick-build-action-feedback" role="status" aria-live="polite">
-            <span className="quick-build-action-feedback-label">Notice</span>
             <span>{message}</span>
           </div>
         ) : null}
         {submitError ? (
           <div id={submitErrorId} className="quick-build-action-feedback" role="alert" aria-live="assertive">
-            <span className="quick-build-action-feedback-label">Check</span>
             <span>{submitError}</span>
           </div>
         ) : null}
-        <div className="action-stack quick-build-action-buttons">
-          <button type="submit" className="cta" disabled={isPending} aria-describedby={submitError ? submitErrorId : undefined}>
-            {isPending ? "Saving..." : "Generate Plan"}
-          </button>
-          <ActionLink href="/onboarding">
-            Use Camp Setup instead
-          </ActionLink>
-        </div>
+        <button type="submit" className="cta" disabled={isPending} aria-describedby={submitError ? submitErrorId : undefined}>
+          {isPending ? "Saving..." : "Generate Plan"}
+        </button>
       </div>
     </form>
   );

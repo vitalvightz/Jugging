@@ -463,7 +463,7 @@ function formatSparringCollisionRisk({
   return "Hard sparring won't be stacked on your hardest strength and conditioning days";
 }
 
-function StepPills({
+function OnboardingSteps({
   currentStep,
   onStepSelect,
 }: {
@@ -471,33 +471,24 @@ function StepPills({
   onStepSelect: (step: number) => void;
 }) {
   return (
-    <div className="step-progress" aria-label="Intake progress">
+    <nav className="camp-setup-steps" aria-label="Camp Setup steps">
       {steps.map((label, index) => {
-        const statusClass = index < currentStep ? "step-pill-complete" : index === currentStep ? "step-pill-active" : "";
-        const statusText = index < currentStep ? "Complete" : index === currentStep ? "Current" : "Upcoming";
-        const pillContent = (
-          <>
-            <span className="step-pill-index">{String(index + 1).padStart(2, "0")}</span>
-            <div>
-              <div className="step-pill-title">{label}</div>
-              <p className="step-pill-meta">{statusText}</p>
-            </div>
-          </>
-        );
-
+        const status = index < currentStep ? "complete" : index === currentStep ? "current" : "upcoming";
         return (
           <button
             key={label}
             type="button"
-            className={`step-pill step-pill-button ${statusClass}`.trim()}
+            className="camp-setup-step"
             onClick={() => onStepSelect(index)}
-            aria-current={index === currentStep ? "step" : undefined}
+            aria-current={status === "current" ? "step" : undefined}
+            aria-label={`${label}, step ${index + 1}, ${status}`}
+            data-state={status}
           >
-            {pillContent}
+            {label}
           </button>
         );
       })}
-    </div>
+    </nav>
   );
 }
 
@@ -534,23 +525,6 @@ function AutoSaveIndicator({
   );
 }
 
-function getOnboardingProgressState(currentStep: number) {
-  const stepNumber = currentStep + 1;
-  const totalSteps = steps.length;
-  const remainingSteps = Math.max(totalSteps - stepNumber, 0);
-
-  return {
-    stepNumber,
-    totalSteps,
-    progressValue: (stepNumber / totalSteps) * 100,
-    badgeText: remainingSteps === 0 ? "Ready" : "In progress",
-    helperText:
-      remainingSteps === 0
-        ? "All intake steps are complete. Review your answers, then generate the plan."
-        : `${remainingSteps} step${remainingSteps === 1 ? "" : "s"} remaining before plan generation.`,
-  };
-}
-
 function OnboardingProgressStrip({
   currentStep,
   isExpandable = false,
@@ -564,32 +538,23 @@ function OnboardingProgressStrip({
   onToggle?: () => void;
   controlsId?: string;
 }) {
-  const progress = getOnboardingProgressState(currentStep);
+  const stepNumber = currentStep + 1;
   const content = (
     <>
-      <div className="onboarding-progress-strip-topline">
-        <p className="kicker">Intake progress</p>
-        <span
-          className={`onboarding-progress-badge ${progress.badgeText === "Ready" ? "onboarding-progress-badge-ready" : ""}`.trim()}
-        >
-          {progress.badgeText}
+      <span className="onboarding-progress-strip-topline">
+        <span className="onboarding-progress-strip-title">
+          {steps[currentStep]} <span>Step {stepNumber} of {steps.length}</span>
         </span>
-      </div>
-      <p className="onboarding-progress-strip-title">
-        Step {progress.stepNumber} of {progress.totalSteps}
-      </p>
-      <div className="overview-progress-track onboarding-progress-track" role="presentation" aria-hidden="true">
-        <span className="overview-progress-fill onboarding-progress-fill" style={{ width: `${progress.progressValue}%` }} />
-      </div>
-      <div className="onboarding-progress-strip-footer">
-        <p className="overview-progress-helper onboarding-progress-helper">{progress.helperText}</p>
         {isExpandable ? (
-          <span className="onboarding-progress-affordance" aria-hidden="true">
-            <span className="onboarding-progress-affordance-label">{isExpanded ? "Close" : "All steps"}</span>
-            <span className="onboarding-progress-chevron" />
+          <span className="onboarding-progress-affordance">
+            {isExpanded ? "Hide steps" : "All steps"}
+            <span className="onboarding-progress-chevron" aria-hidden="true" />
           </span>
         ) : null}
-      </div>
+      </span>
+      <span className="overview-progress-track onboarding-progress-track" aria-hidden="true">
+        <span className="overview-progress-fill onboarding-progress-fill" style={{ width: `${(stepNumber / steps.length) * 100}%` }} />
+      </span>
     </>
   );
 
@@ -610,78 +575,7 @@ function OnboardingProgressStrip({
   return <div className="onboarding-progress-strip">{content}</div>;
 }
 
-function MobileStepRail({
-  currentStep,
-  onStepSelect,
-}: {
-  currentStep: number;
-  onStepSelect: (step: number) => void;
-}) {
-  const railRef = useRef<HTMLDivElement | null>(null);
-  const itemRefs = useRef<Array<HTMLElement | null>>([]);
-
-  useEffect(() => {
-    const rail = railRef.current;
-    const activeItem = itemRefs.current[currentStep];
-    if (!rail || !activeItem) {
-      return;
-    }
-
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const itemCenter = activeItem.offsetLeft + activeItem.offsetWidth / 2;
-    const targetLeft = Math.max(itemCenter - rail.clientWidth / 2, 0);
-    const maxScrollLeft = Math.max(rail.scrollWidth - rail.clientWidth, 0);
-
-    rail.scrollTo({
-      left: Math.min(targetLeft, maxScrollLeft),
-      behavior: reducedMotion ? "auto" : "smooth",
-    });
-  }, [currentStep]);
-
-  return (
-    <div className="mobile-step-rail" data-state="open">
-      <div ref={railRef} className="mobile-step-rail-scroll" aria-label="Intake steps">
-        {steps.map((label, index) => {
-          const statusClass = index < currentStep ? "mobile-step-rail-item-complete" : index === currentStep ? "mobile-step-rail-item-active" : "";
-          const pillContent = (
-            <>
-              <span className="mobile-step-rail-index">{String(index + 1).padStart(2, "0")}</span>
-              <span className="mobile-step-rail-label">{label}</span>
-            </>
-          );
-
-          return (
-            <button
-              key={label}
-              type="button"
-              ref={(node) => {
-                itemRefs.current[index] = node;
-              }}
-              className={`mobile-step-rail-item ${statusClass}`.trim()}
-              onClick={() => onStepSelect(index)}
-              aria-current={index === currentStep ? "step" : undefined}
-              aria-label={`${label}, step ${index + 1}, ${index < currentStep ? "complete" : index === currentStep ? "current" : "upcoming"}`}
-            >
-              {pillContent}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-function PlanSetupAlternatives() {
-  return (
-    <nav className="action-alternatives" aria-label="Other ways to build a plan">
-      <p className="action-alternatives-label">Other ways to build</p>
-      <ActionLink href="/quick-build">Quick Build</ActionLink>
-      <ActionLink href="/plans/custom">Add my plan</ActionLink>
-    </nav>
-  );
-}
-
-function MobileOnboardingHeader({
+function MobileOnboardingProgress({
   currentStep,
   isOpen,
   onToggle,
@@ -701,13 +595,7 @@ function MobileOnboardingHeader({
   retrySaveDisabled: boolean;
 }) {
   return (
-    <div className="onboarding-heading-mobile">
-      <div className="onboarding-mobile-header-copy">
-        <p className="kicker">Camp Setup</p>
-        <p className="onboarding-mobile-title">Build your camp profile.</p>
-        <p className="muted">Your answers save as you go.</p>
-        <PlanSetupAlternatives />
-      </div>
+    <div className="onboarding-progress-mobile">
       <OnboardingProgressStrip
         currentStep={currentStep}
         isExpandable
@@ -721,11 +609,9 @@ function MobileOnboardingHeader({
         onRetry={onRetrySave}
         retryDisabled={retrySaveDisabled}
       />
-      {isOpen ? (
-        <div id="onboarding-mobile-steps" className="onboarding-mobile-progress-panel">
-          <MobileStepRail currentStep={currentStep} onStepSelect={onStepSelect} />
-        </div>
-      ) : null}
+      <div id="onboarding-mobile-steps" hidden={!isOpen}>
+        {isOpen ? <OnboardingSteps currentStep={currentStep} onStepSelect={onStepSelect} /> : null}
+      </div>
     </div>
   );
 }
@@ -2637,29 +2523,39 @@ export function PlanIntakeForm() {
     }
   })();
   const unresolvedCurrentChecks = currentStepValidation.checks.filter((check) => check.status !== "done");
-  const actionBarTitle = currentStep === steps.length - 1 ? "Generate plan" : `Step ${currentStep + 1}: ${steps[currentStep]}`;
+  const isReviewStep = currentStep === steps.length - 1;
+  const actionBarTitle = isReviewStep ? "Generate plan" : `Step ${currentStep + 1}: ${steps[currentStep]}`;
   const actionBarSummary = unresolvedCurrentChecks.length
-    ? currentStep === steps.length - 1
+    ? isReviewStep
       ? `${unresolvedCurrentChecks.length} thing${unresolvedCurrentChecks.length === 1 ? "" : "s"} to fix before you build.`
       : `${unresolvedCurrentChecks.length} thing${unresolvedCurrentChecks.length === 1 ? "" : "s"} to fix before you continue.`
-    : currentStep === steps.length - 1
+    : isReviewStep
       ? "Everything's ready. Build your plan."
       : "Ready to continue.";
   const formActionPending = isPending;
+  const stepChecklist = (
+    <StepValidationPanel
+      key={currentStep}
+      stepLabel={steps[currentStep]}
+      title={currentStepValidation.title}
+      description={currentStepValidation.description}
+      checks={currentStepValidation.checks}
+      onFix={handleFixCheck}
+      defaultOpen={isReviewStep}
+    />
+  );
 
   return (
     <RequireAuth>
-      <section className="panel onboarding-panel">
-        <div className="section-heading onboarding-heading-desktop">
-          <div className="athlete-motion-slot athlete-motion-header">
-            <p className="kicker">{t("eyebrow")}</p>
-            <h1>{t("title")}</h1>
-            <p className="muted">Your answers save as you go.</p>
-            <PlanSetupAlternatives />
+      <section className="onboarding-panel">
+        <header className="plan-setup-header">
+          <div>
+            <h1>Camp Setup</h1>
+            <p>Your answers save as you go.</p>
           </div>
-        </div>
+        </header>
 
-        <MobileOnboardingHeader
+        <MobileOnboardingProgress
           currentStep={currentStep}
           isOpen={isMobileProgressOpen}
           onToggle={() => setIsMobileProgressOpen((current) => !current)}
@@ -2678,7 +2574,7 @@ export function PlanIntakeForm() {
             onRetry={handleSaveDraft}
             retryDisabled={formActionPending}
           />
-          <StepPills currentStep={currentStep} onStepSelect={handleStepSelect} />
+          <OnboardingSteps currentStep={currentStep} onStepSelect={handleStepSelect} />
         </div>
 
         {daysOutCtx.uiHints.fight_proximity_banner ? (
@@ -2687,14 +2583,7 @@ export function PlanIntakeForm() {
           </div>
         ) : null}
 
-        <StepValidationPanel
-          stepLabel={steps[currentStep]}
-          title={currentStepValidation.title}
-          description={currentStepValidation.description}
-          checks={currentStepValidation.checks}
-          onFix={handleFixCheck}
-          defaultOpen={currentStep === steps.length - 1}
-        />
+        {isReviewStep ? stepChecklist : null}
 
         {currentStep === 0 ? (
           <div className="step-layout onboarding-step-layout onboarding-step-layout-profile">
@@ -2704,10 +2593,8 @@ export function PlanIntakeForm() {
                   Refining your Quick Build plan. It stays until you generate again.
                 </p>
               ) : null}
-              <OnboardingTrustNote />
               <article className="step-card">
                 <div className="form-section-header">
-                  <p className="kicker">Identity</p>
                   <h2 className="form-section-title">{t("coreDetails")}</h2>
                 </div>
                 <p className="muted">Only name and combat sport are required.</p>
@@ -2873,7 +2760,7 @@ export function PlanIntakeForm() {
                   <h2 className="form-section-title">{t("timingLoad")}</h2>
                 </div>
                 <div className="form-grid onboarding-fight-grid">
-                  <div className={`field${invalidFieldId === "fightDate" ? " field-invalid" : ""}`}>
+                  <div className={`field field-span-full${invalidFieldId === "fightDate" ? " field-invalid" : ""}`}>
                     <label htmlFor="fightDate">Fight date</label>
                     <input
                       id="fightDate"
@@ -2902,7 +2789,7 @@ export function PlanIntakeForm() {
                     ) : null}
                   </div>
                   {!noScheduledFight ? (
-                    <div className="field">
+                    <div className="field field-span-full">
                       <label htmlFor="eventName">Event name (optional)</label>
                       <input
                         id="eventName"
@@ -2932,7 +2819,7 @@ export function PlanIntakeForm() {
                     ) : null}
                   </div>
                   <div className={`field${invalidFieldId === "roundDuration" ? " field-invalid" : ""}`}>
-                    <label htmlFor="roundDuration">Minutes per fight round</label>
+                    <label htmlFor="roundDuration">Minutes per round</label>
                     <CustomSelect
                       id="roundDuration"
                       value={parsedRounds.roundDuration}
@@ -3168,7 +3055,7 @@ export function PlanIntakeForm() {
                   <div className="field">
                     <button
                       type="button"
-                      className="secondary-button"
+                      className="secondary-button plan-setup-utility"
                       onClick={() => {
                         setNoScheduledFight(true);
                         setForm((current) => applyNoScheduledFightSnapshot(current, true));
@@ -3178,7 +3065,7 @@ export function PlanIntakeForm() {
                         setMessage("Open Plan selected. Continue with your available training schedule.");
                       }}
                     >
-                      I don&apos;t currently have a scheduled combat session
+                      Switch to open camp
                     </button>
                   </div>
                 ) : null}
@@ -3656,6 +3543,15 @@ export function PlanIntakeForm() {
             </aside>
           </div>
         ) : null}
+
+        <div>
+          {!isReviewStep ? stepChecklist : null}
+          {currentStep === 0 ? <OnboardingTrustNote /> : null}
+          <nav className="plan-setup-links" aria-label="Other ways to build a plan">
+            <ActionLink href="/quick-build">Use Quick Build</ActionLink>
+            <ActionLink href="/plans/custom">Add my plan</ActionLink>
+          </nav>
+        </div>
 
         {message ? <div className="success-banner athlete-motion-slot athlete-motion-status">{message}</div> : null}
         {error ? (
