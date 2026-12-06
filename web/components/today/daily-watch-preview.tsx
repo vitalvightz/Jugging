@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import type { DailyWatch } from "@/lib/api-schema.generated";
+import { ExerciseDemo } from "@/components/exercise-demo";
 import { UnlxckMark } from "@/components/brand/unlxck-mark";
 import { useFadeThrough } from "@/components/fade-through";
 import { UNLOCK_HAPTIC_MS, UNLOCK_TIMELINE } from "@/lib/brand/unlxck-mark";
@@ -95,6 +96,7 @@ export function DailyWatchPreview({ watch, day, athleteId, locked, saving, justS
   const showNote = Boolean(note) && !locked && !noteClosedStored && !noteClosedNow;
   const quiz = watch.fight_iq;
   const education = watch.education;
+  const video = watch.video;
   const mythAnswer = education?.answer;
   const options = quiz?.options ?? (mythAnswer ? MYTH_OPTIONS : undefined);
   const cardKey = quiz?.key ?? education?.key;
@@ -180,9 +182,9 @@ export function DailyWatchPreview({ watch, day, athleteId, locked, saving, justS
     </section>
     )}
       {open && !locked && (
-        <InjuryDetailSheet title={dialogTitle ?? (education ? watch.title : "Today's Watch")} variant="screen" closeLabel={closeLabel}
+        <InjuryDetailSheet title={dialogTitle ?? (video ? "Tactical Watch" : education ? watch.title : "Today's Watch")} variant="screen" closeLabel={closeLabel}
           panelClassName={styles.screen} onClose={() => fadeThrough(() => setOpen(false))}>
-          <div className={`today-preview-screen ${styles.briefing} ${quiz ? styles.arenaShell : education ? styles.education : ""}`}>
+          <div className={`today-preview-screen ${styles.briefing} ${quiz ? styles.arenaShell : education ? styles.education : video ? styles.videoLesson : ""}`}>
             {quiz ? <FightIQArena quiz={quiz} title={watch.title} question={watch.insight}
               selected={selected} onAnswer={answer} /> : education ? (
               <div className={styles.educationBody}>
@@ -216,6 +218,26 @@ export function DailyWatchPreview({ watch, day, athleteId, locked, saving, justS
                   )}
                 </div>
               </div>
+            ) : video ? (
+              <>
+                <header>
+                  <p className={styles.videoCategory}>
+                    {video.sport === "mma" ? "MMA" : video.sport.replaceAll("_", " ")} · {video.category}
+                  </p>
+                  <h1>{watch.title}</h1>
+                </header>
+                <div className={styles.tacticalPlayer}>
+                  <ExerciseDemo key={video.key} exerciseName={watch.title}
+                    media={{...video, provider: "youtube", source: "curated"}} preview presentation="tactical-watch" />
+                </div>
+                <div className={styles.videoNotes}>
+                  <div><h2>What to observe</h2><p>{watch.instructions[0]}</p></div>
+                  <div><h2>Why it works</h2><p>{watch.insight}</p></div>
+                  {watch.objective && (
+                    <div className={styles.videoMission}><h2>Your mission</h2><p>{watch.objective}</p></div>
+                  )}
+                </div>
+              </>
             ) : <><header>
               <p className="today-preview-meta">Film study</p>
               <h1>{watch.title}</h1>

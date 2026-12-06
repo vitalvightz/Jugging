@@ -356,6 +356,15 @@ class DailyWatchEducation(BaseModel):
     answer: Literal["Myth", "Fact"] | None = None
 
 
+class DailyWatchVideo(BaseModel):
+    key: str
+    sport: str
+    category: str
+    video_id: str
+    start_s: int
+    end_s: int
+
+
 class DailyWatch(BaseModel):
     is_recovery_day: bool = False
     title: str
@@ -364,6 +373,7 @@ class DailyWatch(BaseModel):
     instructions: list[str] = Field(default_factory=list)
     fight_iq: DailyWatchQuestion | None = None
     education: DailyWatchEducation | None = None
+    video: DailyWatchVideo | None = None
 
 
 class WatchActivities(BaseModel):
