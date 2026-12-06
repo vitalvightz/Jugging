@@ -192,7 +192,7 @@ test("Watch activities use the check-in gate and share completion between Today 
   const dialog = () => document.querySelector('[role="dialog"]');
 
   for (const kind of ["myth_or_fact", "did_you_know", "tactical_watch"] as const) {
-    const answer = kind === "myth_or_fact" ? "Fact" : null;
+    const answer = kind === "myth_or_fact" ? "Fact" as const : null;
     const film = kind === "tactical_watch";
     const watch = {title: film ? "Film briefing" : answer ? "Myth or Fact" : "Did You Know", insight: "Range matters.",
       objective: film ? explanation : null, instructions: [], is_recovery_day: true, fight_iq: null,
