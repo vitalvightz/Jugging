@@ -158,8 +158,8 @@
 .videoLesson:global(.today-preview-screen) {
   max-width: 728px;
   margin-inline: auto;
-  gap: 18px;
-  padding-block-start: clamp(20px, 4vh, 32px);
+  gap: 14px;
+  padding-block-start: clamp(18px, 3vh, 26px);
 }
 .videoCategory {
   margin: 0 0 10px;
@@ -185,13 +185,15 @@
 }
 .tacticalPlayer :global(.ex-demo-frame) { border-radius: 0; overflow: hidden; }
 .tacticalPlayer :global(.ex-demo-caption) {
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   margin: 0;
   padding: 10px 12px;
   border-top: 1px solid var(--border-default);
   color: var(--text-primary);
   font-size: 0.875rem;
 }
+.tacticalPlayer :global(.ex-demo-external) { grid-column: 1 / -1; justify-self: start; }
 .tacticalPlayer :global(.ex-demo-meta) {
   flex: 0 0 auto;
   margin-inline-start: auto;
@@ -204,7 +206,7 @@
 }
 .tacticalPlayer :global(.ex-demo-controls),
 .tacticalPlayer :global(.ex-demo-unavailable) { padding: 10px 12px; }
-.videoNotes { display: grid; gap: 20px; padding-top: 4px; }
+.videoNotes { display: grid; gap: 14px; padding-top: 4px; }
 .videoNotes h2 {
   margin-bottom: 6px;
   color: var(--text-muted);
@@ -219,7 +221,7 @@
   font-size: 1rem;
   line-height: 1.55;
 }
-.videoNotes section + section { padding-top: 16px; border-top: 1px solid var(--border-subtle); }
+.videoNotes > div + div:not(.videoMission) { padding-top: 12px; border-top: 1px solid var(--border-subtle); }
 .videoMission { border-inline-start: 2px solid var(--progress-gold); padding-inline-start: 12px; }
 .videoMission h2 { color: var(--progress-gold); }
 
@@ -557,10 +559,18 @@
 
 /* The play button breathes a soft ring until the video starts, and the
    thumbnail eases forward on hover, inviting the tap. */
-.tacticalPlayer :global(.ex-demo-thumb) { transition: transform 300ms ease, filter 300ms ease; }
-.tacticalPlayer :global(.ex-demo-facade):hover :global(.ex-demo-thumb) { transform: scale(1.03); filter: brightness(1.08); }
+.tacticalPlayer :global(.ex-demo-facade > .ex-demo-play-glyph) {
+  width: clamp(56px, 8vw, 66px);
+  height: clamp(56px, 8vw, 66px);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  background: var(--brand-red);
+}
 @media (prefers-reduced-motion: no-preference) {
-  .tacticalPlayer :global(.ex-demo-play-glyph:not(.ex-demo-play-glyph-sm)) { animation: play-ring 2.4s ease-out infinite; }
+  .tacticalPlayer :global(.ex-demo-facade > .ex-demo-play-glyph) { animation: play-ring 2.4s ease-out infinite; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .tacticalPlayer :global(.ex-demo-thumb) { transition: transform 300ms ease, filter 300ms ease; }
+  .tacticalPlayer :global(.ex-demo-facade):hover :global(.ex-demo-thumb) { transform: scale(1.03); filter: brightness(1.08); }
 }
 @keyframes play-ring {
   0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand-red) 55%, transparent); }
@@ -569,4 +579,4 @@
 
 /* The lesson is short: the next step follows the notes rather than sitting
    at the foot of an empty screen. */
-.videoLesson:global(.today-preview-screen) > button { margin-top: 8px; }
+.videoLesson:global(.today-preview-screen) > button { margin-top: 0; }

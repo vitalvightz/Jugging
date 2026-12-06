@@ -415,6 +415,9 @@ export function ExerciseDemo({
         <div className="ex-demo-caption">
           <strong>Watch key moment</strong>
           {segment && <span className="ex-demo-meta">{segment}</span>}
+          <a className="ex-demo-external" href={demoFullVideoUrl(media)} target="_blank" rel="noopener noreferrer">
+            Watch on YouTube
+          </a>
         </div>
       ) : <div className="ex-demo-caption">
         {isCoach ? <span className="ex-demo-badge">Coach demo</span> : null}

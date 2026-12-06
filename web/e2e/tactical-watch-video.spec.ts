@@ -53,6 +53,8 @@ test("Home and Today share the locked film and retain its text when playback fai
   const film = page.getByRole("dialog", { name: "Tactical Watch" });
   await expect(film.getByRole("heading", { name: watch.title })).toBeVisible();
   await expect(film.getByText("0:20–0:35")).toBeVisible();
+  await expect(film.getByRole("link", { name: "Watch on YouTube" }))
+    .toHaveAttribute("href", "https://www.youtube.com/watch?v=uTDuPumQWVQ&t=20s");
   await expect(film.locator("iframe")).toHaveCount(0);
   expect(playerRequests).toBe(0);
   await film.getByRole("button", { name: "Watch key moment" }).click();
@@ -83,7 +85,8 @@ test("the film fits mobile and desktop in both themes", async ({ page, baseURL }
   } }));
   await page.route("**/api/today", route => {
     const view = todayFor(PRIMARY);
-    return route.fulfill({ json: { ...view, today: { ...view.today, daily_watch: watch, daily_watch_unlocked: true } } });
+    const lesson = { ...watch, objective: "Spot the outside step before the punch." };
+    return route.fulfill({ json: { ...view, today: { ...view.today, daily_watch: lesson, daily_watch_unlocked: true } } });
   });
   // Use the local ringside artwork for review captures. Production uses the
   // thumbnail for the selected video. No YouTube traffic leaves this test.
@@ -92,16 +95,39 @@ test("the film fits mobile and desktop in both themes", async ({ page, baseURL }
   for (const mode of ["dark", "light"] as const) {
     theme = mode;
     await page.emulateMedia({ reducedMotion: "reduce", colorScheme: mode });
-    for (const [device, width, height] of [["mobile", 390, 844], ["desktop", 1366, 900]] as const) {
+    for (const [device, width, height] of [["mobile", 390, 844], ["desktop", 1366, 960]] as const) {
       await page.setViewportSize({ width, height });
       await page.goto("/today");
       await page.getByRole("button", { name: "Open today's Watch" }).click();
       const film = page.getByRole("dialog", { name: "Tactical Watch" });
       await expect(film.getByRole("heading", { name: watch.title })).toBeVisible();
       await expect(page.locator("html")).toHaveAttribute("data-theme", mode);
-      await film.locator("img.ex-demo-thumb").evaluate((image: HTMLImageElement) => image.decode());
+      const thumbnail = film.locator("img.ex-demo-thumb");
+      const play = film.getByRole("button", { name: "Watch key moment" });
+      const glyph = play.locator(".ex-demo-play-glyph");
+      const mission = film.getByRole("heading", { name: "Your mission" });
+      const timestamp = film.getByText("0:20–0:35");
+      const preview = film.getByRole("button", { name: "Preview today’s session" });
+      await thumbnail.evaluate((image: HTMLImageElement) => image.decode());
+      await expect(glyph).toHaveCSS("animation-name", "none");
+      const gold = await timestamp.evaluate(element => getComputedStyle(element).color);
+      await expect(mission).toHaveCSS("color", gold);
+      await expect(mission.locator("..")).toHaveCSS("border-inline-start-color", gold);
+      await expect(timestamp).toHaveCSS("border-radius", "999px");
+
+      if (device === "desktop") {
+        await page.emulateMedia({ reducedMotion: "no-preference", colorScheme: mode });
+        await expect(glyph).toHaveCSS("animation-name", /play-ring/);
+        await play.hover();
+        await expect(thumbnail).toHaveCSS("transform", "matrix(1.03, 0, 0, 1.03, 0, 0)");
+        await page.mouse.move(0, 0);
+        await page.emulateMedia({ reducedMotion: "reduce", colorScheme: mode });
+      }
+
       expect(await film.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
-      await expect(film.getByRole("button", { name: "Preview today’s session" })).toBeInViewport();
+      const [missionBox, previewBox] = await Promise.all([mission.locator("..").boundingBox(), preview.boundingBox()]);
+      expect(previewBox!.y - (missionBox!.y + missionBox!.height)).toBeLessThanOrEqual(24);
+      await expect(preview).toBeInViewport({ ratio: 1 });
       const name = `tactical-watch-${device}-${mode}.jpg`;
       const path = testInfo.outputPath(name);
       await page.screenshot({ path, quality: 82, animations: "disabled" });
