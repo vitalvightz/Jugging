@@ -4,7 +4,7 @@ import pytest
 
 from api.services.today_service import _daily_watch_choices
 from fightcamp.educational_watch_library import load_educational_watch_bank, select_educational_card
-from fightcamp.tactical_watch_library import extract_tactical_style
+from fightcamp.tactical_watch_library import extract_tactical_style, ordered_phase_bank
 
 
 @pytest.mark.parametrize("kind", ["myth_or_fact", "did_you_know"])
@@ -36,11 +36,36 @@ def test_today_rotates_all_four_formats():
     assert fact.insight and fact.education.explanation
     assert quiz.fight_iq and quiz.education is None
     assert film.instructions and film.education is None and film.fight_iq is None
-    for _, activities in selections:
-        assert activities.myth_or_fact == myth
-        assert activities.did_you_know == fact
-        assert activities.tactical_watch is not None
-        assert activities.tactical_watch.fight_iq is None
-    assert selections[-1][1].tactical_watch == film
+    assert selections[0][1].myth_or_fact == myth
+    assert selections[1][1].did_you_know == fact
+    assert selections[3][1].tactical_watch == film
     assert myth == _daily_watch_choices(plan, days[0], "TAPER")[0]
     assert fact == _daily_watch_choices(plan, days[1], "TAPER")[0]
+
+
+@pytest.mark.parametrize(("sport", "style_label", "maturity", "tiers"), [
+    ("boxing", "counter puncher", "novice_amateur", {"foundational", "intermediate"}),
+    ("kickboxing", "distance striker", "established_pro", {"foundational", "intermediate", "advanced"}),
+])
+def test_home_advances_daily_and_exhausts_each_eligible_pool(sport, style_label, maturity, tiers):
+    model = {"sport": sport, "tactical_style": style_label, "competitive_maturity": maturity}
+    plan = {"planning_brief": {"athlete_model": model}}
+    style = extract_tactical_style(model)
+    bank = load_educational_watch_bank()
+    eligible = {
+        kind: {card.key for card in getattr(bank, kind) if card.sport in {sport, "cross_sport"} and card.difficulty in tiers}
+        for kind in ("myth_or_fact", "did_you_know")
+    }
+    eligible["tactical_watch"] = {study.name for study in ordered_phase_bank(style, "GPP")}
+    start = date(2026, 6, 21)
+    activity_days = [
+        _daily_watch_choices(plan, (start + timedelta(days=offset)).isoformat(), "GPP")[1]
+        for offset in range(max(map(len, eligible.values())) + 1)
+    ]
+
+    for kind, expected in eligible.items():
+        assert len(expected) > 1
+        cards = [getattr(activities, kind) for activities in activity_days]
+        keys = [card.education.key if card.education else card.title for card in cards]
+        assert set(keys[:len(expected)]) == expected
+        assert keys[len(expected)] == keys[0]

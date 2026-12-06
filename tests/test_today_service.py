@@ -2690,7 +2690,7 @@ class TestCommandView:
             brief = _monday_rest_tuesday_training_brief()
             brief["athlete_model"] = {"sport": "boxing", "tactical_style": style}
             store.plans[plan_id] = {**store.plans[PLAN], "id": plan_id, "planning_brief": brief}
-        now = datetime(2026, 6, 24, 12, 0, tzinfo=timezone.utc)
+        now = datetime(2026, 6, 23, 12, 0, tzinfo=timezone.utc)
         submit_today_checkin(store, athlete_id=ATHLETE, athlete_timezone="", payload=_checkin_payload(), now=now)
         before = build_today_command_view(store, athlete_id=ATHLETE, athlete_timezone="", now=now)
         assert before.today.daily_watch_unlocked

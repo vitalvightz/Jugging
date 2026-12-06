@@ -4,6 +4,7 @@ import "./test-dom";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { AppSessionContext } from "./auth-provider";
+import { HomeFightIQ } from "./home-fight-iq";
 import { ToastProvider } from "./toast-provider";
 import { TodayScreen } from "./today-screen";
 import type { TodayCommandView } from "@/lib/types";
@@ -182,7 +183,7 @@ test("the rest-day Watch keeps its insight inside the opened Watch", async () =>
   }
 });
 
-test("educational Watch cards use the check-in gate and remember completion", async () => {
+test("Watch activities use the check-in gate and share completion between Today and Home", async () => {
   const athleteId = "education-athlete";
   const day = NO_PLAN_STATE.today.training_day;
   const me = {...CONSENTED, profile: {...CONSENTED.profile, athlete_id: athleteId}};
@@ -190,10 +191,12 @@ test("educational Watch cards use the check-in gate and remember completion", as
   const openSelector = 'button[aria-label="Open today\'s Watch"]';
   const dialog = () => document.querySelector('[role="dialog"]');
 
-  for (const answer of ["Fact", null] as const) {
-    const watch = {title: answer ? "Myth or Fact" : "Did You Know", insight: "Range matters.",
-      objective: null, instructions: [], is_recovery_day: true, fight_iq: null,
-      education: {key: answer ? "MF-1" : "DYK-1", explanation, answer}};
+  for (const kind of ["myth_or_fact", "did_you_know", "tactical_watch"] as const) {
+    const answer = kind === "myth_or_fact" ? "Fact" : null;
+    const film = kind === "tactical_watch";
+    const watch = {title: film ? "Film briefing" : answer ? "Myth or Fact" : "Did You Know", insight: "Range matters.",
+      objective: film ? explanation : null, instructions: [], is_recovery_day: true, fight_iq: null,
+      education: film ? null : {key: answer ? "MF-1" : "DYK-1", explanation, answer}};
     const state = (unlocked: boolean): TodayCommandView => ({...NO_PLAN_STATE, today: {
       ...NO_PLAN_STATE.today, daily_watch: watch, daily_watch_unlocked: unlocked,
     }});
@@ -230,9 +233,25 @@ test("educational Watch cards use the check-in gate and remember completion", as
         await act(async () => { reopened.container.querySelector<HTMLButtonElement>(openSelector)!.click(); });
         assert.ok(dialog()?.textContent?.includes(explanation));
       } finally { await reopened.cleanup(); }
+
+      const homeContainer = document.createElement("div");
+      document.body.appendChild(homeContainer);
+      const homeRoot = createRoot(homeContainer);
+      const activities = {myth_or_fact: null, did_you_know: null, tactical_watch: null,
+        [kind]: watch};
+      const today = {...state(true).today, watch_activities: activities};
+      try {
+        await act(async () => { homeRoot.render(<HomeFightIQ today={today} athleteId={athleteId} />); });
+        assert.match(homeContainer.querySelector("button")?.textContent ?? "", /Completed/);
+      } finally {
+        await act(async () => { homeRoot.unmount(); });
+        homeContainer.remove();
+      }
     } finally {
-      window.localStorage.removeItem(`unlxck:watch-answer:v1:${athleteId}:${day}:${watch.education.key}`);
-      window.localStorage.removeItem(`unlxck:watch-studied:v1:${athleteId}:${watch.education.key}`);
+      if (watch.education) {
+        window.localStorage.removeItem(`unlxck:watch-answer:v1:${athleteId}:${day}:${watch.education.key}`);
+      }
+      window.localStorage.removeItem(`unlxck:watch-studied:v1:${athleteId}${watch.education ? `:${watch.education.key}` : ""}`);
     }
   }
 });

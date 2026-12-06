@@ -2442,15 +2442,17 @@ def _daily_watch_choices(
     if model is None:
         return None, None
 
-    # Use one turn per format every four days, so each pool is exhausted before repeating.
-    turn, slot = divmod(date.fromisoformat(training_day).toordinal(), 4)
+    # Home advances each shared activity daily. Today picks a format from
+    # those same cards, with Fight IQ advancing only on its own slot.
+    day_index = date.fromisoformat(training_day).toordinal()
+    quiz_turn, slot = divmod(day_index, 4)
     style = extract_tactical_style(model)
     matched = _structured_day_for_training_day(plan_row, training_day)
     day = matched[0] if matched else {}
     recovery = day.get("day_type") in {"rest", "recovery"}
     def education(kind: EducationalFormat) -> DailyWatch | None:
         try:
-            card = select_educational_card(style, kind, turn)
+            card = select_educational_card(style, kind, day_index)
         except (OSError, ValidationError):
             logger.exception("Could not load the educational Watch bank")
             return None
@@ -2469,7 +2471,7 @@ def _daily_watch_choices(
     selection = None
     if slot == 2:
         try:
-            selection = select_fight_iq(style, turn)
+            selection = select_fight_iq(style, quiz_turn)
         except (OSError, ValidationError):
             logger.exception("Could not load the Fight IQ bank")
     if selection:
@@ -2489,16 +2491,7 @@ def _daily_watch_choices(
     film = None
     bank = ordered_phase_bank(style, phase)
     if bank:
-        scheduled_names = {
-            _clean_text(block.get("display_name")).casefold()
-            for session in _iter_mapping_items(day.get("sessions"))
-            for block in _iter_mapping_items(session.get("blocks"))
-            if block.get("block_type") == "mindset"
-        }
-        # Keep the existing film fallback on days without an eligible daily card.
-        preferred = tuple(study for study in bank if study.style == bank[0].style)
-        daily_index = (turn if daily else turn + slot - 3) % len(preferred)
-        study = next((study for study in bank if study.name.casefold() in scheduled_names), preferred[daily_index])
+        study = bank[day_index % len(bank)]
         content = watch_metadata(study)["tactical_watch"]
         film = DailyWatch(
             is_recovery_day=recovery,
