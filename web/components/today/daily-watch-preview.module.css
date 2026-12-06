@@ -554,3 +554,15 @@
   0%, 100% { box-shadow: 0 0 0 0 transparent; }
   50% { box-shadow: 0 0 12px 0 color-mix(in srgb, var(--progress-gold) 35%, transparent); }
 }
+
+/* The play button breathes a soft ring until the video starts, and the
+   thumbnail eases forward on hover, inviting the tap. */
+.tacticalPlayer :global(.ex-demo-thumb) { transition: transform 300ms ease, filter 300ms ease; }
+.tacticalPlayer :global(.ex-demo-facade):hover :global(.ex-demo-thumb) { transform: scale(1.03); filter: brightness(1.08); }
+@media (prefers-reduced-motion: no-preference) {
+  .tacticalPlayer :global(.ex-demo-play-glyph) { animation: play-ring 2.4s ease-out infinite; }
+}
+@keyframes play-ring {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand-red) 55%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 16px transparent; }
+}
