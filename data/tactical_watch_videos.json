@@ -101,14 +101,14 @@
     },
     {
       "key": "boxing-stance-10",
-      "title": "Recognising vulnerable stance transitions",
+      "title": "Recognising vulnerabilities in stance positioning",
       "sport": "boxing",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=e2S6-gwR0es",
       "start_s": 5,
       "end_s": 80,
-      "observe": "Compare how much of the boxer’s chest you can see when they face forward and when they turn side-on.",
-      "explanation": "Turning side-on gives straight punches a smaller target. It can also leave you room to turn back into a counter."
+      "observe": "Watch how much of the body becomes exposed when the boxer moves between a square and side-on stance.",
+      "explanation": "A square stance leaves more of the body exposed. Recognising this helps you spot openings in your opponent’s stance and weaknesses in your own."
     },
     {
       "key": "boxing-stance-11",
@@ -333,14 +333,14 @@
     },
     {
       "key": "mma-stance-9",
-      "title": "MMA adjusting striking stance against wrestlers",
+      "title": "Striking into a body lock",
       "sport": "mma",
       "category": "Stance matchups",
       "url": "https://www.youtube.com/watch?v=p27vx8Zf3wY",
       "start_s": 74,
       "end_s": 102,
-      "observe": "Watch how the fighter follows the straight punch with a step in and a grip around the body.",
-      "explanation": "The punch draws attention high while you close the gap. Getting a grip around the body gives you more control at close range."
+      "observe": "Watch how the fighter closes the distance behind a punch before securing the body lock.",
+      "explanation": "The punch draws attention to the upper body, helping you close the gap. The body lock gives you control at close range."
     },
     {
       "key": "mma-stance-10",
