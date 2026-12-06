@@ -183,7 +183,7 @@
   background: var(--bg-panel);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
 }
-.tacticalPlayer :global(.ex-demo-frame) { border-radius: 0; }
+.tacticalPlayer :global(.ex-demo-frame) { border-radius: 0; overflow: hidden; }
 .tacticalPlayer :global(.ex-demo-caption) {
   justify-content: space-between;
   margin: 0;
@@ -560,7 +560,7 @@
 .tacticalPlayer :global(.ex-demo-thumb) { transition: transform 300ms ease, filter 300ms ease; }
 .tacticalPlayer :global(.ex-demo-facade):hover :global(.ex-demo-thumb) { transform: scale(1.03); filter: brightness(1.08); }
 @media (prefers-reduced-motion: no-preference) {
-  .tacticalPlayer :global(.ex-demo-play-glyph) { animation: play-ring 2.4s ease-out infinite; }
+  .tacticalPlayer :global(.ex-demo-play-glyph:not(.ex-demo-play-glyph-sm)) { animation: play-ring 2.4s ease-out infinite; }
 }
 @keyframes play-ring {
   0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand-red) 55%, transparent); }
