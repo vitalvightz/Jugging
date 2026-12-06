@@ -566,3 +566,7 @@
   0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand-red) 55%, transparent); }
   70%, 100% { box-shadow: 0 0 0 16px transparent; }
 }
+
+/* The lesson is short: the next step follows the notes rather than sitting
+   at the foot of an empty screen. */
+.videoLesson:global(.today-preview-screen) > button { margin-top: 8px; }
