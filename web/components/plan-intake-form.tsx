@@ -3487,7 +3487,7 @@ export function PlanIntakeForm() {
                 </div>
                 <div className="review-columns">
                   <div className="review-column">
-                    <article className="review-card">
+                    <article className="review-card onboarding-profile-review">
                       <div className="review-card-header">
                         <p className="kicker">Profile</p>
                         <h3 className="review-card-title">{t("athleteProfile")}</h3>
