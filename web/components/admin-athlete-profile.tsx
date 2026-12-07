@@ -31,6 +31,7 @@ type OverviewSection = {
   title: string;
   items: OverviewItem[];
   wide?: boolean;
+  layout?: "facts";
 };
 
 function getOptionLabel(options: { value: string; label: string }[], value: string): string {
@@ -121,14 +122,14 @@ function InlinePills({
   );
 }
 
-function AthleteProfileSection({ kicker, title, items, wide = false }: OverviewSection) {
+function AthleteProfileSection({ kicker, title, items, wide = false, layout }: OverviewSection) {
   return (
     <section className={`athlete-profile-overview-section${wide ? " athlete-profile-overview-section-wide" : ""}`.trim()}>
       <div className="athlete-profile-section-heading">
         <p className="kicker">{kicker}</p>
         <h3 className="review-card-title">{title}</h3>
       </div>
-      <div className="review-detail-list athlete-profile-review-list">
+      <div className="review-detail-list athlete-profile-review-list" data-layout={layout}>
         {items.map((item) => (
           <div
             key={item.label}
@@ -150,8 +151,8 @@ function buildOverviewSections(athlete: AdminAthleteRecord): OverviewSection[] {
 
   const accountItems: OverviewItem[] = [
     { label: "Full name", value: formatValue(athlete.full_name) },
-    { label: "Email", value: formatValue(athlete.email) },
     { label: "Role", value: athlete.role === "admin" ? "Admin" : "Athlete" },
+    { label: "Email", value: formatValue(athlete.email), multiline: true },
     { label: "Timezone", value: formatValue(athlete.athlete_timezone) },
     { label: "Locale", value: formatValue(athlete.athlete_locale) },
     { label: "Member since", value: formatTimestamp(athlete.created_at) },
@@ -170,24 +171,26 @@ function buildOverviewSections(athlete: AdminAthleteRecord): OverviewSection[] {
       ? [{ label: "Target weight", value: formatMeasurement(intake?.athlete.target_weight_kg, "kg") as string }]
       : []),
     { label: "Stance", value: formatValue(getOptionLabel(STANCE_OPTIONS, athlete.stance || "")) },
+    { label: "Record", value: formatValue(athlete.record) },
     {
       label: "Combat sport",
       value: <InlinePills items={getOptionLabels(TECHNICAL_STYLE_OPTIONS, athlete.technical_style)} />,
+      multiline: (athlete.technical_style?.length ?? 0) > 1,
     },
     {
       label: "Tactical style",
       value: <InlinePills items={getOptionLabels(TACTICAL_STYLE_OPTIONS, athlete.tactical_style)} tone="alt" />,
+      multiline: (athlete.tactical_style?.length ?? 0) > 1,
     },
     {
       label: "Professional status",
       value: formatValue(getOptionLabel(PROFESSIONAL_STATUS_OPTIONS, athlete.professional_status || "")),
     },
-    { label: "Record", value: formatValue(athlete.record) },
   ];
 
   const sections: OverviewSection[] = [
-    { kicker: "Account", title: "Athlete account", items: accountItems },
-    { kicker: "Profile", title: "Competition profile", items: profileItems },
+    { kicker: "Account", title: "Athlete account", items: accountItems, layout: "facts" },
+    { kicker: "Profile", title: "Competition profile", items: profileItems, layout: "facts" },
   ];
 
   if (!intake) {
@@ -218,6 +221,7 @@ function buildOverviewSections(athlete: AdminAthleteRecord): OverviewSection[] {
     kicker: "Camp",
     title: "Latest camp setup",
     wide: true,
+    layout: "facts",
     items: [
       { label: "Fight date", value: formatDateOnly(intake.fight_date), emphasize: true },
       { label: "Rounds format", value: formatValue(intake.rounds_format), emphasize: true },
