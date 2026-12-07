@@ -528,7 +528,6 @@ export function AuthForm({
             {mode === "signup" && !verificationEmail ? (
               <div className={styles.signupIntro}>
                 <p className="muted">{accountType === "coach" ? "Manage your fighters." : t("signupSummary")}</p>
-                <p>{t("signupAccess")}</p>
               </div>
             ) : null}
           </div>
