@@ -1379,6 +1379,7 @@ html[data-theme="light"] .cta:disabled {
 }
 
 :is(.quick-build-form, .onboarding-panel) .checkbox-card {
+  --build-checkbox-size: 20px;
   gap: 7px;
   min-height: 44px;
   padding: 6px 10px;
@@ -1390,6 +1391,13 @@ html[data-theme="light"] .cta:disabled {
   text-transform: none;
 }
 
+:is(.quick-build-form, .onboarding-panel) .checkbox-card > input[type="checkbox"] {
+  inline-size: var(--build-checkbox-size);
+  block-size: var(--build-checkbox-size);
+  min-block-size: 0;
+  padding: 0;
+}
+
 :is(.quick-build-form, .onboarding-panel) .field > .checkbox-card {
   justify-self: start;
 }
@@ -1397,7 +1405,7 @@ html[data-theme="light"] .cta:disabled {
 :is(.quick-build-form, .onboarding-panel) .checkbox-grid .checkbox-card {
   display: grid;
   /* Keep space for the availability tooltip when the option becomes disabled. */
-  grid-template-columns: 16px minmax(0, max-content) 16px;
+  grid-template-columns: var(--build-checkbox-size) minmax(0, max-content) 16px;
   gap: 6px;
   padding-inline: 8px;
 }
@@ -5432,6 +5440,27 @@ html[data-theme="light"]:root a.weigh-in-surface:focus-visible {
 .review-detail-list {
   display: grid;
   gap: 0;
+}
+
+:is(.onboarding-profile-review .review-detail-list, .athlete-profile-review-list[data-layout="facts"]) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+}
+
+:is(.onboarding-profile-review .review-detail-list, .athlete-profile-review-list[data-layout="facts"]) > .review-detail-row {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  align-content: start;
+  overflow-wrap: anywhere;
+}
+
+:is(.onboarding-profile-review .review-detail-list, .athlete-profile-review-list[data-layout="facts"]) > .review-detail-row:nth-child(-n + 2) {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.athlete-profile-review-list[data-layout="facts"] > .athlete-profile-review-row-multiline {
+  grid-column: 1 / -1;
 }
 
 .review-detail-row {
