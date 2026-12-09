@@ -259,14 +259,21 @@ class BrowserClient:
         with sync_playwright() as pw:
             executable = pw.chromium.executable_path
         self.profile_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
-        browser = subprocess.Popen([
-            executable, f"--user-data-dir={self.profile_dir}", "--no-first-run", "--no-default-browser-check",
-            "--lang=en-GB", "--window-position=0,0", "--window-size=1280,900", "--disable-dev-shm-usage",
-            f"{WEB}/accounts/login/"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        log = Path("/tmp/login-chromium.log")
+        # --no-sandbox: Chromium's own sandbox cannot start inside Docker as a non-root user and
+        # exits at once (Playwright passes the same flag); the container is the isolation here.
+        with log.open("wb") as out:
+            browser = subprocess.Popen([
+                executable, f"--user-data-dir={self.profile_dir}", "--no-sandbox", "--no-first-run",
+                "--no-default-browser-check", "--lang=en-GB", "--window-position=0,0", "--window-size=1280,900",
+                "--disable-dev-shm-usage", f"{WEB}/accounts/login/"], stdout=out, stderr=subprocess.STDOUT)
         deadline = time.time() + wait_minutes * 60
         try:
             while time.time() < deadline and browser.poll() is None and not self._has_session_cookie():
                 time.sleep(5)
+            if browser.poll() is not None and not self._has_session_cookie():
+                tail = log.read_text(errors="replace").strip().splitlines()[-5:]
+                raise RuntimeError(f"login browser exited early (code {browser.returncode}): " + " | ".join(tail))
             time.sleep(5)  # let the browser finish the post-login redirects
         finally:
             if browser.poll() is None:

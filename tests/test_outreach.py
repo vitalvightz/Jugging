@@ -746,3 +746,25 @@ def test_browser_thread_json_feeds_the_existing_verification():
     assert ig.reply_after_last_outbound(thread, "11").id == "m2"
     thread_found, message = ig.find_sent("11", "Hey see https://x.y", NOW, message_id="m1")
     assert message.id == "m1" and thread_found.id == "340"
+
+
+def test_login_browser_crash_is_reported_not_a_timeout(tmp_path, monkeypatch):
+    from outreach import browser
+
+    class PW:
+        chromium = SimpleNamespace(executable_path="/bin/false")
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    fake = types.ModuleType("playwright.sync_api")
+    fake.sync_playwright = PW
+    monkeypatch.setitem(sys.modules, "playwright", types.ModuleType("playwright"))
+    monkeypatch.setitem(sys.modules, "playwright.sync_api", fake)
+    monkeypatch.setattr(browser.time, "sleep", lambda s: None)
+    client = browser.BrowserClient(tmp_path / "profile", "unlxckperformance")
+    with pytest.raises(RuntimeError, match="exited early"):
+        client.login()
