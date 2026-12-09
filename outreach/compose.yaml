@@ -3,17 +3,36 @@
 name: unlxck-outreach
 services:
   sender:
-    image: unlxck-outreach:1.0
+    image: unlxck-outreach:2.0
+    init: true             # xvfb-run hangs when it ends up as PID 1
     user: "${DEPLOY_UID:?}:${DEPLOY_GID:?}"
     env_file: .env
     working_dir: /app
     volumes:
-      - ./data:/data                                  # journal.db, session.json, legacy-logs/
+      - ./data:/data                                  # journal.db, browser-profile/, legacy-logs/
       - ${INSTAGRAM_DIR:?}/shared:/shared             # account.halt + account.lock shared with worker/discovery
       - ./config.toml:/app/outreach/config.toml:ro
     # Dry run until go-live: set OUTREACH_LIVE=--live in .env AND dry_run = false in config.toml.
-    command: sh -c "python -m outreach.run loop $${OUTREACH_LIVE:-}"
+    # Chromium runs headed on a virtual screen, and only while a tick needs Instagram.
+    command: sh -c "xvfb-run -a python -m outreach.run loop $${OUTREACH_LIVE:-}"
+    environment: {HOME: /tmp}
+    mem_limit: 1g          # keeps the browser from squeezing the worker, discovery and backend
+    cpus: 1.0
     restart: unless-stopped
     logging:
       driver: json-file
       options: {max-size: "10m", max-file: "5"}
+
+  # One-off manual login:  docker compose --profile login run --rm --service-ports login
+  login:
+    image: unlxck-outreach:2.0
+    profiles: [login]
+    init: true
+    user: "${DEPLOY_UID:?}:${DEPLOY_GID:?}"
+    environment: {HOME: /tmp}
+    volumes:
+      - ./data:/data
+      - ./config.toml:/app/outreach/config.toml:ro
+    ports: ["127.0.0.1:6080:6080"]   # VPS loopback only; reach it through an SSH tunnel
+    command: sh /app/outreach/login.sh
+    mem_limit: 1g

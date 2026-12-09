@@ -1,6 +1,6 @@
-"""instagrapi wrapper: resolve, read the thread, detect replies, like, send and verify.
+"""Instagram access: resolve, read the thread, detect replies, like, send and verify.
 
-instagrapi is imported lazily so tests and dry runs never need it or a session.
+The client is outreach.browser.BrowserClient (a logged-in Chromium profile); tests pass a fake.
 Every call checks the shared halt file first.
 """
 from datetime import timedelta, timezone
@@ -14,14 +14,17 @@ def utc(value):
 
 
 class Instagram:
-    def __init__(self, session_path, shared, client=None):
+    def __init__(self, profile_dir, shared, client=None, username=""):
         self.shared = shared
         if client is None:
-            from instagrapi import Client
-            client = Client()
-            client.delay_range = [1, 3]
-            client.load_settings(Path(session_path))
+            from .browser import BrowserClient
+            client = BrowserClient(Path(profile_dir), username)
         self.client = client
+
+    def close(self):
+        """Free the browser between ticks; it reopens on the next call."""
+        if hasattr(self.client, "close"):
+            self.client.close()
 
     def _call(self, name, *args, **kwargs):
         check_halt(self.shared)

@@ -22,7 +22,7 @@ athlete_first = true
 coach_first = true
 
 [paths]
-data = "/data"                      # journal.db and session.json (this project only)
+data = "/data"                      # journal.db and browser-profile/ (this project only)
 shared = "/shared"                  # account.halt and account.lock, shared with worker.py and discovery.py
 legacy_logs = "/data/legacy-logs"   # read-only copies of the six PAD-era logs
 

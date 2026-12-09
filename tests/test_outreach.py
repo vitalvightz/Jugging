@@ -1,4 +1,4 @@
-"""Offline tests for the outreach sender: fake Notion and a fake instagrapi client only."""
+"""Offline tests for the outreach sender: fake Notion and a fake Instagram client only."""
 import copy
 import importlib.util
 import json
@@ -704,3 +704,67 @@ def test_discovery_patch_honours_halt_but_does_not_take_the_account_lock():
     discovery = (ROOT / "outreach" / "vps-patch" / "discovery.py.patch").read_text()
     assert "account_lock()" in worker and "account_halted()" in worker
     assert "account_lock" not in discovery and "account_halted()" in discovery
+
+
+# --- browser client: response mapping only (no browser in tests) ---------------------
+def test_browser_api_errors_map_to_halt_target_or_transient():
+    from outreach.browser import api_error
+
+    def kind(status, body):
+        return account.classify(api_error(status, body))
+
+    assert kind(400, {"message": "checkpoint_required", "status": "fail"}) == "halt"
+    assert kind(400, {"message": "challenge_required"}) == "halt"
+    assert kind(403, {"message": "login_required"}) == "halt"
+    assert kind(400, {"message": "feedback_required", "spam": True}) == "halt"
+    assert kind(429, None) == "halt"
+    assert kind(404, None) == "target"  # profile gone: log, skip, continue
+    assert kind(502, None) == "transient"
+    assert kind(400, {"status": "fail", "message": "something new"}) == "halt"  # unknown: fail closed
+    assert api_error(200, {"status": "ok"}) is None
+
+
+def test_browser_thread_json_feeds_the_existing_verification():
+    from outreach.browser import thread_of
+    raw = {"thread_id": "340", "users": [{"pk": 11}], "items": [
+        {"item_id": "m2", "user_id": 11, "timestamp": int(NOW.timestamp() * 1e6) + 5_000_000,
+         "item_type": "text", "text": "thanks!", "is_sent_by_viewer": False},
+        {"item_id": "m1", "user_id": 1, "timestamp": int(NOW.timestamp() * 1e6),
+         "item_type": "link", "link": {"text": "Hey see https://x.y"}, "is_sent_by_viewer": True}]}
+    thread = thread_of(raw)
+
+    class Client:
+        user_id = "1"
+
+        def direct_thread_by_participants(self, ids):
+            return {"thread": {"thread_id": "340"}}
+
+        def direct_thread(self, thread_id, amount=20):
+            return thread
+
+    ig = Instagram(None, "/nonexistent-shared", client=Client())
+    assert ig.reply_after_last_outbound(thread, "11").id == "m2"
+    thread_found, message = ig.find_sent("11", "Hey see https://x.y", NOW, message_id="m1")
+    assert message.id == "m1" and thread_found.id == "340"
+
+
+def test_login_browser_crash_is_reported_not_a_timeout(tmp_path, monkeypatch):
+    from outreach import browser
+
+    class PW:
+        chromium = SimpleNamespace(executable_path="/bin/false")
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    fake = types.ModuleType("playwright.sync_api")
+    fake.sync_playwright = PW
+    monkeypatch.setitem(sys.modules, "playwright", types.ModuleType("playwright"))
+    monkeypatch.setitem(sys.modules, "playwright.sync_api", fake)
+    monkeypatch.setattr(browser.time, "sleep", lambda s: None)
+    client = browser.BrowserClient(tmp_path / "profile", "unlxckperformance")
+    with pytest.raises(RuntimeError, match="exited early"):
+        client.login()
