@@ -367,16 +367,38 @@ def test_warm_nudge_uses_approved_copy(env):
     assert e.notion.pages["a1"][1]["properties"]["Signup Nudges Sent"]["select"]["name"] == "1"
 
 
-def test_coach_followups_stay_disabled(env):
-    page = coach("c1", "cat", "Contacted", **{
-        "Last Contacted": dt("2026-11-01"),
-        "Follow-Up Due": {"type": "formula", "formula": {"type": "date", "date": {"start": "2026-11-05"}}},
-        "Copy Follow-Up": {"type": "formula", "formula": {"type": "string", "string": "follow"}}})
-    e = env(coaches=[page], users={"cat": "13"})
-    e.config["campaigns"]["coach_followup"] = True
-    with pytest.raises(Exception, match="not verified"):
-        CAMPAIGNS["coach_followup"].eligible(page, NOW, e.config)
+def coach_due(pid, handle, contacted="2026-12-06", due="2026-12-09", copy_text=None):
+    from outreach.campaigns import COACH_FOLLOW_UP
+    return coach(pid, handle, "Contacted", **{
+        "Last Contacted": dt(contacted),
+        "Follow-Up Due": {"type": "formula", "formula": {"type": "date", "date": {"start": due}}},
+        "Copy Follow-Up": {"type": "formula", "formula": {"type": "string",
+                                                          "string": COACH_FOLLOW_UP if copy_text is None else copy_text}}})
+
+
+def test_coach_followup_matches_vitals_formulas_and_stays_switched_off(env):
+    from outreach.campaigns import COACH_FOLLOW_UP
+    rule = CAMPAIGNS["coach_followup"]
+    e = env(coaches=[coach_due("c1", "cat")], users={"cat": "13"})
+    assert load_config()["campaigns"]["coach_followup"] is False  # still off until Vital approves
     assert e.runner.tick() == "idle" and "send" not in e.client.calls
+    assert rule.eligible(coach_due("c1", "cat"), NOW, {"coach_formulas_verified": True}) == (1, "cat", COACH_FOLLOW_UP)
+    for page, reason in ((coach_due("c1", "cat", contacted="2026-12-07", due="2026-12-10"), "not due"),
+                         (coach_due("c1", "cat", due="2026-12-12"), "disagrees"),
+                         (coach_due("c1", "cat", copy_text="edited"), "approved")):
+        with pytest.raises(Exception, match=reason):
+            rule.eligible(page, NOW, {"coach_formulas_verified": True})
+    with pytest.raises(Exception, match="not verified"):
+        rule.eligible(coach_due("c1", "cat"), NOW, {})
+
+
+def test_coach_followup_sends_and_ticks_follow_up_sent_when_enabled(env):
+    e = env(coaches=[coach_due("c1", "cat")], users={"cat": "13"})
+    e.config["campaigns"]["coach_followup"] = True
+    e.client.thread_for("13").messages.append(msg(1, "1", "coach DM", NOW - timedelta(days=3), True))
+    assert e.runner.tick() == "sent"
+    assert e.notion.pages["c1"][1]["properties"]["Follow-Up Sent"]["checkbox"] is True
+    assert e.notion.patches == [("c1", {"Follow-Up Sent": {"checkbox": True}})]
 
 
 # --- reply detection and suppression ------------------------------------------------------

@@ -12,7 +12,7 @@ ramp = [[1, 40], [4, 55], [8, 75]]
 priority = ["athlete_warm_3b", "athlete_cold_followup", "coach_followup", "athlete_first", "coach_first"]
 like_first_dms = true               # like the 4th post before a first DM; never blocks the DM
 athlete_followup_2_auto = true      # decision 6 (manual check before follow-up 2) is still open
-coach_formulas_verified = false     # coach follow-ups stay off until Vital's formulas are verified
+coach_formulas_verified = true      # formulas supplied 2026-12-09; the campaign switch below is still off
 
 [campaigns]                         # switch each campaign on or off
 athlete_warm_3b = true

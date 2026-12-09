@@ -4,7 +4,7 @@ Eligibility and writes are ported from the Power Automate flows and scripts, reu
 server sync's helpers. Fields owned by the sync worker are never written here.
 """
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from .notion import page_id, sync, text
 
@@ -249,8 +249,16 @@ class CoachFirst(Campaign):
         return bool(date(props, "Last Contacted")) or text(props, "Status") not in ("To Contact", "")
 
 
+# Vital's Notion formulas (Coaches CRM, supplied 2026-12-09):
+#   Follow-Up Due  = Last Contacted + 3 days, while Status = Contacted, Follow-Up Sent unticked
+#   Copy Follow-Up = the text below once now() >= that date, otherwise ""
+COACH_FOLLOW_UP = ("Hey, just following up on this. We\u2019re keeping the early coach pilot small, "
+                   "so wanted to see if you\u2019d be interested in getting involved?")
+COACH_FOLLOW_UP_DAYS = 3
+
+
 class CoachFollowUp(Campaign):
-    """Disabled until Vital supplies and verifies the Follow-Up Due and Copy Follow-Up formulas."""
+    """One coach follow-up. Recomputes both formulas locally and requires Notion to agree."""
     name, source = "coach_followup", "coaches"
     query = {"and": [{"property": "Status", "select": {"equals": "Contacted"}},
                      {"property": "Follow-Up Sent", "checkbox": {"equals": False}}]}
@@ -261,15 +269,18 @@ class CoachFollowUp(Campaign):
         p = page["properties"]
         if text(p, "Status") != "Contacted" or p.get("Follow-Up Sent", {}).get("checkbox"):
             raise Skip("not awaiting a follow-up")
-        if not date(p, "Last Contacted"):
+        contacted = date(p, "Last Contacted")
+        if not contacted:
             raise Skip("no Last Contacted")
-        due = text(p, "Follow-Up Due")
-        if not due or sync.parse_stamp(due[:10]).date() > now.astimezone(sync.LONDON).date():
+        due = sync.parse_stamp(contacted).date() + timedelta(days=COACH_FOLLOW_UP_DAYS)
+        if now.astimezone(sync.LONDON).date() < due:
             raise Skip("not due")
-        dm = text(p, "Copy Follow-Up").strip()
-        if not dm:
-            raise Skip("empty Copy Follow-Up")
-        return 1, profile_handle(p, "Instagram"), dm
+        notion_due = text(p, "Follow-Up Due")
+        if not notion_due or notion_due[:10] != due.isoformat():
+            raise Skip("Follow-Up Due formula disagrees with Last Contacted + 3 days")
+        if text(p, "Copy Follow-Up").strip() != COACH_FOLLOW_UP:
+            raise Skip("Copy Follow-Up is not the approved coach follow-up")
+        return 1, profile_handle(p, "Instagram"), COACH_FOLLOW_UP
 
     def can_apply(self, props, step):
         return text(props, "Status") == "Contacted" and not props.get("Follow-Up Sent", {}).get("checkbox")

@@ -47,7 +47,7 @@ This replaces the five Power Automate Desktop flows: athlete outflow, athlete fo
   - three network failures in a row (connection reset or timeout). A single network failure only stops that tick, and the next tick retries. If it happened during a send, that send stays `uncertain`.
 
   While the file exists, the sender stops, and so do `worker.py` and `discovery.py` once patched. It stays until a person checks the account and runs `resume`. The sender and the follow/unfollow worker share `shared/account.lock`, so a DM and a follow action never run at the same moment. Discovery honours the halt but deliberately does **not** take the lock. Its runs last up to an hour of read-only profile lookups, and holding the lock that long would block DMs for the whole run.
-- **Coach follow-ups.** They stay off, even if switched on, until `coach_formulas_verified = true`. That waits for Vital's two formulas.
+- **Coach follow-ups.** They use Vital's two Notion formulas: due 3 days after `Last Contacted`, with one fixed approved message. The sender recomputes both and only sends when Notion's `Follow-Up Due` and `Copy Follow-Up` agree. The campaign switch stays off until Vital approves.
 
 ## Configuration (`config.toml`)
 
