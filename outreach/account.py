@@ -41,8 +41,8 @@ def classify(error):
     return "halt"
 
 
-class Halted(RuntimeError):
-    pass
+class Halted(BaseException):
+    """Not an Exception, so prospect-level `except Exception` handlers never swallow it."""
 
 
 def read_halt(shared):

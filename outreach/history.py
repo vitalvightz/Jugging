@@ -8,10 +8,9 @@ import hashlib
 import json
 import re
 from datetime import datetime, timezone
-from urllib.parse import urlsplit
 
 from . import journal
-from .campaigns import CAMPAIGNS, HANDLE, HANDLE_FIELD, Skip, profile_handle
+from .campaigns import CAMPAIGNS, HANDLE_FIELD, Skip, handle_from_url, profile_handle
 from .notion import page_id as norm_page
 
 SCHEMA = """
@@ -40,22 +39,10 @@ CREATE TABLE IF NOT EXISTS legacy_status(
 LOGS = ("unlxck_confirmed_sends.jsonl", "followup_attempts.jsonl", "unlxck_followup_attempts.jsonl",
         "unlxck_3b_attempts.jsonl", "coaches_attempted.txt", "coaches_followups_attempted.txt")
 PAGE = re.compile(r"^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$")
-RESERVED = {"p", "reel", "reels", "stories", "explore", "tv", "direct", "accounts"}
 
 
 def setup(db):
     db.executescript(SCHEMA)
-
-
-def url_handle(url):
-    parts = urlsplit(url if "://" in url else "https://" + url)
-    if (parts.hostname or "").lower() not in ("instagram.com", "www.instagram.com", "m.instagram.com"):
-        raise ValueError("not an Instagram URL")
-    segments = [s for s in parts.path.split("/") if s]
-    handle = segments[0].lower().lstrip("@") if len(segments) == 1 else ""
-    if not HANDLE.match(handle) or handle in RESERVED:
-        raise ValueError("not a profile URL")
-    return handle
 
 
 def page(value):
@@ -88,7 +75,7 @@ def parse(name, line):
                 obj["handle"].strip().lower().lstrip("@"), obj["at"])
     if name == "unlxck_followup_attempts.jsonl":
         url, step = obj["key"].rsplit("|", 1)
-        return "athlete_cold_followup", int(step), "attempted", "handle", url_handle(url), obj["attempted_at"]
+        return "athlete_cold_followup", int(step), "attempted", "handle", handle_from_url(url), obj["attempted_at"]
     if name == "unlxck_3b_attempts.jsonl":
         pid, step = obj["key"].split("|")
         event = {"reserved": "reserved", "marked": "marked"}[obj["status"]]

@@ -1,6 +1,6 @@
 """UNLXCK outreach sender: one DM per tick, highest-priority due prospect first.
 
-    python -m outreach.run plan                 # read-only: what would be sent now
+    python -m outreach.run tick                 # dry run: what would be sent now (no --live)
     python -m outreach.run loop --live          # the container's long-running loop
     python -m outreach.run status | reconcile | halt REASON | resume | suppress HANDLE REASON
     python -m outreach.run import-history | snapshot | resolve-send ID sent|not_sent | release ...
@@ -21,6 +21,7 @@ from zoneinfo import ZoneInfo
 
 from . import account, history, journal
 from .account import Halted, account_lock, classify, write_halt
+from .instagram import utc
 from .campaigns import CAMPAIGNS, HANDLE_FIELD, TERMINAL, Skip, profile_handle, snapshot
 from .notion import Notion, page_id as norm_page, sync, text as prop_text
 
@@ -147,23 +148,24 @@ class Runner:
             self.apply_notion(send_id)
         return result
 
+    def hold(self, campaign, pid, step, handle, reason):
+        """Prospect-specific: hold locally (until `release`), log, and move on."""
+        journal.hold(self.db, campaign.name, pid, step, handle, reason, self.clock())
+        self.log(f"skip @{handle}: {reason}")
+        return "skip", None
+
     def _instagram(self, campaign, pid, handle, step, text):
         now = self.clock()
         self.ig_checks += 1
         try:
             user_id = self.ig.resolve(handle)
-        except Halted:
-            raise
         except Exception as error:
-            result = self.failure(error, f"resolving @{handle}")
-            if result == "skip":
-                journal.hold(self.db, campaign.name, pid, step, handle, f"profile unavailable ({type(error).__name__})", now)
-            return result, None
+            if self.failure(error, f"resolving @{handle}") == "halt":
+                return "halt", None
+            return self.hold(campaign, pid, step, handle, f"profile unavailable ({type(error).__name__})")
         known = journal.known_user_id(self.db, pid, handle)
         if known and known != user_id:
-            journal.hold(self.db, campaign.name, pid, step, handle, "Instagram user ID changed", now)
-            self.log(f"skip @{handle}: Instagram user ID changed")
-            return "skip", None
+            return self.hold(campaign, pid, step, handle, "Instagram user ID changed")
         reason = self.blocked(campaign, pid, handle, step, user_id)
         if reason:
             self.log(f"skip @{handle}: {reason}")
@@ -171,8 +173,6 @@ class Runner:
         try:
             thread = self.ig.thread(user_id)
             pending = self.ig.pending_from(user_id)
-        except Halted:
-            raise
         except Exception as error:
             return self.failure(error, f"reading the thread with @{handle}"), None
         reply = None
@@ -185,13 +185,9 @@ class Runner:
                 self.record_reply(campaign, pid, handle, user_id, step, reply)
             return "skip", None
         if step == 0 and thread is not None and thread.messages:
-            journal.hold(self.db, campaign.name, pid, step, handle, "an earlier conversation exists", now)
-            self.log(f"skip @{handle}: an earlier conversation exists")
-            return "skip", None
+            return self.hold(campaign, pid, step, handle, "an earlier conversation exists")
         if step > 0 and thread is None:
-            journal.hold(self.db, campaign.name, pid, step, handle, "no earlier thread found", now)
-            self.log(f"skip @{handle}: no earlier thread found for a follow-up")
-            return "skip", None
+            return self.hold(campaign, pid, step, handle, "no earlier thread found for a follow-up")
         if campaign.first and self.config.get("like_first_dms"):
             try:
                 media = self.ig.like_fourth_post(user_id)
@@ -199,8 +195,6 @@ class Runner:
                     with journal.tx(self.db):
                         self.db.execute("INSERT OR IGNORE INTO likes VALUES (?,?,?)",
                                         (str(media), handle, journal.iso(now)))
-            except Halted:
-                raise
             except Exception as error:
                 if self.failure(error, f"liking @{handle}") == "halt":
                     return "halt", None
@@ -228,14 +222,12 @@ class Runner:
             journal.update(self.db, send_id, self.clock(), status="uncertain",
                            note=f"send raised {type(error).__name__}")
             return self.failure(error, f"sending to @{handle}"), None
-        sent_at = message.timestamp if message.timestamp.tzinfo else message.timestamp.replace(tzinfo=timezone.utc)
+        sent_at = utc(message.timestamp)
         journal.update(self.db, send_id, self.clock(), status="api_accepted", message_id=str(message.id),
                        thread_id=str(message.thread_id or ""), sent_at=journal.iso(sent_at))
         try:
             found = self.ig.find_sent(user_id, text, now, message_id=str(message.id),
                                       thread_id=message.thread_id)
-        except Halted:
-            raise
         except Exception as error:  # row stays api_accepted; `reconcile` checks it later
             return self.failure(error, f"verifying the message to @{handle}"), None
         if not found:
@@ -250,7 +242,7 @@ class Runner:
     # --- replies ----------------------------------------------------------------
     def record_reply(self, campaign, pid, handle, user_id, step, message):
         now = self.clock()
-        at = message.timestamp if message.timestamp.tzinfo else message.timestamp.replace(tzinfo=timezone.utc)
+        at = utc(message.timestamp)
         journal.record_reply(self.db, str(message.id), pid, handle, user_id, campaign.name, step,
                              journal.iso(at), now)
         journal.hold(self.db, campaign.name, pid, step, handle, "recipient replied", now)
@@ -321,15 +313,13 @@ class Runner:
                 with account_lock(self.shared, timeout=60):
                     found = self.ig.find_sent(row["user_id"], row["text"], datetime.fromisoformat(row["reserved_at"]),
                                               exclude_ids=claimed, message_id=row["message_id"])
-            except Halted:
-                raise
             except Exception as error:
                 if self.failure(error, f"reconciling send {row['id']}") == "halt":
                     break
                 continue
             if found:
                 thread, message = found
-                stamp = message.timestamp if message.timestamp.tzinfo else message.timestamp.replace(tzinfo=timezone.utc)
+                stamp = utc(message.timestamp)
                 journal.update(self.db, row["id"], self.clock(), status="verified", message_id=str(message.id),
                                thread_id=str(thread.id), sent_at=journal.iso(stamp),
                                note=(row["note"] or "") + "; verified by reconcile")
@@ -343,7 +333,6 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--config", default=str(HERE / "config.toml"))
     sub = parser.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("plan")
     for name in ("loop", "tick"):
         sub.add_parser(name).add_argument("--live", action="store_true")
     for name in ("status", "reconcile", "resume", "import-history", "snapshot", "login"):
@@ -418,12 +407,6 @@ def main(argv=None):
     elif args.cmd == "snapshot":
         print(history.snapshot_notion(db, Notion(), config, now), "Notion pages")
         print(json.dumps(history.classify(db), indent=2))
-    elif args.cmd == "plan":
-        runner = Runner(config, db, Notion())
-        runner.refresh_suppression()
-        for campaign in runner.enabled():
-            for item in runner.candidates(campaign):
-                runner.try_send(campaign, item)
     elif args.cmd == "reconcile":
         print(Runner(config, db, Notion(), instagram()).reconcile(), "send(s) verified")
     else:
@@ -432,7 +415,7 @@ def main(argv=None):
         if live:
             try:
                 print(runner.reconcile(), "uncertain send(s) verified by reconcile", flush=True)
-            except Exception as error:  # halted or offline: the ticks below handle it
+            except (Exception, Halted) as error:  # halted or offline: the ticks below handle it
                 print(f"reconcile skipped: {type(error).__name__}: {error}", flush=True)
         while True:
             try:

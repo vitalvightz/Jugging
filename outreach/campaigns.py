@@ -30,10 +30,14 @@ def valid_handle(handle):
     return handle
 
 
-def profile_handle(props, field):
-    raw = text(props, field) or ""
+def handle_from_url(url):
+    """The sync worker's URL normalisation, plus the PAD flows' handle check."""
     return valid_handle(sync.outreach_handle({"Instagram Handle": {"rich_text": []},
-                                              "Verified Profile URL": {"url": raw.strip()}}))
+                                              "Verified Profile URL": {"url": (url or "").strip()}}))
+
+
+def profile_handle(props, field):
+    return handle_from_url(text(props, field))
 
 
 def snapshot(props, names):
