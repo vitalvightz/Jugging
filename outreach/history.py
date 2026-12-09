@@ -15,11 +15,13 @@ from .notion import page_id as norm_page
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS legacy_file(
-  file_id INTEGER PRIMARY KEY, name TEXT NOT NULL, sha256 TEXT NOT NULL UNIQUE,
-  bytes INTEGER NOT NULL, lines INTEGER NOT NULL, imported_at TEXT NOT NULL);
+  file_id INTEGER PRIMARY KEY, name TEXT NOT NULL, sha256 TEXT NOT NULL,
+  bytes INTEGER NOT NULL, lines INTEGER NOT NULL, imported_at TEXT NOT NULL, UNIQUE(name, sha256));
+-- `raw` is the exact bytes of the line including its CRLF (and the BOM on line 1), so the
+-- lines concatenated in order reproduce the file byte-for-byte; `text` is the decoded line.
 CREATE TABLE IF NOT EXISTS legacy_line(
-  file_id INTEGER NOT NULL REFERENCES legacy_file, line_no INTEGER NOT NULL, raw TEXT NOT NULL,
-  error TEXT, PRIMARY KEY(file_id, line_no));
+  file_id INTEGER NOT NULL REFERENCES legacy_file, line_no INTEGER NOT NULL, raw BLOB NOT NULL,
+  text TEXT NOT NULL, error TEXT, PRIMARY KEY(file_id, line_no));
 CREATE TABLE IF NOT EXISTS legacy_event(
   file_id INTEGER NOT NULL, line_no INTEGER NOT NULL,
   campaign TEXT NOT NULL, step INTEGER NOT NULL,
@@ -95,22 +97,23 @@ def import_logs(db, folder, now):
             continue
         raw = path.read_bytes()
         digest = hashlib.sha256(raw).hexdigest()
-        if db.execute("SELECT 1 FROM legacy_file WHERE sha256=?", (digest,)).fetchone():
+        if db.execute("SELECT 1 FROM legacy_file WHERE name=? AND sha256=?", (name, digest)).fetchone():
             report[name] = "already imported"
             continue
-        lines = raw.decode("utf-8-sig").splitlines()
+        lines = raw.splitlines(keepends=True)
         events = errors = 0
         with journal.tx(db):
             file_id = db.execute("INSERT INTO legacy_file(name, sha256, bytes, lines, imported_at) "
                                  "VALUES (?,?,?,?,?)", (name, digest, len(raw), len(lines),
                                                         journal.iso(now))).lastrowid
-            for number, line in enumerate(lines, 1):
+            for number, chunk in enumerate(lines, 1):
+                line = chunk.decode("utf-8", errors="replace").lstrip("\ufeff").rstrip("\r\n")
                 try:
                     campaign, step, event, kind, value, at = parse(name, line.strip())
                     error = None
-                except Exception as exc:  # keep the raw line; it blocks nothing it cannot name
+                except Exception as exc:  # keep the raw line; an unparsed line blocks live mode
                     error = f"{type(exc).__name__}: {exc}"
-                db.execute("INSERT INTO legacy_line VALUES (?,?,?,?)", (file_id, number, line, error))
+                db.execute("INSERT INTO legacy_line VALUES (?,?,?,?,?)", (file_id, number, chunk, line, error))
                 if error:
                     errors += 1
                     continue
@@ -137,6 +140,31 @@ def snapshot_notion(db, notion, config, now):
                             journal.iso(now)))
                 count += 1
     return count
+
+
+def ready(db):
+    """Reason live sending must stay off, or None. All six logs must be imported, every line
+    parsed, each file rebuilt byte-for-byte from the stored lines, and a Notion snapshot
+    classified after the last import."""
+    setup(db)
+    for name in LOGS:
+        row = db.execute("SELECT * FROM legacy_file WHERE name=? ORDER BY file_id DESC LIMIT 1", (name,)).fetchone()
+        if row is None:
+            return f"{name} has not been imported"
+        lines = db.execute("SELECT raw, error FROM legacy_line WHERE file_id=? ORDER BY line_no",
+                           (row["file_id"],)).fetchall()
+        rebuilt = b"".join(r["raw"] for r in lines)
+        if (hashlib.sha256(rebuilt).hexdigest() != row["sha256"] or len(rebuilt) != row["bytes"]
+                or len(lines) != row["lines"]):
+            return f"{name} does not rebuild byte-for-byte from the journal"
+        if any(r["error"] for r in lines):
+            return f"{name} has lines that did not parse; review them first"
+    if not db.execute("SELECT 1 FROM notion_snapshot LIMIT 1").fetchone():
+        return "no Notion snapshot has been taken"
+    last_file = db.execute("SELECT MAX(file_id) FROM legacy_file").fetchone()[0]
+    if journal.meta(db, "history_reconciled_file") != str(last_file):
+        return "run snapshot after the last import-history"
+    return None
 
 
 def classify(db):
@@ -189,6 +217,8 @@ def classify(db):
             db.execute("INSERT INTO legacy_status VALUES (?,?,?,?,?,?,?,?)",
                        (campaign, kind, value, step, cls, evidence, sent_at, note))
         journal.meta(db, "history_reconciled_at", datetime.now(timezone.utc).isoformat(timespec="seconds"))
+        journal.meta(db, "history_reconciled_file",
+                     str(db.execute("SELECT MAX(file_id) FROM legacy_file").fetchone()[0]))
     return dict(db.execute("SELECT class, COUNT(*) FROM legacy_status GROUP BY class").fetchall())
 
 

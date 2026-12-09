@@ -52,8 +52,16 @@ class Runner:
 
     def failure(self, error, what):
         """Shared halt for account problems; prospect problems are only logged."""
-        name = type(error).__name__
-        if classify(error) == "halt":
+        name, kind = type(error).__name__, classify(error)
+        if kind == "transient":
+            streak = int(journal.meta(self.db, "transient_streak") or 0) + 1
+            journal.meta(self.db, "transient_streak", str(streak))
+            if streak < self.config.get("transient_halt_after", 3):
+                self.log(f"transient: {what}: {name} ({streak} in a row); retry next tick")
+                return "transient"
+            kind = "halt"
+            name = f"{streak} network failures in a row (last {name})"
+        if kind == "halt":
             self.halt(f"{name} during {what}")
             return "halt"
         self.log(f"skip: {what}: {name}")
@@ -99,7 +107,7 @@ class Runner:
 
     # --- one tick ---------------------------------------------------------------
     def tick(self):
-        """Send at most one message. Returns 'sent', 'idle', 'wait', 'halt' or 'busy'."""
+        """Send at most one message. Returns 'sent', 'idle', 'wait', 'halt', 'busy' or 'transient'."""
         if account.read_halt(self.shared):
             return "halt"
         if self.live:
@@ -114,7 +122,7 @@ class Runner:
         for campaign in self.enabled():
             for item in self.candidates(campaign):
                 result = self.try_send(campaign, item)
-                if result in ("sent", "halt", "busy"):
+                if result in ("sent", "halt", "busy", "transient"):
                     return result
                 if self.ig_checks >= self.config.get("max_checks_per_tick", 5):
                     return "idle"  # bounded Instagram reads per tick; the rest wait for the next one
@@ -160,9 +168,11 @@ class Runner:
         try:
             user_id = self.ig.resolve(handle)
         except Exception as error:
-            if self.failure(error, f"resolving @{handle}") == "halt":
-                return "halt", None
+            result = self.failure(error, f"resolving @{handle}")
+            if result != "skip":
+                return result, None
             return self.hold(campaign, pid, step, handle, f"profile unavailable ({type(error).__name__})")
+        journal.meta(self.db, "transient_streak", "0")
         known = journal.known_user_id(self.db, pid, handle)
         if known and known != user_id:
             return self.hold(campaign, pid, step, handle, "Instagram user ID changed")
@@ -252,7 +262,7 @@ class Runner:
     def note_reply(self, message_id):
         """Idempotent Notes marker; never changes the stage (the sync owns reply milestones)."""
         row = self.db.execute("SELECT * FROM replies WHERE message_id=?", (message_id,)).fetchone()
-        if row is None or row["notion_noted_at"]:
+        if row is None or row["notion_noted_at"] or not self.live:
             return
         page = self.notion.get(row["page_id"])
         notes = sync.plain(page["properties"], "Notes")
@@ -261,9 +271,12 @@ class Runner:
                       f"{row['campaign']} step {row['step']} held.")
             previous = journal.dumps(snapshot(page["properties"], ["Notes"]))
             with journal.tx(self.db):
-                self.db.execute("UPDATE replies SET crm_previous_values=? WHERE message_id=?",
-                                (previous, message_id))
+                self.db.execute("UPDATE replies SET crm_previous_values=COALESCE(crm_previous_values, ?) "
+                                "WHERE message_id=?", (previous, message_id))
             self.notion.patch(row["page_id"], {"Notes": sync.rich(notes + ("\n" if notes else "") + marker)})
+            if f"msg {message_id}" not in sync.plain(self.notion.get(row["page_id"])["properties"], "Notes"):
+                self.log(f"Notion read-back did not show the reply note for msg {message_id}; will retry")
+                return  # not marked as noted; apply_pending retries, and the check above stays idempotent
         with journal.tx(self.db):
             self.db.execute("UPDATE replies SET notion_noted_at=? WHERE message_id=?",
                             (journal.iso(self.clock()), message_id))
@@ -279,8 +292,8 @@ class Runner:
 
     def apply_notion(self, send_id):
         row = self.db.execute("SELECT * FROM sends WHERE id=?", (send_id,)).fetchone()
-        if row["status"] != "verified" or row["notion_applied_at"]:
-            return False
+        if row["status"] != "verified" or row["notion_applied_at"] or not self.live:
+            return False  # dry run never writes Notion; a live tick applies it later
         campaign, now = CAMPAIGNS[row["campaign"]], self.clock()
         sent_at = datetime.fromisoformat(row["sent_at"] or row["reserved_at"])
         props = self.notion.get(row["page_id"])["properties"]
@@ -335,8 +348,10 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="cmd", required=True)
     for name in ("loop", "tick"):
         sub.add_parser(name).add_argument("--live", action="store_true")
-    for name in ("status", "reconcile", "resume", "import-history", "snapshot", "login"):
+    for name in ("status", "resume", "import-history", "snapshot", "login"):
         sub.add_parser(name)
+    write_help = "also write the result to Notion (needs dry_run = false)"
+    sub.add_parser("reconcile").add_argument("--write", action="store_true", help=write_help)
     sub.add_parser("halt").add_argument("reason")
     p = sub.add_parser("suppress")
     p.add_argument("handle")
@@ -349,6 +364,7 @@ def main(argv=None):
     p.add_argument("send_id", type=int)
     p.add_argument("outcome", choices=("sent", "not_sent"))
     p.add_argument("--message-id")
+    p.add_argument("--write", action="store_true", help=write_help)
     p = sub.add_parser("resolve-legacy")
     p.add_argument("campaign")
     p.add_argument("value")
@@ -362,10 +378,11 @@ def main(argv=None):
     db = journal.connect(data / "journal.db")
     now = datetime.now(timezone.utc)
     live = getattr(args, "live", False)
-    if live and config.get("dry_run", True):
-        parser.error('--live needs dry_run = false in config.toml')
-    if live and not journal.meta(db, "history_reconciled_at"):
-        parser.error("import-history and snapshot must run before live sending")
+    write = getattr(args, "write", False)
+    if (live or write) and config.get("dry_run", True):
+        parser.error("--live/--write need dry_run = false in config.toml")
+    if live and (reason := history.ready(db)):
+        parser.error(f"live sending blocked: {reason}")
 
     def instagram():
         from .instagram import Instagram
@@ -381,7 +398,8 @@ def main(argv=None):
         print("Session saved. Run `resume` if the account was halted.")
     elif args.cmd == "status":
         print(json.dumps({"halt": account.read_halt(shared), **journal.status_summary(db),
-                          "history_reconciled_at": journal.meta(db, "history_reconciled_at")}, indent=2))
+                          "history_reconciled_at": journal.meta(db, "history_reconciled_at"),
+                          "live_blocked_by": history.ready(db)}, indent=2))
     elif args.cmd == "halt":
         Runner(config, db, None).halt(args.reason)
     elif args.cmd == "resume":
@@ -399,7 +417,7 @@ def main(argv=None):
             parser.error("--message-id is required to resolve as sent")
         journal.update(db, args.send_id, now, **fields)
         if args.outcome == "sent":
-            Runner(config, db, Notion()).apply_notion(args.send_id)
+            Runner(config, db, Notion(), live=write).apply_notion(args.send_id)
     elif args.cmd == "resolve-legacy":
         print(history.resolve_sent(db, args.campaign, args.value, args.step, args.sent_at, args.note), "row(s)")
     elif args.cmd == "import-history":
@@ -408,7 +426,8 @@ def main(argv=None):
         print(history.snapshot_notion(db, Notion(), config, now), "Notion pages")
         print(json.dumps(history.classify(db), indent=2))
     elif args.cmd == "reconcile":
-        print(Runner(config, db, Notion(), instagram()).reconcile(), "send(s) verified")
+        print(Runner(config, db, Notion(), instagram(), live=write).reconcile(), "send(s) verified",
+              "" if write else "(journal only; Notion is updated by the next live tick or --write)")
     else:
         journal.recover(db, now)
         runner = Runner(config, db, Notion(), instagram() if live else None, live=live)

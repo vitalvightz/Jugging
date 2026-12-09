@@ -473,7 +473,7 @@ def test_history_import_is_verbatim_idempotent_and_blocks(env, tmp_path):
     assert history.import_logs(e.db, tmp_path / "logs", NOW)["coaches_attempted.txt"] == "already imported"
     raw = e.db.execute("SELECT raw FROM legacy_line l JOIN legacy_file f USING(file_id) "
                        "WHERE f.name='unlxck_followup_attempts.jsonl' AND line_no=1").fetchone()[0]
-    assert "\\u0026" in raw  # stored exactly as logged
+    assert b"\\u0026" in raw and raw.endswith(b"\r\n")  # stored exactly as logged
     snap = FakeNotion(
         athletes=[athlete("aaaaaaaa000000000000000000000001", "fay", "Replied"),
                   athlete("a-amy", "amy", "Contacted", **{"Date Contacted": dt("2026-10-22")}),
@@ -504,10 +504,9 @@ def test_real_legacy_logs_round_trip(env):
     folder = Path(os.environ["OUTREACH_LEGACY_LOGS"])
     report = history.import_logs(e.db, folder, NOW)
     for name, (lines, events, errors) in report.items():
-        source = (folder / name).read_bytes().decode("utf-8-sig").splitlines()
-        stored = [r[0] for r in e.db.execute("SELECT raw FROM legacy_line JOIN legacy_file USING(file_id) "
-                                             "WHERE name=? ORDER BY line_no", (name,))]
-        assert stored == source and lines == len(source) and errors == 0
+        stored = b"".join(r[0] for r in e.db.execute("SELECT raw FROM legacy_line JOIN legacy_file "
+                                                      "USING(file_id) WHERE name=? ORDER BY line_no", (name,)))
+        assert stored == (folder / name).read_bytes() and errors == 0  # byte-for-byte
     print(json.dumps(report), history.classify(e.db))
 
 
@@ -553,3 +552,133 @@ def test_account_lock_excludes_a_second_holder(tmp_path):
         with pytest.raises(TimeoutError):
             with account.account_lock(tmp_path, timeout=0):
                 pass
+
+
+# --- review fixes (regression tests) ----------------------------------------------------------
+def snapshot_for_logs():
+    return FakeNotion(athletes=[athlete("a-amy", "amy", "Contacted", **{"Date Contacted": dt("2026-10-22")})])
+
+
+def test_live_needs_all_six_logs_validated_not_just_a_snapshot(env, tmp_path):
+    e = env()
+    history.snapshot_notion(e.db, snapshot_for_logs(), e.config, NOW)
+    history.classify(e.db)  # a snapshot alone used to unlock live mode
+    assert history.ready(e.db) == "unlxck_confirmed_sends.jsonl has not been imported"
+    write_logs(tmp_path / "logs")
+    (tmp_path / "logs" / "coaches_attempted.txt").write_bytes(b"\xef\xbb\xbfcccccccc-0000-0000-0000-000000000001\r\n")
+    history.import_logs(e.db, tmp_path / "logs", NOW)
+    assert history.ready(e.db) == "run snapshot after the last import-history"
+    history.classify(e.db)
+    assert history.ready(e.db) is None
+    e.db.execute("UPDATE legacy_line SET raw=CAST('x' AS BLOB) WHERE line_no=1 AND file_id=1")
+    assert "byte-for-byte" in history.ready(e.db)
+
+
+def test_live_blocked_when_a_log_line_does_not_parse(env, tmp_path):
+    e = env()
+    write_logs(tmp_path / "logs")  # coaches_attempted.txt has an invalid page id
+    history.import_logs(e.db, tmp_path / "logs", NOW)
+    history.snapshot_notion(e.db, snapshot_for_logs(), e.config, NOW)
+    history.classify(e.db)
+    assert history.ready(e.db) == "coaches_attempted.txt has lines that did not parse; review them first"
+
+
+def test_bom_and_crlf_rebuild_byte_for_byte(env, tmp_path):
+    e = env()
+    write_logs(tmp_path / "logs")
+    path = tmp_path / "logs" / "coaches_attempted.txt"
+    path.write_bytes(b"\xef\xbb\xbfcccccccc-0000-0000-0000-000000000001\r\n")
+    history.import_logs(e.db, tmp_path / "logs", NOW)
+    stored = b"".join(r[0] for r in e.db.execute("SELECT raw FROM legacy_line JOIN legacy_file USING(file_id) "
+                                                  "WHERE name='coaches_attempted.txt' ORDER BY line_no"))
+    assert stored == path.read_bytes()
+    assert e.db.execute("SELECT COUNT(*) FROM legacy_event WHERE campaign='coach_first'").fetchone()[0] == 1
+
+
+def cli_config(tmp_path, dry_run):
+    text = (ROOT / "outreach" / "config.toml").read_text()
+    text = text.replace('"/data/legacy-logs"', f'"{tmp_path}/logs"').replace('"/data"', f'"{tmp_path}"')
+    text = text.replace('"/shared"', f'"{tmp_path}/shared"').replace("dry_run = true", f"dry_run = {str(dry_run).lower()}")
+    path = tmp_path / "c.toml"
+    path.write_text(text)
+    return str(path)
+
+
+def test_cli_live_and_notion_writes_need_explicit_authorisation(tmp_path, capsys):
+    from outreach.run import main
+    dry = cli_config(tmp_path, dry_run=True)
+    for argv in (["tick", "--live"], ["reconcile", "--write"], ["resolve-send", "1", "sent", "--message-id", "5", "--write"]):
+        with pytest.raises(SystemExit):
+            main(["--config", dry, *argv])
+    armed = cli_config(tmp_path, dry_run=False)
+    with pytest.raises(SystemExit):
+        main(["--config", armed, "tick", "--live"])
+    assert "live sending blocked" in capsys.readouterr().err
+
+
+def test_dry_run_reconcile_and_resolve_never_write_notion(env):
+    e = env(athletes=[athlete("a1", "amy")], users={"amy": "11"}, live=False)
+    send_id = journal.reserve(e.db, "athlete_first", "a1", 0, "amy", "11", "Hey amy, first DM", NOW)
+    journal.update(e.db, send_id, NOW, status="uncertain")
+    e.client.thread_for("11").messages.append(msg(77, "1", "Hey amy, first DM", NOW, True))
+    assert e.runner.reconcile() == 1
+    assert rows(e.db)[0]["status"] == "verified" and rows(e.db)[0]["notion_applied_at"] is None
+    assert e.runner.apply_notion(send_id) is False and e.notion.patches == []
+    e.runner.live = True  # the next live tick applies it
+    e.runner.apply_pending()
+    assert [p for p, _ in e.notion.patches] == ["a1"]
+
+
+class ClientConnectionError(Exception):
+    pass
+
+
+def test_network_errors_retry_then_escalate_but_never_hold_the_prospect(env):
+    e = env(athletes=[athlete("a1", "amy")], users={"amy": "11"})
+    real = e.client.user_id_from_username
+
+    def flaky(handle):
+        raise ClientConnectionError("reset")
+    e.client.user_id_from_username = flaky
+    assert e.runner.tick() == "transient" and e.runner.tick() == "transient"
+    assert account.read_halt(e.config["paths"]["shared"]) is None
+    assert e.db.execute("SELECT COUNT(*) FROM holds").fetchone()[0] == 0
+    e.client.user_id_from_username = real  # recovery resets the streak
+    e.client.send_error = ClientConnectionError("timeout mid-send")
+    assert e.runner.tick() == "transient"
+    assert rows(e.db)[0]["status"] == "uncertain"  # unknown outcome: never resent
+    e.client.user_id_from_username = flaky
+    e.notion.pages["a2"] = ("athletes", athlete("a2", "bob"))
+    journal.meta(e.db, "next_send_at", "")  # skip the random gap after the attempted send
+    assert e.runner.tick() == "transient"  # 2 in a row (the mid-send failure was 1)
+    assert e.runner.tick() == "halt"
+    assert "network failures in a row" in account.read_halt(e.config["paths"]["shared"])["reason"]
+    assert account.classify(RuntimeError("unknown")) == "halt"  # unknown errors stay fail-closed
+
+
+class DropNotes(FakeNotion):
+    def patch(self, page_id, properties):
+        self.patches.append((page_id, properties))  # accepted but not persisted
+
+
+def test_reply_note_is_confirmed_by_read_back(env):
+    e = env(athletes=[followup_ready("a1", "amy")], users={"amy": "11"})
+    e.runner.notion = DropNotes([followup_ready("a1", "amy")])
+    e.client.thread_for("11").messages += [msg(1, "1", "first DM", NOW - timedelta(days=8), True),
+                                           msg(2, "11", "who?", NOW - timedelta(days=7), False)]
+    e.runner.tick()
+    assert e.db.execute("SELECT notion_noted_at FROM replies").fetchone()[0] is None
+    good = FakeNotion([followup_ready("a1", "amy")])
+    e.runner.notion = good
+    e.runner.apply_pending()
+    e.runner.apply_pending()
+    assert e.db.execute("SELECT notion_noted_at FROM replies").fetchone()[0]
+    assert sync.plain(good.pages["a1"][1]["properties"], "Notes").count("msg 2") == 1
+    assert json.loads(e.db.execute("SELECT crm_previous_values FROM replies").fetchone()[0])["Notes"]["rich_text"] == []
+
+
+def test_discovery_patch_honours_halt_but_does_not_take_the_account_lock():
+    worker = (ROOT / "outreach" / "vps-patch" / "worker.py.patch").read_text()
+    discovery = (ROOT / "outreach" / "vps-patch" / "discovery.py.patch").read_text()
+    assert "account_lock()" in worker and "account_halted()" in worker
+    assert "account_lock" not in discovery and "account_halted()" in discovery

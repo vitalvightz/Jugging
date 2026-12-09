@@ -9,7 +9,7 @@ This replaces the five Power Automate Desktop flows: athlete outflow, athlete fo
 | `campaigns.py` | The five campaigns: Notion queue, eligibility, copy, CRM write. Ported from the PAD flows; reuses `tools/sync_notion_followups.py` |
 | `instagram.py` | instagrapi wrapper: resolve, thread read, pending requests, like, send, verify |
 | `account.py` | Shared halt file and account lock, plus error classification (prospect vs account) |
-| `history.py` | Imports the six PAD logs verbatim, takes a Notion snapshot and classifies legacy records |
+| `history.py` | Imports the six PAD logs byte-for-byte, takes a Notion snapshot and classifies legacy records |
 | `vps-patch/` | `account_halt.py` plus `worker.py.patch` and `discovery.py.patch` for `~/unlxck-instagram` (not applied) |
 | `config.toml`, `Dockerfile`, `compose.yaml` | Configuration and a separate compose project (`unlxck-outreach`) |
 
@@ -20,6 +20,8 @@ This replaces the five Power Automate Desktop flows: athlete outflow, athlete fo
   - Only `verified` sends update Notion.
   - A crash, error or missing message makes the send `uncertain`. Uncertain sends are never retried automatically.
   - `reconcile` looks for the exact text in the thread after the reservation time, using a message ID that no other row has claimed. It never sends anything.
+  - `reconcile` and `resolve-send` only update the local journal. They write to Notion only with `--write`, which itself needs `dry_run = false`. A dry run never writes to Notion.
+  - A reply note counts as written only after a Notion read-back shows it. Otherwise it is retried, and the marker check stops it being added twice.
 - **One first DM per person.** The database enforces at most one first DM per handle and per Instagram user ID, across athletes and coaches. On top of that:
   - every legacy PAD record blocks that step for that person;
   - legacy uncertain or conflict records also block later steps until a person resolves them.
@@ -41,9 +43,10 @@ This replaces the five Power Automate Desktop flows: athlete outflow, athlete fo
   - feedback or spam blocks;
   - please-wait, rate-limit, throttle or forbidden responses;
   - suspension or sentry block;
-  - any error the sender does not recognise.
+  - any error the sender does not recognise (fail closed);
+  - three network failures in a row (connection reset or timeout). A single network failure only stops that tick, and the next tick retries. If it happened during a send, that send stays `uncertain`.
 
-  While the file exists, the sender stops, and so do `worker.py` and `discovery.py` once patched. It stays until a person checks the account and runs `resume`. The sender and the follow/unfollow worker share `shared/account.lock`, so a DM and a follow action never run at the same moment.
+  While the file exists, the sender stops, and so do `worker.py` and `discovery.py` once patched. It stays until a person checks the account and runs `resume`. The sender and the follow/unfollow worker share `shared/account.lock`, so a DM and a follow action never run at the same moment. Discovery honours the halt but deliberately does **not** take the lock. Its runs last up to an hour of read-only profile lookups, and holding the lock that long would block DMs for the whole run.
 - **Coach follow-ups.** They stay off, even if switched on, until `coach_formulas_verified = true`. That waits for Vital's two formulas.
 
 ## Configuration (`config.toml`)
@@ -58,6 +61,10 @@ This replaces the five Power Automate Desktop flows: athlete outflow, athlete fo
 | Campaign switches | each campaign can be turned on or off |
 | Like | the 4th post, before first DMs only |
 | Dry run | on by default |
+
+## History and go-live gate
+
+Each log line is stored as its exact bytes, including CRLF and any BOM. The stored lines rebuild each file byte-for-byte, and this is checked against the file's SHA-256. `--live` is refused until all six logs are imported, every line has parsed, every file rebuilds exactly, and a Notion snapshot has been classified after the last import. `status` shows what is still blocking.
 
 ## Tests
 

@@ -31,13 +31,24 @@ TARGET_ERRORS = {
 }
 
 
+# The request never got a clear answer (connection dropped, timeout). Not an account
+# signal: stop this tick and try again later. Repeated transient failures escalate to a halt.
+TRANSIENT_ERRORS = {
+    "ClientConnectionError", "ClientRequestTimeout", "ClientIncompleteReadError",
+    "ConnectionError", "Timeout", "ConnectTimeout", "ReadTimeout", "ChunkedEncodingError",
+    "TimeoutError", "ConnectionResetError", "ConnectionRefusedError", "ConnectionAbortedError",
+}
+
+
 def classify(error):
-    """'target' for a prospect-specific failure, else 'halt' (unknown errors fail closed)."""
+    """'halt' (account), 'target' (one prospect), 'transient' (network); unknown errors -> 'halt'."""
     names = {cls.__name__ for cls in type(error).__mro__}
     if names & HALT_ERRORS:
         return "halt"
     if names & TARGET_ERRORS:
         return "target"
+    if names & TRANSIENT_ERRORS:
+        return "transient"
     return "halt"
 
 
