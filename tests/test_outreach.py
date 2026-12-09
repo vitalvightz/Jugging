@@ -709,7 +709,10 @@ def test_discovery_patch_honours_halt_but_does_not_take_the_account_lock():
 # --- browser client: response mapping only (no browser in tests) ---------------------
 def test_browser_api_errors_map_to_halt_target_or_transient():
     from outreach.browser import api_error
-    kind = lambda status, body: account.classify(api_error(status, body))
+
+    def kind(status, body):
+        return account.classify(api_error(status, body))
+
     assert kind(400, {"message": "checkpoint_required", "status": "fail"}) == "halt"
     assert kind(400, {"message": "challenge_required"}) == "halt"
     assert kind(403, {"message": "login_required"}) == "halt"
@@ -732,8 +735,12 @@ def test_browser_thread_json_feeds_the_existing_verification():
 
     class Client:
         user_id = "1"
-        def direct_thread_by_participants(self, ids): return {"thread": {"thread_id": "340"}}
-        def direct_thread(self, thread_id, amount=20): return thread
+
+        def direct_thread_by_participants(self, ids):
+            return {"thread": {"thread_id": "340"}}
+
+        def direct_thread(self, thread_id, amount=20):
+            return thread
 
     ig = Instagram(None, "/nonexistent-shared", client=Client())
     assert ig.reply_after_last_outbound(thread, "11").id == "m2"

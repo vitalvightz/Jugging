@@ -21,15 +21,33 @@ APP_ID = "936619743392459"  # Instagram web app ID, sent by instagram.com itself
 
 
 # Names match account.HALT_ERRORS / TARGET_ERRORS / TRANSIENT_ERRORS.
-class LoginRequired(Exception): pass
-class ChallengeRequired(Exception): pass
-class FeedbackRequired(Exception): pass
-class PleaseWaitFewMinutes(Exception): pass
-class ClientForbiddenError(Exception): pass
-class UserNotFound(Exception): pass
-class DirectMessageRequestsDisabled(Exception): pass
-class ClientConnectionError(Exception): pass
-class SendNotConfirmed(Exception): pass  # unknown -> halt (fail closed)
+class LoginRequired(Exception):
+    pass
+
+class ChallengeRequired(Exception):
+    pass
+
+class FeedbackRequired(Exception):
+    pass
+
+class PleaseWaitFewMinutes(Exception):
+    pass
+
+class ClientForbiddenError(Exception):
+    pass
+
+class UserNotFound(Exception):
+    pass
+
+class DirectMessageRequestsDisabled(Exception):
+    pass
+
+class ClientConnectionError(Exception):
+    pass
+
+class SendNotConfirmed(Exception):  # unknown -> halt (fail closed)
+    pass
+
 
 
 def api_error(status, body):
