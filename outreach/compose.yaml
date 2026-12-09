@@ -4,6 +4,7 @@ name: unlxck-outreach
 services:
   sender:
     image: unlxck-outreach:2.0
+    init: true             # xvfb-run hangs when it ends up as PID 1
     user: "${DEPLOY_UID:?}:${DEPLOY_GID:?}"
     env_file: .env
     working_dir: /app

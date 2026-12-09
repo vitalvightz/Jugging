@@ -4,9 +4,10 @@ WORKDIR /app
 COPY outreach/requirements.txt outreach/requirements.txt
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 # Chromium runs headed on a virtual screen (xvfb). x11vnc + noVNC are only used by login.sh.
-RUN pip install --no-cache-dir -r outreach/requirements.txt \
+# libatomic1 first: Playwright's bundled node needs it before `playwright install` can run.
+RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 xvfb x11vnc novnc websockify \
+ && pip install --no-cache-dir -r outreach/requirements.txt \
  && playwright install --with-deps chromium \
- && apt-get update && apt-get install -y --no-install-recommends xvfb x11vnc novnc websockify \
  && rm -rf /var/lib/apt/lists/*
 COPY tools/sync_notion_followups.py tools/notion_warm_review.json tools/
 COPY outreach/*.py outreach/config.toml outreach/login.sh outreach/
