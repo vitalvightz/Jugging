@@ -27,6 +27,7 @@ services:
   login:
     image: unlxck-outreach:2.0
     profiles: [login]
+    init: true
     user: "${DEPLOY_UID:?}:${DEPLOY_GID:?}"
     environment: {HOME: /tmp}
     volumes:

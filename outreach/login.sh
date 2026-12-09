@@ -9,5 +9,5 @@ sleep 1
 x11vnc -display :99 -localhost -forever -quiet -passwd "$PASS" >/dev/null 2>&1 &
 websockify --web /usr/share/novnc 6080 localhost:5900 >/dev/null 2>&1 &
 echo "Open http://localhost:6080/vnc.html (through the SSH tunnel). Screen password: $PASS"
-echo "Log in to Instagram there, including the 2FA code. This waits up to 15 minutes."
+echo "Log in to Instagram there (password, 2FA, any CAPTCHA). It finishes by itself once you are in; up to 15 minutes."
 exec python -m outreach.run login

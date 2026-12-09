@@ -11,6 +11,9 @@ so the campaign engine, journal, verification and recovery code are unchanged.
   account module classifies as a shared halt. Playwright is imported lazily.
 """
 import json
+import signal
+import sqlite3
+import subprocess
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -18,6 +21,10 @@ from types import SimpleNamespace
 
 WEB = "https://www.instagram.com"
 APP_ID = "936619743392459"  # Instagram web app ID, sent by instagram.com itself
+# Playwright's defaults mark the browser as automated (navigator.webdriver = true), which makes
+# Instagram's CAPTCHA fail however it is answered. Drop that flag.
+LAUNCH = {"ignore_default_args": ["--enable-automation"],
+          "args": ["--disable-dev-shm-usage", "--disable-blink-features=AutomationControlled"]}
 
 
 # Names match account.HALT_ERRORS / TARGET_ERRORS / TRANSIENT_ERRORS.
@@ -113,8 +120,7 @@ class BrowserClient:
             self._pw = sync_playwright().start()
             self._context = self._pw.chromium.launch_persistent_context(
                 str(self.profile_dir), headless=self.headless, locale="en-GB",
-                timezone_id="Europe/London", viewport={"width": 1280, "height": 860},
-                args=["--disable-dev-shm-usage"])
+                timezone_id="Europe/London", viewport={"width": 1280, "height": 860}, **LAUNCH)
             self._context.set_default_timeout(self.timeout_ms)
             self._page = self._context.pages[0] if self._context.pages else self._context.new_page()
             self._page.goto(WEB + "/", wait_until="domcontentloaded")
@@ -243,15 +249,42 @@ class BrowserClient:
         raise SendNotConfirmed(f"message to @{username} not visible in the thread after sending")
 
     def login(self, wait_minutes=15):
-        """Open the login page and wait for a person to log in (password + 2FA) on the shared screen."""
-        self._open()
-        page = self._page
-        if "/accounts/login" not in page.url:
-            page.goto(f"{WEB}/accounts/login/")
+        """A person logs in (password, 2FA, any CAPTCHA) on the shared screen.
+
+        The login browser is plain Chromium on the same profile, with no automation driver
+        attached at all, so Instagram sees an ordinary browser. Playwright only opens the
+        profile afterwards, to confirm the session.
+        """
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as pw:
+            executable = pw.chromium.executable_path
+        self.profile_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+        browser = subprocess.Popen([
+            executable, f"--user-data-dir={self.profile_dir}", "--no-first-run", "--no-default-browser-check",
+            "--lang=en-GB", "--window-position=0,0", "--window-size=1280,900", "--disable-dev-shm-usage",
+            f"{WEB}/accounts/login/"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         deadline = time.time() + wait_minutes * 60
-        while time.time() < deadline:
-            names = {c["name"]: c["value"] for c in self._context.cookies(WEB)}
-            if names.get("sessionid") and names.get("ds_user_id"):
-                return names["ds_user_id"]
-            page.wait_for_timeout(3000)
+        try:
+            while time.time() < deadline and browser.poll() is None and not self._has_session_cookie():
+                time.sleep(5)
+            time.sleep(5)  # let the browser finish the post-login redirects
+        finally:
+            if browser.poll() is None:
+                browser.send_signal(signal.SIGTERM)  # a clean exit writes the cookies to disk
+                browser.wait(timeout=30)
+        for cookie in self.page.context.cookies(WEB):
+            if cookie["name"] == "ds_user_id":
+                return cookie["value"]
         raise LoginRequired("no login within the time allowed")
+
+    def _has_session_cookie(self):
+        for path in (self.profile_dir / "Default" / "Network" / "Cookies", self.profile_dir / "Default" / "Cookies"):
+            if path.exists():
+                try:
+                    with sqlite3.connect(f"file:{path}?mode=ro&immutable=1", uri=True) as db:
+                        if db.execute("SELECT 1 FROM cookies WHERE host_key LIKE '%instagram.com' "
+                                      "AND name = 'sessionid'").fetchone():
+                            return True
+                except sqlite3.Error:
+                    pass
+        return False
