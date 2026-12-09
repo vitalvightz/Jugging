@@ -1,0 +1,453 @@
+"""UNLXCK outreach sender: one DM per tick, highest-priority due prospect first.
+
+    python -m outreach.run plan                 # read-only: what would be sent now
+    python -m outreach.run loop --live          # the container's long-running loop
+    python -m outreach.run status | reconcile | halt REASON | resume | suppress HANDLE REASON
+    python -m outreach.run import-history | snapshot | resolve-send ID sent|not_sent | release ...
+
+Order of one send: Notion re-fetch and eligibility -> legacy and journal checks ->
+Instagram user ID and thread (reply detection) -> optional like -> reserve -> send ->
+read the message ID back in that user's thread -> Notion PATCH -> read-back.
+"""
+import argparse
+import json
+import random
+import sys
+import time
+import tomllib
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from . import account, history, journal
+from .account import Halted, account_lock, classify, write_halt
+from .campaigns import CAMPAIGNS, HANDLE_FIELD, TERMINAL, Skip, profile_handle, snapshot
+from .notion import Notion, page_id as norm_page, sync, text as prop_text
+
+HERE = Path(__file__).resolve().parent
+
+
+def load_config(path=HERE / "config.toml"):
+    with open(path, "rb") as handle:
+        return tomllib.load(handle)
+
+
+class Runner:
+    def __init__(self, config, db, notion, instagram=None, clock=None, rng=None, log=print, live=False):
+        self.config, self.db, self.notion, self.ig = config, db, notion, instagram
+        self.clock = clock or (lambda: datetime.now(timezone.utc))
+        self.rng = rng or random.Random()
+        self.log, self.live = log, live
+        self.zone = ZoneInfo(config.get("timezone", "Europe/London"))
+        self.shared = config["paths"]["shared"]
+        self.ig_checks = 0
+        history.setup(db)
+
+    # --- account safety ---------------------------------------------------------
+    def halt(self, reason):
+        write_halt(self.shared, reason, "outreach")
+        journal.account_event(self.db, "halt", reason, self.clock())
+        self.log(f"HALT: {reason}. All Instagram jobs stop until `resume`.")
+
+    def failure(self, error, what):
+        """Shared halt for account problems; prospect problems are only logged."""
+        name = type(error).__name__
+        if classify(error) == "halt":
+            self.halt(f"{name} during {what}")
+            return "halt"
+        self.log(f"skip: {what}: {name}")
+        return "skip"
+
+    # --- queue ------------------------------------------------------------------
+    def refresh_suppression(self):
+        now = self.clock()
+        with journal.tx(self.db):
+            self.db.execute("DELETE FROM suppression WHERE source='notion_stage'")
+        for source, (field, stages) in TERMINAL.items():
+            query = {"or": [{"property": field, "select": {"equals": s}} for s in stages]}
+            for item in self.notion.query(self.config["notion"][source], query):
+                stage = prop_text(item["properties"], field)
+                keys = [f"page:{norm_page(item['id'])}"]
+                try:
+                    keys.append(f"handle:{profile_handle(item['properties'], HANDLE_FIELD[source])}")
+                except Skip:
+                    pass
+                for key in keys:
+                    journal.suppress(self.db, key, f"{source} stage {stage}", "notion_stage", now)
+
+    def candidates(self, campaign):
+        now, rows, seen = self.clock(), [], {}
+        for item in self.notion.query(self.config["notion"][campaign.source], campaign.query):
+            try:
+                _, handle, _ = campaign.eligible(item, now, self.config)
+            except Skip:
+                continue
+            rows.append(item)
+            seen[handle] = seen.get(handle, 0) + 1
+        # As the PAD exports did: a handle on two queued pages is skipped entirely.
+        rows = [r for r in rows if seen[campaign.eligible(r, now, self.config)[1]] == 1]
+        return sorted(rows, key=campaign.sort_key)
+
+    def enabled(self):
+        flags = self.config["campaigns"]
+        return [CAMPAIGNS[n] for n in self.config["priority"] if flags.get(n)]
+
+    def blocked(self, campaign, pid, handle, step, user_id=None):
+        return (history.legacy_block(self.db, campaign.name, pid, handle, step)
+                or journal.live_block(self.db, campaign.name, pid, step, handle, user_id))
+
+    # --- one tick ---------------------------------------------------------------
+    def tick(self):
+        """Send at most one message. Returns 'sent', 'idle', 'wait', 'halt' or 'busy'."""
+        if account.read_halt(self.shared):
+            return "halt"
+        if self.live:
+            self.apply_pending()
+        self.ig_checks = 0
+        now = self.clock()
+        reason = journal.quota_block(self.db, self.config, now, self.zone)
+        if reason:
+            self.log(f"wait: {reason}")
+            return "wait"
+        self.refresh_suppression()
+        for campaign in self.enabled():
+            for item in self.candidates(campaign):
+                result = self.try_send(campaign, item)
+                if result in ("sent", "halt", "busy"):
+                    return result
+                if self.ig_checks >= self.config.get("max_checks_per_tick", 5):
+                    return "idle"  # bounded Instagram reads per tick; the rest wait for the next one
+        return "idle"
+
+    def try_send(self, campaign, item):
+        pid, now = norm_page(item["id"]), self.clock()
+        try:
+            fresh = self.notion.get(pid)
+            step, handle, text = campaign.eligible(fresh, now, self.config)
+        except Skip as why:
+            self.log(f"skip {campaign.name} {pid}: {why}")
+            return "skip"
+        reason = self.blocked(campaign, pid, handle, step)
+        if reason:
+            self.log(f"skip {campaign.name} @{handle} step {step}: {reason}")
+            return "skip"
+        if not self.live:
+            self.log(f"PLAN {campaign.name} step {step} -> @{handle} ({len(text)} chars)")
+            return "planned"
+        try:
+            with account_lock(self.shared, timeout=0):
+                result, send_id = self._instagram(campaign, pid, handle, step, text)
+        except TimeoutError:
+            self.log("busy: the follow/unfollow worker or discovery holds the account")
+            return "busy"
+        except Halted as why:
+            self.log(str(why))
+            return "halt"
+        if send_id:
+            self.apply_notion(send_id)
+        return result
+
+    def _instagram(self, campaign, pid, handle, step, text):
+        now = self.clock()
+        self.ig_checks += 1
+        try:
+            user_id = self.ig.resolve(handle)
+        except Halted:
+            raise
+        except Exception as error:
+            result = self.failure(error, f"resolving @{handle}")
+            if result == "skip":
+                journal.hold(self.db, campaign.name, pid, step, handle, f"profile unavailable ({type(error).__name__})", now)
+            return result, None
+        known = journal.known_user_id(self.db, pid, handle)
+        if known and known != user_id:
+            journal.hold(self.db, campaign.name, pid, step, handle, "Instagram user ID changed", now)
+            self.log(f"skip @{handle}: Instagram user ID changed")
+            return "skip", None
+        reason = self.blocked(campaign, pid, handle, step, user_id)
+        if reason:
+            self.log(f"skip @{handle}: {reason}")
+            return "skip", None
+        try:
+            thread = self.ig.thread(user_id)
+            pending = self.ig.pending_from(user_id)
+        except Halted:
+            raise
+        except Exception as error:
+            return self.failure(error, f"reading the thread with @{handle}"), None
+        reply = None
+        if pending is not None:
+            reply = max(pending.messages, key=lambda m: m.timestamp)
+        elif thread is not None:
+            reply = self.ig.reply_after_last_outbound(thread, user_id)
+        if reply is not None:
+            if str(reply.user_id) == str(user_id):
+                self.record_reply(campaign, pid, handle, user_id, step, reply)
+            return "skip", None
+        if step == 0 and thread is not None and thread.messages:
+            journal.hold(self.db, campaign.name, pid, step, handle, "an earlier conversation exists", now)
+            self.log(f"skip @{handle}: an earlier conversation exists")
+            return "skip", None
+        if step > 0 and thread is None:
+            journal.hold(self.db, campaign.name, pid, step, handle, "no earlier thread found", now)
+            self.log(f"skip @{handle}: no earlier thread found for a follow-up")
+            return "skip", None
+        if campaign.first and self.config.get("like_first_dms"):
+            try:
+                media = self.ig.like_fourth_post(user_id)
+                if media:
+                    with journal.tx(self.db):
+                        self.db.execute("INSERT OR IGNORE INTO likes VALUES (?,?,?)",
+                                        (str(media), handle, journal.iso(now)))
+            except Halted:
+                raise
+            except Exception as error:
+                if self.failure(error, f"liking @{handle}") == "halt":
+                    return "halt", None
+        try:
+            send_id = journal.reserve(
+                self.db, campaign.name, pid, step, handle, user_id, text, now,
+                extra_check=lambda: history.legacy_block(self.db, campaign.name, pid, handle, step))
+        except (ValueError, journal.sqlite3.IntegrityError) as why:
+            self.log(f"skip @{handle}: reservation refused: {why}")
+            return "skip", None
+        journal.update(self.db, send_id, now, status="attempted")
+        gap = self.rng.uniform(*self.config["gap_minutes"])
+        with journal.tx(self.db):
+            journal.meta(self.db, "next_send_at", (now + timedelta(minutes=gap)).isoformat())
+            if not journal.meta(self.db, "first_live_day"):
+                journal.meta(self.db, "first_live_day", now.astimezone(self.zone).date().isoformat())
+        try:
+            message = self.ig.send(user_id, text)
+        except Halted:
+            # The halt check runs before the request is made, so nothing was sent.
+            journal.update(self.db, send_id, self.clock(), status="resolved_not_sent",
+                           note="account halted before the send request")
+            raise
+        except Exception as error:
+            journal.update(self.db, send_id, self.clock(), status="uncertain",
+                           note=f"send raised {type(error).__name__}")
+            return self.failure(error, f"sending to @{handle}"), None
+        sent_at = message.timestamp if message.timestamp.tzinfo else message.timestamp.replace(tzinfo=timezone.utc)
+        journal.update(self.db, send_id, self.clock(), status="api_accepted", message_id=str(message.id),
+                       thread_id=str(message.thread_id or ""), sent_at=journal.iso(sent_at))
+        try:
+            found = self.ig.find_sent(user_id, text, now, message_id=str(message.id),
+                                      thread_id=message.thread_id)
+        except Halted:
+            raise
+        except Exception as error:  # row stays api_accepted; `reconcile` checks it later
+            return self.failure(error, f"verifying the message to @{handle}"), None
+        if not found:
+            journal.update(self.db, send_id, self.clock(), status="uncertain",
+                           note="message ID not found in the recipient's thread")
+            self.log(f"UNCERTAIN @{handle}: accepted by Instagram but not found in the thread")
+            return "sent", None
+        journal.update(self.db, send_id, self.clock(), status="verified", thread_id=str(found[0].id))
+        self.log(f"sent {campaign.name} step {step} -> @{handle} (message {message.id})")
+        return "sent", send_id
+
+    # --- replies ----------------------------------------------------------------
+    def record_reply(self, campaign, pid, handle, user_id, step, message):
+        now = self.clock()
+        at = message.timestamp if message.timestamp.tzinfo else message.timestamp.replace(tzinfo=timezone.utc)
+        journal.record_reply(self.db, str(message.id), pid, handle, user_id, campaign.name, step,
+                             journal.iso(at), now)
+        journal.hold(self.db, campaign.name, pid, step, handle, "recipient replied", now)
+        self.log(f"reply from @{handle}: {campaign.name} step {step} held")
+        self.note_reply(str(message.id))
+
+    def note_reply(self, message_id):
+        """Idempotent Notes marker; never changes the stage (the sync owns reply milestones)."""
+        row = self.db.execute("SELECT * FROM replies WHERE message_id=?", (message_id,)).fetchone()
+        if row is None or row["notion_noted_at"]:
+            return
+        page = self.notion.get(row["page_id"])
+        notes = sync.plain(page["properties"], "Notes")
+        if f"msg {message_id}" not in notes:
+            marker = (f"[outreach] Instagram reply detected {row['message_at'][:10]} (msg {message_id}); "
+                      f"{row['campaign']} step {row['step']} held.")
+            previous = journal.dumps(snapshot(page["properties"], ["Notes"]))
+            with journal.tx(self.db):
+                self.db.execute("UPDATE replies SET crm_previous_values=? WHERE message_id=?",
+                                (previous, message_id))
+            self.notion.patch(row["page_id"], {"Notes": sync.rich(notes + ("\n" if notes else "") + marker)})
+        with journal.tx(self.db):
+            self.db.execute("UPDATE replies SET notion_noted_at=? WHERE message_id=?",
+                            (journal.iso(self.clock()), message_id))
+
+    # --- Notion -----------------------------------------------------------------
+    def apply_pending(self):
+        for (send_id,) in self.db.execute("SELECT id FROM sends WHERE status='verified' AND "
+                                          "notion_applied_at IS NULL").fetchall():
+            self.apply_notion(send_id)
+        for (message_id,) in self.db.execute("SELECT message_id FROM replies WHERE "
+                                             "notion_noted_at IS NULL").fetchall():
+            self.note_reply(message_id)
+
+    def apply_notion(self, send_id):
+        row = self.db.execute("SELECT * FROM sends WHERE id=?", (send_id,)).fetchone()
+        if row["status"] != "verified" or row["notion_applied_at"]:
+            return False
+        campaign, now = CAMPAIGNS[row["campaign"]], self.clock()
+        sent_at = datetime.fromisoformat(row["sent_at"] or row["reserved_at"])
+        props = self.notion.get(row["page_id"])["properties"]
+        if not campaign.applied(props, row["step"], sent_at):
+            if not campaign.can_apply(props, row["step"]):
+                journal.update(self.db, send_id, now, note="HOLD: Notion changed after the send; update it by hand")
+                self.log(f"Notion HOLD for send {send_id}: page changed after the send")
+                return False
+            patch = campaign.patch(row["step"], sent_at)
+            if not row["crm_previous_values"]:  # first attempt only: the true pre-send values
+                journal.update(self.db, send_id, now, crm_previous_values=journal.dumps(snapshot(props, patch)))
+            self.notion.patch(row["page_id"], patch)
+            props = self.notion.get(row["page_id"])["properties"]
+            if not campaign.applied(props, row["step"], sent_at):
+                journal.update(self.db, send_id, now, note="Notion read-back did not match")
+                return False
+        journal.update(self.db, send_id, self.clock(), notion_applied_at=journal.iso(self.clock()))
+        return True
+
+    # --- crash recovery -----------------------------------------------------------
+    def reconcile(self):
+        """Look for uncertain sends in their threads. Found -> verified. Never resends."""
+        done = 0
+        rows = self.db.execute("SELECT * FROM sends WHERE status IN ('uncertain','api_accepted') "
+                               "AND user_id IS NOT NULL").fetchall()
+        for row in rows:
+            claimed = {r[0] for r in self.db.execute("SELECT message_id FROM sends WHERE message_id IS NOT NULL "
+                                                     "AND id != ?", (row["id"],))}
+            try:
+                with account_lock(self.shared, timeout=60):
+                    found = self.ig.find_sent(row["user_id"], row["text"], datetime.fromisoformat(row["reserved_at"]),
+                                              exclude_ids=claimed, message_id=row["message_id"])
+            except Halted:
+                raise
+            except Exception as error:
+                if self.failure(error, f"reconciling send {row['id']}") == "halt":
+                    break
+                continue
+            if found:
+                thread, message = found
+                stamp = message.timestamp if message.timestamp.tzinfo else message.timestamp.replace(tzinfo=timezone.utc)
+                journal.update(self.db, row["id"], self.clock(), status="verified", message_id=str(message.id),
+                               thread_id=str(thread.id), sent_at=journal.iso(stamp),
+                               note=(row["note"] or "") + "; verified by reconcile")
+                self.apply_notion(row["id"])
+                done += 1
+        return done
+
+
+# --- CLI ------------------------------------------------------------------------------
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--config", default=str(HERE / "config.toml"))
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("plan")
+    for name in ("loop", "tick"):
+        sub.add_parser(name).add_argument("--live", action="store_true")
+    for name in ("status", "reconcile", "resume", "import-history", "snapshot", "login"):
+        sub.add_parser(name)
+    sub.add_parser("halt").add_argument("reason")
+    p = sub.add_parser("suppress")
+    p.add_argument("handle")
+    p.add_argument("reason")
+    p = sub.add_parser("release")
+    p.add_argument("campaign")
+    p.add_argument("page_id")
+    p.add_argument("step", type=int)
+    p = sub.add_parser("resolve-send")
+    p.add_argument("send_id", type=int)
+    p.add_argument("outcome", choices=("sent", "not_sent"))
+    p.add_argument("--message-id")
+    p = sub.add_parser("resolve-legacy")
+    p.add_argument("campaign")
+    p.add_argument("value")
+    p.add_argument("step", type=int)
+    p.add_argument("sent_at")
+    p.add_argument("note")
+    args = parser.parse_args(argv)
+
+    config = load_config(args.config)
+    data, shared = Path(config["paths"]["data"]), config["paths"]["shared"]
+    db = journal.connect(data / "journal.db")
+    now = datetime.now(timezone.utc)
+    live = getattr(args, "live", False)
+    if live and config.get("dry_run", True):
+        parser.error('--live needs dry_run = false in config.toml')
+    if live and not journal.meta(db, "history_reconciled_at"):
+        parser.error("import-history and snapshot must run before live sending")
+
+    def instagram():
+        from .instagram import Instagram
+        return Instagram(data / "session.json", shared)
+
+    if args.cmd == "login":
+        from getpass import getpass
+        from instagrapi import Client
+        client = Client()
+        code = input("2FA code (blank if none): ").strip()
+        client.login(config["instagram_username"], getpass("Instagram password: "), verification_code=code)
+        client.dump_settings(data / "session.json")
+        print("Session saved. Run `resume` if the account was halted.")
+    elif args.cmd == "status":
+        print(json.dumps({"halt": account.read_halt(shared), **journal.status_summary(db),
+                          "history_reconciled_at": journal.meta(db, "history_reconciled_at")}, indent=2))
+    elif args.cmd == "halt":
+        Runner(config, db, None).halt(args.reason)
+    elif args.cmd == "resume":
+        print("halt cleared" if account.clear_halt(shared) else "no halt was set")
+    elif args.cmd == "suppress":
+        journal.suppress(db, f"handle:{args.handle.lower().lstrip('@')}", args.reason, "manual", now)
+    elif args.cmd == "release":
+        with journal.tx(db):
+            db.execute("UPDATE holds SET released_at=? WHERE campaign=? AND page_id=? AND step=? "
+                       "AND released_at IS NULL", (journal.iso(now), args.campaign, norm_page(args.page_id), args.step))
+    elif args.cmd == "resolve-send":
+        fields = {"status": "resolved_not_sent"} if args.outcome == "not_sent" else {
+            "status": "verified", "message_id": args.message_id, "note": "resolved as sent by a person"}
+        if args.outcome == "sent" and not args.message_id:
+            parser.error("--message-id is required to resolve as sent")
+        journal.update(db, args.send_id, now, **fields)
+        if args.outcome == "sent":
+            Runner(config, db, Notion()).apply_notion(args.send_id)
+    elif args.cmd == "resolve-legacy":
+        print(history.resolve_sent(db, args.campaign, args.value, args.step, args.sent_at, args.note), "row(s)")
+    elif args.cmd == "import-history":
+        print(json.dumps(history.import_logs(db, Path(config["paths"]["legacy_logs"]), now), indent=2))
+    elif args.cmd == "snapshot":
+        print(history.snapshot_notion(db, Notion(), config, now), "Notion pages")
+        print(json.dumps(history.classify(db), indent=2))
+    elif args.cmd == "plan":
+        runner = Runner(config, db, Notion())
+        runner.refresh_suppression()
+        for campaign in runner.enabled():
+            for item in runner.candidates(campaign):
+                runner.try_send(campaign, item)
+    elif args.cmd == "reconcile":
+        print(Runner(config, db, Notion(), instagram()).reconcile(), "send(s) verified")
+    else:
+        journal.recover(db, now)
+        runner = Runner(config, db, Notion(), instagram() if live else None, live=live)
+        if live:
+            try:
+                print(runner.reconcile(), "uncertain send(s) verified by reconcile", flush=True)
+            except Exception as error:  # halted or offline: the ticks below handle it
+                print(f"reconcile skipped: {type(error).__name__}: {error}", flush=True)
+        while True:
+            try:
+                result = runner.tick()
+            except Halted as why:
+                result = str(why)
+            except Exception as error:  # e.g. Notion outage: never leave a row looking in-flight
+                journal.recover(db, datetime.now(timezone.utc))
+                result = f"error: {type(error).__name__}: {error}"
+            print(datetime.now(timezone.utc).isoformat(timespec="seconds"), result, flush=True)
+            if args.cmd == "tick":
+                break
+            time.sleep(60 if result in ("sent", "busy") else 300)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,31 @@
+# UNLXCK outreach sender configuration. Any Instagram restriction overrides these numbers.
+dry_run = true                      # true: read Notion and print the plan; no Instagram calls, no writes
+instagram_username = "unlxckperformance"
+timezone = "Europe/London"
+window = ["09:00", "21:00"]         # local send window
+gap_minutes = [3, 8]                # random gap between sends
+max_per_hour = 8
+# [first day of level, daily cap] shared by all five campaigns. After any account
+# warning the cap is held at the last level that had no warning.
+ramp = [[1, 40], [4, 55], [8, 75]]
+# Highest priority first.
+priority = ["athlete_warm_3b", "athlete_cold_followup", "coach_followup", "athlete_first", "coach_first"]
+like_first_dms = true               # like the 4th post before a first DM; never blocks the DM
+athlete_followup_2_auto = true      # decision 6 (manual check before follow-up 2) is still open
+coach_formulas_verified = false     # coach follow-ups stay off until Vital's formulas are verified
+
+[campaigns]                         # switch each campaign on or off
+athlete_warm_3b = true
+athlete_cold_followup = true
+coach_followup = false
+athlete_first = true
+coach_first = true
+
+[paths]
+data = "/data"                      # journal.db and session.json (this project only)
+shared = "/shared"                  # account.halt and account.lock, shared with worker.py and discovery.py
+legacy_logs = "/data/legacy-logs"   # read-only copies of the six PAD-era logs
+
+[notion]
+athletes = "08d8b476129a42b0b980102b08ce4bd8"
+coaches = "418d6e718d27816c98fb000b08e2fb0b"

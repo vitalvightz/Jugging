@@ -1,0 +1,44 @@
+--- a/worker.py
++++ b/worker.py
+@@ -7,6 +7,7 @@
+ 
+ from filelock import FileLock, Timeout
+ 
++from account_halt import account_halted, account_lock, halt_on_account_error
+ from actions import (
+     CONFIG, LIMITS, ROOT, connect, count_today, day_start,
+     eligible_follows, eligible_unfollows, record_acceptance,
+@@ -133,6 +134,7 @@
+         check_private(db, client, now)
+     except Exception as error:
+         print(f'Private verification failed: {type(error).__name__}: {error}')
++        halt_on_account_error(error, 'worker')
+         return
+ 
+     ready_at = db.execute('SELECT next_action_at FROM worker_state WHERE id=1').fetchone()[0]
+@@ -155,6 +157,7 @@
+             with db:
+                 db.execute("UPDATE athletes SET status='manual_review' WHERE user_id=?", (uid,))
+         print(f'Lookup failed for @{username}: {type(error).__name__}: {error}')
++        halt_on_account_error(error, 'worker')
+         return
+ 
+     if action == 'follow':
+@@ -228,7 +231,16 @@
+                 setup(db)
+                 now = int(time.time())
+                 if args.live:
+-                    live_run(db, now)
++                    if account_halted():
++                        return
++                    try:
++                        with account_lock():
++                            live_run(db, now)
++                    except Timeout:
++                        print('Instagram account busy (DM sender). Skipping.')
++                    except Exception as error:
++                        halt_on_account_error(error, 'worker')
++                        raise
+                 else:
+                     preview(db, now)
+             finally:

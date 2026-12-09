@@ -1,0 +1,96 @@
+"""instagrapi wrapper: resolve, read the thread, detect replies, like, send and verify.
+
+instagrapi is imported lazily so tests and dry runs never need it or a session.
+Every call checks the shared halt file first.
+"""
+from datetime import timedelta, timezone
+from pathlib import Path
+
+from .account import check_halt
+
+
+def utc(value):
+    return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
+
+
+class Instagram:
+    def __init__(self, session_path, shared, client=None):
+        self.shared = shared
+        if client is None:
+            from instagrapi import Client
+            client = Client()
+            client.delay_range = [1, 3]
+            client.load_settings(Path(session_path))
+        self.client = client
+
+    def _call(self, name, *args, **kwargs):
+        check_halt(self.shared)
+        return getattr(self.client, name)(*args, **kwargs)
+
+    @property
+    def me(self):
+        return str(self.client.user_id)
+
+    def resolve(self, handle):
+        return str(self._call("user_id_from_username", handle))
+
+    def thread(self, user_id):
+        """The one-to-one thread with this user, or None when none exists."""
+        found = self._call("direct_thread_by_participants", [int(user_id)])
+        thread_id = ((found or {}).get("thread") or {}).get("thread_id")
+        if not thread_id:
+            return None
+        return self._call("direct_thread", int(thread_id), amount=20)
+
+    def pending_from(self, user_id):
+        """Any message request from this user waiting in the requests folder."""
+        for thread in self._call("direct_pending_inbox", 20):
+            if [str(u.pk) for u in thread.users] == [str(user_id)] and thread.messages:
+                return thread
+        return None
+
+    def reply_after_last_outbound(self, thread, user_id):
+        """Newest message from the recipient sent after our newest message, if any."""
+        ours = [utc(m.timestamp) for m in thread.messages if self._ours(m)]
+        last_ours = max(ours) if ours else None
+        theirs = [m for m in thread.messages if str(m.user_id) == str(user_id)
+                  and (last_ours is None or utc(m.timestamp) > last_ours)]
+        return max(theirs, key=lambda m: m.timestamp) if theirs else None
+
+    @staticmethod
+    def body(message):
+        """Text of a plain message, or of a link message (copy containing a URL is sent as a link)."""
+        return (message.text or (message.link.text if getattr(message, "link", None) else "") or "").strip()
+
+    def _ours(self, message):
+        return bool(message.is_sent_by_viewer) or str(message.user_id) == self.me
+
+    def like_fourth_post(self, user_id):
+        medias = self._call("user_medias", user_id, 4)
+        if len(medias) < 4:
+            return None
+        self._call("media_like", medias[3].id)
+        return medias[3].id
+
+    def send(self, user_id, text):
+        return self._call("direct_send", text, user_ids=[int(user_id)])
+
+    def find_sent(self, user_id, text, after, exclude_ids=(), message_id=None, thread_id=None):
+        """Return our message in this user's one-to-one thread, or None.
+
+        With message_id: that exact ID must be in the thread, from us, with our text.
+        Without it (crash recovery): one message from us with exactly this text, sent
+        after the reservation, whose ID is not already claimed by another journal row.
+        """
+        thread = self.thread(user_id)
+        if thread is None or [str(u.pk) for u in thread.users] != [str(user_id)]:
+            return None
+        if thread_id and str(thread.id) != str(thread_id):
+            return None
+        floor = utc(after) - timedelta(seconds=60)  # allow small clock skew
+        matches = [m for m in thread.messages if self._ours(m) and self.body(m) == text.strip()
+                   and utc(m.timestamp) >= floor and str(m.id) not in exclude_ids
+                   and (message_id is None or str(m.id) == str(message_id))]
+        if len(matches) != 1:
+            return None
+        return thread, matches[0]

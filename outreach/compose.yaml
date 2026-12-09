@@ -1,0 +1,19 @@
+# Separate compose project; does not touch unlxck-instagram or unlxck-backend.
+# Deploy dir layout (e.g. ~/unlxck-outreach): compose.yaml, config.toml, .env (NOTION_TOKEN), data/
+name: unlxck-outreach
+services:
+  sender:
+    image: unlxck-outreach:1.0
+    user: "${DEPLOY_UID:?}:${DEPLOY_GID:?}"
+    env_file: .env
+    working_dir: /app
+    volumes:
+      - ./data:/data                                  # journal.db, session.json, legacy-logs/
+      - ${INSTAGRAM_DIR:?}/shared:/shared             # account.halt + account.lock shared with worker/discovery
+      - ./config.toml:/app/outreach/config.toml:ro
+    # Dry run until go-live: set OUTREACH_LIVE=--live in .env AND dry_run = false in config.toml.
+    command: sh -c "python -m outreach.run loop $${OUTREACH_LIVE:-}"
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "5"}
