@@ -350,6 +350,7 @@ def main(argv=None):
         sub.add_parser(name).add_argument("--live", action="store_true")
     for name in ("status", "resume", "import-history", "snapshot", "login"):
         sub.add_parser(name)
+    sub.add_parser("probe", help="read-only Instagram check: resolve, thread, requests").add_argument("handle")
     write_help = "also write the result to Notion (needs dry_run = false)"
     sub.add_parser("reconcile").add_argument("--write", action="store_true", help=write_help)
     sub.add_parser("halt").add_argument("reason")
@@ -386,16 +387,34 @@ def main(argv=None):
 
     def instagram():
         from .instagram import Instagram
-        return Instagram(data / "session.json", shared)
+        return Instagram(data / "browser-profile", shared, username=config["instagram_username"])
 
     if args.cmd == "login":
-        from getpass import getpass
-        from instagrapi import Client
-        client = Client()
-        code = input("2FA code (blank if none): ").strip()
-        client.login(config["instagram_username"], getpass("Instagram password: "), verification_code=code)
-        client.dump_settings(data / "session.json")
-        print("Session saved. Run `resume` if the account was halted.")
+        # Run through outreach/login.sh: a person logs in (password + 2FA) on the shared screen.
+        client = instagram().client
+        try:
+            user_id = client.login()
+            who = client._api(f"/api/v1/users/{user_id}/info/")["user"]["username"]
+        finally:
+            client.close()
+        if who.lower() != config["instagram_username"].lower():
+            print(f"Logged in as @{who}, expected @{config['instagram_username']}: not used.")
+            return 1
+        print(f"Logged in as @{who}. Browser profile saved. Run `resume` if the account was halted.")
+    elif args.cmd == "probe":
+        ig = instagram()
+        try:
+            with account_lock(shared, timeout=60):
+                handle = args.handle.lower().lstrip("@")
+                user_id = ig.resolve(handle)
+                thread = ig.thread(user_id)
+                pending = ig.pending_from(user_id)
+                print(json.dumps({"me": ig.me, "handle": handle, "user_id": user_id,
+                                  "thread_messages": len(thread.messages) if thread else None,
+                                  "from_us": sum(ig._ours(m) for m in thread.messages) if thread else 0,
+                                  "pending_request": pending is not None}, indent=2))
+        finally:
+            ig.close()
     elif args.cmd == "status":
         print(json.dumps({"halt": account.read_halt(shared), **journal.status_summary(db),
                           "history_reconciled_at": journal.meta(db, "history_reconciled_at"),
@@ -444,6 +463,8 @@ def main(argv=None):
             except Exception as error:  # e.g. Notion outage: never leave a row looking in-flight
                 journal.recover(db, datetime.now(timezone.utc))
                 result = f"error: {type(error).__name__}: {error}"
+            if runner.ig is not None:
+                runner.ig.close()  # the browser only runs while a tick needs it
             print(datetime.now(timezone.utc).isoformat(timespec="seconds"), result, flush=True)
             if args.cmd == "tick":
                 break

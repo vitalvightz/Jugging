@@ -7,7 +7,9 @@ This replaces the five Power Automate Desktop flows: athlete outflow, athlete fo
 | `run.py` | CLI and runner: one DM per tick, with priority, quotas, reply checks, the send, verification and the Notion write |
 | `journal.py` | SQLite journal, crash recovery, quotas, holds, replies, suppression |
 | `campaigns.py` | The five campaigns: Notion queue, eligibility, copy, CRM write. Ported from the PAD flows; reuses `tools/sync_notion_followups.py` |
-| `instagram.py` | instagrapi wrapper: resolve, thread read, pending requests, like, send, verify |
+| `instagram.py` | Instagram access: resolve, thread read, pending requests, like, send, verify |
+| `browser.py` | Chromium client behind `instagram.py`: own persistent profile, web JSON reads, UI send/like, halts on login/challenge pages |
+| `login.sh` | manual login (password + 2FA) on a noVNC screen reached through an SSH tunnel |
 | `account.py` | Shared halt file and account lock, plus error classification (prospect vs account) |
 | `history.py` | Imports the six PAD logs byte-for-byte, takes a Notion snapshot and classifies legacy records |
 | `vps-patch/` | `account_halt.py` plus `worker.py.patch` and `discovery.py.patch` for `~/unlxck-instagram` (not applied) |
@@ -89,7 +91,7 @@ OUTREACH_LEGACY_LOGS=/path/to/logs python -m pytest tests/test_outreach.py -k re
    - `docker compose run --rm sender python -m outreach.run import-history`
    - `docker compose run --rm sender python -m outreach.run snapshot` (read-only Notion)
    - Review the `uncertain` and `conflict` counts with Vital.
-6. **Log in.** `docker compose run --rm -it sender python -m outreach.run login`. Vital enters the password and the 2FA code.
+6. **Log in (and re-login whenever needed).** On the VPS: `docker compose --profile login run --rm --service-ports login`. On the laptop: `ssh -L 6080:127.0.0.1:6080 unlxck-deploy@<vps>`, open http://localhost:6080/vnc.html, enter the screen password the command printed, then log in to Instagram with the 2FA code. The profile lives in `data/browser-profile/` (mode 700) and is separate from `~/unlxck-instagram/session.json`. Check with a read-only probe: `docker compose run --rm sender xvfb-run -a python -m outreach.run probe <handle>`.
 7. **Patch the worker.**
    - Copy `vps-patch/account_halt.py` into `~/unlxck-instagram/`.
    - Run `patch -p1 < worker.py.patch` and `patch -p1 < discovery.py.patch`. The patches add halt checks and the account lock only.
