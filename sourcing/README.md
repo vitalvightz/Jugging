@@ -1,63 +1,63 @@
-# Coach sourcing
+# Coach and athlete sourcing
 
-Replaces the manual coach research that filled the **UNLXCK OS — Coaches CRM** in Notion.
-Each run finds coaches, checks them with OpenAI web search, removes anyone UNLXCK already has,
-and adds the qualified ones to the CRM for a quick human approval. The live outreach sender
-(`outreach/`) then messages approved coaches exactly as before.
+Replaces the manual prospect research for the **Coaches CRM** (50 qualified coaches a day) and the
+**Outreach Dashboard** (25 qualified adult combat athletes a day), within a hard £20 a month API cap.
+It is a separate compose project: it never touches the sender, the follow/unfollow worker or discovery.
 
-## Flow
+## How it finds and checks people
 
-1. **Discover**: OpenAI Responses API with the `web_search` tool runs one search per
-   sport x location x template (`config.toml`), least recently used first, and returns up to 10
-   coaches with an Instagram handle and the page that showed it.
-2. **De-duplicate** (before spending a research call): the handle is skipped if it is in
-   - the Coaches CRM, any status (so Not Interested coaches never come back),
-   - the athlete CRM,
-   - the sender's journal (`sends` and `suppression`), read-only,
-   - `sourcing.db` (rejected less than `recheck_rejected_after_days` ago, or already added),
-   - or the coach's name is already in the Coaches CRM.
-3. **Qualify**: a second web-search call returns strict JSON: handle proof, country, city, sport,
-   role, proof of competitive fighters with a date, last activity date, decision-maker, red flags,
-   confidence. The model researches; **code decides** (`research.decide`). A coach passes only if
-   - the country is in `countries` (UK plus English-speaking countries),
-   - sport and role are known, and they are a decision maker,
-   - the handle proof and competitive proof URLs came back from the web search (not invented),
-   - competitive proof is under `evidence_max_age_days` old and activity under `activity_max_age_days`,
-   - there are no red flags (memorial account, recreational only, promoter, wrong handle and so on),
-   - confidence is at least `min_confidence`, and the handle the model checked is the one asked about.
-4. **Re-check Notion** for the handle just before writing.
-5. **Write** a page with Status **Review**, the standard Draft DM, sport, Instagram URL and the
-   evidence in Notes. The sender only reads **To Contact**, so nothing is messaged until a person
-   moves the coach to To Contact.
+1. **OpenStreetMap** (free, ODbL): combat gyms around each city in `config.toml`, least recently searched first.
+2. **Gym websites** (free): the home page plus up to 3 team, coach, fighter or results pages. robots.txt is
+   respected, 1 request per second per site. Instagram links are marked in the text as `[instagram:@handle]`.
+3. **Duplicates are removed before anything is paid for.** Skipped: handles in either CRM (any status), the
+   sender journal (sent or suppressed), past research (qualified or recently checked), or a name already in a CRM.
+4. **Instagram Graph API** (free, optional): Business Discovery adds bio, follower count and recent post dates
+   for professional accounts. Set `IG_GRAPH_TOKEN` and `IG_USER_ID`. Without them this step is skipped.
+5. **GPT-6 Luna** reads only those pages (one call per gym) and must quote them for every claim.
+6. **Code decides** (`research.decide`). A quote must appear word for word in the page. A date counts only if
+   its year is printed near the quote. A handle counts only if a page showed it. Then:
+   - **qualified**: identity, role, competitive proof (≤ 365 days), activity (≤ 90 days) and, for athletes,
+     adult status and a hook are all evidenced, in UK, IE, US, CA, AU or NZ;
+   - **disqualified**: a verified quote shows a disqualifier (memorial, under 18, recreational only...) or the
+     gym is outside the allowed countries;
+   - **insufficient**: anything unverified. Rechecked after 30 days, never written to Notion.
+7. **Paid web search** is a last resort for a single missing item (competitive proof or activity). The page
+   it names is fetched and its quote checked like any other. It is capped at 20% of the monthly budget.
+8. **Notion** (live only), held for approval:
+   - coaches: Status **Review**, standard Draft DM, evidence in Notes. Approve by setting **To Contact**.
+   - athletes: Stage **Review Hold**, Personalised DM Angle = the dated hook, Source "Gym or promotion",
+     evidence in Notes. Approve by setting **AI Queue** (the existing worker then drafts the DM).
 
-Every run writes a JSONL report to `/data/reports/` listing each coach as added, qualified,
-rejected (with reasons) or skipped (with the duplicate source).
+## Spending
 
-## Audit existing coaches
+Every OpenAI call is recorded in `sourcing.db` (`spend`) at its real cost, from the token usage OpenAI
+returns and the published GPT-6 Luna prices. Before each call the worst case is checked against the
+monthly cap (`monthly_cap_gbp` × `usd_per_gbp`). Once the cap would be passed, research stops for the
+month. It never relaxes a rule to find more people.
+
+## Commands
 
 ```
-python -m sourcing.run audit --status "To Contact"            # report only
-python -m sourcing.run audit --status Contacted --limit 50    # pending follow-ups
-python -m sourcing.run audit --status "To Contact" --apply    # with dry_run = false: failures -> Not Interested
+python -m sourcing.run run [--max-gyms N]   # dry run: research and report, no Notion writes
+python -m sourcing.run run --write          # live: also needs dry_run = false in config.toml
+python -m sourcing.run status               # month-to-date spend and verdict counts
 ```
 
-`--apply` prepends the reasons to Notes and keeps the old note. Not Interested is a terminal status
-for the sender, so it stops messaging those handles.
+Every run writes `data/reports/run-*.jsonl`, with one line per prospect including its verdict, what is
+missing and the evidence. It also prints a summary with yield, spend, cost per qualified prospect,
+runtime and peak memory. A lock file stops two runs overlapping.
+Qualified results from a dry run are written by the next live run within 14 days, without paying again.
 
-## Deploy on the VPS (needs Vital's go)
+## Deploy (only after Vital approves the dry-run results)
 
-1. Add the **Review** option to the Coaches CRM `Status` property, and a Notion view that filters on it.
-2. In `~/unlxck-outreach`: add `OPENAI_API_KEY=...` to `.env`, copy `sourcing/config.toml` to
-   `sourcing.toml`, `mkdir sourcing-data`, rebuild the image (`docker build -f outreach/Dockerfile -t unlxck-outreach:2.0 .`).
-3. Dry run: `docker compose --profile sourcing run --rm sourcing run` and read the report.
-4. Live: set `dry_run = false` in `sourcing.toml`, then
-   `docker compose --profile sourcing run --rm sourcing run --write`.
-5. Daily at 07:00 London with the deploy user's crontab (no sudo):
-   `0 7 * * * cd ~/unlxck-outreach && docker compose --profile sourcing run --rm sourcing run --write >> sourcing-data/cron.log 2>&1`
+```
+mkdir -p ~/unlxck-sourcing/data && cd ~/unlxck-sourcing
+cp <repo>/sourcing/compose.yaml <repo>/sourcing/config.toml .
+# .env: NOTION_TOKEN=... OPENAI_API_KEY=... (optional IG_GRAPH_TOKEN, IG_USER_ID); chmod 600 .env
+# also DEPLOY_UID, DEPLOY_GID and OUTREACH_DATA=~/unlxck-outreach/data
+docker build -f <repo>/sourcing/Dockerfile -t unlxck-sourcing:1.0 <repo>
+docker compose run --rm sourcing run --max-gyms 15     # dry run
+```
 
-Rollback: remove the cron line. Pages it created carry "Sourced automatically" at the start of Notes.
-
-## Cost control
-
-`max_openai_calls` caps calls per run (default 220: about 20 discovery and 200 qualification calls).
-The run stops at `daily_target` added coaches or when the budget is spent, whichever comes first.
+Then add the Coaches CRM **Review** status option, set `dry_run = false`, and add a cron line. Rollback:
+remove the cron line. Every page it creates starts its Notes with "Sourced automatically".
