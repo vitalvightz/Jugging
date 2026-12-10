@@ -880,3 +880,172 @@ def test_egress_check_follows_dynamic_ips_and_fails_closed_on_blocked(monkeypatc
     assert lenient() is True  # no blocked list: an echo outage alone never stops the sender
     offline = netcheck.Network("https://echo.test", probe=lambda: False, fetch=lambda url: 1 / 0, log=logs.append)
     assert offline() is False  # no echo call while the probe fails
+
+
+# --- loop: reconcile order, graceful stop, single proxy route ------------------------------
+def _loop_env(tmp_path, monkeypatch, ticks):
+    """Run main()'s live loop with fakes; `ticks` is a list of callables, one per tick."""
+    import signal as signal_module
+    from outreach import run
+    text = (Path(run.HERE) / "config.toml").read_text()
+    text = text.replace("dry_run = true", "dry_run = false")
+    text = text.replace('data = "/data"', f'data = "{tmp_path}"').replace('shared = "/shared"', f'shared = "{tmp_path}/shared"')
+    (tmp_path / "config.toml").write_text(text)
+    calls = []
+
+    class FakeRunner:
+        def __init__(self, config, db, notion, ig=None, live=False, online=None, **_):
+            self.ig, self.online, self.config = None, online, config
+
+        def reconcile(self):
+            calls.append("reconcile")
+            return 0
+
+        def tick(self):
+            calls.append("tick")
+            return ticks.pop(0)()
+
+    state = {"up": True}
+
+    class FakeNetwork:
+        ip = None
+
+        def __init__(self, *a, **k):
+            pass
+
+        def __call__(self):
+            return state["up"]
+
+    monkeypatch.setattr(run, "Runner", FakeRunner)
+    monkeypatch.setattr(run, "Notion", lambda: None)
+    monkeypatch.setattr(run.netcheck, "Network", FakeNetwork)
+    monkeypatch.setattr(run.history, "ready", lambda db: None)
+    monkeypatch.setattr(run.time, "sleep", lambda s: None)
+    previous = signal_module.getsignal(signal_module.SIGTERM)
+    return run, calls, state, previous
+
+
+def test_loop_reconciles_before_the_first_tick_after_an_outage(tmp_path, monkeypatch):
+    import signal as signal_module
+
+    def offline():
+        return "offline"  # the network probe at the top of the next iteration says it is back
+
+    def back_online_then_stop():
+        os.kill(os.getpid(), signal_module.SIGTERM)
+        return "idle"
+
+    ticks = [offline, back_online_then_stop]
+    run, calls, state, previous = _loop_env(tmp_path, monkeypatch, ticks)
+    try:
+        run.main(["--config", str(tmp_path / "config.toml"), "loop", "--live"])
+    finally:
+        signal_module.signal(signal_module.SIGTERM, previous)
+    # start reconcile, offline tick, then (network back) reconcile BEFORE the next tick
+    assert calls == ["reconcile", "tick", "reconcile", "tick"]
+
+
+def test_sigterm_during_a_step_lets_it_finish_then_exits(tmp_path, monkeypatch, capsys):
+    import signal as signal_module
+    finished = []
+
+    def step_interrupted():
+        os.kill(os.getpid(), signal_module.SIGTERM)  # docker compose stop arrives mid-step
+        finished.append("step completed")
+        return "sent"
+
+    run, calls, state, previous = _loop_env(tmp_path, monkeypatch, [step_interrupted])
+    try:
+        assert run.main(["--config", str(tmp_path / "config.toml"), "loop", "--live"]) == 0
+    finally:
+        signal_module.signal(signal_module.SIGTERM, previous)
+    assert finished == ["step completed"] and calls == ["reconcile", "tick"]  # no further tick
+    assert "stopped cleanly between ticks" in capsys.readouterr().out
+
+
+def _fake_proxy(reply):
+    import socket as socket_module
+    import threading
+    server = socket_module.socket()
+    server.bind(("127.0.0.1", 0))
+    server.listen(4)
+    seen = []
+
+    def serve():
+        while True:
+            try:
+                conn, _ = server.accept()
+            except OSError:
+                return
+            with conn:
+                seen.append(conn.recv(256).decode())
+                conn.sendall(reply)
+
+    threading.Thread(target=serve, daemon=True).start()
+    return server, seen
+
+
+def test_probe_goes_through_the_proxy_and_a_down_proxy_is_offline(monkeypatch):
+    from outreach import netcheck
+    server, seen = _fake_proxy(b"HTTP/1.1 200 Connection established\r\n\r\n")
+    port = server.getsockname()[1]
+    monkeypatch.setenv("OUTREACH_PROXY", f"http://127.0.0.1:{port}")
+    try:
+        assert netcheck.online() is True
+        assert seen[0].startswith("CONNECT www.instagram.com:443 HTTP/1.1")
+    finally:
+        server.close()
+    import socket as socket_module
+    free = socket_module.socket()
+    free.bind(("127.0.0.1", 0))
+    unused = free.getsockname()[1]
+    free.close()
+    monkeypatch.setenv("OUTREACH_PROXY", f"http://127.0.0.1:{unused}")  # proxy down: nothing listens
+    assert netcheck.online(timeout=1) is False
+
+
+def test_proxy_refusing_connect_is_offline(monkeypatch):
+    from outreach import netcheck
+    server, _ = _fake_proxy(b"HTTP/1.1 502 Bad Gateway\r\n\r\n")  # e.g. exit node down
+    monkeypatch.setenv("OUTREACH_PROXY", f"http://127.0.0.1:{server.getsockname()[1]}")
+    try:
+        assert netcheck.online(timeout=1) is False
+    finally:
+        server.close()
+
+
+def test_blocked_egress_without_a_proxy_fails_closed(monkeypatch):
+    from outreach import netcheck
+    monkeypatch.delenv("OUTREACH_PROXY", raising=False)
+    net = netcheck.Network("https://echo.invalid", blocked=["203.0.113.9"], probe=lambda: True,
+                           fetch=lambda url: "198.51.100.7", log=lambda *_: None)
+    assert net() is False  # never runs on the direct route once a home exit node is required
+
+
+def test_browser_and_egress_check_use_the_same_proxy(monkeypatch):
+    from outreach import browser, netcheck
+    monkeypatch.setenv("OUTREACH_PROXY", "http://egress:8888")
+    assert browser.proxy_options() == {"proxy": {"server": "http://egress:8888"}}
+    opened = {}
+
+    class Opener:
+        def open(self, url, timeout):
+            raise OSError("stop here")
+
+    def build_opener(handler):
+        opened["proxies"] = handler.proxies
+        return Opener()
+
+    monkeypatch.setattr("urllib.request.build_opener", build_opener)
+    with pytest.raises(OSError):
+        netcheck.egress_ip("https://api.ipify.org")
+    assert opened["proxies"] == {"http": "http://egress:8888", "https": "http://egress:8888"}
+    assert "--force-webrtc-ip-handling-policy=disable_non_proxied_udp" in browser.LAUNCH["args"]
+
+
+def test_proxy_outage_never_counts_toward_the_shared_halt(env):
+    e = env(athletes=[athlete("a1", "amy")], users={"amy": "11"})
+    e.runner.online = lambda: False  # proxy or exit node down
+    for _ in range(5):
+        assert e.runner.failure(RuntimeError("net::ERR_PROXY_CONNECTION_FAILED"), "probe") == "offline"
+    assert account.read_halt(e.config["paths"]["shared"]) is None

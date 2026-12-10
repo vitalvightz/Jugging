@@ -176,3 +176,24 @@ Phase 3: `iptables -D` the same rules and disable the unit. None of this touches
 
 Not in scope: the existing worker.py and discovery.py probably have the same no-timeout issue
 (same library family). Worth checking as a separate task after the shared-halt patch lands.
+
+## Home exit node and fail-closed egress (implemented)
+
+Vital's requirement: DMs and logins leave from his home IP, 24/7, without his laptop, and never
+from the VPS IP.
+
+- The sender (and login) sit on `unlxck-outreach-internal`, a Docker `internal` network with no
+  route out. Their only way out is the `egress` container on port 8888.
+- `OUTREACH_PROXY=http://egress:8888` is the one route setting: the browser launch
+  (`proxy`), the network probe (HTTP CONNECT through it), the egress-IP check (urllib through
+  it) and Notion (`HTTPS_PROXY`) all use it. A browser started without it has no route at all.
+- `egress-home`: Tailscale in userspace mode, exit node = the home Raspberry Pi, HTTP proxy on
+  8888. No host changes, no `/dev/net/tun`, no extra capabilities. `egress-test`: a tinyproxy
+  stand-in (leaves from the VPS IP) for tests before the Pi exists.
+- Proxy, exit node or home internet down: the CONNECT probe fails, the sender is `offline`,
+  backs off (1, 2, 4, 8, then 15 min), never counts it toward the shared halt, and reconciles
+  uncertain sends before its first tick back. Set `blocked_egress = ["<VPS IP>"]` once the Pi
+  is live: the hourly egress check then also fails closed if traffic ever leaves from the VPS.
+- Home IP changes are fine: Tailscale reconnects by itself, and the egress check logs the new IP.
+- WebRTC is limited to proxied traffic (`--force-webrtc-ip-handling-policy=disable_non_proxied_udp`).
+- Still to prove on the real Pi: that Tailscale's userspace HTTP proxy honours `--exit-node`.

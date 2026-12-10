@@ -1,15 +1,27 @@
-"""Is this machine's network up? DNS + a bare TCP connect to port 443, no HTTP, no account data.
+"""Is the sender's route out up? No HTTP to Instagram, no account data.
 
 Used to tell "our connection is down" (wait and retry, no shared halt) apart from
 "Instagram is refusing us" (counts toward the existing 3-strike halt).
+
+OUTREACH_PROXY (e.g. http://egress:8888) is the one route out when set: the browser, this
+probe and the egress-IP check all use it, and compose gives the sender no other route, so a
+down proxy or exit node means offline (fail closed), never traffic from the VPS's own IP.
 """
+import os
 import socket
+from urllib.parse import urlsplit
+
+
+def proxy():
+    return os.environ.get("OUTREACH_PROXY", "").strip()
 
 HOSTS = (("www.instagram.com", 443), ("i.instagram.com", 443), ("api.notion.com", 443))
 
 
 def online(hosts=HOSTS, timeout=5.0):
-    """True when at least one host accepts a TCP connection."""
+    """True when at least one host accepts a TCP connection (through the proxy when set)."""
+    if proxy():
+        return any(via_proxy(proxy(), host, port, timeout) for host, port in hosts)
     for host, port in hosts:
         try:
             with socket.create_connection((host, port), timeout=timeout):
@@ -17,6 +29,18 @@ def online(hosts=HOSTS, timeout=5.0):
         except OSError:
             continue
     return False
+
+
+def via_proxy(url, host, port, timeout=5.0):
+    """HTTP CONNECT host:port through the proxy; True on a 200. Opens a tunnel, sends nothing in it."""
+    parts = urlsplit(url)
+    try:
+        with socket.create_connection((parts.hostname, parts.port or 8080), timeout=timeout) as conn:
+            conn.sendall(f"CONNECT {host}:{port} HTTP/1.1\r\nHost: {host}:{port}\r\n\r\n".encode())
+            status = conn.recv(64).decode("latin-1", "replace")
+        return status.startswith("HTTP/") and status.split(" ", 2)[1:2] == ["200"]
+    except (OSError, IndexError):
+        return False
 
 
 def backoff_seconds(offline_streak):
@@ -27,7 +51,9 @@ def backoff_seconds(offline_streak):
 def egress_ip(url, timeout=10):
     """The public IP this machine's traffic leaves from, per a neutral echo endpoint (plain text)."""
     import urllib.request
-    with urllib.request.urlopen(url, timeout=timeout) as response:
+    route = {"http": proxy(), "https": proxy()} if proxy() else {}
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler(route))  # same route as the browser
+    with opener.open(url, timeout=timeout) as response:
         return response.read(64).decode("ascii", "replace").strip()
 
 
@@ -47,6 +73,9 @@ class Network:
         self.ip, self.checked_at = None, None
 
     def __call__(self):
+        if self.blocked and not proxy():
+            self.log("blocked_egress is set but OUTREACH_PROXY is not: refusing to run (fail closed)")
+            return False
         if not self.probe():
             self.checked_at = None  # look again once the connection is back
             return False
