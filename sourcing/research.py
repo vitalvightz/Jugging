@@ -7,7 +7,8 @@ Verdicts:
   qualified     the SOP requirements are all quoted. Activity is verified when posts were available;
                 otherwise the record says "activity unverified" and the reviewer checks it
   insufficient  something could not be shown from the bio (rechecked later; never written to Notion)
-  disqualified  a quoted disqualifier, a non-allowed country, or an SOP limit (e.g. 10k+ followers)
+  disqualified  a disqualifier, a place outside the target countries, or an SOP limit (e.g. 10k+ followers);
+                checked before anything else, and rechecked after 180 days
 """
 import re
 from datetime import date
@@ -16,7 +17,7 @@ ROLES = ["head coach", "coach", "gym owner", "S&C coach", "official gym account"
 COACH_ROLES = {"head coach", "coach", "gym owner", "S&C coach", "official gym account"}
 SPORTS = ["Boxing", "MMA", "Muay Thai", "Kickboxing", "BJJ", "Wrestling", "S&C", "Other"]
 SUPPORTS = ["role", "competitive", "hook", "activity", "location", "disqualifier"]
-DISQUALIFIERS = ["under_18", "fan_or_media_page", "brand_or_shop", "recreational_only", "not_combat_sports",
+DISQUALIFIERS = ["under_18", "kids_only_program", "fan_or_media_page", "brand_or_shop", "recreational_only", "not_combat_sports",
                  "retired", "deceased_or_memorial"]
 
 INSTRUCTIONS = """You screen Instagram profiles for UNLXCK, a fight-camp training app. Each profile is given as
@@ -34,12 +35,13 @@ For each profile return:
   role (they coach / compete / own a gym), competitive (coaches: their fighters compete, a fight team, champions;
   athletes: a record with at least one bout, a title, medal, ranking, result or representative honour).
   "Amateur boxer", "pro boxer" or a club name alone is role, not competitive. A record like "3-2" next to
-  boxing words or 🥊 shows role and competitive; "0-0" is not competitive. hook (athletes: one specific verifiable detail such as a
+  boxing words or 🥊 shows role and competitive; "0-0" is not competitive. A boxing title or result also shows
+  the athlete role. hook (athletes: one specific verifiable detail such as a
   named gym, named coach or team, record, title, bout result or upcoming fight; a tagged @club or @gym in the
   bio is a named gym). A title or result already quoted as competitive can be the hook, activity (a post showing training,
   coaching, sparring or competing), location, disqualifier.
 - disqualifier, quoted: under_18 (e.g. "managed by parents", an age under 18, school year, "u15"/"u17" or
-  junior/schoolboy/youth categories, "skills" bouts), fan_or_media_page,
+  junior/schoolboy/youth categories, "skills" bouts), kids_only_program (a club or coach for children only), fan_or_media_page,
   brand_or_shop, recreational_only (fitness classes only), not_combat_sports, retired, deceased_or_memorial.
 - hook (athletes only): the research note for Personalised DM Angle, written from the hook quote, short and
   factual (e.g. "Trains at Tonbridge ABC", "Won on points at York Hall"). Prefer a dated fight, result or
@@ -103,11 +105,12 @@ def decide(answer, profile, config, today):
         return any(e["supports"] == kind for e in evidence)
 
     kind = answer["type"]
-    if answer.get("disqualifier") and has("disqualifier"):
+    # Ruling someone out never writes anything, so Luna's reading is enough here (no quote needed).
+    if answer.get("disqualifier"):
         return "disqualified", [answer["disqualifier"]], evidence
     if kind == "neither":
         return "disqualified", ["not a coach or athlete"], evidence
-    country = answer.get("country_code") if has("location") else None
+    country = answer.get("country_code")
     if country and country.upper() not in config["countries"]:
         return "disqualified", [f"country {country}"], evidence
     rules = config[kind]
