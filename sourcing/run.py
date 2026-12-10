@@ -246,7 +246,8 @@ class Sourcer:
                 self.promote(found, report)
             limit = max_profiles or self.config["max_profiles_per_run"]
             batch = []
-            for profile in candidates(self.config["paths"]["discovery_db"], self.config["bio_keywords"]):
+            for profile in candidates(self.config["paths"]["discovery_db"], self.config["bio_keywords"],
+                                      self.config["coach_bio_words"]):
                 if self.done(found) or self.stats["profiles_read"] >= limit:
                     break
                 if known.why_skip(profile["handle"]):

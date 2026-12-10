@@ -41,9 +41,9 @@ def read_only(path):
     raise RuntimeError(f"cannot open {path} read-only")
 
 
-def candidates(path, keywords):
-    """Public profiles from discovery whose bio mentions a combat-sport keyword. UNLXCK's own connections
-    (they follow UNLXCK or UNLXCK follows them) come first. Blacklisted profiles are skipped."""
+def candidates(path, keywords, coach_words=()):
+    """Public profiles from discovery whose bio mentions a combat-sport keyword. Bios that read like a coach,
+    gym or club come first, then UNLXCK's own connections. Blacklisted profiles are skipped."""
     db = read_only(path)
     rows = db.execute("""
         SELECT a.username, a.bio, a.status, a.is_private, a.follower_count, a.following_count,
@@ -55,9 +55,11 @@ def candidates(path, keywords):
         ORDER BY COALESCE(a.follows_me, 0) DESC, (a.status = 'qualified') DESC, a.checked_at DESC""").fetchall()
     db.close()
     pattern = re.compile("|".join(re.escape(k) for k in keywords), re.I)
+    coachy = re.compile("|".join(re.escape(k) for k in coach_words), re.I) if coach_words else None
+    rows = [r for r in rows if r["username"] and pattern.search(r["bio"])]
+    if coachy:
+        rows.sort(key=lambda r: not coachy.search(r["bio"]))  # stable: keeps the SQL order within each group
     for r in rows:
-        if not r["username"] or not pattern.search(r["bio"]):
-            continue
         connected = bool(r["follows_me"])
         yield {"handle": r["username"].lower(), "bio": r["bio"], "followers": r["follower_count"] or 0,
                "following": r["following_count"] or 0, "private": bool(r["is_private"]), "connected": connected,

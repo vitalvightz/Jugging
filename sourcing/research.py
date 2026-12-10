@@ -4,7 +4,8 @@ Luna only reads profiles the existing Instagram discovery already collected (han
 recent post captions from Meta's official API when available. Every claim must quote the bio or a caption
 word for word; code checks each quote before it counts, and a caption quote carries that post's date.
 Verdicts:
-  qualified     the SOP requirements are all quoted. Activity is verified when posts were available;
+  qualified     coaches: a quoted combat coaching role on a public profile is enough.
+                athletes: the SOP requirements are all quoted. Activity is verified when posts were available;
                 otherwise the record says "activity unverified" and the reviewer checks it
   insufficient  something could not be shown from the bio (rechecked later; never written to Notion)
   disqualified  a disqualifier, a place outside the target countries, or an SOP limit (e.g. 10k+ followers);
@@ -24,7 +25,8 @@ INSTRUCTIONS = """You screen Instagram profiles for UNLXCK, a fight-camp trainin
 @handle, its bio, follower and following counts, and sometimes numbered recent posts (date and caption).
 Use ONLY that text. Never use outside knowledge, never guess.
 For each profile return:
-- type: coach (head coach, gym owner, combat S&C coach, or a gym's official account that trains fighters),
+- type: coach (anyone who coaches or trains people in a combat sport: head coach, coach, gym or club owner,
+  combat S&C coach, or a combat gym or club's official account),
   athlete (someone who trains or competes in a combat sport), or neither.
 - name: the person's or gym's name only if the bio states it, else null.
 - role, sport, level (professional / amateur / unknown), city, and country_code (ISO 2-letter) inferred from any
@@ -116,6 +118,8 @@ def decide(answer, profile, config, today):
         return any(e["supports"] == kind for e in evidence)
 
     kind = answer["type"]
+    if kind == "coach" and answer.get("disqualifier") == "kids_only_program":
+        answer = {**answer, "disqualifier": None}  # coaching juniors is still a relevant coaching role
     # Ruling someone out never writes anything, so Luna's reading is enough here (no quote needed).
     if answer.get("disqualifier"):
         return "disqualified", [answer["disqualifier"]], evidence
@@ -128,9 +132,9 @@ def decide(answer, profile, config, today):
     if kind == "athlete" and profile["followers"] >= rules["max_followers"]:
         return "disqualified", [f"{profile['followers']} followers (SOP: under {rules['max_followers']})"], evidence
     need = {"role": has("role") and (answer["role"] in COACH_ROLES) == (kind == "coach"),
-            "sport": answer["sport"] in rules["sports"],
-            "competitive": has("competitive")}
-    if kind == "athlete":  # the hook may come from the competitive quote (a title or result)
+            "sport": answer["sport"] in rules["sports"]}
+    if kind == "athlete":  # coaches need only a quoted combat coaching role (Vital, 10 Dec 2026)
+        need["competitive"] = has("competitive")  # the hook may come from the competitive quote (a title or result)
         need["hook"] = bool(answer.get("hook")) and (has("hook") or has("competitive"))
     if profile["private"]:
         need["public profile"] = False

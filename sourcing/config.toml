@@ -26,7 +26,11 @@ bio_keywords = ["box", "mma", "muay", "thai", "kickbox", "bjj", "jiu", "jitsu", 
                 "coach", "s&c", "strength and conditioning", "abc", "amateur", "pro ", "fighter", "🥊", "champ",
                 "martial", "k1", "k-1", "combat", "sparring", "gym"]
 
-[coach]   # UNLXCK OS — Coach Sourcing Playbook
+# Bios that read like a coach, gym or club are analysed first (coach target is 50 a day).
+coach_bio_words = ["coach", "trainer", "s&c", "gym", "club", "academy", "abc", "owner", "founder", "pt ",
+                   "personal trainer", "instructor", "sensei", "kru", "professor"]
+
+[coach]   # Coach Sourcing Playbook, simplified by Vital (10 Dec): a quoted combat coaching role is enough
 sports = ["MMA", "Boxing", "Muay Thai", "Kickboxing", "BJJ", "Wrestling", "S&C"]   # Coaches CRM "Sport"
 new_status = "Review"          # the sender only reads "To Contact"; a person approves by changing it
 draft_dm = """Hey coach, we've built UNLXCK to help you manage more fighters without the extra admin of chasing training updates and managing programmes.

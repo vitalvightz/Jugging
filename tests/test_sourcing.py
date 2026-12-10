@@ -138,6 +138,7 @@ def test_candidates_come_from_discovery_read_only(config):
     before = open(path, "rb").read()
     rows = list(candidates(path, config["bio_keywords"]))
     assert [r["handle"] for r in rows][0] == "jaybrown.box"  # follows UNLXCK: first
+    assert next(candidates(path, config["bio_keywords"], config["coach_bio_words"]))["handle"] == "coachdave_ifb"
     handles = {r["handle"] for r in rows}
     assert handles == {"jaybrown.box", "coachdave_ifb", "kidjones"}  # no private, blacklisted or off-topic bios
     assert rows[0]["seed_detail"] == "follows UNLXCK"
@@ -173,6 +174,8 @@ def test_quotes_must_be_in_the_bio_and_sop_limits_apply(config):
         ev("Amateur boxer", "role"), ev("0-0", "competitive"), ev("Star ABC", "hook")])
     assert research.decide(novice, {**profile, "bio": "Amateur boxer 0-0 Star ABC"}, config,
                            NOW.date())[:2] == ("insufficient", ["competitive"])
+    coach = answer("c", "coach", "coach", evidence=[ev("Boxing coach", "role")])
+    assert research.decide(coach, {**profile, "bio": "Boxing coach, London"}, config, NOW.date())[0] == "qualified"
     # Disqualifiers win over missing evidence, so they aren't rechecked every 30 days.
     junior = {**fake, "disqualifier": "under_18"}
     assert research.decide(junior, profile, config, NOW.date())[:2] == ("disqualified", ["under_18"])
