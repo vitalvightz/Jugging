@@ -189,6 +189,8 @@ def test_quotes_must_be_in_the_bio_and_sop_limits_apply(config):
     for bio in ("Parent Managed account 🥊 36kg", "Boxer, 15 yrs old", "U15 champ", "account run by my dad"):
         child = research.decide(good, {**profile, "bio": bio + " Amateur boxer at Star ABC, London"}, config, NOW.date())
         assert child[:2] == ("disqualified", ["under_18"]), bio
+    for bio in ("IBFA u14 coach, 1-2-1 private training", "Coaching our U16s squad"):  # coaches OF juniors
+        assert not research.MINOR.search(bio), bio
     abroad = {**good, "country_code": "DE", "evidence": good["evidence"] + [ev("London", "location")]}
     assert research.decide(abroad, profile, config, NOW.date())[0] == "disqualified"
     novice = answer("x", "athlete", "fighter", hook="Trains at Star ABC", evidence=[
