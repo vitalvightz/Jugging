@@ -1,0 +1,40 @@
+# Coach sourcing configuration. See sourcing/README.md.
+dry_run = true                 # true: write the report only; nothing is created or changed in Notion
+model = "gpt-5.5"              # any OpenAI model that supports the Responses API web_search tool
+daily_target = 40              # qualified coaches to add per run
+max_openai_calls = 220         # hard budget per run (discovery + qualification calls)
+min_confidence = 0.7           # model's own confidence; the rules below are checked in code regardless
+recheck_rejected_after_days = 120   # a rejected handle is not re-researched before this
+new_status = "Review"          # status for new coaches; a person moves them to "To Contact" for the sender
+evidence_max_age_days = 365    # proof of competitive fighters must be newer than this
+activity_max_age_days = 60     # the account (or gym) must have posted within this
+
+# UK plus English-speaking countries (Vital, 2026-12-10). ISO 3166-1 alpha-2.
+countries = ["GB", "IE", "US", "CA", "AU", "NZ"]
+# Must match the Coaches CRM "Sport" options.
+sports = ["MMA", "Boxing", "Muay Thai", "Kickboxing", "BJJ", "Wrestling", "S&C"]
+roles = ["head coach", "coach", "gym owner", "S&C coach"]
+
+draft_dm = """Hey coach, we've built UNLXCK to help you manage more fighters without the extra admin of chasing training updates and managing programmes.
+
+Open to a quick look?"""
+
+# Discovery searches: every sport is paired with every location, least recently used first.
+locations = [
+  "London", "Manchester", "Birmingham", "Liverpool", "Leeds", "Glasgow", "Bristol", "Newcastle",
+  "Cardiff", "Belfast", "Dublin", "Sheffield", "Nottingham",
+  "New York", "Los Angeles", "Las Vegas", "Denver", "Chicago", "Miami", "Philadelphia", "Albuquerque",
+  "Toronto", "Montreal", "Vancouver", "Sydney", "Melbourne", "Brisbane", "Auckland",
+]
+query_templates = [
+  "{sport} coach with a competitive fight team in {location}",
+  "{location} {sport} gym fighters competing on recent fight cards, head coach Instagram",
+]
+
+[paths]
+data = "/data"                         # sourcing.db and reports/
+outreach_journal = "/outreach-data/journal.db"   # read-only: handles the sender already messaged or suppressed
+
+[notion]
+coaches = "418d6e718d27816c98fb000b08e2fb0b"
+athletes = "08d8b476129a42b0b980102b08ce4bd8"

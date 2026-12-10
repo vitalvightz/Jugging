@@ -64,6 +64,26 @@ services:
     networks: [outreach-internal, outreach]
     command: sh /app/outreach/login.sh
 
+  # Coach sourcing (sourcing/README.md). Run once a day:  docker compose --profile sourcing run --rm sourcing run --write
+  # Talks only to OpenAI and Notion (never Instagram), so it uses the normal bridge, not the sender's egress route.
+  sourcing:
+    <<: *hardening
+    image: unlxck-outreach:2.0
+    profiles: [sourcing]
+    networks: [outreach]
+    mem_limit: 256m
+    cpus: 0.5
+    environment:
+      HOME: /tmp
+      PYTHONDONTWRITEBYTECODE: "1"
+    env_file: .env                                    # NOTION_TOKEN and OPENAI_API_KEY
+    volumes:
+      - ./sourcing-data:/data                         # sourcing.db and reports/
+      - ./data:/outreach-data:ro                      # sender journal: handles already messaged or suppressed
+      - ./sourcing.toml:/app/sourcing/config.toml:ro
+    entrypoint: ["python", "-m", "sourcing.run"]
+    command: ["status"]
+
   # The only way out for the sender. Exactly one of these runs, both answer as "egress:8888".
   # Stand-in for tests (leaves from the VPS IP):  docker compose --profile egress-test up -d
   egress-test:

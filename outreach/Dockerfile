@@ -13,6 +13,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 xaut
  && rm -rf /var/lib/apt/lists/*
 COPY tools/sync_notion_followups.py tools/notion_warm_review.json tools/
 COPY outreach/*.py outreach/config.toml outreach/login.sh outreach/
+COPY sourcing/*.py sourcing/config.toml sourcing/
 ARG UID=1000
 ARG GID=1000
 RUN groupadd -g ${GID} outreach && useradd -u ${UID} -g ${GID} -m outreach
