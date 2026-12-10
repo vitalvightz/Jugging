@@ -1,4 +1,4 @@
-"""Offline tests for sourcing: fake web, fake OpenStreetMap, fake OpenAI and fake Notion."""
+"""Offline tests for sourcing: a fake discovery database, fake OpenAI, fake Meta Graph and fake Notion."""
 import copy
 import json
 import sqlite3
@@ -7,70 +7,73 @@ from datetime import datetime, timezone
 import pytest
 
 from sourcing import research
-from sourcing.llm import BudgetExceeded, Ledger, OpenAI
+from sourcing.instagram import Graph, candidates, handle_from_url
+from sourcing.llm import Ledger, OpenAI
 from sourcing.run import Sourcer, connect, load_config
-from sourcing.web import InstagramGraph, Web, handle_from_url
 
 NOW = datetime(2026, 12, 10, 8, 0, tzinfo=timezone.utc)
 COACHES, ATHLETES = "418d6e718d27816c98fb000b08e2fb0b", "08d8b476129a42b0b980102b08ce4bd8"
 
-HOME = """<html><head><script>var x=1</script></head><body>
-<h1>Iron Fist Boxing Club</h1><a href="/team">Our team</a><a href="/privacy">Privacy</a>
-<a href="https://www.instagram.com/ironfistbc/">Instagram</a></body></html>"""
-TEAM = """<html><body>
-<p>Head coach Dave Smith <a href="https://instagram.com/coachdave_ifb">IG</a> runs our competition squad.</p>
-<p>28 November 2026: Dave's fighters won three bouts at the North West Championships.</p>
-<p>Jay Brown <a href="https://www.instagram.com/jaybrown.box/">IG</a> (senior elite, 24) won the ABA title on 15 November 2026.</p>
-<p>Kid Jones <a href="https://instagram.com/kidjones">IG</a> trains in our junior class.</p>
-</body></html>"""
+# Discovery's athletes.db, as the live service creates it (columns the sourcing service reads).
+DISCOVERY = """
+CREATE TABLE athletes(user_id TEXT PRIMARY KEY, username TEXT, bio TEXT, source TEXT, matches TEXT, status TEXT,
+  checked_at TEXT, is_private INTEGER, follower_count INTEGER, following_count INTEGER, follows_me INTEGER,
+  i_follow INTEGER);
+CREATE TABLE scan_targets(target_id TEXT, username TEXT, cursor TEXT, completed INTEGER, last_error TEXT,
+  updated_at TEXT);
+CREATE TABLE athlete_sources(user_id TEXT, target_id TEXT);
+"""
+PROFILES = [  # username, bio, status, private, followers, following, follows_me
+    ("coachdave_ifb", "Head coach @ Iron Fist ABC 🥊 Our fighters won 3 golds at the 2026 NW Championships. Manchester",
+     "irrelevant", 0, 2400, 900, 0),
+    ("jaybrown.box", "Amateur boxer 🥊 12-2 | ABA champ 2026 | Iron Fist ABC | Manchester", "qualified", 0, 800, 500, 1),
+    ("kidjones", "Boxing 🥊 account managed by parents", "qualified", 0, 300, 400, 0),
+    ("privatebox", "Pro boxer 🥊", "qualified", 1, 500, 400, 0),
+    ("bakerybob", "Best sourdough in town", "irrelevant", 0, 100, 100, 0),
+    ("blockedguy", "boxing fan", "blacklisted", 0, 100, 100, 0),
+]
 
 
-class FakeHTTP:
-    def __init__(self, pages):
-        self.pages, self.calls = pages, []
-
-    def __call__(self, url, data=None, limit=0):
-        self.calls.append(url)
-        if url.endswith("/robots.txt"):
-            return self.pages.get(url, "User-agent: *\nDisallow: /private"), "text/plain"
-        if data is not None:  # Overpass
-            return json.dumps({"elements": [
-                {"type": "node", "id": 1, "tags": {"name": "Iron Fist Boxing Club", "sport": "boxing",
-                                                   "website": "ironfist.example.co.uk"}}]}), "application/json"
-        if url not in self.pages:
-            from urllib.error import HTTPError
-            raise HTTPError(url, 404, "nf", {}, None)
-        return self.pages[url], "text/html"
+def discovery_db(path):
+    db = sqlite3.connect(path)
+    db.executescript(DISCOVERY)
+    db.execute("INSERT INTO scan_targets VALUES ('t1', 'boxingtunes', NULL, 0, NULL, NULL)")
+    for i, (u, bio, status, private, fol, fing, me) in enumerate(PROFILES):
+        db.execute("INSERT INTO athletes VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                   (str(i), u, bio, "boxingtunes", "", status, f"2026-12-0{i + 1}", private, fol, fing, me, 0))
+        db.execute("INSERT INTO athlete_sources VALUES (?, 't1')", (str(i),))
+    db.commit()
+    db.close()
+    return path
 
 
-def evidence(doc, quote, supports, day=None):
-    return {"doc": doc, "quote": quote, "date": day, "supports": supports}
+def ev(quote, supports, source=0):
+    return {"source": source, "quote": quote, "supports": supports}
 
 
-def gpt_answer():
-    return {"gym": {"name": "Iron Fist", "country_code": "GB", "city": "Leeds", "competitive_team": True},
-            "prospects": [
-                {"type": "coach", "name": "Dave Smith", "instagram_handle": "coachdave_ifb", "role": "head coach",
-                 "sport": "Boxing", "level": "unknown", "verdict": "qualified", "missing": [], "disqualifier": None,
-                 "hook": None, "evidence": [
-                     evidence(2, "Head coach Dave Smith [instagram:@coachdave_ifb] runs our competition squad.",
-                              ["identity", "role"]),
-                     evidence(2, "28 November 2026: Dave's fighters won three bouts at the North West Championships.",
-                              ["competitive", "activity"], "2026-11-28")]},
-                {"type": "athlete", "name": "Jay Brown", "instagram_handle": "jaybrown.box", "role": "fighter",
-                 "sport": "Boxing", "level": "amateur", "verdict": "qualified", "missing": [], "disqualifier": None,
-                 "hook": "Won the ABA title", "evidence": [
-                     evidence(2, "Jay Brown [instagram:@jaybrown.box] (senior elite, 24) won the ABA title on 15 November 2026.",
-                              ["identity", "role", "competitive", "activity", "adult"], "2026-11-15")]},
-                {"type": "athlete", "name": "Kid Jones", "instagram_handle": "kidjones", "role": "fighter",
-                 "sport": "Boxing", "level": "amateur", "verdict": "disqualified", "missing": [],
-                 "disqualifier": "under_18", "hook": None, "evidence": [
-                     evidence(2, "Kid Jones [instagram:@kidjones] trains in our junior class.",
-                              ["identity", "disqualifier"])]},
-                {"type": "coach", "name": "Invented", "instagram_handle": "madeup_handle", "role": "coach",
-                 "sport": "Boxing", "level": "unknown", "verdict": "qualified", "missing": [], "disqualifier": None,
-                 "hook": None, "evidence": []},
-            ]}
+def answer(handle, kind, role, sport="Boxing", evidence=(), hook=None, disq=None, country="GB", name=None):
+    return {"handle": handle, "type": kind, "name": name, "role": role, "sport": sport, "level": "amateur",
+            "country_code": country, "city": None, "disqualifier": disq, "hook": hook, "evidence": list(evidence)}
+
+
+def luna_answers():
+    return {"profiles": [
+        answer("coachdave_ifb", "coach", "head coach", name="Dave", evidence=[
+            ev("Head coach @ Iron Fist ABC", "role"),
+            ev("Our fighters won 3 golds at the 2026 NW Championships", "competitive"), ev("Manchester", "location")]),
+        answer("jaybrown.box", "athlete", "fighter", hook="ABA champion 2026, trains at Iron Fist ABC", evidence=[
+            ev("Amateur boxer 🥊 12-2", "role"), ev("ABA champ 2026", "competitive"), ev("Iron Fist ABC", "hook")]),
+        answer("kidjones", "athlete", "fighter", disq="under_18", evidence=[ev("account managed by parents",
+                                                                               "disqualifier")]),
+        answer("madeup_handle", "athlete", "fighter", hook="Invented", evidence=[ev("Invented quote", "hook")]),
+    ]}
+
+
+def response(payload, usage=None):
+    return {"status": "completed",
+            "output": [{"type": "message", "content": [{"type": "output_text", "text": json.dumps(payload)}]}],
+            "usage": usage or {"input_tokens": 10_000, "input_tokens_details": {"cached_tokens": 2_000},
+                               "output_tokens": 1_000}}
 
 
 class FakeNotion:
@@ -98,180 +101,154 @@ def athlete_page(handle):
                                          "Verified Profile URL": {"type": "url", "url": f"https://instagram.com/{handle}"}}}
 
 
-def response(payload, usage=None, searches=0):
-    out = [{"type": "web_search_call", "action": {"sources": []}} for _ in range(searches)]
-    out.append({"type": "message", "content": [{"type": "output_text", "text": json.dumps(payload)}]})
-    return {"status": "completed", "output": out,
-            "usage": usage or {"input_tokens": 10_000, "input_tokens_details": {"cached_tokens": 2_000},
-                               "output_tokens": 1_000}}
-
-
 @pytest.fixture
 def config(tmp_path):
     cfg = load_config()
-    cfg["paths"] = {"data": str(tmp_path), "outreach_journal": str(tmp_path / "journal.db")}
+    cfg["paths"] = {"data": str(tmp_path), "outreach_journal": str(tmp_path / "journal.db"),
+                    "discovery_db": str(discovery_db(tmp_path / "athletes.db"))}
     return cfg
 
 
-def make(config, tmp_path, notion=None, answer=None, monkeypatch=None):
-    pages = {"https://ironfist.example.co.uk": HOME, "https://ironfist.example.co.uk/team": TEAM}
-    http = FakeHTTP(pages)
-    web = Web(config, get=http)
-    web.last = {}
-    if monkeypatch:
-        monkeypatch.setattr("sourcing.web.time.sleep", lambda s: None)
+def make(config, tmp_path, notion=None, payload=None, graph=None):
     db = connect(tmp_path / "sourcing.db")
     ledger = Ledger(db, config, clock=lambda: NOW)
     bodies = []
 
     def post(body):
         bodies.append(body)
-        return response(answer or gpt_answer())
-    llm = OpenAI(config, ledger, post=post, key="test")
+        return response(payload or luna_answers())
     created, rows = [], []
-    s = Sourcer(config, db, notion or FakeNotion(), llm, web, InstagramGraph(token="", user_id=""),
-                clock=lambda: NOW, log=lambda *_: None,
+    s = Sourcer(config, db, notion or FakeNotion(), OpenAI(config, ledger, post=post, key="test"),
+                graph or Graph(token="", user_id=""), clock=lambda: NOW, log=lambda *_: None,
                 create=lambda source, props: created.append((source, props)) or {"id": f"page{len(created)}"})
-    return s, db, created, rows, bodies, http
+    return s, db, created, rows, bodies
 
 
-def test_handles_from_urls():
+def test_handles_and_sop_config():
     assert handle_from_url("https://www.instagram.com/Coach.Dave/?hl=en") == "coach.dave"
     assert handle_from_url("https://instagram.com/p/abc123/") is None
-    assert handle_from_url("https://facebook.com/coachdave") is None
-
-
-def test_config_targets_budget_and_countries():
     cfg = load_config()
-    assert cfg["targets"] == {"coach": 50, "athlete": 25}
-    assert cfg["monthly_cap_gbp"] == 20 and cfg["model"] == "gpt-6-luna" and cfg["dry_run"] is True
-    assert set(cfg["countries"]) == {"GB", "IE", "US", "CA", "AU", "NZ"}
+    assert cfg["targets"] == {"coach": 50, "athlete": 25} and cfg["monthly_cap_gbp"] == 20.0
+    assert cfg["athlete"]["sports"] == ["Boxing"] and cfg["athlete"]["max_followers"] == 10000
+    assert cfg["dry_run"] is True
 
 
-def test_dry_run_researches_verifies_and_writes_nothing(config, tmp_path, monkeypatch):
-    s, db, created, rows, bodies, http = make(config, tmp_path, monkeypatch=monkeypatch)
-    summary = s.run(write=True, report=rows.append, max_gyms=1)  # dry_run = true in config wins over --write
-    assert created == []
-    verdicts = {r["handle"]: r["verdict"] for r in rows if "handle" in r}
-    assert [r["outcome"] for r in rows if "outcome" in r] == ["analysed"]
+def test_candidates_come_from_discovery_read_only(config):
+    path = config["paths"]["discovery_db"]
+    before = open(path, "rb").read()
+    rows = list(candidates(path, config["bio_keywords"]))
+    assert [r["handle"] for r in rows][0] == "jaybrown.box"  # follows UNLXCK: first
+    handles = {r["handle"] for r in rows}
+    assert handles == {"jaybrown.box", "coachdave_ifb", "kidjones"}  # no private, blacklisted or off-topic bios
+    assert rows[0]["seed_detail"] == "follows UNLXCK"
+    assert next(r for r in rows if r["handle"] == "kidjones")["seed_detail"] == "follower of @boxingtunes"
+    assert open(path, "rb").read() == before
+
+
+def test_dry_run_qualifies_from_quotes_and_writes_nothing(config, tmp_path):
+    s, db, created, rows, bodies = make(config, tmp_path)
+    summary = s.run(write=True, report=rows.append)  # dry_run = true in config wins over --write
+    assert created == [] and len(bodies) == 1  # one batched Luna call
+    verdicts = {r["handle"]: r["verdict"] for r in rows}
     assert verdicts == {"coachdave_ifb": "qualified", "jaybrown.box": "qualified", "kidjones": "disqualified"}
-    assert "madeup_handle" not in verdicts  # a handle no page showed is dropped, never written
     assert summary["qualified"] == {"coach": 1, "athlete": 1}
-    # The privacy page is not opened (no link word); robots.txt was read first.
-    assert "https://ironfist.example.co.uk/robots.txt" in http.calls
-    assert "https://ironfist.example.co.uk/privacy" not in http.calls
-    # GPT got only the fetched pages, with Instagram links marked in place.
-    assert "[instagram:@coachdave_ifb]" in bodies[0]["input"]
-    assert bodies[0]["model"] == "gpt-6-luna" and "tools" not in bodies[0]
+    assert "@jaybrown.box" in bodies[0]["input"] and bodies[0]["model"] == "gpt-6-luna"
+    assert summary["cost_per_qualified_usd"] == pytest.approx(0.00132 / 2)
 
 
-def test_spend_is_recorded_from_real_usage(config, tmp_path, monkeypatch):
-    s, db, *_ = make(config, tmp_path, monkeypatch=monkeypatch)
-    summary = s.run(write=False, report=lambda r: None, max_gyms=1)
-    # 8,000 fresh input x $0.10 + 2,000 cached x $0.01 + 1,000 output x $0.50 per million
-    assert summary["spend_usd"] == pytest.approx(0.00132, abs=1e-6)
-    assert db.execute("SELECT kind FROM spend").fetchone()[0] == "analysis"
+def test_quotes_must_be_in_the_bio_and_sop_limits_apply(config):
+    profile = {"handle": "x", "bio": "Amateur boxer at Star ABC, London", "followers": 900, "private": False}
+    good = answer("x", "athlete", "fighter", hook="Trains at Star ABC", evidence=[
+        ev("Amateur boxer", "role"), ev("Amateur boxer at Star ABC", "competitive"), ev("Star ABC", "hook")])
+    assert research.decide(good, profile, config, NOW.date())[0] == "qualified"
+    fake = answer("x", "athlete", "fighter", hook="Won a title", evidence=[
+        ev("Amateur boxer", "role"), ev("Won the ABA title", "competitive"), ev("Won the ABA title", "hook")])
+    assert research.decide(fake, profile, config, NOW.date())[:2] == ("insufficient", ["competitive", "hook"])
+    assert research.decide(good, {**profile, "followers": 25_000}, config, NOW.date())[0] == "disqualified"
+    mma = answer("x", "athlete", "fighter", sport="MMA", evidence=[ev("Amateur boxer", "role")])
+    assert research.decide(mma, profile, config, NOW.date())[0] == "disqualified"  # athlete SOP: boxing only
+    abroad = {**good, "country_code": "DE", "evidence": good["evidence"] + [ev("London", "location")]}
+    assert research.decide(abroad, profile, config, NOW.date())[0] == "disqualified"
 
 
-def test_budget_cap_stops_research_instead_of_lowering_standards(config, tmp_path, monkeypatch):
-    s, db, created, rows, bodies, _ = make(config, tmp_path, monkeypatch=monkeypatch)
-    db.execute("INSERT INTO spend VALUES (?,?,?,?)", ("2026-12-05T00:00:00", "analysis", 24.999, "{}"))
-    summary = s.run(write=False, report=rows.append, max_gyms=1)
-    assert bodies == [] and rows == [] and "monthly cap" in summary["stopped_by_budget"]
+def test_meta_posts_prove_activity_and_date_the_hook(config, tmp_path):
+    posts = {"business_discovery": {"name": "Jay Brown", "followers_count": 820, "media": {"data": [
+        {"timestamp": "2026-11-29T18:00:00+0000", "caption": "Won on points at York Hall tonight 🥊",
+         "permalink": "https://www.instagram.com/p/abc/"}]}}}
+    graph = Graph(get=lambda url: posts, token="t", user_id="1")
+    payload = {"profiles": [answer("jaybrown.box", "athlete", "fighter", hook="Won on points at York Hall",
+                                   evidence=[ev("Amateur boxer 🥊 12-2", "role"), ev("ABA champ 2026", "competitive"),
+                                             ev("Won on points at York Hall", "hook", source=1)])]}
+    s, db, created, rows, bodies = make(config, tmp_path, payload=payload, graph=graph)
+    s.run(write=False, report=rows.append, max_profiles=1)
+    row = rows[0]
+    assert row["verdict"] == "qualified" and row["posts_checked"] == 1 and row["name"] == "Jay Brown"
+    assert row["evidence"][2]["date"] == "2026-11-29" and "post 1 (2026-11-29)" in bodies[0]["input"]
+    # Posts available but none in the last 90 days: activity is missing.
+    posts["business_discovery"]["media"]["data"][0]["timestamp"] = "2026-06-01T18:00:00+0000"
+    (tmp_path / "x").mkdir()
+    s2, *_ = make(config, tmp_path / "x", payload=payload, graph=graph)
+    rows2 = []
+    s2.run(write=False, report=rows2.append, max_profiles=1)
+    assert rows2[0]["verdict"] == "insufficient" and rows2[0]["missing"] == ["activity"]
 
 
-def test_ledger_web_search_share(config, tmp_path):
-    db = connect(tmp_path / "l.db")
-    ledger = Ledger(db, config, clock=lambda: NOW)
-    ledger.record("web_search", 4.99, {})
-    ledger.check(0.001)  # analysis still allowed
-    with pytest.raises(BudgetExceeded):
-        ledger.check(0.02, web_search=True)  # 20% of $25 = $5 for web search
-
-
-def test_quotes_dates_and_identity_are_checked_in_code(config):
-    docs = [{"url": "https://g.example/team", "text": "Head coach Ann Lee [instagram:@annlee] runs the fight team.\n"
-             "Our fighters boxed at the Yorkshire Open on 2 November 2026."}]
-    base = {"type": "coach", "name": "Ann Lee", "instagram_handle": "annlee", "role": "head coach", "sport": "Boxing",
-            "level": "unknown", "verdict": "qualified", "missing": [], "disqualifier": None, "hook": None}
-    good = [evidence(1, "Head coach Ann Lee [instagram:@annlee] runs the fight team.", ["identity", "role"]),
-            evidence(1, "Our fighters boxed at the Yorkshire Open on 2 November 2026.", ["competitive"], "2026-11-02")]
-    today = NOW.date()
-    assert research.decide({**base, "evidence": good}, docs, {"annlee"}, "GB", config, today)[0] == "qualified"
-    # A paraphrased quote doesn't count.
-    bad = [good[0], evidence(1, "Her fighters won the Yorkshire Open in November 2026", ["competitive"], "2026-11-02")]
-    assert research.decide({**base, "evidence": bad}, docs, {"annlee"}, "GB", config, today)[:2] == \
-        ("insufficient", ["competitive", "activity"])
-    # A date whose year isn't on the page doesn't count.
-    wrong_year = [good[0], {**good[1], "date": "2026-11-02".replace("2026", "2025")}]
-    assert research.decide({**base, "evidence": wrong_year}, docs, {"annlee"}, "GB", config, today)[0] == "insufficient"
-    # Outside the allowed countries is a confirmed disqualification; unknown country is insufficient.
-    assert research.decide({**base, "evidence": good}, docs, {"annlee"}, "FR", config, today)[0] == "disqualified"
-    assert research.decide({**base, "evidence": good}, docs, {"annlee"}, None, config, today)[:2] == \
-        ("insufficient", ["location"])
-    # A disqualifier needs a verified quote; without one it's only insufficient.
-    claimed = {**base, "disqualifier": "deceased_or_memorial", "evidence": good[:1]}
-    assert research.decide(claimed, docs, {"annlee"}, "GB", config, today)[0] == "insufficient"
-
-
-def test_duplicates_skip_before_any_paid_call(config, tmp_path, monkeypatch):
+def test_duplicates_skip_before_any_paid_call(config, tmp_path):
+    notion = FakeNotion(coaches=[coach_page("coachdave_ifb")], athletes=[athlete_page("kidjones")])
     journal = sqlite3.connect(tmp_path / "journal.db")
     journal.executescript("CREATE TABLE sends(handle TEXT); CREATE TABLE suppression(key TEXT);"
-                          "INSERT INTO sends VALUES ('jaybrown.box'); INSERT INTO suppression VALUES ('handle:kidjones');")
+                          "INSERT INTO sends VALUES ('jaybrown.box');")
     journal.commit()
-    notion = FakeNotion([coach_page("coachdave_ifb")], [athlete_page("ironfistbc")])
-    s, db, created, rows, bodies, _ = make(config, tmp_path, notion=notion, monkeypatch=monkeypatch)
-    s.run(write=False, report=rows.append, max_gyms=1)
-    assert bodies == [] and [r["outcome"] for r in rows] == ["duplicates only"]  # all known: no GPT call
-    assert s.stats["duplicates_skipped"] == 4
+    s, db, created, rows, bodies = make(config, tmp_path, notion=notion)
+    summary = s.run(write=False, report=rows.append)
+    assert bodies == [] and rows == [] and summary["duplicates_skipped"] == 3
 
 
-def test_dry_run_results_are_written_by_the_next_live_run_without_new_research(config, tmp_path, monkeypatch):
-    s, db, created, rows, bodies, _ = make(config, tmp_path, monkeypatch=monkeypatch)
-    s.run(write=False, report=rows.append, max_gyms=1)
-    assert len(bodies) == 1 and created == []
+def test_dry_run_results_are_written_by_the_next_live_run_without_new_research(config, tmp_path):
+    s, db, created, rows, bodies = make(config, tmp_path)
+    s.run(write=False, report=rows.append)
     config["dry_run"] = False
-    s2, _, created2, rows2, bodies2, _ = make(config, tmp_path, monkeypatch=monkeypatch)
-    s2.run(write=True, report=rows2.append, max_gyms=5)
-    assert bodies2 == []  # no second GPT call: the gym was analysed and the results reused
-    kinds = sorted(source for source, _ in created2)
-    assert kinds == ["athletes", "coaches"]
+    s2, _, created2, rows2, bodies2 = make(config, tmp_path)
+    s2.run(write=True, report=rows2.append)
+    assert bodies2 == []  # reused, not paid for again
     coach = next(props for source, props in created2 if source == "coaches")
     athlete = next(props for source, props in created2 if source == "athletes")
-    assert coach["Status"]["select"]["name"] == "Review"
+    assert coach["Status"]["select"]["name"] == "Review" and coach["Coach / Gym"]["title"][0]["text"]["content"] == "Dave"
     assert athlete["Stage (AI Fills First)"]["select"]["name"] == "Review Hold"
-    assert athlete["Personalised DM Angle"]["rich_text"][0]["text"]["content"] == "Won the ABA title (2026-11-15)"
-    assert "https://ironfist.example.co.uk/team" in coach["Notes"]["rich_text"][0]["text"]["content"]
-    assert db.execute("SELECT COUNT(*) FROM prospects WHERE page_id IS NOT NULL").fetchone()[0] == 2
+    assert athlete["Source"]["select"]["name"] == "Existing follower"
+    assert athlete["Personalised DM Angle"]["rich_text"][0]["text"]["content"] == \
+        "ABA champion 2026, trains at Iron Fist ABC"
+    note = athlete["Notes"]["rich_text"][0]["text"]["content"]
+    assert "Activity unverified" in note and "ABA champ 2026" in note
 
 
-def test_live_write_rechecks_notion_first(config, tmp_path, monkeypatch):
+def test_live_write_rechecks_notion_first(config, tmp_path):
     config["dry_run"] = False
     notion = FakeNotion()
-    s, db, created, rows, bodies, _ = make(config, tmp_path, notion=notion, monkeypatch=monkeypatch)
-    real_query = notion.query
-
-    def query(source, filter_=None):  # a person adds the coach while the run is researching
-        if filter_ and source == COACHES:
-            return [coach_page("coachdave_ifb")]
-        return real_query(source, filter_)
-    notion.query = query
-    s.run(write=True, report=rows.append, max_gyms=1)
-    assert [src for src, _ in created] == ["athletes"]
+    s, db, created, rows, bodies = make(config, tmp_path, notion=notion)
+    notion.data[COACHES].append(coach_page("coachdave_ifb", "Other name"))  # added after the run's index was built
+    s.run(write=True, report=rows.append)
+    assert [source for source, _ in created] == ["athletes"]
 
 
-def test_robots_disallow_is_respected(config, monkeypatch):
-    monkeypatch.setattr("sourcing.web.time.sleep", lambda s: None)
-    http = FakeHTTP({"https://x.example/robots.txt": "User-agent: *\nDisallow: /", "https://x.example": HOME})
-    assert Web(config, get=http).page("https://x.example") is None
+def test_spend_and_budget_cap(config, tmp_path):
+    s, db, created, rows, bodies = make(config, tmp_path)
+    s.run(write=False, report=rows.append)
+    assert db.execute("SELECT usd FROM spend").fetchone()[0] == pytest.approx((8_000 * 0.10 + 2_000 * 0.01
+                                                                              + 1_000 * 0.50) / 1e6)
+    db.execute("DELETE FROM prospects")
+    db.execute("INSERT INTO spend VALUES ('2026-12-05T00:00:00', 'analysis', 24.999, '{}')")
+    s2, _, _, rows2, bodies2 = make(config, tmp_path)
+    summary = s2.run(write=False, report=rows2.append)
+    assert bodies2 == [] and "monthly cap" in summary["stopped_by_budget"]
 
 
-def test_instagram_graph_is_optional_and_parses_profiles():
-    assert InstagramGraph(token="", user_id="").profile("a") is None
-    data = {"business_discovery": {"username": "a", "name": "A", "biography": "Coach", "followers_count": 900,
-                                   "media": {"data": [{"timestamp": "2026-12-01T10:00:00+0000", "caption": "Fight night"}]}}}
-    prof = InstagramGraph(token="t", user_id="1", get=lambda url: data).profile("a")
-    assert prof["last_post"] == "2026-12-01" and "Post 2026-12-01: Fight night" in prof["text"]
+def test_crashed_run_is_still_recorded(config, tmp_path):
+    s, db, created, rows, bodies = make(config, tmp_path)
+    s.analyse = lambda *a: (_ for _ in ()).throw(RuntimeError("boom"))
+    with pytest.raises(RuntimeError):
+        s.run(write=False, report=rows.append)
+    assert "boom" in json.loads(db.execute("SELECT summary FROM runs").fetchone()[0])["error"]
 
 
 def test_lock_prevents_overlapping_runs(tmp_path):
@@ -281,34 +258,3 @@ def test_lock_prevents_overlapping_runs(tmp_path):
     fcntl.flock(first, fcntl.LOCK_EX | fcntl.LOCK_NB)
     with pytest.raises(BlockingIOError):
         fcntl.flock(open(path, "w"), fcntl.LOCK_EX | fcntl.LOCK_NB)
-
-
-def test_overpass_mirror_fallback_and_failed_location_does_not_end_run(config, tmp_path, monkeypatch):
-    s, db, created, rows, bodies, http = make(config, tmp_path, monkeypatch=monkeypatch)
-    first, real = config["osm"]["endpoints"][0], s.web.get
-
-    def flaky(url, data=None, limit=0):
-        if url == first:
-            from urllib.error import HTTPError
-            raise HTTPError(url, 502, "Bad Gateway", {}, None)
-        return real(url, data, limit)
-    s.web.get = flaky
-    assert len(s.web.osm_gyms(51.5, -0.1)) == 1  # the next mirror answered
-
-    def down(url, data=None, limit=0):
-        if data is not None:
-            raise TimeoutError("read timed out")
-        return real(url, data, limit)
-    s.web.get = down
-    summary = s.run(write=False, report=rows.append, max_gyms=1)
-    assert summary["osm_errors"] == len(config["osm"]["locations"]) and summary["error"] is None
-    assert db.execute("SELECT count(*) FROM osm").fetchone()[0] == 0  # failures are not cached
-
-
-def test_crashed_run_is_still_recorded(config, tmp_path, monkeypatch):
-    s, db, created, rows, bodies, http = make(config, tmp_path, monkeypatch=monkeypatch)
-    s.analyse_gym = lambda *a: (_ for _ in ()).throw(RuntimeError("boom"))
-    with pytest.raises(RuntimeError):
-        s.run(write=False, report=rows.append, max_gyms=1)
-    summary = json.loads(db.execute("SELECT summary FROM runs").fetchone()[0])
-    assert "boom" in summary["error"]

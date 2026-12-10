@@ -1,74 +1,67 @@
-"""What GPT reads, what it must return, and the code-side checks that decide every verdict.
+"""What Luna reads, what it must return, and the code checks that decide every verdict.
 
-GPT only reads pages this service fetched itself. Every claim must quote one of those pages
-word for word; code checks each quote, each date and each handle before anything counts.
+Luna only reads profiles the existing Instagram discovery already collected (handle, bio, counts), plus
+recent post captions from Meta's official API when available. Every claim must quote the bio or a caption
+word for word; code checks each quote before it counts, and a caption quote carries that post's date.
 Verdicts:
-  qualified     every requirement has verified evidence
-  insufficient  something could not be verified (recheck later; never written to Notion)
-  disqualified  a verified quote (or the gym's country) rules them out
+  qualified     the SOP requirements are all quoted. Activity is verified when posts were available;
+                otherwise the record says "activity unverified" and the reviewer checks it
+  insufficient  something could not be shown from the bio (rechecked later; never written to Notion)
+  disqualified  a quoted disqualifier, a non-allowed country, or an SOP limit (e.g. 10k+ followers)
 """
 import re
 from datetime import date
 
 ROLES = ["head coach", "coach", "gym owner", "S&C coach", "official gym account", "fighter", "other"]
-SPORTS = ["MMA", "Boxing", "Muay Thai", "Kickboxing", "BJJ", "Wrestling", "S&C", "Other"]
-SUPPORTS = ["identity", "role", "competitive", "activity", "adult", "disqualifier"]
-DISQUALIFIERS = ["deceased_or_memorial", "under_18", "recreational_only", "not_combat_sports",
-                 "retired_or_inactive", "not_a_coach_or_fighter"]
 COACH_ROLES = {"head coach", "coach", "gym owner", "S&C coach", "official gym account"}
+SPORTS = ["Boxing", "MMA", "Muay Thai", "Kickboxing", "BJJ", "Wrestling", "S&C", "Other"]
+SUPPORTS = ["role", "competitive", "hook", "activity", "location", "disqualifier"]
+DISQUALIFIERS = ["under_18", "fan_or_media_page", "brand_or_shop", "recreational_only", "not_combat_sports",
+                 "retired", "deceased_or_memorial"]
 
-INSTRUCTIONS = """You qualify prospects for UNLXCK, a fight-camp training app, from pages that are given to you.
-Use ONLY the numbered documents. Never use outside knowledge, never guess, never invent a handle.
-A prospect needs an Instagram handle that appears in the documents as [instagram:@handle] or as an Instagram profile document.
-Prospects are of two types:
-- coach: a head coach, gym owner, combat S&C coach, or the gym's official account, who coaches fighters who compete.
-- athlete: an adult (18+) combat athlete who competes (amateur or pro).
-For every claim give evidence: the document number and a quote copied EXACTLY from that document (one short sentence
-or line, at least 12 characters), the date the quote shows (YYYY-MM-DD) if any, and what it supports:
-identity (ties the person's name to the handle), role, competitive (coaches: their fighters compete; athletes: they
-compete), activity (a dated sign of recent training, coaching, competing or posting), adult, disqualifier.
-verdict: qualified only if identity, role, competitive and activity (and adult for athletes) are all evidenced;
-disqualified only with a quoted disqualifier; otherwise insufficient, listing what is missing.
-hook (athletes only): one specific, verifiable detail for outreach research, such as a dated bout or named gym or coach.
-Leave out people with no Instagram handle in the documents."""
+INSTRUCTIONS = """You screen Instagram profiles for UNLXCK, a fight-camp training app. Each profile is given as
+@handle, its bio, follower and following counts, and sometimes numbered recent posts (date and caption).
+Use ONLY that text. Never use outside knowledge, never guess.
+For each profile return:
+- type: coach (head coach, gym owner, combat S&C coach, or a gym's official account that trains fighters),
+  athlete (someone who trains or competes in a combat sport), or neither.
+- name: the person's or gym's name only if the bio states it, else null.
+- role, sport, level (professional / amateur / unknown), country_code (ISO 2-letter, only if the bio states a
+  place; null if not stated), city (if stated).
+- evidence: quotes copied EXACTLY from the bio (source 0) or from post N's caption (source N), keeping emojis and
+  spelling, each with its source number and what it supports:
+  role (they coach / compete / own a gym), competitive (coaches: their fighters compete, a fight team, champions;
+  athletes: a record, title, bout, pro/amateur status), hook (athletes: one specific verifiable detail such as a
+  named gym, named coach or team, record, title, bout result or upcoming fight), activity (a post showing training,
+  coaching, sparring or competing), location, disqualifier.
+- disqualifier, quoted: under_18 (e.g. "managed by parents", school year, age under 18), fan_or_media_page,
+  brand_or_shop, recreational_only (fitness classes only), not_combat_sports, retired, deceased_or_memorial.
+- hook (athletes only): the research note for Personalised DM Angle, written from the hook quote, short and
+  factual (e.g. "Trains at Tonbridge ABC", "Won on points at York Hall"). Prefer a dated fight, result or
+  announcement from a post. Null if there is no specific detail. Never generic praise.
+Only quote what is really there. If something is not shown, leave it out."""
 
 NULL_STR = {"type": ["string", "null"]}
 SCHEMA = {
-    "type": "object", "additionalProperties": False, "required": ["gym", "prospects"],
-    "properties": {
-        "gym": {"type": "object", "additionalProperties": False,
-                "required": ["name", "country_code", "city", "competitive_team"],
-                "properties": {"name": NULL_STR, "country_code": NULL_STR, "city": NULL_STR,
-                               "competitive_team": {"type": ["boolean", "null"]}}},
-        "prospects": {"type": "array", "items": {
-            "type": "object", "additionalProperties": False,
-            "required": ["type", "name", "instagram_handle", "role", "sport", "level", "verdict", "missing",
-                         "disqualifier", "hook", "evidence"],
-            "properties": {
-                "type": {"type": "string", "enum": ["coach", "athlete"]},
-                "name": {"type": "string"}, "instagram_handle": {"type": "string"},
-                "role": {"type": "string", "enum": ROLES},
-                "sport": {"type": "string", "enum": SPORTS},
-                "level": {"type": "string", "enum": ["professional", "amateur", "unknown"]},
-                "verdict": {"type": "string", "enum": ["qualified", "insufficient", "disqualified"]},
-                "missing": {"type": "array", "items": {"type": "string", "enum": SUPPORTS}},
-                "disqualifier": {"type": ["string", "null"], "enum": [*DISQUALIFIERS, None]},
-                "hook": NULL_STR,
-                "evidence": {"type": "array", "items": {
-                    "type": "object", "additionalProperties": False,
-                    "required": ["doc", "quote", "date", "supports"],
-                    "properties": {"doc": {"type": "integer"}, "quote": {"type": "string"}, "date": NULL_STR,
-                                   "supports": {"type": "array",
-                                                "items": {"type": "string", "enum": SUPPORTS}}}}}}}},
-    },
+    "type": "object", "additionalProperties": False, "required": ["profiles"],
+    "properties": {"profiles": {"type": "array", "items": {
+        "type": "object", "additionalProperties": False,
+        "required": ["handle", "type", "name", "role", "sport", "level", "country_code", "city",
+                     "disqualifier", "hook", "evidence"],
+        "properties": {
+            "handle": {"type": "string"},
+            "type": {"type": "string", "enum": ["coach", "athlete", "neither"]},
+            "name": NULL_STR, "role": {"type": "string", "enum": ROLES},
+            "sport": {"type": "string", "enum": SPORTS},
+            "level": {"type": "string", "enum": ["professional", "amateur", "unknown"]},
+            "country_code": NULL_STR, "city": NULL_STR,
+            "disqualifier": {"type": ["string", "null"], "enum": [*DISQUALIFIERS, None]},
+            "hook": NULL_STR,
+            "evidence": {"type": "array", "items": {
+                "type": "object", "additionalProperties": False, "required": ["source", "quote", "supports"],
+                "properties": {"source": {"type": "integer"}, "quote": {"type": "string"},
+                               "supports": {"type": "string", "enum": SUPPORTS}}}}}}}},
 }
-
-FIND_SCHEMA = {
-    "type": "object", "additionalProperties": False, "required": ["url", "quote", "date"],
-    "properties": {"url": NULL_STR, "quote": NULL_STR, "date": NULL_STR},
-}
-FIND = """Find one public web page, dated within the last 12 months, that shows {what}.
-Return its URL, a sentence copied exactly from the page, and the page's date (YYYY-MM-DD). If none, return nulls."""
 
 
 def norm(text):
@@ -76,66 +69,70 @@ def norm(text):
                   .replace("“", '"').replace("”", '"')).strip().lower()
 
 
-def documents(docs):
-    return "\n\n".join(f"[doc {i}] {d['url']}\n{d['text']}" for i, d in enumerate(docs, 1))
+def prompt(profiles):
+    out = []
+    for p in profiles:
+        lines = [f"@{p['handle']} | followers {p['followers']} | following {p['following']}", f"bio (0): {p['bio']}"]
+        lines += [f"post {i} ({post['date']}): {post['caption']}" for i, post in enumerate(p.get("posts") or [], 1)]
+        out.append("\n".join(lines))
+    return "\n\n".join(out)
 
 
-def check_evidence(item, docs, today):
-    """Return the evidence item with a verified date, or None if the quote isn't really in the document."""
-    if not 1 <= item.get("doc", 0) <= len(docs) or len(norm(item.get("quote"))) < 12:
-        return None
-    text, quote = norm(docs[item["doc"] - 1]["text"]), norm(item["quote"])
-    pos = text.find(quote)
-    if pos < 0:
-        return None
-    day = None
-    try:
-        day = date.fromisoformat((item.get("date") or "")[:10])
-    except ValueError:
-        pass
-    # A date counts only if its year is printed in or near the quote, and it isn't in the future.
-    if day and (str(day.year) not in text[max(0, pos - 400): pos + len(quote) + 400] or day > today):
-        day = None
-    return {**item, "date": day.isoformat() if day else None, "url": docs[item["doc"] - 1]["url"]}
+def verified(answer, profile):
+    """Evidence whose quote really is in the bio or the named post, with that post's date and link."""
+    posts, out = profile.get("posts") or [], []
+    for e in answer["evidence"]:
+        src = e.get("source", 0)
+        text = profile["bio"] if src == 0 else (posts[src - 1]["caption"] if 0 < src <= len(posts) else None)
+        if text is not None and len(norm(e["quote"])) >= 3 and norm(e["quote"]) in norm(text):
+            post = posts[src - 1] if src else {}
+            out.append({**e, "date": post.get("date") or None, "url": post.get("url")})
+    return out
 
 
-def decide(prospect, docs, allowed_handles, country, config, today, last_post=None):
-    """Verify everything GPT said. Returns (verdict, missing, evidence) or None to drop the prospect."""
-    handle = prospect["instagram_handle"].strip().lstrip("@").lower()
-    if handle not in allowed_handles:
-        return None  # never accept a handle the sources didn't show
-    evidence = [e for e in (check_evidence(i, docs, today) for i in prospect["evidence"]) if e]
+def decide(answer, profile, config, today):
+    """Check Luna's answer against the stored profile. Returns (verdict, missing, evidence)."""
+    evidence = verified(answer, profile)
 
-    def has(kind, max_age=None):
-        for e in evidence:
-            if kind in e["supports"]:
-                if max_age is None:
-                    return True
-                if e["date"] and (today - date.fromisoformat(e["date"])).days <= max_age:
-                    return True
-        return False
+    def has(kind):
+        return any(e["supports"] == kind for e in evidence)
 
-    if prospect.get("disqualifier") and has("disqualifier"):
-        return "disqualified", [], evidence
-    if country not in config["countries"]:
-        return ("disqualified", [], evidence) if country else ("insufficient", ["location"], evidence)
-    need = {"identity": any(f"@{handle}" in norm(e["quote"]) or e["url"].rstrip("/").lower().endswith(f"/{handle}")
-                            for e in evidence if "identity" in e["supports"]),
-            "role": has("role") and (prospect["role"] in COACH_ROLES) == (prospect["type"] == "coach"),
-            "competitive": has("competitive", config["evidence_max_age_days"]),
-            "activity": has("activity", config["activity_max_age_days"])
-            or has("competitive", config["activity_max_age_days"])
-            or bool(last_post and (today - date.fromisoformat(last_post)).days <= config["activity_max_age_days"])}
-    if prospect["type"] == "athlete":
-        need["adult"] = has("adult") or (prospect["level"] == "professional" and need["competitive"])
-        need["hook"] = bool(prospect.get("hook")) and need["competitive"]
+    kind = answer["type"]
+    if answer.get("disqualifier") and has("disqualifier"):
+        return "disqualified", [answer["disqualifier"]], evidence
+    if kind == "neither":
+        return "disqualified", ["not a coach or athlete"], evidence
+    country = answer.get("country_code") if has("location") else None
+    if country and country.upper() not in config["countries"]:
+        return "disqualified", [f"country {country}"], evidence
+    rules = config[kind]
+    if kind == "athlete" and profile["followers"] >= rules["max_followers"]:
+        return "disqualified", [f"{profile['followers']} followers (SOP: under {rules['max_followers']})"], evidence
+    need = {"role": has("role") and (answer["role"] in COACH_ROLES) == (kind == "coach"),
+            "sport": answer["sport"] in rules["sports"],
+            "competitive": has("competitive")}
+    if kind == "athlete":
+        need["hook"] = has("hook") and bool(answer.get("hook"))
+    if profile["private"]:
+        need["public profile"] = False
+    if profile.get("posts") is not None:  # posts were retrieved, so activity must show in them
+        need["activity"] = any((today - date.fromisoformat(p["date"])).days <= config["activity_max_age_days"]
+                               for p in profile["posts"] if p["date"])
     missing = [k for k, ok in need.items() if not ok]
+    if not need["sport"] and has("role"):
+        return "disqualified", [f"sport {answer['sport']} not in the SOP"], evidence
     return ("insufficient" if missing else "qualified"), missing, evidence
 
 
-def notes(evidence, source, today):
-    lines = [f"Sourced automatically {today.isoformat()} from {source}. Awaiting human approval."]
-    for e in evidence[:6]:
-        when = f" {e['date']}" if e["date"] else ""
-        lines.append(f"- {'/'.join(e['supports'])}{when}: {e['url']} \"{e['quote'][:180]}\"")
+def notes(evidence, profile, today):
+    posts = profile.get("posts")
+    last = max((p["date"] for p in posts or [] if p["date"]), default=None)
+    lines = [f"Sourced automatically {today.isoformat()} from Instagram discovery "
+             f"({profile['seed_detail']}). Awaiting human approval.",
+             f"Activity: last post {last} (Meta API)." if last else
+             "Activity unverified (no post data): check recent posts at review.",
+             "Check at review: appears 18+.",
+             f"Bio: \"{profile['bio'][:300]}\""]
+    lines += [f"- {e['supports']}{' ' + e['date'] if e['date'] else ''}: \"{e['quote'][:160]}\""
+              f"{' ' + e['url'] if e['url'] else ''}" for e in evidence[:6]]
     return "\n".join(lines)[:1990]

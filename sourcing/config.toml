@@ -1,75 +1,47 @@
 # Coach and athlete sourcing. See sourcing/README.md.
 dry_run = true                 # true: research and report only; nothing is written to Notion
 targets = { coach = 50, athlete = 25 }   # qualified prospects per run (one run a day)
-max_gyms_per_run = 120         # gym websites analysed per run at most
+max_profiles_per_run = 600     # stored discovery profiles analysed per run at most
+batch_size = 15                # profiles per Luna call
 
-# Spending. The ledger counts real API usage; a run stops when either cap would be passed.
+# Spending. The ledger counts real API usage; a run stops when the cap would be passed.
 monthly_cap_gbp = 20.0
 usd_per_gbp = 1.25             # deliberately low, so the cap in dollars errs on the safe side
-web_search_share = 0.2         # at most this share of the monthly cap on paid web search
-web_searches_per_run = 0       # off: the dry run paid ~$0.019 a search on 12 of 15 gyms and qualified no one
 
 model = "gpt-6-luna"
 reasoning_effort = "low"
-max_output_tokens = 4000
-# USD per 1M tokens and per web search call (developers.openai.com/api/docs/pricing, 2026-12-10)
-prices = { input = 0.10, cached_input = 0.01, output = 0.50, web_search_call = 0.01 }
+max_output_tokens = 8000
+# USD per 1M tokens (developers.openai.com/api/docs/pricing, 2026-12-10)
+prices = { input = 0.10, cached_input = 0.01, output = 0.50 }
 
 recheck_insufficient_after_days = 30
 recheck_disqualified_after_days = 180
 reuse_dry_run_results_days = 14      # a live run writes recent dry-run qualifications without re-researching
-evidence_max_age_days = 365          # competitive proof must be newer than this
-activity_max_age_days = 90           # some dated sign of activity must be newer than this
+activity_max_age_days = 90           # when posts are available, one must be newer than this
 
-countries = ["GB", "IE", "US", "CA", "AU", "NZ"]
+countries = ["GB", "IE", "US", "CA", "AU", "NZ"]   # a bio stating another country disqualifies
 
-[coach]
+# Bio pre-filter before any paid call: at least one of these must appear (case-insensitive).
+bio_keywords = ["box", "mma", "muay", "thai", "kickbox", "bjj", "jiu", "jitsu", "grappl", "wrestl", "fight",
+                "coach", "s&c", "strength and conditioning", "abc", "amateur", "pro ", "fighter", "🥊", "champ",
+                "martial", "k1", "k-1", "combat", "sparring", "gym"]
+
+[coach]   # UNLXCK OS — Coach Sourcing Playbook
 sports = ["MMA", "Boxing", "Muay Thai", "Kickboxing", "BJJ", "Wrestling", "S&C"]   # Coaches CRM "Sport"
 new_status = "Review"          # the sender only reads "To Contact"; a person approves by changing it
 draft_dm = """Hey coach, we've built UNLXCK to help you manage more fighters without the extra admin of chasing training updates and managing programmes.
 
 Open to a quick look?"""
 
-[athlete]
-sports = ["Boxing", "MMA", "Muay Thai", "BJJ", "Wrestling", "Other"]   # Outreach Dashboard "Sport"
+[athlete]   # Athlete Outreach SOP: Private Beta
+sports = ["Boxing"]            # "Current outreach is boxing only"
+max_followers = 10000          # "Target mostly boxers with under 10k followers"
+notion_sports = ["Boxing", "MMA", "Muay Thai", "BJJ", "Wrestling", "Other"]   # Outreach Dashboard "Sport"
 new_stage = "Review Hold"      # not picked up by the qualification worker or the sender; approve by setting AI Queue
-
-[osm]
-# Public mirrors, tried in order. overpass-api.de has banned the VPS IP, so it goes last.
-endpoints = ["https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
-             "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
-             "https://overpass-api.de/api/interpreter"]
-radius_m = 20000
-cache_days = 30
-sports = ["boxing", "mma", "martial_arts", "kickboxing", "muay_thai", "brazilian_jiu_jitsu", "wrestling", "thai_boxing"]
-
-# Searched in order, least recently used first. [name, ISO country, lat, lon]
-locations = [
-  ["London", "GB", 51.507, -0.128], ["Manchester", "GB", 53.481, -2.242], ["Birmingham", "GB", 52.486, -1.890],
-  ["Liverpool", "GB", 53.408, -2.992], ["Leeds", "GB", 53.801, -1.549], ["Sheffield", "GB", 53.381, -1.470],
-  ["Bristol", "GB", 51.454, -2.588], ["Newcastle", "GB", 54.978, -1.618], ["Nottingham", "GB", 52.954, -1.155],
-  ["Glasgow", "GB", 55.864, -4.252], ["Edinburgh", "GB", 55.953, -3.188], ["Cardiff", "GB", 51.481, -3.179],
-  ["Belfast", "GB", 54.597, -5.930], ["Leicester", "GB", 52.637, -1.140], ["Coventry", "GB", 52.406, -1.512],
-  ["Dublin", "IE", 53.350, -6.260], ["Cork", "IE", 51.899, -8.476],
-  ["New York", "US", 40.713, -74.006], ["Los Angeles", "US", 34.052, -118.244], ["Las Vegas", "US", 36.170, -115.140],
-  ["Chicago", "US", 41.878, -87.630], ["Philadelphia", "US", 39.953, -75.165], ["Denver", "US", 39.739, -104.990],
-  ["Miami", "US", 25.762, -80.192], ["Houston", "US", 29.760, -95.370], ["San Diego", "US", 32.716, -117.161],
-  ["Albuquerque", "US", 35.084, -106.650], ["Boston", "US", 42.360, -71.059],
-  ["Toronto", "CA", 43.653, -79.383], ["Montreal", "CA", 45.502, -73.567], ["Vancouver", "CA", 49.283, -123.121],
-  ["Calgary", "CA", 51.045, -114.072],
-  ["Sydney", "AU", -33.869, 151.209], ["Melbourne", "AU", -37.814, 144.963], ["Brisbane", "AU", -27.470, 153.026],
-  ["Perth", "AU", -31.952, 115.861], ["Auckland", "NZ", -36.848, 174.763], ["Wellington", "NZ", -41.287, 174.776],
-]
-
-[web]
-user_agent = "UNLXCK-research/1.0 (+https://unlxck.com)"
-max_pages_per_site = 4
-max_chars_per_page = 7000
-# Same-site links worth opening after the home page.
-link_words = ["team", "coach", "fighter", "fight", "competition", "result", "about", "staff", "instructor", "squad", "news"]
 
 [paths]
 data = "/data"                                   # sourcing.db, sourcing.lock and reports/
+discovery_db = "/discovery/athletes.db"          # read-only: profiles the existing discovery service stored
 outreach_journal = "/outreach-data/journal.db"   # read-only: handles the sender already messaged or suppressed
 
 [notion]
