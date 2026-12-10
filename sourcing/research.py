@@ -26,17 +26,20 @@ For each profile return:
 - type: coach (head coach, gym owner, combat S&C coach, or a gym's official account that trains fighters),
   athlete (someone who trains or competes in a combat sport), or neither.
 - name: the person's or gym's name only if the bio states it, else null.
-- role, sport, level (professional / amateur / unknown), country_code (ISO 2-letter, only if the bio states a
-  place; null if not stated), city (if stated).
+- role, sport, level (professional / amateur / unknown), city, and country_code (ISO 2-letter) inferred from any
+  place the text names: city, region, club or gym location, national team or flag emoji (e.g. "Khayelitsha" ZA,
+  "@oslobokseklubb" NO, "Haut-Rhin" FR, "🇮🇪" IE). Quote that place as location evidence. Null if no place is named.
 - evidence: quotes copied EXACTLY from the bio (source 0) or from post N's caption (source N), keeping emojis and
   spelling, each with its source number and what it supports:
   role (they coach / compete / own a gym), competitive (coaches: their fighters compete, a fight team, champions;
-  athletes: a record, title, bout, pro/amateur status). A win-loss record like "3-2" or "0-1" next to boxing
-  words or 🥊 shows both role and competitive. hook (athletes: one specific verifiable detail such as a
+  athletes: a record with at least one bout, a title, medal, ranking, result or representative honour).
+  "Amateur boxer", "pro boxer" or a club name alone is role, not competitive. A record like "3-2" next to
+  boxing words or 🥊 shows role and competitive; "0-0" is not competitive. hook (athletes: one specific verifiable detail such as a
   named gym, named coach or team, record, title, bout result or upcoming fight; a tagged @club or @gym in the
-  bio is a named gym), activity (a post showing training,
+  bio is a named gym). A title or result already quoted as competitive can be the hook, activity (a post showing training,
   coaching, sparring or competing), location, disqualifier.
-- disqualifier, quoted: under_18 (e.g. "managed by parents", school year, age under 18), fan_or_media_page,
+- disqualifier, quoted: under_18 (e.g. "managed by parents", an age under 18, school year, "u15"/"u17" or
+  junior/schoolboy/youth categories, "skills" bouts), fan_or_media_page,
   brand_or_shop, recreational_only (fitness classes only), not_combat_sports, retired, deceased_or_memorial.
 - hook (athletes only): the research note for Personalised DM Angle, written from the hook quote, short and
   factual (e.g. "Trains at Tonbridge ABC", "Won on points at York Hall"). Prefer a dated fight, result or
@@ -113,8 +116,8 @@ def decide(answer, profile, config, today):
     need = {"role": has("role") and (answer["role"] in COACH_ROLES) == (kind == "coach"),
             "sport": answer["sport"] in rules["sports"],
             "competitive": has("competitive")}
-    if kind == "athlete":
-        need["hook"] = has("hook") and bool(answer.get("hook"))
+    if kind == "athlete":  # the hook may come from the competitive quote (a title or result)
+        need["hook"] = bool(answer.get("hook")) and (has("hook") or has("competitive"))
     if profile["private"]:
         need["public profile"] = False
     if profile.get("posts") is not None:  # posts were retrieved, so activity must show in them
