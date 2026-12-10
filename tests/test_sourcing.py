@@ -243,6 +243,24 @@ def test_spend_and_budget_cap(config, tmp_path):
     assert bodies2 == [] and "monthly cap" in summary["stopped_by_budget"]
 
 
+def test_batch_that_runs_out_of_tokens_is_split_not_fatal(config, tmp_path):
+    s, db, created, rows, bodies = make(config, tmp_path)
+    real = s.llm.post
+
+    def post(body):
+        if body["input"].count("bio (0)") > 1:  # too long for one answer
+            bodies.append(body)
+            return {"status": "incomplete", "incomplete_details": {"reason": "max_output_tokens"}, "output": [],
+                    "usage": {"input_tokens": 100, "output_tokens": 12_000}}
+        return real(body)
+    s.llm.post = post
+    summary = s.run(write=False, report=rows.append)
+    assert summary["error"] is None and summary["batches_split"] >= 1
+    assert {r["handle"]: r["verdict"] for r in rows} == {
+        "coachdave_ifb": "qualified", "jaybrown.box": "qualified", "kidjones": "disqualified"}
+    assert db.execute("SELECT COUNT(*) FROM spend").fetchone()[0] == len(bodies)  # failed calls are still counted
+
+
 def test_crashed_run_is_still_recorded(config, tmp_path):
     s, db, created, rows, bodies = make(config, tmp_path)
     s.analyse = lambda *a: (_ for _ in ()).throw(RuntimeError("boom"))

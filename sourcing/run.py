@@ -25,7 +25,7 @@ from outreach.notion import Notion, sync, text
 
 from . import research
 from .instagram import Graph, candidates, handle_from_url, read_only
-from .llm import BudgetExceeded, Ledger, OpenAI
+from .llm import BudgetExceeded, Incomplete, Ledger, OpenAI
 
 HERE = Path(__file__).resolve().parent
 SCHEMA = """
@@ -141,7 +141,7 @@ class Sourcer:
         self.create = create or (lambda source, props: notion.request("POST", "/pages", {
             "parent": {"type": "data_source_id", "data_source_id": config["notion"][source]},
             "properties": props}))
-        self.stats = {"profiles_read": 0, "duplicates_skipped": 0, "analysed": 0, "with_posts": 0,
+        self.stats = {"profiles_read": 0, "duplicates_skipped": 0, "analysed": 0, "with_posts": 0, "batches_split": 0,
                       "verdicts": {}, "written": {"coach": 0, "athlete": 0}}
 
     def now_iso(self):
@@ -172,12 +172,23 @@ class Sourcer:
 
     def analyse(self, batch, known, found, live, report):
         for profile in batch:
+            if profile.setdefault("graph_checked", False):
+                continue  # already asked Meta (this is half of a split batch)
+            profile["graph_checked"] = True
             if (info := self.graph.profile(profile["handle"])) is not None:
                 profile["posts"] = info["posts"]
                 profile["followers"] = info["followers"] or profile["followers"]
                 profile["name"] = info["name"]
                 self.stats["with_posts"] += 1
-        result = self.llm.ask(research.INSTRUCTIONS, research.prompt(batch), "profiles", research.SCHEMA)
+        try:
+            result = self.llm.ask(research.INSTRUCTIONS, research.prompt(batch), "profiles", research.SCHEMA)
+        except Incomplete:  # answer too long: split the batch; a single profile that still fails is skipped
+            self.stats["batches_split"] += 1
+            if len(batch) > 1:
+                half = len(batch) // 2
+                self.analyse(batch[:half], known, found, live, report)
+                self.analyse(batch[half:], known, found, live, report)
+            return
         answers = {a["handle"].strip().lstrip("@").lower(): a for a in result["profiles"]}
         today = self.clock().date()
         for profile in batch:

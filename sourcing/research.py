@@ -31,15 +31,17 @@ For each profile return:
 - evidence: quotes copied EXACTLY from the bio (source 0) or from post N's caption (source N), keeping emojis and
   spelling, each with its source number and what it supports:
   role (they coach / compete / own a gym), competitive (coaches: their fighters compete, a fight team, champions;
-  athletes: a record, title, bout, pro/amateur status), hook (athletes: one specific verifiable detail such as a
-  named gym, named coach or team, record, title, bout result or upcoming fight), activity (a post showing training,
+  athletes: a record, title, bout, pro/amateur status). A win-loss record like "3-2" or "0-1" next to boxing
+  words or 🥊 shows both role and competitive. hook (athletes: one specific verifiable detail such as a
+  named gym, named coach or team, record, title, bout result or upcoming fight; a tagged @club or @gym in the
+  bio is a named gym), activity (a post showing training,
   coaching, sparring or competing), location, disqualifier.
 - disqualifier, quoted: under_18 (e.g. "managed by parents", school year, age under 18), fan_or_media_page,
   brand_or_shop, recreational_only (fitness classes only), not_combat_sports, retired, deceased_or_memorial.
 - hook (athletes only): the research note for Personalised DM Angle, written from the hook quote, short and
   factual (e.g. "Trains at Tonbridge ABC", "Won on points at York Hall"). Prefer a dated fight, result or
   announcement from a post. Null if there is no specific detail. Never generic praise.
-Only quote what is really there. If something is not shown, leave it out."""
+Only quote what is really there. If something is not shown, leave it out. Keep quotes short."""
 
 NULL_STR = {"type": ["string", "null"]}
 SCHEMA = {

@@ -2,7 +2,7 @@
 dry_run = true                 # true: research and report only; nothing is written to Notion
 targets = { coach = 50, athlete = 25 }   # qualified prospects per run (one run a day)
 max_profiles_per_run = 600     # stored discovery profiles analysed per run at most
-batch_size = 15                # profiles per Luna call
+batch_size = 10                # profiles per Luna call (a batch that runs out of tokens is split)
 
 # Spending. The ledger counts real API usage; a run stops when the cap would be passed.
 monthly_cap_gbp = 20.0
@@ -10,7 +10,7 @@ usd_per_gbp = 1.25             # deliberately low, so the cap in dollars errs on
 
 model = "gpt-6-luna"
 reasoning_effort = "low"
-max_output_tokens = 8000
+max_output_tokens = 12000
 # USD per 1M tokens (developers.openai.com/api/docs/pricing, 2026-12-10)
 prices = { input = 0.10, cached_input = 0.01, output = 0.50 }
 

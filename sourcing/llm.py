@@ -10,6 +10,10 @@ from urllib.request import Request, urlopen
 URL = "https://api.openai.com/v1/responses"
 
 
+class Incomplete(RuntimeError):
+    """The model ran out of output tokens. Paid for, but unusable: the caller retries smaller."""
+
+
 class BudgetExceeded(Exception):
     """Spending this call could pass the cap. Research stops; standards never drop."""
 
@@ -78,6 +82,8 @@ class OpenAI:
 
 
 def parse(response):
+    if (response.get("incomplete_details") or {}).get("reason") == "max_output_tokens":
+        raise Incomplete("max_output_tokens")
     if response.get("status") not in (None, "completed"):
         raise RuntimeError(f"OpenAI response {response.get('status')}: {response.get('incomplete_details')}")
     text = "".join(part.get("text", "") for item in response.get("output", []) if item.get("type") == "message"
