@@ -95,6 +95,11 @@ def prompt(profiles):
     return "\n\n".join(out)
 
 
+# A child's account must never qualify, whatever Luna says (it missed "Parent Managed account" once).
+MINOR = re.compile(
+    r"parents?[\s-]*(managed|run|controlled|monitored)|(managed|run|monitored|controlled) by (my |his |her )?"
+    r"(mum|mom|mam|dad|parents?|mother|father)|\b(age[d]?:?\s*|u)(1[0-7]|[5-9])\b"
+    r"|\b(1[0-7]|[5-9])\s*(yo|y/o|yrs?\s*old|years?\s*old)\b", re.I)
 NO_BOUTS = re.compile(r"(?<!\d)0\s*[-–]\s*0(?![\d])")
 
 
@@ -123,6 +128,9 @@ def decide(answer, profile, config, today):
     kind = answer["type"]
     if kind == "coach" and answer.get("disqualifier") == "kids_only_program":
         answer = {**answer, "disqualifier": None}  # coaching juniors is still a relevant coaching role
+    if kind == "athlete" and MINOR.search(" ".join([profile["bio"] or ""] + [
+            p["caption"] or "" for p in profile.get("posts") or []][:1])):
+        return "disqualified", ["under_18"], evidence
     # Ruling someone out never writes anything, so Luna's reading is enough here (no quote needed).
     if answer.get("disqualifier"):
         return "disqualified", [answer["disqualifier"]], evidence

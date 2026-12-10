@@ -172,6 +172,9 @@ def test_quotes_must_be_in_the_bio_and_sop_limits_apply(config):
     assert research.decide(mma, profile, config, NOW.date())[0] == "qualified"  # all combat sports
     other = answer("x", "athlete", "fighter", sport="Other", evidence=[ev("Amateur boxer", "role")])
     assert research.decide(other, profile, config, NOW.date())[0] == "disqualified"
+    for bio in ("Parent Managed account 🥊 36kg", "Boxer, 15 yrs old", "U15 champ", "account run by my dad"):
+        child = research.decide(good, {**profile, "bio": bio + " Amateur boxer at Star ABC, London"}, config, NOW.date())
+        assert child[:2] == ("disqualified", ["under_18"]), bio
     abroad = {**good, "country_code": "DE", "evidence": good["evidence"] + [ev("London", "location")]}
     assert research.decide(abroad, profile, config, NOW.date())[0] == "disqualified"
     novice = answer("x", "athlete", "fighter", hook="Trains at Star ABC", evidence=[
