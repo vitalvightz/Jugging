@@ -466,7 +466,9 @@ def main(argv=None):
               "" if write else "(journal only; Notion is updated by the next live tick or --write)")
     else:
         journal.recover(db, now)
-        runner = Runner(config, db, Notion(), instagram() if live else None, live=live)
+        net_cfg = config.get("network", {})
+        network = netcheck.Network(net_cfg.get("egress_check_url", ""), net_cfg.get("blocked_egress", ()))
+        runner = Runner(config, db, Notion(), instagram() if live else None, live=live, online=network)
         stopping = []
         signal.signal(signal.SIGTERM, lambda *_: stopping.append(1))  # finish the step, then exit
         offline_streak, last_reconcile = 0, 0.0
@@ -509,7 +511,7 @@ def main(argv=None):
                 break
             pause = (netcheck.backoff_seconds(offline_streak) if offline_streak
                      else 60 if result in ("sent", "busy") else 300)
-            journal.heartbeat(data, stamp, "offline" if offline_streak else "online", pause)
+            journal.heartbeat(data, stamp, "offline" if offline_streak else "online", pause, network.ip)
             for _ in range(int(pause)):  # wake promptly on SIGTERM
                 if stopping:
                     break

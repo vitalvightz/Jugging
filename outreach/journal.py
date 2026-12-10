@@ -243,12 +243,12 @@ def open_uncertain(db):
                       "AND user_id IS NOT NULL").fetchone()[0]
 
 
-def heartbeat(data, at, state, pause):
+def heartbeat(data, at, state, pause, egress_ip=None):
     """data/heartbeat.json, rewritten each loop iteration; `run health` reads it."""
     path = Path(data) / "heartbeat.json"
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps({"at": at.isoformat(timespec="seconds"), "state": state,
-                               "next_check_in_s": int(pause)}), encoding="utf-8")
+                               "next_check_in_s": int(pause), "egress_ip": egress_ip}), encoding="utf-8")
     os.replace(tmp, path)
 
 

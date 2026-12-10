@@ -26,6 +26,10 @@ data = "/data"                      # journal.db and browser-profile/ (this proj
 shared = "/shared"                  # account.halt and account.lock, shared with worker.py and discovery.py
 legacy_logs = "/data/legacy-logs"   # read-only copies of the six PAD-era logs
 
+[network]                           # outreach/NETWORK.md
+egress_check_url = "https://api.ipify.org"   # neutral IP echo, checked hourly and after each outage
+blocked_egress = []                 # IPs DMs must never leave from; set to the VPS IP once a home exit node is used
+
 [notion]
 athletes = "08d8b476129a42b0b980102b08ce4bd8"
 coaches = "418d6e718d27816c98fb000b08e2fb0b"

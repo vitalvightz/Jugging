@@ -842,9 +842,9 @@ def test_backoff_and_heartbeat(tmp_path):
     from outreach import netcheck
     assert [netcheck.backoff_seconds(n) for n in (1, 2, 3, 4, 5, 9)] == [60, 120, 240, 480, 900, 900]
     assert journal.read_heartbeat(tmp_path) is None
-    journal.heartbeat(tmp_path, NOW, "offline", 120)
+    journal.heartbeat(tmp_path, NOW, "offline", 120, "203.0.113.7")
     assert journal.read_heartbeat(tmp_path) == {"at": NOW.isoformat(timespec="seconds"), "state": "offline",
-                                                "next_check_in_s": 120}
+                                                "next_check_in_s": 120, "egress_ip": "203.0.113.7"}
 
 
 def test_netcheck_reports_offline_without_sending_http(monkeypatch):
@@ -856,3 +856,27 @@ def test_netcheck_reports_offline_without_sending_http(monkeypatch):
         raise OSError("unreachable")
     monkeypatch.setattr(netcheck.socket, "create_connection", refuse)
     assert netcheck.online() is False and [a[1] for a in opened] == [443, 443, 443]
+
+
+def test_egress_check_follows_dynamic_ips_and_fails_closed_on_blocked(monkeypatch):
+    from outreach import netcheck
+    t, ips, logs = [0.0], ["203.0.113.7"], []
+    net = netcheck.Network("https://echo.test", recheck=3600, probe=lambda: True,
+                           fetch=lambda url: ips[0], clock=lambda: t[0], log=logs.append)
+    assert net() and net.ip == "203.0.113.7"
+    ips[0] = "198.51.100.9"  # home IP changed: not fatal, picked up at the next hourly check
+    assert net() and net.ip == "203.0.113.7"
+    t[0] = 3600
+    assert net() and net.ip == "198.51.100.9" and any("-> 198.51.100.9" in m for m in logs)
+    blocked = netcheck.Network("https://echo.test", blocked=["167.233.47.121"], probe=lambda: True,
+                               fetch=lambda url: "167.233.47.121", log=logs.append)
+    assert blocked() is False  # traffic would leave from the VPS IP: refuse
+    def down(url):
+        raise OSError("echo unreachable")
+    unknown = netcheck.Network("https://echo.test", blocked=["167.233.47.121"], probe=lambda: True,
+                               fetch=down, log=logs.append)
+    assert unknown() is False  # cannot prove the route: fail closed
+    lenient = netcheck.Network("https://echo.test", probe=lambda: True, fetch=down, log=logs.append)
+    assert lenient() is True  # no blocked list: an echo outage alone never stops the sender
+    offline = netcheck.Network("https://echo.test", probe=lambda: False, fetch=lambda url: 1 / 0, log=logs.append)
+    assert offline() is False  # no echo call while the probe fails
