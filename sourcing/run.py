@@ -206,11 +206,17 @@ class Sourcer:
                          "text": f"{gym['name']} [instagram:@{gym['handle']}]", "handles": [gym["handle"]]})
         handles = list(dict.fromkeys(h for d in docs for h in d["handles"]))
         fresh = [h for h in handles if not known.why_skip(h)]
+        line = {"gym": gym["name"], "website": gym.get("website"), "city": gym.get("city"), "country": country,
+                "pages": len([d for d in docs if "openstreetmap.org" not in d["url"]]),
+                "handles": handles, "new": fresh}
         self.stats["handles_found"] += len(handles)
         self.stats["duplicates_skipped"] += len(handles) - len(fresh)
         self.stats["handles_new"] += len(fresh)
         if not fresh:
-            self.db.execute("INSERT OR REPLACE INTO gyms VALUES (?,?,?)", (key, self.now_iso(), "no new handles"))
+            outcome = "duplicates only" if handles else ("no Instagram handle on site" if docs else
+                                                          "site unreachable, blocked by robots.txt or no website")
+            report({**line, "outcome": outcome})
+            self.db.execute("INSERT OR REPLACE INTO gyms VALUES (?,?,?)", (key, self.now_iso(), outcome))
             return
         last_posts = {}
         for h in fresh[:8]:
@@ -225,6 +231,8 @@ class Sourcer:
         self.stats["gyms_analysed"] += 1
         source = gym.get("website") or f"https://www.openstreetmap.org/{gym['osm']}"
         today = self.clock().date()
+        report({**line, "outcome": "analysed", "prospects_returned": len(result["prospects"]),
+                "gym_assessment": result.get("gym")})
         for p in result["prospects"]:
             handle = p["instagram_handle"].strip().lstrip("@").lower()
             if handle not in allowed or known.why_skip(handle, p["name"]):
@@ -326,7 +334,7 @@ class Sourcer:
                    "error": repr(error) if error else None,
                    "llm_calls": self.llm.calls, "instagram_graph_calls": self.graph.calls,
                    "spend_usd": round(spent, 6), "month_to_date_usd": round(self.llm.ledger.month(), 4),
-                   "cost_per_qualified_usd": round(spent / max(1, sum(found.values())), 6),
+                   "cost_per_qualified_usd": round(spent / sum(found.values()), 6) if sum(found.values()) else None,
                    "seconds": round(time.monotonic() - t0, 1),
                    "peak_rss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1)}
         self.db.execute("INSERT INTO runs VALUES (?,?,?,?)",

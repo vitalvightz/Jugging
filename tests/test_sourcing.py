@@ -152,7 +152,8 @@ def test_dry_run_researches_verifies_and_writes_nothing(config, tmp_path, monkey
     s, db, created, rows, bodies, http = make(config, tmp_path, monkeypatch=monkeypatch)
     summary = s.run(write=True, report=rows.append, max_gyms=1)  # dry_run = true in config wins over --write
     assert created == []
-    verdicts = {r["handle"]: r["verdict"] for r in rows}
+    verdicts = {r["handle"]: r["verdict"] for r in rows if "handle" in r}
+    assert [r["outcome"] for r in rows if "outcome" in r] == ["analysed"]
     assert verdicts == {"coachdave_ifb": "qualified", "jaybrown.box": "qualified", "kidjones": "disqualified"}
     assert "madeup_handle" not in verdicts  # a handle no page showed is dropped, never written
     assert summary["qualified"] == {"coach": 1, "athlete": 1}
@@ -221,7 +222,7 @@ def test_duplicates_skip_before_any_paid_call(config, tmp_path, monkeypatch):
     notion = FakeNotion([coach_page("coachdave_ifb")], [athlete_page("ironfistbc")])
     s, db, created, rows, bodies, _ = make(config, tmp_path, notion=notion, monkeypatch=monkeypatch)
     s.run(write=False, report=rows.append, max_gyms=1)
-    assert bodies == [] and rows == []  # every handle on the site is known: no GPT call at all
+    assert bodies == [] and [r["outcome"] for r in rows] == ["duplicates only"]  # all known: no GPT call
     assert s.stats["duplicates_skipped"] == 4
 
 
