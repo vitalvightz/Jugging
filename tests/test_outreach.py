@@ -1250,3 +1250,47 @@ def test_only_pages_limits_sending_to_the_listed_page(env):
     assert [r["handle"] for r in rows(e.db)] == ["bob"]  # amy ranks higher but is not listed
     assert e.client.calls.count("send") == 1
 
+
+def _notion_truncates_to_the_minute(e):
+    """Real Notion keeps date-times to the minute (seen on the VPS: 02:55:22 read back as 02:55:00)."""
+    original = e.notion.patch
+
+    def patch(page_id, properties):
+        original(page_id, properties)
+        for value in e.notion.pages[page_id][1]["properties"].values():
+            start = ((value.get("date") or {}) if isinstance(value, dict) else {}).get("start") or ""
+            if "T" in start:
+                stamp = datetime.fromisoformat(start.replace("Z", "+00:00")).replace(second=0, microsecond=0)
+                value["date"]["start"] = stamp.isoformat(timespec="milliseconds")
+    e.notion.patch = patch
+    send = e.client.direct_send
+
+    def send_at_37s(text, user_ids=()):
+        message = send(text, user_ids)
+        message.timestamp = NOW + timedelta(seconds=37)  # a real send is never on the minute
+        return message
+    e.client.direct_send = send_at_37s
+
+
+def test_followup_notion_read_back_matches_at_minute_precision(env):
+    e = env(athletes=[followup_ready("a1", "amy")], users={"amy": "11"})
+    e.client.thread_for("11").messages.append(msg(1, "1", "first DM", NOW - timedelta(days=8), True))
+    _notion_truncates_to_the_minute(e)
+    assert e.runner.tick() == "sent"
+    assert rows(e.db)[0]["notion_applied_at"]  # read-back matched: no HOLD on the next tick
+    assert len(e.notion.patches) == 1 and e.runner.apply_pending() is not False
+    assert "HOLD" not in (rows(e.db)[0]["note"] or "")
+
+
+def test_warm_nudge_notion_read_back_matches_at_minute_precision(env):
+    approved = sync.WARM_MESSAGES["Replied"][0]
+    page = athlete("a1", "amy", "Replied", **{
+        "Date Contacted": dt("2026-11-20"), "Details Sent": {"checkbox": True},
+        "Details Sent At": dt("2026-12-01T10:00:00+00:00"), "Synced Signup Nudges Sent": {"number": 0},
+        "Copy Follow-Up": rt(approved), "Follow-Up Timing": rt("Signup first follow-up: ready")})
+    e = env(athletes=[page], users={"amy": "11"})
+    e.client.thread_for("11").messages.append(msg(1, "1", "details", NOW - timedelta(days=8), True))
+    _notion_truncates_to_the_minute(e)
+    assert e.runner.tick() == "sent"
+    assert rows(e.db)[0]["notion_applied_at"]
+
