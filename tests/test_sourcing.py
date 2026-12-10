@@ -138,7 +138,9 @@ def test_candidates_come_from_discovery_read_only(config):
     before = open(path, "rb").read()
     rows = list(candidates(path, config["bio_keywords"]))
     assert [r["handle"] for r in rows][0] == "jaybrown.box"  # follows UNLXCK: first
-    assert next(candidates(path, config["bio_keywords"], config["coach_bio_words"]))["handle"] == "coachdave_ifb"
+    assert [r["handle"] for r in rows] == ["jaybrown.box", "kidjones", "coachdave_ifb"]
+    coach_first = [r["handle"] for r in candidates(path, config["bio_keywords"], config["coach_bio_words"])]
+    assert coach_first == ["jaybrown.box", "coachdave_ifb", "kidjones"]  # coach-like bios ("coach", "ABC") first
     handles = {r["handle"] for r in rows}
     assert handles == {"jaybrown.box", "coachdave_ifb", "kidjones"}  # no private, blacklisted or off-topic bios
     assert rows[0]["seed_detail"] == "follows UNLXCK"
