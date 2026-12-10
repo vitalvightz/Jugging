@@ -98,7 +98,10 @@ class Runner:
 
     def candidates(self, campaign):
         now, rows, seen = self.clock(), [], {}
+        only = {norm_page(p) for p in self.config.get("only_pages", [])}  # test sends: these pages only
         for item in self.notion.query(self.config["notion"][campaign.source], campaign.query):
+            if only and norm_page(item["id"]) not in only:
+                continue
             try:
                 _, handle, _ = campaign.eligible(item, now, self.config)
             except Skip:

@@ -15,6 +15,8 @@ like_first_dms = true               # like the 4th post before a first DM; never
 athlete_followup_2_auto = true      # decision 6 (manual check before follow-up 2) is still open
 coach_formulas_verified = true      # formulas supplied 2026-12-09; the campaign switch below is still off
 
+only_pages = []                     # test sends only: when set, every other Notion page is skipped
+
 [campaigns]                         # switch each campaign on or off
 athlete_warm_3b = true
 athlete_cold_followup = true

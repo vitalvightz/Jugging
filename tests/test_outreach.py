@@ -1241,3 +1241,12 @@ def test_not_found_unwrap_never_downgrades_a_halt_error(env):
         Instagram = __import__("outreach.instagram", fromlist=["Instagram"]).Instagram
         Instagram(None, str(e.config["paths"]["shared"]) + "-clear", client=e.client).resolve("gone")
 
+
+def test_only_pages_limits_sending_to_the_listed_page(env):
+    e = env(athletes=[athlete("a1", "amy", **{"Priority Score": {"number": 9}}), athlete("a2", "bob")],
+            users={"amy": "11", "bob": "12"})
+    e.config["only_pages"] = ["A2"]
+    assert e.runner.tick() == "sent"
+    assert [r["handle"] for r in rows(e.db)] == ["bob"]  # amy ranks higher but is not listed
+    assert e.client.calls.count("send") == 1
+
