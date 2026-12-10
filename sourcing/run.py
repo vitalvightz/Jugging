@@ -149,7 +149,7 @@ class Sourcer:
             "properties": props}))
         self.stats = {"gyms_seen": 0, "gyms_analysed": 0, "pages_fetched": 0, "handles_found": 0,
                       "handles_new": 0, "duplicates_skipped": 0, "web_searches": 0,
-                      "verdicts": {}, "written": {"coach": 0, "athlete": 0}}
+                      "osm_errors": 0, "verdicts": {}, "written": {"coach": 0, "athlete": 0}}
 
     def now_iso(self):
         return self.clock().isoformat(timespec="seconds")
@@ -299,7 +299,7 @@ class Sourcer:
         spent0 = self.llm.ledger.month()
         found = {"coach": 0, "athlete": 0}
         known = Known(self.notion, self.config, self.db, self.clock().date())
-        stop = None
+        stop = error = None
         try:
             if live:
                 self.promote(found, report)
@@ -307,14 +307,23 @@ class Sourcer:
             for name, country, lat, lon in self.locations():
                 if self.done(found) or self.stats["gyms_seen"] >= limit:
                     break
-                for gym in self.gyms_near(name, lat, lon):
+                try:
+                    gyms = self.gyms_near(name, lat, lon)
+                except (OSError, ValueError) as exc:  # one location failing never ends the run
+                    self.stats["osm_errors"] += 1
+                    self.log(f"OpenStreetMap lookup failed for {name}: {exc}")
+                    continue
+                for gym in gyms:
                     if self.done(found) or self.stats["gyms_seen"] >= limit:
                         break
                     self.analyse_gym(gym, country, known, found, live, report)
         except BudgetExceeded as exc:
             stop = str(exc)
+        except Exception as exc:  # recorded in runs below, then re-raised
+            error = exc
         spent = self.llm.ledger.month() - spent0
         summary = {**self.stats, "qualified": found, "live": live, "stopped_by_budget": stop,
+                   "error": repr(error) if error else None,
                    "llm_calls": self.llm.calls, "instagram_graph_calls": self.graph.calls,
                    "spend_usd": round(spent, 6), "month_to_date_usd": round(self.llm.ledger.month(), 4),
                    "cost_per_qualified_usd": round(spent / max(1, sum(found.values())), 6),
@@ -323,6 +332,8 @@ class Sourcer:
         self.db.execute("INSERT INTO runs VALUES (?,?,?,?)",
                         (started, self.now_iso(), 0 if live else 1, json.dumps(summary)))
         self.log(json.dumps(summary, indent=2))
+        if error:
+            raise error
         return summary
 
 

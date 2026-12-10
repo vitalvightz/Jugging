@@ -34,7 +34,9 @@ sports = ["Boxing", "MMA", "Muay Thai", "BJJ", "Wrestling", "Other"]   # Outreac
 new_stage = "Review Hold"      # not picked up by the qualification worker or the sender; approve by setting AI Queue
 
 [osm]
-endpoint = "https://overpass-api.de/api/interpreter"
+# Public mirrors, tried in order. overpass-api.de has banned the VPS IP, so it goes last.
+endpoints = ["https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
+             "https://overpass-api.de/api/interpreter"]
 radius_m = 20000
 cache_days = 30
 sports = ["boxing", "mma", "martial_arts", "kickboxing", "muay_thai", "brazilian_jiu_jitsu", "wrestling", "thai_boxing"]

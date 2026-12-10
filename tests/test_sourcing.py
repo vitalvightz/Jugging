@@ -280,3 +280,34 @@ def test_lock_prevents_overlapping_runs(tmp_path):
     fcntl.flock(first, fcntl.LOCK_EX | fcntl.LOCK_NB)
     with pytest.raises(BlockingIOError):
         fcntl.flock(open(path, "w"), fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+
+def test_overpass_mirror_fallback_and_failed_location_does_not_end_run(config, tmp_path, monkeypatch):
+    s, db, created, rows, bodies, http = make(config, tmp_path, monkeypatch=monkeypatch)
+    first, real = config["osm"]["endpoints"][0], s.web.get
+
+    def flaky(url, data=None, limit=0):
+        if url == first:
+            from urllib.error import HTTPError
+            raise HTTPError(url, 502, "Bad Gateway", {}, None)
+        return real(url, data, limit)
+    s.web.get = flaky
+    assert len(s.web.osm_gyms(51.5, -0.1)) == 1  # the next mirror answered
+
+    def down(url, data=None, limit=0):
+        if data is not None:
+            raise TimeoutError("read timed out")
+        return real(url, data, limit)
+    s.web.get = down
+    summary = s.run(write=False, report=rows.append, max_gyms=1)
+    assert summary["osm_errors"] == len(config["osm"]["locations"]) and summary["error"] is None
+    assert db.execute("SELECT count(*) FROM osm").fetchone()[0] == 0  # failures are not cached
+
+
+def test_crashed_run_is_still_recorded(config, tmp_path, monkeypatch):
+    s, db, created, rows, bodies, http = make(config, tmp_path, monkeypatch=monkeypatch)
+    s.analyse_gym = lambda *a: (_ for _ in ()).throw(RuntimeError("boom"))
+    with pytest.raises(RuntimeError):
+        s.run(write=False, report=rows.append, max_gyms=1)
+    summary = json.loads(db.execute("SELECT summary FROM runs").fetchone()[0])
+    assert "boom" in summary["error"]

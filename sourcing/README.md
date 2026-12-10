@@ -6,7 +6,8 @@ It is a separate compose project: it never touches the sender, the follow/unfoll
 
 ## How it finds and checks people
 
-1. **OpenStreetMap** (free, ODbL): combat gyms around each city in `config.toml`, least recently searched first.
+1. **OpenStreetMap** (free, ODbL): combat gyms around each city in `config.toml`, least recently searched first,
+   through public Overpass mirrors tried in order. A failed city is logged and skipped, never cached.
 2. **Gym websites** (free): the home page plus up to 3 team, coach, fighter or results pages. robots.txt is
    respected, 1 request per second per site. Instagram links are marked in the text as `[instagram:@handle]`.
 3. **Duplicates are removed before anything is paid for.** Skipped: handles in either CRM (any status), the

@@ -80,7 +80,7 @@ class Web:
 
     def _get(self, url, data=None, limit=600_000):
         req = Request(url, data=data, headers={"User-Agent": self.ua, "Accept-Language": "en"})
-        with urlopen(req, timeout=20) as response:
+        with urlopen(req, timeout=20 if data is None else 75) as response:  # POST = Overpass (60 s query)
             kind = response.headers.get("Content-Type", "")
             return response.read(limit).decode(response.headers.get_content_charset() or "utf-8", "replace"), kind
 
@@ -139,7 +139,16 @@ class Web:
         sports = "|".join(c["sports"])
         query = (f'[out:json][timeout:60];nwr(around:{c["radius_m"]},{lat},{lon})["sport"~"{sports}"];'
                  "out tags center;")
-        body, _ = self.get(c["endpoint"], data=urlencode({"data": query}).encode())
+        body, error = None, None
+        for endpoint in c["endpoints"]:  # public mirrors, tried in order
+            try:
+                body, _ = self.get(endpoint, data=urlencode({"data": query}).encode())
+                json.loads(body)
+                break
+            except (OSError, ValueError) as exc:
+                body, error = None, exc
+        if body is None:
+            raise OSError(f"all Overpass endpoints failed: {error!r}")
         gyms = []
         for el in json.loads(body).get("elements", []):
             tags = el.get("tags", {})
