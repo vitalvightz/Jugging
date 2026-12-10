@@ -1,0 +1,2 @@
+playwright==1.65.3
+instagrapi==3.2.19        # same pin as ~/unlxck-instagram (shared session)

@@ -1,0 +1,48 @@
+--- a/discovery.py
++++ b/discovery.py
+@@ -6,6 +6,7 @@
+ from pathlib import Path
+ 
+ from filelock import FileLock, Timeout
++from account_halt import account_halted, halt_on_account_error
+ from instagrapi import Client
+ from instagrapi.exceptions import (
+     ChallengeRequired, FeedbackRequired, LoginRequired,
+@@ -164,6 +165,7 @@
+         except (LoginRequired, ChallengeRequired, FeedbackRequired,
+                 PleaseWaitFewMinutes, RateLimitError) as error:
+             print(f'Verification stopped: {type(error).__name__}')
++            halt_on_account_error(error, 'discovery')
+             return
+ 
+         for target in targets:
+@@ -233,6 +235,7 @@
+                 PleaseWaitFewMinutes, RateLimitError,
+             ) as error:
+                 print(f'Stopped on @{target}: {type(error).__name__}. Review Instagram.')
++                halt_on_account_error(error, 'discovery')
+                 if target_id is not None:
+                     with db:
+                         db.execute('UPDATE scan_targets SET last_error=? WHERE target_id=?',
+@@ -240,6 +243,7 @@
+                 break
+             except Exception as error:
+                 print(f'Stopped on @{target}: {error}')
++                halt_on_account_error(error, 'discovery')
+                 if target_id is not None:
+                     with db:
+                         db.execute('UPDATE scan_targets SET last_error=? WHERE target_id=?',
+@@ -257,6 +261,11 @@
+ if __name__ == '__main__':
+     try:
+         with FileLock(str(ROOT / 'discovery.lock'), timeout=0):
+-            main()
++            if not account_halted():
++                try:
++                    main()
++                except Exception as error:
++                    halt_on_account_error(error, 'discovery')
++                    raise
+     except Timeout:
+         print('Discovery already running. Skipping.')
+\ No newline at end of file
