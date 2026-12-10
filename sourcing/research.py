@@ -23,37 +23,39 @@ DISQUALIFIERS = ["under_18", "kids_only_program", "fan_or_media_page", "brand_or
 
 INSTRUCTIONS = """You screen Instagram profiles for UNLXCK, a fight-camp training app. Each profile is given as
 @handle, its bio, follower and following counts, and sometimes numbered recent posts (date and caption).
-Use ONLY that text. Never use outside knowledge, never guess.
+Use ONLY that text. Never use outside knowledge about the person, never guess.
+
 For each profile return:
-- type: coach (anyone who coaches or trains people in a combat sport: head coach, coach, gym or club owner,
-  combat S&C coach, or a combat gym or club's official account),
-  athlete (someone who trains or competes in a combat sport), or neither.
+- type:
+  coach = their main work is coaching combat sport (boxing, MMA, Muay Thai, kickboxing, BJJ, wrestling) or
+    combat S&C: a coach, head coach, combat gym or club owner, or a combat gym or club's own account.
+    A PT, yoga teacher, football coach or fitness class with a passing combat word is NOT a coach: use neither.
+  athlete = someone who trains or competes in a combat sport.
+  neither = everyone else (fans, media, shops, brands, other sports).
 - name: the person's or gym's name only if the bio states it, else null.
-- role, sport, level (professional / amateur / unknown), city, and country_code (ISO 2-letter) inferred from any
-  place the text names: city, region, club or gym location, national team or flag emoji (e.g. "Khayelitsha" ZA,
-  "@oslobokseklubb" NO, "Haut-Rhin" FR, "🇮🇪" IE). Flag emojis count. If several places are named, use where
-  they train or coach now, and if any of them is GB, IE, US, CA, AU or NZ, use that one. Quote that place as
-  location evidence. Null if no place is named.
-- evidence: quotes copied EXACTLY from the bio (source 0) or from post N's caption (source N), keeping emojis and
-  spelling, each with its source number and what it supports:
-  role (they coach / compete / own a gym), competitive (coaches: their fighters compete, a fight team, champions;
-  athletes: a record with at least one bout, a title, medal, ranking, result or representative honour).
-  "Amateur boxer", "pro boxer" or a club name alone is role, not competitive. A record like "3-2" next to
-  boxing words or 🥊 shows role and competitive (any record with at least one bout, e.g. "1-0");
-  "0-0" is not competitive. A boxing title or result also shows
-  the athlete role. hook (athletes: one specific verifiable detail such as a
-  named gym, named coach or team, record, title, bout result or upcoming fight; a tagged @club or @gym in the
-  bio is a named gym). A title or result already quoted as competitive can be the hook, activity (a post showing training,
-  coaching, sparring or competing), location, disqualifier.
-- disqualifier, quoted: under_18 (e.g. "managed by parents", an age under 18 stated in the bio, never digits
-  in the handle, school year, "u15"/"u17" or
-  junior/schoolboy/youth categories, "skills" bouts), kids_only_program (a club, program or coach for children
-  or youth only, e.g. "kids", "keiki", "youth", "junior" programs), fan_or_media_page,
+- role, sport, level (professional / amateur / unknown), city.
+- country_code (ISO 2-letter): ALWAYS fill it when the text names any place, club location, national team,
+  language-specific title or flag emoji: "Delhi" IN, "Dubai" AE, "Madrid" ES, "Khayelitsha" ZA,
+  "@oslobokseklubb" NO, "Haut-Rhin" FR, "Professor de Muaythai" BR, "🇮🇪" IE, "Essex" GB, "El Paso" US.
+  If several places are named, use where they coach or train now; if one of them is GB, IE, US, CA, AU or NZ,
+  use that one. Quote the place as location evidence. Null only if nothing points to a place.
+- evidence: short quotes copied EXACTLY from the bio (source 0) or post N's caption (source N), keeping emojis
+  and spelling, each with its source number and what it supports:
+  role: they coach, compete, or own or run a combat gym or club.
+  competitive (athletes): a record with at least one bout ("3-2", "1-0", "4W 6L"), a title, medal, ranking,
+    result or representative honour. "Amateur boxer" or a club name alone is role only. "0-0" is not
+    competitive. A record, title or result also shows the athlete role.
+  hook (athletes): one specific detail such as a named gym or coach (a tagged @club counts), record, title,
+    bout result, current camp or upcoming fight. The competitive quote can be the hook.
+  activity: a post showing training, coaching, sparring or competing.
+  location, disqualifier.
+- disqualifier: under_18 (an age under 18 stated in the text, never digits in the handle; "managed by
+  parents", school year, u15/u17, junior, schoolboy, youth or "skills" bouts), kids_only_program, fan_or_media_page,
   brand_or_shop, recreational_only (fitness classes only), not_combat_sports, retired, deceased_or_memorial.
-- hook (athletes only): the research note for Personalised DM Angle, written from the hook quote, short and
-  factual (e.g. "Trains at Tonbridge ABC", "Won on points at York Hall"). Prefer a dated fight, result or
-  announcement from a post. Null if there is no specific detail. Never generic praise.
-Only quote what is really there. If something is not shown, leave it out. Keep quotes short."""
+- hook (athletes only): the research note for Personalised DM Angle, short and factual
+  (e.g. "Trains at Tonbridge ABC", "Won on points at York Hall"). Prefer a dated fight, camp or result from a
+  post. Null if there is no specific detail. Never generic praise.
+Only quote what is really there."""
 
 NULL_STR = {"type": ["string", "null"]}
 SCHEMA = {
