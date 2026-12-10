@@ -1101,6 +1101,8 @@ def test_instagrapi_client_reads_the_shared_session_only(tmp_path, monkeypatch):
     session.chmod(0o444)
     before = session.read_bytes()
     ig = Instagram(tmp_path / "browser-profile", str(tmp_path), session_path=str(session))
+    assert calls == []  # loaded lazily, on the first Instagram call of a tick
+    ig.client
     assert calls == [("load", str(session)), ("proxy", "http://egress:8888")]
     assert ig.client.delay_range == [1, 3]
     ig.client.private.request("GET", "https://example.invalid")
@@ -1126,4 +1128,67 @@ def test_login_command_never_uses_the_shared_session(tmp_path, monkeypatch):
     with pytest.raises(Stop):
         run.main(["--config", str(tmp_path / "config.toml"), "login"])
     assert seen == [""]  # browser profile only; instagrapi is never asked to log in
+
+
+def _fake_instagrapi(monkeypatch, loads):
+    """instagrapi stand-in whose load_settings parses the file like the real one (json.load)."""
+    import json as json_module
+    import sys
+    import types
+
+    class FakeSession:
+        def request(self, method, url, **kwargs):
+            return kwargs
+
+    class FakeClient:
+        def __init__(self):
+            self.private, self.public, self.user_id = FakeSession(), FakeSession(), None
+
+        def load_settings(self, path):
+            with open(path, encoding="utf-8") as handle:
+                settings = json_module.load(handle)
+            loads.append(settings)
+            self.user_id = settings.get("uid")
+
+        def set_proxy(self, url):
+            pass
+
+        def user_id_from_username(self, handle):
+            return self.user_id
+    monkeypatch.setitem(sys.modules, "instagrapi", types.SimpleNamespace(Client=FakeClient))
+
+
+def test_session_json_is_reloaded_every_tick(tmp_path, monkeypatch):
+    from outreach.instagram import Instagram
+    loads = []
+    _fake_instagrapi(monkeypatch, loads)
+    session = tmp_path / "session.json"
+    session.write_text('{"uid": "1"}')
+    ig = Instagram(tmp_path / "profile", str(tmp_path), session_path=str(session))
+    assert loads == []  # nothing read until a tick needs Instagram
+    assert ig.resolve("amy") == "1" and ig.resolve("bob") == "1" and len(loads) == 1  # once per tick
+    ig.close()  # end of tick
+    session.write_text('{"uid": "2"}')  # the worker's session was renewed in place
+    assert ig.resolve("amy") == "2" and len(loads) == 2
+    assert session.read_text() == '{"uid": "2"}'  # read, never written
+
+
+def test_unreadable_session_json_skips_the_tick_without_halt(env, tmp_path, monkeypatch):
+    from outreach.instagram import Instagram
+    loads = []
+    _fake_instagrapi(monkeypatch, loads)
+    session = tmp_path / "session.json"
+    session.write_text('{"uid": "11", "cookies": {')  # caught mid-rewrite
+    e = env(athletes=[athlete("a1", "amy")], users={"amy": "11"})
+    e.runner.ig = Instagram(tmp_path / "profile", e.config["paths"]["shared"], session_path=str(session))
+    for _ in range(5):  # never escalates, however many ticks in a row
+        assert e.runner.tick() == "transient"
+        e.runner.ig.close()
+    assert account.read_halt(e.config["paths"]["shared"]) is None
+    assert journal.meta(e.db, "transient_streak") in (None, "", "0")
+    assert not rows(e.db) and e.db.execute("SELECT COUNT(*) FROM holds").fetchone()[0] == 0
+    assert account.classify(__import__("outreach.instagram", fromlist=["x"]).SessionUnreadable("x")) == "transient"
+    session.write_text('{"uid": "11"}')  # rewrite finished: next tick reads it and carries on
+    journal.meta(e.db, "next_send_at", "")
+    assert e.runner.tick() != "transient" and len(loads) == 1
 

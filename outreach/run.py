@@ -57,6 +57,9 @@ class Runner:
         """Shared halt for account problems; prospect problems are only logged."""
         name, kind = type(error).__name__, classify(error)
         names = {cls.__name__ for cls in type(error).__mro__}
+        if "SessionUnreadable" in names:  # the worker's session.json mid-rewrite: not an account signal
+            self.log(f"transient: {what}: {error}; session re-read next tick (no streak, no halt)")
+            return "transient"
         # A network or unknown error while our own connection is down is not an account signal:
         # wait for the network (no streak, no shared halt). Named account errors still halt.
         if kind in ("transient", "halt") and not names & account.HALT_ERRORS and not self.online():

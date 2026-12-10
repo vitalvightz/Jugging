@@ -4,6 +4,7 @@ The client is instagrapi on the follow worker's session (config `instagram_sessi
 or, without it, outreach.browser.BrowserClient (a logged-in Chromium profile); tests pass a fake.
 Every call checks the shared halt file first.
 """
+import json
 from datetime import timedelta, timezone
 from pathlib import Path
 
@@ -17,6 +18,10 @@ def utc(value):
 TIMEOUT = (10, 45)  # connect, read: a hung request fails instead of holding the shared account lock
 
 
+class SessionUnreadable(Exception):
+    """session.json is not valid JSON right now (e.g. caught mid-rewrite): skip this tick, no halt."""
+
+
 def instagrapi_client(session_path, proxy=""):
     """instagrapi on the follow worker's session.json, mounted read-only.
 
@@ -26,7 +31,10 @@ def instagrapi_client(session_path, proxy=""):
     from instagrapi import Client
     client = Client()
     client.delay_range = [1, 3]
-    client.load_settings(Path(session_path))
+    try:
+        client.load_settings(Path(session_path))
+    except (json.JSONDecodeError, UnicodeDecodeError) as error:
+        raise SessionUnreadable(f"{session_path}: {type(error).__name__}") from None
     if proxy:
         client.set_proxy(proxy)
     for session in (client.private, client.public):
@@ -39,19 +47,26 @@ def instagrapi_client(session_path, proxy=""):
 
 class Instagram:
     def __init__(self, profile_dir, shared, client=None, username="", session_path=""):
-        self.shared = shared
-        if client is None and session_path:
-            from .netcheck import proxy
-            client = instagrapi_client(session_path, proxy())
-        elif client is None:
+        self.shared, self.session_path = shared, session_path
+        if client is None and not session_path:
             from .browser import BrowserClient
             client = BrowserClient(Path(profile_dir), username)
-        self.client = client
+        self._client = client
+
+    @property
+    def client(self):
+        """instagrapi: loaded from session.json on first use in each tick (see close)."""
+        if self._client is None:
+            from .netcheck import proxy
+            self._client = instagrapi_client(self.session_path, proxy())
+        return self._client
 
     def close(self):
-        """Free the browser between ticks; it reopens on the next call."""
-        if hasattr(self.client, "close"):
-            self.client.close()
+        """End of a tick: free the browser, or drop instagrapi so the next tick re-reads session.json."""
+        if self.session_path:
+            self._client = None
+        elif hasattr(self._client, "close"):
+            self._client.close()
 
     def _call(self, name, *args, **kwargs):
         check_halt(self.shared)

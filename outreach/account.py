@@ -37,6 +37,7 @@ TRANSIENT_ERRORS = {
     "ClientConnectionError", "ClientRequestTimeout", "ClientIncompleteReadError",
     "ConnectionError", "Timeout", "ConnectTimeout", "ReadTimeout", "ChunkedEncodingError",
     "TimeoutError", "ConnectionResetError", "ConnectionRefusedError", "ConnectionAbortedError",
+    "SessionUnreadable",
 }
 
 
