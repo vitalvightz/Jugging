@@ -41,9 +41,10 @@ def read_only(path):
     raise RuntimeError(f"cannot open {path} read-only")
 
 
-def candidates(path, keywords, coach_words=()):
+def candidates(path, keywords, coach_words=(), prefer_under=None):
     """Public profiles from discovery whose bio mentions a combat-sport keyword. Bios that read like a coach,
-    gym or club come first, then UNLXCK's own connections. Blacklisted profiles are skipped."""
+    gym or club come first; within that, accounts under `prefer_under` followers, then unknown counts, then
+    bigger accounts (a ranking only, never a rejection); then UNLXCK's own connections. Blacklisted are skipped."""
     db = read_only(path)
     rows = db.execute("""
         SELECT a.username, a.bio, a.status, a.is_private, a.follower_count, a.following_count,
@@ -57,11 +58,13 @@ def candidates(path, keywords, coach_words=()):
     pattern = re.compile("|".join(re.escape(k) for k in keywords), re.I)
     coachy = re.compile("|".join(re.escape(k) for k in coach_words), re.I) if coach_words else None
     rows = [r for r in rows if r["username"] and pattern.search(r["bio"])]
-    if coachy:
-        rows.sort(key=lambda r: not coachy.search(r["bio"]))  # stable: keeps the SQL order within each group
+    def size(r):  # 0 preferred, 1 unknown (never guessed), 2 larger accounts
+        n = r["follower_count"]
+        return 1 if n is None or not prefer_under else 0 if n < prefer_under else 2
+    rows.sort(key=lambda r: (bool(coachy) and not coachy.search(r["bio"]), size(r)))  # stable within groups
     for r in rows:
         connected = bool(r["follows_me"])
-        yield {"handle": r["username"].lower(), "bio": r["bio"], "followers": r["follower_count"] or 0,
+        yield {"handle": r["username"].lower(), "bio": r["bio"], "followers": r["follower_count"],
                "following": r["following_count"] or 0, "private": bool(r["is_private"]), "connected": connected,
                "seed_detail": "follows UNLXCK" if connected else
                f"follower of @{r['seeds'] or r['source'] or 'unknown'}"}

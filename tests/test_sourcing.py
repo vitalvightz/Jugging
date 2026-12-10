@@ -129,7 +129,7 @@ def test_handles_and_sop_config():
     assert handle_from_url("https://instagram.com/p/abc123/") is None
     cfg = load_config()
     assert cfg["targets"] == {"coach": 50, "athlete": 25} and cfg["monthly_cap_gbp"] == 20.0
-    assert "MMA" in cfg["athlete"]["sports"] and "S&C" not in cfg["athlete"]["sports"] and cfg["athlete"]["max_followers"] == 10000
+    assert "MMA" in cfg["athlete"]["sports"] and "S&C" not in cfg["athlete"]["sports"] and "max_followers" not in cfg["athlete"]
     assert cfg["dry_run"] is True
 
 
@@ -146,6 +146,15 @@ def test_candidates_come_from_discovery_read_only(config):
     assert rows[0]["seed_detail"] == "follows UNLXCK"
     assert next(r for r in rows if r["handle"] == "kidjones")["seed_detail"] == "follower of @boxingtunes"
     assert open(path, "rb").read() == before
+    db = sqlite3.connect(path)  # follower ranking: under 20k, then unknown (never guessed), then bigger accounts
+    for i, (u, fol) in enumerate([("bigclub_abc", 50_000), ("nocount_abc", None), ("smallclub_abc", 900)], 10):
+        db.execute("INSERT INTO athletes VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                   (str(i), u, "Boxing club ABC", "boxingtunes", "", "qualified", "2026-12-09", 0, fol, 10, 0, 0))
+    db.commit()
+    db.close()
+    ranked = [r["handle"] for r in candidates(path, config["bio_keywords"], config["coach_bio_words"], 20_000)]
+    assert ranked[:5] == ["jaybrown.box", "smallclub_abc", "coachdave_ifb", "nocount_abc", "bigclub_abc"]
+    assert next(r for r in candidates(path, config["bio_keywords"]) if r["handle"] == "nocount_abc")["followers"] is None
 
 
 def test_dry_run_qualifies_from_quotes_and_writes_nothing(config, tmp_path):
@@ -167,7 +176,7 @@ def test_quotes_must_be_in_the_bio_and_sop_limits_apply(config):
     fake = answer("x", "athlete", "fighter", hook="Won a title", evidence=[
         ev("Amateur boxer", "role"), ev("Won the ABA title", "competitive"), ev("Won the ABA title", "hook")])
     assert research.decide(fake, profile, config, NOW.date())[:2] == ("insufficient", ["competitive", "hook"])
-    assert research.decide(good, {**profile, "followers": 25_000}, config, NOW.date())[0] == "disqualified"
+    assert research.decide(good, {**profile, "followers": 25_000}, config, NOW.date())[0] == "qualified"  # ranked, not cut
     mma = {**good, "sport": "MMA"}
     assert research.decide(mma, profile, config, NOW.date())[0] == "qualified"  # all combat sports
     other = answer("x", "athlete", "fighter", sport="Other", evidence=[ev("Amateur boxer", "role")])

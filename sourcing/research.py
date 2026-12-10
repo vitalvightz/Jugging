@@ -8,7 +8,7 @@ Verdicts:
                 athletes: the SOP requirements are all quoted. Activity is verified when posts were available;
                 otherwise the record says "activity unverified" and the reviewer checks it
   insufficient  something could not be shown from the bio (rechecked later; never written to Notion)
-  disqualified  a disqualifier, a place outside the target countries, or an SOP limit (e.g. 10k+ followers);
+  disqualified  a disqualifier, a place outside the target countries, or an SOP limit;
                 checked before anything else, and rechecked after 180 days
 """
 import re
@@ -89,7 +89,7 @@ def norm(text):
 def prompt(profiles):
     out = []
     for p in profiles:
-        lines = [f"@{p['handle']} | followers {p['followers']} | following {p['following']}", f"bio (0): {p['bio']}"]
+        lines = [f"@{p['handle']} | followers {p['followers'] if p['followers'] is not None else 'unknown'} | following {p['following']}", f"bio (0): {p['bio']}"]
         lines += [f"post {i} ({post['date']}): {post['caption']}" for i, post in enumerate(p.get("posts") or [], 1)]
         out.append("\n".join(lines))
     return "\n\n".join(out)
@@ -140,8 +140,6 @@ def decide(answer, profile, config, today):
     if country and country.upper() not in config["countries"]:
         return "disqualified", [f"country {country}"], evidence
     rules = config[kind]
-    if kind == "athlete" and profile["followers"] >= rules["max_followers"]:
-        return "disqualified", [f"{profile['followers']} followers (SOP: under {rules['max_followers']})"], evidence
     need = {"role": has("role") and (answer["role"] in COACH_ROLES) == (kind == "coach"),
             "sport": answer["sport"] in rules["sports"]}
     if kind == "athlete":  # coaches need only a quoted combat coaching role (Vital, 10 Dec 2026)

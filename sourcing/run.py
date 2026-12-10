@@ -177,7 +177,7 @@ class Sourcer:
             profile["graph_checked"] = True
             if (info := self.graph.profile(profile["handle"])) is not None:
                 profile["posts"] = info["posts"]
-                profile["followers"] = info["followers"] or profile["followers"]
+                profile["followers"] = info["followers"] if info["followers"] is not None else profile["followers"]
                 profile["name"] = info["name"]
                 self.stats["with_posts"] += 1
         try:
@@ -247,7 +247,7 @@ class Sourcer:
             limit = max_profiles or self.config["max_profiles_per_run"]
             batch = []
             for profile in candidates(self.config["paths"]["discovery_db"], self.config["bio_keywords"],
-                                      self.config["coach_bio_words"]):
+                                      self.config["coach_bio_words"], self.config["prefer_under_followers"]):
                 if self.done(found) or self.stats["profiles_read"] >= limit:
                     break
                 if known.why_skip(profile["handle"]):

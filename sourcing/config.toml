@@ -27,6 +27,7 @@ bio_keywords = ["box", "mma", "muay", "thai", "kickbox", "bjj", "jiu", "jitsu", 
                 "martial", "k1", "k-1", "combat", "sparring", "gym"]
 
 # Bios that read like a coach, gym or club are analysed first (coach target is 50 a day).
+prefer_under_followers = 20000  # Vital 10 Dec: rank under-20k first, unknown next, bigger last; never a rejection
 coach_bio_words = ["coach", "trainer", "s&c", "gym", "club", "academy", "abc", "owner", "founder", "pt ",
                    "personal trainer", "instructor", "sensei", "kru", "professor"]
 
@@ -39,7 +40,6 @@ Open to a quick look?"""
 
 [athlete]   # Athlete Outreach SOP: Private Beta
 sports = ["Boxing", "MMA", "Muay Thai", "Kickboxing", "BJJ", "Wrestling"]   # Vital 10 Dec: all combat sports (SOP said boxing only)
-max_followers = 10000          # SOP: "under 10k followers"
 notion_sports = ["Boxing", "MMA", "Muay Thai", "BJJ", "Wrestling", "Other"]   # Outreach Dashboard "Sport"
 new_stage = "Review Hold"      # not picked up by the qualification worker or the sender; approve by setting AI Queue
 
