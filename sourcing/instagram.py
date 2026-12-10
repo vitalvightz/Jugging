@@ -6,6 +6,7 @@
 No Instagram login, session or scraping happens here.
 """
 import json
+from itertools import zip_longest
 import os
 import re
 import sqlite3
@@ -41,10 +42,12 @@ def read_only(path):
     raise RuntimeError(f"cannot open {path} read-only")
 
 
-def candidates(path, keywords, coach_words=(), prefer_under=None):
+def candidates(path, keywords, coach_words=(), prefer_under=None, fight_words=()):
     """Public profiles from discovery whose bio mentions a combat-sport keyword. Bios that read like a coach,
     gym or club come first; within that, accounts under `prefer_under` followers, then unknown counts, then
-    bigger accounts (a ranking only, never a rejection); then UNLXCK's own connections. Blacklisted are skipped."""
+    bigger accounts (a ranking only, never a rejection); then UNLXCK's own connections. Blacklisted are skipped.
+    With coach_words, coach-like and other bios alternate so coaches and athletes are both supplied; other bios
+    that mention an upcoming fight or camp (fight_words) come first in their group."""
     db = read_only(path)
     rows = db.execute("""
         SELECT a.username, a.bio, a.status, a.is_private, a.follower_count, a.following_count,
@@ -61,11 +64,19 @@ def candidates(path, keywords, coach_words=(), prefer_under=None):
     def size(r):  # 0 preferred, 1 unknown (never guessed), 2 larger accounts
         n = r["follower_count"]
         return 1 if n is None or not prefer_under else 0 if n < prefer_under else 2
-    rows.sort(key=lambda r: (bool(coachy) and not coachy.search(r["bio"]), size(r)))  # stable within groups
+    fighty = re.compile("|".join(re.escape(k) for k in fight_words), re.I) if fight_words else None
+    rows.sort(key=size)  # stable: keeps the SQL order within each size group
+    if coachy:
+        coaches = [r for r in rows if coachy.search(r["bio"])]
+        others = [r for r in rows if not coachy.search(r["bio"])]
+        if fighty:
+            others.sort(key=lambda r: not fighty.search(r["bio"]))
+        rows = [r for pair in zip_longest(coaches, others) for r in pair if r is not None]
     for r in rows:
         connected = bool(r["follows_me"])
         yield {"handle": r["username"].lower(), "bio": r["bio"], "followers": r["follower_count"],
                "following": r["following_count"] or 0, "private": bool(r["is_private"]), "connected": connected,
+               "coach_like": bool(coachy and coachy.search(r["bio"])),
                "seed_detail": "follows UNLXCK" if connected else
                f"follower of @{r['seeds'] or r['source'] or 'unknown'}"}
 

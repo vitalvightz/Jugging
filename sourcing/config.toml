@@ -28,6 +28,8 @@ bio_keywords = ["box", "mma", "muay", "thai", "kickbox", "bjj", "jiu", "jitsu", 
 
 # Bios that read like a coach, gym or club are analysed first (coach target is 50 a day).
 prefer_under_followers = 20000  # Vital 10 Dec: rank under-20k first, unknown next, bigger last; never a rejection
+athlete_fight_words = ["camp", "next fight", "upcoming", "fight night", "fight week", "debut", " vs ", "on the card",
+                       "tickets", "walkout", "title fight", "comeback"]   # athlete bios with these go first
 coach_bio_words = ["coach", "trainer", "s&c", "gym", "club", "academy", "abc", "owner", "founder", "pt ",
                    "personal trainer", "instructor", "sensei", "kru", "professor"]
 

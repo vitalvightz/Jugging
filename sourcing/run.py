@@ -247,9 +247,12 @@ class Sourcer:
             limit = max_profiles or self.config["max_profiles_per_run"]
             batch = []
             for profile in candidates(self.config["paths"]["discovery_db"], self.config["bio_keywords"],
-                                      self.config["coach_bio_words"], self.config["prefer_under_followers"]):
+                                      self.config["coach_bio_words"], self.config["prefer_under_followers"],
+                                      self.config["athlete_fight_words"]):
                 if self.done(found) or self.stats["profiles_read"] >= limit:
                     break
+                if profile["coach_like"] and found["coach"] >= self.config["targets"]["coach"]:
+                    continue  # coach target met: spend the rest on athletes
                 if known.why_skip(profile["handle"]):
                     self.stats["duplicates_skipped"] += 1
                     continue

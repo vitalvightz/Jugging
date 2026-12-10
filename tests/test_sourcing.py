@@ -140,20 +140,25 @@ def test_candidates_come_from_discovery_read_only(config):
     assert [r["handle"] for r in rows][0] == "jaybrown.box"  # follows UNLXCK: first
     assert [r["handle"] for r in rows] == ["jaybrown.box", "kidjones", "coachdave_ifb"]
     coach_first = [r["handle"] for r in candidates(path, config["bio_keywords"], config["coach_bio_words"])]
-    assert coach_first == ["jaybrown.box", "coachdave_ifb", "kidjones"]  # coach-like bios ("coach", "ABC") first
+    assert coach_first == ["jaybrown.box", "kidjones", "coachdave_ifb"]  # coach-like ("coach", "ABC") and other bios alternate
     handles = {r["handle"] for r in rows}
     assert handles == {"jaybrown.box", "coachdave_ifb", "kidjones"}  # no private, blacklisted or off-topic bios
     assert rows[0]["seed_detail"] == "follows UNLXCK"
     assert next(r for r in rows if r["handle"] == "kidjones")["seed_detail"] == "follower of @boxingtunes"
     assert open(path, "rb").read() == before
     db = sqlite3.connect(path)  # follower ranking: under 20k, then unknown (never guessed), then bigger accounts
-    for i, (u, fol) in enumerate([("bigclub_abc", 50_000), ("nocount_abc", None), ("smallclub_abc", 900)], 10):
+    for i, (u, bio, fol) in enumerate([("bigclub_abc", "Boxing club ABC", 50_000), ("nocount_abc", "Boxing club ABC", None),
+                                       ("smallclub_abc", "Boxing club ABC", 900),
+                                       ("campfighter", "Pro boxer 🥊 fight camp for 20 Dec", 700)], 10):
         db.execute("INSERT INTO athletes VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
-                   (str(i), u, "Boxing club ABC", "boxingtunes", "", "qualified", "2026-12-09", 0, fol, 10, 0, 0))
+                   (str(i), u, bio, "boxingtunes", "", "qualified", "2026-12-09", 0, fol, 10, 0, 0))
     db.commit()
     db.close()
-    ranked = [r["handle"] for r in candidates(path, config["bio_keywords"], config["coach_bio_words"], 20_000)]
-    assert ranked[:5] == ["jaybrown.box", "smallclub_abc", "coachdave_ifb", "nocount_abc", "bigclub_abc"]
+    ranked = [r["handle"] for r in candidates(path, config["bio_keywords"], config["coach_bio_words"], 20_000,
+                                              config["athlete_fight_words"])]
+    # coach-like bios by size (under 20k, unknown, bigger) alternate with others, upcoming fights and camps first
+    assert ranked == ["jaybrown.box", "campfighter", "smallclub_abc", "kidjones", "coachdave_ifb", "nocount_abc",
+                      "bigclub_abc"]
     assert next(r for r in candidates(path, config["bio_keywords"]) if r["handle"] == "nocount_abc")["followers"] is None
 
 
@@ -302,3 +307,10 @@ def test_lock_prevents_overlapping_runs(tmp_path):
     fcntl.flock(first, fcntl.LOCK_EX | fcntl.LOCK_NB)
     with pytest.raises(BlockingIOError):
         fcntl.flock(open(path, "w"), fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+
+def test_coach_target_met_spends_the_rest_on_athletes(config, tmp_path):
+    config = {**config, "targets": {"coach": 0, "athlete": 25}}
+    s, db, created, rows, bodies = make(config, tmp_path)
+    s.run(write=False, report=rows.append)
+    assert {r["handle"] for r in rows} == {"kidjones"}  # coach-like bios are skipped once coaches are done
