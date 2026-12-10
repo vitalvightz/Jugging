@@ -191,7 +191,8 @@ def env(tmp_path):
         notion = FakeNotion(athletes, coaches)
         client = FakeClient(users or {})
         ig = Instagram(None, config["paths"]["shared"], client=client)
-        runner = Runner(config, db, notion, ig, clock=clock or (lambda: NOW), log=lambda *_: None, live=live)
+        runner = Runner(config, db, notion, ig, clock=clock or (lambda: NOW), log=lambda *_: None, live=live,
+                        online=lambda: True)
         return SimpleNamespace(db=db, notion=notion, client=client, runner=runner, config=config, path=tmp_path)
     return make
 
@@ -768,3 +769,90 @@ def test_login_browser_crash_is_reported_not_a_timeout(tmp_path, monkeypatch):
     client = browser.BrowserClient(tmp_path / "profile", "unlxckperformance")
     with pytest.raises(RuntimeError, match="exited early"):
         client.login()
+
+
+# --- network isolation and connection recovery (outreach/NETWORK.md) ---------------------
+def test_offline_tick_makes_no_calls_and_never_halts(env):
+    e = env(athletes=[athlete("a1", "amy")], users={"amy": "11"})
+    e.runner.online = lambda: False
+    for _ in range(5):
+        assert e.runner.tick() == "offline"
+    assert e.client.calls == [] and not rows(e.db)
+    assert account.read_halt(e.config["paths"]["shared"]) is None
+
+
+def test_network_drop_while_offline_does_not_count_toward_the_halt(env):
+    e = env(athletes=[athlete("a1", "amy")], users={"amy": "11"})
+    state = {"up": True}
+    e.runner.online = lambda: state["up"]
+
+    def drop(handle):
+        state["up"] = False  # the connection dies during the request
+        raise ClientConnectionError("reset")
+    e.client.user_id_from_username = drop
+    for _ in range(4):
+        state["up"] = True
+        assert e.runner.tick() == "offline"
+    assert account.read_halt(e.config["paths"]["shared"]) is None
+    assert journal.meta(e.db, "transient_streak") in (None, "", "0")
+    assert e.db.execute("SELECT COUNT(*) FROM holds").fetchone()[0] == 0
+
+
+def test_unknown_error_offline_waits_but_online_still_fails_closed(env):
+    e = env(athletes=[athlete("a1", "amy")], users={"amy": "11"})
+
+    def weird(handle):
+        raise RuntimeError("net::ERR_INTERNET_DISCONNECTED")
+    e.client.user_id_from_username = weird
+    e.runner.online = lambda: False
+    assert e.runner.failure(RuntimeError("x"), "resolving") == "offline"
+    e.runner.online = lambda: True
+    assert e.runner.tick() == "halt"  # network fine, unexplained error: shared halt as before
+
+
+def test_account_errors_halt_even_when_offline(env):
+    e = env(athletes=[athlete("a1", "amy")], users={"amy": "11"})
+    e.runner.online = lambda: False
+    assert e.runner.failure(ChallengeRequired("checkpoint"), "sending") == "halt"
+    assert account.read_halt(e.config["paths"]["shared"])["reason"].startswith("ChallengeRequired")
+
+
+def test_offline_send_failure_stays_uncertain_and_is_never_resent(env):
+    e = env(athletes=[athlete("a1", "amy")], users={"amy": "11"})
+    state = {"up": True}
+    e.runner.online = lambda: state["up"]
+
+    class Dropped(ClientConnectionError):
+        pass
+
+    def send_then_drop(text, user_ids=()):
+        e.client._log("send")
+        state["up"] = False
+        raise Dropped("connection lost mid-send")
+    e.client.direct_send = send_then_drop
+    assert e.runner.tick() == "offline"
+    assert rows(e.db)[0]["status"] == "uncertain"
+    state["up"] = True
+    journal.meta(e.db, "next_send_at", "")
+    e.runner.tick()
+    assert e.client.calls.count("send") == 1  # the uncertain prospect is blocked, not retried
+
+
+def test_backoff_and_heartbeat(tmp_path):
+    from outreach import netcheck
+    assert [netcheck.backoff_seconds(n) for n in (1, 2, 3, 4, 5, 9)] == [60, 120, 240, 480, 900, 900]
+    assert journal.read_heartbeat(tmp_path) is None
+    journal.heartbeat(tmp_path, NOW, "offline", 120)
+    assert journal.read_heartbeat(tmp_path) == {"at": NOW.isoformat(timespec="seconds"), "state": "offline",
+                                                "next_check_in_s": 120}
+
+
+def test_netcheck_reports_offline_without_sending_http(monkeypatch):
+    from outreach import netcheck
+    opened = []
+
+    def refuse(address, timeout):
+        opened.append(address)
+        raise OSError("unreachable")
+    monkeypatch.setattr(netcheck.socket, "create_connection", refuse)
+    assert netcheck.online() is False and [a[1] for a in opened] == [443, 443, 443]

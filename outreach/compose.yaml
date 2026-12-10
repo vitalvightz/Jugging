@@ -1,23 +1,42 @@
 # Separate compose project; does not touch unlxck-instagram or unlxck-backend.
 # Deploy dir layout (e.g. ~/unlxck-outreach): compose.yaml, config.toml, .env (NOTION_TOKEN), data/
+# Network isolation and recovery: see outreach/NETWORK.md.
 name: unlxck-outreach
+
+x-hardening: &hardening
+  init: true                       # xvfb-run hangs when it ends up as PID 1
+  user: "${DEPLOY_UID:?}:${DEPLOY_GID:?}"
+  networks: [outreach]             # own bridge: cannot reach the backend or instagram containers
+  read_only: true                  # code and OS immutable; only /data, /shared and /tmp are writable
+  tmpfs: ["/tmp:size=256m"]        # browser temp files and the X display socket
+  shm_size: 512m
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 1024                 # Chromium counts threads here
+  mem_limit: 1g                    # keeps the browser from squeezing the worker, discovery and backend
+  cpus: 1.0
+  environment: {HOME: /tmp, PYTHONDONTWRITEBYTECODE: "1", TINI_KILL_PROCESS_GROUP: "1"}
+
 services:
   sender:
+    <<: *hardening
     image: unlxck-outreach:2.0
-    init: true             # xvfb-run hangs when it ends up as PID 1
-    user: "${DEPLOY_UID:?}:${DEPLOY_GID:?}"
     env_file: .env
     working_dir: /app
     volumes:
-      - ./data:/data                                  # journal.db, browser-profile/, legacy-logs/
+      - ./data:/data                                  # journal.db, browser-profile/, legacy-logs/, heartbeat.json
       - ${INSTAGRAM_DIR:?}/shared:/shared             # account.halt + account.lock shared with worker/discovery
       - ./config.toml:/app/outreach/config.toml:ro
     # Dry run until go-live: set OUTREACH_LIVE=--live in .env AND dry_run = false in config.toml.
     # Chromium runs headed on a virtual screen, and only while a tick needs Instagram.
-    command: sh -c "xvfb-run -a python -m outreach.run loop $${OUTREACH_LIVE:-}"
-    environment: {HOME: /tmp}
-    mem_limit: 1g          # keeps the browser from squeezing the worker, discovery and backend
-    cpus: 1.0
+    command: sh -c "exec xvfb-run -a python -m outreach.run loop $${OUTREACH_LIVE:-}"
+    stop_grace_period: 90s         # SIGTERM: the loop finishes its step, then exits between ticks
+    healthcheck:
+      test: ["CMD", "python", "-m", "outreach.run", "health"]
+      interval: 2m
+      timeout: 15s
+      retries: 3
+      start_period: 2m
     restart: unless-stopped
     logging:
       driver: json-file
@@ -25,14 +44,22 @@ services:
 
   # One-off manual login:  docker compose --profile login run --rm --service-ports login
   login:
+    <<: *hardening
     image: unlxck-outreach:2.0
     profiles: [login]
-    init: true
-    user: "${DEPLOY_UID:?}:${DEPLOY_GID:?}"
-    environment: {HOME: /tmp}
     volumes:
       - ./data:/data
       - ./config.toml:/app/outreach/config.toml:ro
     ports: ["127.0.0.1:6080:6080"]   # VPS loopback only; reach it through an SSH tunnel
     command: sh /app/outreach/login.sh
-    mem_limit: 1g
+
+networks:
+  outreach:
+    name: unlxck-outreach
+    driver: bridge
+    enable_ipv6: false               # one stable IPv4 egress for the account
+    driver_opts:
+      com.docker.network.bridge.name: br-outreach
+      com.docker.network.bridge.enable_icc: "false"
+    ipam:
+      config: [{subnet: 172.30.250.0/28}]

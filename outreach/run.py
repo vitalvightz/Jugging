@@ -12,6 +12,7 @@ read the message ID back in that user's thread -> Notion PATCH -> read-back.
 import argparse
 import json
 import random
+import signal
 import sys
 import time
 import tomllib
@@ -19,7 +20,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from . import account, history, journal
+from . import account, history, journal, netcheck
 from .account import Halted, account_lock, classify, write_halt
 from .instagram import utc
 from .campaigns import CAMPAIGNS, HANDLE_FIELD, TERMINAL, Skip, profile_handle, snapshot
@@ -34,8 +35,10 @@ def load_config(path=HERE / "config.toml"):
 
 
 class Runner:
-    def __init__(self, config, db, notion, instagram=None, clock=None, rng=None, log=print, live=False):
+    def __init__(self, config, db, notion, instagram=None, clock=None, rng=None, log=print, live=False,
+                 online=None):
         self.config, self.db, self.notion, self.ig = config, db, notion, instagram
+        self.online = online or netcheck.online  # tests pass a fake
         self.clock = clock or (lambda: datetime.now(timezone.utc))
         self.rng = rng or random.Random()
         self.log, self.live = log, live
@@ -53,6 +56,12 @@ class Runner:
     def failure(self, error, what):
         """Shared halt for account problems; prospect problems are only logged."""
         name, kind = type(error).__name__, classify(error)
+        names = {cls.__name__ for cls in type(error).__mro__}
+        # A network or unknown error while our own connection is down is not an account signal:
+        # wait for the network (no streak, no shared halt). Named account errors still halt.
+        if kind in ("transient", "halt") and not names & account.HALT_ERRORS and not self.online():
+            self.log(f"offline: {what}: {name}; network unreachable, waiting")
+            return "offline"
         if kind == "transient":
             streak = int(journal.meta(self.db, "transient_streak") or 0) + 1
             journal.meta(self.db, "transient_streak", str(streak))
@@ -107,9 +116,11 @@ class Runner:
 
     # --- one tick ---------------------------------------------------------------
     def tick(self):
-        """Send at most one message. Returns 'sent', 'idle', 'wait', 'halt', 'busy' or 'transient'."""
+        """Send at most one message. Returns 'sent', 'idle', 'wait', 'halt', 'busy', 'transient' or 'offline'."""
         if account.read_halt(self.shared):
             return "halt"
+        if not self.online():
+            return "offline"  # no Instagram or Notion calls while our connection is down
         if self.live:
             self.apply_pending()
         self.ig_checks = 0
@@ -122,7 +133,7 @@ class Runner:
         for campaign in self.enabled():
             for item in self.candidates(campaign):
                 result = self.try_send(campaign, item)
-                if result in ("sent", "halt", "busy", "transient"):
+                if result in ("sent", "halt", "busy", "transient", "offline"):
                     return result
                 if self.ig_checks >= self.config.get("max_checks_per_tick", 5):
                     return "idle"  # bounded Instagram reads per tick; the rest wait for the next one
@@ -348,7 +359,7 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="cmd", required=True)
     for name in ("loop", "tick"):
         sub.add_parser(name).add_argument("--live", action="store_true")
-    for name in ("status", "resume", "import-history", "snapshot", "login"):
+    for name in ("status", "resume", "import-history", "snapshot", "login", "health"):
         sub.add_parser(name)
     sub.add_parser("probe", help="read-only Instagram check: resolve, thread, requests").add_argument("handle")
     write_help = "also write the result to Notion (needs dry_run = false)"
@@ -415,8 +426,14 @@ def main(argv=None):
                                   "pending_request": pending is not None}, indent=2))
         finally:
             ig.close()
+    elif args.cmd == "health":
+        beat = journal.read_heartbeat(data)
+        age = (now - datetime.fromisoformat(beat["at"])).total_seconds() if beat else None
+        print(json.dumps({"heartbeat": beat, "age_seconds": age}))
+        return 0 if age is not None and age < 20 * 60 else 1
     elif args.cmd == "status":
         print(json.dumps({"halt": account.read_halt(shared), **journal.status_summary(db),
+                          "network": journal.read_heartbeat(data),
                           "history_reconciled_at": journal.meta(db, "history_reconciled_at"),
                           "live_blocked_by": history.ready(db)}, indent=2))
     elif args.cmd == "halt":
@@ -450,25 +467,55 @@ def main(argv=None):
     else:
         journal.recover(db, now)
         runner = Runner(config, db, Notion(), instagram() if live else None, live=live)
-        if live:
+        stopping = []
+        signal.signal(signal.SIGTERM, lambda *_: stopping.append(1))  # finish the step, then exit
+        offline_streak, last_reconcile = 0, 0.0
+
+        def reconcile(why):
+            nonlocal last_reconcile
+            last_reconcile = time.monotonic()
             try:
-                print(runner.reconcile(), "uncertain send(s) verified by reconcile", flush=True)
+                print(runner.reconcile(), f"uncertain send(s) verified by reconcile ({why})", flush=True)
             except (Exception, Halted) as error:  # halted or offline: the ticks below handle it
                 print(f"reconcile skipped: {type(error).__name__}: {error}", flush=True)
-        while True:
+            finally:
+                if runner.ig is not None:
+                    runner.ig.close()
+        if live:
+            reconcile("start")
+        while not stopping:
             try:
                 result = runner.tick()
             except Halted as why:
                 result = str(why)
             except Exception as error:  # e.g. Notion outage: never leave a row looking in-flight
                 journal.recover(db, datetime.now(timezone.utc))
-                result = f"error: {type(error).__name__}: {error}"
+                result = "offline" if not runner.online() else f"error: {type(error).__name__}: {error}"
             if runner.ig is not None:
                 runner.ig.close()  # the browser only runs while a tick needs it
-            print(datetime.now(timezone.utc).isoformat(timespec="seconds"), result, flush=True)
+            if result == "offline":
+                offline_streak += 1
+            elif offline_streak:
+                print(f"network back after {offline_streak} offline check(s)", flush=True)
+                offline_streak = 0
+                journal.meta(db, "transient_streak", "0")
+                if live:
+                    reconcile("reconnect")  # before any new send; reconcile never resends
+            elif live and time.monotonic() - last_reconcile > 3600 and journal.open_uncertain(db):
+                reconcile("hourly")
+            stamp = datetime.now(timezone.utc)
+            print(stamp.isoformat(timespec="seconds"), result, flush=True)
             if args.cmd == "tick":
                 break
-            time.sleep(60 if result in ("sent", "busy") else 300)
+            pause = (netcheck.backoff_seconds(offline_streak) if offline_streak
+                     else 60 if result in ("sent", "busy") else 300)
+            journal.heartbeat(data, stamp, "offline" if offline_streak else "online", pause)
+            for _ in range(int(pause)):  # wake promptly on SIGTERM
+                if stopping:
+                    break
+                time.sleep(1)
+        if stopping:
+            print("stopped cleanly between ticks", flush=True)
     return 0
 
 
