@@ -191,7 +191,8 @@ def env(tmp_path):
         notion = FakeNotion(athletes, coaches)
         client = FakeClient(users or {})
         ig = Instagram(None, config["paths"]["shared"], client=client)
-        runner = Runner(config, db, notion, ig, clock=clock or (lambda: NOW), log=lambda *_: None, live=live)
+        runner = Runner(config, db, notion, ig, clock=clock or (lambda: NOW), log=lambda *_: None, live=live,
+                        online=lambda: True)
         return SimpleNamespace(db=db, notion=notion, client=client, runner=runner, config=config, path=tmp_path)
     return make
 
@@ -768,3 +769,528 @@ def test_login_browser_crash_is_reported_not_a_timeout(tmp_path, monkeypatch):
     client = browser.BrowserClient(tmp_path / "profile", "unlxckperformance")
     with pytest.raises(RuntimeError, match="exited early"):
         client.login()
+
+
+# --- network isolation and connection recovery (outreach/NETWORK.md) ---------------------
+def test_offline_tick_makes_no_calls_and_never_halts(env):
+    e = env(athletes=[athlete("a1", "amy")], users={"amy": "11"})
+    e.runner.online = lambda: False
+    for _ in range(5):
+        assert e.runner.tick() == "offline"
+    assert e.client.calls == [] and not rows(e.db)
+    assert account.read_halt(e.config["paths"]["shared"]) is None
+
+
+def test_network_drop_while_offline_does_not_count_toward_the_halt(env):
+    e = env(athletes=[athlete("a1", "amy")], users={"amy": "11"})
+    state = {"up": True}
+    e.runner.online = lambda: state["up"]
+
+    def drop(handle):
+        state["up"] = False  # the connection dies during the request
+        raise ClientConnectionError("reset")
+    e.client.user_id_from_username = drop
+    for _ in range(4):
+        state["up"] = True
+        assert e.runner.tick() == "offline"
+    assert account.read_halt(e.config["paths"]["shared"]) is None
+    assert journal.meta(e.db, "transient_streak") in (None, "", "0")
+    assert e.db.execute("SELECT COUNT(*) FROM holds").fetchone()[0] == 0
+
+
+def test_unknown_error_offline_waits_but_online_still_fails_closed(env):
+    e = env(athletes=[athlete("a1", "amy")], users={"amy": "11"})
+
+    def weird(handle):
+        raise RuntimeError("net::ERR_INTERNET_DISCONNECTED")
+    e.client.user_id_from_username = weird
+    e.runner.online = lambda: False
+    assert e.runner.failure(RuntimeError("x"), "resolving") == "offline"
+    e.runner.online = lambda: True
+    assert e.runner.tick() == "halt"  # network fine, unexplained error: shared halt as before
+
+
+def test_account_errors_halt_even_when_offline(env):
+    e = env(athletes=[athlete("a1", "amy")], users={"amy": "11"})
+    e.runner.online = lambda: False
+    assert e.runner.failure(ChallengeRequired("checkpoint"), "sending") == "halt"
+    assert account.read_halt(e.config["paths"]["shared"])["reason"].startswith("ChallengeRequired")
+
+
+def test_offline_send_failure_stays_uncertain_and_is_never_resent(env):
+    e = env(athletes=[athlete("a1", "amy")], users={"amy": "11"})
+    state = {"up": True}
+    e.runner.online = lambda: state["up"]
+
+    class Dropped(ClientConnectionError):
+        pass
+
+    def send_then_drop(text, user_ids=()):
+        e.client._log("send")
+        state["up"] = False
+        raise Dropped("connection lost mid-send")
+    e.client.direct_send = send_then_drop
+    assert e.runner.tick() == "offline"
+    assert rows(e.db)[0]["status"] == "uncertain"
+    state["up"] = True
+    journal.meta(e.db, "next_send_at", "")
+    e.runner.tick()
+    assert e.client.calls.count("send") == 1  # the uncertain prospect is blocked, not retried
+
+
+def test_backoff_and_heartbeat(tmp_path):
+    from outreach import netcheck
+    assert [netcheck.backoff_seconds(n) for n in (1, 2, 3, 4, 5, 9)] == [60, 120, 240, 480, 900, 900]
+    assert journal.read_heartbeat(tmp_path) is None
+    journal.heartbeat(tmp_path, NOW, "offline", 120, "203.0.113.7")
+    assert journal.read_heartbeat(tmp_path) == {"at": NOW.isoformat(timespec="seconds"), "state": "offline",
+                                                "next_check_in_s": 120, "egress_ip": "203.0.113.7"}
+
+
+def test_netcheck_reports_offline_without_sending_http(monkeypatch):
+    from outreach import netcheck
+    opened = []
+
+    def refuse(address, timeout):
+        opened.append(address)
+        raise OSError("unreachable")
+    monkeypatch.setattr(netcheck.socket, "create_connection", refuse)
+    assert netcheck.online() is False and [a[1] for a in opened] == [443, 443, 443]
+
+
+def test_egress_check_follows_dynamic_ips_and_fails_closed_on_blocked(monkeypatch):
+    from outreach import netcheck
+    t, ips, logs = [0.0], ["203.0.113.7"], []
+    net = netcheck.Network("https://echo.test", recheck=3600, probe=lambda: True,
+                           fetch=lambda url: ips[0], clock=lambda: t[0], log=logs.append)
+    assert net() and net.ip == "203.0.113.7"
+    ips[0] = "198.51.100.9"  # home IP changed: not fatal, picked up at the next hourly check
+    assert net() and net.ip == "203.0.113.7"
+    t[0] = 3600
+    assert net() and net.ip == "198.51.100.9" and any("-> 198.51.100.9" in m for m in logs)
+    blocked = netcheck.Network("https://echo.test", blocked=["167.233.47.121"], probe=lambda: True,
+                               fetch=lambda url: "167.233.47.121", log=logs.append)
+    assert blocked() is False  # traffic would leave from the VPS IP: refuse
+    def down(url):
+        raise OSError("echo unreachable")
+    unknown = netcheck.Network("https://echo.test", blocked=["167.233.47.121"], probe=lambda: True,
+                               fetch=down, log=logs.append)
+    assert unknown() is False  # cannot prove the route: fail closed
+    lenient = netcheck.Network("https://echo.test", probe=lambda: True, fetch=down, log=logs.append)
+    assert lenient() is True  # no blocked list: an echo outage alone never stops the sender
+    offline = netcheck.Network("https://echo.test", probe=lambda: False, fetch=lambda url: 1 / 0, log=logs.append)
+    assert offline() is False  # no echo call while the probe fails
+
+
+# --- loop: reconcile order, graceful stop, single proxy route ------------------------------
+def _loop_env(tmp_path, monkeypatch, ticks):
+    """Run main()'s live loop with fakes; `ticks` is a list of callables, one per tick."""
+    import signal as signal_module
+    from outreach import run
+    text = (Path(run.HERE) / "config.toml").read_text()
+    text = text.replace("dry_run = true", "dry_run = false")
+    text = text.replace('data = "/data"', f'data = "{tmp_path}"').replace('shared = "/shared"', f'shared = "{tmp_path}/shared"')
+    text = text.replace("blocked_egress = []", 'blocked_egress = ["203.0.113.1"]')
+    text = text.replace('instagram_session = "/session/session.json"', 'instagram_session = ""')
+    (tmp_path / "config.toml").write_text(text)
+    monkeypatch.setenv("OUTREACH_PROXY", "http://egress:8888")
+    calls = []
+
+    class FakeRunner:
+        def __init__(self, config, db, notion, ig=None, live=False, online=None, **_):
+            self.ig, self.online, self.config = None, online, config
+
+        def reconcile(self):
+            calls.append("reconcile")
+            return 0
+
+        def tick(self):
+            calls.append("tick")
+            return ticks.pop(0)()
+
+    state = {"up": True}
+
+    class FakeNetwork:
+        ip = None
+
+        def __init__(self, *a, **k):
+            pass
+
+        def __call__(self):
+            return state["up"]
+
+    monkeypatch.setattr(run, "Runner", FakeRunner)
+    monkeypatch.setattr(run, "Notion", lambda: None)
+    monkeypatch.setattr(run.netcheck, "Network", FakeNetwork)
+    monkeypatch.setattr(run.history, "ready", lambda db: None)
+    monkeypatch.setattr(run.time, "sleep", lambda s: None)
+    previous = signal_module.getsignal(signal_module.SIGTERM)
+    return run, calls, state, previous
+
+
+def test_loop_reconciles_before_the_first_tick_after_an_outage(tmp_path, monkeypatch):
+    import signal as signal_module
+
+    def offline():
+        return "offline"  # the network probe at the top of the next iteration says it is back
+
+    def back_online_then_stop():
+        os.kill(os.getpid(), signal_module.SIGTERM)
+        return "idle"
+
+    ticks = [offline, back_online_then_stop]
+    run, calls, state, previous = _loop_env(tmp_path, monkeypatch, ticks)
+    try:
+        run.main(["--config", str(tmp_path / "config.toml"), "loop", "--live"])
+    finally:
+        signal_module.signal(signal_module.SIGTERM, previous)
+    # start reconcile, offline tick, then (network back) reconcile BEFORE the next tick
+    assert calls == ["reconcile", "tick", "reconcile", "tick"]
+
+
+def test_sigterm_during_a_step_lets_it_finish_then_exits(tmp_path, monkeypatch, capsys):
+    import signal as signal_module
+    finished = []
+
+    def step_interrupted():
+        os.kill(os.getpid(), signal_module.SIGTERM)  # docker compose stop arrives mid-step
+        finished.append("step completed")
+        return "sent"
+
+    run, calls, state, previous = _loop_env(tmp_path, monkeypatch, [step_interrupted])
+    try:
+        assert run.main(["--config", str(tmp_path / "config.toml"), "loop", "--live"]) == 0
+    finally:
+        signal_module.signal(signal_module.SIGTERM, previous)
+    assert finished == ["step completed"] and calls == ["reconcile", "tick"]  # no further tick
+    assert "stopped cleanly between ticks" in capsys.readouterr().out
+
+
+def _fake_proxy(reply):
+    import socket as socket_module
+    import threading
+    server = socket_module.socket()
+    server.bind(("127.0.0.1", 0))
+    server.listen(4)
+    seen = []
+
+    def serve():
+        while True:
+            try:
+                conn, _ = server.accept()
+            except OSError:
+                return
+            with conn:
+                seen.append(conn.recv(256).decode())
+                conn.sendall(reply)
+
+    threading.Thread(target=serve, daemon=True).start()
+    return server, seen
+
+
+def test_probe_goes_through_the_proxy_and_a_down_proxy_is_offline(monkeypatch):
+    from outreach import netcheck
+    server, seen = _fake_proxy(b"HTTP/1.1 200 Connection established\r\n\r\n")
+    port = server.getsockname()[1]
+    monkeypatch.setenv("OUTREACH_PROXY", f"http://127.0.0.1:{port}")
+    try:
+        assert netcheck.online() is True
+        assert seen[0].startswith("CONNECT www.instagram.com:443 HTTP/1.1")
+    finally:
+        server.close()
+    import socket as socket_module
+    free = socket_module.socket()
+    free.bind(("127.0.0.1", 0))
+    unused = free.getsockname()[1]
+    free.close()
+    monkeypatch.setenv("OUTREACH_PROXY", f"http://127.0.0.1:{unused}")  # proxy down: nothing listens
+    assert netcheck.online(timeout=1) is False
+
+
+def test_proxy_refusing_connect_is_offline(monkeypatch):
+    from outreach import netcheck
+    server, _ = _fake_proxy(b"HTTP/1.1 502 Bad Gateway\r\n\r\n")  # e.g. exit node down
+    monkeypatch.setenv("OUTREACH_PROXY", f"http://127.0.0.1:{server.getsockname()[1]}")
+    try:
+        assert netcheck.online(timeout=1) is False
+    finally:
+        server.close()
+
+
+def test_blocked_egress_without_a_proxy_fails_closed(monkeypatch):
+    from outreach import netcheck
+    monkeypatch.delenv("OUTREACH_PROXY", raising=False)
+    net = netcheck.Network("https://echo.invalid", blocked=["203.0.113.9"], probe=lambda: True,
+                           fetch=lambda url: "198.51.100.7", log=lambda *_: None)
+    assert net() is False  # never runs on the direct route once a home exit node is required
+
+
+def test_browser_and_egress_check_use_the_same_proxy(monkeypatch):
+    from outreach import browser, netcheck
+    monkeypatch.setenv("OUTREACH_PROXY", "http://egress:8888")
+    assert browser.proxy_options() == {"proxy": {"server": "http://egress:8888"}}
+    opened = {}
+
+    class Opener:
+        def open(self, url, timeout):
+            raise OSError("stop here")
+
+    def build_opener(handler):
+        opened["proxies"] = handler.proxies
+        return Opener()
+
+    monkeypatch.setattr("urllib.request.build_opener", build_opener)
+    with pytest.raises(OSError):
+        netcheck.egress_ip("https://api.ipify.org")
+    assert opened["proxies"] == {"http": "http://egress:8888", "https": "http://egress:8888"}
+    assert "--force-webrtc-ip-handling-policy=disable_non_proxied_udp" in browser.LAUNCH["args"]
+
+
+def test_proxy_outage_never_counts_toward_the_shared_halt(env):
+    e = env(athletes=[athlete("a1", "amy")], users={"amy": "11"})
+    e.runner.online = lambda: False  # proxy or exit node down
+    for _ in range(5):
+        assert e.runner.failure(RuntimeError("net::ERR_PROXY_CONNECTION_FAILED"), "probe") == "offline"
+    assert account.read_halt(e.config["paths"]["shared"]) is None
+
+
+def test_live_refuses_without_the_home_route(tmp_path, monkeypatch):
+    run, calls, state, previous = _loop_env(tmp_path, monkeypatch, [])
+    monkeypatch.delenv("OUTREACH_PROXY")
+    with pytest.raises(SystemExit):
+        run.main(["--config", str(tmp_path / "config.toml"), "loop", "--live"])
+    monkeypatch.setenv("OUTREACH_PROXY", "http://egress:8888")
+    text = (tmp_path / "config.toml").read_text().replace('blocked_egress = ["203.0.113.1"]', "blocked_egress = []")
+    (tmp_path / "config.toml").write_text(text)
+    with pytest.raises(SystemExit):  # stand-in proxy without a blocklist: dry run only
+        run.main(["--config", str(tmp_path / "config.toml"), "loop", "--live"])
+    assert calls == []
+
+
+def test_instagrapi_client_reads_the_shared_session_only(tmp_path, monkeypatch):
+    """Outreach on the worker's session: read-only load, proxy, default timeout; never login or save."""
+    calls, sent = [], []
+
+    class FakeSession:
+        def request(self, method, url, **kwargs):
+            sent.append(kwargs)
+
+    class FakeClient:
+        def __init__(self):
+            self.private, self.public = FakeSession(), FakeSession()
+
+        def load_settings(self, path):
+            calls.append(("load", str(path)))
+
+        def set_proxy(self, url):
+            calls.append(("proxy", url))
+
+        def login(self, *a, **k):
+            raise AssertionError("outreach must never log in")
+
+        def dump_settings(self, *a, **k):
+            raise AssertionError("outreach must never save the shared session")
+
+    import sys
+    import types
+    monkeypatch.setitem(sys.modules, "instagrapi", types.SimpleNamespace(Client=FakeClient))
+    monkeypatch.setenv("OUTREACH_PROXY", "http://egress:8888")
+    from outreach.instagram import TIMEOUT, Instagram
+    session = tmp_path / "session.json"
+    session.write_text("{}")
+    session.chmod(0o444)
+    before = session.read_bytes()
+    ig = Instagram(tmp_path / "browser-profile", str(tmp_path), session_path=str(session))
+    assert calls == []  # loaded lazily, on the first Instagram call of a tick
+    ig.client
+    assert calls == [("load", str(session)), ("proxy", "http://egress:8888")]
+    assert ig.client.delay_range == [1, 3]
+    ig.client.private.request("GET", "https://example.invalid")
+    ig.client.public.request("GET", "https://example.invalid", timeout=5)
+    assert sent == [{"timeout": TIMEOUT}, {"timeout": 5}]  # default injected, explicit kept
+    assert session.read_bytes() == before and not (tmp_path / "browser-profile").exists()
+
+
+def test_login_command_never_uses_the_shared_session(tmp_path, monkeypatch):
+    from outreach import instagram as ig_module, run
+    seen = []
+
+    class Stop(Exception):
+        pass
+
+    def fake_init(self, profile_dir, shared, client=None, username="", session_path=""):
+        seen.append(session_path)
+        raise Stop
+    monkeypatch.setattr(ig_module.Instagram, "__init__", fake_init)
+    text = (Path(run.HERE) / "config.toml").read_text()
+    text = text.replace('data = "/data"', f'data = "{tmp_path}"').replace('shared = "/shared"', f'shared = "{tmp_path}/shared"')
+    (tmp_path / "config.toml").write_text(text)
+    with pytest.raises(Stop):
+        run.main(["--config", str(tmp_path / "config.toml"), "login"])
+    assert seen == [""]  # browser profile only; instagrapi is never asked to log in
+
+
+def _fake_instagrapi(monkeypatch, loads):
+    """instagrapi stand-in whose load_settings parses the file like the real one (json.load)."""
+    import json as json_module
+    import sys
+    import types
+
+    class FakeSession:
+        def request(self, method, url, **kwargs):
+            return kwargs
+
+    class FakeClient:
+        def __init__(self):
+            self.private, self.public, self.user_id = FakeSession(), FakeSession(), None
+
+        def load_settings(self, path):
+            with open(path, encoding="utf-8") as handle:
+                settings = json_module.load(handle)
+            loads.append(settings)
+            self.user_id = settings.get("uid")
+
+        def set_proxy(self, url):
+            pass
+
+        def user_id_from_username(self, handle):
+            return self.user_id
+    monkeypatch.setitem(sys.modules, "instagrapi", types.SimpleNamespace(Client=FakeClient))
+
+
+def test_session_json_is_reloaded_every_tick(tmp_path, monkeypatch):
+    from outreach.instagram import Instagram
+    loads = []
+    _fake_instagrapi(monkeypatch, loads)
+    session = tmp_path / "session.json"
+    session.write_text('{"uid": "1"}')
+    ig = Instagram(tmp_path / "profile", str(tmp_path), session_path=str(session))
+    assert loads == []  # nothing read until a tick needs Instagram
+    assert ig.resolve("amy") == "1" and ig.resolve("bob") == "1" and len(loads) == 1  # once per tick
+    ig.close()  # end of tick
+    session.write_text('{"uid": "2"}')  # the worker's session was renewed in place
+    assert ig.resolve("amy") == "2" and len(loads) == 2
+    assert session.read_text() == '{"uid": "2"}'  # read, never written
+
+
+def test_unreadable_session_json_skips_the_tick_without_halt(env, tmp_path, monkeypatch):
+    from outreach.instagram import Instagram
+    loads = []
+    _fake_instagrapi(monkeypatch, loads)
+    session = tmp_path / "session.json"
+    session.write_text('{"uid": "11", "cookies": {')  # caught mid-rewrite
+    e = env(athletes=[athlete("a1", "amy")], users={"amy": "11"})
+    e.runner.ig = Instagram(tmp_path / "profile", e.config["paths"]["shared"], session_path=str(session))
+    for _ in range(5):  # never escalates, however many ticks in a row
+        assert e.runner.tick() == "transient"
+        e.runner.ig.close()
+    assert account.read_halt(e.config["paths"]["shared"]) is None
+    assert journal.meta(e.db, "transient_streak") in (None, "", "0")
+    assert not rows(e.db) and e.db.execute("SELECT COUNT(*) FROM holds").fetchone()[0] == 0
+    assert account.classify(__import__("outreach.instagram", fromlist=["x"]).SessionUnreadable("x")) == "transient"
+    session.write_text('{"uid": "11"}')  # rewrite finished: next tick reads it and carries on
+    journal.meta(e.db, "next_send_at", "")
+    assert e.runner.tick() != "transient" and len(loads) == 1
+
+
+def test_renamed_profile_hidden_behind_public_api_400_is_skipped_not_halted(env):
+    """Seen on the VPS: usernameinfo 404 (ClientNotFoundError), then the public fallback 400."""
+    class ClientNotFoundError(Exception):
+        pass
+
+    class ClientBadRequestError(Exception):
+        pass
+
+    e = env(athletes=[athlete("a1", "gone"), athlete("a2", "bob")], users={"bob": "12"})
+    real = e.client.user_id_from_username
+
+    def lookup(handle):
+        if handle != "gone":
+            return real(handle)
+        try:
+            raise ClientNotFoundError("We're sorry, we couldn't find that.")
+        except ClientNotFoundError:
+            try:
+                raise OSError("400 Client Error: Bad Request")
+            except OSError as http:
+                raise ClientBadRequestError(http)
+    e.client.user_id_from_username = lookup
+    e.runner.tick()
+    assert account.read_halt(e.config["paths"]["shared"]) is None
+    assert any(r["handle"] == "gone" for r in e.db.execute("SELECT handle FROM holds"))
+    assert account.classify(ClientBadRequestError("x")) == "halt"  # other bad requests stay fail-closed
+
+
+def test_not_found_unwrap_never_downgrades_a_halt_error(env):
+    """ChallengeRequired raised while handling a "not found" must still halt every job."""
+    class ClientNotFoundError(Exception):
+        pass
+
+    e = env(athletes=[athlete("a1", "gone")], users={})
+
+    def lookup(handle):
+        try:
+            raise ClientNotFoundError("We're sorry, we couldn't find that.")
+        except ClientNotFoundError:
+            raise ChallengeRequired("checkpoint")
+    e.client.user_id_from_username = lookup
+    assert e.runner.tick() == "halt"
+    assert account.read_halt(e.config["paths"]["shared"])["reason"].startswith("ChallengeRequired")
+    assert e.db.execute("SELECT COUNT(*) FROM holds").fetchone()[0] == 0
+    with pytest.raises(ChallengeRequired):  # unwrap leaves it untouched at the source too
+        Instagram = __import__("outreach.instagram", fromlist=["Instagram"]).Instagram
+        Instagram(None, str(e.config["paths"]["shared"]) + "-clear", client=e.client).resolve("gone")
+
+
+def test_only_pages_limits_sending_to_the_listed_page(env):
+    e = env(athletes=[athlete("a1", "amy", **{"Priority Score": {"number": 9}}), athlete("a2", "bob")],
+            users={"amy": "11", "bob": "12"})
+    e.config["only_pages"] = ["A2"]
+    assert e.runner.tick() == "sent"
+    assert [r["handle"] for r in rows(e.db)] == ["bob"]  # amy ranks higher but is not listed
+    assert e.client.calls.count("send") == 1
+
+
+def _notion_truncates_to_the_minute(e):
+    """Real Notion keeps date-times to the minute (seen on the VPS: 02:55:22 read back as 02:55:00)."""
+    original = e.notion.patch
+
+    def patch(page_id, properties):
+        original(page_id, properties)
+        for value in e.notion.pages[page_id][1]["properties"].values():
+            start = ((value.get("date") or {}) if isinstance(value, dict) else {}).get("start") or ""
+            if "T" in start:
+                stamp = datetime.fromisoformat(start.replace("Z", "+00:00")).replace(second=0, microsecond=0)
+                value["date"]["start"] = stamp.isoformat(timespec="milliseconds")
+    e.notion.patch = patch
+    send = e.client.direct_send
+
+    def send_at_37s(text, user_ids=()):
+        message = send(text, user_ids)
+        message.timestamp = NOW + timedelta(seconds=37)  # a real send is never on the minute
+        return message
+    e.client.direct_send = send_at_37s
+
+
+def test_followup_notion_read_back_matches_at_minute_precision(env):
+    e = env(athletes=[followup_ready("a1", "amy")], users={"amy": "11"})
+    e.client.thread_for("11").messages.append(msg(1, "1", "first DM", NOW - timedelta(days=8), True))
+    _notion_truncates_to_the_minute(e)
+    assert e.runner.tick() == "sent"
+    assert rows(e.db)[0]["notion_applied_at"]  # read-back matched: no HOLD on the next tick
+    assert len(e.notion.patches) == 1 and e.runner.apply_pending() is not False
+    assert "HOLD" not in (rows(e.db)[0]["note"] or "")
+
+
+def test_warm_nudge_notion_read_back_matches_at_minute_precision(env):
+    approved = sync.WARM_MESSAGES["Replied"][0]
+    page = athlete("a1", "amy", "Replied", **{
+        "Date Contacted": dt("2026-11-20"), "Details Sent": {"checkbox": True},
+        "Details Sent At": dt("2026-12-01T10:00:00+00:00"), "Synced Signup Nudges Sent": {"number": 0},
+        "Copy Follow-Up": rt(approved), "Follow-Up Timing": rt("Signup first follow-up: ready")})
+    e = env(athletes=[page], users={"amy": "11"})
+    e.client.thread_for("11").messages.append(msg(1, "1", "details", NOW - timedelta(days=8), True))
+    _notion_truncates_to_the_minute(e)
+    assert e.runner.tick() == "sent"
+    assert rows(e.db)[0]["notion_applied_at"]
+

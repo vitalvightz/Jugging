@@ -1,30 +1,72 @@
 """Instagram access: resolve, read the thread, detect replies, like, send and verify.
 
-The client is outreach.browser.BrowserClient (a logged-in Chromium profile); tests pass a fake.
+The client is instagrapi on the follow worker's session (config `instagram_session`, read-only)
+or, without it, outreach.browser.BrowserClient (a logged-in Chromium profile); tests pass a fake.
 Every call checks the shared halt file first.
 """
+import json
 from datetime import timedelta, timezone
 from pathlib import Path
 
-from .account import check_halt
+from .account import HALT_ERRORS, check_halt
 
 
 def utc(value):
     return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
 
 
+TIMEOUT = (10, 45)  # connect, read: a hung request fails instead of holding the shared account lock
+
+
+class SessionUnreadable(Exception):
+    """session.json is not valid JSON right now (e.g. caught mid-rewrite): skip this tick, no halt."""
+
+
+def instagrapi_client(session_path, proxy=""):
+    """instagrapi on the follow worker's session.json, mounted read-only.
+
+    Never logs in and never saves: load_settings only reads the file, no password is held (so
+    instagrapi cannot relogin), and dump_settings is never called.
+    """
+    from instagrapi import Client
+    client = Client()
+    client.delay_range = [1, 3]
+    try:
+        client.load_settings(Path(session_path))
+    except (json.JSONDecodeError, UnicodeDecodeError) as error:
+        raise SessionUnreadable(f"{session_path}: {type(error).__name__}") from None
+    if proxy:
+        client.set_proxy(proxy)
+    for session in (client.private, client.public):
+        def request(method, url, _send=session.request, **kwargs):
+            kwargs.setdefault("timeout", TIMEOUT)  # instagrapi passes none: curl would wait forever
+            return _send(method, url, **kwargs)
+        session.request = request
+    return client
+
+
 class Instagram:
-    def __init__(self, profile_dir, shared, client=None, username=""):
-        self.shared = shared
-        if client is None:
+    def __init__(self, profile_dir, shared, client=None, username="", session_path=""):
+        self.shared, self.session_path = shared, session_path
+        if client is None and not session_path:
             from .browser import BrowserClient
             client = BrowserClient(Path(profile_dir), username)
-        self.client = client
+        self._client = client
+
+    @property
+    def client(self):
+        """instagrapi: loaded from session.json on first use in each tick (see close)."""
+        if self._client is None:
+            from .netcheck import proxy
+            self._client = instagrapi_client(self.session_path, proxy())
+        return self._client
 
     def close(self):
-        """Free the browser between ticks; it reopens on the next call."""
-        if hasattr(self.client, "close"):
-            self.client.close()
+        """End of a tick: free the browser, or drop instagrapi so the next tick re-reads session.json."""
+        if self.session_path:
+            self._client = None
+        elif hasattr(self._client, "close"):
+            self._client.close()
 
     def _call(self, name, *args, **kwargs):
         check_halt(self.shared)
@@ -35,7 +77,25 @@ class Instagram:
         return str(self.client.user_id)
 
     def resolve(self, handle):
-        return str(self._call("user_id_from_username", handle))
+        try:
+            return str(self._call("user_id_from_username", handle))
+        except Exception as error:
+            # instagrapi answers "not found" from the private API, then retries on the public web
+            # API, which fails with ClientBadRequestError and hides the real answer. Surface the
+            # "not found" so the prospect is skipped instead of halting every Instagram job.
+            # Never downgrade an account signal: if the error or anything chained before the
+            # "not found" is a halt error (e.g. ChallengeRequired), it propagates unchanged.
+            link = error
+            for _ in range(6):
+                if link is None:
+                    break
+                names = {c.__name__ for c in type(link).__mro__}
+                if names & HALT_ERRORS:
+                    raise
+                if link is not error and "ClientNotFoundError" in names:
+                    raise link from None
+                link = link.__context__
+            raise
 
     def thread(self, user_id):
         """The one-to-one thread with this user, or None when none exists."""

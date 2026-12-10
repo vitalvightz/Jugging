@@ -7,6 +7,8 @@ ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 # libatomic1 first: Playwright's bundled node needs it before `playwright install` can run.
 RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 xauth xvfb x11vnc novnc websockify \
  && pip install --no-cache-dir -r outreach/requirements.txt \
+ && sed -i 's/is_blocking_reel: bool$/is_blocking_reel: Optional[bool] = None/; s/is_muting_reel: bool$/is_muting_reel: Optional[bool] = None/' \
+      /usr/local/lib/python3.11/site-packages/instagrapi/types.py \
  && playwright install --with-deps chromium \
  && rm -rf /var/lib/apt/lists/*
 COPY tools/sync_notion_followups.py tools/notion_warm_review.json tools/

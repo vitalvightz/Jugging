@@ -6,6 +6,8 @@ automatically. Only `verified` rows update Notion. `verified` means the message 
 read back in the recipient's own thread; it says nothing about delivery or reading.
 """
 import json
+import os
+from pathlib import Path
 from hashlib import sha256
 import sqlite3
 from contextlib import contextmanager
@@ -234,3 +236,25 @@ def status_summary(db):
 
 def dumps(value):
     return json.dumps(value, sort_keys=True, default=str)
+
+
+def open_uncertain(db):
+    return db.execute("SELECT COUNT(*) FROM sends WHERE status IN ('uncertain','api_accepted') "
+                      "AND user_id IS NOT NULL").fetchone()[0]
+
+
+def heartbeat(data, at, state, pause, egress_ip=None):
+    """data/heartbeat.json, rewritten each loop iteration; `run health` reads it."""
+    path = Path(data) / "heartbeat.json"
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps({"at": at.isoformat(timespec="seconds"), "state": state,
+                               "next_check_in_s": int(pause), "egress_ip": egress_ip}), encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def read_heartbeat(data):
+    path = Path(data) / "heartbeat.json"
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None

@@ -24,6 +24,11 @@ def london_date(sent_at):
     return sent_at.astimezone(sync.LONDON).date().isoformat()
 
 
+def notion_minute(sent_at):
+    """Notion stores date-times to the minute; write that, so the read-back can match exactly."""
+    return sent_at.replace(second=0, microsecond=0)
+
+
 def valid_handle(handle):
     if not handle or not HANDLE.match(handle):
         raise Skip("invalid or missing Instagram profile URL")
@@ -154,7 +159,7 @@ class AthleteFollowUp(Campaign):
                 and not date(props, f"Follow-Up {step} Sent At"))
 
     def patch(self, step, sent_at):
-        stamp = sent_at.astimezone(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+        stamp = notion_minute(sent_at).astimezone(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
         return {"Follow-Ups Sent": {"select": {"name": str(step)}},
                 f"Follow-Up {step} Sent At": sync.date_patch(stamp),
                 "Last Follow-Up Sent": sync.date_patch(stamp)}
@@ -205,7 +210,7 @@ class AthleteWarm(Campaign):
         return not error and count == step - 1 and text(props, STAGE) in sync.WARM_MESSAGES
 
     def patch(self, step, sent_at):
-        stamp = sent_at.astimezone(sync.LONDON).isoformat(timespec="seconds")
+        stamp = notion_minute(sent_at).astimezone(sync.LONDON).isoformat(timespec="seconds")
         patch = {"Signup Nudges Sent": {"select": {"name": str(step)}},
                  "Synced Signup Nudges Sent": {"number": step},
                  "Warm Last Nudge At": sync.date_patch(stamp)}

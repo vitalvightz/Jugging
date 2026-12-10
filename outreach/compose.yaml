@@ -1,23 +1,50 @@
 # Separate compose project; does not touch unlxck-instagram or unlxck-backend.
 # Deploy dir layout (e.g. ~/unlxck-outreach): compose.yaml, config.toml, .env (NOTION_TOKEN), data/
+# Network isolation and recovery: see outreach/NETWORK.md.
 name: unlxck-outreach
+
+x-hardening: &hardening
+  init: true                       # xvfb-run hangs when it ends up as PID 1
+  user: "${DEPLOY_UID:?}:${DEPLOY_GID:?}"
+  networks: [outreach-internal]    # no route out of its own: only the egress proxy (fail closed)
+  read_only: true                  # code and OS immutable; only /data, /shared and /tmp are writable
+  tmpfs: ["/tmp:size=256m"]        # browser temp files and the X display socket
+  shm_size: 512m
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 1024                 # Chromium counts threads here
+  mem_limit: 1g                    # keeps the browser from squeezing the worker, discovery and backend
+  cpus: 1.0
+  environment:
+    HOME: /tmp
+    PYTHONDONTWRITEBYTECODE: "1"
+    OUTREACH_PROXY: http://egress:8888   # browser, network probe and egress check all use this one route
+    HTTPS_PROXY: http://egress:8888      # Notion (Python urllib) goes the same way
+    NO_PROXY: ""
+
 services:
   sender:
+    <<: *hardening
     image: unlxck-outreach:2.0
-    init: true             # xvfb-run hangs when it ends up as PID 1
-    user: "${DEPLOY_UID:?}:${DEPLOY_GID:?}"
     env_file: .env
     working_dir: /app
     volumes:
-      - ./data:/data                                  # journal.db, browser-profile/, legacy-logs/
+      - ./data:/data                                  # journal.db, browser-profile/, legacy-logs/, heartbeat.json
       - ${INSTAGRAM_DIR:?}/shared:/shared             # account.halt + account.lock shared with worker/discovery
+      - ${INSTAGRAM_DIR:?}/session.json:/session/session.json:ro   # worker's instagrapi session: read-only, never saved
       - ./config.toml:/app/outreach/config.toml:ro
     # Dry run until go-live: set OUTREACH_LIVE=--live in .env AND dry_run = false in config.toml.
     # Chromium runs headed on a virtual screen, and only while a tick needs Instagram.
-    command: sh -c "xvfb-run -a python -m outreach.run loop $${OUTREACH_LIVE:-}"
-    environment: {HOME: /tmp}
-    mem_limit: 1g          # keeps the browser from squeezing the worker, discovery and backend
-    cpus: 1.0
+    # Xvfb in the background; python is exec'd so tini's SIGTERM reaches only python, which
+    # finishes the current step (the browser and its driver are not signalled).
+    command: sh -c "Xvfb :99 -screen 0 1280x900x24 -nolisten tcp 1>/dev/null 2>/dev/null & for i in 1 2 3 4 5 6 7 8 9 10; do [ -e /tmp/.X11-unix/X99 ] && break; sleep 1; done; export DISPLAY=:99; exec python -m outreach.run loop $${OUTREACH_LIVE:-}"
+    stop_grace_period: 90s         # SIGTERM: the loop finishes its step, then exits between ticks
+    healthcheck:
+      test: ["CMD", "python", "-m", "outreach.run", "health"]
+      interval: 2m
+      timeout: 15s
+      retries: 3
+      start_period: 10m  # first tick reads Notion and may open the browser
     restart: unless-stopped
     logging:
       driver: json-file
@@ -25,14 +52,72 @@ services:
 
   # One-off manual login:  docker compose --profile login run --rm --service-ports login
   login:
+    <<: *hardening
     image: unlxck-outreach:2.0
     profiles: [login]
-    init: true
-    user: "${DEPLOY_UID:?}:${DEPLOY_GID:?}"
-    environment: {HOME: /tmp}
     volumes:
       - ./data:/data
       - ./config.toml:/app/outreach/config.toml:ro
     ports: ["127.0.0.1:6080:6080"]   # VPS loopback only; reach it through an SSH tunnel
+    # A published port needs a routable bridge, so login also joins `outreach`. Chromium is still
+    # started with --proxy-server=$OUTREACH_PROXY, so Instagram sees the same IP as the sender.
+    networks: [outreach-internal, outreach]
     command: sh /app/outreach/login.sh
-    mem_limit: 1g
+
+  # The only way out for the sender. Exactly one of these runs, both answer as "egress:8888".
+  # Stand-in for tests (leaves from the VPS IP):  docker compose --profile egress-test up -d
+  egress-test:
+    image: alpine:3.20
+    profiles: [egress-test]
+    networks:
+      outreach: {}
+      outreach-internal: {aliases: [egress]}
+    command: >-
+      sh -c "apk add --no-cache tinyproxy >/dev/null &&
+      printf 'Port 8888\nListen 0.0.0.0\nTimeout 600\nAllow 172.16.0.0/12\nConnectPort 443\nLogLevel Warning\n' > /tmp/t.conf &&
+      exec tinyproxy -d -c /tmp/t.conf"
+    mem_limit: 64m
+    cpus: 0.25
+    restart: unless-stopped
+
+  # Home exit node (Raspberry Pi running Tailscale with --advertise-exit-node):
+  #   docker compose --profile egress-home up -d     (.env: TS_AUTHKEY, TS_EXIT_NODE)
+  # Userspace mode: no host changes, no /dev/net/tun, no extra capabilities.
+  egress-home:
+    image: tailscale/tailscale:stable
+    profiles: [egress-home]
+    networks:
+      outreach: {}
+      outreach-internal: {aliases: [egress]}
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY:-}
+      TS_USERSPACE: "true"
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_HOSTNAME: unlxck-outreach
+      TS_OUTBOUND_HTTP_PROXY_LISTEN: 0.0.0.0:8888
+      TS_EXIT_NODE: ${TS_EXIT_NODE:-}
+      TS_EXTRA_ARGS: --exit-node=${TS_EXIT_NODE:-} --exit-node-allow-lan-access=false
+    # Without an exit node the userspace proxy would dial out from the VPS IP: refuse to start.
+    entrypoint: ["sh", "-c", "[ -n \"$$TS_EXIT_NODE\" ] || { echo 'TS_EXIT_NODE is not set: refusing to start' >&2; exit 1; }; exec /usr/local/bin/containerboot"]
+    volumes: ["./tailscale-state:/var/lib/tailscale"]
+    mem_limit: 128m
+    cpus: 0.5
+    restart: unless-stopped
+
+networks:
+  outreach-internal:
+    name: unlxck-outreach-internal
+    driver: bridge
+    internal: true                   # no gateway: containers here cannot reach the internet directly
+    enable_ipv6: false
+    ipam:
+      config: [{subnet: 172.30.251.0/28}]   # inside tinyproxy's Allow 172.16.0.0/12
+  outreach:
+    name: unlxck-outreach
+    driver: bridge
+    enable_ipv6: false               # one stable IPv4 egress for the account
+    driver_opts:
+      com.docker.network.bridge.name: br-outreach
+      com.docker.network.bridge.enable_icc: "false"   # egress containers, plus login for its published port
+    ipam:
+      config: [{subnet: 172.30.250.0/28}]

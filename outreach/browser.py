@@ -23,8 +23,17 @@ WEB = "https://www.instagram.com"
 APP_ID = "936619743392459"  # Instagram web app ID, sent by instagram.com itself
 # Playwright's defaults mark the browser as automated (navigator.webdriver = true), which makes
 # Instagram's CAPTCHA fail however it is answered. Drop that flag.
+# handle_sig*=False: on `docker compose stop` only Python gets SIGTERM and finishes the step;
+# Playwright must not close the browser underneath it.
 LAUNCH = {"ignore_default_args": ["--enable-automation"],
-          "args": ["--disable-dev-shm-usage", "--disable-blink-features=AutomationControlled"]}
+          "handle_sigterm": False, "handle_sigint": False, "handle_sighup": False,
+          "args": ["--disable-dev-shm-usage", "--disable-blink-features=AutomationControlled",
+                   "--force-webrtc-ip-handling-policy=disable_non_proxied_udp"]}  # no WebRTC leak around the proxy
+
+
+def proxy_options():
+    from .netcheck import proxy
+    return {"proxy": {"server": proxy()}} if proxy() else {}
 
 
 # Names match account.HALT_ERRORS / TARGET_ERRORS / TRANSIENT_ERRORS.
@@ -120,7 +129,7 @@ class BrowserClient:
             self._pw = sync_playwright().start()
             self._context = self._pw.chromium.launch_persistent_context(
                 str(self.profile_dir), headless=self.headless, locale="en-GB",
-                timezone_id="Europe/London", viewport={"width": 1280, "height": 860}, **LAUNCH)
+                timezone_id="Europe/London", viewport={"width": 1280, "height": 860}, **LAUNCH, **proxy_options())
             self._context.set_default_timeout(self.timeout_ms)
             self._page = self._context.pages[0] if self._context.pages else self._context.new_page()
             self._page.goto(WEB + "/", wait_until="domcontentloaded")
@@ -266,7 +275,9 @@ class BrowserClient:
             browser = subprocess.Popen([
                 executable, f"--user-data-dir={self.profile_dir}", "--no-sandbox", "--no-first-run",
                 "--no-default-browser-check", "--lang=en-GB", "--window-position=0,0", "--window-size=1280,900",
-                "--disable-dev-shm-usage", f"{WEB}/accounts/login/"], stdout=out, stderr=subprocess.STDOUT)
+                "--disable-dev-shm-usage", "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+                *([f"--proxy-server={p}"] if (p := proxy_options().get("proxy", {}).get("server")) else []),
+                f"{WEB}/accounts/login/"], stdout=out, stderr=subprocess.STDOUT)
         deadline = time.time() + wait_minutes * 60
         try:
             while time.time() < deadline and browser.poll() is None and not self._has_session_cookie():
