@@ -12,6 +12,7 @@ import argparse
 import fcntl
 import json
 import resource
+import signal
 import sqlite3
 import sys
 import time
@@ -265,7 +266,8 @@ class Sourcer:
     def search_missing(self, p, handle, missing, evidence, docs, allowed, country, today, last_post):
         """Paid web search for one missing item (competitive proof or activity), within its budget share.
         The page it names is fetched here and its quote checked like any other."""
-        if not set(missing) <= {"competitive", "activity"} or self.stats["web_searches"] >= 20:
+        if not set(missing) <= {"competitive", "activity"} or \
+                self.stats["web_searches"] >= self.config["web_searches_per_run"]:
             return "insufficient", missing, evidence
         what = (f"{p['name']} (Instagram @{handle}) coaching fighters who competed" if p["type"] == "coach"
                 else f"{p['name']} (Instagram @{handle}) competing in {p['sport']}")
@@ -327,7 +329,7 @@ class Sourcer:
                     self.analyse_gym(gym, country, known, found, live, report)
         except BudgetExceeded as exc:
             stop = str(exc)
-        except Exception as exc:  # recorded in runs below, then re-raised
+        except BaseException as exc:  # crash, Ctrl-C or docker stop (SIGTERM): recorded in runs, then re-raised
             error = exc
         spent = self.llm.ledger.month() - spent0
         summary = {**self.stats, "qualified": found, "live": live, "stopped_by_budget": stop,
@@ -346,6 +348,7 @@ class Sourcer:
 
 
 def main(argv=None):
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # docker stop: finish the runs row, then exit
     parser = argparse.ArgumentParser(prog="python -m sourcing.run")
     sub = parser.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")

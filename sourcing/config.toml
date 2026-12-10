@@ -7,6 +7,7 @@ max_gyms_per_run = 120         # gym websites analysed per run at most
 monthly_cap_gbp = 20.0
 usd_per_gbp = 1.25             # deliberately low, so the cap in dollars errs on the safe side
 web_search_share = 0.2         # at most this share of the monthly cap on paid web search
+web_searches_per_run = 0       # off: the dry run paid ~$0.019 a search on 12 of 15 gyms and qualified no one
 
 model = "gpt-6-luna"
 reasoning_effort = "low"
