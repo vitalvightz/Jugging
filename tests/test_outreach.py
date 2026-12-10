@@ -1192,3 +1192,31 @@ def test_unreadable_session_json_skips_the_tick_without_halt(env, tmp_path, monk
     journal.meta(e.db, "next_send_at", "")
     assert e.runner.tick() != "transient" and len(loads) == 1
 
+
+def test_renamed_profile_hidden_behind_public_api_400_is_skipped_not_halted(env):
+    """Seen on the VPS: usernameinfo 404 (ClientNotFoundError), then the public fallback 400."""
+    class ClientNotFoundError(Exception):
+        pass
+
+    class ClientBadRequestError(Exception):
+        pass
+
+    e = env(athletes=[athlete("a1", "gone"), athlete("a2", "bob")], users={"bob": "12"})
+    real = e.client.user_id_from_username
+
+    def lookup(handle):
+        if handle != "gone":
+            return real(handle)
+        try:
+            raise ClientNotFoundError("We're sorry, we couldn't find that.")
+        except ClientNotFoundError:
+            try:
+                raise OSError("400 Client Error: Bad Request")
+            except OSError as http:
+                raise ClientBadRequestError(http)
+    e.client.user_id_from_username = lookup
+    e.runner.tick()
+    assert account.read_halt(e.config["paths"]["shared"]) is None
+    assert any(r["handle"] == "gone" for r in e.db.execute("SELECT handle FROM holds"))
+    assert account.classify(ClientBadRequestError("x")) == "halt"  # other bad requests stay fail-closed
+

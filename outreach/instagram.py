@@ -77,7 +77,20 @@ class Instagram:
         return str(self.client.user_id)
 
     def resolve(self, handle):
-        return str(self._call("user_id_from_username", handle))
+        try:
+            return str(self._call("user_id_from_username", handle))
+        except Exception as error:
+            # instagrapi answers "not found" from the private API, then retries on the public web
+            # API, which fails with ClientBadRequestError and hides the real answer. Surface the
+            # "not found" so the prospect is skipped instead of halting every Instagram job.
+            cause = error.__context__
+            for _ in range(5):
+                if cause is None:
+                    break
+                if "ClientNotFoundError" in {c.__name__ for c in type(cause).__mro__}:
+                    raise cause from None
+                cause = cause.__context__
+            raise
 
     def thread(self, user_id):
         """The one-to-one thread with this user, or None when none exists."""
