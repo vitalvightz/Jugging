@@ -29,13 +29,14 @@ For each profile return:
 - type:
   coach = their main work is coaching combat sport (boxing, MMA, Muay Thai, kickboxing, BJJ, wrestling) or
     combat S&C: a coach, head coach, combat gym or club owner, or a combat gym or club's own account.
-    A PT, yoga teacher, football coach or fitness class with a passing combat word is NOT a coach: use neither.
+    Someone who both fights and coaches is a coach. A PT, yoga teacher, football coach or fitness class with a
+    passing combat word or "coach @..." is NOT a combat coach: use neither.
   athlete = someone who trains or competes in a combat sport.
   neither = everyone else (fans, media, shops, brands, other sports).
 - name: the person's or gym's name only if the bio states it, else null.
 - role, sport, level (professional / amateur / unknown), city.
 - country_code (ISO 2-letter): ALWAYS fill it when the text names any place, club location, national team,
-  language-specific title or flag emoji: "Delhi" IN, "Dubai" AE, "Madrid" ES, "Khayelitsha" ZA,
+  language-specific title, flag emoji or a place in the handle ("dubai_thaiboxing" AE): "Delhi" IN, "Dubai" AE, "Madrid" ES, "Khayelitsha" ZA,
   "@oslobokseklubb" NO, "Haut-Rhin" FR, "Professor de Muaythai" BR, "🇮🇪" IE, "Essex" GB, "El Paso" US.
   If several places are named, use where they coach or train now; if one of them is GB, IE, US, CA, AU or NZ,
   use that one. Quote the place as location evidence. Null only if nothing points to a place.
