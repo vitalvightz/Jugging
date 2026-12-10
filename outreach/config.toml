@@ -1,6 +1,7 @@
 # UNLXCK outreach sender configuration. Any Instagram restriction overrides these numbers.
 dry_run = true                      # true: read Notion and print the plan; no Instagram calls, no writes
 instagram_username = "unlxckperformance"
+instagram_session = "/session/session.json"   # follow worker's instagrapi session, mounted read-only
 timezone = "Europe/London"
 window = ["09:00", "21:00"]         # local send window
 gap_minutes = [3, 8]                # random gap between sends

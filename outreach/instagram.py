@@ -1,6 +1,7 @@
 """Instagram access: resolve, read the thread, detect replies, like, send and verify.
 
-The client is outreach.browser.BrowserClient (a logged-in Chromium profile); tests pass a fake.
+The client is instagrapi on the follow worker's session (config `instagram_session`, read-only)
+or, without it, outreach.browser.BrowserClient (a logged-in Chromium profile); tests pass a fake.
 Every call checks the shared halt file first.
 """
 from datetime import timedelta, timezone
@@ -13,10 +14,36 @@ def utc(value):
     return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
 
 
+TIMEOUT = (10, 45)  # connect, read: a hung request fails instead of holding the shared account lock
+
+
+def instagrapi_client(session_path, proxy=""):
+    """instagrapi on the follow worker's session.json, mounted read-only.
+
+    Never logs in and never saves: load_settings only reads the file, no password is held (so
+    instagrapi cannot relogin), and dump_settings is never called.
+    """
+    from instagrapi import Client
+    client = Client()
+    client.delay_range = [1, 3]
+    client.load_settings(Path(session_path))
+    if proxy:
+        client.set_proxy(proxy)
+    for session in (client.private, client.public):
+        def request(method, url, _send=session.request, **kwargs):
+            kwargs.setdefault("timeout", TIMEOUT)  # instagrapi passes none: curl would wait forever
+            return _send(method, url, **kwargs)
+        session.request = request
+    return client
+
+
 class Instagram:
-    def __init__(self, profile_dir, shared, client=None, username=""):
+    def __init__(self, profile_dir, shared, client=None, username="", session_path=""):
         self.shared = shared
-        if client is None:
+        if client is None and session_path:
+            from .netcheck import proxy
+            client = instagrapi_client(session_path, proxy())
+        elif client is None:
             from .browser import BrowserClient
             client = BrowserClient(Path(profile_dir), username)
         self.client = client

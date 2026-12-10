@@ -400,13 +400,14 @@ def main(argv=None):
         # from the VPS IP, so they can only ever run a dry run.
         parser.error("live sending blocked: needs OUTREACH_PROXY and blocked_egress (the VPS IP) in config.toml")
 
-    def instagram():
+    def instagram(browser=False):
         from .instagram import Instagram
-        return Instagram(data / "browser-profile", shared, username=config["instagram_username"])
+        return Instagram(data / "browser-profile", shared, username=config["instagram_username"],
+                         session_path="" if browser else config.get("instagram_session", ""))
 
     if args.cmd == "login":
         # Run through outreach/login.sh: a person logs in (password + 2FA) on the shared screen.
-        client = instagram().client
+        client = instagram(browser=True).client  # never the shared instagrapi session
         try:
             user_id = client.login()
             who = client._api(f"/api/v1/users/{user_id}/info/")["user"]["username"]

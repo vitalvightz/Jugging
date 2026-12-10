@@ -31,6 +31,7 @@ services:
     volumes:
       - ./data:/data                                  # journal.db, browser-profile/, legacy-logs/, heartbeat.json
       - ${INSTAGRAM_DIR:?}/shared:/shared             # account.halt + account.lock shared with worker/discovery
+      - ${INSTAGRAM_DIR:?}/session.json:/session/session.json:ro   # worker's instagrapi session: read-only, never saved
       - ./config.toml:/app/outreach/config.toml:ro
     # Dry run until go-live: set OUTREACH_LIVE=--live in .env AND dry_run = false in config.toml.
     # Chromium runs headed on a virtual screen, and only while a tick needs Instagram.

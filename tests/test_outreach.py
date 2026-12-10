@@ -891,6 +891,7 @@ def _loop_env(tmp_path, monkeypatch, ticks):
     text = text.replace("dry_run = true", "dry_run = false")
     text = text.replace('data = "/data"', f'data = "{tmp_path}"').replace('shared = "/shared"', f'shared = "{tmp_path}/shared"')
     text = text.replace("blocked_egress = []", 'blocked_egress = ["203.0.113.1"]')
+    text = text.replace('instagram_session = "/session/session.json"', 'instagram_session = ""')
     (tmp_path / "config.toml").write_text(text)
     monkeypatch.setenv("OUTREACH_PROXY", "http://egress:8888")
     calls = []
@@ -1064,3 +1065,65 @@ def test_live_refuses_without_the_home_route(tmp_path, monkeypatch):
     with pytest.raises(SystemExit):  # stand-in proxy without a blocklist: dry run only
         run.main(["--config", str(tmp_path / "config.toml"), "loop", "--live"])
     assert calls == []
+
+
+def test_instagrapi_client_reads_the_shared_session_only(tmp_path, monkeypatch):
+    """Outreach on the worker's session: read-only load, proxy, default timeout; never login or save."""
+    calls, sent = [], []
+
+    class FakeSession:
+        def request(self, method, url, **kwargs):
+            sent.append(kwargs)
+
+    class FakeClient:
+        def __init__(self):
+            self.private, self.public = FakeSession(), FakeSession()
+
+        def load_settings(self, path):
+            calls.append(("load", str(path)))
+
+        def set_proxy(self, url):
+            calls.append(("proxy", url))
+
+        def login(self, *a, **k):
+            raise AssertionError("outreach must never log in")
+
+        def dump_settings(self, *a, **k):
+            raise AssertionError("outreach must never save the shared session")
+
+    import sys
+    import types
+    monkeypatch.setitem(sys.modules, "instagrapi", types.SimpleNamespace(Client=FakeClient))
+    monkeypatch.setenv("OUTREACH_PROXY", "http://egress:8888")
+    from outreach.instagram import TIMEOUT, Instagram
+    session = tmp_path / "session.json"
+    session.write_text("{}")
+    session.chmod(0o444)
+    before = session.read_bytes()
+    ig = Instagram(tmp_path / "browser-profile", str(tmp_path), session_path=str(session))
+    assert calls == [("load", str(session)), ("proxy", "http://egress:8888")]
+    assert ig.client.delay_range == [1, 3]
+    ig.client.private.request("GET", "https://example.invalid")
+    ig.client.public.request("GET", "https://example.invalid", timeout=5)
+    assert sent == [{"timeout": TIMEOUT}, {"timeout": 5}]  # default injected, explicit kept
+    assert session.read_bytes() == before and not (tmp_path / "browser-profile").exists()
+
+
+def test_login_command_never_uses_the_shared_session(tmp_path, monkeypatch):
+    from outreach import instagram as ig_module, run
+    seen = []
+
+    class Stop(Exception):
+        pass
+
+    def fake_init(self, profile_dir, shared, client=None, username="", session_path=""):
+        seen.append(session_path)
+        raise Stop
+    monkeypatch.setattr(ig_module.Instagram, "__init__", fake_init)
+    text = (Path(run.HERE) / "config.toml").read_text()
+    text = text.replace('data = "/data"', f'data = "{tmp_path}"').replace('shared = "/shared"', f'shared = "{tmp_path}/shared"')
+    (tmp_path / "config.toml").write_text(text)
+    with pytest.raises(Stop):
+        run.main(["--config", str(tmp_path / "config.toml"), "login"])
+    assert seen == [""]  # browser profile only; instagrapi is never asked to log in
+
