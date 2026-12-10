@@ -14,7 +14,7 @@ compose project. It never logs in to Instagram and never touches the sender, the
    recent posts of professional accounts are added. GPT-6 Luna reads profiles in batches of 15 and must quote
    the bio or a caption for every claim. Code checks each quote and applies the SOP rules (`research.decide`):
    - coaches (Coach Sourcing Playbook): coach role, combat sport, proof their fighters compete;
-   - athletes (Athlete Outreach SOP): boxing only, under 10k followers, competing or training evidence and one
+   - athletes (Athlete Outreach SOP): any combat sport (widened from boxing only on 10 Dec), under 10k followers, competing or training evidence and one
      specific hook for **Personalised DM Angle**;
    - quoted under-18 signs, fan/media/brand pages, recreational-only or a stated country outside
      GB IE US CA AU NZ disqualify;

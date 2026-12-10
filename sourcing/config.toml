@@ -38,8 +38,8 @@ draft_dm = """Hey coach, we've built UNLXCK to help you manage more fighters wit
 Open to a quick look?"""
 
 [athlete]   # Athlete Outreach SOP: Private Beta
-sports = ["Boxing"]            # "Current outreach is boxing only"
-max_followers = 10000          # "Target mostly boxers with under 10k followers"
+sports = ["Boxing", "MMA", "Muay Thai", "Kickboxing", "BJJ", "Wrestling"]   # Vital 10 Dec: all combat sports (SOP said boxing only)
+max_followers = 10000          # SOP: "under 10k followers"
 notion_sports = ["Boxing", "MMA", "Muay Thai", "BJJ", "Wrestling", "Other"]   # Outreach Dashboard "Sport"
 new_stage = "Review Hold"      # not picked up by the qualification worker or the sender; approve by setting AI Queue
 

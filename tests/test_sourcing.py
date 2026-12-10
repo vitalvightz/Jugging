@@ -129,7 +129,7 @@ def test_handles_and_sop_config():
     assert handle_from_url("https://instagram.com/p/abc123/") is None
     cfg = load_config()
     assert cfg["targets"] == {"coach": 50, "athlete": 25} and cfg["monthly_cap_gbp"] == 20.0
-    assert cfg["athlete"]["sports"] == ["Boxing"] and cfg["athlete"]["max_followers"] == 10000
+    assert "MMA" in cfg["athlete"]["sports"] and "S&C" not in cfg["athlete"]["sports"] and cfg["athlete"]["max_followers"] == 10000
     assert cfg["dry_run"] is True
 
 
@@ -168,8 +168,10 @@ def test_quotes_must_be_in_the_bio_and_sop_limits_apply(config):
         ev("Amateur boxer", "role"), ev("Won the ABA title", "competitive"), ev("Won the ABA title", "hook")])
     assert research.decide(fake, profile, config, NOW.date())[:2] == ("insufficient", ["competitive", "hook"])
     assert research.decide(good, {**profile, "followers": 25_000}, config, NOW.date())[0] == "disqualified"
-    mma = answer("x", "athlete", "fighter", sport="MMA", evidence=[ev("Amateur boxer", "role")])
-    assert research.decide(mma, profile, config, NOW.date())[0] == "disqualified"  # athlete SOP: boxing only
+    mma = {**good, "sport": "MMA"}
+    assert research.decide(mma, profile, config, NOW.date())[0] == "qualified"  # all combat sports
+    other = answer("x", "athlete", "fighter", sport="Other", evidence=[ev("Amateur boxer", "role")])
+    assert research.decide(other, profile, config, NOW.date())[0] == "disqualified"
     abroad = {**good, "country_code": "DE", "evidence": good["evidence"] + [ev("London", "location")]}
     assert research.decide(abroad, profile, config, NOW.date())[0] == "disqualified"
     novice = answer("x", "athlete", "fighter", hook="Trains at Star ABC", evidence=[
