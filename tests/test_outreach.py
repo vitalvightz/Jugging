@@ -1220,3 +1220,24 @@ def test_renamed_profile_hidden_behind_public_api_400_is_skipped_not_halted(env)
     assert any(r["handle"] == "gone" for r in e.db.execute("SELECT handle FROM holds"))
     assert account.classify(ClientBadRequestError("x")) == "halt"  # other bad requests stay fail-closed
 
+
+def test_not_found_unwrap_never_downgrades_a_halt_error(env):
+    """ChallengeRequired raised while handling a "not found" must still halt every job."""
+    class ClientNotFoundError(Exception):
+        pass
+
+    e = env(athletes=[athlete("a1", "gone")], users={})
+
+    def lookup(handle):
+        try:
+            raise ClientNotFoundError("We're sorry, we couldn't find that.")
+        except ClientNotFoundError:
+            raise ChallengeRequired("checkpoint")
+    e.client.user_id_from_username = lookup
+    assert e.runner.tick() == "halt"
+    assert account.read_halt(e.config["paths"]["shared"])["reason"].startswith("ChallengeRequired")
+    assert e.db.execute("SELECT COUNT(*) FROM holds").fetchone()[0] == 0
+    with pytest.raises(ChallengeRequired):  # unwrap leaves it untouched at the source too
+        Instagram = __import__("outreach.instagram", fromlist=["Instagram"]).Instagram
+        Instagram(None, str(e.config["paths"]["shared"]) + "-clear", client=e.client).resolve("gone")
+

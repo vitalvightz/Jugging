@@ -8,7 +8,7 @@ import json
 from datetime import timedelta, timezone
 from pathlib import Path
 
-from .account import check_halt
+from .account import HALT_ERRORS, check_halt
 
 
 def utc(value):
@@ -83,13 +83,18 @@ class Instagram:
             # instagrapi answers "not found" from the private API, then retries on the public web
             # API, which fails with ClientBadRequestError and hides the real answer. Surface the
             # "not found" so the prospect is skipped instead of halting every Instagram job.
-            cause = error.__context__
-            for _ in range(5):
-                if cause is None:
+            # Never downgrade an account signal: if the error or anything chained before the
+            # "not found" is a halt error (e.g. ChallengeRequired), it propagates unchanged.
+            link = error
+            for _ in range(6):
+                if link is None:
                     break
-                if "ClientNotFoundError" in {c.__name__ for c in type(cause).__mro__}:
-                    raise cause from None
-                cause = cause.__context__
+                names = {c.__name__ for c in type(link).__mro__}
+                if names & HALT_ERRORS:
+                    raise
+                if link is not error and "ClientNotFoundError" in names:
+                    raise link from None
+                link = link.__context__
             raise
 
     def thread(self, user_id):
