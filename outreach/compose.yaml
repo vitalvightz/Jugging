@@ -94,7 +94,10 @@ services:
       TS_STATE_DIR: /var/lib/tailscale
       TS_HOSTNAME: unlxck-outreach
       TS_OUTBOUND_HTTP_PROXY_LISTEN: 0.0.0.0:8888
+      TS_EXIT_NODE: ${TS_EXIT_NODE:-}
       TS_EXTRA_ARGS: --exit-node=${TS_EXIT_NODE:-} --exit-node-allow-lan-access=false
+    # Without an exit node the userspace proxy would dial out from the VPS IP: refuse to start.
+    entrypoint: ["sh", "-c", "[ -n \"$$TS_EXIT_NODE\" ] || { echo 'TS_EXIT_NODE is not set: refusing to start' >&2; exit 1; }; exec /usr/local/bin/containerboot"]
     volumes: ["./tailscale-state:/var/lib/tailscale"]
     mem_limit: 128m
     cpus: 0.5
@@ -106,12 +109,14 @@ networks:
     driver: bridge
     internal: true                   # no gateway: containers here cannot reach the internet directly
     enable_ipv6: false
+    ipam:
+      config: [{subnet: 172.30.251.0/28}]   # inside tinyproxy's Allow 172.16.0.0/12
   outreach:
     name: unlxck-outreach
     driver: bridge
     enable_ipv6: false               # one stable IPv4 egress for the account
     driver_opts:
       com.docker.network.bridge.name: br-outreach
-      com.docker.network.bridge.enable_icc: "false"   # only the egress container sits here
+      com.docker.network.bridge.enable_icc: "false"   # egress containers, plus login for its published port
     ipam:
       config: [{subnet: 172.30.250.0/28}]

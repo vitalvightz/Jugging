@@ -395,6 +395,10 @@ def main(argv=None):
         parser.error("--live/--write need dry_run = false in config.toml")
     if live and (reason := history.ready(db)):
         parser.error(f"live sending blocked: {reason}")
+    if live and not (netcheck.proxy() and config.get("network", {}).get("blocked_egress")):
+        # Only a home exit node may carry live DMs: the stand-in proxy or a missing route leaves
+        # from the VPS IP, so they can only ever run a dry run.
+        parser.error("live sending blocked: needs OUTREACH_PROXY and blocked_egress (the VPS IP) in config.toml")
 
     def instagram():
         from .instagram import Instagram

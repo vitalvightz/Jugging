@@ -890,7 +890,9 @@ def _loop_env(tmp_path, monkeypatch, ticks):
     text = (Path(run.HERE) / "config.toml").read_text()
     text = text.replace("dry_run = true", "dry_run = false")
     text = text.replace('data = "/data"', f'data = "{tmp_path}"').replace('shared = "/shared"', f'shared = "{tmp_path}/shared"')
+    text = text.replace("blocked_egress = []", 'blocked_egress = ["203.0.113.1"]')
     (tmp_path / "config.toml").write_text(text)
+    monkeypatch.setenv("OUTREACH_PROXY", "http://egress:8888")
     calls = []
 
     class FakeRunner:
@@ -1049,3 +1051,16 @@ def test_proxy_outage_never_counts_toward_the_shared_halt(env):
     for _ in range(5):
         assert e.runner.failure(RuntimeError("net::ERR_PROXY_CONNECTION_FAILED"), "probe") == "offline"
     assert account.read_halt(e.config["paths"]["shared"]) is None
+
+
+def test_live_refuses_without_the_home_route(tmp_path, monkeypatch):
+    run, calls, state, previous = _loop_env(tmp_path, monkeypatch, [])
+    monkeypatch.delenv("OUTREACH_PROXY")
+    with pytest.raises(SystemExit):
+        run.main(["--config", str(tmp_path / "config.toml"), "loop", "--live"])
+    monkeypatch.setenv("OUTREACH_PROXY", "http://egress:8888")
+    text = (tmp_path / "config.toml").read_text().replace('blocked_egress = ["203.0.113.1"]', "blocked_egress = []")
+    (tmp_path / "config.toml").write_text(text)
+    with pytest.raises(SystemExit):  # stand-in proxy without a blocklist: dry run only
+        run.main(["--config", str(tmp_path / "config.toml"), "loop", "--live"])
+    assert calls == []
