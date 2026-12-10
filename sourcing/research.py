@@ -29,19 +29,24 @@ For each profile return:
 - name: the person's or gym's name only if the bio states it, else null.
 - role, sport, level (professional / amateur / unknown), city, and country_code (ISO 2-letter) inferred from any
   place the text names: city, region, club or gym location, national team or flag emoji (e.g. "Khayelitsha" ZA,
-  "@oslobokseklubb" NO, "Haut-Rhin" FR, "🇮🇪" IE). Quote that place as location evidence. Null if no place is named.
+  "@oslobokseklubb" NO, "Haut-Rhin" FR, "🇮🇪" IE). Flag emojis count. If several places are named, use where
+  they train or coach now, and if any of them is GB, IE, US, CA, AU or NZ, use that one. Quote that place as
+  location evidence. Null if no place is named.
 - evidence: quotes copied EXACTLY from the bio (source 0) or from post N's caption (source N), keeping emojis and
   spelling, each with its source number and what it supports:
   role (they coach / compete / own a gym), competitive (coaches: their fighters compete, a fight team, champions;
   athletes: a record with at least one bout, a title, medal, ranking, result or representative honour).
   "Amateur boxer", "pro boxer" or a club name alone is role, not competitive. A record like "3-2" next to
-  boxing words or 🥊 shows role and competitive; "0-0" is not competitive. A boxing title or result also shows
+  boxing words or 🥊 shows role and competitive (any record with at least one bout, e.g. "1-0");
+  "0-0" is not competitive. A boxing title or result also shows
   the athlete role. hook (athletes: one specific verifiable detail such as a
   named gym, named coach or team, record, title, bout result or upcoming fight; a tagged @club or @gym in the
   bio is a named gym). A title or result already quoted as competitive can be the hook, activity (a post showing training,
   coaching, sparring or competing), location, disqualifier.
-- disqualifier, quoted: under_18 (e.g. "managed by parents", an age under 18, school year, "u15"/"u17" or
-  junior/schoolboy/youth categories, "skills" bouts), kids_only_program (a club or coach for children only), fan_or_media_page,
+- disqualifier, quoted: under_18 (e.g. "managed by parents", an age under 18 stated in the bio, never digits
+  in the handle, school year, "u15"/"u17" or
+  junior/schoolboy/youth categories, "skills" bouts), kids_only_program (a club, program or coach for children
+  or youth only, e.g. "kids", "keiki", "youth", "junior" programs), fan_or_media_page,
   brand_or_shop, recreational_only (fitness classes only), not_combat_sports, retired, deceased_or_memorial.
 - hook (athletes only): the research note for Personalised DM Angle, written from the hook quote, short and
   factual (e.g. "Trains at Tonbridge ABC", "Won on points at York Hall"). Prefer a dated fight, result or
@@ -85,6 +90,9 @@ def prompt(profiles):
     return "\n\n".join(out)
 
 
+NO_BOUTS = re.compile(r"(?<!\d)0\s*[-–]\s*0(?![\d])")
+
+
 def verified(answer, profile):
     """Evidence whose quote really is in the bio or the named post, with that post's date and link."""
     posts, out = profile.get("posts") or [], []
@@ -93,6 +101,9 @@ def verified(answer, profile):
         text = profile["bio"] if src == 0 else (posts[src - 1]["caption"] if 0 < src <= len(posts) else None)
         if text is not None and len(norm(e["quote"])) >= 3 and norm(e["quote"]) in norm(text):
             post = posts[src - 1] if src else {}
+            if e["supports"] == "competitive" and NO_BOUTS.search(e["quote"]) and \
+                    not re.search(r"[1-9]\s*[-–]\s*\d|\d\s*[-–]\s*[1-9]", e["quote"]):
+                continue  # a 0-0 record is not competitive proof
             out.append({**e, "date": post.get("date") or None, "url": post.get("url")})
     return out
 

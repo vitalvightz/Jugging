@@ -169,6 +169,10 @@ def test_quotes_must_be_in_the_bio_and_sop_limits_apply(config):
     assert research.decide(mma, profile, config, NOW.date())[0] == "disqualified"  # athlete SOP: boxing only
     abroad = {**good, "country_code": "DE", "evidence": good["evidence"] + [ev("London", "location")]}
     assert research.decide(abroad, profile, config, NOW.date())[0] == "disqualified"
+    novice = answer("x", "athlete", "fighter", hook="Trains at Star ABC", evidence=[
+        ev("Amateur boxer", "role"), ev("0-0", "competitive"), ev("Star ABC", "hook")])
+    assert research.decide(novice, {**profile, "bio": "Amateur boxer 0-0 Star ABC"}, config,
+                           NOW.date())[:2] == ("insufficient", ["competitive"])
     # Disqualifiers win over missing evidence, so they aren't rechecked every 30 days.
     junior = {**fake, "disqualifier": "under_18"}
     assert research.decide(junior, profile, config, NOW.date())[:2] == ("disqualified", ["under_18"])
