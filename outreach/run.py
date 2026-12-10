@@ -486,23 +486,26 @@ def main(argv=None):
         if live:
             reconcile("start")
         while not stopping:
-            try:
-                result = runner.tick()
-            except Halted as why:
-                result = str(why)
-            except Exception as error:  # e.g. Notion outage: never leave a row looking in-flight
-                journal.recover(db, datetime.now(timezone.utc))
-                result = "offline" if not runner.online() else f"error: {type(error).__name__}: {error}"
-            if runner.ig is not None:
-                runner.ig.close()  # the browser only runs while a tick needs it
-            if result == "offline":
-                offline_streak += 1
-            elif offline_streak:
+            if offline_streak and runner.online():
                 print(f"network back after {offline_streak} offline check(s)", flush=True)
                 offline_streak = 0
                 journal.meta(db, "transient_streak", "0")
                 if live:
                     reconcile("reconnect")  # before any new send; reconcile never resends
+            if offline_streak:
+                result = "offline"  # still offline: no Notion or Instagram calls this round
+            else:
+                try:
+                    result = runner.tick()
+                except Halted as why:
+                    result = str(why)
+                except Exception as error:  # e.g. Notion outage: never leave a row looking in-flight
+                    journal.recover(db, datetime.now(timezone.utc))
+                    result = "offline" if not runner.online() else f"error: {type(error).__name__}: {error}"
+                if runner.ig is not None:
+                    runner.ig.close()  # the browser only runs while a tick needs it
+            if result == "offline":
+                offline_streak += 1
             elif live and time.monotonic() - last_reconcile > 3600 and journal.open_uncertain(db):
                 reconcile("hourly")
             stamp = datetime.now(timezone.utc)

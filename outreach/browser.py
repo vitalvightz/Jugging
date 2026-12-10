@@ -23,7 +23,10 @@ WEB = "https://www.instagram.com"
 APP_ID = "936619743392459"  # Instagram web app ID, sent by instagram.com itself
 # Playwright's defaults mark the browser as automated (navigator.webdriver = true), which makes
 # Instagram's CAPTCHA fail however it is answered. Drop that flag.
+# handle_sig*=False: on `docker compose stop` only Python gets SIGTERM and finishes the step;
+# Playwright must not close the browser underneath it.
 LAUNCH = {"ignore_default_args": ["--enable-automation"],
+          "handle_sigterm": False, "handle_sigint": False, "handle_sighup": False,
           "args": ["--disable-dev-shm-usage", "--disable-blink-features=AutomationControlled"]}
 
 

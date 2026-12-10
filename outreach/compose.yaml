@@ -15,7 +15,7 @@ x-hardening: &hardening
   pids_limit: 1024                 # Chromium counts threads here
   mem_limit: 1g                    # keeps the browser from squeezing the worker, discovery and backend
   cpus: 1.0
-  environment: {HOME: /tmp, PYTHONDONTWRITEBYTECODE: "1", TINI_KILL_PROCESS_GROUP: "1"}
+  environment: {HOME: /tmp, PYTHONDONTWRITEBYTECODE: "1"}
 
 services:
   sender:
@@ -29,14 +29,16 @@ services:
       - ./config.toml:/app/outreach/config.toml:ro
     # Dry run until go-live: set OUTREACH_LIVE=--live in .env AND dry_run = false in config.toml.
     # Chromium runs headed on a virtual screen, and only while a tick needs Instagram.
-    command: sh -c "exec xvfb-run -a python -m outreach.run loop $${OUTREACH_LIVE:-}"
+    # Xvfb in the background; python is exec'd so tini's SIGTERM reaches only python, which
+    # finishes the current step (the browser and its driver are not signalled).
+    command: sh -c "Xvfb :99 -screen 0 1280x900x24 -nolisten tcp 1>/dev/null 2>/dev/null & export DISPLAY=:99; exec python -m outreach.run loop $${OUTREACH_LIVE:-}"
     stop_grace_period: 90s         # SIGTERM: the loop finishes its step, then exits between ticks
     healthcheck:
       test: ["CMD", "python", "-m", "outreach.run", "health"]
       interval: 2m
       timeout: 15s
       retries: 3
-      start_period: 2m
+      start_period: 10m  # first tick reads Notion and may open the browser
     restart: unless-stopped
     logging:
       driver: json-file
