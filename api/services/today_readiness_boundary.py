@@ -180,7 +180,7 @@ def _prefetch_sync_reads(
     if _sync_cannot_write(store, athlete_id=athlete_id, active_plan=active_plan):
         reads += _view_first_wave(athlete_id, training_day, _view_plan_id(active_plan))
         reads += _episode_reads(store, athlete_id)
-        if _any_checkin_on_day(store, athlete_id=athlete_id, day=training_day):
+        if _any_checkin_on_day(store, athlete_id=athlete_id, day=training_day) or _has_open_flags(store, athlete_id):
             reads += _readiness_decision_reads(athlete_id)
     store.prefetch(reads)
 
@@ -237,9 +237,18 @@ def _prefetch_view_reads(
     store.prefetch(_view_first_wave(athlete_id, day, plan_id))
     # Second wave: each open injury's episode history and rehab exposures.
     second = _episode_reads(store, athlete_id)
-    if _has_checkin_today(store, athlete_id=athlete_id, plan_id=plan_id, day=day):
+    if _has_checkin_today(store, athlete_id=athlete_id, plan_id=plan_id, day=day) or _has_open_flags(store, athlete_id):
         second += _readiness_decision_reads(athlete_id)
     store.prefetch(second)
+
+
+def _has_open_flags(store: _BuildReadCache, athlete_id: str) -> bool:
+    # A medical hold can trigger readiness without a check-in. Use the
+    # already-prefetched flags; on failure leave the canonical read in charge.
+    try:
+        return bool(store.list_injury_flags(athlete_id, statuses=("open", "monitoring"), limit=500))
+    except Exception:
+        return True
 
 
 def _any_checkin_on_day(store: _BuildReadCache, *, athlete_id: str, day: str) -> bool:
@@ -275,9 +284,8 @@ def _readiness_decision_reads(athlete_id: str) -> list[ReadCall]:
     (``_readiness_context_and_status``):
     the latest head-impact sparring day, recent check-ins and both training
     history sources, each a sequential round trip. Keys match the view's calls
-    exactly, so they are answered from this wave instead. A medical hold
-    without a check-in also re-evaluates; those builds keep reading them in
-    sequence rather than prefetching on every open injury.
+    exactly, so they are answered from this wave instead. Open injuries can also trigger a medical hold without a check-in; prefetch
+    conservatively for those builds.
     """
     return [
         ("latest_sparring_log_day", (athlete_id,), {"rocked": True}),
