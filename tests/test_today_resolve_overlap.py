@@ -225,3 +225,15 @@ def test_auto_activation_during_the_resolution_leaves_the_view_unchanged(monkeyp
 
     assert store.get_active_plan_id(ATHLETE) == PLAN
     assert actual.model_dump(mode="json") == expected.model_dump(mode="json")
+
+
+def test_injury_only_build_prefetches_readiness_history(monkeypatch):
+    store = SCENARIOS["no write, no check-in"]()
+    store.reads.clear()
+    waves, main_thread = _waves_and_main_thread_reads(monkeypatch, store)
+
+    _view(store)
+
+    assert "list_external_training_sessions" in waves[1]
+    assert "latest_sparring_log_day" in waves[1]
+    assert main_thread.count("get_training_plan_for_athlete") == 1
