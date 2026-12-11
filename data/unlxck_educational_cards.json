@@ -1206,42 +1206,42 @@
       "key": "CT-DYK-001",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A fighter can react quickly and still choose poorly.",
+      "statement": "A fighter can react quickly but still make the wrong decision.",
       "explanation": "Decision tests combine recognising the situation with selecting a response. Track correct choices as well as speed in partner drills."
     },
     {
       "key": "CT-DYK-002",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Elite MMA winners have shown more than one successful performance pattern.",
+      "statement": "Elite MMA fighters have won using different approaches.",
       "explanation": "Match studies find different combinations of effective striking and grappling. Avoid copying one winning style without considering your own strengths."
     },
     {
       "key": "CT-DYK-003",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Changing the size of a kickboxing practice area can change defensive behaviour.",
+      "statement": "Changing the size of a kickboxing training area can change how fighters defend.",
       "explanation": "Research found different movement and combination patterns across area sizes. Coaches can use space to change the decisions a drill demands."
     },
     {
       "key": "CT-DYK-004",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Your own movement changes the information you receive.",
+      "statement": "How you move changes what you can see and sense.",
       "explanation": "Moving changes the angle and distance from which you see a partner. Reading an exchange is an active skill, not just watching."
     },
     {
       "key": "CT-DYK-005",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "A boxing experiment found that a fake affected responses roughly six tenths of a second later.",
+      "statement": "A boxing experiment found that a feint affected reactions about 0.6 seconds later.",
       "explanation": "The result depended on the test timing. It shows attention can be misled, not that every real match has an ideal six-tenths delay."
     },
     {
       "key": "CT-DYK-006",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Experts often stand out more when a test resembles their sport.",
+      "statement": "Experts often perform better than others when a test closely matches their sport.",
       "explanation": "A realistic task contains clues missing from simple reaction tests. Choose tests that measure the skill you actually want to improve."
     },
     {
@@ -1255,42 +1255,42 @@
       "key": "CT-DYK-008",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A kickboxing study linked competition level with choosing and making the right movement.",
+      "statement": "A kickboxing study linked competition level to how well fighters choose and perform movements.",
       "explanation": "The test involved attack and defence choices. Physical speed alone did not describe the whole skill."
     },
     {
       "key": "CT-DYK-009",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A defensive action can be judged by the position it leaves you in.",
+      "statement": "How well you defend can depend on the position you end up in.",
       "explanation": "Avoiding contact is one goal. Balance and available options afterwards also affect whether the defence was useful."
     },
     {
       "key": "CT-DYK-010",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Experts can gain time by predicting rather than moving faster.",
+      "statement": "Experts can save time by predicting what happens next instead of moving faster.",
       "explanation": "Recognising early movement can give a head start. This is different from improving the speed of the movement itself."
     },
     {
       "key": "CT-DYK-011",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Looking directly at a limb is not the only way to notice it move.",
+      "statement": "You can notice a limb moving without looking directly at it.",
       "explanation": "Peripheral vision detects movement away from the centre of your gaze. The useful gaze location depends on the sport and situation."
     },
     {
       "key": "CT-DYK-012",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "MMA match studies show that effort patterns vary between rounds.",
+      "statement": "MMA studies show that fighters' effort levels vary between rounds.",
       "explanation": "Average work rates can hide bursts and quiet spells. Review the timing of actions rather than treating every round as identical."
     },
     {
       "key": "CT-DYK-013",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A score advantage changes the cost of a risky decision.",
+      "statement": "Being ahead on points changes how much you risk by making a dangerous decision.",
       "explanation": "The same action can have a different value depending on time left and the rules. Practise scenarios with different starting scores."
     },
     {
@@ -1304,49 +1304,49 @@
       "key": "CT-DYK-015",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Training with varied partners can expose gaps in your reading skills.",
+      "statement": "Training with different partners can reveal weaknesses in how you read opponents.",
       "explanation": "Familiar partners often repeat familiar patterns. Different movement styles can reveal whether your decisions transfer."
     },
     {
       "key": "CT-DYK-016",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A coach can change a drill without giving more instructions.",
+      "statement": "A coach can change how a drill works without giving extra instructions.",
       "explanation": "Changing the allowed space or scoring goal can encourage different decisions. This lets athletes discover solutions rather than memorise a fixed reply."
     },
     {
       "key": "CT-DYK-017",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Less familiar movement directions can be harder to read.",
+      "statement": "Movements in unfamiliar directions can be harder to read.",
       "explanation": "Some combat research suggests familiarity affects anticipation. Practise with varied stances instead of assuming one side is naturally harder to defend."
     },
     {
       "key": "CT-DYK-018",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A useful observation can be tested rather than trusted immediately.",
+      "statement": "You can test something you notice in training before relying on it.",
       "explanation": "Notice a repeated behaviour during practice, then check whether it happens again under similar conditions. One example may be chance."
     },
     {
       "key": "CT-DYK-019",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Balance affects the number of options available during an exchange.",
+      "statement": "Good balance affects how many options you have during an exchange.",
       "explanation": "A position that requires you to regain balance may limit your next movement. Review stability as well as whether a technique worked."
     },
     {
       "key": "CT-DYK-020",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "A successful drill can hide weak decision-making if the partner cooperates too much.",
+      "statement": "A drill can hide poor decisions if your partner makes things too easy.",
       "explanation": "A known response removes uncertainty. Gradually allow realistic choices while keeping the practice controlled."
     },
     {
       "key": "CT-DYK-021",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A winning statistic is not automatically a training target.",
+      "statement": "A statistic linked to winning is not always something you should target in training.",
       "explanation": "Match studies show associations. Better athletes may achieve a statistic because of other skills, so copying the number alone may not help."
     },
     {
@@ -1360,84 +1360,84 @@
       "key": "CT-DYK-023",
       "sport": "boxing",
       "difficulty": "intermediate",
-      "statement": "Boxing match analysis can separate attempts from successful actions.",
+      "statement": "Boxing match analysis can distinguish between attempted and successful actions.",
       "explanation": "Counting both reveals whether activity is effective. Use the same definitions when comparing rounds."
     },
     {
       "key": "CT-DYK-024",
       "sport": "boxing",
       "difficulty": "intermediate",
-      "statement": "A boxing feint can influence attention even in trained participants.",
+      "statement": "A boxing feint can affect where even trained fighters focus their attention.",
       "explanation": "Experience does not remove every visual bias. The result depends on the task and timing, so practise reading varied movements."
     },
     {
       "key": "CT-DYK-025",
       "sport": "muay_thai",
       "difficulty": "advanced",
-      "statement": "IFMA scoring procedures can use agreement between judges on individual strikes.",
+      "statement": "Under IFMA rules, judges can use agreement on individual strikes when scoring.",
       "explanation": "The event format determines how confirmed scores are used. Check the rules for the specific competition."
     },
     {
       "key": "CT-DYK-026",
       "sport": "muay_thai",
       "difficulty": "intermediate",
-      "statement": "IFMA rules distinguish a kick catch from a scoring action.",
+      "statement": "IFMA rules treat catching a kick differently from landing a scoring strike.",
       "explanation": "A catch can change the position without earning points itself. Review legal scoring actions separately from control."
     },
     {
       "key": "CT-DYK-027",
       "sport": "mma",
       "difficulty": "advanced",
-      "statement": "MMA match studies have linked positional advances and submission attempts with winning.",
+      "statement": "MMA studies have linked improving your position and attempting submissions with winning.",
       "explanation": "A takedown count alone misses what follows. These links describe match patterns rather than guaranteed causes of victory."
     },
     {
       "key": "CT-DYK-028",
       "sport": "mma",
       "difficulty": "intermediate",
-      "statement": "Under Unified MMA judging, effective grappling is not simply time spent on top.",
+      "statement": "Under Unified MMA rules, effective grappling involves more than spending time on top.",
       "explanation": "The effect of legal grappling actions matters. Review what was achieved rather than using control time alone."
     },
     {
       "key": "CT-DYK-029",
       "sport": "bjj",
       "difficulty": "intermediate",
-      "statement": "One BJJ study found differences in success between passing directions from half guard.",
+      "statement": "One BJJ study found that passing half guard was more successful in some directions than others.",
       "explanation": "The finding came from a particular match sample. Familiarity may play a role, but the result is not a universal rule."
     },
     {
       "key": "CT-DYK-030",
       "sport": "wrestling",
       "difficulty": "advanced",
-      "statement": "In UWW wrestling, the boundary can affect the score.",
+      "statement": "In UWW wrestling, the edge of the mat can affect the score.",
       "explanation": "Step-outs and fleeing the mat are treated under specific rules. Practise boundary awareness using the rules of your event."
     },
     {
       "key": "SC-DYK-001",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Aerobic fitness helps restore the fuel used for short explosive efforts.",
+      "statement": "Aerobic fitness helps replenish the energy used during short, explosive efforts.",
       "explanation": "Your body uses oxygen to rebuild phosphocreatine, a fast energy store. This helps explain why endurance matters between bursts."
     },
     {
       "key": "SC-DYK-002",
       "sport": "boxing",
       "difficulty": "advanced",
-      "statement": "Boxing can rely heavily on aerobic energy despite its explosive appearance.",
+      "statement": "Boxing can rely heavily on aerobic fitness despite its explosive movements.",
       "explanation": "Studies of bouts show substantial oxygen-based energy use. A sport can demand both explosive actions and strong endurance."
     },
     {
       "key": "SC-DYK-003",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Grappling and striking can place different demands on the same muscle.",
+      "statement": "Grappling and striking can challenge the same muscle in different ways.",
       "explanation": "Holding a position and moving rapidly involve different patterns of force. Choose conditioning tests that reflect the actual task."
     },
     {
       "key": "SC-DYK-004",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Power can improve without a higher maximum lift.",
+      "statement": "You can become more powerful without increasing your heaviest lift.",
       "explanation": "Producing the same force at greater speed can raise power. Track explosive tests as well as strength tests."
     },
     {
@@ -1451,7 +1451,7 @@
       "key": "SC-DYK-006",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Rep speed can reveal fatigue before a set reaches failure.",
+      "statement": "Slower reps can reveal fatigue before you reach failure.",
       "explanation": "A large slowdown may show that the set has changed from fast work to slower work. That matters when speed is the priority."
     },
     {
@@ -1472,154 +1472,154 @@
       "key": "SC-DYK-009",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "You can estimate strength without testing a true maximum every week.",
+      "statement": "You can estimate your strength without testing your heaviest possible lift every week.",
       "explanation": "Submaximal sets and consistent performance checks can show trends. Estimates have error, so compare them under similar conditions."
     },
     {
       "key": "SC-DYK-010",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "The smallest useful training dose is not the same as the best possible dose.",
+      "statement": "The least amount of training needed to improve is not necessarily the best amount.",
       "explanation": "Low-volume lifting can improve strength in some trained adults. More work may help if the athlete can recover from it."
     },
     {
       "key": "SC-DYK-011",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Exercise order can influence which movement improves most.",
+      "statement": "The order of your exercises can affect which movement improves most.",
       "explanation": "The first exercise often receives the freshest effort. Put the priority movement early when its quality matters most."
     },
     {
       "key": "SC-DYK-012",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "A movement can have a braking phase even when you try to move fast.",
+      "statement": "Your body can slow a movement down even when you are trying to move quickly.",
       "explanation": "Some lifts require you to slow the weight near the end. Exercises that allow safe acceleration through more of the movement train a different demand."
     },
     {
       "key": "SC-DYK-013",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Strength tests can improve partly because you learn the test.",
+      "statement": "Your strength test results can improve partly because you get better at the test itself.",
       "explanation": "Better technique and familiarity can raise a score. Use consistent testing and more than one measure before judging sport transfer."
     },
     {
       "key": "SC-DYK-014",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Trunk training can affect how force travels through the body.",
+      "statement": "Training your core can affect how force moves through your body.",
       "explanation": "Some striking studies report improvements after trunk training. The result depends on the exercise and how striking performance is measured."
     },
     {
       "key": "SC-DYK-015",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Jump height alone can hide changes in how a jump is performed.",
+      "statement": "Two jumps of the same height can be performed differently.",
       "explanation": "An athlete may use a deeper dip or take longer to produce the same height. Keep the test method consistent when monitoring power."
     },
     {
       "key": "SC-DYK-016",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Endurance work can affect explosive strength differently from maximum strength.",
+      "statement": "Endurance training can affect explosive strength and maximum strength differently.",
       "explanation": "Research on combined training suggests explosive gains may be more sensitive to session arrangement. Protect fast work when it is a priority."
     },
     {
       "key": "SC-DYK-017",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Separating demanding sessions can change the quality of the second session.",
+      "statement": "Spacing out hard sessions can affect how well you perform in the second session.",
       "explanation": "A break gives some fatigue time to fall. The useful gap depends on session demands and the athlete's schedule."
     },
     {
       "key": "SC-DYK-018",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "An easier training week can reveal fitness that was hidden by fatigue.",
+      "statement": "An easier training week can reveal improvements that tiredness was hiding.",
       "explanation": "A performance increase after reducing work does not mean fitness appeared overnight. It may reflect less fatigue masking existing ability."
     },
     {
       "key": "SC-DYK-019",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Sport-specific intervals can be hard to compare if technique changes.",
+      "statement": "Changes in technique can make sport-specific intervals difficult to compare.",
       "explanation": "Repeated judo or other sport drills can train fitness. Standardise the task if you want to compare physical progress over time."
     },
     {
       "key": "SC-DYK-020",
       "sport": "boxing",
       "difficulty": "advanced",
-      "statement": "Short boxing intervals have improved some repeated-punch measures in research.",
+      "statement": "Research has found that short boxing intervals can improve some measures of repeated punching.",
       "explanation": "The findings came from a particular training group and programme. They support testing relevant outcomes rather than assuming every interval works equally well."
     },
     {
       "key": "SC-DYK-021",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Two intervals with the same work-to-rest ratio can train different qualities.",
+      "statement": "Two interval sessions with the same work-to-rest ratio can improve different aspects of fitness.",
       "explanation": "Ten seconds on and ten off differs from two minutes on and two off. Absolute effort duration and intensity matter as well as the ratio."
     },
     {
       "key": "SC-DYK-022",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "A single poor performance test does not prove fitness has fallen.",
+      "statement": "One poor test result does not prove you have lost fitness.",
       "explanation": "Sleep, fatigue and test conditions can affect the result. Look for a pattern across repeated checks before changing the programme."
     },
     {
       "key": "SC-DYK-023",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Taper research outside combat sports has reported improvements in repeated sprint performance.",
+      "statement": "Studies in other sports have found that reducing training before competition can improve repeated sprint performance.",
       "explanation": "This suggests reducing fatigue may help repeated efforts. The best taper for a particular fighter still needs individual judgement."
     },
     {
       "key": "SC-DYK-024",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Changing loads across the week can help some trained lifters.",
+      "statement": "Changing the weights you lift throughout the week can help some experienced lifters.",
       "explanation": "Reviews suggest more frequent variation may benefit experienced lifters. Beginners may not need the same complexity."
     },
     {
       "key": "SC-DYK-025",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Sparring load can change even when the timetable stays the same.",
+      "statement": "The demands of sparring can change even when your schedule stays the same.",
       "explanation": "Partner choice and intensity can alter the actual demand. Review what happened in training before planning the next gym session."
     },
     {
       "key": "SC-DYK-026",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Two fighters can have similar endurance test scores but different repeated-effort ability.",
+      "statement": "Two fighters with similar endurance scores can differ in their ability to repeat hard efforts.",
       "explanation": "A steady test and repeated bursts measure different demands. Use more than one test when deciding what to train."
     },
     {
       "key": "SC-DYK-027",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Session RPE can be combined with duration to estimate training load.",
+      "statement": "You can estimate training load using how hard a session felt and how long it lasted.",
       "explanation": "A long moderate session and a short hard session can produce different totals. This is a useful estimate, not a direct measure of tissue stress."
     },
     {
       "key": "SC-DYK-028",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Strength can sometimes be maintained while lifting volume falls.",
+      "statement": "You can sometimes maintain strength while doing less lifting.",
       "explanation": "Research in adults suggests keeping sufficient load matters when reducing work. This can help during busy competition periods."
     },
     {
       "key": "SC-DYK-029",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "More advanced equipment does not automatically produce better training decisions.",
+      "statement": "More advanced equipment does not guarantee better training decisions.",
       "explanation": "Bar-speed tools can help measure output, but simple effort ratings and consistent logs can also guide training. Use the method that answers the question."
     },
     {
       "key": "SC-DYK-030",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "The best physical test may change across a fight camp.",
+      "statement": "The most useful fitness test can change during a fight camp.",
       "explanation": "Early tests can guide development; later checks may focus on readiness with less fatigue. Testing itself should fit the phase."
     },
     {
@@ -1633,126 +1633,126 @@
       "key": "SP-DYK-002",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Your view of a challenge can change even when the challenge itself stays the same.",
+      "statement": "How you see a challenge can change even when the challenge stays the same.",
       "explanation": "Thinking about your skills and support can change how demanding a situation feels. This is different from pretending the opponent is easy."
     },
     {
       "key": "SP-DYK-003",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A routine can act as a bridge between preparation and performance.",
+      "statement": "A routine can help you switch from preparing to performing.",
       "explanation": "A repeatable sequence gives you a familiar task to return to when the setting changes. Try it before a controlled round in training."
     },
     {
       "key": "SP-DYK-004",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Research on self-talk does not establish one best way to phrase a cue.",
+      "statement": "Research has not found one best way to word a self-talk cue.",
       "explanation": "A recent review found no clear advantage for a particular choice of personal pronoun. Use wording that makes sense to you rather than copying a champion's phrase."
     },
     {
       "key": "SP-DYK-005",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Mental training research can look stronger before study quality is considered.",
+      "statement": "Mental training research can seem more convincing before you check how well the studies were designed.",
       "explanation": "One review found promising results for several methods, but the results became uncertain after stricter checks. Treat mental skills as tools to test, not guaranteed upgrades."
     },
     {
       "key": "SP-DYK-006",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Mental fatigue does not affect every performance measure equally.",
+      "statement": "Mental fatigue can affect some aspects of performance more than others.",
       "explanation": "Reviews report different effects on endurance, accuracy and response speed. A single easy test may miss a change that matters in your sport."
     },
     {
       "key": "SP-DYK-007",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A mental distraction can sometimes protect a well-learned skill from overthinking.",
+      "statement": "A distraction can sometimes stop you from overthinking a well-practised skill.",
       "explanation": "Some pressure studies found benefits from giving attention another simple task. This does not mean you should divide your attention during live sparring."
     },
     {
       "key": "SP-DYK-008",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Mental rehearsal can be part of a plan for handling nerves.",
+      "statement": "Imagining your performance can help you prepare for nerves.",
       "explanation": "Picture yourself carrying out a familiar routine while feeling pressure. The aim is to practise your response, not to imagine an effortless win."
     },
     {
       "key": "SP-DYK-009",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "The link between confidence and performance can run in both directions.",
+      "statement": "Confidence can affect performance, and performance can affect confidence.",
       "explanation": "Good performances can build confidence, as well as confidence supporting performance. Keep track of what you actually execute well."
     },
     {
       "key": "SP-DYK-010",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "A goal about your actions may be more useful than a goal about the result.",
+      "statement": "Focusing on your actions may be more useful than focusing on the result.",
       "explanation": "Process goals give you something to work on immediately. For example, judge a drill by whether you follow the agreed task rather than whether you win it."
     },
     {
       "key": "SP-DYK-011",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Most evidence for preventing choking is stronger in tasks with a fixed target.",
+      "statement": "Research on preventing choking under pressure is stronger for tasks with fixed targets.",
       "explanation": "Live combat is less predictable than a free throw or a putt. A mental method that helps in a simple test still needs testing in realistic practice."
     },
     {
       "key": "SP-DYK-012",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Attention to your emotions can compete with attention to the task.",
+      "statement": "Focusing on your emotions can take attention away from your task.",
       "explanation": "If you spend a break judging how nervous you feel, you may miss useful instructions. Give yourself a clear task to return to."
     },
     {
       "key": "SP-DYK-013",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Music has been studied as a way to prepare for sport performance.",
+      "statement": "Researchers have studied how music can help athletes prepare to perform.",
       "explanation": "It may affect mood and readiness, but the best choice depends on the task and person. Test your warm-up music rather than assuming louder is better."
     },
     {
       "key": "SP-DYK-014",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Mindfulness training is not the same as trying to empty your mind.",
+      "statement": "Mindfulness is about noticing your thoughts, not trying to empty your mind.",
       "explanation": "It involves noticing thoughts and returning attention to the present task. Research on its performance benefits is still developing."
     },
     {
       "key": "SP-DYK-015",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "A focus on improving your own skill differs from a focus on proving you are better than others.",
+      "statement": "Trying to improve your own skills is different from trying to prove you are better than others.",
       "explanation": "These are different ways to judge success. A practice goal based on improvement can remain useful even after a difficult round."
     },
     {
       "key": "SP-DYK-016",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Some athletes perform well under pressure by deliberately narrowing their attention.",
+      "statement": "Some athletes perform well under pressure by focusing on fewer things.",
       "explanation": "They focus on the immediate task instead of the meaning of the result. A short cue between rounds can help you choose what deserves attention next."
     },
     {
       "key": "SP-DYK-017",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Breathing practice over time and a single breathing exercise are not the same intervention.",
+      "statement": "Practising breathing techniques regularly is different from doing one breathing exercise.",
       "explanation": "Research reports different results for longer training programmes and immediate use. Practise a method before judging whether it helps you."
     },
     {
       "key": "SP-DYK-018",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Mental preparation can include more than one tool.",
+      "statement": "You can use several techniques to prepare mentally.",
       "explanation": "A routine may combine a cue, imagery and a way to manage nerves. Keep the parts that serve a purpose rather than adding steps for their own sake."
     },
     {
       "key": "SP-DYK-019",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Pressure practice can target the fear of being judged without increasing physical load.",
+      "statement": "You can practise handling the fear of being judged without making training physically harder.",
       "explanation": "A coach can add observation or a scored task to a controlled drill. This lets you practise the mental demand separately from harder contact."
     },
     {
@@ -1766,21 +1766,21 @@
       "key": "SP-DYK-021",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Feeling challenged and feeling threatened are not simply the same as being calm or nervous.",
+      "statement": "Feeling challenged or threatened involves more than just feeling calm or nervous.",
       "explanation": "Both can involve a stress response. The difference concerns how you judge the demands and your ability to handle them."
     },
     {
       "key": "SP-DYK-022",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A useful cue does not need to sound inspiring.",
+      "statement": "A useful reminder does not have to sound motivational.",
       "explanation": "A short instruction can direct attention to the job at hand. Its value comes from what it helps you do, not how dramatic it sounds."
     },
     {
       "key": "SP-DYK-023",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Fear of mistakes can exist alongside a strong desire to improve.",
+      "statement": "You can be afraid of mistakes and still have a strong desire to improve.",
       "explanation": "Research separates these parts of perfectionism. Review an error as information about your next practice task rather than a verdict on your ability."
     },
     {
@@ -1794,21 +1794,21 @@
       "key": "SP-DYK-025",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A mental skill can improve a practice test without proving it improves fight results.",
+      "statement": "A mental skill can improve practice results without proving it improves fight results.",
       "explanation": "Research uses many different measures of performance. Check whether a benefit carries over to the demands of your sport before relying on it."
     },
     {
       "key": "CS-DYK-001",
       "sport": "boxing",
       "difficulty": "intermediate",
-      "statement": "A boxing study found that leg fatigue reduced average punch output by about 4%.",
+      "statement": "A boxing study found that tired legs reduced average punch output by about 4%.",
       "explanation": "The test involved ten male amateur boxers and a controlled leg circuit. The result describes that experiment, not a fixed drop for every fighter."
     },
     {
       "key": "CS-DYK-002",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Wearable movement sensors can help classify techniques without filming every session.",
+      "statement": "Wearable motion sensors can help identify techniques without filming every session.",
       "explanation": "They record changes in motion that software can use to identify patterns. Accuracy depends on how the system was trained and tested."
     },
     {
@@ -1822,21 +1822,21 @@
       "key": "CS-DYK-004",
       "sport": "judo",
       "difficulty": "intermediate",
-      "statement": "In three Olympic Games, judo had a higher recorded injury rate per minute than wrestling.",
+      "statement": "Across three Olympic Games, judo had more recorded injuries per minute than wrestling.",
       "explanation": "The comparison used actual competition time rather than just the number of bouts. It does not describe the risk of every training session."
     },
     {
       "key": "CS-DYK-005",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "A study can report a precise average while individual results vary widely.",
+      "statement": "A study can report an exact average even when individual results differ greatly.",
       "explanation": "An average hides the range of responses. When using research to guide your own training, check whether your results follow the same pattern."
     },
     {
       "key": "CS-DYK-006",
       "sport": "mma",
       "difficulty": "intermediate",
-      "statement": "A review of MMA injuries found that evidence on female fighters was limited.",
+      "statement": "A review of MMA injuries found limited research on female fighters.",
       "explanation": "Results from mainly male samples may not describe every athlete. Better reporting is needed before firm comparisons can be made."
     },
     {
@@ -1857,91 +1857,91 @@
       "key": "CS-DYK-009",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Some combat sport studies count injuries per athlete exposure.",
+      "statement": "Some combat sport studies count injuries based on how many times athletes take part.",
       "explanation": "One athlete taking part in a bout can count as one exposure. This differs from measuring the actual minutes spent competing."
     },
     {
       "key": "CS-DYK-010",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "A sensor on the skin may pick up activity from nearby muscles.",
+      "statement": "A sensor on your skin can pick up signals from nearby muscles.",
       "explanation": "Electrical signals can spread beyond the muscle being measured. Placement and signal quality matter when interpreting muscle activity."
     },
     {
       "key": "CS-DYK-011",
       "sport": "wrestling",
       "difficulty": "intermediate",
-      "statement": "Olympic wrestling injuries were more likely to cause over a week of absence than boxing injuries in one study.",
+      "statement": "One Olympic study found that wrestling injuries were more likely than boxing injuries to cause more than a week away from sport.",
       "explanation": "This shows why injury severity deserves its own measure. A lower injury rate does not necessarily mean a lower burden for each injured athlete."
     },
     {
       "key": "CS-DYK-012",
       "sport": "boxing",
       "difficulty": "intermediate",
-      "statement": "Wrist injuries appear among the commonly reported injury sites in Olympic boxing research.",
+      "statement": "Wrist injuries are among the commonly reported injuries in Olympic boxing research.",
       "explanation": "The hands and wrists deserve attention even when most public discussion focuses on head contact. The review did not establish a single cause for these injuries."
     },
     {
       "key": "CS-DYK-013",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "A device can be consistent without being accurate.",
+      "statement": "A device can give consistent readings without giving correct readings.",
       "explanation": "A sensor may give nearly the same reading each time while being wrong by a similar amount. Reliability and accuracy need separate checks."
     },
     {
       "key": "CS-DYK-014",
       "sport": "mma",
       "difficulty": "intermediate",
-      "statement": "A review found that head and neck injuries were commonly reported after the Unified Rules were introduced.",
+      "statement": "A review found that head and neck injuries were commonly reported after the Unified Rules of MMA were introduced.",
       "explanation": "The review also found differences in how injuries were recorded. Safety comparisons need consistent definitions and better training data."
     },
     {
       "key": "CS-DYK-015",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A medical suspension and medical clearance are not the same thing.",
+      "statement": "Being medically suspended is different from being medically cleared to compete.",
       "explanation": "A set period away from competition may end before recovery is complete. Ringside guidance recommends specialist clearance after concussion."
     },
     {
       "key": "CS-DYK-016",
       "sport": "judo",
       "difficulty": "intermediate",
-      "statement": "A review of trunk training in judo included only seven eligible studies.",
+      "statement": "A review of core training in judo found only seven studies that met its requirements.",
       "explanation": "Promising balance findings come from a limited evidence base. The number and quality of studies matter when deciding how certain a claim is."
     },
     {
       "key": "CS-DYK-017",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Pressure sensors measure how load is spread over a surface.",
+      "statement": "Pressure sensors measure how force is spread across a surface.",
       "explanation": "They can show information that a single total-force reading hides. The sensor still needs suitable calibration for the movement being tested."
     },
     {
       "key": "CS-DYK-018",
       "sport": "boxing",
       "difficulty": "advanced",
-      "statement": "A review of 46 boxing studies found large differences in testing methods.",
+      "statement": "A review of 46 boxing studies found that researchers used very different testing methods.",
       "explanation": "Different equipment and tasks make it difficult to combine findings into one universal benchmark. Track progress with a consistent test."
     },
     {
       "key": "CS-DYK-019",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Emergency department records miss injuries treated only at the gym or clinic.",
+      "statement": "Hospital emergency records miss injuries treated only at a gym or clinic.",
       "explanation": "These records are useful for understanding serious problems that reach hospital. They cannot count every injury that occurs in sport."
     },
     {
       "key": "CS-DYK-020",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A long break from professional competition is one factor ringside doctors consider when assessing risk.",
+      "statement": "Ringside doctors consider long breaks from professional competition when assessing risk.",
       "explanation": "The risk assessment also considers experience, health and previous injuries. No single factor establishes whether someone is safe to compete."
     },
     {
       "key": "CS-DYK-021",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "The research on fatigue across repeated combat matches has important design limits.",
+      "statement": "Studies on fatigue across repeated combat matches have important limitations in how they were designed.",
       "explanation": "A review found no included study used a randomised controlled design. Its findings are useful clues, not a precise fatigue timetable."
     },
     {
@@ -1955,21 +1955,21 @@
       "key": "CS-DYK-023",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "A movement sensor can track motion without directly measuring joint loading.",
+      "statement": "A motion sensor can track movement without directly measuring the load on your joints.",
       "explanation": "Joint loading depends on forces and body position, not motion alone. Estimating it requires additional measurements or a tested model."
     },
     {
       "key": "CS-DYK-024",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Combat sport strength research has included far fewer women than men in some reviews.",
+      "statement": "Some reviews of combat sport strength research included far fewer women than men.",
       "explanation": "One review included 76 women among 504 participants. That imbalance limits confidence about how well the average results represent women."
     },
     {
       "key": "CS-DYK-025",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Researchers have not established a single standard test for all parts of boxing performance.",
+      "statement": "Researchers have not found one standard test that covers every aspect of boxing performance.",
       "explanation": "A review found uneven evidence across punch output, body responses and leg mechanics. A group of suitable tests may describe performance better than one score."
     },
     {
@@ -1983,21 +1983,21 @@
       "key": "RC-DYK-002",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Sleep pressure builds while you are awake.",
+      "statement": "The longer you stay awake, the more your need for sleep builds.",
       "explanation": "A long late nap can reduce the drive to sleep at night. Nap timing matters as well as duration."
     },
     {
       "key": "RC-DYK-003",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Sleep can be broken up without you remembering every awakening.",
+      "statement": "You can wake up during the night without remembering every time.",
       "explanation": "Repeated interruptions can reduce sleep quality. Time spent in bed is not a complete measure of rest."
     },
     {
       "key": "RC-DYK-004",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "The first night in a new room can change sleep.",
+      "statement": "Sleeping in a new room can affect your sleep on the first night.",
       "explanation": "Unfamiliar surroundings can disturb sleep in some people. A familiar bedtime routine may help during travel."
     },
     {
@@ -2011,42 +2011,42 @@
       "key": "RC-DYK-006",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Standing up changes the demands on your circulation.",
+      "statement": "Standing up changes how hard your body must work to circulate blood.",
       "explanation": "The body adjusts heart rate and blood vessel tone when you stand. This is why posture matters when comparing recovery measurements."
     },
     {
       "key": "RC-DYK-007",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Muscle soreness can peak well after a session ends.",
+      "statement": "Muscle soreness can be at its worst long after training ends.",
       "explanation": "Discomfort from unfamiliar exercise may build over the next day or two. An easy feeling immediately afterwards does not predict the whole response."
     },
     {
       "key": "RC-DYK-008",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Muscle temperature can affect a power test.",
+      "statement": "The temperature of your muscles can affect your power test results.",
       "explanation": "Cold muscles may produce force more slowly. Testing under different temperature conditions can confuse comparisons."
     },
     {
       "key": "RC-DYK-009",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A warm-up can temporarily mask stiffness.",
+      "statement": "A warm-up can temporarily make stiffness less noticeable.",
       "explanation": "Movement can make a joint or muscle feel easier to use. That does not establish that an injury has healed."
     },
     {
       "key": "RC-DYK-010",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Recovery between tournament bouts differs from recovery between training weeks.",
+      "statement": "Recovering between tournament bouts is different from recovering between training weeks.",
       "explanation": "A tournament may prioritise immediate comfort and readiness. A training week must also allow useful adaptation over time."
     },
     {
       "key": "RC-DYK-011",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A blood marker of muscle damage can vary greatly between athletes.",
+      "statement": "Blood test markers of muscle damage can vary greatly between athletes.",
       "explanation": "Creatine kinase can rise after hard exercise, but people respond differently. One value cannot rank everyone's recovery fairly."
     },
     {
@@ -2067,7 +2067,7 @@
       "key": "RC-DYK-014",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Foam rolling can increase movement range without a large immediate loss of strength.",
+      "statement": "Foam rolling can improve your range of motion without greatly reducing your strength straight away.",
       "explanation": "Research suggests short-term effects on flexibility. It is not a replacement for injury treatment or rest."
     },
     {
@@ -2081,84 +2081,84 @@
       "key": "RC-DYK-016",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "An evening stimulant can affect sleep after its obvious effects fade.",
+      "statement": "A stimulant taken in the evening can affect sleep even after you stop feeling its effects.",
       "explanation": "Caffeine can remain in the body for hours. Adults should consider sleep costs when deciding whether to use it; young athletes should avoid stimulant products."
     },
     {
       "key": "RC-DYK-017",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "A recovery questionnaire can capture problems that a sensor misses.",
+      "statement": "Questions about how you feel can reveal recovery problems that a sensor misses.",
       "explanation": "Mood, soreness and perceived energy describe different parts of readiness. Combining them with other information can improve the picture."
     },
     {
       "key": "RC-DYK-018",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A quiet day can still contain substantial physical load.",
+      "statement": "A quiet day can still put a lot of physical strain on your body.",
       "explanation": "Work, travel and long periods on your feet add demands outside sport. The training log may not show them."
     },
     {
       "key": "RC-DYK-019",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Repeated poor sleep can change how hard a familiar task feels.",
+      "statement": "Several nights of poor sleep can make familiar tasks feel harder.",
       "explanation": "The same workload may feel more demanding after restricted sleep. This is useful context when judging effort ratings."
     },
     {
       "key": "RC-DYK-020",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A persistent drop in performance deserves more than another recovery gadget.",
+      "statement": "A lasting drop in performance needs more attention than simply buying another recovery device.",
       "explanation": "Illness, injury and inadequate energy intake can all contribute. Seek professional assessment if the problem persists."
     },
     {
       "key": "NU-DYK-001",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Carbohydrate stored in muscle is held with water.",
+      "statement": "Your muscles store carbohydrates alongside water.",
       "explanation": "Changes in stored fuel can change scale weight without matching changes in body fat. A single weigh-in cannot separate these effects."
     },
     {
       "key": "NU-DYK-002",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Different muscles can use their carbohydrate stores at different rates.",
+      "statement": "Different muscles can use their stored carbohydrates at different speeds.",
       "explanation": "The muscles doing the most work can use more of their local fuel. Whole-body energy estimates can miss this difference."
     },
     {
       "key": "NU-DYK-003",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Your brain can respond to carbohydrate signals before digestion is complete.",
+      "statement": "Your brain can respond to signals from carbohydrates before they are fully digested.",
       "explanation": "Studies of carbohydrate mouth rinsing suggest a possible effect on some exercise tasks. Results depend on the task and feeding state."
     },
     {
       "key": "NU-DYK-004",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "The gut can adapt to repeated feeding during exercise.",
+      "statement": "Your gut can adapt to eating regularly during exercise.",
       "explanation": "Practising a suitable competition meal routine can improve tolerance in some athletes. Avoid experimenting with unfamiliar products on competition day."
     },
     {
       "key": "NU-DYK-005",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Fructose and glucose use different transport routes in the gut.",
+      "statement": "Fructose and glucose are absorbed through different routes in your gut.",
       "explanation": "This can matter during prolonged exercise when large amounts of carbohydrate are needed. It does not mean every short fight session needs a special drink."
     },
     {
       "key": "NU-DYK-006",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Protein quality depends partly on its amino acid profile.",
+      "statement": "Protein quality depends partly on the amino acids it contains.",
       "explanation": "The body needs several amino acids it cannot make itself. A varied diet can provide them from different food sources."
     },
     {
       "key": "NU-DYK-007",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Leucine helps signal muscle protein building.",
+      "statement": "Leucine is an amino acid that helps signal your body to build muscle protein.",
       "explanation": "It is one amino acid found in protein foods. The body still needs the other building blocks to make new muscle proteins."
     },
     {
@@ -2172,28 +2172,28 @@
       "key": "NU-DYK-009",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Iron helps muscles use oxygen as well as carrying it in blood.",
+      "statement": "Iron helps carry oxygen in your blood and helps your muscles use it.",
       "explanation": "Iron is part of proteins involved in oxygen transport and energy production. Suspected deficiency should be assessed rather than treated blindly."
     },
     {
       "key": "NU-DYK-010",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Hard exercise can temporarily change iron regulation.",
+      "statement": "Hard exercise can temporarily change how your body manages iron.",
       "explanation": "A hormone called hepcidin can rise after exercise and reduce iron absorption for a period. Iron status needs individual assessment."
     },
     {
       "key": "NU-DYK-011",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Calcium has a role in muscle contraction as well as bone health.",
+      "statement": "Calcium helps your muscles contract as well as keeping your bones healthy.",
       "explanation": "Calcium signals help muscle fibres contract. The body tightly controls calcium in the blood, so a normal blood value does not prove dietary intake is adequate."
     },
     {
       "key": "NU-DYK-012",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Vitamin D status can vary with season and location.",
+      "statement": "Your vitamin D levels can vary depending on the season and where you live.",
       "explanation": "Sunlight exposure affects how much vitamin D the skin makes. Indoor training and winter conditions can change the risk of low levels."
     },
     {
@@ -2207,49 +2207,49 @@
       "key": "NU-DYK-014",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Sodium helps the body retain fluid after sweating.",
+      "statement": "Sodium helps your body hold on to fluid after sweating.",
       "explanation": "It also plays a role in nerve and muscle function. Fluid replacement needs vary with sweat losses and the training environment."
     },
     {
       "key": "NU-DYK-015",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Caffeine response differs between adults.",
+      "statement": "Adults can respond differently to caffeine.",
       "explanation": "The same amount can improve alertness for one person and cause anxiety or poor sleep for another. Young athletes should avoid stimulant products."
     },
     {
       "key": "NU-DYK-016",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Beta-alanine works through a change inside muscle over time.",
+      "statement": "Beta-alanine works by gradually changing the levels of a substance inside your muscles.",
       "explanation": "It can increase carnosine, which helps buffer changes in acidity during hard efforts. It is not an instant energy source and benefits depend on the task."
     },
     {
       "key": "NU-DYK-017",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Dietary nitrate can influence how blood vessels and muscles function.",
+      "statement": "Nitrate from food can affect how your blood vessels and muscles work.",
       "explanation": "The body can turn nitrate into compounds involved in blood flow. Performance effects vary with the athlete and exercise."
     },
     {
       "key": "NU-DYK-018",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A supplement can carry anti-doping risk even without a banned ingredient on its label.",
+      "statement": "A supplement can contain banned substances even if they are not listed on the label.",
       "explanation": "Contamination or inaccurate labelling can occur. Athletes remain responsible for substances found in their bodies."
     },
     {
       "key": "NU-DYK-019",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Low energy availability can affect bone repair before an obvious injury appears.",
+      "statement": "Not getting enough energy for training and normal body functions can affect bone repair before an injury becomes obvious.",
       "explanation": "The body may reduce resources for bone maintenance when fuel is insufficient. Repeated bone pain or stress injuries warrant clinical assessment."
     },
     {
       "key": "NU-DYK-020",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A growing athlete has energy needs beyond sport.",
+      "statement": "Growing athletes need energy for growth as well as sport.",
       "explanation": "Growth and development require fuel even on rest days. Adult weight-class nutrition plans should not be copied by young athletes."
     }
   ]
