@@ -4,7 +4,7 @@
       "key": "CT-MF-020",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "The same exchange can have different value late in a match.",
+      "statement": "The same exchange can matter more or less near the end of a match.",
       "explanation": "Time and score affect the cost of taking risks. A useful decision when behind may be unnecessary when ahead.",
       "answer": "Fact"
     },
@@ -12,7 +12,7 @@
       "key": "CT-MF-015",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Thinking through every technical step is always helpful during an exchange.",
+      "statement": "Thinking about every step of a move always helps during a fight.",
       "explanation": "Detailed instructions can slow a familiar movement. Use simple cues during live practice and save detailed analysis for breaks.",
       "answer": "Myth"
     },
@@ -44,7 +44,7 @@
       "key": "CT-MF-007",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "A successful technique is worth repeating regardless of the reply.",
+      "statement": "If a move works once, you should repeat it no matter how your opponent reacts.",
       "explanation": "Your opponent may change their response after seeing it. Check whether the opening still exists before repeating the move.",
       "answer": "Myth"
     },
@@ -52,7 +52,7 @@
       "key": "CT-MF-006",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "The same gap can offer different options against different opponents.",
+      "statement": "The same distance can give you different options against different opponents.",
       "explanation": "Reach, stance and movement speed change what each person can do from a given distance. Judge range against the partner, not just a floor marker.",
       "answer": "Fact"
     },
@@ -68,7 +68,7 @@
       "key": "CT-MF-012",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "A predictable drill can be useful before an open drill.",
+      "statement": "Practising a set drill can help before practising with an unpredictable opponent.",
       "explanation": "Repetition helps you learn a movement. Adding realistic choices later tests whether you can select it at the right moment.",
       "answer": "Fact"
     },
@@ -84,7 +84,7 @@
       "key": "CT-MF-010",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "A reset can be a tactical choice rather than a failure.",
+      "statement": "Resetting your position can be part of a game plan.",
       "explanation": "Returning to a position where you have more options can be better than forcing a poor exchange. Review why you reset, not just how often.",
       "answer": "Fact"
     },
@@ -92,7 +92,7 @@
       "key": "CT-MF-026",
       "sport": "muay_thai",
       "difficulty": "intermediate",
-      "statement": "A strike landing on a guard is not automatically a scoring strike under IFMA rules.",
+      "statement": "A strike that hits the guard does not always score under IFMA rules.",
       "explanation": "Judges consider whether a legal technique lands with sufficient effect. Contact alone does not settle the question.",
       "answer": "Fact"
     },
@@ -124,7 +124,7 @@
       "key": "CT-MF-028",
       "sport": "mma",
       "difficulty": "intermediate",
-      "statement": "A takedown and its follow-up can have different judging value in MMA.",
+      "statement": "What you do after a takedown can affect how judges score it in MMA.",
       "explanation": "Judges consider effective grappling rather than simply counting changes of position. What the action achieves matters.",
       "answer": "Fact"
     },
@@ -140,7 +140,7 @@
       "key": "CT-MF-014",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A change in rhythm can matter even when movement speed stays the same.",
+      "statement": "Changing your rhythm can be useful even without moving faster.",
       "explanation": "The gaps between actions shape what a partner expects. Changing those gaps can make the next action less predictable.",
       "answer": "Fact"
     },
@@ -156,7 +156,7 @@
       "key": "CT-MF-003",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Scanning every limb is the best way to spot an attack.",
+      "statement": "Watching every limb is the best way to spot an attack.",
       "explanation": "Moving your eyes constantly can cost useful information. A steady gaze can help you notice movement around it.",
       "answer": "Myth"
     },
@@ -196,7 +196,7 @@
       "key": "CT-MF-008",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A cue can be useful without being reliable on its own.",
+      "statement": "A single clue can help you read an attack, even if it is not always reliable.",
       "explanation": "A shift in weight might signal several actions. Combining it with distance and movement can improve your judgement.",
       "answer": "Fact"
     },
@@ -204,7 +204,7 @@
       "key": "CT-MF-009",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A higher attack count proves a better game plan.",
+      "statement": "Throwing more attacks proves your game plan is better.",
       "explanation": "Attempts alone hide accuracy, defensive costs and scoring value. Compare what the actions achieved under your rules.",
       "answer": "Myth"
     },
@@ -212,7 +212,7 @@
       "key": "CT-MF-024",
       "sport": "boxing",
       "difficulty": "intermediate",
-      "statement": "Punch quality can matter when scoring punch counts are close in World Boxing.",
+      "statement": "Under World Boxing rules, punch quality can matter when both fighters land a similar number of scoring punches.",
       "explanation": "Judges consider the quality of scoring punches when the numbers are close. Raw volume is not the whole picture.",
       "answer": "Fact"
     },
@@ -220,7 +220,7 @@
       "key": "CT-MF-001",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Winning a reaction-light test proves you read attacks well.",
+      "statement": "Doing well on a reaction-light test proves you can read attacks.",
       "explanation": "A light tells you when to move, not what your opponent is about to do. Test decisions against a moving partner.",
       "answer": "Myth"
     },
@@ -228,7 +228,7 @@
       "key": "CT-MF-004",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A drill can look like a fight yet train poor decisions.",
+      "statement": "A drill can look like a real fight but teach poor decisions.",
       "explanation": "If the partner always gives the same attack, you already know the answer. Give them realistic choices to make the drill test your reading skills.",
       "answer": "Fact"
     },
@@ -236,7 +236,7 @@
       "key": "CT-MF-021",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A tactic learned in one combat sport transfers unchanged to another.",
+      "statement": "A tactic from one combat sport works exactly the same in another.",
       "explanation": "Legal moves, scoring and boundaries change the choices available. Test the tactic under the new rules before relying on it.",
       "answer": "Myth"
     },
@@ -244,7 +244,7 @@
       "key": "SC-MF-030",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Repeating your hardest session in fight week is the best readiness test.",
+      "statement": "Repeating your hardest session during fight week is the best way to test your readiness.",
       "explanation": "A demanding test can create fatigue that lasts beyond the session. Use lower-cost checks and consider the wider training load.",
       "answer": "Myth"
     },
@@ -252,7 +252,7 @@
       "key": "SC-MF-024",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A training block must be completed unchanged to work.",
+      "statement": "A training plan must never change if you want it to work.",
       "explanation": "A block is a plan, not a contract. Unexpected sparring loads or a changed fight date can justify adjusting it.",
       "answer": "Myth"
     },
@@ -268,7 +268,7 @@
       "key": "SC-MF-028",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A session that leaves you exhausted must be specific to fighting.",
+      "statement": "A session must be good for fight fitness if it leaves you exhausted.",
       "explanation": "Exhaustion is not a measure of transfer. Identify which physical quality the session develops and whether it fits the sport.",
       "answer": "Myth"
     },
@@ -276,7 +276,7 @@
       "key": "SC-MF-019",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Two athletes with equal maximum strength can produce force at different speeds.",
+      "statement": "Two equally strong athletes can produce force at different speeds.",
       "explanation": "One may reach useful force sooner than the other. That matters when a movement gives you very little time.",
       "answer": "Fact"
     },
@@ -284,7 +284,7 @@
       "key": "SC-MF-008",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "The load that produces the most power is the same for every exercise.",
+      "statement": "The best weight for developing power is the same for every exercise.",
       "explanation": "The best load depends on the movement and how power is measured. A jump and a press need not have the same ideal load.",
       "answer": "Myth"
     },
@@ -292,7 +292,7 @@
       "key": "SC-MF-013",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Strength gains can improve some physical qualities without improving every sport skill.",
+      "statement": "Getting stronger can improve physical performance without improving every sport skill.",
       "explanation": "Research reports gains in physical tests after lifting. Applying those gains in competition still requires skill practice.",
       "answer": "Fact"
     },
@@ -300,7 +300,7 @@
       "key": "SC-MF-018",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A new exercise is better because it produces more soreness.",
+      "statement": "A new exercise is better if it makes you more sore.",
       "explanation": "Unfamiliar work can cause soreness without providing a better training effect. Judge progress using performance and recovery instead.",
       "answer": "Myth"
     },
@@ -308,7 +308,7 @@
       "key": "SC-MF-003",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Longer rests can improve the quality of heavy strength work.",
+      "statement": "Resting longer between heavy sets can improve the quality of your lifts.",
       "explanation": "Short rests may limit the force you can produce on the next set. Choose rest based on the goal, not how hard you want the session to feel.",
       "answer": "Fact"
     },
@@ -316,7 +316,7 @@
       "key": "SC-MF-011",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Hard intervals can improve aerobic and short-effort fitness together.",
+      "statement": "Hard intervals can improve endurance and fitness for short bursts of effort.",
       "explanation": "Combat sport studies report gains in both types of fitness. The balance depends on the work, rest and effort used.",
       "answer": "Fact"
     },
@@ -324,7 +324,7 @@
       "key": "SC-MF-007",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Heavy lifting can improve force even without large changes in muscle size.",
+      "statement": "Heavy lifting can make you stronger without making your muscles much bigger.",
       "explanation": "Your nervous system can learn to use existing muscle more effectively. Strength gains do not always require moving up a weight class.",
       "answer": "Fact"
     },
@@ -332,7 +332,7 @@
       "key": "SC-MF-009",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Trying to lift quickly can be useful even when a heavy weight moves slowly.",
+      "statement": "Trying to lift a heavy weight quickly can help, even if it moves slowly.",
       "explanation": "Intent and actual speed are different. A heavy load limits speed, but trying to move it quickly can still train force production.",
       "answer": "Fact"
     },
@@ -340,7 +340,7 @@
       "key": "SC-MF-021",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "More lifting days need not mean more strength gains.",
+      "statement": "You can gain strength without lifting more days each week.",
       "explanation": "When weekly work is similar, extra days may simply spread the same work out. Frequency can help manage session quality and fatigue.",
       "answer": "Fact"
     },
@@ -348,7 +348,7 @@
       "key": "SC-MF-006",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Adding gym sets is always useful when progress stalls.",
+      "statement": "Adding more sets always helps when your progress stalls.",
       "explanation": "A plateau may reflect accumulated fatigue rather than too little training. Review the whole week before adding work.",
       "answer": "Myth"
     },
@@ -356,7 +356,7 @@
       "key": "SC-MF-029",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Maintaining strength may require less training than building it.",
+      "statement": "Keeping your strength can take less training than building it.",
       "explanation": "Research in trained adults suggests reduced volume can preserve strength if the work remains sufficiently demanding. Combat-specific needs vary.",
       "answer": "Fact"
     },
@@ -364,7 +364,7 @@
       "key": "SC-MF-014",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Endurance training automatically cancels strength gains.",
+      "statement": "Endurance training always cancels out strength gains.",
       "explanation": "Both can improve together. Large workloads and closely spaced hard sessions can make some gains harder, especially explosive ones.",
       "answer": "Myth"
     },
@@ -372,7 +372,7 @@
       "key": "SC-MF-017",
       "sport": "boxing",
       "difficulty": "advanced",
-      "statement": "Lower-body power can be linked to punching performance.",
+      "statement": "Leg power can be linked to punching performance.",
       "explanation": "Boxing studies have found links between leg power and punch measures. A link does not prove that improving one test will improve every punch.",
       "answer": "Fact"
     },
@@ -380,7 +380,7 @@
       "key": "SC-MF-001",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A higher squat maximum guarantees more explosive movement.",
+      "statement": "A heavier maximum squat guarantees more explosive movement.",
       "explanation": "Maximum force is only one part of power. You also need to express force within the short time your sport allows.",
       "answer": "Myth"
     },
@@ -396,7 +396,7 @@
       "key": "SC-MF-020",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Only fast, light lifts can improve early force production.",
+      "statement": "Only fast lifts with light weights can improve how quickly you produce force.",
       "explanation": "Heavy strength work and explosive training can both help. The effect depends on the athlete and the time window being measured.",
       "answer": "Myth"
     },
@@ -404,7 +404,7 @@
       "key": "SC-MF-027",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Sport drills can train fitness, but the skill goal may change under fatigue.",
+      "statement": "Sport drills can improve fitness, but fatigue may affect the skill you are practising.",
       "explanation": "Repeated sport movements can improve conditioning. If fatigue changes technique, the drill may no longer serve its original skill goal.",
       "answer": "Fact"
     },
@@ -412,7 +412,7 @@
       "key": "SC-MF-004",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Shortening rest is always a useful way to progress a power session.",
+      "statement": "Shorter rests always make power training more effective.",
       "explanation": "Less rest can turn fast work into fatigue work. Progress power by maintaining the quality of each effort.",
       "answer": "Myth"
     },
@@ -420,7 +420,7 @@
       "key": "SC-MF-022",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "A taper should keep the same total workload until competition.",
+      "statement": "You should keep your total training workload the same right up to competition.",
       "explanation": "Reducing total work can let fatigue fall while fitness remains. Keeping some demanding efforts may help preserve readiness.",
       "answer": "Myth"
     },
@@ -428,7 +428,7 @@
       "key": "SC-MF-012",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Matching fight round length is enough to make conditioning specific.",
+      "statement": "Matching the length of fight rounds is all you need to prepare your fitness for a fight.",
       "explanation": "Two sessions of equal length can place very different demands on the body. Consider the pattern and intensity of efforts as well as time.",
       "answer": "Myth"
     },
@@ -436,7 +436,7 @@
       "key": "SC-MF-015",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "The most important session can influence how you arrange the rest of the week.",
+      "statement": "Your most important training session can shape the rest of your training week.",
       "explanation": "Hard sessions create fatigue that carries over. Protect the quality of priority skill or physical sessions when planning the week.",
       "answer": "Fact"
     },
@@ -452,7 +452,7 @@
       "key": "SC-MF-025",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Planned changes in lifting can improve maximum strength compared with unchanging training.",
+      "statement": "Planned changes to your lifting routine can improve strength more than keeping it the same.",
       "explanation": "Reviews suggest a modest benefit when total work is matched. The best pattern still depends on experience and the rest of training.",
       "answer": "Fact"
     },
@@ -460,7 +460,7 @@
       "key": "SC-MF-023",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A taper can keep intensity while reducing volume.",
+      "statement": "You can train just as hard but do less overall work before a competition.",
       "explanation": "Fewer sets or efforts can lower fatigue without making every movement easy. The exact approach depends on the athlete and competition.",
       "answer": "Fact"
     },
@@ -476,7 +476,7 @@
       "key": "SC-MF-002",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Training to failure is necessary to recruit enough muscle for strength gains.",
+      "statement": "You must lift until you cannot complete another rep to build strength.",
       "explanation": "Heavy or demanding sets can recruit substantial muscle before failure. Stopping earlier can preserve quality for later sets and skill practice.",
       "answer": "Myth"
     },
@@ -484,7 +484,7 @@
       "key": "SP-MF-001",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Under pressure, checking each part of a well-trained move makes it more reliable.",
+      "statement": "Thinking through every part of a well-practised move makes it more reliable under pressure.",
       "explanation": "Too much control can interrupt a skill you normally perform without thinking. Save detailed checks for practice and use a short cue in competition.",
       "answer": "Myth"
     },
@@ -500,7 +500,7 @@
       "key": "SP-MF-003",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Motivational self-talk is the best choice for every skill.",
+      "statement": "Motivating yourself with words is the best approach for every skill.",
       "explanation": "Words that raise effort and words that guide movement serve different purposes. Choose a cue that fits the task rather than repeating a slogan.",
       "answer": "Myth"
     },
@@ -508,7 +508,7 @@
       "key": "SP-MF-004",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A short preparation routine can help even when there is little pressure.",
+      "statement": "A short preparation routine can help even when you are not under much pressure.",
       "explanation": "Research found benefits in both ordinary and stressful settings. Practise your routine in training instead of saving it for fight night.",
       "answer": "Fact"
     },
@@ -524,7 +524,7 @@
       "key": "SP-MF-006",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Pressure can disrupt performance through distraction as well as overthinking.",
+      "statement": "Pressure can hurt performance by distracting you or making you overthink.",
       "explanation": "Worry can pull attention away from the task. For another fighter, the problem may be trying to control every movement.",
       "answer": "Fact"
     },
@@ -532,7 +532,7 @@
       "key": "SP-MF-007",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A goal to win is usually more useful for training than a goal about execution.",
+      "statement": "Focusing on winning is usually more useful in training than focusing on how you perform.",
       "explanation": "Research favours goals about actions you can control. Winning depends partly on the opponent, so judge practice by the quality of your work.",
       "answer": "Myth"
     },
@@ -548,7 +548,7 @@
       "key": "SP-MF-009",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Accepting nerves can be useful even if the nerves do not disappear.",
+      "statement": "Accepting your nerves can help even if you still feel nervous.",
       "explanation": "Acceptance-based training aims to keep attention on useful actions despite uncomfortable feelings. Evidence for performance gains is promising but not certain.",
       "answer": "Fact"
     },
@@ -556,7 +556,7 @@
       "key": "SP-MF-010",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "A method that prevents choking in a fixed target task should work equally well in a live bout.",
+      "statement": "A method that stops you choking under pressure in a target drill will work just as well in a real fight.",
       "explanation": "A moving opponent creates changing demands. Research finds less consistent benefits from anti-choking methods in open skills than in fixed tasks.",
       "answer": "Myth"
     },
@@ -588,7 +588,7 @@
       "key": "SP-MF-014",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Imagery before a performance can help some athletes feel more in control.",
+      "statement": "Imagining your performance beforehand can help you feel more in control.",
       "explanation": "Rehearsing a familiar task may help you feel prepared. It is not a guarantee that the contest will unfold as imagined.",
       "answer": "Fact"
     },
@@ -596,7 +596,7 @@
       "key": "SP-MF-015",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Adding a second mental task during every drill is a reliable way to prevent choking.",
+      "statement": "Adding a mental task to every drill reliably prevents choking under pressure.",
       "explanation": "Some studies found distraction tasks helped under pressure but harmed practice. A useful competition strategy is not automatically a good learning method.",
       "answer": "Myth"
     },
@@ -604,7 +604,7 @@
       "key": "SP-MF-016",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "A technical cue can be useful before a move but disruptive during it.",
+      "statement": "A technique reminder can help before a move but distract you during it.",
       "explanation": "Planning and execution place different demands on attention. Set your intention first, then allow the familiar skill to run.",
       "answer": "Fact"
     },
@@ -612,7 +612,7 @@
       "key": "SP-MF-017",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "A promising average result proves a mental training method works for most fighters.",
+      "statement": "A positive average result proves a mental training method works for most fighters.",
       "explanation": "Some positive findings became uncertain when weaker studies were removed. Test the method in your own training rather than treating it as proven for everyone.",
       "answer": "Myth"
     },
@@ -620,7 +620,7 @@
       "key": "SP-MF-018",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A goal about your own performance can be useful without knowing the result of a match.",
+      "statement": "You can set a useful performance goal without knowing whether you will win.",
       "explanation": "A personal target gives you a way to judge progress even when opponents differ. Pick a measure that reflects the skill you want to improve.",
       "answer": "Fact"
     },
@@ -628,7 +628,7 @@
       "key": "SP-MF-019",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "High standards and fear of making mistakes are the same mental trait.",
+      "statement": "Having high standards is the same as being afraid of mistakes.",
       "explanation": "You can aim high without treating every error as failure. Research on perfectionism separates striving from concerns about mistakes.",
       "answer": "Myth"
     },
@@ -636,7 +636,7 @@
       "key": "SP-MF-020",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "The content of your self-talk can affect how useful it is.",
+      "statement": "What you say to yourself can affect how helpful your self-talk is.",
       "explanation": "A review found that the type of message mattered. Test a specific cue against a general phrase during a repeatable drill.",
       "answer": "Fact"
     },
@@ -652,7 +652,7 @@
       "key": "SP-MF-022",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A preparation routine does not need many steps to be useful.",
+      "statement": "A simple preparation routine can be effective.",
       "explanation": "Research supports both short and longer routines. A brief repeatable sequence may fit a fighter better than a complex ritual.",
       "answer": "Fact"
     },
@@ -660,7 +660,7 @@
       "key": "SP-MF-023",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A single reminder to think positively reliably stops choking.",
+      "statement": "One reminder to think positively reliably stops you choking under pressure.",
       "explanation": "Research on changing how athletes view pressure has found mixed or unclear effects. Practise coping skills rather than relying on one phrase.",
       "answer": "Myth"
     },
@@ -668,7 +668,7 @@
       "key": "SP-MF-024",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Mental fatigue can affect how long you sustain effort.",
+      "statement": "Mental fatigue can affect how long you can keep going.",
       "explanation": "Reviews report a small average reduction in endurance after demanding mental tasks. Consider mental workload when planning a key conditioning test.",
       "answer": "Fact"
     },
@@ -692,7 +692,7 @@
       "key": "CS-MF-013",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "A high injury percentage from hospital records tells you the risk per hour of training.",
+      "statement": "Hospital injury percentages tell you the risk of injury per hour of training.",
       "explanation": "Hospital records count people who seek emergency care. Without knowing how long athletes took part, you cannot calculate risk per hour.",
       "answer": "Myth"
     },
@@ -700,7 +700,7 @@
       "key": "CS-MF-010",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "A muscle activity sensor measures electrical activity rather than force directly.",
+      "statement": "A muscle activity sensor measures electrical signals, not muscle force directly.",
       "explanation": "Surface sensors pick up signals linked to muscle activation. The reading is not a direct measurement of how much force reaches a target.",
       "answer": "Fact"
     },
@@ -708,7 +708,7 @@
       "key": "CS-MF-020",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "A test that separates experts from beginners is proven to predict future winners.",
+      "statement": "A test that tells experts apart from beginners is proven to predict future winners.",
       "explanation": "A test can describe current differences without predicting future results. Prediction needs separate evidence from later competition.",
       "answer": "Myth"
     },
@@ -716,7 +716,7 @@
       "key": "CS-MF-019",
       "sport": "judo",
       "difficulty": "intermediate",
-      "statement": "Balance involves more than keeping the trunk still.",
+      "statement": "Balance involves more than keeping your upper body still.",
       "explanation": "Judo requires control while the body and opponent move. Research on trunk training suggests possible benefits for balance, but it does not replace sport practice.",
       "answer": "Fact"
     },
@@ -724,7 +724,7 @@
       "key": "CS-MF-007",
       "sport": "boxing",
       "difficulty": "advanced",
-      "statement": "A higher reading on a punch sensor proves a boxer has improved their technique.",
+      "statement": "A higher punch sensor reading proves your punching technique has improved.",
       "explanation": "The reading depends on the test and equipment as well as the athlete. A change in the setup can make scores hard to compare.",
       "answer": "Myth"
     },
@@ -732,7 +732,7 @@
       "key": "CS-MF-006",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "The number of injuries and the time lost to injury measure different things.",
+      "statement": "Counting injuries and measuring time missed through injury tell you different things.",
       "explanation": "A sport may have fewer injuries but more injuries that keep athletes out for a long time. Both measures matter when judging risk.",
       "answer": "Fact"
     },
@@ -756,7 +756,7 @@
       "key": "CS-MF-022",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "A study of male boxers establishes the same fatigue response in every athlete.",
+      "statement": "A study of male boxers proves every athlete responds to fatigue in the same way.",
       "explanation": "A small sample cannot establish how all athletes respond. Sex, experience and testing conditions may affect whether the result applies to you.",
       "answer": "Myth"
     },
@@ -764,7 +764,7 @@
       "key": "CS-MF-012",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Being cleared of a facial cut means a fighter is also cleared of brain injury.",
+      "statement": "Being cleared to fight after a facial cut means you have also been cleared of brain injury.",
       "explanation": "Skin damage and brain function need different checks. A healed cut cannot establish that a concussion has resolved.",
       "answer": "Myth"
     },
@@ -772,7 +772,7 @@
       "key": "CS-MF-018",
       "sport": "mma",
       "difficulty": "intermediate",
-      "statement": "Changes to competition rules do not automatically remove injury risk.",
+      "statement": "Changing competition rules does not automatically remove injury risk.",
       "explanation": "Research after the Unified Rules still found substantial injury rates. Rule changes need ongoing safety monitoring rather than assumptions about their effect.",
       "answer": "Fact"
     },
@@ -780,7 +780,7 @@
       "key": "CS-MF-002",
       "sport": "boxing",
       "difficulty": "intermediate",
-      "statement": "Leg fatigue can affect different punches by different amounts.",
+      "statement": "Tired legs can affect some punches more than others.",
       "explanation": "A small boxing study found that punch output did not fall evenly after a leg circuit. One punch test may miss changes in the rest of your technique.",
       "answer": "Fact"
     },
@@ -788,7 +788,7 @@
       "key": "CS-MF-015",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "A study can find a link between an injury and losing without proving which came first.",
+      "statement": "A study can link injuries with losing without proving which happened first.",
       "explanation": "An injury may affect performance, or a difficult match may increase injury risk. Match records alone cannot separate these explanations.",
       "answer": "Fact"
     },
@@ -796,7 +796,7 @@
       "key": "CS-MF-023",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Protective headgear can be useful even without proven concussion prevention.",
+      "statement": "Headgear can offer protection even if it has not been proven to prevent concussion.",
       "explanation": "It can reduce facial cuts and some ear injuries. Its purpose should not be confused with making head contact safe.",
       "answer": "Fact"
     },
@@ -820,7 +820,7 @@
       "key": "CS-MF-024",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "A change in a lab test proves the same change will occur during competition.",
+      "statement": "A change seen in a lab test proves the same change will happen in competition.",
       "explanation": "Lab tasks control conditions that change during a real bout. Transfer to competition needs its own evidence.",
       "answer": "Myth"
     },
@@ -828,7 +828,7 @@
       "key": "CS-MF-005",
       "sport": "mma",
       "difficulty": "intermediate",
-      "statement": "Injury counts from competition describe the full injury burden of MMA.",
+      "statement": "Counting injuries in MMA competitions tells you the full impact of injuries in the sport.",
       "explanation": "Competition records leave out much of what happens in training. A review found that training injury data were limited.",
       "answer": "Myth"
     },
@@ -836,7 +836,7 @@
       "key": "CS-MF-025",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Different definitions of injury can change the reported injury rate.",
+      "statement": "The way researchers define an injury can change the reported injury rate.",
       "explanation": "One study may count every medical complaint while another counts only missed training. Comparing the figures without checking definitions can mislead.",
       "answer": "Fact"
     },
@@ -876,7 +876,7 @@
       "key": "CS-MF-021",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Previous concussion is relevant when assessing whether a fighter is ready to compete.",
+      "statement": "A previous concussion matters when deciding whether a fighter is ready to compete.",
       "explanation": "Ringside physicians identify concussion history and incomplete recovery as risk factors. Medical clearance matters more than simply completing a camp.",
       "answer": "Fact"
     },
@@ -884,7 +884,7 @@
       "key": "RC-MF-002",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "A nap can leave you temporarily less alert.",
+      "statement": "You can feel less alert for a short time after a nap.",
       "explanation": "Sleep inertia is the groggy period after waking. Leave time to become alert before a demanding session.",
       "answer": "Fact"
     },
@@ -908,7 +908,7 @@
       "key": "RC-MF-015",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "A single low heart rate variability reading means training must be cancelled.",
+      "statement": "One low heart rate variability (HRV) reading means you must cancel training.",
       "explanation": "Daily readings naturally fluctuate. Consider the trend alongside symptoms and the planned session.",
       "answer": "Myth"
     },
@@ -916,7 +916,7 @@
       "key": "RC-MF-013",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Heat exposure is a rest activity because you are sitting still.",
+      "statement": "Sitting still in the heat counts as rest for your body.",
       "explanation": "Heat adds strain to the heart and temperature control systems. It can be a training stress rather than pure recovery.",
       "answer": "Myth"
     },
@@ -924,7 +924,7 @@
       "key": "RC-MF-012",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Extra sleep before a busy competition period may help protect performance.",
+      "statement": "Getting extra sleep before a busy competition period may help protect your performance.",
       "explanation": "Some studies suggest extending sleep in advance can help when later sleep is limited. It does not make sleep loss harmless.",
       "answer": "Fact"
     },
@@ -932,7 +932,7 @@
       "key": "RC-MF-006",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Sleep timing can matter even when total sleep is unchanged.",
+      "statement": "When you sleep can matter even if you get the same number of hours.",
       "explanation": "Your body clock helps control alertness. Moving sleep to unfamiliar hours can leave you less ready at your usual training time.",
       "answer": "Fact"
     },
@@ -956,7 +956,7 @@
       "key": "RC-MF-007",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Stretching after training reliably prevents next-day soreness.",
+      "statement": "Stretching after training reliably prevents soreness the next day.",
       "explanation": "Research finds little meaningful protection against soreness. Stretch for movement goals rather than expecting it to erase fatigue.",
       "answer": "Myth"
     },
@@ -964,7 +964,7 @@
       "key": "RC-MF-020",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A recovery method can be useful for one goal and unhelpful for another.",
+      "statement": "A recovery method can help with one goal but not another.",
       "explanation": "Reducing discomfort before another contest differs from supporting long-term training adaptation. Choose the method for the current goal.",
       "answer": "Fact"
     },
@@ -972,7 +972,7 @@
       "key": "RC-MF-018",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Sleep loss can affect skill even when a strength test looks normal.",
+      "statement": "Lack of sleep can affect your skills even if your strength test results stay normal.",
       "explanation": "Different tasks respond differently to lost sleep. Attention and precise decisions may suffer before maximum force clearly changes.",
       "answer": "Fact"
     },
@@ -988,7 +988,7 @@
       "key": "RC-MF-008",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A recovery score can change because of how it was measured.",
+      "statement": "Your recovery score can change depending on how it is measured.",
       "explanation": "Posture, breathing and measurement time can affect heart rate variability. Compare readings taken under similar conditions.",
       "answer": "Fact"
     },
@@ -1028,7 +1028,7 @@
       "key": "RC-MF-017",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Compression garments reliably restore explosive performance overnight.",
+      "statement": "Compression clothing reliably restores explosive power overnight.",
       "explanation": "Studies show mixed effects on performance. Some athletes feel better without a clear improvement in power.",
       "answer": "Myth"
     },
@@ -1044,7 +1044,7 @@
       "key": "NU-MF-007",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Sweat rate tells you exactly how much salt you lose.",
+      "statement": "How much you sweat tells you exactly how much salt you lose.",
       "explanation": "Salt concentration in sweat differs between people. Sweat volume alone cannot establish sodium loss.",
       "answer": "Myth"
     },
@@ -1052,7 +1052,7 @@
       "key": "NU-MF-018",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Low energy availability can affect male as well as female athletes.",
+      "statement": "Not getting enough energy from food for training and normal body functions can affect both male and female athletes.",
       "explanation": "Insufficient fuel for normal body functions can affect hormones, bones and performance in both. Persistent concerns need professional assessment.",
       "answer": "Fact"
     },
@@ -1060,7 +1060,7 @@
       "key": "NU-MF-016",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Some athletes tolerate the same food differently during hard exercise.",
+      "statement": "Athletes can react differently to the same food during hard exercise.",
       "explanation": "Exercise changes blood flow and gut function. Foods that feel fine at rest may cause discomfort during training.",
       "answer": "Fact"
     },
@@ -1068,7 +1068,7 @@
       "key": "NU-MF-014",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Creatine can increase body mass without increasing body fat.",
+      "statement": "Creatine can increase your weight without increasing body fat.",
       "explanation": "It can increase water held within muscle. This matters for adult weight-class athletes discussing supplements with a professional.",
       "answer": "Fact"
     },
@@ -1076,7 +1076,7 @@
       "key": "NU-MF-010",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Vitamin C can improve absorption of iron from plant foods.",
+      "statement": "Vitamin C can help your body absorb iron from plant foods.",
       "explanation": "Plant iron is absorbed differently from iron in meat. Eating a vitamin C source with a meal can help.",
       "answer": "Fact"
     },
@@ -1084,7 +1084,7 @@
       "key": "NU-MF-020",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "Food choices can affect iron absorption even when iron intake stays the same.",
+      "statement": "What you eat with iron-rich foods can affect how much iron you absorb.",
       "explanation": "Some compounds in meals increase absorption while others reduce it. Total iron on a food label is not the amount your body necessarily absorbs.",
       "answer": "Fact"
     },
@@ -1092,7 +1092,7 @@
       "key": "NU-MF-005",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A supplement that works in one exercise test must improve fight results.",
+      "statement": "A supplement that improves an exercise test must also improve fight results.",
       "explanation": "A laboratory test measures a particular ability. Actual competition also depends on skill, rules and many other factors.",
       "answer": "Myth"
     },
@@ -1100,7 +1100,7 @@
       "key": "NU-MF-004",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "A protein-rich diet can still leave a fighter underfuelled.",
+      "statement": "You can eat plenty of protein and still not get enough fuel for training.",
       "explanation": "Protein supports repair but cannot replace all the energy and carbohydrate needed for demanding sessions.",
       "answer": "Fact"
     },
@@ -1108,7 +1108,7 @@
       "key": "NU-MF-017",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "All protein eaten above a single meal threshold is wasted.",
+      "statement": "Any protein above a certain amount in one meal is wasted.",
       "explanation": "The body can digest and use amino acids for many purposes. Muscle repair is only one of them.",
       "answer": "Myth"
     },
@@ -1124,7 +1124,7 @@
       "key": "NU-MF-009",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A normal iron level on one test rules out every iron-related problem.",
+      "statement": "One normal iron test rules out all iron-related problems.",
       "explanation": "Different blood tests measure different aspects of iron status. A clinician interprets them together with symptoms.",
       "answer": "Myth"
     },
@@ -1132,7 +1132,7 @@
       "key": "NU-MF-015",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Feeling hungry is a reliable measure of how much fuel you need.",
+      "statement": "Hunger reliably tells you how much fuel your body needs.",
       "explanation": "Hard exercise and stress can alter appetite. Energy needs can remain high even when hunger is low.",
       "answer": "Myth"
     },
@@ -1140,7 +1140,7 @@
       "key": "NU-MF-006",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A shorter gap between sessions makes meal timing more important.",
+      "statement": "When training sessions are close together, meal timing matters more.",
       "explanation": "When another demanding session follows soon, there is less time to replace fuel. With longer gaps, overall intake often matters more.",
       "answer": "Fact"
     },
@@ -1148,7 +1148,7 @@
       "key": "NU-MF-001",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A high-fat diet guarantees better repeated high-intensity performance once you adapt.",
+      "statement": "Once you adapt to a high-fat diet, it guarantees better performance during repeated hard efforts.",
       "explanation": "Using more fat for fuel does not guarantee better performance during rapid efforts. Carbohydrate remains important for demanding fight training.",
       "answer": "Myth"
     },
@@ -1156,7 +1156,7 @@
       "key": "NU-MF-011",
       "sport": "cross_sport",
       "difficulty": "intermediate",
-      "statement": "A food labelled high protein is necessarily a good pre-training meal.",
+      "statement": "A high-protein label means a food is a good pre-training meal.",
       "explanation": "The session may also need carbohydrate and a meal that sits comfortably. A label cannot tell you whether the whole meal fits.",
       "answer": "Myth"
     },
@@ -1180,7 +1180,7 @@
       "key": "NU-MF-002",
       "sport": "cross_sport",
       "difficulty": "advanced",
-      "statement": "Muscle and liver carbohydrate stores serve different roles.",
+      "statement": "Carbohydrates stored in your muscles and liver have different jobs.",
       "explanation": "Muscle stores mainly fuel that muscle. Liver stores help maintain blood glucose for the rest of the body.",
       "answer": "Fact"
     },
