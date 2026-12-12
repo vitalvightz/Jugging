@@ -191,6 +191,9 @@ function Editor({ userId }: { userId: string }) {
       </div>
       <dialog ref={fullscreen} className={styles.fullscreen} aria-label="Full-screen chat preview">
         <div className={styles.fullscreenTools}>
+          {template.brand === "velocity" ? (
+            <a href="https://www.google.com/maps" className={`secondary-button ${styles.mapsLink}`}>Back to Maps</a>
+          ) : null}
           <button type="button" className="secondary-button" onClick={() => fullscreen.current?.close()}>Exit full screen</button>
         </div>
         <PreviewPanel template={template} onAddLine={addPreviewLine} />
