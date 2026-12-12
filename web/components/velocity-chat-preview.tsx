@@ -4,183 +4,220 @@ import Link from "next/link";
 import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import { useAppSession } from "@/components/auth-provider";
 import {
-  MAX_PREVIEW_MESSAGES, PREVIEW_SEED, previewDateLabel, previewStorageKey, readPreviewTemplate,
-  type PreviewBrand, type PreviewMessage, type PreviewSide, type PreviewTemplate,
+  MAX_DEMO_THREADS, MAX_PREVIEW_MESSAGES, demoLocalDateTime, demoMessageOrder,
+  demoStorageKey, demoWorkspaceFromLegacy, previewDateLabel, previewStorageKey,
+  readDemoWorkspace, readPreviewTemplate, type DemoWorkspace, type PreviewBrand,
+  type PreviewMessage, type PreviewSide, type PreviewTemplate,
 } from "@/lib/chat-preview";
-import chat from "./coach-chat.module.css";
 import styles from "./velocity-chat-preview.module.css";
 
 export function VelocityChatPreview() {
   const { session, me, isMeHydrated } = useAppSession();
   const userId = session?.user_id;
   if (!userId || !isMeHydrated || me?.profile.role !== "admin") return null;
-  return <Editor key={userId} userId={userId} />;
+  return <ChatView key={userId} userId={userId} />;
 }
 
-function Editor({ userId }: { userId: string }) {
-  const key = previewStorageKey(userId);
-  const [saved] = useState(() => {
-    try { return readPreviewTemplate(window.localStorage.getItem(key)); }
-    catch { return null; }
-  });
-  const [template, setTemplate] = useState<PreviewTemplate>(saved ?? PREVIEW_SEED);
-  const [editing, setEditing] = useState(!saved);
-  const [error, setError] = useState("");
-  const heading = useRef<HTMLHeadingElement>(null);
-  const senderInput = useRef<HTMLInputElement>(null);
-  const focusPreview = useRef(false);
-
-  useEffect(() => {
-    if (!editing && focusPreview.current) {
-      heading.current?.focus();
-      focusPreview.current = false;
-    }
-  }, [editing]);
-
-  function updateMessage(id: string, patch: Partial<PreviewMessage>) {
-    setTemplate(current => ({
-      ...current, messages: current.messages.map(m => m.id === id ? { ...m, ...patch } : m),
-    }));
-  }
-
-  function addMessage() {
-    setTemplate(current => {
-      if (current.messages.length >= MAX_PREVIEW_MESSAGES) return current;
-      const previous = current.messages.at(-1);
-      const now = new Date();
-      const id = crypto.randomUUID();
-      return { ...current, messages: [...current.messages, {
-        id, side: previous?.side === "sender" ? "recipient" : "sender",
-        body: "", date: previous?.date ?? now.toISOString().slice(0, 10),
-        time: previous?.time ?? now.toTimeString().slice(0, 5),
-      }] };
-    });
-  }
-
-  function done(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const clean = readPreviewTemplate(JSON.stringify(template));
-    if (!clean) {
-      setError("Enter both names and a message, date and time for each bubble.");
-      return;
-    }
+function ChatView({ userId }: { userId: string }) {
+  const key = demoStorageKey(userId);
+  const [workspace, setWorkspace] = useState<DemoWorkspace>(() => {
     try {
-      window.localStorage.setItem(key, JSON.stringify(clean));
+      return readDemoWorkspace(window.localStorage.getItem(key)) ??
+        demoWorkspaceFromLegacy(window.localStorage.getItem(previewStorageKey(userId)));
+    } catch { return demoWorkspaceFromLegacy(null); }
+  });
+  const selected = workspace.threads.find(item => item.id === workspace.selectedId)!;
+  const [setup, setSetup] = useState<"new" | "rename" | null>(null);
+  const [error, setError] = useState("");
+  const conversationLabel = selected.template.brand === "velocity" ? "VELOCITY LOGISTICS" : "UNLXCK";
+
+  function commit(next: DemoWorkspace) {
+    setWorkspace(next);
+    try {
+      window.localStorage.setItem(key, JSON.stringify(next));
       setError("");
-    } catch {
-      setError("Preview opened, but this browser couldn’t save the template.");
+    } catch { setError("This browser couldn’t save. These changes are only visible until you leave."); }
+  }
+
+  function saveTemplate(template: PreviewTemplate) {
+    commit({ ...workspace, threads: workspace.threads.map(thread =>
+      thread.id === selected.id ? { ...thread, template } : thread) });
+  }
+
+  function saveNames(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const sender = String(data.get("sender") ?? "").trim();
+    const recipient = String(data.get("recipient") ?? "").trim();
+    if (!sender || !recipient) return;
+    if (setup === "new") {
+      if (workspace.threads.length >= MAX_DEMO_THREADS) return;
+      const id = crypto.randomUUID();
+      commit({ selectedId: id, threads: [...workspace.threads, {
+        id, template: { brand: selected.template.brand, sender, recipient, messages: [] },
+      }] });
+    } else {
+      saveTemplate({ ...selected.template, sender, recipient });
     }
-    setTemplate(clean);
-    focusPreview.current = true;
-    setEditing(false);
+    setSetup(null);
   }
 
   return (
-    <section className={styles.workspace}>
-      <nav className={styles.toolbar} aria-label="Chat preview tools">
-        <Link href="/admin" className="secondary-button">Back to admin</Link>
-        {!editing ? (
-          <button type="button" className="secondary-button" onClick={() => {
-            setEditing(true);
-            requestAnimationFrame(() => senderInput.current?.focus());
-          }}>Edit template</button>
-        ) : null}
-      </nav>
-      {error ? <p role="alert">{error}</p> : null}
-      <div className={styles.layout} data-editing={editing}>
-        {editing ? (
-          <form className={styles.editor} onSubmit={done} aria-label="Edit chat template">
-            <h1>Chat template</h1>
-            <p className="muted">Saved for this admin in this browser. Nothing is sent.</p>
-            <fieldset>
-              <legend>Conversation</legend>
-              <label>Brand
-                <select value={template.brand} onChange={event => {
-                  const brand = event.target.value as PreviewBrand;
-                  setTemplate(t => ({ ...t, brand }));
-                }}>
-                  <option value="velocity">Velocity Logistics</option>
-                  <option value="unlxck">UNLXCK</option>
-                </select>
-              </label>
-              <label>Your display name
-                <input ref={senderInput} required maxLength={80} value={template.sender} onChange={event => {
-                  const sender = event.target.value;
-                  setTemplate(t => ({ ...t, sender }));
-                }} />
-              </label>
-              <label>Recipient display name
-                <input required maxLength={80} value={template.recipient} onChange={event => {
-                  const recipient = event.target.value;
-                  setTemplate(t => ({ ...t, recipient }));
-                }} />
-              </label>
-            </fieldset>
-            {template.messages.map((m, index) => (
-              <fieldset key={m.id}>
-                <legend>Message {index + 1}</legend>
-                <label>From
-                  <select value={m.side} onChange={e => updateMessage(m.id, { side: e.target.value as PreviewSide })}>
-                    <option value="sender">{template.sender || "You"}</option>
-                    <option value="recipient">{template.recipient || "Recipient"}</option>
-                  </select>
-                </label>
-                <label>Message text
-                  <textarea rows={2} required maxLength={2000} value={m.body} onChange={e => updateMessage(m.id, { body: e.target.value })} />
-                </label>
-                <div className={styles.dateFields}>
-                  <label>Date<input type="date" required value={m.date} onChange={e => updateMessage(m.id, { date: e.target.value })} /></label>
-                  <label>Time<input type="time" required value={m.time} onChange={e => updateMessage(m.id, { time: e.target.value })} /></label>
-                </div>
-                <button type="button" className="secondary-button" disabled={template.messages.length < 2}
-                  onClick={() => setTemplate(t => ({ ...t, messages: t.messages.filter(item => item.id !== m.id) }))}>
-                  Remove message {index + 1}
-                </button>
-              </fieldset>
-            ))}
-            <div className={styles.toolbar}>
-              <button type="button" className="secondary-button" disabled={template.messages.length >= MAX_PREVIEW_MESSAGES}
-                onClick={addMessage}>Add message</button>
-              <button type="submit" className={styles.done}>✓ Save &amp; preview</button>
-            </div>
-          </form>
-        ) : null}
-        <section className={styles.preview} data-brand={template.brand} aria-label="Demo conversation preview">
-          <div className={styles.brandBar}>
-            <strong>{template.brand === "velocity" ? "Velocity Logistics" : "UNLXCK"}</strong>
-            <span>Demo template · not sent</span>
+    <section className={styles.workspace} data-brand={selected.template.brand} aria-label="Admin Chat View">
+      <header className={styles.top}>
+        <div>
+          <p>ADMIN TERMINAL / {conversationLabel}</p>
+          <h1>Chat View</h1>
+        </div>
+        <Link href="/admin">Back to admin</Link>
+      </header>
+      <div className={styles.notice}>DEMO MODE · Local templates only. Nothing is sent.</div>
+      {error ? <p className={styles.error} role="alert">{error}</p> : null}
+      <div className={styles.desk}>
+        <aside className={styles.sidebar} aria-label="Conversation controls">
+          <label>Brand
+            <select value={selected.template.brand} onChange={event => {
+              const brand = event.target.value as PreviewBrand;
+              saveTemplate({ ...selected.template, brand });
+            }}>
+              <option value="velocity">Velocity Logistics</option>
+              <option value="unlxck">UNLXCK</option>
+            </select>
+          </label>
+          <label>Recipient
+            <select value={selected.id} onChange={event => {
+              setSetup(null);
+              commit({ ...workspace, selectedId: event.target.value });
+            }}>
+              {workspace.threads.map(thread => <option key={thread.id} value={thread.id}>{thread.template.recipient}</option>)}
+            </select>
+          </label>
+          <div className={styles.actions}>
+            <button type="button" disabled={workspace.threads.length >= MAX_DEMO_THREADS}
+              onClick={() => setSetup(setup === "new" ? null : "new")}>+ New recipient</button>
+            <button type="button" onClick={() => setSetup(setup === "rename" ? null : "rename")}>Edit names</button>
           </div>
-          <header className={chat.threadHeader}>
-            <div className={`${chat.avatar} ${chat.avatarSmall} ${styles.avatar}`} aria-hidden="true">
-              {template.recipient.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase() || "?"}
-            </div>
-            <div className={`${chat.threadTitle} ${styles.threadTitle}`}>
-              <h2 tabIndex={-1} ref={heading}>{template.recipient || "Recipient"}</h2>
-              <small>From {template.sender || "You"}</small>
-            </div>
-          </header>
-          <div className={chat.messages} role="region" aria-label="Example messages" tabIndex={0}>
-            {template.messages.map((m, index) => (
-              <Fragment key={m.id}>
-                {m.date && template.messages[index - 1]?.date !== m.date ? (
-                  <p className={chat.day}><span>{safeDateLabel(m.date)}</span></p>
-                ) : null}
-                <div className={`${chat.message} ${m.side === "sender" ? chat.mine : chat.theirs}`}>
-                  <div className={chat.bubble}>
-                    <span className="sr-only">{m.side === "sender" ? template.sender : template.recipient}: </span>
-                    <span className={chat.body}>{m.body || "…"}</span>
-                    <span className={chat.meta}>{m.time}</span>
-                  </div>
-                </div>
-              </Fragment>
-            ))}
-          </div>
-        </section>
+          {setup ? (
+            <form key={setup + selected.id} className={styles.names} onSubmit={saveNames} aria-label="Conversation names">
+              <label>Your display name<input name="sender" defaultValue={selected.template.sender} required maxLength={80} /></label>
+              <label>Recipient display name<input name="recipient" defaultValue={setup === "rename" ? selected.template.recipient : ""}
+                required maxLength={80} /></label>
+              <div className={styles.actions}>
+                <button type="submit">{setup === "new" ? "Open demo chat" : "✓ Save names"}</button>
+                <button type="button" onClick={() => setSetup(null)}>Cancel</button>
+              </div>
+            </form>
+          ) : null}
+        </aside>
+        <Conversation key={selected.id} template={selected.template} onSave={saveTemplate} />
       </div>
     </section>
   );
 }
 
-function safeDateLabel(value: string) {
-  try { return previewDateLabel(value); } catch { return value; }
+function Conversation({ template, onSave }: {
+  template: PreviewTemplate; onSave: (value: PreviewTemplate) => void;
+}) {
+  const [body, setBody] = useState("");
+  const [side, setSide] = useState<PreviewSide>("sender");
+  const [editing, setEditing] = useState<PreviewMessage | null>(null);
+  const [error, setError] = useState("");
+  const composer = useRef<HTMLTextAreaElement>(null);
+  const transcript = useRef<HTMLDivElement>(null);
+  const scrollNext = useRef(true);
+  const messages = [...template.messages].sort(demoMessageOrder);
+
+  useEffect(() => {
+    if (scrollNext.current && transcript.current) {
+      transcript.current.scrollTop = transcript.current.scrollHeight;
+      scrollNext.current = false;
+    }
+  }, [template.messages.length]);
+
+  function add(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!body.trim() || template.messages.length >= MAX_PREVIEW_MESSAGES) return;
+    scrollNext.current = true;
+    onSave({ ...template, messages: [...template.messages, {
+      id: crypto.randomUUID(), side, body: body.trim(), ...demoLocalDateTime(new Date()),
+    }] });
+    setBody("");
+    composer.current?.focus();
+  }
+
+  function saveEdit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!editing) return;
+    const next = readPreviewTemplate(JSON.stringify({
+      ...template, messages: template.messages.map(m => m.id === editing.id ? editing : m),
+    }));
+    if (!next) { setError("Enter message text and a valid date and time."); return; }
+    onSave(next);
+    setEditing(null);
+  }
+
+  return (
+    <section className={styles.conversation} aria-label="Demo conversation">
+      <header className={styles.conversationHead}>
+        <div><h2>{template.recipient}</h2><p>Operator: {template.sender}</p></div>
+        <span>LOCAL DEMO</span>
+      </header>
+      <div ref={transcript} className={styles.transcript} role="region" aria-label="Demo messages" tabIndex={0}>
+        {!messages.length ? <p className={styles.empty}>No entries. Add a demo message below.</p> : null}
+        {messages.map((m, index) => (
+          <Fragment key={m.id}>
+            {messages[index - 1]?.date !== m.date ? <p className={styles.day}>{previewDateLabel(m.date)}</p> : null}
+            <article className={styles.entry} data-side={m.side}>
+              {editing?.id === m.id ? (
+                <form className={styles.inline} onSubmit={saveEdit} aria-label="Edit message">
+                  {error ? <p className={styles.error} role="alert">{error}</p> : null}
+                  <label>Message text<textarea required rows={2} maxLength={2000} value={editing.body}
+                    onChange={e => setEditing({ ...editing, body: e.target.value })} /></label>
+                  <div className={styles.fields}>
+                    <label>Date<input type="date" required value={editing.date}
+                      onChange={e => setEditing({ ...editing, date: e.target.value })} /></label>
+                    <label>Time<input type="time" required value={editing.time}
+                      onChange={e => setEditing({ ...editing, time: e.target.value })} /></label>
+                    <label>From<select value={editing.side} onChange={e => {
+                      setEditing({ ...editing, side: e.target.value as PreviewSide });
+                    }}>
+                      <option value="sender">{template.sender}</option><option value="recipient">{template.recipient}</option>
+                    </select></label>
+                  </div>
+                  <div className={styles.actions}>
+                    <button type="submit">✓ Save message</button>
+                    <button type="button" onClick={() => setEditing(null)}>Cancel</button>
+                    <button type="button" onClick={() => {
+                      onSave({ ...template, messages: template.messages.filter(item => item.id !== m.id) }); setEditing(null);
+                    }}>Remove entry</button>
+                  </div>
+                </form>
+              ) : (
+                <button type="button" className={styles.bubble} aria-label={`Edit message ${index + 1}`}
+                  aria-describedby={"demo-body-" + m.id} onClick={() => { setError(""); setEditing(m); }}>
+                  <span className={styles.byline}>{m.side === "sender" ? template.sender : template.recipient}</span>
+                  <span id={"demo-body-" + m.id} className={styles.messageText}>{m.body}</span>
+                  <span className={styles.entryMeta}>DEMO · {m.time} · Edit</span>
+                </button>
+              )}
+            </article>
+          </Fragment>
+        ))}
+      </div>
+      <form className={styles.composer} aria-label="Add demo message" onSubmit={add}>
+        <label>From<select value={side} onChange={e => setSide(e.target.value as PreviewSide)}>
+          <option value="sender">{template.sender}</option><option value="recipient">{template.recipient}</option>
+        </select></label>
+        <label>Demo message<textarea ref={composer} rows={2} maxLength={2000} value={body}
+          placeholder="Type a demo message…" onChange={e => setBody(e.target.value)}
+          onKeyDown={e => {
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              e.currentTarget.form?.requestSubmit();
+            }
+          }} /></label>
+        <button type="submit" disabled={!body.trim() || template.messages.length >= MAX_PREVIEW_MESSAGES}>Add to demo</button>
+      </form>
+    </section>
+  );
 }
