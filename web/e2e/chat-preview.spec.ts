@@ -22,6 +22,7 @@ for (const width of [390, 1280]) {
     const preview = page.getByRole("region", { name: "Template conversation" });
     await expect(preview).toHaveCSS("font-family", /Courier New/);
     await expect(preview).toHaveAttribute("data-brand", "unlxck");
+    await expect(preview.getByRole("link", { name: "Back to Maps" })).toHaveCount(0);
     await editor.getByLabel("Brand").selectOption("velocity");
     await editor.getByRole("button", { name: "Add message" }).click();
     const added = editor.getByRole("group", { name: "Message 3", exact: true });
@@ -29,6 +30,9 @@ for (const width of [390, 1280]) {
     await editor.getByRole("button", { name: "Save & preview" }).click();
     await expect(editor).toHaveCount(0);
     await expect(preview).toHaveAttribute("data-brand", "velocity");
+    const maps = preview.locator("header").getByRole("link", { name: "Back to Maps" });
+    await expect(maps).toBeVisible();
+    await expect(maps).toHaveAttribute("href", "https://www.google.com/maps");
     await expect(preview.getByRole("heading", { name: "Example depot" })).toBeVisible();
     await expect(preview).toContainText("From Example dispatcher");
     await expect(preview).toContainText("25 Feb 2026");
@@ -40,7 +44,10 @@ for (const width of [390, 1280]) {
     await openFull.click();
     const full = page.getByRole("dialog", { name: "Full-screen chat preview" });
     await expect(full).toBeVisible();
-    await expect(full.getByRole("link", { name: "Back to Maps" })).toHaveAttribute("href", "https://www.google.com/maps");
+    const fullMaps = full.locator("header").getByRole("link", { name: "Back to Maps" });
+    await expect(fullMaps).toBeVisible();
+    await expect(fullMaps).toHaveAttribute("href", "https://www.google.com/maps");
+    await expect(full.getByRole("link", { name: "Back to Maps" })).toHaveCount(1);
     await expect(full).toContainText("Example depot");
     await expect(full.getByText("Preview", { exact: true })).toBeVisible();
     await expect(full).not.toContainText("Draft · not sent");
