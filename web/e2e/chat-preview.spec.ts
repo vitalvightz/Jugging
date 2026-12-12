@@ -24,6 +24,9 @@ for (const width of [390, 1280]) {
     await expect(preview).toHaveAttribute("data-brand", "unlxck");
     await expect(preview.getByRole("link", { name: "Back to Maps" })).toHaveCount(0);
     await editor.getByLabel("Brand").selectOption("velocity");
+    await editor.getByLabel("Tracking number").fill("TEST-242");
+    await editor.getByLabel("Total stops").fill("5");
+    await editor.getByLabel("Current stop").fill("3");
     await editor.getByRole("button", { name: "Add message" }).click();
     const added = editor.getByRole("group", { name: "Message 3", exact: true });
     await added.getByLabel("Message text").fill("A third example.");
@@ -33,6 +36,11 @@ for (const width of [390, 1280]) {
     const maps = preview.locator("header").getByRole("link", { name: "Back to Maps" });
     await expect(maps).toBeVisible();
     await expect(maps).toHaveAttribute("href", "https://www.google.com/maps");
+    await expect(preview.getByRole("group", { name: "Job details" })).toContainText("Job #TEST-242");
+    await expect(preview).toContainText("Stop 3 of 5");
+    await expect(preview.getByRole("img", { name: /Phone icon/ })).toBeVisible();
+    await expect(preview).not.toContainText("At collection");
+    await expect(preview).toHaveCSS("font-family", /Roboto/);
     await expect(preview.getByRole("heading", { name: "Example depot" })).toBeVisible();
     await expect(preview).toContainText("From Example dispatcher");
     await expect(preview).toContainText("25 Feb 2026");
@@ -53,7 +61,9 @@ for (const width of [390, 1280]) {
     await expect(full.getByText("Preview", { exact: true })).toBeVisible();
     await expect(full).not.toContainText("Draft · not sent");
     await expect(full.getByRole("textbox", { name: "Message", exact: true })).toHaveCount(0);
-    await expect(full).toHaveCSS("font-family", /Courier New/);
+    await expect(full.getByRole("region", { name: "Template conversation" })).toHaveCSS("font-family", /Roboto/);
+    await expect(full).toContainText("Job #TEST-242");
+    await expect(full).toContainText("Stop 3 of 5");
     const bounds = await full.boundingBox();
     expect(bounds?.width).toBe(width);
     expect(bounds?.height).toBe(900);
@@ -66,6 +76,8 @@ for (const width of [390, 1280]) {
     await expect(editor).toHaveCount(0);
     await page.getByRole("button", { name: "Edit template" }).click();
     await expect(editor.getByLabel("Recipient display name")).toHaveValue("Example depot");
+    await expect(editor.getByLabel("Tracking number")).toHaveValue("TEST-242");
+    await expect(editor.getByLabel("Total stops")).toHaveValue("5");
     expect(chatTraffic).toEqual([]);
   });
 }
