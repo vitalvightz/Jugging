@@ -38,6 +38,46 @@ function Editor({ userId }: { userId: string }) {
     }
   }, [editing]);
 
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const dialog = fullscreen.current;
+    if (!viewport || !dialog) return;
+    function resize() {
+      if (!viewport || !dialog) return;
+      const keyboardOpen = viewport.scale === 1 && viewport.height < window.innerHeight - 100;
+      dialog.style.setProperty("--preview-viewport-height", keyboardOpen ? `${viewport.height}px` : "");
+      dialog.style.setProperty("--preview-viewport-top", keyboardOpen ? `${viewport.offsetTop}px` : "");
+    }
+    viewport.addEventListener("resize", resize);
+    viewport.addEventListener("scroll", resize);
+    return () => {
+      viewport.removeEventListener("resize", resize);
+      viewport.removeEventListener("scroll", resize);
+    };
+  }, []);
+
+  function addPreviewLine(body: string) {
+    if (template.messages.length >= MAX_PREVIEW_MESSAGES) return;
+    const now = new Date();
+    const localDate = new Date(now.getTime() - now.getTimezoneOffset() * 60_000);
+    const next: PreviewTemplate = {
+      ...template,
+      messages: [...template.messages, {
+        id: crypto.randomUUID(), side: "sender", body,
+        date: localDate.toISOString().slice(0, 10), time: now.toTimeString().slice(0, 5),
+      }],
+    };
+    if (!editing) {
+      try {
+        window.localStorage.setItem(key, JSON.stringify(next));
+        setError("");
+      } catch {
+        setError("The line was added, but this browser couldn’t save it.");
+      }
+    }
+    setTemplate(next);
+  }
+
   function updateMessage(id: string, patch: Partial<PreviewMessage>) {
     setTemplate(current => ({
       ...current, messages: current.messages.map(m => m.id === id ? { ...m, ...patch } : m),
@@ -147,24 +187,44 @@ function Editor({ userId }: { userId: string }) {
             </div>
           </form>
         ) : null}
-        <PreviewPanel template={template} headingRef={heading} />
+        <PreviewPanel template={template} headingRef={heading} onAddLine={addPreviewLine} />
       </div>
       <dialog ref={fullscreen} className={styles.fullscreen} aria-label="Full-screen chat preview">
         <div className={styles.fullscreenTools}>
           <button type="button" className="secondary-button" onClick={() => fullscreen.current?.close()}>Exit full screen</button>
         </div>
-        <PreviewPanel template={template} />
+        <PreviewPanel template={template} onAddLine={addPreviewLine} />
       </dialog>
     </section>
   );
 }
 
-function PreviewPanel({ template, headingRef }: { template: PreviewTemplate; headingRef?: Ref<HTMLHeadingElement> }) {
+function PreviewPanel({ template, headingRef, onAddLine }: {
+  template: PreviewTemplate;
+  headingRef?: Ref<HTMLHeadingElement>;
+  onAddLine: (body: string) => void;
+}) {
+  const [line, setLine] = useState("");
+  const messages = useRef<HTMLDivElement>(null);
+  const full = template.messages.length >= MAX_PREVIEW_MESSAGES;
+
+  function submitLine(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const body = line.trim();
+    if (!body || full) return;
+    onAddLine(body);
+    setLine("");
+    requestAnimationFrame(() => {
+      const pane = messages.current;
+      if (pane) pane.scrollTop = pane.scrollHeight;
+    });
+  }
+
   return (
     <section className={styles.preview} data-brand={template.brand} aria-label="Template conversation">
           <div className={styles.brandBar}>
             <strong>{template.brand === "velocity" ? "Velocity Logistics" : "UNLXCK"}</strong>
-            <span>Draft · not sent</span>
+            <span>Preview</span>
           </div>
           <header className={chat.threadHeader}>
             <div className={`${chat.avatar} ${chat.avatarSmall} ${styles.avatar}`} aria-hidden="true">
@@ -175,7 +235,7 @@ function PreviewPanel({ template, headingRef }: { template: PreviewTemplate; hea
               <small>From {template.sender || "You"}</small>
             </div>
           </header>
-          <div className={chat.messages} role="region" aria-label="Example messages" tabIndex={0}>
+          <div ref={messages} className={chat.messages} role="region" aria-label="Example messages" tabIndex={0}>
             {template.messages.map((m, index) => (
               <Fragment key={m.id}>
                 {m.date && template.messages[index - 1]?.date !== m.date ? (
@@ -191,6 +251,14 @@ function PreviewPanel({ template, headingRef }: { template: PreviewTemplate; hea
               </Fragment>
             ))}
           </div>
+          {template.brand === "velocity" ? (
+            <form className={`${chat.composer} ${styles.composer}`} onSubmit={submitLine} aria-label="Add a preview message">
+              <input aria-label="Message" placeholder={full ? "Message limit reached" : "Type a message…"}
+                maxLength={2000} value={line} disabled={full} enterKeyHint="done"
+                onChange={event => setLine(event.target.value)} />
+              <button className={styles.done} type="submit" disabled={full || !line.trim()}>Add</button>
+            </form>
+          ) : null}
         </section>
   );
 }
