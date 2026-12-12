@@ -1,5 +1,7 @@
 # Velocity Live chat
 
+**Inactive:** The account link was removed with no messages saved. The web app now exposes only the unsent admin draft. The applied database migration remains in history.
+
 One separate in-app conversation between a designated administrator and one designated recipient. It uses existing UNLXCK authentication but no coach connection, coach inbox, email, or push notification. The recipient opens `/velocity/chat` after signing in. The administrator opens **Admin → Velocity Live**.
 
 ## Provisioning

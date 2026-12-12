@@ -1,5 +1,10 @@
-import { redirect } from "next/navigation";
+import { RequireAuth } from "@/components/auth-guard";
+import { VelocityChatPreview } from "@/components/velocity-chat-preview";
 
 export default function Page() {
-  redirect("/admin/chat-view");
+  return (
+    <RequireAuth adminOnly>
+      <VelocityChatPreview />
+    </RequireAuth>
+  );
 }
