@@ -204,3 +204,12 @@
 .jobBar small { margin-top: 2px; color: var(--text-secondary); }
 .preview[data-brand="velocity"] .messagePane { min-height: 0; }
 .preview[data-brand="velocity"] .dateDivider span { background: none; border: none; }
+
+.jobStatus {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  align-self: center;
+  color: #006b73;
+  font-size: .83rem;
+  font-weight: 650;
+}
