@@ -40,6 +40,7 @@ for (const width of [390, 1280]) {
     await expect(preview).toContainText("A third example.");
     await expect(preview.getByText("Preview", { exact: true })).toBeVisible();
     await expect(preview).not.toContainText("Draft · not sent");
+    await expect(preview.getByRole("textbox", { name: "Message", exact: true })).toHaveCount(0);
     const openFull = page.getByRole("button", { name: "Full screen", exact: true });
     await openFull.click();
     const full = page.getByRole("dialog", { name: "Full-screen chat preview" });
@@ -51,14 +52,7 @@ for (const width of [390, 1280]) {
     await expect(full).toContainText("Example depot");
     await expect(full.getByText("Preview", { exact: true })).toBeVisible();
     await expect(full).not.toContainText("Draft · not sent");
-    const composer = full.getByRole("form", { name: "Add a preview message" });
-    const input = composer.getByRole("textbox", { name: "Message" });
-    await input.fill("Typed in full screen.");
-    await expect(input).toBeFocused();
-    if (width === 390) await composer.getByRole("button", { name: "Add" }).click();
-    else await input.press("Enter");
-    await expect(full.getByText("Typed in full screen.", { exact: true })).toBeVisible();
-    await expect(input).toHaveValue("");
+    await expect(full.getByRole("textbox", { name: "Message", exact: true })).toHaveCount(0);
     await expect(full).toHaveCSS("font-family", /Courier New/);
     const bounds = await full.boundingBox();
     expect(bounds?.width).toBe(width);
@@ -69,7 +63,6 @@ for (const width of [390, 1280]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await page.reload();
     await expect(preview).toContainText("Example loading bay question.");
-    await expect(preview.getByText("Typed in full screen.", { exact: true })).toBeVisible();
     await expect(editor).toHaveCount(0);
     await page.getByRole("button", { name: "Edit template" }).click();
     await expect(editor.getByLabel("Recipient display name")).toHaveValue("Example depot");
