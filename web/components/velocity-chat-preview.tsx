@@ -187,7 +187,7 @@ function PreviewPanel({ template, headingRef }: { template: PreviewTemplate; hea
     <section className={styles.preview} data-brand={template.brand} aria-label="Template conversation">
           <div className={styles.brandBar}>
             <strong>{template.brand === "velocity" ? "Velocity Logistics" : "UNLXCK"}</strong>
-            <span>Preview</span>
+            {template.brand === "unlxck" ? <span>Preview</span> : null}
           </div>
           <header className={`${chat.threadHeader} ${styles.contactBar}`}>
             {template.brand === "velocity" ? (
@@ -222,6 +222,7 @@ function PreviewPanel({ template, headingRef }: { template: PreviewTemplate; hea
                 <strong>{template.job.trackingNumber.trim() ? `Job #${template.job.trackingNumber.trim().replace(/^#/, "")}` : "Job reference"}</strong>
                 <small>Stop {template.job.currentStop || "–"} of {template.job.totalStops || "–"}</small>
               </div>
+              <span className={styles.jobStatus}>Preview</span>
             </div>
           ) : null}
           <div className={`${chat.messages} ${styles.messagePane}`} role="region" aria-label="Example messages" tabIndex={0}>
