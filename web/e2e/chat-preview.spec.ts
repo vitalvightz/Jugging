@@ -40,6 +40,7 @@ for (const width of [390, 1280]) {
     await openFull.click();
     const full = page.getByRole("dialog", { name: "Full-screen chat preview" });
     await expect(full).toBeVisible();
+    await expect(full.getByRole("link", { name: "Back to Maps" })).toHaveAttribute("href", "https://www.google.com/maps");
     await expect(full).toContainText("Example depot");
     await expect(full.getByText("Preview", { exact: true })).toBeVisible();
     await expect(full).not.toContainText("Draft · not sent");
