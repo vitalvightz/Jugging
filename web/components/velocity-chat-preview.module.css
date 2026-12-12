@@ -89,6 +89,7 @@
 }
 
 .preview[data-brand="velocity"] {
+  font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
   --brand-red: #142c46; /* Scope the existing outgoing-bubble colour to this preview. */
   background: #f0f8f9;
   --bg-surface: #fff;
@@ -165,3 +166,41 @@
 .mapsLink:hover { text-decoration: underline; }
 .mapsLink:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .fullscreen .preview { height: 100%; min-height: 0; }
+
+.preview[data-brand="velocity"] .contactBar,
+.jobBar {
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.preview[data-brand="velocity"] .contactBar {
+  gap: clamp(6px, 2vw, 12px);
+  padding-inline: clamp(8px, 3vw, 16px);
+}
+
+.phone {
+  margin-inline-start: auto;
+  flex-shrink: 0;
+  width: 28px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  color: var(--text-primary);
+}
+
+.jobBar {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 16px;
+  border-top: 5px solid #e9f2f3;
+  border-bottom: 1px solid var(--border-default);
+  color: var(--text-primary);
+}
+
+.jobBar > svg { flex-shrink: 0; }
+.jobBar > div { min-width: 0; overflow-wrap: anywhere; }
+.jobBar strong, .jobBar small { display: block; }
+.jobBar small { margin-top: 2px; color: var(--text-secondary); }
+.preview[data-brand="velocity"] .messagePane { min-height: 0; }
+.preview[data-brand="velocity"] .dateDivider span { background: none; border: none; }
