@@ -1,0 +1,51 @@
+import { expect, test } from "@playwright/test";
+import { setup } from "./custom-plan-fixture";
+
+for (const width of [390, 1280]) {
+  test(`admin edits and saves a demo without any chat traffic (${width}px)`, async ({ page, baseURL }) => {
+    await setup(page, baseURL!, "admin");
+    await page.setViewportSize({ width, height: 900 });
+    const chatTraffic: string[] = [];
+    page.on("request", r => {
+      if (/\/(?:api\/chats[/?]|rest\/v1\/(?:rpc\/coach_chat|coach_messages))/.test(r.url())) chatTraffic.push(r.url());
+    });
+    await page.goto("/admin/chat-preview");
+    const editor = page.getByRole("form", { name: "Edit chat template" });
+    await editor.getByLabel("Your display name").fill("Example dispatcher");
+    await editor.getByLabel("Recipient display name").fill("Example depot");
+    const message = editor.getByRole("group", { name: "Message 1", exact: true });
+    await message.getByLabel("Message text").fill("Example loading bay question.");
+    await message.getByLabel("Date").fill("2026-02-25");
+    await message.getByLabel("Time").fill("14:26");
+    await editor.getByLabel("Brand").selectOption("unlxck");
+    const preview = page.getByRole("region", { name: "Demo conversation preview" });
+    await expect(preview).toHaveAttribute("data-brand", "unlxck");
+    await editor.getByLabel("Brand").selectOption("velocity");
+    await editor.getByRole("button", { name: "Add message" }).click();
+    const added = editor.getByRole("group", { name: "Message 3", exact: true });
+    await added.getByLabel("Message text").fill("A third example.");
+    await editor.getByRole("button", { name: "Save & preview" }).click();
+    await expect(editor).toHaveCount(0);
+    await expect(preview).toHaveAttribute("data-brand", "velocity");
+    await expect(preview.getByRole("heading", { name: "Example depot" })).toBeVisible();
+    await expect(preview).toContainText("From Example dispatcher");
+    await expect(preview).toContainText("25 Feb 2026");
+    await expect(preview).toContainText("14:26");
+    await expect(preview).toContainText("A third example.");
+    await expect(preview).toContainText("Demo template · not sent");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.reload();
+    await expect(preview).toContainText("Example loading bay question.");
+    await expect(editor).toHaveCount(0);
+    await page.getByRole("button", { name: "Edit template" }).click();
+    await expect(editor.getByLabel("Recipient display name")).toHaveValue("Example depot");
+    expect(chatTraffic).toEqual([]);
+  });
+}
+
+test("non-admins cannot open the editor directly", async ({ page, baseURL }) => {
+  await setup(page, baseURL!, "coach");
+  await page.goto("/admin/chat-preview");
+  await expect(page).toHaveURL(/\/plans(?:[/?]|$)/);
+  await expect(page.getByRole("form", { name: "Edit chat template" })).toHaveCount(0);
+});
