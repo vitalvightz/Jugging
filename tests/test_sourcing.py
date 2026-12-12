@@ -1,0 +1,322 @@
+"""Offline tests for sourcing: a fake discovery database, fake OpenAI, fake Meta Graph and fake Notion."""
+import copy
+import json
+import sqlite3
+from datetime import datetime, timezone
+
+import pytest
+
+from sourcing import research
+from sourcing.instagram import Graph, candidates, handle_from_url
+from sourcing.llm import Ledger, OpenAI
+from sourcing.run import Sourcer, connect, load_config
+
+NOW = datetime(2026, 12, 10, 8, 0, tzinfo=timezone.utc)
+COACHES, ATHLETES = "418d6e718d27816c98fb000b08e2fb0b", "08d8b476129a42b0b980102b08ce4bd8"
+
+# Discovery's athletes.db, as the live service creates it (columns the sourcing service reads).
+DISCOVERY = """
+CREATE TABLE athletes(user_id TEXT PRIMARY KEY, username TEXT, bio TEXT, source TEXT, matches TEXT, status TEXT,
+  checked_at TEXT, is_private INTEGER, follower_count INTEGER, following_count INTEGER, follows_me INTEGER,
+  i_follow INTEGER);
+CREATE TABLE scan_targets(target_id TEXT, username TEXT, cursor TEXT, completed INTEGER, last_error TEXT,
+  updated_at TEXT);
+CREATE TABLE athlete_sources(user_id TEXT, target_id TEXT);
+"""
+PROFILES = [  # username, bio, status, private, followers, following, follows_me
+    ("coachdave_ifb", "Head coach @ Iron Fist ABC 🥊 Our fighters won 3 golds at the 2026 NW Championships. Manchester",
+     "irrelevant", 0, 2400, 900, 0),
+    ("jaybrown.box", "Amateur boxer 🥊 12-2 | ABA champ 2026 | Iron Fist ABC | Manchester", "qualified", 0, 800, 500, 1),
+    ("kidjones", "Boxing 🥊 account managed by parents", "qualified", 0, 300, 400, 0),
+    ("privatebox", "Pro boxer 🥊", "qualified", 1, 500, 400, 0),
+    ("bakerybob", "Best sourdough in town", "irrelevant", 0, 100, 100, 0),
+    ("blockedguy", "boxing fan", "blacklisted", 0, 100, 100, 0),
+]
+
+
+def discovery_db(path):
+    db = sqlite3.connect(path)
+    db.executescript(DISCOVERY)
+    db.execute("INSERT INTO scan_targets VALUES ('t1', 'boxingtunes', NULL, 0, NULL, NULL)")
+    for i, (u, bio, status, private, fol, fing, me) in enumerate(PROFILES):
+        db.execute("INSERT INTO athletes VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                   (str(i), u, bio, "boxingtunes", "", status, f"2026-12-0{i + 1}", private, fol, fing, me, 0))
+        db.execute("INSERT INTO athlete_sources VALUES (?, 't1')", (str(i),))
+    db.commit()
+    db.close()
+    return path
+
+
+def ev(quote, supports, source=0):
+    return {"source": source, "quote": quote, "supports": supports}
+
+
+def answer(handle, kind, role, sport="Boxing", evidence=(), hook=None, disq=None, country="GB", name=None):
+    return {"handle": handle, "type": kind, "name": name, "role": role, "sport": sport, "level": "amateur",
+            "country_code": country, "city": None, "disqualifier": disq, "hook": hook, "evidence": list(evidence)}
+
+
+def luna_answers():
+    return {"profiles": [
+        answer("coachdave_ifb", "coach", "head coach", name="Dave", evidence=[
+            ev("Head coach @ Iron Fist ABC", "role"),
+            ev("Our fighters won 3 golds at the 2026 NW Championships", "competitive"), ev("Manchester", "location")]),
+        answer("jaybrown.box", "athlete", "fighter", hook="ABA champion 2026, trains at Iron Fist ABC", evidence=[
+            ev("Amateur boxer 🥊 12-2", "role"), ev("ABA champ 2026", "competitive"), ev("Iron Fist ABC", "hook")]),
+        answer("kidjones", "athlete", "fighter", disq="under_18", evidence=[ev("account managed by parents",
+                                                                               "disqualifier")]),
+        answer("madeup_handle", "athlete", "fighter", hook="Invented", evidence=[ev("Invented quote", "hook")]),
+    ]}
+
+
+def response(payload, usage=None):
+    return {"status": "completed",
+            "output": [{"type": "message", "content": [{"type": "output_text", "text": json.dumps(payload)}]}],
+            "usage": usage or {"input_tokens": 10_000, "input_tokens_details": {"cached_tokens": 2_000},
+                               "output_tokens": 1_000}}
+
+
+class FakeNotion:
+    def __init__(self, coaches=(), athletes=()):
+        self.data = {COACHES: list(coaches), ATHLETES: list(athletes)}
+
+    def query(self, source, filter_=None):
+        for page in self.data[source]:
+            props = page["properties"]
+            if filter_ and "url" in filter_:
+                if filter_["url"]["contains"] not in (props.get(filter_["property"], {}).get("url") or ""):
+                    continue
+            yield copy.deepcopy(page)
+
+
+def coach_page(handle, name="Someone"):
+    return {"id": handle, "properties": {"Coach / Gym": {"type": "title", "title": [{"plain_text": name}]},
+                                         "Instagram": {"type": "url", "url": f"https://instagram.com/{handle}/"},
+                                         "Status": {"type": "select", "select": {"name": "Not Interested"}}}}
+
+
+def athlete_page(handle):
+    return {"id": handle, "properties": {"Candidate": {"type": "title", "title": [{"plain_text": handle}]},
+                                         "Instagram Handle": {"type": "rich_text", "rich_text": []},
+                                         "Verified Profile URL": {"type": "url", "url": f"https://instagram.com/{handle}"}}}
+
+
+@pytest.fixture
+def config(tmp_path):
+    cfg = load_config()
+    cfg["paths"] = {"data": str(tmp_path), "outreach_journal": str(tmp_path / "journal.db"),
+                    "discovery_db": str(discovery_db(tmp_path / "athletes.db"))}
+    return cfg
+
+
+def make(config, tmp_path, notion=None, payload=None, graph=None):
+    db = connect(tmp_path / "sourcing.db")
+    ledger = Ledger(db, config, clock=lambda: NOW)
+    bodies = []
+
+    def post(body):
+        bodies.append(body)
+        return response(payload or luna_answers())
+    created, rows = [], []
+    s = Sourcer(config, db, notion or FakeNotion(), OpenAI(config, ledger, post=post, key="test"),
+                graph or Graph(token="", user_id=""), clock=lambda: NOW, log=lambda *_: None,
+                create=lambda source, props: created.append((source, props)) or {"id": f"page{len(created)}"})
+    return s, db, created, rows, bodies
+
+
+def test_handles_and_sop_config():
+    assert handle_from_url("https://www.instagram.com/Coach.Dave/?hl=en") == "coach.dave"
+    assert handle_from_url("https://instagram.com/p/abc123/") is None
+    cfg = load_config()
+    assert cfg["targets"] == {"coach": 50, "athlete": 25} and cfg["monthly_cap_gbp"] == 20.0
+    assert "MMA" in cfg["athlete"]["sports"] and "S&C" not in cfg["athlete"]["sports"] and "max_followers" not in cfg["athlete"]
+    assert cfg["dry_run"] is True
+
+
+def test_candidates_come_from_discovery_read_only(config):
+    path = config["paths"]["discovery_db"]
+    before = open(path, "rb").read()
+    rows = list(candidates(path, config["bio_keywords"]))
+    assert [r["handle"] for r in rows][0] == "jaybrown.box"  # follows UNLXCK: first
+    assert [r["handle"] for r in rows] == ["jaybrown.box", "kidjones", "coachdave_ifb"]
+    coach_first = [r["handle"] for r in candidates(path, config["bio_keywords"], config["coach_bio_words"])]
+    assert coach_first == ["jaybrown.box", "kidjones", "coachdave_ifb"]  # coach-like ("coach", "ABC") and other bios alternate
+    handles = {r["handle"] for r in rows}
+    assert handles == {"jaybrown.box", "coachdave_ifb", "kidjones"}  # no private, blacklisted or off-topic bios
+    assert rows[0]["seed_detail"] == "follows UNLXCK"
+    assert next(r for r in rows if r["handle"] == "kidjones")["seed_detail"] == "follower of @boxingtunes"
+    assert open(path, "rb").read() == before
+    db = sqlite3.connect(path)  # follower ranking: under 20k, then unknown (never guessed), then bigger accounts
+    for i, (u, bio, fol) in enumerate([("bigclub_abc", "Boxing club ABC", 50_000), ("nocount_abc", "Boxing club ABC", None),
+                                       ("smallclub_abc", "Boxing club ABC", 900),
+                                       ("campfighter", "Pro boxer 🥊 fight camp for 20 Dec", 700)], 10):
+        db.execute("INSERT INTO athletes VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                   (str(i), u, bio, "boxingtunes", "", "qualified", "2026-12-09", 0, fol, 10, 0, 0))
+    db.commit()
+    db.close()
+    ranked = [r["handle"] for r in candidates(path, config["bio_keywords"], config["coach_bio_words"], 20_000,
+                                              config["athlete_fight_words"])]
+    # coach-like bios by size (under 20k, unknown, bigger) alternate with others, upcoming fights and camps first
+    assert ranked == ["jaybrown.box", "campfighter", "smallclub_abc", "kidjones", "coachdave_ifb", "nocount_abc",
+                      "bigclub_abc"]
+    assert next(r for r in candidates(path, config["bio_keywords"]) if r["handle"] == "nocount_abc")["followers"] is None
+
+
+def test_dry_run_qualifies_from_quotes_and_writes_nothing(config, tmp_path):
+    s, db, created, rows, bodies = make(config, tmp_path)
+    summary = s.run(write=True, report=rows.append)  # dry_run = true in config wins over --write
+    assert created == [] and len(bodies) == 1  # one batched Luna call
+    verdicts = {r["handle"]: r["verdict"] for r in rows}
+    assert verdicts == {"coachdave_ifb": "qualified", "jaybrown.box": "qualified", "kidjones": "disqualified"}
+    assert summary["qualified"] == {"coach": 1, "athlete": 1}
+    assert "@jaybrown.box" in bodies[0]["input"] and bodies[0]["model"] == "gpt-6-luna"
+    assert summary["cost_per_qualified_usd"] == pytest.approx(0.00132 / 2)
+
+
+def test_quotes_must_be_in_the_bio_and_sop_limits_apply(config):
+    profile = {"handle": "x", "bio": "Amateur boxer at Star ABC, London", "followers": 900, "private": False}
+    good = answer("x", "athlete", "fighter", hook="Trains at Star ABC", evidence=[
+        ev("Amateur boxer", "role"), ev("Amateur boxer at Star ABC", "competitive"), ev("Star ABC", "hook")])
+    assert research.decide(good, profile, config, NOW.date())[0] == "qualified"
+    fake = answer("x", "athlete", "fighter", hook="Won a title", evidence=[
+        ev("Amateur boxer", "role"), ev("Won the ABA title", "competitive"), ev("Won the ABA title", "hook")])
+    assert research.decide(fake, profile, config, NOW.date())[:2] == ("insufficient", ["competitive", "hook"])
+    assert research.decide(good, {**profile, "followers": 25_000}, config, NOW.date())[0] == "qualified"  # ranked, not cut
+    mma = {**good, "sport": "MMA"}
+    assert research.decide(mma, profile, config, NOW.date())[0] == "qualified"  # all combat sports
+    other = answer("x", "athlete", "fighter", sport="Other", evidence=[ev("Amateur boxer", "role")])
+    assert research.decide(other, profile, config, NOW.date())[0] == "disqualified"
+    for bio in ("Parent Managed account 🥊 36kg", "Boxer, 15 yrs old", "U15 champ", "account run by my dad"):
+        child = research.decide(good, {**profile, "bio": bio + " Amateur boxer at Star ABC, London"}, config, NOW.date())
+        assert child[:2] == ("disqualified", ["under_18"]), bio
+    # Match the running VPS rule: a standalone youth-group marker blocks athlete candidates.
+    for bio in ("Amateur boxer at Star ABC, London | U16 squad", "Amateur boxer at Star ABC, London | U14 coach"):
+        assert research.decide(good, {**profile, "bio": bio}, config, NOW.date())[:2] == (
+            "disqualified", ["under_18"],
+        ), bio
+    abroad = {**good, "country_code": "DE", "evidence": good["evidence"] + [ev("London", "location")]}
+    assert research.decide(abroad, profile, config, NOW.date())[0] == "disqualified"
+    novice = answer("x", "athlete", "fighter", hook="Trains at Star ABC", evidence=[
+        ev("Amateur boxer", "role"), ev("0-0", "competitive"), ev("Star ABC", "hook")])
+    assert research.decide(novice, {**profile, "bio": "Amateur boxer 0-0 Star ABC"}, config,
+                           NOW.date())[:2] == ("insufficient", ["competitive"])
+    coach = answer("c", "coach", "coach", evidence=[ev("Boxing coach", "role")])
+    for bio in ("Boxing coach, London", "Boxing coach, London | U16 squad"):
+        assert research.decide(coach, {**profile, "bio": bio}, config, NOW.date())[0] == "qualified", bio
+    # Disqualifiers win over missing evidence, so they aren't rechecked every 30 days.
+    junior = {**fake, "disqualifier": "under_18"}
+    assert research.decide(junior, profile, config, NOW.date())[:2] == ("disqualified", ["under_18"])
+
+
+def test_meta_posts_prove_activity_and_date_the_hook(config, tmp_path):
+    posts = {"business_discovery": {"name": "Jay Brown", "followers_count": 820, "media": {"data": [
+        {"timestamp": "2026-11-29T18:00:00+0000", "caption": "Won on points at York Hall tonight 🥊",
+         "permalink": "https://www.instagram.com/p/abc/"}]}}}
+    graph = Graph(get=lambda url: posts, token="t", user_id="1")
+    payload = {"profiles": [answer("jaybrown.box", "athlete", "fighter", hook="Won on points at York Hall",
+                                   evidence=[ev("Amateur boxer 🥊 12-2", "role"), ev("ABA champ 2026", "competitive"),
+                                             ev("Won on points at York Hall", "hook", source=1)])]}
+    s, db, created, rows, bodies = make(config, tmp_path, payload=payload, graph=graph)
+    s.run(write=False, report=rows.append, max_profiles=1)
+    row = rows[0]
+    assert row["verdict"] == "qualified" and row["posts_checked"] == 1 and row["name"] == "Jay Brown"
+    assert row["evidence"][2]["date"] == "2026-11-29" and "post 1 (2026-11-29)" in bodies[0]["input"]
+    # Posts available but none in the last 90 days: activity is missing.
+    posts["business_discovery"]["media"]["data"][0]["timestamp"] = "2026-06-01T18:00:00+0000"
+    (tmp_path / "x").mkdir()
+    s2, *_ = make(config, tmp_path / "x", payload=payload, graph=graph)
+    rows2 = []
+    s2.run(write=False, report=rows2.append, max_profiles=1)
+    assert rows2[0]["verdict"] == "insufficient" and rows2[0]["missing"] == ["activity"]
+
+
+def test_duplicates_skip_before_any_paid_call(config, tmp_path):
+    notion = FakeNotion(coaches=[coach_page("coachdave_ifb")], athletes=[athlete_page("kidjones")])
+    journal = sqlite3.connect(tmp_path / "journal.db")
+    journal.executescript("CREATE TABLE sends(handle TEXT); CREATE TABLE suppression(key TEXT);"
+                          "INSERT INTO sends VALUES ('jaybrown.box');")
+    journal.commit()
+    s, db, created, rows, bodies = make(config, tmp_path, notion=notion)
+    summary = s.run(write=False, report=rows.append)
+    assert bodies == [] and rows == [] and summary["duplicates_skipped"] == 3
+
+
+def test_dry_run_results_are_written_by_the_next_live_run_without_new_research(config, tmp_path):
+    s, db, created, rows, bodies = make(config, tmp_path)
+    s.run(write=False, report=rows.append)
+    config["dry_run"] = False
+    s2, _, created2, rows2, bodies2 = make(config, tmp_path)
+    s2.run(write=True, report=rows2.append)
+    assert bodies2 == []  # reused, not paid for again
+    coach = next(props for source, props in created2 if source == "coaches")
+    athlete = next(props for source, props in created2 if source == "athletes")
+    assert coach["Status"]["select"]["name"] == "Review" and coach["Coach / Gym"]["title"][0]["text"]["content"] == "Dave"
+    assert athlete["Stage (AI Fills First)"]["select"]["name"] == "Review Hold"
+    assert athlete["Source"]["select"]["name"] == "Existing follower"
+    assert athlete["Personalised DM Angle"]["rich_text"][0]["text"]["content"] == \
+        "ABA champion 2026, trains at Iron Fist ABC"
+    note = athlete["Notes"]["rich_text"][0]["text"]["content"]
+    assert "Activity unverified" in note and "ABA champ 2026" in note
+
+
+def test_live_write_rechecks_notion_first(config, tmp_path):
+    config["dry_run"] = False
+    notion = FakeNotion()
+    s, db, created, rows, bodies = make(config, tmp_path, notion=notion)
+    notion.data[COACHES].append(coach_page("coachdave_ifb", "Other name"))  # added after the run's index was built
+    s.run(write=True, report=rows.append)
+    assert [source for source, _ in created] == ["athletes"]
+
+
+def test_spend_and_budget_cap(config, tmp_path):
+    s, db, created, rows, bodies = make(config, tmp_path)
+    s.run(write=False, report=rows.append)
+    assert db.execute("SELECT usd FROM spend").fetchone()[0] == pytest.approx((8_000 * 0.10 + 2_000 * 0.01
+                                                                              + 1_000 * 0.50) / 1e6)
+    db.execute("DELETE FROM prospects")
+    db.execute("INSERT INTO spend VALUES ('2026-12-05T00:00:00', 'analysis', 24.999, '{}')")
+    s2, _, _, rows2, bodies2 = make(config, tmp_path)
+    summary = s2.run(write=False, report=rows2.append)
+    assert bodies2 == [] and "monthly cap" in summary["stopped_by_budget"]
+
+
+def test_batch_that_runs_out_of_tokens_is_split_not_fatal(config, tmp_path):
+    s, db, created, rows, bodies = make(config, tmp_path)
+    real = s.llm.post
+
+    def post(body):
+        if body["input"].count("bio (0)") > 1:  # too long for one answer
+            bodies.append(body)
+            return {"status": "incomplete", "incomplete_details": {"reason": "max_output_tokens"}, "output": [],
+                    "usage": {"input_tokens": 100, "output_tokens": 12_000}}
+        return real(body)
+    s.llm.post = post
+    summary = s.run(write=False, report=rows.append)
+    assert summary["error"] is None and summary["batches_split"] >= 1
+    assert {r["handle"]: r["verdict"] for r in rows} == {
+        "coachdave_ifb": "qualified", "jaybrown.box": "qualified", "kidjones": "disqualified"}
+    assert db.execute("SELECT COUNT(*) FROM spend").fetchone()[0] == len(bodies)  # failed calls are still counted
+
+
+def test_crashed_run_is_still_recorded(config, tmp_path):
+    s, db, created, rows, bodies = make(config, tmp_path)
+    s.analyse = lambda *a: (_ for _ in ()).throw(RuntimeError("boom"))
+    with pytest.raises(RuntimeError):
+        s.run(write=False, report=rows.append)
+    assert "boom" in json.loads(db.execute("SELECT summary FROM runs").fetchone()[0])["error"]
+
+
+def test_lock_prevents_overlapping_runs(tmp_path):
+    import fcntl
+    path = tmp_path / "sourcing.lock"
+    first = open(path, "w")
+    fcntl.flock(first, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    with pytest.raises(BlockingIOError):
+        fcntl.flock(open(path, "w"), fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+
+def test_coach_target_met_spends_the_rest_on_athletes(config, tmp_path):
+    config = {**config, "targets": {"coach": 0, "athlete": 25}}
+    s, db, created, rows, bodies = make(config, tmp_path)
+    s.run(write=False, report=rows.append)
+    assert {r["handle"] for r in rows} == {"kidjones"}  # coach-like bios are skipped once coaches are done

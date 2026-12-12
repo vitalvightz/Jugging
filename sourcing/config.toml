@@ -1,0 +1,55 @@
+# Coach and athlete sourcing. See sourcing/README.md.
+dry_run = true                 # true: research and report only; nothing is written to Notion
+targets = { coach = 50, athlete = 25 }   # qualified prospects per run (one run a day)
+max_profiles_per_run = 600     # stored discovery profiles analysed per run at most
+batch_size = 10                # profiles per Luna call (a batch that runs out of tokens is split)
+
+# Spending. The ledger counts real API usage; a run stops when the cap would be passed.
+monthly_cap_gbp = 20.0
+usd_per_gbp = 1.25             # deliberately low, so the cap in dollars errs on the safe side
+
+model = "gpt-6-luna"
+reasoning_effort = "low"
+max_output_tokens = 12000
+# USD per 1M tokens (developers.openai.com/api/docs/pricing, 2026-12-10)
+prices = { input = 0.10, cached_input = 0.01, output = 0.50 }
+
+recheck_insufficient_after_days = 30
+recheck_disqualified_after_days = 180
+reuse_dry_run_results_days = 14      # a live run writes recent dry-run qualifications without re-researching
+activity_max_age_days = 90           # when posts are available, one must be newer than this
+
+countries = ["GB", "IE", "US", "CA", "AU", "NZ"]   # a bio stating another country disqualifies
+
+# Bio pre-filter before any paid call: at least one of these must appear (case-insensitive).
+bio_keywords = ["box", "mma", "muay", "thai", "kickbox", "bjj", "jiu", "jitsu", "grappl", "wrestl", "fight",
+                "coach", "s&c", "strength and conditioning", "abc", "amateur", "pro ", "fighter", "🥊", "champ",
+                "martial", "k1", "k-1", "combat", "sparring", "gym"]
+
+# Bios that read like a coach, gym or club are analysed first (coach target is 50 a day).
+prefer_under_followers = 20000  # Vital 10 Dec: rank under-20k first, unknown next, bigger last; never a rejection
+athlete_fight_words = ["camp", "next fight", "upcoming", "fight night", "fight week", "debut", " vs ", "on the card",
+                       "tickets", "walkout", "title fight", "comeback"]   # athlete bios with these go first
+coach_bio_words = ["coach", "trainer", "s&c", "gym", "club", "academy", "abc", "owner", "founder", "pt ",
+                   "personal trainer", "instructor", "sensei", "kru", "professor"]
+
+[coach]   # Coach Sourcing Playbook, simplified by Vital (10 Dec): a quoted combat coaching role is enough
+sports = ["MMA", "Boxing", "Muay Thai", "Kickboxing", "BJJ", "Wrestling", "S&C"]   # Coaches CRM "Sport"
+new_status = "Review"          # the sender only reads "To Contact"; a person approves by changing it
+draft_dm = """Hey coach, we've built UNLXCK to help you manage more fighters without the extra admin of chasing training updates and managing programmes.
+
+Open to a quick look?"""
+
+[athlete]   # Athlete Outreach SOP: Private Beta
+sports = ["Boxing", "MMA", "Muay Thai", "Kickboxing", "BJJ", "Wrestling"]   # Vital 10 Dec: all combat sports (SOP said boxing only)
+notion_sports = ["Boxing", "MMA", "Muay Thai", "BJJ", "Wrestling", "Other"]   # Outreach Dashboard "Sport"
+new_stage = "Review Hold"      # not picked up by the qualification worker or the sender; approve by setting AI Queue
+
+[paths]
+data = "/data"                                   # sourcing.db, sourcing.lock and reports/
+discovery_db = "/discovery/athletes.db"          # read-only: profiles the existing discovery service stored
+outreach_journal = "/outreach-data/journal.db"   # read-only: handles the sender already messaged or suppressed
+
+[notion]
+coaches = "418d6e718d27816c98fb000b08e2fb0b"
+athletes = "08d8b476129a42b0b980102b08ce4bd8"
