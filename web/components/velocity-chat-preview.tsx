@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type FormEvent, type Ref } from "react";
 import { useAppSession } from "@/components/auth-provider";
 import {
   MAX_PREVIEW_MESSAGES, PREVIEW_SEED, previewDateLabel, previewStorageKey, readPreviewTemplate,
@@ -27,6 +27,7 @@ function Editor({ userId }: { userId: string }) {
   const [editing, setEditing] = useState(!saved);
   const [error, setError] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
+  const fullscreen = useRef<HTMLDialogElement>(null);
   const senderInput = useRef<HTMLInputElement>(null);
   const focusPreview = useRef(false);
 
@@ -79,6 +80,7 @@ function Editor({ userId }: { userId: string }) {
     <section className={styles.workspace}>
       <nav className={styles.toolbar} aria-label="Chat preview tools">
         <Link href="/admin" className="secondary-button">Back to admin</Link>
+        <button type="button" className="secondary-button" onClick={() => fullscreen.current?.showModal()}>Full screen</button>
         {!editing ? (
           <button type="button" className="secondary-button" onClick={() => {
             setEditing(true);
@@ -145,17 +147,31 @@ function Editor({ userId }: { userId: string }) {
             </div>
           </form>
         ) : null}
-        <section className={styles.preview} data-brand={template.brand} aria-label="Template conversation">
+        <PreviewPanel template={template} headingRef={heading} />
+      </div>
+      <dialog ref={fullscreen} className={styles.fullscreen} aria-label="Full-screen chat preview">
+        <div className={styles.fullscreenTools}>
+          <button type="button" className="secondary-button" onClick={() => fullscreen.current?.close()}>Exit full screen</button>
+        </div>
+        <PreviewPanel template={template} />
+      </dialog>
+    </section>
+  );
+}
+
+function PreviewPanel({ template, headingRef }: { template: PreviewTemplate; headingRef?: Ref<HTMLHeadingElement> }) {
+  return (
+    <section className={styles.preview} data-brand={template.brand} aria-label="Template conversation">
           <div className={styles.brandBar}>
             <strong>{template.brand === "velocity" ? "Velocity Logistics" : "UNLXCK"}</strong>
-            <span>Simulated · not sent</span>
+            <span>Draft · not sent</span>
           </div>
           <header className={chat.threadHeader}>
             <div className={`${chat.avatar} ${chat.avatarSmall} ${styles.avatar}`} aria-hidden="true">
               {template.recipient.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase() || "?"}
             </div>
             <div className={`${chat.threadTitle} ${styles.threadTitle}`}>
-              <h2 tabIndex={-1} ref={heading}>{template.recipient || "Recipient"}</h2>
+              <h2 tabIndex={-1} ref={headingRef}>{template.recipient || "Recipient"}</h2>
               <small>From {template.sender || "You"}</small>
             </div>
           </header>
@@ -176,8 +192,6 @@ function Editor({ userId }: { userId: string }) {
             ))}
           </div>
         </section>
-      </div>
-    </section>
   );
 }
 
