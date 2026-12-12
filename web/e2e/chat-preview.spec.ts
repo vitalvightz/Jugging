@@ -38,6 +38,7 @@ for (const width of [390, 1280]) {
     await expect(maps).toHaveAttribute("href", "https://www.google.com/maps");
     await expect(preview.getByRole("group", { name: "Job details" })).toContainText("Job #TEST-242");
     await expect(preview).toContainText("Stop 3 of 5");
+    await expect(preview.getByRole("group", { name: "Job details" }).getByText("Preview", { exact: true })).toBeVisible();
     await expect(preview.getByRole("img", { name: /Phone icon/ })).toBeVisible();
     await expect(preview).not.toContainText("At collection");
     await expect(preview).toHaveCSS("font-family", /Roboto/);
