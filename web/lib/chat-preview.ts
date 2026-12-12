@@ -45,7 +45,7 @@ export function readPreviewTemplate(raw: string | null): PreviewTemplate | null 
     const t = JSON.parse(raw) as PreviewTemplate | null;
     if (!t || (t.brand !== "velocity" && t.brand !== "unlxck") ||
       !shortText(t.sender, 80) || !shortText(t.recipient, 80) ||
-      !Array.isArray(t.messages) || !t.messages.length || t.messages.length > MAX_PREVIEW_MESSAGES) return null;
+      !Array.isArray(t.messages) || t.messages.length > MAX_PREVIEW_MESSAGES) return null;
     const ids = new Set<string>();
     for (const m of t.messages) {
       if (!m || !shortText(m.id, 80) || ids.has(m.id) ||
@@ -61,4 +61,49 @@ export function readPreviewTemplate(raw: string | null): PreviewTemplate | null 
   } catch {
     return null;
   }
+}
+
+export type DemoThread = { id: string; template: PreviewTemplate };
+export type DemoWorkspace = { selectedId: string; threads: DemoThread[] };
+export const MAX_DEMO_THREADS = 20;
+
+export function demoStorageKey(userId: string) {
+  return "unlxck:admin:chat-view:v2:" + userId;
+}
+
+export function demoWorkspaceFromLegacy(raw: string | null): DemoWorkspace {
+  return { selectedId: "first", threads: [{ id: "first", template: readPreviewTemplate(raw) ?? PREVIEW_SEED }] };
+}
+
+export function readDemoWorkspace(raw: string | null): DemoWorkspace | null {
+  if (!raw || raw.length > 4_000_000) return null;
+  try {
+    const value = JSON.parse(raw) as DemoWorkspace;
+    if (!value || !Array.isArray(value.threads) || !value.threads.length ||
+      value.threads.length > MAX_DEMO_THREADS || typeof value.selectedId !== "string") return null;
+    const ids = new Set<string>();
+    const threads: DemoThread[] = [];
+    for (const entry of value.threads) {
+      if (!entry || !shortText(entry.id, 80) || ids.has(entry.id)) return null;
+      const template = readPreviewTemplate(JSON.stringify(entry.template));
+      if (!template) return null;
+      ids.add(entry.id);
+      threads.push({ id: entry.id, template });
+    }
+    return ids.has(value.selectedId) ? { selectedId: value.selectedId, threads } : null;
+  } catch {
+    return null;
+  }
+}
+
+export function demoMessageOrder(a: PreviewMessage, b: PreviewMessage) {
+  return (a.date + a.time).localeCompare(b.date + b.time);
+}
+
+export function demoLocalDateTime(now: Date) {
+  const part = (n: number) => String(n).padStart(2, "0");
+  return {
+    date: [now.getFullYear(), part(now.getMonth() + 1), part(now.getDate())].join("-"),
+    time: [part(now.getHours()), part(now.getMinutes())].join(":"),
+  };
 }
