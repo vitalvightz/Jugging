@@ -189,8 +189,11 @@ def test_quotes_must_be_in_the_bio_and_sop_limits_apply(config):
     for bio in ("Parent Managed account 🥊 36kg", "Boxer, 15 yrs old", "U15 champ", "account run by my dad"):
         child = research.decide(good, {**profile, "bio": bio + " Amateur boxer at Star ABC, London"}, config, NOW.date())
         assert child[:2] == ("disqualified", ["under_18"]), bio
-    for bio in ("IBFA u14 coach, 1-2-1 private training", "Coaching our U16s squad"):  # coaches OF juniors
-        assert not research.MINOR.search(bio), bio
+    # Match the running VPS rule: a standalone youth-group marker blocks athlete candidates.
+    for bio in ("Amateur boxer at Star ABC, London | U16 squad", "Amateur boxer at Star ABC, London | U14 coach"):
+        assert research.decide(good, {**profile, "bio": bio}, config, NOW.date())[:2] == (
+            "disqualified", ["under_18"],
+        ), bio
     abroad = {**good, "country_code": "DE", "evidence": good["evidence"] + [ev("London", "location")]}
     assert research.decide(abroad, profile, config, NOW.date())[0] == "disqualified"
     novice = answer("x", "athlete", "fighter", hook="Trains at Star ABC", evidence=[
@@ -198,7 +201,8 @@ def test_quotes_must_be_in_the_bio_and_sop_limits_apply(config):
     assert research.decide(novice, {**profile, "bio": "Amateur boxer 0-0 Star ABC"}, config,
                            NOW.date())[:2] == ("insufficient", ["competitive"])
     coach = answer("c", "coach", "coach", evidence=[ev("Boxing coach", "role")])
-    assert research.decide(coach, {**profile, "bio": "Boxing coach, London"}, config, NOW.date())[0] == "qualified"
+    for bio in ("Boxing coach, London", "Boxing coach, London | U16 squad"):
+        assert research.decide(coach, {**profile, "bio": bio}, config, NOW.date())[0] == "qualified", bio
     # Disqualifiers win over missing evidence, so they aren't rechecked every 30 days.
     junior = {**fake, "disqualifier": "under_18"}
     assert research.decide(junior, profile, config, NOW.date())[:2] == ("disqualified", ["under_18"])
