@@ -5,7 +5,7 @@ import { Fragment, useEffect, useRef, useState, type FormEvent, type Ref } from 
 import { useAppSession } from "@/components/auth-provider";
 import {
   MAX_PREVIEW_MESSAGES, PREVIEW_SEED, previewDateLabel, previewStorageKey, readPreviewTemplate,
-  type PreviewBrand, type PreviewMessage, type PreviewSide, type PreviewTemplate,
+  type PreviewBrand, type PreviewJob, type PreviewMessage, type PreviewSide, type PreviewTemplate,
 } from "@/lib/chat-preview";
 import chat from "./coach-chat.module.css";
 import styles from "./velocity-chat-preview.module.css";
@@ -38,6 +38,10 @@ function Editor({ userId }: { userId: string }) {
     }
   }, [editing]);
 
+  function updateJob(patch: Partial<PreviewJob>) {
+    setTemplate(current => ({ ...current, job: { ...current.job, ...patch } }));
+  }
+
   function updateMessage(id: string, patch: Partial<PreviewMessage>) {
     setTemplate(current => ({
       ...current, messages: current.messages.map(m => m.id === id ? { ...m, ...patch } : m),
@@ -62,7 +66,7 @@ function Editor({ userId }: { userId: string }) {
     event.preventDefault();
     const clean = readPreviewTemplate(JSON.stringify(template));
     if (!clean) {
-      setError("Enter both names and a message, date and time for each bubble.");
+      setError("Enter both names, valid job details, and text, date and time for each message.");
       return;
     }
     try {
@@ -118,6 +122,25 @@ function Editor({ userId }: { userId: string }) {
                 }} />
               </label>
             </fieldset>
+            {template.brand === "velocity" ? (
+              <fieldset>
+                <legend>Job details</legend>
+                <label>Tracking number
+                  <input required maxLength={48} value={template.job.trackingNumber}
+                    onChange={e => updateJob({ trackingNumber: e.target.value })} />
+                </label>
+                <div className={styles.dateFields}>
+                  <label>Current stop
+                    <input required type="number" inputMode="numeric" min={1} max={template.job.totalStops || 999}
+                      value={template.job.currentStop || ""} onChange={e => updateJob({ currentStop: Number(e.target.value) })} />
+                  </label>
+                  <label>Total stops
+                    <input required type="number" inputMode="numeric" min={template.job.currentStop || 1} max={999}
+                      value={template.job.totalStops || ""} onChange={e => updateJob({ totalStops: Number(e.target.value) })} />
+                  </label>
+                </div>
+              </fieldset>
+            ) : null}
             {template.messages.map((m, index) => (
               <fieldset key={m.id}>
                 <legend>Message {index + 1}</legend>
@@ -164,9 +187,9 @@ function PreviewPanel({ template, headingRef }: { template: PreviewTemplate; hea
     <section className={styles.preview} data-brand={template.brand} aria-label="Template conversation">
           <div className={styles.brandBar}>
             <strong>{template.brand === "velocity" ? "Velocity Logistics" : "UNLXCK"}</strong>
-            <span>Preview</span>
+            {template.brand === "unlxck" ? <span>Preview</span> : null}
           </div>
-          <header className={chat.threadHeader}>
+          <header className={`${chat.threadHeader} ${styles.contactBar}`}>
             {template.brand === "velocity" ? (
               <a href="https://www.google.com/maps" className={styles.mapsLink} referrerPolicy="no-referrer">
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -182,12 +205,31 @@ function PreviewPanel({ template, headingRef }: { template: PreviewTemplate; hea
               <h2 tabIndex={-1} ref={headingRef}>{template.recipient || "Recipient"}</h2>
               <small>From {template.sender || "You"}</small>
             </div>
+            {template.brand === "velocity" ? (
+              <span className={styles.phone} role="img" aria-label="Phone icon, calling unavailable in preview">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72l.66 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.23a2 2 0 0 1 2.11-.45l2.81.66A2 2 0 0 1 22 16.92z" />
+                </svg>
+              </span>
+            ) : null}
           </header>
-          <div className={chat.messages} role="region" aria-label="Example messages" tabIndex={0}>
+          {template.brand === "velocity" ? (
+            <div className={styles.jobBar} role="group" aria-label="Job details">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm-8 4.5L12 12m0 0 8-4.5M12 12v9" />
+              </svg>
+              <div>
+                <strong>{template.job.trackingNumber.trim() ? `Job #${template.job.trackingNumber.trim().replace(/^#/, "")}` : "Job reference"}</strong>
+                <small>Stop {template.job.currentStop || "–"} of {template.job.totalStops || "–"}</small>
+              </div>
+              <span className={styles.jobStatus}>Preview</span>
+            </div>
+          ) : null}
+          <div className={`${chat.messages} ${styles.messagePane}`} role="region" aria-label="Example messages" tabIndex={0}>
             {template.messages.map((m, index) => (
               <Fragment key={m.id}>
                 {m.date && template.messages[index - 1]?.date !== m.date ? (
-                  <p className={chat.day}><span>{safeDateLabel(m.date)}</span></p>
+                  <p className={`${chat.day} ${styles.dateDivider}`}><span>{safeDateLabel(m.date)}</span></p>
                 ) : null}
                 <div className={`${chat.message} ${m.side === "sender" ? chat.mine : chat.theirs}`}>
                   <div className={chat.bubble}>
