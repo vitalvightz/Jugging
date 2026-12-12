@@ -147,7 +147,8 @@
   gap: 8px;
 }
 
-.fullscreenTools { display: flex; justify-content: flex-end; }
+.fullscreenTools { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.mapsLink { margin-inline-end: auto; }
 .fullscreen .preview { height: 100%; min-height: 0; }
 
 .preview .composer {
