@@ -191,9 +191,6 @@ function Editor({ userId }: { userId: string }) {
       </div>
       <dialog ref={fullscreen} className={styles.fullscreen} aria-label="Full-screen chat preview">
         <div className={styles.fullscreenTools}>
-          {template.brand === "velocity" ? (
-            <a href="https://www.google.com/maps" className={`secondary-button ${styles.mapsLink}`}>Back to Maps</a>
-          ) : null}
           <button type="button" className="secondary-button" onClick={() => fullscreen.current?.close()}>Exit full screen</button>
         </div>
         <PreviewPanel template={template} onAddLine={addPreviewLine} />
@@ -230,6 +227,14 @@ function PreviewPanel({ template, headingRef, onAddLine }: {
             <span>Preview</span>
           </div>
           <header className={chat.threadHeader}>
+            {template.brand === "velocity" ? (
+              <a href="https://www.google.com/maps" className={styles.mapsLink} referrerPolicy="no-referrer">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M10.5 3 5.5 8l5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                Back to Maps
+              </a>
+            ) : null}
             <div className={`${chat.avatar} ${chat.avatarSmall} ${styles.avatar}`} aria-hidden="true">
               {template.recipient.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase() || "?"}
             </div>
