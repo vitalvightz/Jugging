@@ -1,0 +1,15 @@
+.conversation { height: clamp(390px, 76dvh, 790px); }
+.notice { color: var(--text-primary); margin: 0; padding: 10px 12px; }
+.notice button { text-decoration: underline; }
+.entry { flex-shrink: 0; }
+.displayForm, .composer { padding: 10px; border-bottom: 1px solid var(--border-default); color: var(--text-primary); }
+.displayForm { overflow: auto; max-height: 45%; display: grid; gap: 8px; }
+.displayForm label { display: grid; gap: 4px; font-size: .85rem; }
+.displayForm input, .composer textarea {
+  min-width: 0; width: 100%; color: var(--text-primary); background: var(--bg-surface);
+  border: 1px solid var(--border-default); padding: 7px 9px; border-radius: 8px;
+}
+.composer { border-bottom: 0; border-top: 1px solid var(--border-default); display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: 8px; align-items: end; }
+.composer textarea { resize: none; }
+.composer button { color: #fff; background: #142c46; border: 1px solid #008c95; border-radius: 8px; padding: 9px 13px; }
+.composer button:disabled { opacity: .6; }

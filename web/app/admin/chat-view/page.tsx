@@ -1,5 +1,6 @@
-import { redirect } from "next/navigation";
+import { RequireAuth } from "@/components/auth-guard";
+import { VelocityLiveChat } from "@/components/velocity-live-chat";
 
 export default function Page() {
-  redirect("/admin/chat-preview");
+  return <RequireAuth adminOnly><VelocityLiveChat /></RequireAuth>;
 }
