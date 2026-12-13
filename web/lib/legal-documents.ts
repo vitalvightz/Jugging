@@ -12,15 +12,9 @@
 // docs/terms-of-use.md, and the Service providers and International transfers
 // paragraphs are compared verbatim.
 //
-// When either document changes, update the text here and bump the matching
-// version in api/compliance.py and web/lib/compliance.ts. Note which version:
-// TERMS_VERSION and HEALTH_CONSENT_VERSION gate acceptance, so bumping either
-// re-collects it from every athlete; PRIVACY_NOTICE_VERSION gates nothing and
-// is the one to bump when the notice is corrected.
-//
-// The remaining bracketed placeholder is real and intentional: no trading
-// address has been decided, and inventing one would be worse than showing it is
-// outstanding.
+// Versions are defined in shared/compliance-policy.json. TERMS_VERSION tracks
+// the Terms athletes agree to, so only bump it when fresh acceptance is needed.
+// PRIVACY_NOTICE_VERSION tracks notice revisions independently of consent.
 
 import { PRIVACY_NOTICE_VERSION, TERMS_VERSION } from "@/lib/compliance";
 
@@ -63,7 +57,7 @@ export const TERMS_OF_USE: LegalDocument = {
   version: TERMS_VERSION,
   effectiveDate: "19 August 2026",
   intro:
-    "These Terms govern use of UNLXCK, operated by Michael Okafor, a sole trader trading as Unlxck (“UNLXCK”, “we”, “us”), of London. By creating an account or using UNLXCK, you agree to these Terms. Our Privacy Notice explains how we use personal data. Health-data consent is requested separately and is not part of accepting these Terms.",
+    "These Terms apply when you use UNLXCK, our training and performance platform for combat athletes. By creating an account or using the platform, you agree to these Terms. Our Privacy Notice explains how we use personal data. Health-data consent is requested separately and is not part of accepting these Terms.",
   sections: [
     {
       heading: "Eligibility",
@@ -176,8 +170,11 @@ export const TERMS_OF_USE: LegalDocument = {
       ],
     },
     {
-      heading: "Contact",
-      paragraphs: ["Questions or complaints about these Terms can be sent to support@unlxck.com."],
+      heading: "Contact UNLXCK",
+      paragraphs: [
+        "For questions or complaints about these Terms, email support@unlxck.com.",
+        "UNLXCK is the trading name of Michael Okafor, based in London, who operates the platform.",
+      ],
     },
   ],
 };
@@ -186,17 +183,10 @@ export const PRIVACY_NOTICE: LegalDocument = {
   slug: "privacy-notice",
   title: "Privacy Notice",
   version: PRIVACY_NOTICE_VERSION,
-  lastUpdated: "2 November 2026",
+  lastUpdated: "13 December 2026",
   intro:
-    "UNLXCK uses personal data to create, adapt and deliver personalised training guidance. This notice explains what we use, why, who receives it and your rights.",
+    "At UNLXCK, we use your information to personalise your training, adapt your plan and support your progress. This notice explains how we use your data, who receives it and how you can exercise your rights.",
   sections: [
-    {
-      heading: "Who we are",
-      paragraphs: [
-        "UNLXCK is the controller of personal data used to provide the UNLXCK service. UNLXCK is operated by Michael Okafor, a sole trader trading as Unlxck, of London.",
-        "Privacy contact: support@unlxck.com",
-      ],
-    },
     {
       heading: "What we collect",
       bullets: [
@@ -241,7 +231,7 @@ export const PRIVACY_NOTICE: LegalDocument = {
         "UNLXCK uses software rules and AI-assisted processing to help generate and adapt training guidance from the information you provide. Relevant plan context may be sent to service providers supporting this processing.",
         "With health-data consent on, the notes you write after training (a sparring note, a manual session's takeaway or a completed session's notes) may be sent to OpenAI with that day's session types, exercise names and what you logged for them, to suggest one technique focus for your next matching session. Your name, email and profile details are not added, but the text of the note is sent (spacing tidied and cut to its first 600 characters). We screen notes for pain, injury, head-impact and other health language and do not send the ones we recognise, but no screen catches every wording, so please keep health details and other people's names out of these notes. A suggestion never changes your training load. Suggestions are stored separately from your notes, can be dismissed, and stop when you withdraw consent.",
         "These systems may change, restrict or withhold training guidance. We have assessed whether that is a decision based solely on automated processing with legal or similarly significant effects under Article 22 UK GDPR, and concluded it is not: it changes what training UNLXCK suggests to you, not your legal position or your access to anything comparable, and you remain free to train differently. We keep that assessment under review, and apply it more cautiously to athletes under 18.",
-        "If you think an automated adaptation has got something wrong, contact us using the privacy contact above and a person will look at it.",
+        "If you think an automated adaptation has got something wrong, reach us through the Contact UNLXCK section and a person will look at it.",
       ],
     },
     {
@@ -262,7 +252,7 @@ export const PRIVACY_NOTICE: LegalDocument = {
     {
       heading: "International transfers",
       paragraphs: [
-        "Some service providers may process limited data outside the UK. Where this creates a restricted transfer, we use approved safeguards, such as the UK Addendum to the Standard Contractual Clauses, and keep a record of the safeguard that applies. You can ask us for a copy of the safeguard we rely on using the privacy contact above.",
+        "Some service providers may process limited data outside the UK. Where this creates a restricted transfer, we use approved safeguards, such as the UK Addendum to the Standard Contractual Clauses, and keep a record of the safeguard that applies. You can ask us for a copy of the safeguard we rely on using the details in Contact UNLXCK.",
       ],
     },
     {
@@ -297,7 +287,7 @@ export const PRIVACY_NOTICE: LegalDocument = {
       ],
       paragraphs: [
         "The right to object applies to the processing we carry out under legitimate interests: security, abuse prevention, fault investigation and service improvement. Tell us and we will stop, unless we can show compelling grounds that override your interests. It does not cover what we have to process to provide the service under our agreement with you; for health information, withdraw your consent instead, which you can do at any time without giving a reason.",
-        "Requests can be made using the privacy contact above, or from Settings → Privacy. We may verify identity where reasonably necessary.",
+        "You can make a request using the details in Contact UNLXCK or from Settings → Privacy. We may verify identity where reasonably necessary.",
       ],
     },
     {
@@ -307,9 +297,10 @@ export const PRIVACY_NOTICE: LegalDocument = {
       ],
     },
     {
-      heading: "How to reach us",
+      heading: "Contact UNLXCK",
       paragraphs: [
-        "You can exercise any of these rights, or ask a question about this notice, using the privacy contact at the top of this page. In the app you can also review and change your health-data consent, and request account deletion, from Settings → Privacy.",
+        "To exercise your data rights or ask a question about this notice, email support@unlxck.com. In the app, you can also review or change your health-data consent and request account deletion from Settings → Privacy.",
+        "Michael Okafor, trading as UNLXCK and based in London, is the data controller for personal data processed through the platform.",
       ],
     },
     {

@@ -239,15 +239,21 @@ test("the notice publishes only retention periods UNLXCK actually enforces", () 
  * draft label (the proprietor's decision, 4 December 2026). A city alone may
  * not meet those rules; a full postal or service address would.
  */
-test("both documents name the proprietor and London, with no placeholder left", () => {
+test("both documents lead with UNLXCK and identify the proprietor in the contact section", () => {
   const published = everyDocumentText();
   assert.deepEqual(published.match(/\[[^\]]+\]/g) ?? [], [], "a bracketed placeholder is in the published copy");
 
-  assert.ok(TERMS_OF_USE.intro.includes("Michael Okafor, a sole trader trading as Unlxck"));
-  assert.ok(TERMS_OF_USE.intro.includes(", of London."));
-  assert.ok(allText(PRIVACY_NOTICE).includes("sole trader trading as Unlxck, of London."));
-
-  assert.ok(published.includes("support@unlxck.com"), "the real support email should be published");
+  assert.doesNotMatch(published, /sole trader/i);
+  for (const document of LEGAL_DOCUMENTS) {
+    assert.match(document.intro, /UNLXCK/);
+    assert.doesNotMatch(document.intro, /Michael Okafor/);
+    const contact = document.sections.find((section) => section.heading === "Contact UNLXCK");
+    const contactText = contact?.paragraphs?.join("\n") ?? "";
+    assert.match(contactText, /Michael Okafor/);
+    assert.match(contactText, /London/);
+    assert.match(contactText, /support@unlxck\.com/);
+    assert.match(contactText, document === TERMS_OF_USE ? /operates the platform/ : /data controller/);
+  }
   assert.ok(!published.includes("[ADD PRIVACY EMAIL BEFORE PUBLIC LAUNCH]"));
   assert.ok(!published.includes("[LEGAL/CONTACT EMAIL]"));
 });
@@ -294,7 +300,7 @@ test("each document carries its own version, and the Terms track acceptance", ()
 
 test("the Terms carry an effective date and the notice a revision date", () => {
   assert.equal(TERMS_OF_USE.effectiveDate, "19 August 2026");
-  assert.equal(PRIVACY_NOTICE.lastUpdated, "2 November 2026");
+  assert.equal(PRIVACY_NOTICE.lastUpdated, "13 December 2026");
   assert.equal(TERMS_OF_USE.lastUpdated, undefined);
 });
 

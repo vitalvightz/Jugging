@@ -1,13 +1,8 @@
 # UNLXCK Privacy Notice
 
-_Last updated: 2 November 2026_
+_Last updated: 13 December 2026_
 
-UNLXCK uses personal data to create, adapt and deliver personalised training guidance. This notice explains what we use, why, who receives it and your rights.
-
-## Who we are
-UNLXCK is the controller of personal data used to provide the UNLXCK service. UNLXCK is operated by **Michael Okafor**, a sole trader trading as Unlxck, of **London**.
-
-**Privacy contact:** support@unlxck.com
+At UNLXCK, we use your information to personalise your training, adapt your plan and support your progress. This notice explains how we use your data, who receives it and how you can exercise your rights.
 
 ## What we collect
 Depending on the features you use, this may include:
@@ -53,7 +48,7 @@ With health-data consent on, the notes you write after training (a sparring note
 
 These systems may change, restrict or withhold training guidance. We have assessed whether that is a decision based solely on automated processing with legal or similarly significant effects under Article 22 UK GDPR, and concluded it is not: it changes what training UNLXCK suggests to you, not your legal position or your access to anything comparable, and you remain free to train differently. We keep that assessment under review, and apply it more cautiously to athletes under 18.
 
-If you think an automated adaptation has got something wrong, contact us using the privacy contact above and a person will look at it.
+If you think an automated adaptation has got something wrong, reach us through the Contact UNLXCK section and a person will look at it.
 
 ## Service providers
 We use trusted service providers to run UNLXCK. We share only the information each one needs to provide its part of the service, and require appropriate data-protection safeguards from all of them.
@@ -67,7 +62,7 @@ We use trusted service providers to run UNLXCK. We share only the information ea
 - **Sentry:** error diagnostics, used to find and fix faults. Receives technical information about what went wrong. Injury, pain, readiness and similar information is filtered out before a report is sent, and UNLXCK does not record your screen or session.
 
 ## International transfers
-Some service providers may process limited data outside the UK. Where this creates a restricted transfer, we use approved safeguards, such as the UK Addendum to the Standard Contractual Clauses, and keep a record of the safeguard that applies. You can ask us for a copy of the safeguard we rely on using the privacy contact above.
+Some service providers may process limited data outside the UK. Where this creates a restricted transfer, we use approved safeguards, such as the UK Addendum to the Standard Contractual Clauses, and keep a record of the safeguard that applies. You can ask us for a copy of the safeguard we rely on using the details in Contact UNLXCK.
 
 ## YouTube demonstration videos
 Some exercises include a demonstration video from YouTube, which UNLXCK shows using the YouTube API Services. An exercise with a video shows a preview image loaded from YouTube's servers. The YouTube player itself loads only when you tap play, in YouTube's privacy-enhanced mode.
@@ -99,13 +94,15 @@ Depending on the processing, you may have rights to:
 
 **Right to object:** the right to object applies to the processing we carry out under legitimate interests: security, abuse prevention, fault investigation and service improvement. Tell us and we will stop, unless we can show compelling grounds that override your interests. It does not cover what we have to process to provide the service under our agreement with you; for health information, withdraw your consent instead, which you can do at any time without giving a reason.
 
-Requests can be made using the privacy contact above or from **Settings → Privacy**. We may verify identity where reasonably necessary.
+You can make a request using the details in Contact UNLXCK or from Settings → Privacy. We may verify identity where reasonably necessary.
 
 ## Users under 18
 Under-18 accounts receive additional privacy and safety safeguards. UNLXCK does not provide aggressive weight-cut, dehydration or water-cut guidance to athletes under 18.
 
-## How to reach us
-You can exercise your data rights or ask a question about this notice using the privacy contact above. In the app, you can also review or change your health-data consent and request account deletion from **Settings → Privacy**.
+## Contact UNLXCK
+To exercise your data rights or ask a question about this notice, email support@unlxck.com. In the app, you can also review or change your health-data consent and request account deletion from Settings → Privacy.
+
+Michael Okafor, trading as UNLXCK and based in London, is the data controller for personal data processed through the platform.
 
 ## Complaints
 Please contact UNLXCK first if you have a privacy concern. You also have the right to complain to the UK Information Commissioner's Office (ICO).

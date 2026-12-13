@@ -1,7 +1,7 @@
 # UNLXCK Terms of Use
 
 ## 1. About these Terms
-These Terms govern use of UNLXCK, operated by **Michael Okafor**, a sole trader trading as Unlxck ("UNLXCK", "we", "us"), of **London**. By creating an account or using UNLXCK, you agree to these Terms. Our Privacy Notice explains how we use personal data. Health-data consent is requested separately and is not part of accepting these Terms.
+These Terms apply when you use UNLXCK, our training and performance platform for combat athletes. By creating an account or using the platform, you agree to these Terms. Our Privacy Notice explains how we use personal data. Health-data consent is requested separately and is not part of accepting these Terms.
 
 ## 2. Eligibility
 UNLXCK is intended for users aged **13 or over**. Users must provide accurate age information. Additional privacy and safety protections apply to users under 18. UNLXCK does not currently support accounts for children under 13.
@@ -70,8 +70,10 @@ We may update these Terms as the service or law changes. Where a change material
 ## 17. Law and disputes
 These Terms are governed by the laws of England and Wales, subject to any mandatory consumer protections that apply where you live. Nothing in these Terms removes rights you have under applicable consumer law.
 
-## 18. Contact
-Questions or complaints about these Terms can be sent to **support@unlxck.com**.
+## 18. Contact UNLXCK
+For questions or complaints about these Terms, email support@unlxck.com.
+
+UNLXCK is the trading name of Michael Okafor, based in London, who operates the platform.
 
 **Version:** 0.1-pre-launch
 **Effective date:** 19 August 2026
