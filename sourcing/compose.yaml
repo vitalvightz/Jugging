@@ -1,0 +1,28 @@
+# Separate compose project: shares nothing with unlxck-outreach, unlxck-instagram or unlxck-backend
+# except read-only views of discovery's athletes.db (candidates) and the sender's journal (duplicates).
+# Deploy dir (e.g. ~/unlxck-sourcing): compose.yaml, config.toml, data/ and .env with NOTION_TOKEN,
+# OPENAI_API_KEY, DEPLOY_UID, DEPLOY_GID, OUTREACH_DATA, INSTAGRAM_DIR (optional IG_GRAPH_TOKEN, IG_USER_ID)
+name: unlxck-sourcing
+
+services:
+  sourcing:
+    image: unlxck-sourcing:1.0
+    user: "${DEPLOY_UID:?}:${DEPLOY_GID:?}"
+    env_file: .env
+    read_only: true
+    tmpfs: ["/tmp:size=32m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 64
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ./data:/data                                                   # sourcing.db, sourcing.lock, reports/
+      - ./config.toml:/app/sourcing/config.toml:ro
+      - ${OUTREACH_DATA:?}/journal.db:/outreach-data/journal.db:ro     # e.g. ~/unlxck-outreach/data
+      - ${INSTAGRAM_DIR:?}/athletes.db:/discovery/athletes.db:ro       # e.g. ~/unlxck-instagram
+    # One-off only (no restart): run by cron, e.g.
+    #   15 6 * * * cd ~/unlxck-sourcing && docker compose run --rm sourcing run --write >> data/cron.log 2>&1
+    command: ["status"]
