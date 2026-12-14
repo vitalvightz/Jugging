@@ -541,8 +541,13 @@ def test_unavailable_page_dedupe_does_not_block_live_research(config, tmp_path, 
     first = campaign.run_campaign(s, known, io.StringIO(), 1, False)
     assert first["qualified"] == 0 and sum(first["found"].values()) == 1
     assert campaign.run_campaign(s, known, io.StringIO(), 1, False)["duplicates"] == 1
-    assert campaign.run_campaign(s, known, io.StringIO(), 1, True)["duplicates"] == 0
-    assert not created
+    assert campaign.run_campaign(s, known, io.StringIO(), 1, True)["written"] == 1
+    props = created[0][1]
+    assert props["Status"]["select"]["name"] == "Review"
+    assert props["Commercial Score"]["number"] is None
+    assert "Draft DM" not in props and "Instagram" not in props
+    assert "page unavailable" in props["Notes"]["rich_text"][0]["text"]["content"]
+    assert campaign.run_campaign(s, known, io.StringIO(), 1, True)["written"] == 0
 
 
 def test_partner_intent_outranks_institution_with_both_scores():
@@ -768,3 +773,26 @@ def test_web_contact_without_instagram_matches_ig_full_name(config, tmp_path):
     result = s.run(True, rows.append)
     assert result["qualified"]["coach"] == 0
     assert all(source != "coaches" for source, _ in created)
+
+
+def test_import_promising_and_research(config, tmp_path):
+    from sourcing.campaign import import_review
+
+    s, db, created, _, bodies = make(config, tmp_path)
+    row = dict(verdict="research", url="https://example.org/staff", fit={},
+               contacts={}, missing=["professional contact"], evidence="Public search snippet")
+    rows = [dict(row, name="Test Coach", role="Boxing coach"),
+            dict(row, name="Test Director", role="Federation director"),
+            dict(row, name="Disqualified Lead", verdict="disqualified")]
+    report = tmp_path / "campaign-20261210-080000.jsonl"
+    report.write_text("\n".join(map(json.dumps, rows)))
+
+    def run(write):
+        return list(import_review(s, Known(s.notion, config, db, NOW.date()), tmp_path, write))
+
+    assert {r["queue"] for r in run(True)} == {"promising", "research"}
+    assert not created
+    config["dry_run"] = False
+    assert len(run(True)) == 2 and not run(True)
+    assert all(p["Status"]["select"]["name"] == "Review" for _, p in created)
+    assert not bodies

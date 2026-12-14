@@ -58,7 +58,7 @@ tokens. The reported counts cover attempts and do not guarantee unique or qualif
 
 Use `python -m sourcing.run replay` to rescore the last 30 days of dry-run reports without network
 access or writes. Each output row is a sighting. Deduplicate by identity when measuring yield.
-The promising queue is a report label for follow-up, never an outreach instruction. Earlier reports
+Promising and Research web campaign leads go to Notion Review on live writes. Earlier reports
 without a live flag are dry-run only. Dry and live history are separate. Recent evidence can supplement
 commercial signals only with an exact Instagram handle and compatible name. It cannot supply role,
 contact, roster or age. Check attached historical URLs for changes. A priced plan with a free trial
@@ -70,8 +70,8 @@ indexes only. The reader skips redirects, non-HTML responses and inaccessible pa
 can reduce yield. Review identity, contact ownership and role attribution, especially on staff lists.
 
 Both scores are reported. The person's role determines which threshold applies. Verified intent
-takes precedence over job title when drafting. New web records require a named coach or partner,
-supporting quotes, qualification and a professional contact. A shared email or exact name can
+takes precedence over job title when drafting. A qualified web lead needs supporting quotes and a
+professional contact. Review can hold incomplete leads, including leads with no score or contact. A shared email or exact name can
 suppress different people. Changed names with no shared identifiers can still slip through.
 Previously checked unqualified name/page pairs are held for the configured research interval.
 Campaign dry runs require explicit import. Live inserts are tracked by name, Instagram, email and LinkedIn.
@@ -85,7 +85,7 @@ to share the lock and monthly budget. Do not schedule a second full coach target
 
 ### Saved leads
 
-* `python -m sourcing.run import-review` previews deduplicated qualified leads from the last 30 days
+* `python -m sourcing.run import-review` previews deduplicated Qualified, Promising and Research leads from the last 30 days
   of dry-run reports against the live CRM and sender history. It makes no AI calls. Add `--write`
   with `dry_run = false` to create new rows using the same 30-point rule. Existing records stay unchanged.
 * `python -m sourcing.run recover-contacts --limit 2` optionally uses the search budget for up to two
@@ -118,7 +118,7 @@ remain visible in this report. Web results never enter the sender, Notion or cac
 
 * Relevant coaches can enter Review with a verified role and combat evidence, even at zero points.
   Small or unknown rosters, missing prices and unproven buying authority do not block Review.
-  Keep kids-only and recreational-only exclusions. Web leads still need a professional contact.
+  Keep kids-only and recreational-only exclusions. Web leads require a professional contact to qualify.
   Points are paid offer 20, 10+ competitors 20, remote or hybrid 15, authority 15, tracking 10,
   demand or growth 10 and elite competitors 10.
 * Partners worldwide need a relevant combat role.

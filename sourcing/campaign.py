@@ -1,4 +1,4 @@
-"""Source named decision makers. Use page-backed contacts for CRM writes."""
+"""Source named decision makers. Save unresolved prospects for CRM review."""
 import copy
 import http.client
 import json
@@ -43,6 +43,7 @@ with their own role and public contact on the cited page. Return individual deci
 coaching, membership or business pages with a named contact and public professional links.
 Use LinkedIn only as a public index. Prioritise people who can implement athlete programmes.
 Do not invent a software relationship merely because a provider is in the search query."""
+CRM_QUEUES = ("qualified", "promising", "research")
 FIELDS = ("business_email", "instagram", "linkedin", "organisation")
 SCHEMA = copy.deepcopy(research.SCHEMA)
 ITEM = SCHEMA["properties"]["profiles"]["items"]
@@ -303,7 +304,7 @@ def run_campaign(service, known, out, limit, write):
                        (research.norm(row["name"]), row["url"].split("#")[0], int(live), day.isoformat()))
         if row["queue"] in ("promising", "research"):
             row["coach_status"] = "Review"
-        if live and row["queue"] in ("qualified", "promising", "research") and summary["written"] < service.config["targets"]["coach"]:
+        if live and row["queue"] in CRM_QUEUES and summary["written"] < service.config["targets"]["coach"]:
             page_id = service.write_web(row)
             if page_id:
                 db.executemany("INSERT OR IGNORE INTO campaign_written VALUES (?,?)",
@@ -321,10 +322,11 @@ def run_campaign(service, known, out, limit, write):
 
 def saved_candidates(known, reports_dir, day, queue):
     seen = {"name:" + name for name in known.names} | {"ig:" + h for h in known.handles} | known.contacts
+    queues = CRM_QUEUES if queue == "review" else (queue,)
     rows = (r for r in history.replay(reports_dir, day)
-            if (r["queue"] in ("qualified", "promising", "research") if queue == "review" else r["queue"] == queue and (queue != "promising" or not r["contacts"])))
-    for row in sorted(rows, key=lambda r: (r["fit"].get("tier") == "priority",
-                                          r["fit"].get("score", 0)), reverse=True):
+            if r["queue"] in queues and (queue != "promising" or not r["contacts"]))
+    for row in sorted(rows, key=lambda r: (r["queue"] == "qualified", r["fit"].get("tier") == "priority",
+                                          r["fit"].get("score") or 0), reverse=True):
         keys = identities(row)
         if not keys & seen:
             seen.update(keys)
