@@ -204,7 +204,7 @@ def test_quotes_must_be_in_the_bio_and_sop_limits_apply(config):
                            NOW.date())[:2] == ("insufficient", ["competitive"])
     coach = answer("c", "coach", "coach", evidence=[ev("Boxing coach", "role")])
     for bio in ("Boxing coach, London", "Boxing coach, London | U16 squad"):
-        assert research.decide(coach, {**profile, "bio": bio}, config, NOW.date())[0] == "insufficient", bio
+        assert research.decide(coach, {**profile, "bio": bio}, config, NOW.date())[0] == "qualified", bio
     # Disqualifiers win over missing evidence, so they aren't rechecked every 30 days.
     junior = {**fake, "disqualifier": "under_18"}
     assert research.decide(junior, profile, config, NOW.date())[:2] == ("disqualified", ["under_18"])
@@ -397,7 +397,7 @@ def test_pathway_report_routing(config):
     routed = research.route_coach(a, profile)
     verdict, _, evidence = research.decide(routed, profile, config, NOW.date())
     fit = research.assess(routed, evidence)
-    assert (verdict, fit["lane"], fit["tier"], fit["score"]) == ("insufficient", "partner", "research", 20)
+    assert (verdict, fit["lane"], fit["tier"], fit["score"]) == ("qualified", "partner", "qualified", 20)
     assert research.route_coach(a, {"bio": "England Boxing Affiliated 🥊\nAmateur boxing pathway"}) == a
     assert research.route_coach(a, {"bio": "Former GB boxing coach"}) == a
 
@@ -596,14 +596,14 @@ def test_qualification_boundaries_and_negative_signals():
     a = answer("example", "coach", "coach")
     base = [ev("Boxing coach", "role"), ev("$60 per week", "paid")]
     remote = base + [ev("Online coaching", "remote")]
-    assert research.assess(a, remote)["tier"] == "research"
+    assert research.assess(a, remote)["tier"] == "qualified"
     fit = research.assess(a, remote + [ev("We track key performance metrics", "tracking")])
     assert fit["tier"] == "qualified" and fit["score"] == 45
     software = base + [ev("Delivered through TrainHeroic", "software")]
     assert research.assess(a, software)["tier"] == "qualified"
-    assert research.assess(a, software + [ev("3 fighters", "roster")])["gaps"] == ["small roster"]
-    assert research.assess(a, base + [ev("No longer using TrainHeroic", "software")])["gaps"]
-    assert research.assess(a, [ev("Boxing coach", "role")])["tier"] == "exclude"
+    assert research.assess(a, software + [ev("3 fighters", "roster")])["gaps"] == []
+    assert "software" not in research.assess(a, base + [ev("No longer using TrainHeroic", "software")])["signals"]
+    assert research.assess(a, [ev("Boxing coach", "role")])["tier"] == "qualified"
 
 
 def test_national_context_kept_for_research_only(config):
@@ -651,7 +651,7 @@ def test_paid_trials(offer, expected):
     fit = research.assess(a, [ev("Boxing coach", "role"), ev(offer, "paid"),
                               ev("Delivered through TrainHeroic", "software")])
     assert ("paid" in fit["signals"]) is expected
-    assert (fit["tier"] == "qualified") is expected
+    assert fit["tier"] == "qualified"
 
 
 def test_history_requires_matching_handle_and_name_and_fresh_evidence():
@@ -670,11 +670,13 @@ def test_history_requires_matching_handle_and_name_and_fresh_evidence():
     merged = rescore(current, memory, day)
     assert queue(merged) == "qualified" and merged["fit"]["roster"] is None
     assert merged["evidence"][-1]["url"] == row["url"]
-    for change in (dict(name="Other Jones"), dict(handle="different"), dict(contacts={}),
-                   dict(evidence=[ev("Boxing coach", "role"), ev("Now free", "paid")]),
-                   dict(verdict="disqualified")):
-        assert rescore(dict(current, **change), memory, day)["verdict"] != "qualified"
-    assert rescore(current, memory, day + timedelta(days=31))["verdict"] != "qualified"
+    for change in (dict(name="Other Jones"), dict(handle="different"), dict(contacts={})):
+        assert "paid" not in rescore(dict(current, **change), memory, day)["fit"]["signals"]
+    free = dict(current, evidence=[ev("Boxing coach", "role"), ev("Now free", "paid")])
+    assert "paid" not in rescore(free, memory, day)["fit"]["signals"]
+    assert rescore(dict(current, contacts={}), memory, day)["verdict"] != "qualified"
+    assert rescore(dict(current, verdict="disqualified"), memory, day)["verdict"] == "disqualified"
+    assert "paid" not in rescore(current, memory, day + timedelta(days=31))["fit"]["signals"]
 
 
 def test_first_pass_searches_every_segment_before_followups(config, tmp_path, monkeypatch):

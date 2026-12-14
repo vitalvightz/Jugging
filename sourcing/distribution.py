@@ -140,30 +140,12 @@ def assess(answer, evidence):
     lane = "partner" if partner else "customer"
     score = scores[lane]
     missing = []
-    roles = " ".join(e["quote"] for e in evidence if e["supports"] == "role")
+    # Scores order the queue. A supported role and sport are enough to review.
+    if not any(e["supports"] == "role" for e in evidence):
+        missing.append("role")
     if not any(COMBAT.search(e["quote"]) for e in evidence if e["supports"] in ("role", "combat", "adult_team", "elite")):
         missing.append("combat proof")
-    if partner:
-        if not re.search(PARTNER_ROLES[role], roles, re.I):
-            missing.append("partner role")
-        if not {"network", "pilot"} & signals:
-            missing.append("network or authority")
-    else:
-        if "adult_team" not in signals and "paid" not in signals and "elite" not in signals:
-            missing.append("adult competitors")
-        if count and count < 5:
-            missing.append("small roster")
-        if count < 10 and "paid" not in signals:
-            missing.append("commercial offer or 10+ competitors")
-    software_buyer = not partner and {"paid", "software"} <= signals
-    if score < 45 and not software_buyer:
-        missing.append("score below 45")
-    if not missing:
-        tier = "priority" if score >= 70 else "qualified"
-    else:
-        tier = "research" if score >= 25 or signals & {"software", "paid", "elite"} else "exclude"
-    if partner and missing and "partner role" not in missing and "combat proof" not in missing:
-        tier = "research"
+    tier = "research" if missing else "priority" if score >= 70 else "qualified"
     sport = answer["sport"]
     intent = next((k for k in ("limited", "software", "pdf", "growth") if k in signals), None)
     route = intent or (role if partner else None)

@@ -97,19 +97,16 @@ Check identity, current position, reach and who can approve a pilot before outre
 deduplicated within the run and against CRM names, not across web reports. Leads without Instagram
 remain visible in this report. Web results never enter the sender, Notion or cached promotion queue.
 
-* Customers need combat evidence. A paid programme or elite experience allows an unknown adult roster. Prefer 10–50 active competitors. A known
-  roster under five fails. Five to nine or unknown requires a paid offer. Never count gym members,
-  followers or career totals. Competitive amateur squads can qualify. Kids-only programmes cannot.
+* Relevant coaches can enter Review with a verified role and combat evidence, even at zero points.
+  Small or unknown rosters, missing prices and unproven buying authority do not block Review.
+  Keep kids-only and recreational-only exclusions. Web leads still need a professional contact.
   Points are paid offer 20, 10+ competitors 20, remote or hybrid 15, authority 15, tracking 10,
   demand or growth 10 and elite competitors 10.
-* Partners worldwide need a combat role and evidence of network reach or trial authority.
+* Partners worldwide need a relevant combat role.
   Points are multi-club reach 25, trial authority 25, development 20, competition network 15,
   partnerships 10 and public contact 5.
-* After mandatory checks, 70+ is priority and 45–69 qualifies. A paid offer plus verified software
-  use also qualifies below 45. Research 25–44 and retain earlier buying or elite signals for review.
-  Exclude remaining leads below 25
-  from outreach. Missing proof earns zero. The normal recheck schedule still applies. Read the verdict
-  first, as private, inactive or otherwise disqualified accounts can still have high raw scores.
+* Scores rank prospects. 70+ marks priority. There is no minimum score for Review.
+  Existing sport, geography, duplicate and activity checks still apply.
 * Use the strongest supported angle first. Capacity, existing software, PDFs and expansion
   precede partner role, large squads, coaching model, team type and sport. Use a short question or a sample week.
   No fabricated praise, savings, scarcity or pressure to book a call. Keep warm replies personal.
