@@ -24,6 +24,7 @@ from pathlib import Path
 from outreach.notion import Notion, sync, text
 
 from . import research
+from .campaign import contact_keys, identities, run_campaign
 from .distribution import assess, draft
 from .instagram import Graph, candidates, handle_from_url, read_only
 from .llm import BudgetExceeded, Incomplete, Ledger, OpenAI
@@ -33,6 +34,9 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS prospects(
   handle TEXT PRIMARY KEY, type TEXT, name TEXT, verdict TEXT NOT NULL, missing TEXT, data TEXT,
   source TEXT, dry_run INTEGER NOT NULL, page_id TEXT, checked_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS campaign_checked(
+  name TEXT, url TEXT, live INTEGER, checked TEXT, PRIMARY KEY(name,url,live));
+CREATE TABLE IF NOT EXISTS campaign_written(identity TEXT PRIMARY KEY, page_id TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS spend(at TEXT NOT NULL, kind TEXT NOT NULL, usd REAL NOT NULL, detail TEXT);
 CREATE TABLE IF NOT EXISTS runs(started TEXT, finished TEXT, dry_run INTEGER, summary TEXT);
 """
@@ -55,17 +59,26 @@ class Known:
 
     def __init__(self, notion, config, db, today):
         self.config, self.db, self.today = config, db, today
-        self.handles, self.names = {}, set()
+        self.handles, self.names, self.contacts = {}, set(), set()
         for page in notion.query(config["notion"]["coaches"]):
             p = page["properties"]
             if h := handle_from_url(text(p, "Instagram")):
                 self.handles[h] = f"Coaches CRM ({text(p, 'Status') or 'no status'})"
             self.names.add(research.norm(text(p, "Coach / Gym")))
+            self.contacts.update(contact_keys(text(p, "Notes") or ""))
         for page in notion.query(config["notion"]["athletes"]):
             p = page["properties"]
             if h := (sync.outreach_handle(p) or "").lower():
                 self.handles.setdefault(h, "athlete CRM")
             self.names.add(research.norm(text(p, "Candidate")))
+            self.contacts.update(contact_keys(text(p, "Notes") or ""))
+        for key, in db.execute("SELECT identity FROM campaign_written"):
+            if key.startswith("ig:"):
+                self.handles[key[3:]] = "campaign"
+            elif key.startswith("name:"):
+                self.names.add(key[5:])
+            else:
+                self.contacts.add(key)
         self.names.discard("")
         journal = Path(config["paths"]["outreach_journal"])
         if journal.exists():
@@ -112,10 +125,13 @@ def coach_props(config, p, evidence, profile, today):
     fit = assess(p, evidence)
     summary = (f"{fit['lane']} | {fit['score']}/100 {fit['tier']} | DM {fit['route']} | CTA {fit['cta'] or 'n/a'} | "
                f"roster {fit['roster'] or 'unknown'} | {', '.join(fit['signals'])}\n")
+    summary += (f"Commercial {fit['scores']['customer']}/100 | Distribution {fit['scores']['partner']}/100"
+                f" | Authority {fit['authority']}\n")
     props = {"Coach / Gym": {"title": [{"text": {"content": p["name"][:200]}}]},
              "Instagram": {"url": f"https://www.instagram.com/{p['handle']}/"},
              "Status": {"select": {"name": config["coach"]["new_status"]}},
              "Draft DM": rich(draft(fit)),
+             "Personalised DM Angle": rich(fit["route"]),
              "Notes": rich(summary + research.notes(evidence, profile, today))}
     if p["sport"] in config["coach"]["sports"]:
         props["Sport"] = {"select": {"name": p["sport"]}}
@@ -164,7 +180,35 @@ class Sourcer:
                                   {"property": "Verified Profile URL", "url": {"contains": handle}})
         return any((sync.outreach_handle(p["properties"]) or "").lower() == handle for p in pages)
 
+    def write_web(self, row):
+        # Refresh both CRMs before creating a page. No update or send path.
+        current = Known(self.notion, self.config, self.db, self.clock().date())
+        if (row.get("handle") in current.handles or research.norm(row["name"]) in current.names
+                or identities(row) & current.contacts):
+            return None
+        fit, scores = row["fit"], row["fit"]["scores"]
+        notes = [f"{fit['lane']} | {fit['tier']} | {row['segment']} | CTA {fit['cta'] or 'n/a'}",
+                 f"Commercial {scores['customer']}/100 | Distribution {scores['partner']}/100",
+                 f"Authority {fit['authority']} | Competitive roster {fit['roster'] or 'unknown'}",
+                 row["role"], row.get("organisation", ""), ", ".join(fit["signals"])]
+        notes.extend(f"{k}: {v}" for k, v in row["contacts"].items())
+        notes.append(row["url"])
+        notes.extend(f"{e['supports']}: {e['quote'][:140]}" for e in row["evidence"])
+        if row.get("discovery_url"):
+            notes.append(row["discovery_url"])
+        props = {"Coach / Gym": {"title": [{"text": {"content": row["name"][:200]}}]},
+                 "Status": {"select": {"name": "Review"}}, "Sport": {"select": {"name": row["sport"]}},
+                 "Personalised DM Angle": rich(fit["route"]), "Draft DM": rich(row["draft"]),
+                 "Notes": rich("\n".join(notes))}
+        if row.get("handle"):
+            props["Instagram"] = {"url": f"https://www.instagram.com/{row['handle']}/"}
+        return self.create("coaches", props)["id"]
+
     def write(self, kind, p, evidence, profile):
+        if kind == "coach" and self.db.execute(
+                "SELECT 1 FROM campaign_written WHERE identity IN (?, ?)",
+                ("name:" + research.norm(p["name"]), "ig:" + p["handle"])).fetchone():
+            return None
         if self.in_notion(kind, p["handle"]):
             return None
         today = self.clock().date()
@@ -205,9 +249,9 @@ class Sourcer:
             verdict, missing, evidence = research.decide(a, profile, self.config, today)
             kind = a["type"] if a["type"] in ("coach", "athlete") else "neither"
             fit = assess({**a, "handle": profile["handle"]}, evidence) if kind == "coach" else None
-            reviewed.append((fit["score"] if fit else 0, profile, a, kind, verdict, missing, evidence, fit))
+            reviewed.append(((bool(fit["intent"]), fit["score"]) if fit else (False, 0), profile, a, kind, verdict, missing, evidence, fit))
         # Allocate the last available coach slots to the strongest leads in this batch.
-        for _, profile, a, kind, verdict, missing, evidence, fit in sorted(reviewed, key=lambda row: -row[0]):
+        for _, profile, a, kind, verdict, missing, evidence, fit in sorted(reviewed, key=lambda row: row[0], reverse=True):
             p = {**a, "handle": profile["handle"], "name": a.get("name") or profile.get("name") or profile["handle"]}
             page_id = None
             if verdict == "qualified" and found[kind] < self.config["targets"][kind]:
@@ -321,6 +365,9 @@ def main(argv=None):
     web.add_argument("--limit", type=int, default=7)
     web.add_argument("--sport", default="boxing")
     web.add_argument("--market", default="UK")
+    campaign = sub.add_parser("campaign")
+    campaign.add_argument("--limit", type=int, default=25)
+    campaign.add_argument("--write", action="store_true")
     args = parser.parse_args(argv)
 
     config = load_config()
@@ -340,6 +387,14 @@ def main(argv=None):
                           "verdicts": {f"{r['type']}:{r['verdict']}": r["n"] for r in db.execute(
                               "SELECT type, verdict, COUNT(*) n FROM prospects GROUP BY type, verdict")}},
                          indent=2))
+        return
+    if args.cmd == "campaign":
+        path = data / "reports" / f"campaign-{datetime.now(timezone.utc):%Y%m%d-%H%M%S}.jsonl"
+        print(f"report: {path}", flush=True)
+        with path.open("x") as out:
+            service = Sourcer(config, db, Notion(), OpenAI(config, ledger), Graph())
+            known = Known(service.notion, config, db, service.clock().date())
+            print(json.dumps(run_campaign(service, known, out, args.limit, args.write), indent=2))
         return
     if args.cmd == "web":
         from .web import discover

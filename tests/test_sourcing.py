@@ -387,7 +387,7 @@ def test_cta_split_is_stable_and_only_changes_the_close():
             msg = draft(dict(fit, route=route, cta=key))
             assert msg.count("?") == 1 and msg.endswith(close)
     partner = research.assess(dict(a, role="national"), [ev("limited spaces", "limited")])
-    assert partner["cta"] is None and "Between national camps".lower() in draft(partner)
+    assert partner["cta"] is None and "spaces fill up" in draft(partner)
 
 
 def test_pathway_report_routing(config):
@@ -446,3 +446,110 @@ def test_web_roles_and_evidence():
     assert lead["role"] == "Director" and lead["evidence"] == "oversees three clubs"
     lead = clean_lead(dict(row, source="online", evidence="Paid programmes https://example.org"))
     assert lead["lane"] == "customer" and lead["evidence"] == "Paid programmes"
+
+
+def test_campaign_mix_and_rotation():
+    from collections import Counter
+    from datetime import timedelta
+    from sourcing.campaign import plan, SOFTWARE, PARTNERS, SPORTS, COMMERCIAL
+    day = NOW.date()
+    counts = Counter()
+    for segment, amount, *_ in plan(day, 100):
+        counts[segment] += amount
+    assert counts == dict(strength=25, online=20, federation=25, team=15, education=10, management=5)
+    month = [row for d in range(30) for row in plan(day + timedelta(days=d), 25)]
+    assert {row[2] for row in month} == set(PARTNERS + COMMERCIAL)
+    assert {row[3] for row in month} == set(SPORTS)
+    assert all(any(tool in row[4] for row in month) for tool in SOFTWARE)
+    assert sum(r[1] for r in plan(day, 25)) == 25
+
+
+def test_campaign_contact_proof_review_and_dedup(config, tmp_path, monkeypatch):
+    import io
+    from sourcing import campaign
+    from sourcing.run import Known
+    from outreach.notion import text
+    person = dict(luna_answers()["profiles"][0], name="Dave Smith", business_email="coach@example.org",
+                  instagram="https://instagram.com/nonexistent", linkedin=None, organisation="Iron Fist ABC")
+    person["evidence"].extend([ev("coach@example.org", "contact"), ev("Using CoachLogik", "software")])
+    s, db, created, _, _ = make(config, tmp_path, payload={"profiles": [person]})
+    lead = dict(name="Dave Smith", url="https://example.org/staff", role="head coach", lane="customer")
+    page = "Dave Smith " + PROFILES[0][1]
+    row = campaign.qualify(s.llm, lead, page + " othercoach@example.org")
+    assert not row["contacts"] and not row["draft"] and "professional contact" in row["missing"]
+    assert row["fit"]["intent"] is None
+    monkeypatch.setattr(campaign.web, "search", lambda *_: iter([lead]))
+    monkeypatch.setattr(campaign, "read_page", lambda url: page + " coach@example.org Using CoachLogik")
+    def run(write):
+        report = io.StringIO()
+        stats = campaign.run_campaign(s, Known(s.notion, config, db, NOW.date()), report, 25, write)
+        return stats, [json.loads(line) for line in report.getvalue().splitlines()]
+    stats, rows = run(True)
+    assert not stats["live"] and not created and len(rows) == 1
+    assert rows[0]["fit"]["scores"] == dict(customer=80, partner=5)
+    assert rows[0]["fit"]["route"] == "software"
+    config["dry_run"] = False
+    assert run(False)[0]["written"] == 0
+    assert run(True)[0]["written"] == 1
+    props = created[0][1]
+    assert "Instagram" not in props and text(props, "Status") == "Review"
+    assert "coach@example.org" in text(props, "Notes") and lead["url"] in text(props, "Notes")
+    assert text(props, "Draft DM") == rows[0]["draft"]
+    assert run(True)[0]["written"] == 0 and len(created) == 1
+    assert s.write("coach", person, [], {}) is None
+
+
+def test_campaign_rejects_duplicate_contact_and_stops_at_cap(config, tmp_path, monkeypatch):
+    import io
+    from sourcing import campaign
+    from sourcing.run import Known, rich
+    page = coach_page("already")
+    page["properties"]["Notes"] = rich("Contact: coach@example.org")
+    person = dict(luna_answers()["profiles"][0], name="Dave Smith", business_email="coach@example.org",
+                  instagram=None, linkedin=None, organisation=None)
+    s, db, created, _, _ = make(config, tmp_path, notion=FakeNotion([page]), payload={"profiles": [person]})
+    known = Known(s.notion, config, db, NOW.date())
+    s.llm.ledger.cap = 0.001
+    assert campaign.run_campaign(s, known, io.StringIO(), 1, False)["stopped_by_budget"]
+    s.llm.ledger.cap = 25
+    monkeypatch.setattr(campaign.web, "search", lambda *_: iter([dict(name="Dave Smith", url="https://example.org")]))
+    monkeypatch.setattr(campaign, "read_page", lambda _: "Dave Smith coach@example.org " + PROFILES[0][1])
+    assert campaign.run_campaign(s, known, io.StringIO(), 1, False)["duplicates"] == 1
+    assert not created
+
+
+def test_public_page_excludes_social_private_and_scripts(monkeypatch):
+    from sourcing import pages
+    monkeypatch.setattr(pages.socket, "gethostbyname", lambda _: "127.0.0.1")
+    for url in ("https://example.org/", "http://example.org/", "https://uk.linkedin.com/in/example",
+                "https://user@example.org", "https://example.org:8080/"):
+        assert not pages.read_page(url)
+    parser = pages.PublicText()
+    parser.feed('<script>secret</script><a href="mailto:coach@example.org">coach</a>')
+    assert parser.parts == ["coach@example.org", "coach"]
+
+
+def test_unavailable_page_dedupe_does_not_block_live_research(config, tmp_path, monkeypatch):
+    import io
+    from sourcing import campaign
+    from sourcing.run import Known
+    s, db, created, _, _ = make(config, tmp_path)
+    known = Known(s.notion, config, db, NOW.date())
+    monkeypatch.setattr(campaign.web, "search", lambda *_: iter([dict(name="Dave Smith", url="https://example.org")]))
+    monkeypatch.setattr(campaign, "read_page", lambda _: "")
+    config["dry_run"] = False
+    first = campaign.run_campaign(s, known, io.StringIO(), 1, False)
+    assert first["qualified"] == 0 and sum(first["found"].values()) == 1
+    assert campaign.run_campaign(s, known, io.StringIO(), 1, False)["duplicates"] == 1
+    assert campaign.run_campaign(s, known, io.StringIO(), 1, True)["duplicates"] == 0
+    assert not created
+
+
+def test_partner_intent_outranks_institution_with_both_scores():
+    from sourcing.distribution import draft
+    a = answer("director", "coach", "national")
+    evidence = [ev("National team head coach for boxing", "role"), ev("national team", "circuit"),
+                ev("head coach", "authority"), ev("Using CoachLogik", "software"), ev("10 clubs", "network")]
+    fit = research.assess(a, evidence)
+    assert fit["scores"] == dict(customer=25, partner=40)
+    assert fit["route"] == "software" and "current software" in draft(fit)

@@ -43,10 +43,10 @@ def searches(report, sport, market):
         yield channel, f"{market} {sport} {query}", None
 
 
-def search(client, query):
+def search(client, query, extra=""):
     # Reserve one search and a full GPT-6 Luna context at standard rates, including output.
     client.ledger.check(0.12)
-    response = client.post({"model": client.config["model"], "store": False, "instructions": INSTRUCTIONS,
+    response = client.post({"model": client.config["model"], "store": False, "instructions": INSTRUCTIONS + extra,
                             "input": query, "reasoning": {"effort": "low"}, "max_output_tokens": 4000,
                             "tools": [{"type": "web_search"}], "tool_choice": "required",
                             "max_tool_calls": 1, "include": ["web_search_call.action.sources"]})

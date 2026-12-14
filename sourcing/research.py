@@ -32,6 +32,10 @@ For each profile return:
   coach = their main work is coaching combat sport (boxing, MMA, Muay Thai, kickboxing, BJJ, wrestling) or
     combat S&C: a coach, head coach, combat gym or club owner, or a combat gym or club's own account.
     Also use coach for combat distribution partners with an explicit current role in a competitive programme.
+    Assess BOTH commercial and distribution evidence for every coach whatever their role.
+    National selectors and team managers are national. Technical and athlete development directors
+    are federation roles. Combat performance consultancies supporting coaches are educators.
+    Never infer pilot authority from a title alone. Only label software used by this prospect.
     GB Boxing coach is national. Pathway coaches and performance programme managers are partner leads.
     Select federation, national, regional, educator (coach development), agency (fighter management) or
     university only for people or organisations responsible for that work, never just affiliated athletes.

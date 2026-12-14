@@ -5,11 +5,11 @@ import re
 CUSTOMER = dict(paid=20, roster=20, remote=15, authority=15, tracking=10, growth=10, elite=10)
 PARTNER = dict(network=25, pilot=25, development=20, circuit=15, partnerships=10, contact=5)
 PARTNER_ROLES = {
-    "federation": r"federation|performance director|director of performance|governing body",
-    "national": r"gb boxing coach|national (team|coach|squad)|team (england|gb|usa)",
+    "federation": r"federation|performance director|director of performance|governing body|technical director|high performance director|athlete development director|head of (?:s&c|strength and conditioning)",
+    "national": r"gb boxing coach|national (team|coach|squad|head coach|selector)|team (england|gb|usa)",
     "regional": r"regional|pathway|county squad|performance program|talent program",
-    "educator": r"coach(es|ing)? (education|development|mentor|educator)|mentor(ing)? coaches",
-    "agency": r"fighter manage|athlete manage|sports agency|fight management|fighter agent",
+    "educator": r"coach(es|ing)? (education|development|mentor|educator)|mentor(ing)? coaches|performance consultan|coach education",
+    "agency": r"fighter manage|athlete manage|sports agency|fight management|fighter agent|boxing management|talent management",
     "university": r"university|college|varsity",
 }
 # Require the supporting quote itself to contain a relevant signal.
@@ -97,8 +97,10 @@ def assess(answer, evidence):
     if signals & {"software", "pdf"}:
         signals.add("tracking")
     partner = role in PARTNER_ROLES
-    weights = PARTNER if partner else CUSTOMER
-    score = sum(points for key, points in weights.items() if key in signals)
+    scores = {lane: sum(points for key, points in weights.items() if key in signals)
+              for lane, weights in (("customer", CUSTOMER), ("partner", PARTNER))}
+    lane = "partner" if partner else "customer"
+    score = scores[lane]
     missing = []
     roles = " ".join(e["quote"] for e in evidence if e["supports"] == "role")
     if not any(COMBAT.search(e["quote"]) for e in evidence if e["supports"] in ("role", "combat", "adult_team")):
@@ -121,12 +123,11 @@ def assess(answer, evidence):
     if partner and missing and "partner role" not in missing and "combat proof" not in missing:
         tier = "research"
     sport = answer["sport"]
-    route = role if partner else next((k for k in ("limited", "software", "pdf") if k in signals), None)
+    intent = next((k for k in ("limited", "software", "pdf", "growth") if k in signals), None)
+    route = intent or (role if partner else None)
     if not route:
         if count >= 25:
             route = "large"
-        elif "growth" in signals:
-            route = "growth"
         elif "remote" in signals:
             route = "hybrid" if any(e["supports"] == "remote" and re.search(
                 r"hybrid|in[ -]person|face[ -]to[ -]face", e["quote"], re.I) for e in evidence) else "online"
@@ -139,12 +140,22 @@ def assess(answer, evidence):
                      "BJJ": "grappling", "Wrestling": "grappling"}.get(sport, "general")
     handle = answer["handle"].strip().lstrip("@").lower()
     variant = "AB"[hashlib.sha256(handle.encode()).digest()[0] % 2]
-    return {"cta": None if partner else variant, "lane": "partner" if partner else "customer", "score": score, "tier": tier, "route": route,
+    return {"scores": scores, "intent": intent, "authority": "evidenced" if signals & {"pilot", "authority"} else "unknown",
+            "cta": None if partner else variant, "lane": lane, "score": score, "tier": tier, "route": route,
             "signals": sorted(signals), "roster": count or None, "gaps": missing}
+
+
+PARTNER_INTENT = {
+    "limited": "How do your coaches keep up with individual check-ins when spaces fill up?",
+    "software": "How well does your current software show what athletes do between squad sessions?",
+    "pdf": "Once your coaches send out a PDF, how do they see which sessions athletes complete?",
+    "growth": "As the programme grows, how are coaches sharing updates across the squad?",
+}
 
 
 def draft(fit):
     message = MESSAGES[fit["route"]]
     if fit["lane"] == "partner":
+        message = PARTNER_INTENT.get(fit["route"], message)
         return f"Hi, {message[0].lower() + message[1:]}"
     return f"Hey coach, {message}\n\n{CTA[fit['cta']]}"

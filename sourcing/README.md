@@ -29,10 +29,39 @@ Verdicts: **qualified**, **insufficient** (something not shown; rechecked after 
 Keep existing CRM leads. Test two separate routes to growth. A customer can pay to manage a squad.
 A partner can put a trial in front of several coaches. Neither score proves demand.
 
-Suggested discovery mix for the first 100 profiles, not quotas. Start with 30 commercial combat S&C
-coaches, 20 online or hybrid coaches, 20 established fight teams, 15 federation or national officials,
-10 coach educators or consultancies and 5 managers. Use relevant seed accounts in upstream discovery.
-Instagram remains one source. Use the independent web command below to find people outside that pool.
+### V4 campaign
+
+Run `python -m sourcing.run campaign --limit 100` to test up to 100 prospects in a separate
+`campaign-*.jsonl` report. The default is 25. One slot is one candidate, not an assurance of a match.
+The UTC date rotates markets, sports and search terms. The 100-slot allocation is 25 commercial S&C,
+20 online or hybrid, 25 national or federation, 15 fight team, 10 educator or consultancy and 5 agency.
+Short runs use a moving window over that schedule. Check targets versus found for gaps.
+The mix is for web discovery only. Instagram sourcing remains independent.
+
+Commercial searches rotate the US, UK, Australia, Canada, Ireland, New Zealand and UAE. Partner
+searches cover Pakistan, Kazakhstan, Uzbekistan, India, Philippines, South Africa, Thailand, Nigeria,
+Indonesia and Azerbaijan. Search markets are hints. Actual country stays unknown without evidence.
+The web campaign also accepts UAE customers. Named software in a query never counts as proof of use.
+
+Each batch asks for up to five names and may run one extra public contact search for its first new
+candidate. GPT-6 Luna checks public page text against the proposed identity and extracts professional
+contacts. Only literal matches on a cited page are retained. Social sites are searched via public
+indexes only. The reader skips redirects, non-HTML responses and inaccessible pages. These gaps
+can reduce yield. Review identity, contact ownership and role attribution, especially on staff lists.
+
+Both scores are reported. The person's role determines which threshold applies. Verified intent
+takes precedence over job title when drafting. New web records require a named coach or partner,
+supporting quotes, qualification and a professional contact. A shared email or exact name can
+suppress different people. Changed names with no shared identifiers can still slip through.
+Previously checked unqualified name/page pairs are held for the configured research interval.
+Dry runs never promote to live. Live inserts are tracked by name, Instagram, email and LinkedIn.
+
+Only `campaign --write` with `dry_run = false` can add web leads to Coaches CRM. The command creates
+Review pages only, capped by the coach target per invocation. Both scores, sources, contacts, roster
+and authority go into Notes. Use Personalised DM Angle and Draft DM for outreach. Instagram stays
+blank without an evidenced handle. No existing records are edited. The original `web` command below
+remains a research-only diagnostic. Run campaign and Instagram against the same deployed data volume
+to share the lock and monthly budget. Do not schedule a second full coach target by accident.
 
 ### Discovery checks
 
@@ -67,8 +96,8 @@ remain visible in this report. Web results never enter the sender, Notion or cac
 * After mandatory checks, 80+ is priority and 60–79 qualifies. Research 40–59 and exclude below 40
   from outreach. Missing proof earns zero. The normal recheck schedule still applies. Read the verdict
   first, as private, inactive or otherwise disqualified accounts can still have high raw scores.
-* Use the strongest supported angle first. Capacity, existing software, PDFs, 25+ fighters or expansion
-  precede partner role, coaching model, team type and sport. Use a short question or a sample week.
+* Use the strongest supported angle first. Capacity, existing software, PDFs and expansion
+  precede partner role, large squads, coaching model, team type and sport. Use a short question or a sample week.
   No fabricated praise, savings, scarcity or pressure to book a call. Keep warm replies personal.
 * Compare qualified conversations, trials started, squads still active after four weeks and willingness
   to pay by segment. For partners count introductions and pilots. Validate before scaling volume.
