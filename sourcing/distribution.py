@@ -6,8 +6,8 @@ CUSTOMER = dict(paid=20, roster=20, remote=15, authority=15, tracking=10, growth
 PARTNER = dict(network=25, pilot=25, development=20, circuit=15, partnerships=10, contact=5)
 PARTNER_ROLES = {
     "federation": r"federation|performance director|director of performance|governing body",
-    "national": r"national (team|coach|squad)|team (england|gb|usa)",
-    "regional": r"regional|pathway|county squad",
+    "national": r"gb boxing coach|national (team|coach|squad)|team (england|gb|usa)",
+    "regional": r"regional|pathway|county squad|performance program|talent program",
     "educator": r"coach(es|ing)? (education|development|mentor|educator)|mentor(ing)? coaches",
     "agency": r"fighter manage|athlete manage|sports agency|fight management|fighter agent",
     "university": r"university|college|varsity",
@@ -63,6 +63,21 @@ MESSAGES = {
 }
 
 
+PROGRAMME = re.compile(r"\b(?:pathway (?:lead|coach|manager)|(?:performance |talent )?program(?:me)? (?:manager|lead|director))\b", re.I)
+
+
+def programme_role(bio):
+    """A first-party role is a research lead, never proof of a budget or trial authority."""
+    for line in re.split(r"[\n|•]", bio or ""):
+        if re.search(r"former|previous|vacancy|hiring|looking for|wanted|apply|thanks|trained by|my coach", line, re.I):
+            continue
+        if re.match(r"^(?:(?:gb boxing|national (?:team|squad)|team gb) (?:head )?coach)\b", line.strip(), re.I):
+            return "national"
+        if PROGRAMME.search(line) and re.search(r"pathway|performance|talent", line, re.I):
+            return "regional"
+    return None
+
+
 def assess(answer, evidence):
     role = answer["role"]
     signals, count = set(), 0
@@ -103,6 +118,8 @@ def assess(answer, evidence):
     if score < 60:
         missing.append("score below 60")
     tier = "exclude" if score < 40 else "research" if missing else "priority" if score >= 80 else "qualified"
+    if partner and missing and "partner role" not in missing and "combat proof" not in missing:
+        tier = "research"
     sport = answer["sport"]
     route = role if partner else next((k for k in ("limited", "software", "pdf") if k in signals), None)
     if not route:

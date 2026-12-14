@@ -32,7 +32,29 @@ A partner can put a trial in front of several coaches. Neither score proves dema
 Suggested discovery mix for the first 100 profiles, not quotas. Start with 30 commercial combat S&C
 coaches, 20 online or hybrid coaches, 20 established fight teams, 15 federation or national officials,
 10 coach educators or consultancies and 5 managers. Use relevant seed accounts in upstream discovery.
-This service only ranks the Instagram profiles it receives. It does not search directories or LinkedIn.
+Instagram remains one source. Use the independent web command below to find people outside that pool.
+
+### Discovery checks
+
+Run `python -m sourcing.run run --coaches-only --max-profiles 60` for a dry run of coach-like bios.
+This is a keyword filter, so some athletes will still appear. Check graph_enabled, with_posts and
+instagram_graph_calls separately. Both IG_GRAPH_TOKEN and IG_USER_ID must be set in the runtime .env
+for Meta post lookups. A pathway coach or national programme lead can merit research without proof
+of direct purchasing power. A club affiliation alone is insufficient.
+
+Run `python -m sourcing.run web --report /data/reports/run-YYYYMMDD-HHMMSS.jsonl --limit 8`
+to recheck up to two missed programme leads from a previous report and search six independent channels.
+Omit --report to search independently. Change --sport and --market for MMA, Muay Thai, BJJ,
+wrestling or another market. Defaults are boxing and UK. Vary markets and sports between runs.
+The command uses the existing OpenAI key with GPT-5 mini web search and records estimated spend.
+Web runs are opt-in. The test database has a separate spend ledger from live.
+
+Read web-*.jsonl in reports. Each row has a source URL, proposed lane and role, and research notes.
+Public LinkedIn results depend on indexing. No login or private profile access. A source URL must
+occur in search results or citations. A matching URL does not verify a claim or a handle match.
+Check identity, current position, reach and who can approve a pilot before outreach. Names are
+deduplicated within the run and against CRM names, not across web reports. Leads without Instagram
+remain visible in this report. Web results never enter the sender, Notion or cached promotion queue.
 
 * Customers need combat evidence and adult competitors. Prefer 10–50 active competitors. A known
   roster under five fails. Five to nine or unknown requires a paid offer. Never count gym members,

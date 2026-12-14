@@ -388,3 +388,47 @@ def test_cta_split_is_stable_and_only_changes_the_close():
             assert msg.count("?") == 1 and msg.endswith(close)
     partner = research.assess(dict(a, role="national"), [ev("limited spaces", "limited")])
     assert partner["cta"] is None and "Between national camps".lower() in draft(partner)
+
+
+def test_pathway_report_routing(config):
+    bio = "GB boxing coach\nEngland boxing pathway coach\nABT performance program manager\nEngland Boxing level 3"
+    a = answer("example", "coach", "coach", evidence=[ev("GB boxing coach", "role")])
+    profile = {"bio": bio, "private": False}
+    routed = research.route_coach(a, profile)
+    verdict, _, evidence = research.decide(routed, profile, config, NOW.date())
+    fit = research.assess(routed, evidence)
+    assert (verdict, fit["lane"], fit["tier"], fit["score"]) == ("insufficient", "partner", "research", 20)
+    assert research.route_coach(a, {"bio": "England Boxing Affiliated 🥊\nAmateur boxing pathway"}) == a
+    assert research.route_coach(a, {"bio": "Former GB boxing coach"}) == a
+
+
+def test_web_sources_dedup_and_isolation(config, tmp_path):
+    import io
+    from sourcing.web import discover
+    from sourcing.run import Known
+    s, db, created, _, _ = make(config, tmp_path)
+    known = Known(FakeNotion(), config, db, NOW.date())
+    report = tmp_path / "input.jsonl"
+    report.write_text(json.dumps(dict(type="coach", handle="example", verdict="insufficient",
+                                      sport="Boxing", bio="GB boxing coach")))
+    def fake(body):
+        assert body["max_tool_calls"] == 1
+        return {"status": "completed", "usage": {"input_tokens": 100, "output_tokens": 100}, "output": [
+            {"type": "web_search_call", "action": {"sources": [{"url": "https://example.org/staff"}]}},
+            {"type": "message", "content": [{"text": "ABC | partner | director | clubs | https://example.org/staff\n"
+              "Fake | customer | owner | pricing | https://invented.org"}]}]}
+    s.llm.post = fake
+    out = io.StringIO()
+    discover(s.llm, known, out, report, 7, "boxing", "UK")
+    row = json.loads(out.getvalue())
+    assert row["lookup_handle"] == "example" and row["verdict"] == "research" and row["name"] == "ABC"
+    assert db.execute("SELECT COUNT(*) FROM spend WHERE kind='web'").fetchone()[0] == 7
+    assert not created and not db.execute("SELECT * FROM prospects").fetchall()
+
+
+def test_coach_only_skips_athlete_queue(config, tmp_path):
+    config["targets"]["athlete"] = 0
+    s, _, _, rows, bodies = make(config, tmp_path)
+    s.run(write=False, report=rows.append)
+    assert "@kidjones" not in bodies[0]["input"]
+    assert s.stats["graph_enabled"] is False

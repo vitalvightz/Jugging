@@ -14,7 +14,7 @@ Verdicts:
 import re
 from datetime import date
 
-from .distribution import PARTNER_ROLES, SIGNALS, assess
+from .distribution import PARTNER_ROLES, SIGNALS, assess, programme_role
 
 ROLES = ["head coach", "coach", "gym owner", "S&C coach", "official gym account", *PARTNER_ROLES, "fighter", "other"]
 COACH_ROLES = {"head coach", "coach", "gym owner", "S&C coach", "official gym account", *PARTNER_ROLES}
@@ -32,6 +32,7 @@ For each profile return:
   coach = their main work is coaching combat sport (boxing, MMA, Muay Thai, kickboxing, BJJ, wrestling) or
     combat S&C: a coach, head coach, combat gym or club owner, or a combat gym or club's own account.
     Also use coach for combat distribution partners with an explicit current role in a competitive programme.
+    GB Boxing coach is national. Pathway coaches and performance programme managers are partner leads.
     Select federation, national, regional, educator (coach development), agency (fighter management) or
     university only for people or organisations responsible for that work, never just affiliated athletes.
     Someone who both fights and coaches is a coach. A PT, yoga teacher, football coach or fitness class with a
@@ -40,11 +41,8 @@ For each profile return:
   neither = everyone else (fans, media, shops, brands, other sports).
 - name: the person's or gym's name only if the bio states it, else null.
 - role, sport, level (professional / amateur / unknown), city.
-- country_code (ISO 2-letter): ALWAYS fill it when the text names any place, club location, national team,
-  language-specific title, flag emoji or a place in the handle ("dubai_thaiboxing" AE): "Delhi" IN, "Dubai" AE, "Madrid" ES, "Khayelitsha" ZA,
-  "@oslobokseklubb" NO, "Haut-Rhin" FR, "Professor de Muaythai" BR, "🇮🇪" IE, "Essex" GB, "El Paso" US.
-  If several places are named, use where they coach or train now; if one of them is GB, IE, US, CA, AU or NZ,
-  use that one. Quote the place as location evidence. Null only if nothing points to a place.
+- country_code: ISO two-letter code for explicit current coaching or training location only. Quote it as
+  location. Language, flag, nationality and affiliation alone are insufficient. Otherwise null.
 - evidence: short quotes copied EXACTLY from the bio (source 0) or post N's caption (source N), keeping emojis
   and spelling, each with its source number and what it supports:
   For coaches quote full clauses, including qualifiers. Repeat quotes under each applicable label.
@@ -133,6 +131,21 @@ def verified(answer, profile):
                 continue  # a 0-0 record is not competitive proof
             out.append({**e, "date": post.get("date") or None, "url": post.get("url")})
     return out
+
+
+def route_coach(answer, profile):
+    bio = profile["bio"] or ""
+    if answer["type"] != "coach" or answer.get("disqualifier"):
+        return answer
+    role = programme_role(bio)
+    if not role:
+        return answer
+    if answer["role"] in PARTNER_ROLES:
+        role = answer["role"]
+    extra = [{"source": 0, "supports": "role", "quote": bio}]
+    if "pathway" in bio.lower() or "performance program" in bio.lower():
+        extra.append({"source": 0, "supports": "development", "quote": bio})
+    return {**answer, "role": role, "evidence": answer["evidence"] + extra}
 
 
 def decide(answer, profile, config, today):

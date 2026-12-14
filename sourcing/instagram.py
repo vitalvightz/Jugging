@@ -14,7 +14,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote, unquote, urlsplit
 from urllib.request import urlopen
 
-from .distribution import COUNT, PARTNER_ROLES, SIGNALS
+from .distribution import PROGRAMME, COUNT, PARTNER_ROLES, SIGNALS
 
 PRIORITY = re.compile("|".join([*PARTNER_ROLES.values(), COUNT.pattern,
                                 *(SIGNALS[k] for k in ("limited", "software", "pdf", "remote", "growth"))]), re.I)
@@ -54,7 +54,7 @@ def candidates(path, keywords, coach_words=(), prefer_under=None, fight_words=()
     that mention an upcoming fight or camp (fight_words) come first in their group."""
     db = read_only(path)
     rows = db.execute("""
-        SELECT a.username, a.bio, a.status, a.is_private, a.follower_count, a.following_count,
+        SELECT a.user_id, a.username, a.bio, a.status, a.is_private, a.follower_count, a.following_count,
                a.follows_me, a.i_follow, a.source,
                (SELECT group_concat(t.username, ', ') FROM athlete_sources s JOIN scan_targets t
                   ON t.target_id = s.target_id WHERE s.user_id = a.user_id) AS seeds
@@ -72,14 +72,14 @@ def candidates(path, keywords, coach_words=(), prefer_under=None, fight_words=()
     rows.sort(key=size)  # stable: keeps the SQL order within each size group
     if coachy:
         coaches = [r for r in rows if coachy.search(r["bio"])]
-        coaches.sort(key=lambda r: not PRIORITY.search(r["bio"]))
+        coaches.sort(key=lambda r: not (PROGRAMME.search(r["bio"]) or PRIORITY.search(r["bio"])))
         others = [r for r in rows if not coachy.search(r["bio"])]
         if fighty:
             others.sort(key=lambda r: not fighty.search(r["bio"]))
         rows = [r for pair in zip_longest(coaches, others) for r in pair if r is not None]
     for r in rows:
         connected = bool(r["follows_me"])
-        yield {"handle": r["username"].lower(), "bio": r["bio"], "followers": r["follower_count"],
+        yield {"user_id": str(r["user_id"]), "handle": r["username"].lower(), "bio": r["bio"], "followers": r["follower_count"],
                "following": r["following_count"] or 0, "private": bool(r["is_private"]), "connected": connected,
                "coach_like": bool(coachy and coachy.search(r["bio"])),
                "seed_detail": "follows UNLXCK" if connected else

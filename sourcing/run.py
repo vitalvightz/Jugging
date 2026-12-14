@@ -201,6 +201,7 @@ class Sourcer:
             a = answers.get(profile["handle"])
             if a is None:  # Luna skipped it: nothing invented, try again on a later run
                 continue
+            a = research.route_coach(a, profile)
             verdict, missing, evidence = research.decide(a, profile, self.config, today)
             kind = a["type"] if a["type"] in ("coach", "athlete") else "neither"
             fit = assess({**a, "handle": profile["handle"]}, evidence) if kind == "coach" else None
@@ -238,6 +239,7 @@ class Sourcer:
             if found[kind] >= self.config["targets"][kind]:
                 continue
             data = json.loads(row["data"])
+            data["prospect"] = research.route_coach(data["prospect"], data["profile"])
             verdict, missing, evidence = research.decide(data["prospect"], data["profile"], self.config, self.clock().date())
             if verdict != "qualified":
                 self.db.execute("UPDATE prospects SET verdict=?, missing=? WHERE handle=?",
@@ -262,14 +264,19 @@ class Sourcer:
                 self.promote(found, report)
             limit = max_profiles or self.config["max_profiles_per_run"]
             batch = []
+            written_ids = {row[0] for row in self.db.execute(
+                "SELECT CAST(json_extract(data, '$.profile.user_id') AS TEXT) FROM prospects WHERE page_id IS NOT NULL")}
+            self.stats["graph_enabled"] = self.graph.enabled
             for profile in candidates(self.config["paths"]["discovery_db"], self.config["bio_keywords"],
                                       self.config["coach_bio_words"], self.config["prefer_under_followers"],
                                       self.config["athlete_fight_words"]):
                 if self.done(found) or self.stats["profiles_read"] >= limit:
                     break
+                if not profile["coach_like"] and self.config["targets"]["athlete"] == 0:
+                    continue
                 if profile["coach_like"] and found["coach"] >= self.config["targets"]["coach"]:
                     continue  # coach target met: spend the rest on athletes
-                if known.why_skip(profile["handle"]):
+                if profile["user_id"] in written_ids or known.why_skip(profile["handle"]):
                     self.stats["duplicates_skipped"] += 1
                     continue
                 self.stats["profiles_read"] += 1
@@ -305,12 +312,20 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="python -m sourcing.run")
     sub = parser.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")
+    r.add_argument("--coaches-only", action="store_true")
     r.add_argument("--write", action="store_true")
     r.add_argument("--max-profiles", type=int)
     sub.add_parser("status")
+    web = sub.add_parser("web")
+    web.add_argument("--report", type=Path)
+    web.add_argument("--limit", type=int, default=7)
+    web.add_argument("--sport", default="boxing")
+    web.add_argument("--market", default="UK")
     args = parser.parse_args(argv)
 
     config = load_config()
+    if getattr(args, "coaches_only", False):
+        config["targets"]["athlete"] = 0
     data = Path(config["paths"]["data"])
     (data / "reports").mkdir(parents=True, exist_ok=True)
     lock = open(data / "sourcing.lock", "w")
@@ -325,6 +340,14 @@ def main(argv=None):
                           "verdicts": {f"{r['type']}:{r['verdict']}": r["n"] for r in db.execute(
                               "SELECT type, verdict, COUNT(*) n FROM prospects GROUP BY type, verdict")}},
                          indent=2))
+        return
+    if args.cmd == "web":
+        from .web import discover
+        path = data / "reports" / f"web-{datetime.now(timezone.utc):%Y%m%d-%H%M%S}.jsonl"
+        print(f"report: {path}", flush=True)
+        with path.open("x") as out:
+            discover(OpenAI(config, ledger), Known(Notion(), config, db, datetime.now(timezone.utc).date()),
+                     out, args.report, args.limit, args.sport, args.market)
         return
     path = data / "reports" / f"run-{datetime.now(timezone.utc):%Y%m%d-%H%M%S}.jsonl"
     with open(path, "a", encoding="utf-8") as out:
