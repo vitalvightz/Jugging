@@ -49,14 +49,14 @@ CTA = {"A": "Want the details?", "B": "Open to a quick look?"}
 
 MESSAGES = {
     "limited": "We built Unlxck to help you take on more fighters without spending more evenings chasing check-ins.",
-    "software": "We built Unlxck so you can adjust a fighter’s programme around sparring and recovery without chasing updates between sessions.",
+    "software": "Unlxck helps you adjust a fighter’s next session based on how they’ve recovered from sparring, without chasing an update.",
     "pdf": "Unlxck helps you see who’s following the plan you sent by PDF without messaging every fighter.",
     "large": "Unlxck helps you spot who needs a follow-up without going through every fighter’s messages.",
     "growth": "We built Unlxck to help your coaches take on more fighters without losing track of who needs support.",
     "federation": "Would it help your coaches to track the squad’s progress between camps without chasing updates from each club?",
     "national": "Before national camp, how do you find out who’s missed training back at their club?",
     "regional": "Would it help to know who needs extra work before squad training without calling each club?",
-    "educator": "Can I send you an example of how coaches can use sparring feedback to adjust the next day’s training?",
+    "educator": "How do you teach coaches to adjust the next day’s training after a hard sparring session?",
     "agency": "Would it help to see which fighters need support during camp without chasing updates across your roster?",
     "university": "How do your coaches spot who’s falling behind when students train away from campus?",
     "online": "Unlxck helps you coach more remote athletes without spending your evenings chasing training updates.",
@@ -64,7 +64,7 @@ MESSAGES = {
     "facility": "Unlxck helps you tailor one S&C programme to each fighter without writing a new plan from scratch every time.",
     "team": "Unlxck helps you manage several fight camps at once without losing track of who needs extra attention.",
     "Boxing": "We built Unlxck to help you take on more boxers without losing track of each fighter’s progress in camp.",
-    "MMA": "Unlxck helps you plan each fighter’s week without chasing separate updates from their striking, grappling and S&C coaches.",
+    "MMA": "Unlxck helps you balance striking, grappling and S&C without chasing each fighter for a rundown of their week.",
     "striking": "We built Unlxck to help you coach more fighters without losing track of how each one’s recovering between sessions.",
     "amateur": "Unlxck helps you see who’s trained between club nights without chasing everyone individually.",
     "general": "We built Unlxck to help you manage more fighters without the extra admin of chasing training updates and managing programmes.",
@@ -180,7 +180,7 @@ def assess(answer, evidence):
 
 PARTNER_INTENT = {
     "limited": "When spaces fill up, how do your coaches make sure each fighter still gets individual attention?",
-    "software": "Does your current software show coaches who’s missed training between camps, or do they still have to ask each club?",
+    "software": "What can your coaches see in your current software about how fighters train between camps?",
     "pdf": "Would it help your coaches to see who’s followed the PDF plan without messaging each athlete?",
     "growth": "As the squad grows, would it help your coaches to see who needs a follow-up without another round of calls?",
 }
