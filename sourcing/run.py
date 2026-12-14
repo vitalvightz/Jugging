@@ -126,7 +126,7 @@ def coach_props(config, p, evidence, profile, today):
     summary = (f"{fit['lane']} | {fit['score']}/100 {fit['tier']} | DM {fit['route']} | CTA {fit['cta'] or 'n/a'} | "
                f"roster {fit['roster'] or 'unknown'} | {', '.join(fit['signals'])}\n")
     summary += (f"Commercial {fit['scores']['customer']}/100 | Distribution {fit['scores']['partner']}/100"
-                f" | Authority {fit['authority']}\n")
+                f" | Authority {fit['authority']} | Adult squad {fit['adult_team']}\n")
     props = {"Coach / Gym": {"title": [{"text": {"content": p["name"][:200]}}]},
              "Instagram": {"url": f"https://www.instagram.com/{p['handle']}/"},
              "Status": {"select": {"name": config["coach"]["new_status"]}},
@@ -189,7 +189,7 @@ class Sourcer:
         fit, scores = row["fit"], row["fit"]["scores"]
         notes = [f"{fit['lane']} | {fit['tier']} | {row['segment']} | CTA {fit['cta'] or 'n/a'}",
                  f"Commercial {scores['customer']}/100 | Distribution {scores['partner']}/100",
-                 f"Authority {fit['authority']} | Competitive roster {fit['roster'] or 'unknown'}",
+                 f"Authority {fit['authority']} | Adult squad {fit['adult_team']} | Competitive roster {fit['roster'] or 'unknown'}",
                  row["role"], row.get("organisation", ""), ", ".join(fit["signals"])]
         notes.extend(f"{k}: {v}" for k, v in row["contacts"].items())
         notes.append(row["url"])

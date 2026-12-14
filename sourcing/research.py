@@ -62,7 +62,7 @@ For each profile return:
   network: oversees multiple clubs or coaches. pilot: authority to approve a trial.
   development: responsible for coach or athlete development. circuit: competitive network involvement.
   partnerships: actual partnerships. contact: public business contact route.
-  Omit unknowns. A children's-only programme is kids_only_program. Mixed squads require adult proof.
+  Omit unknowns. A children's-only programme is kids_only_program. For mixed squads only report adult competitors if explicit. Unknown age is not adult proof.
   role (athletes): they train or compete.
   competitive (athletes): a record with at least one bout ("3-2", "1-0", "4W 6L"), a title, medal, ranking,
     result or representative honour. "Amateur boxer" or a club name alone is role only. "0-0" is not
@@ -175,11 +175,16 @@ def decide(answer, profile, config, today):
         return "disqualified", ["not a coach or athlete"], evidence
     country = answer.get("country_code")
     partner = kind == "coach" and answer["role"] in PARTNER_ROLES
+    context = " ".join(e["quote"] for e in evidence if e["supports"] in ("role", "combat", "adult_team", "elite"))
+    if kind == "coach" and re.search(r"\b(?:kids|children['’]?s?|juniors?|youth|under[ -]?18s?)[ -]+only\b",
+                                      profile["bio"] or "", re.I) and not has("adult_team"):
+        return "disqualified", ["kids_only_program"], evidence
     if country and not partner and country.upper() not in config["countries"]:
+        if kind == "coach" and has("role") and re.search(r"\bnational (?:\w+ )?(?:squad|team)\b", context, re.I):
+            return "insufficient", ["verify national programme role"], evidence
         return "disqualified", [f"country {country}"], evidence
     # Older VPS config files and cached qualifications may still include retired sports.
-    if answer["sport"] not in SPORTS or outside_focus(" ".join(e["quote"] for e in evidence
-                                                              if e["supports"] in ("role", "combat"))):
+    if answer["sport"] not in SPORTS or outside_focus(context):
         return "disqualified", ["outside campaign sports"], evidence
     rules = config[kind]
     need = {"role": has("role") and (answer["role"] in COACH_ROLES) == (kind == "coach"),

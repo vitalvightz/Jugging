@@ -115,6 +115,8 @@ def qualify(client, lead, page):
     config = {**client.config, "countries": [*client.config["countries"], "AE"]}
     verdict, missing, evidence = research.decide(a, profile, config, date.today())
     fit = assess(a, evidence)
+    if "verify national programme role" in missing:
+        fit["tier"] = "research"
     if not row["contacts"]:
         missing.append("professional contact")
     if verdict == "qualified" and missing:
@@ -149,13 +151,27 @@ def investigate(client, lead, pages, market, sport, enrich):
         return row
     # Look up the actual employer page when a directory lacks a usable contact.
     query = f'"{lead["name"][:160]}" {sport} {market} official coach staff contact business email Instagram LinkedIn'
-    for other in web.search(client, query, EXTRA):
-        if research.norm(other["name"]) != research.norm(lead["name"]) or other["url"] == lead["url"]:
+    try:
+        alternatives = list(web.search(client, query, EXTRA))
+    except (BudgetExceeded, Incomplete):
+        return row
+    for other in alternatives:
+        if (research.norm(other["name"]) != research.norm(lead["name"]) or other["url"] == lead["url"]
+                or len(other["url"]) > 900):
             continue
-        candidate = qualify(client, other, source_page(pages, other["url"]))
-        if candidate["contacts"] and candidate["verdict"] != "disqualified":
+        try:
+            candidate = qualify(client, other, source_page(pages, other["url"]))
+        except BudgetExceeded:
+            return row
+        except Incomplete:
+            continue
+        if candidate["verdict"] == "disqualified":
+            continue
+        if candidate["contacts"] or ("score" not in row["fit"] and "score" in candidate["fit"]):
             candidate["discovery_url"] = lead["url"]
-            return candidate
+            if candidate["contacts"]:
+                return candidate
+            row = candidate
     return row
 
 
@@ -178,20 +194,40 @@ def run_campaign(service, known, out, limit, write):
     recent = {tuple(r) for r in recent}
     pages = {}
     rows = []
+    attempted = set()
+    # Complete the original mix before a single bounded pass at unfilled slots.
+    initial = len(plan_rows)
+    summary["refill_searches"] = 0
+    for segment, amount, market, sport, query in plan_rows.copy():
+        topic = QUERIES[segment][0]
+        if query.endswith(topic):
+            topic += " official staff profiles contact details"
+        plan_rows.append((segment, amount, market, sport, f"{market} {sport} {topic}"))
+    monthly_cap = client.ledger.cap
+    client.ledger.cap = min(monthly_cap, before + service.config.get("campaign_cap_usd", 0.75))
     try:
-        for segment, amount, market, sport, query in plan_rows:
-            enrich = True
+        for index, (segment, amount, market, sport, query) in enumerate(plan_rows):
+            amount = min(amount, targets[segment] - found[segment])
+            if not amount:
+                continue
+            if index >= initial:
+                summary["refill_searches"] += 1
+            lookups_left = 2 if index < initial else 1
             for lead in web.search(client, query, EXTRA):
                 name = research.norm(lead["name"])
                 identity = (name, lead["url"].split("#")[0])
+                if identity in attempted:
+                    continue
+                attempted.add(identity)
                 if "name:" + name in seen or identity in recent:
                     summary["duplicates"] += 1
                     continue
                 if len(lead["url"]) > 900:
                     continue
                 try:
-                    row = investigate(client, lead, pages, market, sport, enrich)
-                    enrich = False
+                    row = investigate(client, lead, pages, market, sport, lookups_left > 0)
+                    if row.get("discovery_url") or not row["contacts"]:
+                        lookups_left -= 1
                 except Incomplete:
                     row = qualify(client, lead, "")
                     row["missing"] = ["incomplete extraction"]
@@ -211,6 +247,8 @@ def run_campaign(service, known, out, limit, write):
                     break
     except BudgetExceeded:
         summary["stopped_by_budget"] = True
+    finally:
+        client.ledger.cap = monthly_cap
 
     rows.sort(key=lambda r: (r["verdict"] == "qualified", bool(r["fit"].get("intent")),
                             r["fit"].get("score", 0)), reverse=True)

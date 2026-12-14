@@ -6,6 +6,7 @@ batch_size = 10                # profiles per Luna call (a batch that runs out o
 
 # Spending. The ledger counts real API usage; a run stops when the cap would be passed.
 monthly_cap_gbp = 20.0
+campaign_cap_usd = 0.75        # per web campaign, still subject to the monthly cap
 usd_per_gbp = 1.25             # deliberately low, so the cap in dollars errs on the safe side
 
 model = "gpt-6-luna"

@@ -44,8 +44,10 @@ searches cover Pakistan, Kazakhstan, Uzbekistan, India, Philippines, South Afric
 Indonesia and Azerbaijan. Search markets are hints. Actual country stays unknown without evidence.
 The web campaign also accepts UAE customers. Named software in a query never counts as proof of use.
 
-Each batch asks for up to five names and may run one extra public contact search for its first new
-candidate. GPT-6 Luna checks public page text against the proposed identity and extracts professional
+Each batch asks for up to five names and allows up to two extra public contact searches.
+One additional pass tries to fill each segment's remaining slots, with one contact lookup per batch.
+The campaign stops early when the next call could exceed the estimated $0.75 run budget
+or the remaining monthly allowance. Existing configs without campaign_cap_usd use the same default. GPT-6 Luna checks public page text against the proposed identity and extracts professional
 contacts. Only literal matches on a cited page are retained. Social sites are searched via public
 indexes only. The reader skips redirects, non-HTML responses and inaccessible pages. These gaps
 can reduce yield. Review identity, contact ownership and role attribution, especially on staff lists.
@@ -85,7 +87,7 @@ Check identity, current position, reach and who can approve a pilot before outre
 deduplicated within the run and against CRM names, not across web reports. Leads without Instagram
 remain visible in this report. Web results never enter the sender, Notion or cached promotion queue.
 
-* Customers need combat evidence and adult competitors. Prefer 10–50 active competitors. A known
+* Customers need combat evidence. A paid programme or elite experience allows an unknown adult roster. Prefer 10–50 active competitors. A known
   roster under five fails. Five to nine or unknown requires a paid offer. Never count gym members,
   followers or career totals. Competitive amateur squads can qualify. Kids-only programmes cannot.
   Points are paid offer 20, 10+ competitors 20, remote or hybrid 15, authority 15, tracking 10,
@@ -93,7 +95,9 @@ remain visible in this report. Web results never enter the sender, Notion or cac
 * Partners worldwide need a combat role and evidence of network reach or trial authority.
   Points are multi-club reach 25, trial authority 25, development 20, competition network 15,
   partnerships 10 and public contact 5.
-* After mandatory checks, 80+ is priority and 60–79 qualifies. Research 40–59 and exclude below 40
+* After mandatory checks, 70+ is priority and 45–69 qualifies. A paid offer plus verified software
+  use also qualifies below 45. Research 25–44 and retain earlier buying or elite signals for review.
+  Exclude remaining leads below 25
   from outreach. Missing proof earns zero. The normal recheck schedule still applies. Read the verdict
   first, as private, inactive or otherwise disqualified accounts can still have high raw scores.
 * Use the strongest supported angle first. Capacity, existing software, PDFs and expansion

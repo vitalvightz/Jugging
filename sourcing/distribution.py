@@ -17,9 +17,9 @@ SIGNALS = {
     "paid": r"£|€|\$|pricing|subscription|\bpaid\b|packages?|per month|/month",
     "remote": r"online|remote|hybrid|virtual",
     "authority": r"owner|founder|head coach|director|ceo|principal",
-    "tracking": r"check[ -]?ins?|tracking|monitoring|coachlogik|trainheroic|truecoach|trainerize|teambuildr|kahunas",
+    "tracking": r"check[ -]?ins?|\btrack(?:s|ed|ing)?\b|\bmonitor(?:s|ed|ing)?\b|coachlogik|trainheroic|truecoach|trainerize|teambuildr|kahunas",
     "growth": r"expanding|hiring|recruiting coaches|growing our team|seeking software",
-    "elite": r"professional|\bpro\b|elite|olympic|ufc|national team",
+    "elite": r"professional|\bpro\b|elite|olympic|ufc|national team|world title|\bchamps?\b",
     "network": r"clubs|gyms|academies|teams|coaches",
     "pilot": r"director|head coach|founder|owner|chair|president|programme lead|program lead",
     "development": r"development|pathway|coach education|performance|mentorship|national team coach",
@@ -94,7 +94,13 @@ def assess(answer, evidence):
         if key == "roster" and (match := COUNT.search(quote)) and not re.search(
                 r"career|over the years|former|to date|histor|previous|since|helped|coached|trained|youth|junior", quote, re.I):
             count = max(count, int(match[1]))
-        if key == "paid" and re.search(r"\b(free|unpaid)\b", quote, re.I):
+        if key in ("paid", "software", "tracking", "elite", "authority", "role") and re.search(
+                r"\b(?:never|not|no longer|without|unpaid)\b", quote, re.I):
+            continue
+        if key == "role" and re.search(r"\b(?:owner|founder|head coach|director|ceo)\b", quote, re.I) and not re.search(
+                r"\b(?:former|assistant to|works? (?:with|for)|previous)\b", quote, re.I):
+            signals.add("authority")
+        if key == "paid" and re.search(r"\bfree\b", quote, re.I):
             continue
         if key in SIGNALS and re.search(SIGNALS[key], quote, re.I):
             signals.add(key)
@@ -111,7 +117,7 @@ def assess(answer, evidence):
     score = scores[lane]
     missing = []
     roles = " ".join(e["quote"] for e in evidence if e["supports"] == "role")
-    if not any(COMBAT.search(e["quote"]) for e in evidence if e["supports"] in ("role", "combat", "adult_team")):
+    if not any(COMBAT.search(e["quote"]) for e in evidence if e["supports"] in ("role", "combat", "adult_team", "elite")):
         missing.append("combat proof")
     if partner:
         if not re.search(PARTNER_ROLES[role], roles, re.I):
@@ -119,15 +125,19 @@ def assess(answer, evidence):
         if not {"network", "pilot"} & signals:
             missing.append("network or authority")
     else:
-        if "adult_team" not in signals:
+        if "adult_team" not in signals and "paid" not in signals and "elite" not in signals:
             missing.append("adult competitors")
         if count and count < 5:
             missing.append("small roster")
         if count < 10 and "paid" not in signals:
             missing.append("commercial offer or 10+ competitors")
-    if score < 60:
-        missing.append("score below 60")
-    tier = "exclude" if score < 40 else "research" if missing else "priority" if score >= 80 else "qualified"
+    software_buyer = not partner and {"paid", "software"} <= signals
+    if score < 45 and not software_buyer:
+        missing.append("score below 45")
+    if not missing:
+        tier = "priority" if score >= 70 else "qualified"
+    else:
+        tier = "research" if score >= 25 or signals & {"software", "paid", "elite"} else "exclude"
     if partner and missing and "partner role" not in missing and "combat proof" not in missing:
         tier = "research"
     sport = answer["sport"]
@@ -147,7 +157,8 @@ def assess(answer, evidence):
             route = {"Boxing": "Boxing", "MMA": "MMA", "Muay Thai": "striking", "Kickboxing": "striking"}.get(sport, "general")
     handle = answer["handle"].strip().lstrip("@").lower()
     variant = "AB"[hashlib.sha256(handle.encode()).digest()[0] % 2]
-    return {"scores": scores, "intent": intent, "authority": "evidenced" if signals & {"pilot", "authority"} else "unknown",
+    return {"adult_team": "evidenced" if "adult_team" in signals else "unknown",
+            "scores": scores, "intent": intent, "authority": "evidenced" if signals & {"pilot", "authority"} else "unknown",
             "cta": None if partner else variant, "lane": lane, "score": score, "tier": tier, "route": route,
             "signals": sorted(signals), "roster": count or None, "gaps": missing}
 

@@ -573,3 +573,66 @@ def test_sport_focus_including_old_config_and_mixed_teams(config, tmp_path):
             config[kind]["sports"].append(sport)
             a = dict(luna_answers()["profiles"][int(kind == "athlete")], sport=sport)
             assert research.decide(a, {"bio": PROFILES[0][1], "private": False}, config, NOW.date())[0] == "disqualified"
+
+
+def test_paid_unknown_roster_and_mixed_sports(config):
+    facts = [ev("Owner of Example S&C", "role"), ev("Combat sports, Jiu Jitsu, Wrestling", "combat"),
+             ev("Coached MMA and Muay Thai champs", "elite"), ev("$29 / mo", "paid"),
+             ev("Virtual gym", "remote"), ev("Delivered through TrainHeroic", "software")]
+    a = answer("example", "coach", "S&C coach", sport="S&C", evidence=facts)
+    profile = {"private": False, "bio": " | ".join(e["quote"] for e in facts)}
+    verdict, _, evidence = research.decide(a, profile, config, NOW.date())
+    fit = research.assess(a, evidence)
+    assert verdict == "qualified" and fit["tier"] == "priority" and fit["score"] == 70
+    assert fit["roster"] is None and fit["adult_team"] == "unknown"
+    for flag in ("kids_only_program", "recreational_only", "under_18"):
+        assert research.decide(dict(a, disqualifier=flag), profile, config, NOW.date())[0] == "disqualified"
+    assert research.decide(a, dict(profile, bio="Kids only | " + profile["bio"]), config, NOW.date())[0] == "disqualified"
+    assert research.decide(a, dict(profile, bio=profile["bio"].replace("MMA and Muay Thai", "BJJ")), config,
+                           NOW.date())[0] == "disqualified"
+
+
+def test_qualification_boundaries_and_negative_signals():
+    a = answer("example", "coach", "coach")
+    base = [ev("Boxing coach", "role"), ev("$60 per week", "paid")]
+    remote = base + [ev("Online coaching", "remote")]
+    assert research.assess(a, remote)["tier"] == "research"
+    fit = research.assess(a, remote + [ev("We track key performance metrics", "tracking")])
+    assert fit["tier"] == "qualified" and fit["score"] == 45
+    software = base + [ev("Delivered through TrainHeroic", "software")]
+    assert research.assess(a, software)["tier"] == "qualified"
+    assert research.assess(a, software + [ev("3 fighters", "roster")])["gaps"] == ["small roster"]
+    assert research.assess(a, base + [ev("No longer using TrainHeroic", "software")])["gaps"]
+    assert research.assess(a, [ev("Boxing coach", "role")])["tier"] == "exclude"
+
+
+def test_national_context_kept_for_research_only(config):
+    evidence = [ev("Coaches at camp", "role"), ev("National boxing squad", "combat")]
+    a = answer("example", "coach", "coach", country="PK", evidence=evidence)
+    profile = {"private": False, "bio": "Coaches at camp | National boxing squad"}
+    verdict, missing, _ = research.decide(a, profile, config, NOW.date())
+    assert verdict == "insufficient" and "verify national programme role" in missing
+    assert research.decide(a, dict(profile, bio="Coaches at camp"), config, NOW.date())[0] == "disqualified"
+
+
+def test_campaign_retries_shortfall_and_bounds_spending(config, tmp_path, monkeypatch):
+    import io
+    from sourcing import campaign
+    from sourcing.run import Known
+    s, db, _, _, _ = make(config, tmp_path)
+    known = Known(s.notion, config, db, NOW.date())
+    cap = s.llm.ledger.cap
+    calls = []
+    def search(client, query, extra):
+        client.ledger.check(0.12)
+        calls.append(query)
+        if len(calls) == 2:
+            yield {"name": "Example Coach", "url": "https://example.org/staff"}
+    monkeypatch.setattr(campaign.web, "search", search)
+    monkeypatch.setattr(campaign, "read_page", lambda url: "")
+    stats = campaign.run_campaign(s, known, io.StringIO(), 1, False)
+    assert stats["refill_searches"] == 1 and sum(stats["found"].values()) == 1
+    assert calls[0] != calls[1] and s.llm.ledger.cap == cap
+    config["campaign_cap_usd"] = 0.05
+    assert campaign.run_campaign(s, known, io.StringIO(), 1, False)["stopped_by_budget"]
+    assert s.llm.ledger.cap == cap
