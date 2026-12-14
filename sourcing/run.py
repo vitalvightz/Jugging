@@ -215,22 +215,27 @@ class Sourcer:
         if (row.get("handle") in current.handles or research.norm(row["name"]) in current.names
                 or identities(row) & current.contacts):
             return None
-        fit, scores = row["fit"], row["fit"]["scores"]
-        notes = [f"{fit['lane']} | {fit['tier']} | {row['segment']} | CTA {fit['cta'] or 'n/a'}",
+        fit = row["fit"]
+        scores = fit["scores"]
+        review = row["verdict"] != "qualified"
+        notes = [f"{fit.get('lane', 'unknown')} | {fit.get('tier', 'research')} | {row.get('segment', 'web')} | CTA {fit.get('cta') or 'n/a'}",
                  f"Commercial {scores['customer']}/100 | Distribution {scores['partner']}/100",
-                 f"Authority {fit['authority']} | Adult squad {fit['adult_team']} | Competitive roster {fit['roster'] or 'unknown'}",
-                 row["role"], row.get("organisation", ""), ", ".join(fit["signals"])]
+                 f"Authority {fit['authority']} | Adult squad {fit.get('adult_team', 'unknown')} | Competitive roster {fit['roster'] or 'unknown'}",
+                 str(row.get("role") or ""), row.get("organisation") or "", ", ".join(fit.get("signals", [])),
+                 "Research needed: " + ", ".join(row.get("missing", []))]
         notes.extend(f"{k}: {v}" for k, v in row["contacts"].items())
         notes.append(row["url"])
-        notes.extend(dict.fromkeys(f"{e['date']} {e['url']}" for e in row["evidence"] if e.get("historical")))
-        notes.extend(f"{e['supports']}: {e['quote'][:140]}" for e in row["evidence"])
+        notes.extend(dict.fromkeys(f"{e['date']} {e['url']}" for e in (row["evidence"] if isinstance(row.get("evidence"), list) else []) if e.get("historical")))
+        notes.extend(f"{e['supports']}: {e['quote'][:140]}" for e in (row.get("evidence") or []))
         if row.get("discovery_url"):
             notes.append(row["discovery_url"])
-        props = {**coach_crm_fields(fit, row["contacts"]),
+        props = {**coach_crm_fields({**fit, "lane": fit.get("lane") or row.get("lane") or ("partner" if row.get("segment") in ("federation", "education", "management") else "customer")}, row["contacts"]),
                  "Coach / Gym": {"title": [{"text": {"content": row["name"][:200]}}]},
-                 "Status": {"select": {"name": coach_status(fit)}}, "Sport": {"select": {"name": row["sport"]}},
-                 "Personalised DM Angle": rich(fit["route"]), "Draft DM": rich(row["draft"]),
+                 "Status": {"select": {"name": "Review" if review else coach_status(fit)}},
+                 "Personalised DM Angle": rich(fit.get("route")), "Draft DM": rich(None if review else row.get("draft")),
                  "Notes": rich("\n".join(notes))}
+        if row.get("sport") in self.config["coach"]["sports"]:
+            props["Sport"] = {"select": {"name": row["sport"]}}
         return self.create("coaches", props)["id"]
 
     def write(self, kind, p, evidence, profile):
