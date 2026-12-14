@@ -226,7 +226,7 @@ class Sourcer:
         notes.extend(f"{k}: {v}" for k, v in row["contacts"].items())
         notes.append(row["url"])
         notes.extend(dict.fromkeys(f"{e['date']} {e['url']}" for e in (row["evidence"] if isinstance(row.get("evidence"), list) else []) if e.get("historical")))
-        notes.extend(f"{e['supports']}: {e['quote'][:140]}" for e in (row.get("evidence") or []))
+        notes.extend(f"{e['supports']}: {e['quote'][:140]}" for e in (row["evidence"] if isinstance(row.get("evidence"), list) else []))
         if row.get("discovery_url"):
             notes.append(row["discovery_url"])
         props = {**coach_crm_fields({**fit, "lane": fit.get("lane") or row.get("lane") or ("partner" if row.get("segment") in ("federation", "education", "management") else "customer")}, row["contacts"]),
