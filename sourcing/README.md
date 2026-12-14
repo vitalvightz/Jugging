@@ -44,8 +44,11 @@ searches cover Pakistan, Kazakhstan, Uzbekistan, India, Philippines, South Afric
 Indonesia and Azerbaijan. Search markets are hints. Actual country stays unknown without evidence.
 The web campaign also accepts UAE customers. Named software in a query never counts as proof of use.
 
-V4.2 rotates across segments before repeating any. After the initial searches it tries up to four
-contact searches for promising candidates and one refill per underfilled segment. At a limit of 100
+V4.3 uses up to two of four contact searches to revisit promising people missing contacts before
+discovery. Remaining lookups go to fresh candidates. Web Review eligibility includes current
+federation and national leadership, and paid online coaching. Overseas commercial offers require
+explicit worldwide delivery. These routes leave scores unchanged and do not imply purchasing authority.
+Discovery rotates segments with one refill per underfilled segment. At a limit of 100
 this allows at most 20 initial searches, four contact searches and six refills. Page checks also cost
 tokens. The reported counts cover attempts and do not guarantee unique or qualifying matches.
 

@@ -6,6 +6,7 @@ from itertools import zip_longest
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 from datetime import date, timedelta
 
 from . import research, web, history
@@ -54,7 +55,8 @@ Name must be copied from the page. Return neither unless their current relevant 
 Quote their job title as role. Do not mix staff, clients, testimonials or other organisations.
 Use the actual sport. Only report an organisation, public business_email, full professional instagram
 or linkedin URLs explicitly linked to this person on this page. Otherwise null. No inferred addresses,
-personal emails, shared unrelated contacts or generic social footers. Paid and software evidence must
+personal emails, refund or support addresses, shared unrelated contacts or generic social footers.
+Quote worldwide availability as remote when explicitly offered. Paid and software evidence must
 describe this person's actual paid offering or use. Missing, past or negated claims earn no labels."""
 CONTACT = re.compile(r"[\w.+-]+@[\w.-]+\.[a-z]{2,}|https://(?:[a-z]+\.)?linkedin\.com/in/[\w%-]+", re.I)
 
@@ -144,13 +146,20 @@ def identities(row):
     return keys
 
 
+def source_key(url):
+    parts = urlsplit(url)
+    query = "&".join(k for k in parts.query.split("&") if not k.lower().startswith("utm_"))
+    return urlunsplit(parts._replace(query=query, fragment=""))
+
+
 def source_page(pages, url):
-    if url not in pages:
+    key = source_key(url)
+    if key not in pages:
         try:
-            pages[url] = read_page(url)
+            pages[key] = read_page(url)
         except (OSError, ValueError, http.client.HTTPException):
-            pages[url] = ""
-    return pages[url]
+            pages[key] = ""
+    return pages[key]
 
 
 def investigate(client, row, pages):
@@ -162,7 +171,7 @@ def investigate(client, row, pages):
     except (BudgetExceeded, Incomplete):
         return row
     for other in alternatives[:3]:
-        if (research.norm(other["name"]) != research.norm(row["name"]) or other["url"] == row["url"]
+        if (research.norm(other["name"]) != research.norm(row["name"]) or source_key(other["url"]) == source_key(row["url"])
                 or len(other["url"]) > 900):
             continue
         try:
@@ -171,6 +180,7 @@ def investigate(client, row, pages):
             return row
         except Incomplete:
             continue
+        candidate = history.rescore(candidate, {}, date.today())
         if candidate["verdict"] == "disqualified":
             continue
         if candidate["contacts"] and candidate["fit"]["score"] >= row["fit"].get("score", 0):
@@ -184,8 +194,14 @@ def run_campaign(service, known, out, limit, write):
     client, db = service.llm, service.db
     before = client.ledger.month()
     memory = defaultdict(list)
+    backlog = {}
     for when, previous in history.reports(Path(service.config["paths"]["data"]) / "reports", day, live):
         history.remember(memory, previous, when)
+        previous = history.rescore(previous, memory, day)
+        if previous.get("contacts"):
+            backlog.pop(research.norm(previous["name"]), None)
+        if previous["fit"].get("tier") in ("qualified", "priority") and previous["missing"] == ["professional contact"]:
+            backlog[research.norm(previous["name"])] = previous
     plan_rows = list(plan(day, limit))
     # First search in every segment before returning to larger categories.
     groups = {item[0]: [] for item in plan_rows}
@@ -202,7 +218,7 @@ def run_campaign(service, known, out, limit, write):
         seen.update(("ig:" + handle, "name:" + research.norm(name)))
     recent = db.execute("SELECT name, url FROM campaign_checked WHERE checked>=? AND live=?",
                         (cutoff, int(live)))
-    recent = {tuple(r) for r in recent}
+    recent = {(name, source_key(url)) for name, url in recent}
     pages = {}
     rows = []
     attempted = set()
@@ -219,12 +235,28 @@ def run_campaign(service, known, out, limit, write):
     summary["contact_searches"] = 0
     summary["segments_searched"] = []
     try:
+        # Spend up to two of the existing four lookups on previously identified decision makers.
+        for name, old in sorted(backlog.items(), key=lambda pair: pair[1]["fit"]["tier"] != "priority"):
+            segment = old["segment"]
+            if "name:" + name in seen or found[segment] >= targets[segment] or (name, "contact-lookup") in recent:
+                continue
+            if summary["contact_searches"] >= 2:
+                break
+            summary["contact_searches"] += 1
+            candidate = investigate(client, old, pages)
+            db.execute("INSERT OR REPLACE INTO campaign_checked VALUES (?,?,?,?)",
+                       (name, "contact-lookup", int(live), day.isoformat()))
+            if candidate is old or identities(candidate) & seen:
+                continue
+            seen.update(identities(candidate))
+            rows.append(history.rescore(candidate, memory, day))
+            found[segment] += 1
         for index, (segment, amount, market, sport, query) in enumerate(plan_rows):
             if index == initial:
                 # Spend follow-ups on the strongest unresolved leads, never the first name by chance.
                 pending = [r for r in rows if not r["contacts"] and history.queue(r) == "promising"]
-                pending.sort(key=lambda r: r["fit"].get("score", 0), reverse=True)
-                for pending_row in pending[:4]:
+                pending.sort(key=lambda r: (r["fit"].get("tier") == "priority", r["fit"].get("score", 0)), reverse=True)
+                for pending_row in pending[:4 - summary["contact_searches"]]:
                     summary["contact_searches"] += 1
                     candidate = investigate(client, pending_row, pages)
                     if candidate is pending_row:
@@ -244,7 +276,7 @@ def run_campaign(service, known, out, limit, write):
                 summary["segments_searched"].append(segment)
             for lead in web.search(client, query, EXTRA):
                 name = research.norm(lead["name"])
-                identity = (name, lead["url"].split("#")[0])
+                identity = (name, source_key(lead["url"]))
                 if identity in attempted:
                     continue
                 attempted.add(identity)

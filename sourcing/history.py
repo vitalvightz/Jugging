@@ -35,12 +35,21 @@ def remember(history, row, day):
             history[handle].append((row["name"], day, row["url"], e))
 
 
+def worldwide(evidence):
+    return any(e["supports"] == "remote" and re.search(r"\b(worldwide|globally|anywhere in the world)\b", e["quote"], re.I)
+               and not re.search(r"\b(not|never|no longer)\b", e["quote"], re.I) for e in evidence)
+
+
 def rescore(row, history, day):
-    if row["verdict"] in ("disqualified", "duplicate") or not isinstance(row.get("evidence"), list):
+    if not isinstance(row.get("evidence"), list) or row["verdict"] == "duplicate":
         return row
     if row.get("sport") not in (*SPORTS, "S&C"):
         return dict(row, verdict="disqualified", missing=["outside campaign sports"], draft=None)
     current = [e for e in row["evidence"] if not e.get("historical")]
+    commercial = {"paid", "remote"} <= set(row["fit"].get("signals", []))
+    global_offer = commercial and worldwide(current)
+    if row["verdict"] == "disqualified" and not (global_offer and row["missing"][:1] == [f"country {row.get('country')}"]):
+        return row
     context = " ".join(e["quote"] for e in current if e["supports"] in ("combat", "role", "elite", "adult_team"))
     if outside_focus(context):
         return dict(row, verdict="disqualified", missing=["outside campaign sports"], draft=None)
@@ -62,8 +71,28 @@ def rescore(row, history, day):
     fit = assess(dict(row, handle=handle or norm(row["name"]), level=row.get("level", "unknown")), evidence)
     # Keep every independent restriction from the original assessment.
     missing = [m for m in row["missing"] if m not in row["fit"].get("gaps", [])]
-    if not row.get("contacts") and "professional contact" not in missing:
+    roles = " ".join(e["quote"] for e in current if e["supports"] == "role")
+    official = re.search(r"secretary general|performance (director|coach)|national (?:team |head )?coach", roles, re.I)
+    if official and "performance coach" in official[0].lower() and row["role"] not in ("national", "federation") and not re.search(
+            r"national|federation|association|high performance coach", roles, re.I):
+        official = None
+    if official and not re.search(r"\b(former|retired|previous)\b", roles, re.I) and "combat proof" not in fit["gaps"]:
+        row = dict(row, lane="partner", role="federation" if re.search("secretary|director", official[0], re.I) else "national")
+        fit = assess(dict(row, handle=handle or norm(row["name"]), level=row.get("level", "unknown")), evidence)
+        fit.update(tier="priority", route=row["role"], reason="institutional contact", gaps=[])
+    if global_offer:
+        missing = [m for m in missing if not m.startswith("country ")]
+    if commercial and fit["gaps"] == ["score below 45"]:
+        fit.update(tier="qualified", reason="paid online coaching", gaps=[])
+    contacts = dict(row.get("contacts", {}))
+    email = contacts.get("business_email")
+    if email and any(email in e["quote"] and "refund" in e["quote"].lower() for e in current):
+        del contacts["business_email"]
+    if not contacts and "professional contact" not in missing:
         missing.append("professional contact")
+    row = dict(row, contacts=contacts)
+    if "authority" in fit.get("signals", []) and re.search(r"owner|founder", roles, re.I) and "combat proof" not in missing + fit["gaps"] and fit["tier"] == "exclude":
+        fit["tier"] = "research"
     if "verify national programme role" in missing:
         fit["tier"] = "research"
     missing.extend(fit["gaps"])

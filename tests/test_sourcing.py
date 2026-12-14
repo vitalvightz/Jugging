@@ -704,3 +704,57 @@ def test_replay_dry_and_live_history_isolated(tmp_path):
     path.write_text('{"name":"old"}\n{"name":"live","live":true}\n')
     assert [row["name"] for _, row in reports(tmp_path, NOW.date())] == ["old"]
     assert [row["name"] for _, row in reports(tmp_path, NOW.date(), True)] == ["live"]
+
+
+def test_web_institutional_review_requires_contact():
+    from sourcing.history import rescore
+    row = dict(name="Test Person", role="federation", sport="Boxing", verdict="insufficient",
+               fit={}, missing=[], contacts={}, evidence=[ev("Boxing Federation Secretary General", "role")])
+    assert rescore(row, {}, NOW.date())["missing"] == ["professional contact"]
+    row["contacts"] = {"business_email": "office@example.org"}
+    result = rescore(row, {}, NOW.date())
+    assert result["verdict"] == "qualified" and result["fit"]["authority"] == "unknown"
+    row["evidence"] = [ev("Former Boxing Federation Secretary General", "role")]
+    assert rescore(row, {}, NOW.date())["verdict"] != "qualified"
+
+
+def test_worldwide_offer_excludes_refund_address():
+    from sourcing.history import rescore
+    row = dict(name="Test Person", role="coach", sport="MMA", verdict="disqualified", country="ID",
+               missing=["country ID"], fit={"signals": ["paid", "remote"]},
+               contacts={"business_email": "help@example.org"}, evidence=[
+                   ev("MMA coach", "role"), ev("$400 monthly", "paid"), ev("Online coaching worldwide", "remote"),
+                   ev("Contact help@example.org for a refund", "contact")])
+    assert rescore(row, {}, NOW.date())["missing"] == ["professional contact"]
+    row["contacts"] = {"business_email": "coach@example.org"}
+    assert rescore(row, {}, NOW.date())["verdict"] == "qualified"
+    row["evidence"][2] = ev("Online coaching", "remote")
+    assert rescore(row, {}, NOW.date())["verdict"] == "disqualified"
+
+
+def test_campaign_source_keys():
+    from sourcing.campaign import source_key
+    assert source_key("https://example.org/a?utm_source=openai&coach=1#top") == "https://example.org/a?coach=1"
+
+
+def test_recover_before_discovery_without_extra_searches(config, tmp_path, monkeypatch):
+    import io
+    from sourcing import campaign
+    from sourcing.run import Known
+    s, db, created, _, _ = make(config, tmp_path)
+    known = Known(s.notion, config, db, NOW.date())
+    folder = tmp_path / "reports"
+    folder.mkdir()
+    row = dict(name="Test Person", role="federation", sport="Boxing", verdict="insufficient",
+               market_query="Pakistan", sport_query="Boxing", segment="federation", url="https://example.org/staff",
+               fit={}, missing=[], contacts={}, evidence=[ev("Boxing Federation Secretary General", "role")])
+    (folder / "campaign-20261210-070000.jsonl").write_text(json.dumps(row))
+    calls = []
+    def lookup(client, old, pages):
+        calls.append(old["name"])
+        return dict(old, contacts={"business_email": "office@example.org"}, missing=[])
+    monkeypatch.setattr(campaign, "investigate", lookup)
+    monkeypatch.setattr(campaign.web, "search", lambda *_: iter([]))
+    result = campaign.run_campaign(s, known, io.StringIO(), 25, False)
+    assert calls == ["Test Person"] and result["contact_searches"] == result["qualified"] == 1
+    assert not created

@@ -190,7 +190,7 @@ class Sourcer:
         notes = [f"{fit['lane']} | {fit['tier']} | {row['segment']} | CTA {fit['cta'] or 'n/a'}",
                  f"Commercial {scores['customer']}/100 | Distribution {scores['partner']}/100",
                  f"Authority {fit['authority']} | Adult squad {fit['adult_team']} | Competitive roster {fit['roster'] or 'unknown'}",
-                 row["role"], row.get("organisation", ""), ", ".join(fit["signals"])]
+                 fit.get("reason", "score"), row["role"], row.get("organisation", ""), ", ".join(fit["signals"])]
         notes.extend(f"{k}: {v}" for k, v in row["contacts"].items())
         notes.append(row["url"])
         notes.extend(dict.fromkeys(f"{e['date']} {e['url']}" for e in row["evidence"] if e.get("historical")))
