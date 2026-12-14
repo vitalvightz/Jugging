@@ -24,6 +24,7 @@ from pathlib import Path
 from outreach.notion import Notion, sync, text
 
 from . import research
+from .distribution import assess, draft
 from .instagram import Graph, candidates, handle_from_url, read_only
 from .llm import BudgetExceeded, Incomplete, Ledger, OpenAI
 
@@ -108,11 +109,14 @@ def rich(value):
 
 
 def coach_props(config, p, evidence, profile, today):
+    fit = assess(p, evidence)
+    summary = (f"{fit['lane']} | {fit['score']}/100 {fit['tier']} | DM {fit['route']} | "
+               f"roster {fit['roster'] or 'unknown'} | {', '.join(fit['signals'])}\n")
     props = {"Coach / Gym": {"title": [{"text": {"content": p["name"][:200]}}]},
              "Instagram": {"url": f"https://www.instagram.com/{p['handle']}/"},
              "Status": {"select": {"name": config["coach"]["new_status"]}},
-             "Draft DM": rich(config["coach"]["draft_dm"]),
-             "Notes": rich(research.notes(evidence, profile, today))}
+             "Draft DM": rich(draft(fit)),
+             "Notes": rich(summary + research.notes(evidence, profile, today))}
     if p["sport"] in config["coach"]["sports"]:
         props["Sport"] = {"select": {"name": p["sport"]}}
     return props
@@ -191,6 +195,7 @@ class Sourcer:
             return
         answers = {a["handle"].strip().lstrip("@").lower(): a for a in result["profiles"]}
         today = self.clock().date()
+        reviewed = []
         for profile in batch:
             self.stats["analysed"] += 1
             a = answers.get(profile["handle"])
@@ -198,6 +203,10 @@ class Sourcer:
                 continue
             verdict, missing, evidence = research.decide(a, profile, self.config, today)
             kind = a["type"] if a["type"] in ("coach", "athlete") else "neither"
+            fit = assess(a, evidence) if kind == "coach" else None
+            reviewed.append((fit["score"] if fit else 0, profile, a, kind, verdict, missing, evidence, fit))
+        # Allocate the last available coach slots to the strongest leads in this batch.
+        for _, profile, a, kind, verdict, missing, evidence, fit in sorted(reviewed, key=lambda row: -row[0]):
             p = {**a, "handle": profile["handle"], "name": a.get("name") or profile.get("name") or profile["handle"]}
             page_id = None
             if verdict == "qualified" and found[kind] < self.config["targets"][kind]:
@@ -211,7 +220,8 @@ class Sourcer:
             known.handles[profile["handle"]] = f"researched this run ({verdict})"
             k = f"{kind}:{verdict}"
             self.stats["verdicts"][k] = self.stats["verdicts"].get(k, 0) + 1
-            report({"handle": profile["handle"], "type": kind, "name": p["name"], "verdict": verdict,
+            report({"fit": fit, "draft": draft(fit) if fit and verdict == "qualified" else None,
+                    "handle": profile["handle"], "type": kind, "name": p["name"], "verdict": verdict,
                     "missing": missing, "role": a["role"], "sport": a["sport"], "level": a["level"],
                     "country": a.get("country_code"), "followers": profile["followers"],
                     "source": profile["seed_detail"], "bio": profile["bio"],
@@ -228,7 +238,13 @@ class Sourcer:
             if found[kind] >= self.config["targets"][kind]:
                 continue
             data = json.loads(row["data"])
-            page_id = self.write(kind, data["prospect"], data["evidence"], data["profile"])
+            verdict, missing, evidence = research.decide(data["prospect"], data["profile"], self.config, self.clock().date())
+            if verdict != "qualified":
+                self.db.execute("UPDATE prospects SET verdict=?, missing=? WHERE handle=?",
+                                (verdict, json.dumps(missing), row["handle"]))
+                report({"handle": row["handle"], "type": kind, "verdict": verdict, "missing": missing})
+                continue
+            page_id = self.write(kind, data["prospect"], evidence, data["profile"])
             self.db.execute("UPDATE prospects SET page_id=?, dry_run=0 WHERE handle=?", (page_id, row["handle"]))
             found[kind] += 1
             report({"handle": row["handle"], "type": kind, "verdict": "qualified", "promoted": True,

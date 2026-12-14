@@ -7,23 +7,52 @@ compose project. It never logs in to Instagram and never touches the sender, the
 ## Workflow
 
 1. **Discover.** Read profiles the existing Instagram discovery service already stored (its `athletes.db`,
-   mounted and opened read-only). Discovery's seed accounts decide who is found. UNLXCK's own connections
-   come first. Private and blacklisted profiles are skipped, and a bio must mention a combat-sport keyword.
+   mounted and opened read-only). Discovery's seed accounts decide who is found. Commercial and partner clues move coach bios up the queue. Private and blacklisted profiles are skipped, and a bio must mention a combat-sport keyword.
 2. **Check duplicates** before anything is paid for: both CRMs (any status), the sender journal and past research.
 3. **Analyse.** Where Meta's official Business Discovery API is configured (`IG_GRAPH_TOKEN`, `IG_USER_ID`),
-   recent posts of professional accounts are added. GPT-6 Luna reads profiles in batches of 15 and must quote
+   recent posts of professional accounts are added. GPT-6 Luna reads profiles in batches of 10 and must quote
    the bio or a caption for every claim. Code checks each quote and applies the SOP rules (`research.decide`):
-   - coaches (Coach Sourcing Playbook): coach role, combat sport, proof their fighters compete;
+   - coaches and partners must meet the distribution rules below,
    - athletes (Athlete Outreach SOP): any combat sport (widened from boxing only on 10 Dec), competing or training evidence and one
      specific hook for **Personalised DM Angle**;
    - quoted under-18 signs, fan/media/brand pages, recreational-only or a stated country outside
-     GB IE US CA AU NZ disqualify;
+     GB IE US CA AU NZ disqualify (the country limit does not apply to partners),
    - with posts, one must be from the last 90 days. Without posts the record says "activity unverified".
-4. **Notion, held for approval** (live only): coaches get Status **Review** and the standard Draft DM;
+4. **Notion, held for approval** (live only): coaches get Status **Review** and a matched Draft DM;
    athletes get Stage **Review Hold**. Notes hold the bio, the quotes, the source and what to check at review.
 
 Verdicts: **qualified**, **insufficient** (something not shown; rechecked after 30 days, never written) and
 **disqualified** (rechecked after 180 days).
+
+## UNLXCK distribution strategy · 14 December 2026
+
+Keep existing CRM leads. Test two separate routes to growth. A customer can pay to manage a squad.
+A partner can put a trial in front of several coaches. Neither score proves demand.
+
+Suggested discovery mix for the first 100 profiles, not quotas. Start with 30 commercial combat S&C
+coaches, 20 online or hybrid coaches, 20 established fight teams, 15 federation or national officials,
+10 coach educators or consultancies and 5 managers. Use relevant seed accounts in upstream discovery.
+This service only ranks the Instagram profiles it receives. It does not search directories or LinkedIn.
+
+* Customers need combat evidence and adult competitors. Prefer 10–50 active competitors. A known
+  roster under five fails. Five to nine or unknown requires a paid offer. Never count gym members,
+  followers or career totals. Competitive amateur squads can qualify. Kids-only programmes cannot.
+  Points are paid offer 20, 10+ competitors 20, remote or hybrid 15, authority 15, tracking 10,
+  demand or growth 10 and elite competitors 10.
+* Partners worldwide need a combat role and evidence of network reach or trial authority.
+  Points are multi-club reach 25, trial authority 25, development 20, competition network 15,
+  partnerships 10 and public contact 5.
+* After mandatory checks, 80+ is priority and 60–79 qualifies. Research 40–59 and exclude below 40
+  from outreach. Missing proof earns zero. The normal recheck schedule still applies. Read the verdict
+  first, as private, inactive or otherwise disqualified accounts can still have high raw scores.
+* Use the strongest supported angle first. Capacity, existing software, PDFs, 25+ fighters or expansion
+  precede partner role, coaching model, team type and sport. Use a short question or a sample week.
+  No fabricated praise, savings, scarcity or pressure to book a call. Keep warm replies personal.
+* Compare qualified conversations, trials started, squads still active after four weeks and willingness
+  to pay by segment. For partners count introductions and pilots. Validate before scaling volume.
+
+The model labels claims. Code checks quote presence and keywords, not the truth of a bio or actual
+purchasing authority. Review the report's fit, evidence and draft before changing rollout settings.
 
 ## Spending
 

@@ -24,7 +24,7 @@ CREATE TABLE scan_targets(target_id TEXT, username TEXT, cursor TEXT, completed 
 CREATE TABLE athlete_sources(user_id TEXT, target_id TEXT);
 """
 PROFILES = [  # username, bio, status, private, followers, following, follows_me
-    ("coachdave_ifb", "Head coach @ Iron Fist ABC 🥊 Our fighters won 3 golds at the 2026 NW Championships. Manchester",
+    ("coachdave_ifb", "Head coach @ Iron Fist ABC 🥊 Our fighters won 3 golds at the 2026 NW Championships. Manchester | Online coaching packages for 15 adult fighters | weekly check-ins",
      "irrelevant", 0, 2400, 900, 0),
     ("jaybrown.box", "Amateur boxer 🥊 12-2 | ABA champ 2026 | Iron Fist ABC | Manchester", "qualified", 0, 800, 500, 1),
     ("kidjones", "Boxing 🥊 account managed by parents", "qualified", 0, 300, 400, 0),
@@ -59,7 +59,9 @@ def answer(handle, kind, role, sport="Boxing", evidence=(), hook=None, disq=None
 def luna_answers():
     return {"profiles": [
         answer("coachdave_ifb", "coach", "head coach", name="Dave", evidence=[
-            ev("Head coach @ Iron Fist ABC", "role"),
+            ev("Head coach @ Iron Fist ABC", "role"), ev("Head coach @ Iron Fist ABC", "authority"),
+            *[ev("Online coaching packages for 15 adult fighters", k)
+              for k in ("remote", "paid", "roster", "combat", "adult_team")], ev("weekly check-ins", "tracking"),
             ev("Our fighters won 3 golds at the 2026 NW Championships", "competitive"), ev("Manchester", "location")]),
         answer("jaybrown.box", "athlete", "fighter", hook="ABA champion 2026, trains at Iron Fist ABC", evidence=[
             ev("Amateur boxer 🥊 12-2", "role"), ev("ABA champ 2026", "competitive"), ev("Iron Fist ABC", "hook")]),
@@ -140,7 +142,7 @@ def test_candidates_come_from_discovery_read_only(config):
     assert [r["handle"] for r in rows][0] == "jaybrown.box"  # follows UNLXCK: first
     assert [r["handle"] for r in rows] == ["jaybrown.box", "kidjones", "coachdave_ifb"]
     coach_first = [r["handle"] for r in candidates(path, config["bio_keywords"], config["coach_bio_words"])]
-    assert coach_first == ["jaybrown.box", "kidjones", "coachdave_ifb"]  # coach-like ("coach", "ABC") and other bios alternate
+    assert coach_first == ["coachdave_ifb", "kidjones", "jaybrown.box"]  # coach-like ("coach", "ABC") and other bios alternate
     handles = {r["handle"] for r in rows}
     assert handles == {"jaybrown.box", "coachdave_ifb", "kidjones"}  # no private, blacklisted or off-topic bios
     assert rows[0]["seed_detail"] == "follows UNLXCK"
@@ -157,7 +159,7 @@ def test_candidates_come_from_discovery_read_only(config):
     ranked = [r["handle"] for r in candidates(path, config["bio_keywords"], config["coach_bio_words"], 20_000,
                                               config["athlete_fight_words"])]
     # coach-like bios by size (under 20k, unknown, bigger) alternate with others, upcoming fights and camps first
-    assert ranked == ["jaybrown.box", "campfighter", "smallclub_abc", "kidjones", "coachdave_ifb", "nocount_abc",
+    assert ranked == ["coachdave_ifb", "campfighter", "jaybrown.box", "kidjones", "smallclub_abc", "nocount_abc",
                       "bigclub_abc"]
     assert next(r for r in candidates(path, config["bio_keywords"]) if r["handle"] == "nocount_abc")["followers"] is None
 
@@ -202,7 +204,7 @@ def test_quotes_must_be_in_the_bio_and_sop_limits_apply(config):
                            NOW.date())[:2] == ("insufficient", ["competitive"])
     coach = answer("c", "coach", "coach", evidence=[ev("Boxing coach", "role")])
     for bio in ("Boxing coach, London", "Boxing coach, London | U16 squad"):
-        assert research.decide(coach, {**profile, "bio": bio}, config, NOW.date())[0] == "qualified", bio
+        assert research.decide(coach, {**profile, "bio": bio}, config, NOW.date())[0] == "insufficient", bio
     # Disqualifiers win over missing evidence, so they aren't rechecked every 30 days.
     junior = {**fake, "disqualifier": "under_18"}
     assert research.decide(junior, profile, config, NOW.date())[:2] == ("disqualified", ["under_18"])
@@ -217,7 +219,7 @@ def test_meta_posts_prove_activity_and_date_the_hook(config, tmp_path):
                                    evidence=[ev("Amateur boxer 🥊 12-2", "role"), ev("ABA champ 2026", "competitive"),
                                              ev("Won on points at York Hall", "hook", source=1)])]}
     s, db, created, rows, bodies = make(config, tmp_path, payload=payload, graph=graph)
-    s.run(write=False, report=rows.append, max_profiles=1)
+    s.run(write=False, report=rows.append, max_profiles=3)
     row = rows[0]
     assert row["verdict"] == "qualified" and row["posts_checked"] == 1 and row["name"] == "Jay Brown"
     assert row["evidence"][2]["date"] == "2026-11-29" and "post 1 (2026-11-29)" in bodies[0]["input"]
@@ -226,7 +228,7 @@ def test_meta_posts_prove_activity_and_date_the_hook(config, tmp_path):
     (tmp_path / "x").mkdir()
     s2, *_ = make(config, tmp_path / "x", payload=payload, graph=graph)
     rows2 = []
-    s2.run(write=False, report=rows2.append, max_profiles=1)
+    s2.run(write=False, report=rows2.append, max_profiles=3)
     assert rows2[0]["verdict"] == "insufficient" and rows2[0]["missing"] == ["activity"]
 
 
@@ -251,6 +253,8 @@ def test_dry_run_results_are_written_by_the_next_live_run_without_new_research(c
     coach = next(props for source, props in created2 if source == "coaches")
     athlete = next(props for source, props in created2 if source == "athletes")
     assert coach["Status"]["select"]["name"] == "Review" and coach["Coach / Gym"]["title"][0]["text"]["content"] == "Dave"
+    assert "customer | 80/100 priority | DM online" in coach["Notes"]["rich_text"][0]["text"]["content"]
+    assert "remote athletes" in coach["Draft DM"]["rich_text"][0]["text"]["content"]
     assert athlete["Stage (AI Fills First)"]["select"]["name"] == "Review Hold"
     assert athlete["Source"]["select"]["name"] == "Existing follower"
     assert athlete["Personalised DM Angle"]["rich_text"][0]["text"]["content"] == \
@@ -320,3 +324,49 @@ def test_coach_target_met_spends_the_rest_on_athletes(config, tmp_path):
     s, db, created, rows, bodies = make(config, tmp_path)
     s.run(write=False, report=rows.append)
     assert {r["handle"] for r in rows} == {"kidjones"}  # coach-like bios are skipped once coaches are done
+
+
+def test_partner_outside_customer_markets_needs_evidence(config):
+    bio = "Pakistan Boxing Federation | Performance Director | coach development across 32 clubs | national team"
+    a = answer("director", "coach", "federation", country="PK", evidence=[
+        ev("Pakistan Boxing Federation | Performance Director", "role"), ev("Performance Director", "pilot"),
+        ev("coach development", "development"), ev("32 clubs", "network"), ev("national team", "circuit")])
+    profile = {"bio": bio, "private": False}
+    verdict, _, evidence = research.decide(a, profile, config, NOW.date())
+    fit = research.assess(a, evidence)
+    assert verdict == "qualified" and fit["score"] == 85 and fit["route"] == "federation"
+    assert research.decide(a, dict(profile, bio=bio.replace("32 clubs", "one club").replace(
+        "Performance Director", "volunteer")), config, NOW.date())[0] == "insufficient"
+    assert research.decide(dict(a, role="coach"), profile, config, NOW.date())[0] == "disqualified"
+
+
+@pytest.mark.parametrize("text,count", [("25 adult fighters", 25), ("5 fighters", 5), ("100 members", None),
+                                       ("coached 200 fighters over the years", None), ("10 junior fighters", None)])
+def test_roster_and_routing(text, count):
+    a = luna_answers()["profiles"][0]
+    evidence = [e for e in a["evidence"] if e["supports"] != "roster"] + [ev(text, "roster")]
+    fit = research.assess(a, evidence)
+    assert fit["roster"] == count and fit["route"] == ("large" if count == 25 else "online")
+    assert research.assess(a, evidence + [ev("Using CoachLogik", "software")])["route"] == "software"
+
+
+def test_exclusions_and_unverified_intent(config):
+    a = luna_answers()["profiles"][0]
+    profile = {"bio": PROFILES[0][1], "private": False, "posts": [
+        {"date": "2026-01-01", "caption": "limited spaces"}, {"date": "2026-12-01", "caption": "boxing"}]}
+    a["evidence"].extend([ev("limited spaces", "limited", 1), ev("CoachLogik", "software")])
+    verdict, _, evidence = research.decide(a, profile, config, NOW.date())
+    assert verdict == "qualified" and research.assess(a, evidence)["route"] == "online"
+    assert research.decide(dict(a, disqualifier="kids_only_program"), profile, config, NOW.date())[0] == "disqualified"
+    assert research.decide(a, dict(profile, bio="Head coach @ Iron Fist ABC"), config, NOW.date())[0] == "insufficient"
+
+
+def test_cached_role_only_lead_cannot_bypass_new_rules(config, tmp_path):
+    s, db, created, rows, _ = make(config, tmp_path)
+    s.run(write=False, report=rows.append)
+    data = json.loads(db.execute("SELECT data FROM prospects WHERE type='coach'").fetchone()[0])
+    data["prospect"]["evidence"] = [ev("Head coach @ Iron Fist ABC", "role")]
+    db.execute("UPDATE prospects SET data=? WHERE type='coach'", (json.dumps(data),))
+    s.promote({"coach": 0, "athlete": 0}, rows.append)
+    assert not any(source == "coaches" for source, _ in created)
+    assert db.execute("SELECT verdict FROM prospects WHERE type='coach'").fetchone()[0] == "insufficient"

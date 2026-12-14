@@ -19,26 +19,25 @@ recheck_disqualified_after_days = 180
 reuse_dry_run_results_days = 14      # a live run writes recent dry-run qualifications without re-researching
 activity_max_age_days = 90           # when posts are available, one must be newer than this
 
-countries = ["GB", "IE", "US", "CA", "AU", "NZ"]   # a bio stating another country disqualifies
+countries = ["GB", "IE", "US", "CA", "AU", "NZ"]   # customer and athlete markets; partners worldwide
 
 # Bio pre-filter before any paid call: at least one of these must appear (case-insensitive).
 bio_keywords = ["box", "mma", "muay", "thai", "kickbox", "bjj", "jiu", "jitsu", "grappl", "wrestl", "fight",
                 "coach", "s&c", "strength and conditioning", "abc", "amateur", "pro ", "fighter", "🥊", "champ",
-                "martial", "k1", "k-1", "combat", "sparring", "gym"]
+                "martial", "k1", "k-1", "combat", "sparring", "gym", "federation", "national team", "performance director",
+                   "fighter management", "coach education", "regional squad", "national squad"]
 
 # Bios that read like a coach, gym or club are analysed first (coach target is 50 a day).
 prefer_under_followers = 20000  # Vital 10 Dec: rank under-20k first, unknown next, bigger last; never a rejection
 athlete_fight_words = ["camp", "next fight", "upcoming", "fight night", "fight week", "debut", " vs ", "on the card",
                        "tickets", "walkout", "title fight", "comeback"]   # athlete bios with these go first
 coach_bio_words = ["coach", "trainer", "s&c", "gym", "club", "academy", "abc", "owner", "founder", "pt ",
-                   "personal trainer", "instructor", "sensei", "kru", "professor"]
+                   "personal trainer", "instructor", "sensei", "kru", "professor", "federation", "national team", "performance director",
+                   "fighter management", "coach education", "regional squad", "national squad"]
 
-[coach]   # Coach Sourcing Playbook, simplified by Vital (10 Dec): a quoted combat coaching role is enough
+[coach]
 sports = ["MMA", "Boxing", "Muay Thai", "Kickboxing", "BJJ", "Wrestling", "S&C"]   # Coaches CRM "Sport"
 new_status = "Review"          # the sender only reads "To Contact"; a person approves by changing it
-draft_dm = """Hey coach, we've built UNLXCK to help you manage more fighters without the extra admin of chasing training updates and managing programmes.
-
-Open to a quick look?"""
 
 [athlete]   # Athlete Outreach SOP: Private Beta
 sports = ["Boxing", "MMA", "Muay Thai", "Kickboxing", "BJJ", "Wrestling"]   # Vital 10 Dec: all combat sports (SOP said boxing only)

@@ -14,6 +14,10 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote, unquote, urlsplit
 from urllib.request import urlopen
 
+from .distribution import COUNT, PARTNER_ROLES, SIGNALS
+
+PRIORITY = re.compile("|".join([*PARTNER_ROLES.values(), COUNT.pattern,
+                                *(SIGNALS[k] for k in ("limited", "software", "pdf", "remote", "growth"))]), re.I)
 NOT_PROFILES = {"p", "reel", "reels", "stories", "explore", "tv", "direct", "accounts", "about", "legal",
                 "developer", "share", "sharer", "web", "privacy", "help"}
 HANDLE = re.compile(r"^[a-z0-9._]{1,30}$")
@@ -44,7 +48,7 @@ def read_only(path):
 
 def candidates(path, keywords, coach_words=(), prefer_under=None, fight_words=()):
     """Public profiles from discovery whose bio mentions a combat-sport keyword. Bios that read like a coach,
-    gym or club come first; within that, accounts under `prefer_under` followers, then unknown counts, then
+    gym or club come first; within that, commercial and partner clues first, then accounts under `prefer_under` followers, then unknown counts, then
     bigger accounts (a ranking only, never a rejection); then UNLXCK's own connections. Blacklisted are skipped.
     With coach_words, coach-like and other bios alternate so coaches and athletes are both supplied; other bios
     that mention an upcoming fight or camp (fight_words) come first in their group."""
@@ -68,6 +72,7 @@ def candidates(path, keywords, coach_words=(), prefer_under=None, fight_words=()
     rows.sort(key=size)  # stable: keeps the SQL order within each size group
     if coachy:
         coaches = [r for r in rows if coachy.search(r["bio"])]
+        coaches.sort(key=lambda r: not PRIORITY.search(r["bio"]))
         others = [r for r in rows if not coachy.search(r["bio"])]
         if fighty:
             others.sort(key=lambda r: not fighty.search(r["bio"]))
