@@ -20,12 +20,11 @@ import time
 import tomllib
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from itertools import islice
 
 from outreach.notion import Notion, sync, text
 
 from . import research
-from .campaign import contact_keys, identities, import_review, recover_contacts, research_coach, run_campaign
+from .campaign import contact_keys, identities, import_review, recover_contacts, run_campaign
 from .distribution import assess, draft, coach_status
 from .instagram import Graph, candidates, handle_from_url, read_only
 from .llm import BudgetExceeded, Incomplete, Ledger, OpenAI
@@ -38,7 +37,6 @@ CREATE TABLE IF NOT EXISTS prospects(
 CREATE TABLE IF NOT EXISTS campaign_checked(
   name TEXT, url TEXT, live INTEGER, checked TEXT, PRIMARY KEY(name,url,live));
 CREATE TABLE IF NOT EXISTS campaign_written(identity TEXT PRIMARY KEY, page_id TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS review_checked(page_id TEXT PRIMARY KEY, checked TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS spend(at TEXT NOT NULL, kind TEXT NOT NULL, usd REAL NOT NULL, detail TEXT);
 CREATE TABLE IF NOT EXISTS runs(started TEXT, finished TEXT, dry_run INTEGER, summary TEXT);
 """
@@ -59,12 +57,10 @@ def connect(path):
 class Known:
     """Handles and names UNLXCK already has: both CRMs (any status), the sender journal and past research."""
 
-    def __init__(self, notion, config, db, today, exclude_page=""):
+    def __init__(self, notion, config, db, today):
         self.config, self.db, self.today = config, db, today
         self.handles, self.names, self.contacts = {}, set(), set()
         for page in notion.query(config["notion"]["coaches"]):
-            if exclude_page and page["id"] == exclude_page:
-                continue
             p = page["properties"]
             if h := handle_from_url(text(p, "Instagram")):
                 self.handles[h] = f"Coaches CRM ({text(p, 'Status') or 'no status'})"
@@ -79,10 +75,10 @@ class Known:
                 self.handles.setdefault(h, "athlete CRM")
             self.names.add(research.norm(text(p, "Candidate")))
             self.contacts.update(contact_keys(text(p, "Notes") or ""))
-        for handle, name in db.execute("SELECT handle, name FROM prospects WHERE page_id != ?", (exclude_page,)):
+        for handle, name in db.execute("SELECT handle, name FROM prospects WHERE page_id IS NOT NULL"):
             self.handles.setdefault(handle, "previously written")
             self.names.add(research.norm(name))
-        for key, in db.execute("SELECT identity FROM campaign_written WHERE page_id != ?", (exclude_page,)):
+        for key, in db.execute("SELECT identity FROM campaign_written"):
             if key.startswith("ig:"):
                 self.handles[key[3:]] = "campaign"
             elif key.startswith("name:"):
@@ -253,115 +249,6 @@ class Sourcer:
         if row.get("sport") in self.config["coach"]["sports"]:
             props["Sport"] = {"select": {"name": row["sport"]}}
         return self.create("coaches", props)["id"]
-
-    def review_inputs(self, reports, checked, cutoff):
-        if reports:
-            seen = set()
-            for path in reports:
-                with path.open(encoding="utf-8") as stream:
-                    for line in stream:
-                        row = json.loads(line)
-                        verdict = row["verdict"]
-                        if (row.get("type") == "coach" and verdict == "qualified"
-                                or "type" not in row and verdict in ("qualified", "research", "insufficient")):
-                            name, handle = row.get("name") or "", row.get("handle")
-                            key = handle or research.norm(name)
-                            if key and key not in seen:
-                                seen.add(key)
-                                contacts = dict(row.get("contacts") or {})
-                                if handle:
-                                    contacts.setdefault("instagram", f"https://www.instagram.com/{handle}/")
-                                yield None, name, handle, row.get("sport") or "", contacts
-            return
-        status_filter = {"property": "Status", "select": {"equals": "Review"}}
-        pages = self.notion.query(self.config["notion"]["coaches"], status_filter)
-        for page in sorted(pages, key=lambda p: checked.get(p["id"], "")):
-            props = page["properties"]
-            if text(props, "Status") != "Review" or checked.get(page["id"], "") > cutoff:
-                continue
-            name = text(props, "Coach / Gym") or ""
-            instagram = text(props, "Instagram")
-            handle = handle_from_url(instagram)
-            if name.strip() or handle:
-                contacts = {key: value for key, value in (
-                    ("instagram", instagram if handle else None),
-                    ("business_email", props.get("Business Email", {}).get("email")),
-                    ("linkedin", text(props, "LinkedIn")),
-                ) if value}
-                yield page, name, handle, text(props, "Sport") or "", contacts
-
-    def review(self, limit, write, report, reports=()):
-        """Research existing Review rows, or preview saved reports."""
-        live = write and not reports and not self.config.get("dry_run", True)
-        today = self.clock().date()
-        checked = dict(self.db.execute("SELECT page_id, checked FROM review_checked")) if live else {}
-        cutoff = (today - timedelta(days=7)).isoformat()
-        ledger = self.llm.ledger
-        before, monthly_cap = ledger.month(), ledger.cap
-        ledger.cap = min(monthly_cap, before + self.config.get("campaign_cap_usd", 0.75))
-        summary = dict(live=live, reviewed=0, updated=0, promoted=0, stopped_by_budget=False)
-        try:
-            for page, name, handle, sport, contacts in islice(self.review_inputs(reports, checked, cutoff), limit):
-                row = research_coach(self.llm, name, handle, sport, contacts, today)
-                result = row or {"missing": ["No matching source confirmed the coach's role"]}
-                status = "Review"
-                if row and row["verdict"] == "qualified":
-                    status = coach_status(row["fit"])
-                if live and row:
-                    applied = self.update_review(page, row, status)
-                    summary["updated"] += applied
-                    summary["promoted"] += applied and status == "To Contact"
-                    result["updated"] = applied
-                if live:
-                    self.db.execute("INSERT OR REPLACE INTO review_checked VALUES (?,?)",
-                                    (page["id"], today.isoformat()))
-                summary["reviewed"] += 1
-                report(dict(result, page_id=page["id"] if page else None, name=name, coach_status=status))
-        except BudgetExceeded:
-            summary["stopped_by_budget"] = True
-        finally:
-            ledger.cap = monthly_cap
-        summary["spend_usd"] = round(ledger.month() - before, 6)
-        return summary
-
-    def update_review(self, page, row, status):
-        page_id = page["id"]
-        current = self.notion.get(page_id)
-        props = current["properties"]
-        if (current.get("archived") or current.get("in_trash")
-                or text(props, "Status") != "Review"
-                or current.get("last_edited_time") != page.get("last_edited_time")):
-            return False
-        known = Known(self.notion, self.config, self.db, self.clock().date(), exclude_page=page_id)
-        if (row.get("handle") in known.handles or research.norm(row["name"]) in known.names
-                or identities(row) & known.contacts):
-            return False
-        fields = coach_crm_fields(row["fit"], row["contacts"])
-        # Keep existing contact details and channel preferences.
-        for field in ("Instagram", "Business Email", "LinkedIn", "Preferred Contact Channel"):
-            if field == "Business Email":
-                existing = props.get(field, {}).get("email")
-            else:
-                existing = text(props, field)
-            if existing:
-                fields.pop(field, None)
-        notes = [
-            f"Review research {self.clock().date()} | {row['url']}",
-            *[f"{e['supports']}: {e['quote'][:140]}" for e in row["evidence"]],
-        ]
-        if row["missing"]:
-            notes.append("Research needed: " + ", ".join(row["missing"]))
-        previous = text(props, "Notes") or ""
-        content = "\n".join(notes) + ("\n\n" + previous if previous else "")
-        fields["Notes"] = {"rich_text": [rich(content[i:i + 1990])["rich_text"][0]
-                                         for i in range(0, len(content), 1990)]}
-        if row["verdict"] == "qualified":
-            fields["Status"] = {"select": {"name": status}}
-            if not text(props, "Draft DM"):
-                fields["Draft DM"] = rich(row["draft"])
-                fields["Personalised DM Angle"] = rich(row["fit"]["route"])
-        self.notion.patch(page_id, fields)
-        return True
 
     def write(self, kind, p, evidence, profile):
         if kind == "coach" and self.db.execute(
@@ -543,14 +430,7 @@ def main(argv=None):
     campaign = sub.add_parser("campaign")
     campaign.add_argument("--limit", type=int, default=25)
     campaign.add_argument("--write", action="store_true")
-    review = sub.add_parser("research-review")
-    review.add_argument("--limit", type=int, choices=range(1, 26), default=6)
-    review.add_argument("--write", action="store_true")
-    review.add_argument("--report", type=Path, action="append", default=[])
     args = parser.parse_args(argv)
-    if args.cmd == "research-review" and args.write and args.report:
-        review.error("--report is preview only")
-
 
     config = load_config()
     if getattr(args, "coaches_only", False):
@@ -587,16 +467,6 @@ def main(argv=None):
                 for row in recover_contacts(service, known, data / "reports", args.limit):
                     out.write(json.dumps(row, ensure_ascii=False) + "\n")
             print(f"report: {path}")
-        return
-    if args.cmd == "research-review":
-        path = data / "reports" / f"review-{datetime.now(timezone.utc):%Y%m%d-%H%M%S}.jsonl"
-        service = Sourcer(config, db, Notion(), OpenAI(config, ledger), Graph())
-        print(f"report: {path}", flush=True)
-        with path.open("x", encoding="utf-8") as out:
-            def report_review(row):
-                out.write(json.dumps(row, ensure_ascii=False) + "\n")
-                out.flush()
-            print(json.dumps(service.review(args.limit, args.write, report_review, args.report), indent=2))
         return
     if args.cmd == "campaign":
         path = data / "reports" / f"campaign-{datetime.now(timezone.utc):%Y%m%d-%H%M%S}.jsonl"

@@ -191,36 +191,6 @@ def investigate(client, row, pages):
     return row
 
 
-def research_coach(client, name, handle, sport, known_contacts, day):
-    """Use a cited page to verify the same coach already in the CRM."""
-    identity = f"Instagram @{handle}" if handle else ""
-    query = f"{name[:200]!r} {identity} {sport[:60]} combat coaching professional role programmes and contact"
-    pages = {}
-    best = None
-    for lead in list(web.search(client, query, EXTRA))[:3]:
-        same_name = research.norm(name) == research.norm(lead["name"])
-        if (not same_name and not handle) or len(lead["url"]) > 900:
-            continue
-        try:
-            row = qualify(client, lead, source_page(pages, lead["url"]))
-        except Incomplete:
-            continue
-        verified_handle = row.get("handle")
-        if handle and verified_handle != handle:
-            if verified_handle or not same_name or research.norm(name).lstrip("@") == handle:
-                continue
-        if not isinstance(row.get("evidence"), list) or row["verdict"] == "disqualified":
-            continue
-        row["contacts"] = {**row["contacts"], **known_contacts}
-        if row["contacts"]:
-            row["missing"] = [gap for gap in row["missing"] if gap != "professional contact"]
-        row = history.rescore(row, {}, day)
-        rank = (row["verdict"] == "qualified", row["fit"].get("score", 0))
-        if best is None or rank > best[0]:
-            best = rank, row
-    return best[1] if best else None
-
-
 def run_campaign(service, known, out, limit, write):
     day = service.clock().date()
     live = write and not service.config.get("dry_run", True)
@@ -329,9 +299,6 @@ def run_campaign(service, known, out, limit, write):
         row["queue"] = history.queue(row)
         if row["verdict"] == "qualified":
             row["coach_status"] = coach_status(row["fit"])
-        else:
-            db.execute("INSERT OR REPLACE INTO campaign_checked VALUES (?,?,?,?)",
-                       (research.norm(row["name"]), row["url"].split("#")[0], int(live), day.isoformat()))
         if row["queue"] in ("promising", "research"):
             row["coach_status"] = "Review"
         if live and row["queue"] in CRM_QUEUES and summary["written"] < service.config["targets"]["coach"]:
@@ -344,6 +311,9 @@ def run_campaign(service, known, out, limit, write):
             else:
                 summary["duplicates"] += 1
                 row["verdict"] = row["queue"] = "duplicate"
+        if row["verdict"] != "qualified":
+            db.execute("INSERT OR REPLACE INTO campaign_checked VALUES (?,?,?,?)",
+                       (research.norm(row["name"]), row["url"].split("#")[0], int(live), day.isoformat()))
         out.write(json.dumps(row, ensure_ascii=False) + "\n")
         out.flush()
     summary["spend_usd"] = round(client.ledger.month() - before, 6)

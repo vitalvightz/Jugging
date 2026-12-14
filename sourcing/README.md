@@ -35,6 +35,10 @@ Run Instagram (`run`) and web (`campaign`) independently with the same data dire
 Both use the same scores and drafts. For qualified coaches, a lane score of 30+ earns a
 **To Contact** status, eligible for the live sender. Lower scores earn **Review**. Web leads can qualify without Instagram.
 Instagram ranks specialist bios earlier, without awarding points for the seed itself.
+The VPS files incomplete prospects into Review with the source and gaps. Further research is
+done in ChatGPT, which updates the existing Notion record with verified details. A researched
+lead must qualify and score at least 30 before moving to To Contact. This handoff needs no
+scheduled VPS research job.
 
 ### Web campaign
 
@@ -94,18 +98,6 @@ to share the lock and monthly budget. Do not schedule a second full coach target
 * Paid coaches explicitly serving clients worldwide bypass the commercial country limit. Institutional
   contacts are still eligible worldwide. Verified national and federation roles get priority without
   adding points or assuming authority. Tracking parameters and fragments are ignored for source deduplication.
-
-### Research the Review queue
-
-`python -m sourcing.run research-review --limit 6` previews targeted web research for Notion's
-Coaches CRM Review rows. Add `--write` with `dry_run = false` to update the same pages and move
-qualified coaches scoring 30+ to To Contact. Leads that still need proof stay in Review.
-The command uses the campaign and monthly spend caps. Live attempts wait seven days before rechecking
-the same Review row. Schedule the command separately from discovery if you want it to run unattended.
-
-Use `--report /data/reports/run-YYYYMMDD-HHMMSS.jsonl` or a campaign report to preview research on a
-saved batch without consulting or updating Notion. Repeat `--report` for both channels in one run.
-Previews may spend on targeted search and write their findings to `review-*.jsonl`.
 
 ### Discovery checks
 
