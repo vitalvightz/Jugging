@@ -55,7 +55,7 @@ For each profile return:
   role: current coaching, ownership or partner responsibility. combat: explicit combat sport.
   adult_team: explicit adult or senior competitors they coach. Never infer age from elite status alone.
   roster: current fighters under their care, never members, followers, event entries or career totals.
-  paid: paid coaching offer, not free content. remote: online or hybrid coaching. authority: runs coaching.
+  paid: paid coaching offer including a priced plan with a free trial. Quote both the fee and trial. Exclude free-only content. remote: online or hybrid coaching. authority: runs coaching.
   tracking: monitors training or check-ins. growth: hiring or expanding. elite: pro or elite adult competitors.
   limited: current capacity constraint. software: named coaching tool they use. pdf: delivers plans by PDF.
   team: runs fight team. facility: runs performance centre.

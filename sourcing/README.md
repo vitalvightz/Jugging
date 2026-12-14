@@ -44,8 +44,18 @@ searches cover Pakistan, Kazakhstan, Uzbekistan, India, Philippines, South Afric
 Indonesia and Azerbaijan. Search markets are hints. Actual country stays unknown without evidence.
 The web campaign also accepts UAE customers. Named software in a query never counts as proof of use.
 
-Each batch asks for up to five names and allows up to two extra public contact searches.
-One additional pass tries to fill each segment's remaining slots, with one contact lookup per batch.
+V4.2 rotates across segments before repeating any. After the initial searches it tries up to four
+contact searches for promising candidates and one refill per underfilled segment. At a limit of 100
+this allows at most 20 initial searches, four contact searches and six refills. Page checks also cost
+tokens. The reported counts cover attempts and do not guarantee unique or qualifying matches.
+
+Use `python -m sourcing.run replay` to rescore the last 30 days of dry-run reports without network
+access or writes. Each output row is a sighting. Deduplicate by identity when measuring yield.
+The promising queue is a report label for follow-up, never an outreach instruction. Earlier reports
+without a live flag are dry-run only. Dry and live history are separate. Recent evidence can supplement
+commercial signals only with an exact Instagram handle and compatible name. It cannot supply role,
+contact, roster or age. Check attached historical URLs for changes. A priced plan with a free trial
+counts as paid. A free offer alone does not.
 The campaign stops early when the next call could exceed the estimated $0.75 run budget
 or the remaining monthly allowance. Existing configs without campaign_cap_usd use the same default. GPT-6 Luna checks public page text against the proposed identity and extracts professional
 contacts. Only literal matches on a cited page are retained. Social sites are searched via public

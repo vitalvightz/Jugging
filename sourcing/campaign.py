@@ -2,11 +2,13 @@
 import copy
 import http.client
 import json
+from itertools import zip_longest
 import re
-from collections import Counter
+from collections import Counter, defaultdict
+from pathlib import Path
 from datetime import date, timedelta
 
-from . import research, web
+from . import research, web, history
 from .distribution import SPORTS, assess, draft
 from .instagram import handle_from_url
 from .llm import BudgetExceeded, Incomplete
@@ -83,7 +85,13 @@ def qualify(client, lead, page):
     name = lead["name"]
     row = dict(lead, verdict="research", missing=["named source unavailable"], contacts={},
                fit={"scores": {"customer": 0, "partner": 0}, "authority": "unknown", "roster": None})
-    if len(name.split()) < 2 or len(name) > 160 or name.casefold() not in page.casefold():
+    if len(name.split()) < 2 or len(name) > 160:
+        row["missing"] = ["full name unavailable"]
+        return row
+    if not page:
+        row["missing"] = ["page unavailable"]
+        return row
+    if name.casefold() not in page.casefold():
         return row
     pos = page.lower().find(name.lower())
     excerpt = page[max(0, pos - 5000):max(0, pos) + 10000]
@@ -122,7 +130,7 @@ def qualify(client, lead, page):
     if verdict == "qualified" and missing:
         verdict = "research"
     row.update(handle=handle, fit=fit, lane=fit["lane"], sport=a["sport"], evidence=evidence,
-               role=a["role"],
+               role=a["role"], level=a["level"],
                country=a.get("country_code"),
                verdict=verdict, missing=missing, draft=draft(fit) if verdict == "qualified" else None)
     return row
@@ -145,18 +153,16 @@ def source_page(pages, url):
     return pages[url]
 
 
-def investigate(client, lead, pages, market, sport, enrich):
-    row = qualify(client, lead, source_page(pages, lead["url"]))
-    if not enrich or row["contacts"] or row["verdict"] == "disqualified":
-        return row
+def investigate(client, row, pages):
+    market, sport = row["market_query"], row["sport_query"]
     # Look up the actual employer page when a directory lacks a usable contact.
-    query = f'"{lead["name"][:160]}" {sport} {market} official coach staff contact business email Instagram LinkedIn'
+    query = f'"{row["name"][:160]}" {sport} {market} official coach staff contact business email Instagram LinkedIn'
     try:
         alternatives = list(web.search(client, query, EXTRA))
     except (BudgetExceeded, Incomplete):
         return row
-    for other in alternatives:
-        if (research.norm(other["name"]) != research.norm(lead["name"]) or other["url"] == lead["url"]
+    for other in alternatives[:3]:
+        if (research.norm(other["name"]) != research.norm(row["name"]) or other["url"] == row["url"]
                 or len(other["url"]) > 900):
             continue
         try:
@@ -167,11 +173,8 @@ def investigate(client, lead, pages, market, sport, enrich):
             continue
         if candidate["verdict"] == "disqualified":
             continue
-        if candidate["contacts"] or ("score" not in row["fit"] and "score" in candidate["fit"]):
-            candidate["discovery_url"] = lead["url"]
-            if candidate["contacts"]:
-                return candidate
-            row = candidate
+        if candidate["contacts"] and candidate["fit"]["score"] >= row["fit"].get("score", 0):
+            return {**row, **candidate, "discovery_url": row["url"]}
     return row
 
 
@@ -180,7 +183,15 @@ def run_campaign(service, known, out, limit, write):
     live = write and not service.config.get("dry_run", True)
     client, db = service.llm, service.db
     before = client.ledger.month()
+    memory = defaultdict(list)
+    for when, previous in history.reports(Path(service.config["paths"]["data"]) / "reports", day, live):
+        history.remember(memory, previous, when)
     plan_rows = list(plan(day, limit))
+    # First search in every segment before returning to larger categories.
+    groups = {item[0]: [] for item in plan_rows}
+    for item in plan_rows:
+        groups[item[0]].append(item)
+    plan_rows = [item for group in zip_longest(*groups.values()) for item in group if item]
     targets, found = Counter(), Counter()
     for segment, amount, *_ in plan_rows:
         targets[segment] += amount
@@ -198,21 +209,39 @@ def run_campaign(service, known, out, limit, write):
     # Complete the original mix before a single bounded pass at unfilled slots.
     initial = len(plan_rows)
     summary["refill_searches"] = 0
-    for segment, amount, market, sport, query in plan_rows.copy():
+    for segment, amount, market, sport, query in plan_rows[:len(targets)]:
         topic = QUERIES[segment][0]
         if query.endswith(topic):
             topic += " official staff profiles contact details"
         plan_rows.append((segment, amount, market, sport, f"{market} {sport} {topic}"))
     monthly_cap = client.ledger.cap
     client.ledger.cap = min(monthly_cap, before + service.config.get("campaign_cap_usd", 0.75))
+    summary["contact_searches"] = 0
+    summary["segments_searched"] = []
     try:
         for index, (segment, amount, market, sport, query) in enumerate(plan_rows):
+            if index == initial:
+                # Spend follow-ups on the strongest unresolved leads, never the first name by chance.
+                pending = [r for r in rows if not r["contacts"] and history.queue(r) == "promising"]
+                pending.sort(key=lambda r: r["fit"].get("score", 0), reverse=True)
+                for pending_row in pending[:4]:
+                    summary["contact_searches"] += 1
+                    candidate = investigate(client, pending_row, pages)
+                    if candidate is pending_row:
+                        continue
+                    new_keys = identities(candidate) - identities(pending_row)
+                    if new_keys & seen:
+                        summary["duplicates"] += 1
+                        continue
+                    seen.update(new_keys)
+                    pending_row.update(history.rescore(candidate, memory, day))
             amount = min(amount, targets[segment] - found[segment])
             if not amount:
                 continue
             if index >= initial:
                 summary["refill_searches"] += 1
-            lookups_left = 2 if index < initial else 1
+            if segment not in summary["segments_searched"]:
+                summary["segments_searched"].append(segment)
             for lead in web.search(client, query, EXTRA):
                 name = research.norm(lead["name"])
                 identity = (name, lead["url"].split("#")[0])
@@ -225,9 +254,8 @@ def run_campaign(service, known, out, limit, write):
                 if len(lead["url"]) > 900:
                     continue
                 try:
-                    row = investigate(client, lead, pages, market, sport, lookups_left > 0)
-                    if row.get("discovery_url") or not row["contacts"]:
-                        lookups_left -= 1
+                    row = qualify(client, lead, source_page(pages, lead["url"]))
+                    row = history.rescore(row, memory, day)
                 except Incomplete:
                     row = qualify(client, lead, "")
                     row["missing"] = ["incomplete extraction"]
@@ -236,10 +264,7 @@ def run_campaign(service, known, out, limit, write):
                     summary["duplicates"] += 1
                     continue
                 seen.update(keys)
-                row.update(segment=segment, market_query=market, sport_query=sport, query=query)
-                if row["verdict"] != "qualified":
-                    db.execute("INSERT OR REPLACE INTO campaign_checked VALUES (?,?,?,?)",
-                               (*identity, int(live), day.isoformat()))
+                row.update(live=live, segment=segment, market_query=market, sport_query=sport, query=query)
                 rows.append(row)
                 found[segment] += 1
                 amount -= 1
@@ -252,8 +277,14 @@ def run_campaign(service, known, out, limit, write):
 
     rows.sort(key=lambda r: (r["verdict"] == "qualified", bool(r["fit"].get("intent")),
                             r["fit"].get("score", 0)), reverse=True)
+    summary["missing"] = dict(Counter(m for r in rows for m in r["missing"]))
     summary["qualified"] = sum(row["verdict"] == "qualified" for row in rows)
+    summary["promising"] = sum(history.queue(row) == "promising" for row in rows)
     for row in rows:
+        row["queue"] = history.queue(row)
+        if row["verdict"] != "qualified":
+            db.execute("INSERT OR REPLACE INTO campaign_checked VALUES (?,?,?,?)",
+                       (research.norm(row["name"]), row["url"].split("#")[0], int(live), day.isoformat()))
         if live and row["verdict"] == "qualified" and summary["written"] < service.config["targets"]["coach"]:
             page_id = service.write_web(row)
             if page_id:
@@ -263,7 +294,7 @@ def run_campaign(service, known, out, limit, write):
                 summary["written"] += 1
             else:
                 summary["duplicates"] += 1
-                row["verdict"] = "duplicate"
+                row["verdict"] = row["queue"] = "duplicate"
         out.write(json.dumps(row, ensure_ascii=False) + "\n")
         out.flush()
     summary["spend_usd"] = round(client.ledger.month() - before, 6)

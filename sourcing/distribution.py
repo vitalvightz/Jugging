@@ -5,8 +5,8 @@ import re
 CUSTOMER = dict(paid=20, roster=20, remote=15, authority=15, tracking=10, growth=10, elite=10)
 PARTNER = dict(network=25, pilot=25, development=20, circuit=15, partnerships=10, contact=5)
 PARTNER_ROLES = {
-    "federation": r"federation|performance director|director of performance|governing body|technical director|high performance director|athlete development director|head of (?:s&c|strength and conditioning)",
-    "national": r"gb boxing coach|national (team|coach|squad|head coach|selector)|team (england|gb|usa)",
+    "federation": r"federation|performance director|director of performance|governing body|technical director|training director|high performance director|athlete development director|head of (?:s&c|strength and conditioning)",
+    "national": r"gb boxing coach|high[ -]performance coach|national (?:\w+ )?(?:team|coach|squad|selector)|team (england|gb|usa)",
     "regional": r"regional|pathway|county squad|performance program|talent program",
     "educator": r"coach(es|ing)? (education|development|mentor|educator)|mentor(ing)? coaches|performance consultan|coach education",
     "agency": r"fighter manage|athlete manage|sports agency|fight management|fighter agent|boxing management|talent management",
@@ -35,14 +35,14 @@ SIGNALS = {
 }
 SPORTS = ("Boxing", "MMA", "Muay Thai", "Kickboxing")
 EXCLUDED = re.compile(r"\b(?:bjj|jiu[ -]?jitsu|wrestl\w*)\b", re.I)
-TARGET = re.compile(r"\b(?:box(?:ing|ers?)|mma|mixed martial arts|muay thai|kick[ -]?boxing)\b", re.I)
+TARGET = re.compile(r"\b(?:box(?:ing|ers?)|mma|mixed martial arts|muay[ -]?thai|kick[ -]?boxing)\b", re.I)
 
 
 def outside_focus(text):
     return EXCLUDED.search(text) and not TARGET.search(text)
 
 
-COMBAT = re.compile(r"\b(boxing|boxer[s]?|mma|mixed martial arts|muay thai|kick[ -]?boxing|fighters?|combat sports?|fight team)\b|🥊", re.I)
+COMBAT = re.compile(r"\b(boxing|boxer[s]?|mma|mixed martial arts|muay[ -]?thai|kick[ -]?boxing|fighters?|combat sports?|fight team)\b|🥊", re.I)
 COUNT = re.compile(r"(?<![\d.,-])(\d{1,4})\+?\s+(?:active |competitive |adult |pro |senior )*(?:fighters|competitors|boxers)\b", re.I)
 
 CTA = {"A": "Want the details?", "B": "Open to a quick look?"}
@@ -86,6 +86,21 @@ def programme_role(bio):
     return None
 
 
+# A free trial may precede a paid subscription. Never infer payment from a trial alone.
+PRICE = re.compile(r"(?:[$£€]|\b(?:USD|GBP|EUR|AUD|CAD|NZD)\s*)\s*[1-9]\d*(?:[.,]\d+)?", re.I)
+TRIAL = re.compile(r"\bfree(?:[ -]+\d+[ -]+days?)?[ -]+trial\b|\bfree (?:for )?\d+ days?\b", re.I)
+
+
+def paid_offer(quote):
+    if re.search(r"\b(?:free forever|always free|now free|no charge|no cost|was [£$€]|worth [£$€])", quote, re.I):
+        return False
+    if re.search(r"\bfree\b", quote, re.I):
+        return bool(TRIAL.search(quote) and PRICE.search(quote))
+    if re.search(r"[£$€]\s*0(?:\.00)?\b", quote) and not PRICE.search(quote):
+        return False
+    return bool(PRICE.search(quote) or re.search(r"\b(?:paid|subscription|packages?|per month)\b", quote, re.I))
+
+
 def assess(answer, evidence):
     role = answer["role"]
     signals, count = set(), 0
@@ -100,10 +115,19 @@ def assess(answer, evidence):
         if key == "role" and re.search(r"\b(?:owner|founder|head coach|director|ceo)\b", quote, re.I) and not re.search(
                 r"\b(?:former|assistant to|works? (?:with|for)|previous)\b", quote, re.I):
             signals.add("authority")
-        if key == "paid" and re.search(r"\bfree\b", quote, re.I):
+        if key == "paid":
+            if paid_offer(quote):
+                signals.add("paid")
             continue
         if key in SIGNALS and re.search(SIGNALS[key], quote, re.I):
             signals.add(key)
+    if role in PARTNER_ROLES:
+        for e in evidence:
+            if e["supports"] not in ("role", "combat"):
+                continue
+            if re.search(r"\b(?:preparing|leading|coaching|training)\b.*\b(?:championships?|national (?:team|squad))\b",
+                         e["quote"], re.I):
+                signals.add("circuit")
     if count >= 10:
         signals.add("roster")
     if "limited" in signals:

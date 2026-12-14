@@ -193,6 +193,7 @@ class Sourcer:
                  row["role"], row.get("organisation", ""), ", ".join(fit["signals"])]
         notes.extend(f"{k}: {v}" for k, v in row["contacts"].items())
         notes.append(row["url"])
+        notes.extend(dict.fromkeys(f"{e['date']} {e['url']}" for e in row["evidence"] if e.get("historical")))
         notes.extend(f"{e['supports']}: {e['quote'][:140]}" for e in row["evidence"])
         if row.get("discovery_url"):
             notes.append(row["discovery_url"])
@@ -360,6 +361,7 @@ def main(argv=None):
     r.add_argument("--write", action="store_true")
     r.add_argument("--max-profiles", type=int)
     sub.add_parser("status")
+    sub.add_parser("replay")
     web = sub.add_parser("web")
     web.add_argument("--report", type=Path)
     web.add_argument("--limit", type=int, default=7)
@@ -374,6 +376,11 @@ def main(argv=None):
     if getattr(args, "coaches_only", False):
         config["targets"]["athlete"] = 0
     data = Path(config["paths"]["data"])
+    if args.cmd == "replay":
+        from .history import replay
+        for row in replay(data / "reports", datetime.now(timezone.utc).date()):
+            print(json.dumps(row, ensure_ascii=False))
+        return
     (data / "reports").mkdir(parents=True, exist_ok=True)
     lock = open(data / "sourcing.lock", "w")
     try:

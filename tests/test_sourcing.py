@@ -636,3 +636,71 @@ def test_campaign_retries_shortfall_and_bounds_spending(config, tmp_path, monkey
     config["campaign_cap_usd"] = 0.05
     assert campaign.run_campaign(s, known, io.StringIO(), 1, False)["stopped_by_budget"]
     assert s.llm.ledger.cap == cap
+
+
+@pytest.mark.parametrize("offer,expected", [
+    ("$27 / mo Start My 7-Day Free Trial", True),
+    ("Free trial then £120/month", True),
+    ("Free 14-day trial, €19 per month", True),
+    ("Free trial", False), ("Free package worth $120", False),
+    ("$0/month", False), ("Was $50 now free", False),
+    ("$40/month", True), ("Apply to join", False),
+])
+def test_paid_trials(offer, expected):
+    a = answer("example", "coach", "coach")
+    fit = research.assess(a, [ev("Boxing coach", "role"), ev(offer, "paid"),
+                              ev("Delivered through TrainHeroic", "software")])
+    assert ("paid" in fit["signals"]) is expected
+    assert (fit["tier"] == "qualified") is expected
+
+
+def test_history_requires_matching_handle_and_name_and_fresh_evidence():
+    from collections import defaultdict
+    from datetime import timedelta
+    from sourcing.history import remember, rescore, queue
+    day = NOW.date()
+    memory = defaultdict(list)
+    row = dict(name="Test Jones", handle="coachj", sport="S&C", role="S&C coach", url="https://example.org/a",
+               contacts={"instagram": "https://instagram.com/coachj"}, verdict="insufficient",
+               missing=[], fit={}, evidence=[ev("$68/mo", "paid"), ev("TrainHeroic", "software"),
+                                             ev("25 adult fighters", "roster")])
+    remember(memory, row, day)
+    current = dict(row, name="Coach Jones", url="https://example.org/b",
+                   evidence=[ev("Online boxing coach", "role"), ev("Apply today", "paid")])
+    merged = rescore(current, memory, day)
+    assert queue(merged) == "qualified" and merged["fit"]["roster"] is None
+    assert merged["evidence"][-1]["url"] == row["url"]
+    for change in (dict(name="Other Jones"), dict(handle="different"), dict(contacts={}),
+                   dict(evidence=[ev("Boxing coach", "role"), ev("Now free", "paid")]),
+                   dict(verdict="disqualified")):
+        assert rescore(dict(current, **change), memory, day)["verdict"] != "qualified"
+    assert rescore(current, memory, day + timedelta(days=31))["verdict"] != "qualified"
+
+
+def test_first_pass_searches_every_segment_before_followups(config, tmp_path, monkeypatch):
+    import io
+    from sourcing import campaign
+    from sourcing.run import Known
+    s, db, _, _, _ = make(config, tmp_path)
+    queries = []
+    def search(client, query, extra):
+        queries.append(query)
+        yield dict(name=f"Test Person {len(queries)}", role="Federation director",
+                   url=f"https://example.org/{len(queries)}", evidence="unconfirmed")
+    monkeypatch.setattr(campaign.web, "search", search)
+    monkeypatch.setattr(campaign, "read_page", lambda url: "")
+    out = io.StringIO()
+    result = campaign.run_campaign(s, Known(s.notion, config, db, NOW.date()), out, 100, False)
+    first = [json.loads(line)["segment"] for line in out.getvalue().splitlines()[:6]]
+    assert set(first) == set(campaign.QUERIES)
+    assert all("official coach staff contact" not in q for q in queries[:20])
+    assert result["contact_searches"] == 4 and result["refill_searches"] == 6
+    assert result["promising"] == 26 and result["qualified"] == 0
+
+
+def test_replay_dry_and_live_history_isolated(tmp_path):
+    from sourcing.history import reports
+    path = tmp_path / "campaign-20261210-080000.jsonl"
+    path.write_text('{"name":"old"}\n{"name":"live","live":true}\n')
+    assert [row["name"] for _, row in reports(tmp_path, NOW.date())] == ["old"]
+    assert [row["name"] for _, row in reports(tmp_path, NOW.date(), True)] == ["live"]
