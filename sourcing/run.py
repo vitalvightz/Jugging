@@ -110,7 +110,7 @@ def rich(value):
 
 def coach_props(config, p, evidence, profile, today):
     fit = assess(p, evidence)
-    summary = (f"{fit['lane']} | {fit['score']}/100 {fit['tier']} | DM {fit['route']} | "
+    summary = (f"{fit['lane']} | {fit['score']}/100 {fit['tier']} | DM {fit['route']} | CTA {fit['cta'] or 'n/a'} | "
                f"roster {fit['roster'] or 'unknown'} | {', '.join(fit['signals'])}\n")
     props = {"Coach / Gym": {"title": [{"text": {"content": p["name"][:200]}}]},
              "Instagram": {"url": f"https://www.instagram.com/{p['handle']}/"},
@@ -203,7 +203,7 @@ class Sourcer:
                 continue
             verdict, missing, evidence = research.decide(a, profile, self.config, today)
             kind = a["type"] if a["type"] in ("coach", "athlete") else "neither"
-            fit = assess(a, evidence) if kind == "coach" else None
+            fit = assess({**a, "handle": profile["handle"]}, evidence) if kind == "coach" else None
             reviewed.append((fit["score"] if fit else 0, profile, a, kind, verdict, missing, evidence, fit))
         # Allocate the last available coach slots to the strongest leads in this batch.
         for _, profile, a, kind, verdict, missing, evidence, fit in sorted(reviewed, key=lambda row: -row[0]):

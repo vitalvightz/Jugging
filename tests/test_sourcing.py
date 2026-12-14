@@ -370,3 +370,21 @@ def test_cached_role_only_lead_cannot_bypass_new_rules(config, tmp_path):
     s.promote({"coach": 0, "athlete": 0}, rows.append)
     assert not any(source == "coaches" for source, _ in created)
     assert db.execute("SELECT verdict FROM prospects WHERE type='coach'").fetchone()[0] == "insufficient"
+
+
+def test_cta_split_is_stable_and_only_changes_the_close():
+    from sourcing.distribution import CTA, MESSAGES, PARTNER_ROLES, draft
+    a = luna_answers()["profiles"][0]
+    variants = {}
+    for i in range(20):
+        fit = research.assess(dict(a, handle=f"coach{i}"), a["evidence"])
+        assert fit == research.assess(dict(a, handle=f"@COACH{i}"), a["evidence"])
+        variants[fit["cta"]] = draft(fit)
+    assert set(variants) == {"A", "B"}
+    assert len({msg.split("\n\n")[0] for msg in variants.values()}) == 1
+    for route in MESSAGES.keys() - PARTNER_ROLES.keys():
+        for key, close in CTA.items():
+            msg = draft(dict(fit, route=route, cta=key))
+            assert msg.count("?") == 1 and msg.endswith(close)
+    partner = research.assess(dict(a, role="national"), [ev("limited spaces", "limited")])
+    assert partner["cta"] is None and "Between national camps".lower() in draft(partner)
