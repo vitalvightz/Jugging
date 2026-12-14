@@ -5,7 +5,7 @@ import re
 CUSTOMER = dict(paid=20, roster=20, remote=15, authority=15, tracking=10, growth=10, elite=10)
 PARTNER = dict(network=25, pilot=25, development=20, circuit=15, partnerships=10, contact=5)
 PARTNER_ROLES = {
-    "federation": r"federation|performance director|director of performance|governing body|technical director|training director|high performance director|athlete development director|head of (?:s&c|strength and conditioning)",
+    "federation": r"federation|secretary general|performance director|director of performance|governing body|technical director|training director|high performance director|athlete development director|head of (?:s&c|strength and conditioning)",
     "national": r"gb boxing coach|high[ -]performance coach|national (?:\w+ )?(?:team|coach|squad|selector)|team (england|gb|usa)",
     "regional": r"regional|pathway|county squad|performance program|talent program",
     "educator": r"coach(es|ing)? (education|development|mentor|educator)|mentor(ing)? coaches|performance consultan|coach education",
@@ -153,16 +153,20 @@ def assess(answer, evidence):
             missing.append("adult competitors")
         if count and count < 5:
             missing.append("small roster")
-        if count < 10 and "paid" not in signals:
+        if 0 < count < 10 and "paid" not in signals:
             missing.append("commercial offer or 10+ competitors")
     software_buyer = not partner and {"paid", "software"} <= signals
-    if score < 45 and not software_buyer:
+    institutional = partner and role in ("federation", "national") and re.search(PARTNER_ROLES[role], roles, re.I)
+    commercial = not partner and {"paid", "remote"} <= signals
+    if score < 45 and not (software_buyer or commercial):
         missing.append("score below 45")
     if not missing:
         tier = "priority" if score >= 70 else "qualified"
     else:
         tier = "research" if score >= 25 or signals & {"software", "paid", "elite"} else "exclude"
-    if partner and missing and "partner role" not in missing and "combat proof" not in missing:
+    if institutional and missing:
+        tier = "priority"
+    elif partner and missing and "partner role" not in missing and "combat proof" not in missing:
         tier = "research"
     sport = answer["sport"]
     intent = next((k for k in ("limited", "software", "pdf", "growth") if k in signals), None)
