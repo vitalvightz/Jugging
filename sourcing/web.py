@@ -44,16 +44,16 @@ def searches(report, sport, market):
 
 
 def search(client, query):
-    # Reserve one search and a full GPT-5 mini context at standard rates, including output.
-    client.ledger.check(0.13)
-    response = client.post({"model": "gpt-5-mini", "store": False, "instructions": INSTRUCTIONS,
+    # Reserve one search and a full GPT-5.4 mini context at standard rates, including output.
+    client.ledger.check(0.33)
+    response = client.post({"model": "gpt-5.4-mini", "store": False, "instructions": INSTRUCTIONS,
                             "input": query, "reasoning": {"effort": "low"}, "max_output_tokens": 4000,
                             "tools": [{"type": "web_search"}], "tool_choice": "required",
                             "max_tool_calls": 1, "include": ["web_search_call.action.sources"]})
     usage = response.get("usage") or {}
     calls = [x for x in response["output"] if x["type"] == "web_search_call"]
-    estimate = (0.01 * len(calls) + (0.25 * usage["input_tokens"] + 2 * usage["output_tokens"]) / 1e6
-                if usage else 0.13)
+    estimate = (0.01 * len(calls) + (0.75 * usage["input_tokens"] + 4.5 * usage["output_tokens"]) / 1e6
+                if usage else 0.33)
     client.ledger.record("web", estimate, {"calls": len(calls), "usage": usage})
     if response.get("status") != "completed" or not calls:
         raise RuntimeError("Search incomplete or unavailable. Check model and web tool access.")

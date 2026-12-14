@@ -46,7 +46,7 @@ Run `python -m sourcing.run web --report /data/reports/run-YYYYMMDD-HHMMSS.jsonl
 to recheck up to two missed programme leads from a previous report and search six independent channels.
 Omit --report to search independently. Change --sport and --market for MMA, Muay Thai, BJJ,
 wrestling or another market. Defaults are boxing and UK. Vary markets and sports between runs.
-The command uses the existing OpenAI key with GPT-5 mini web search and records estimated spend.
+The command uses the existing OpenAI key with GPT-5.4 mini web search and records estimated spend.
 Web runs are opt-in. The test database has a separate spend ledger from live.
 
 Read web-*.jsonl in reports. Each row has a source URL, proposed lane and role, and research notes.
