@@ -796,3 +796,68 @@ def test_import_promising_and_research(config, tmp_path):
     assert len(run(True)) == 2 and not run(True)
     assert all(p["Status"]["select"]["name"] == "Review" for _, p in created)
     assert not bodies
+
+
+def test_review_research_updates_existing_page_after_verification(config, tmp_path, monkeypatch):
+    from sourcing import campaign
+    from outreach.notion import text
+
+    page = coach_page("coachdave_ifb", "Dave Smith")
+    page["properties"]["Instagram"]["url"] = None
+    page["properties"]["Status"]["select"]["name"] = "Review"
+    page["properties"]["Notes"] = {"rich_text": [{"plain_text": "Original notes"}]}
+    notion = FakeNotion([page])
+    patches = []
+    monkeypatch.setattr(notion, "get", lambda page_id: page, raising=False)
+    monkeypatch.setattr(notion, "patch", lambda page_id, fields: patches.append((page_id, fields)), raising=False)
+    person = dict(luna_answers()["profiles"][0], name="Dave Smith", business_email="coach@example.org",
+                  instagram=None, linkedin=None, organisation=None)
+    s, db, created, rows, _ = make(config, tmp_path, notion, {"profiles": [person]})
+    db.execute("INSERT INTO campaign_written VALUES (?,?)", ("name:dave smith", page["id"]))
+    monkeypatch.setattr(campaign.web, "search", lambda *_: iter([
+        dict(name="Other Person", url="https://example.org/other"),
+        dict(name="Dave Smith", url="https://example.org/dave"),
+    ]))
+    monkeypatch.setattr(campaign, "read_page", lambda _: "Dave Smith coach@example.org " + PROFILES[0][1])
+    assert s.review(6, True, rows.append)["promoted"] == 0  # dry-run config wins
+    assert rows[-1]["coach_status"] == "To Contact" and not patches
+    config["dry_run"] = False
+    assert s.review(6, True, rows.append)["promoted"] == 1
+    page_id, fields = patches[0]
+    assert page_id == page["id"] and not created
+    assert text(fields, "Status") == "To Contact" and text(fields, "Draft DM")
+    assert fields["Business Email"]["email"] == "coach@example.org"
+    assert "Original notes" in text(fields, "Notes")
+    assert s.review(6, True, rows.append)["reviewed"] == 0
+
+
+def test_review_research_keeps_unverified_coach_in_review(config, tmp_path, monkeypatch):
+    from sourcing import campaign
+
+    page = coach_page("example_ig", "example_ig")
+    page["properties"]["Status"]["select"]["name"] = "Review"
+    s, db, created, rows, _ = make(config, tmp_path, FakeNotion([page]))
+    monkeypatch.setattr(campaign.web, "search", lambda *_: iter([
+        dict(name="Dave Smith", url="https://example.org/dave"),
+    ]))
+    monkeypatch.setattr(campaign, "read_page", lambda _: "Dave Smith coach@example.org " + PROFILES[0][1])
+    config["dry_run"] = False
+    assert s.review(6, True, rows.append)["updated"] == 0
+    assert rows[-1]["coach_status"] == "Review"
+    assert s.review(6, True, rows.append)["reviewed"] == 0
+
+
+def test_review_can_preview_a_saved_report_without_notion(config, tmp_path, monkeypatch):
+    s, db, created, rows, _ = make(config, tmp_path)
+    report = tmp_path / "campaign-test.jsonl"
+    report.write_text(json.dumps({"name": "Dave Smith", "verdict": "research"}) + "\n")
+    config["dry_run"] = False
+
+    def no_notion(*args):
+        pytest.fail("A saved-report preview should not call Notion")
+
+    monkeypatch.setattr(s.notion, "query", no_notion)
+    monkeypatch.setattr("sourcing.run.research_coach", lambda *args: None)
+    stats = s.review(6, False, rows.append, [report])
+    assert not stats["live"] and stats["reviewed"] == 1
+    assert rows[-1]["coach_status"] == "Review" and not created

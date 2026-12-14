@@ -95,6 +95,18 @@ to share the lock and monthly budget. Do not schedule a second full coach target
   contacts are still eligible worldwide. Verified national and federation roles get priority without
   adding points or assuming authority. Tracking parameters and fragments are ignored for source deduplication.
 
+### Research the Review queue
+
+`python -m sourcing.run research-review --limit 6` previews targeted web research for Notion's
+Coaches CRM Review rows. Add `--write` with `dry_run = false` to update the same pages and move
+qualified coaches scoring 30+ to To Contact. Leads that still need proof stay in Review.
+The command uses the campaign and monthly spend caps. Live attempts wait seven days before rechecking
+the same Review row. Schedule the command separately from discovery if you want it to run unattended.
+
+Use `--report /data/reports/run-YYYYMMDD-HHMMSS.jsonl` or a campaign report to preview research on a
+saved batch without consulting or updating Notion. Repeat `--report` for both channels in one run.
+Previews may spend on targeted search and write their findings to `review-*.jsonl`.
+
 ### Discovery checks
 
 Run `python -m sourcing.run run --coaches-only --max-profiles 60` for a dry run of coach-like bios.
