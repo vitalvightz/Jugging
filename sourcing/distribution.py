@@ -2,7 +2,7 @@
 import hashlib
 import re
 
-CUSTOMER = dict(paid=20, roster=20, remote=15, authority=15, tracking=10, growth=10, elite=10)
+CUSTOMER = dict(fighter_coaching=10, paid=20, roster=20, remote=15, authority=15, tracking=10, growth=10, elite=10)
 PARTNER = dict(network=25, pilot=25, development=20, circuit=15, partnerships=10, contact=5)
 PARTNER_ROLES = {
     "federation": r"federation|secretary general|performance director|director of performance|governing body|technical director|training director|high performance director|athlete development director|head of (?:s&c|strength and conditioning)",
@@ -112,6 +112,10 @@ def assess(answer, evidence):
     signals, count = set(), 0
     for e in evidence:
         key, quote = e["supports"], e["quote"]
+        if key in ("role", "combat", "paid") and re.search(
+                r"\b(?:coach(?:es|ing)?|train(?:s|ing)?|programmes?|programs?|strength (?:and|&) conditioning)\s+(?:for\s+)?(?:competitive\s+|adult\s+|pro\s+)*(?:fighters|boxers|combat sports athletes)\b|\b(?:combat sports|mma|boxing|muay thai|kickboxing) (?:strength (?:and|&) conditioning|s&c|fight camp)\b",
+                quote, re.I) and not re.search(r"\b(?:not|never|former|previously|no longer|kids|junior|youth)\b", quote, re.I):
+            signals.add("fighter_coaching")
         if key == "roster" and (match := COUNT.search(quote)) and not re.search(
                 r"career|over the years|former|to date|histor|previous|since|helped|coached|trained|youth|junior", quote, re.I):
             count = max(count, int(match[1]))
@@ -144,6 +148,7 @@ def assess(answer, evidence):
     scores = {lane: sum(points for key, points in weights.items() if key in signals)
               for lane, weights in (("customer", CUSTOMER), ("partner", PARTNER))}
     lane = "partner" if partner else "customer"
+    scores["customer"] = min(100, scores["customer"])
     score = scores[lane]
     missing = []
     # Scores order the queue. A supported role and sport are enough to review.
