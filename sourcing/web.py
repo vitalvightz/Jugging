@@ -78,6 +78,18 @@ def search(client, query):
                 yield dict(name=fields[0], lane=fields[1].lower(), role=fields[2], evidence=fields[3], url=url)
 
 
+def clean_lead(row):
+    """Keep source links separate from claims, including four-field results."""
+    if row["source"] in ("federation", "management"):
+        row["lane"] = "partner"
+    evidence = re.split(r"\s*https?://|\s*\(\[", row["evidence"], maxsplit=1)[0].strip()
+    if not evidence:
+        role, _, evidence = row["role"].partition(";")
+        row["role"] = role.strip()
+    row["evidence"] = evidence.strip() or "No separate evidence supplied"
+    return row
+
+
 def discover(client, known, out, report, limit, sport, market):
     if not 1 <= limit <= 8:
         raise ValueError("Choose 1 to 8 searches")
@@ -95,7 +107,7 @@ def discover(client, known, out, report, limit, sport, market):
                 continue
             seen.add(key)
             row = dict(lead, source=channel, domain=host, query=query, lookup_handle=handle, verdict="research")
-            out.write(json.dumps(row, ensure_ascii=False) + "\n")
+            out.write(json.dumps(clean_lead(row), ensure_ascii=False) + "\n")
             out.flush()
             count += 1
         print(f"{channel}: {count} new research leads", flush=True)

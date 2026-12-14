@@ -434,3 +434,15 @@ def test_coach_only_skips_athlete_queue(config, tmp_path):
     s.run(write=False, report=rows.append)
     assert "@kidjones" not in bodies[0]["input"]
     assert s.stats["graph_enabled"] is False
+
+
+def test_web_roles_and_evidence():
+    from sourcing.web import clean_lead
+    row = dict(role="Director; oversees three clubs", evidence="https://example.org", lane="customer")
+    for source in ("management", "federation"):
+        lead = clean_lead(dict(row, source=source))
+        assert lead["lane"] == "partner"
+    lead = clean_lead(dict(row, source="linkedin"))
+    assert lead["role"] == "Director" and lead["evidence"] == "oversees three clubs"
+    lead = clean_lead(dict(row, source="online", evidence="Paid programmes https://example.org"))
+    assert lead["lane"] == "customer" and lead["evidence"] == "Paid programmes"
