@@ -5,7 +5,7 @@ from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
-from .distribution import SPORTS, assess, draft, outside_focus, paid_offer
+from .distribution import SPORTS, assess, draft, outside_focus, paid_offer, paid_worldwide
 from .instagram import handle_from_url
 from .research import norm
 
@@ -36,11 +36,15 @@ def remember(history, row, day):
 
 
 def rescore(row, history, day):
-    if row["verdict"] in ("disqualified", "duplicate") or not isinstance(row.get("evidence"), list):
+    if row["verdict"] == "duplicate" or not isinstance(row.get("evidence"), list):
         return row
     if row.get("sport") not in (*SPORTS, "S&C"):
         return dict(row, verdict="disqualified", missing=["outside campaign sports"], draft=None)
     current = [e for e in row["evidence"] if not e.get("historical")]
+    country_reason = f"country {row.get('country')}"
+    overseas = row["missing"][:1] == [country_reason] and paid_worldwide(current)
+    if row["verdict"] == "disqualified" and not overseas:
+        return row
     context = " ".join(e["quote"] for e in current if e["supports"] in ("combat", "role", "elite", "adult_team"))
     if outside_focus(context):
         return dict(row, verdict="disqualified", missing=["outside campaign sports"], draft=None)
@@ -62,13 +66,19 @@ def rescore(row, history, day):
     fit = assess(dict(row, handle=handle or norm(row["name"]), level=row.get("level", "unknown")), evidence)
     # Keep every independent restriction from the original assessment.
     missing = [m for m in row["missing"] if m not in row["fit"].get("gaps", [])]
-    if not row.get("contacts") and "professional contact" not in missing:
+    if overseas:
+        missing.remove(country_reason)
+    contacts = dict(row.get("contacts", {}))
+    email = contacts.get("business_email")
+    if email and any(email.lower() in e["quote"].lower() and "refund" in e["quote"].lower() for e in current):
+        del contacts["business_email"]
+    if not contacts and "professional contact" not in missing:
         missing.append("professional contact")
     if "verify national programme role" in missing:
         fit["tier"] = "research"
     missing.extend(fit["gaps"])
     verdict = "qualified" if not missing else "research" if not fit["gaps"] else "insufficient"
-    return dict(row, evidence=evidence, fit=fit, missing=missing, verdict=verdict,
+    return dict(row, evidence=evidence, fit=fit, missing=missing, verdict=verdict, contacts=contacts,
                 draft=draft(fit) if verdict == "qualified" else None)
 
 

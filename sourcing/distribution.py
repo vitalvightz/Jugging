@@ -5,7 +5,7 @@ import re
 CUSTOMER = dict(paid=20, roster=20, remote=15, authority=15, tracking=10, growth=10, elite=10)
 PARTNER = dict(network=25, pilot=25, development=20, circuit=15, partnerships=10, contact=5)
 PARTNER_ROLES = {
-    "federation": r"federation|performance director|director of performance|governing body|technical director|training director|high performance director|athlete development director|head of (?:s&c|strength and conditioning)",
+    "federation": r"federation|secretary general|performance director|director of performance|governing body|technical director|training director|high performance director|athlete development director|head of (?:s&c|strength and conditioning)",
     "national": r"gb boxing coach|high[ -]performance coach|national (?:\w+ )?(?:team|coach|squad|selector)|team (england|gb|usa)",
     "regional": r"regional|pathway|county squad|performance program|talent program",
     "educator": r"coach(es|ing)? (education|development|mentor|educator)|mentor(ing)? coaches|performance consultan|coach education",
@@ -101,6 +101,12 @@ def paid_offer(quote):
     return bool(PRICE.search(quote) or re.search(r"\b(?:paid|subscription|packages?|per month)\b", quote, re.I))
 
 
+def paid_worldwide(evidence):
+    return any(e["supports"] == "paid" and paid_offer(e["quote"]) for e in evidence) and any(
+        e["supports"] == "remote" and re.search(r"\b(worldwide|globally|anywhere in the world)\b", e["quote"], re.I)
+        and not re.search(r"\b(not|never|no longer)\b", e["quote"], re.I) for e in evidence)
+
+
 def assess(answer, evidence):
     role = answer["role"]
     signals, count = set(), 0
@@ -145,7 +151,10 @@ def assess(answer, evidence):
         missing.append("role")
     if not any(COMBAT.search(e["quote"]) for e in evidence if e["supports"] in ("role", "combat", "adult_team", "elite")):
         missing.append("combat proof")
-    tier = "research" if missing else "priority" if score >= 70 else "qualified"
+    institutional = role in ("national", "federation") and any(
+        e["supports"] == "role" and re.search(PARTNER_ROLES[role], e["quote"], re.I)
+        and not re.search(r"\b(former|retired|previous)\b", e["quote"], re.I) for e in evidence)
+    tier = "research" if missing else "priority" if institutional or score >= 70 else "qualified"
     sport = answer["sport"]
     intent = next((k for k in ("limited", "software", "pdf", "growth") if k in signals), None)
     route = intent or (role if partner else None)

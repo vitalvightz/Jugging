@@ -24,7 +24,7 @@ from pathlib import Path
 from outreach.notion import Notion, sync, text
 
 from . import research
-from .campaign import contact_keys, identities, run_campaign
+from .campaign import contact_keys, identities, import_review, recover_contacts, run_campaign
 from .distribution import assess, draft
 from .instagram import Graph, candidates, handle_from_url, read_only
 from .llm import BudgetExceeded, Incomplete, Ledger, OpenAI
@@ -250,7 +250,7 @@ class Sourcer:
             verdict, missing, evidence = research.decide(a, profile, self.config, today)
             kind = a["type"] if a["type"] in ("coach", "athlete") else "neither"
             fit = assess({**a, "handle": profile["handle"]}, evidence) if kind == "coach" else None
-            reviewed.append(((bool(fit["intent"]), fit["score"]) if fit else (False, 0), profile, a, kind, verdict, missing, evidence, fit))
+            reviewed.append(((fit["tier"] == "priority", bool(fit["intent"]), fit["score"]) if fit else (False, False, 0), profile, a, kind, verdict, missing, evidence, fit))
         # Allocate the last available coach slots to the strongest leads in this batch.
         for _, profile, a, kind, verdict, missing, evidence, fit in sorted(reviewed, key=lambda row: row[0], reverse=True):
             p = {**a, "handle": profile["handle"], "name": a.get("name") or profile.get("name") or profile["handle"]}
@@ -362,6 +362,10 @@ def main(argv=None):
     r.add_argument("--max-profiles", type=int)
     sub.add_parser("status")
     sub.add_parser("replay")
+    saved = sub.add_parser("import-review")
+    saved.add_argument("--write", action="store_true")
+    recover = sub.add_parser("recover-contacts")
+    recover.add_argument("--limit", type=int, default=2)
     web = sub.add_parser("web")
     web.add_argument("--report", type=Path)
     web.add_argument("--limit", type=int, default=7)
@@ -394,6 +398,19 @@ def main(argv=None):
                           "verdicts": {f"{r['type']}:{r['verdict']}": r["n"] for r in db.execute(
                               "SELECT type, verdict, COUNT(*) n FROM prospects GROUP BY type, verdict")}},
                          indent=2))
+        return
+    if args.cmd in ("import-review", "recover-contacts"):
+        service = Sourcer(config, db, Notion(), OpenAI(config, ledger), Graph())
+        known = Known(service.notion, config, db, service.clock().date())
+        if args.cmd == "import-review":
+            for row in import_review(service, known, data / "reports", args.write):
+                print(json.dumps(row, ensure_ascii=False))
+        else:
+            path = data / "reports" / f"campaign-{datetime.now(timezone.utc):%Y%m%d-%H%M%S}.jsonl"
+            with path.open("x") as out:
+                for row in recover_contacts(service, known, data / "reports", args.limit):
+                    out.write(json.dumps(row, ensure_ascii=False) + "\n")
+            print(f"report: {path}")
         return
     if args.cmd == "campaign":
         path = data / "reports" / f"campaign-{datetime.now(timezone.utc):%Y%m%d-%H%M%S}.jsonl"
