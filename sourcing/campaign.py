@@ -301,7 +301,9 @@ def run_campaign(service, known, out, limit, write):
         else:
             db.execute("INSERT OR REPLACE INTO campaign_checked VALUES (?,?,?,?)",
                        (research.norm(row["name"]), row["url"].split("#")[0], int(live), day.isoformat()))
-        if live and row["verdict"] == "qualified" and summary["written"] < service.config["targets"]["coach"]:
+        if row["queue"] in ("promising", "research"):
+            row["coach_status"] = "Review"
+        if live and row["queue"] in ("qualified", "promising", "research") and summary["written"] < service.config["targets"]["coach"]:
             page_id = service.write_web(row)
             if page_id:
                 db.executemany("INSERT OR IGNORE INTO campaign_written VALUES (?,?)",
@@ -320,7 +322,7 @@ def run_campaign(service, known, out, limit, write):
 def saved_candidates(known, reports_dir, day, queue):
     seen = {"name:" + name for name in known.names} | {"ig:" + h for h in known.handles} | known.contacts
     rows = (r for r in history.replay(reports_dir, day)
-            if r["queue"] == queue and (queue != "promising" or not r["contacts"]))
+            if (r["queue"] in ("qualified", "promising", "research") if queue == "review" else r["queue"] == queue and (queue != "promising" or not r["contacts"])))
     for row in sorted(rows, key=lambda r: (r["fit"].get("tier") == "priority",
                                           r["fit"].get("score", 0)), reverse=True):
         keys = identities(row)
@@ -330,7 +332,7 @@ def saved_candidates(known, reports_dir, day, queue):
 
 
 def import_review(service, known, reports_dir, write=False):
-    for row in saved_candidates(known, reports_dir, service.clock().date(), "qualified"):
+    for row in saved_candidates(known, reports_dir, service.clock().date(), "review"):
         if write and not service.config.get("dry_run", True):
             page = service.write_web(row)
             if not page:
