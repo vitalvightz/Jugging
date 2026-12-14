@@ -6,6 +6,7 @@ from itertools import zip_longest
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 from datetime import date, timedelta
 
 from . import research, web, history
@@ -144,25 +145,33 @@ def identities(row):
     return keys
 
 
+def source_key(url):
+    parts = urlsplit(url)
+    query = "&".join(k for k in parts.query.split("&") if not k.lower().startswith("utm_"))
+    return urlunsplit(parts._replace(query=query, fragment=""))
+
+
 def source_page(pages, url):
-    if url not in pages:
+    key = source_key(url)
+    if key not in pages:
         try:
-            pages[url] = read_page(url)
+            pages[key] = read_page(url)
         except (OSError, ValueError, http.client.HTTPException):
-            pages[url] = ""
-    return pages[url]
+            pages[key] = ""
+    return pages[key]
 
 
 def investigate(client, row, pages):
     market, sport = row["market_query"], row["sport_query"]
     # Look up the actual employer page when a directory lacks a usable contact.
-    query = f'"{row["name"][:160]}" {sport} {market} official coach staff contact business email Instagram LinkedIn'
+    organisation = row.get("organisation") or urlsplit(row["url"]).hostname or ""
+    query = f'"{row["name"][:160]}" {organisation[:120]} {sport} {market} official coach staff contact business email Instagram LinkedIn federation directory or competition document'
     try:
         alternatives = list(web.search(client, query, EXTRA))
     except (BudgetExceeded, Incomplete):
         return row
     for other in alternatives[:3]:
-        if (research.norm(other["name"]) != research.norm(row["name"]) or other["url"] == row["url"]
+        if (research.norm(other["name"]) != research.norm(row["name"]) or source_key(other["url"]) == source_key(row["url"])
                 or len(other["url"]) > 900):
             continue
         try:
@@ -171,6 +180,7 @@ def investigate(client, row, pages):
             return row
         except Incomplete:
             continue
+        candidate = history.rescore(candidate, {}, date.today())
         if candidate["verdict"] == "disqualified":
             continue
         if candidate["contacts"] and candidate["fit"]["score"] >= row["fit"].get("score", 0):
@@ -202,7 +212,7 @@ def run_campaign(service, known, out, limit, write):
         seen.update(("ig:" + handle, "name:" + research.norm(name)))
     recent = db.execute("SELECT name, url FROM campaign_checked WHERE checked>=? AND live=?",
                         (cutoff, int(live)))
-    recent = {tuple(r) for r in recent}
+    recent = {(name, source_key(url)) for name, url in recent}
     pages = {}
     rows = []
     attempted = set()
@@ -223,7 +233,7 @@ def run_campaign(service, known, out, limit, write):
             if index == initial:
                 # Spend follow-ups on the strongest unresolved leads, never the first name by chance.
                 pending = [r for r in rows if not r["contacts"] and history.queue(r) == "promising"]
-                pending.sort(key=lambda r: r["fit"].get("score", 0), reverse=True)
+                pending.sort(key=lambda r: (r["fit"].get("tier") == "priority", r["fit"].get("score", 0)), reverse=True)
                 for pending_row in pending[:4]:
                     summary["contact_searches"] += 1
                     candidate = investigate(client, pending_row, pages)
@@ -244,7 +254,7 @@ def run_campaign(service, known, out, limit, write):
                 summary["segments_searched"].append(segment)
             for lead in web.search(client, query, EXTRA):
                 name = research.norm(lead["name"])
-                identity = (name, lead["url"].split("#")[0])
+                identity = (name, source_key(lead["url"]))
                 if identity in attempted:
                     continue
                 attempted.add(identity)
@@ -275,7 +285,8 @@ def run_campaign(service, known, out, limit, write):
     finally:
         client.ledger.cap = monthly_cap
 
-    rows.sort(key=lambda r: (r["verdict"] == "qualified", bool(r["fit"].get("intent")),
+    rows.sort(key=lambda r: (r["verdict"] == "qualified", r["fit"].get("tier") == "priority",
+                            bool(r["fit"].get("intent")),
                             r["fit"].get("score", 0)), reverse=True)
     summary["missing"] = dict(Counter(m for r in rows for m in r["missing"]))
     summary["qualified"] = sum(row["verdict"] == "qualified" for row in rows)
@@ -299,3 +310,55 @@ def run_campaign(service, known, out, limit, write):
         out.flush()
     summary["spend_usd"] = round(client.ledger.month() - before, 6)
     return summary
+
+
+def saved_candidates(known, reports_dir, day, queue):
+    seen = {"name:" + name for name in known.names} | {"ig:" + h for h in known.handles} | known.contacts
+    rows = (r for r in history.replay(reports_dir, day)
+            if r["queue"] == queue and (queue != "promising" or not r["contacts"]))
+    for row in sorted(rows, key=lambda r: (r["fit"].get("tier") == "priority",
+                                          r["fit"].get("score", 0)), reverse=True):
+        keys = identities(row)
+        if not keys & seen:
+            seen.update(keys)
+            yield row
+
+
+def import_review(service, known, reports_dir, write=False):
+    for row in saved_candidates(known, reports_dir, service.clock().date(), "qualified"):
+        if write and not service.config.get("dry_run", True):
+            page = service.write_web(row)
+            if not page:
+                continue
+            service.db.executemany("INSERT OR IGNORE INTO campaign_written VALUES (?,?)",
+                                   [(key, page) for key in identities(row)])
+            row = dict(row, page_id=page)
+        yield row
+
+
+def recover_contacts(service, known, reports_dir, limit):
+    if not 1 <= limit <= 4:
+        raise ValueError("Choose 1 to 4 contact lookups")
+    pages = {}
+    day = service.clock().date()
+    client = service.llm
+    cap = client.ledger.cap
+    client.ledger.cap = min(cap, client.ledger.month() + service.config.get("campaign_cap_usd", 0.75))
+    try:
+        attempts = 0
+        for row in saved_candidates(known, reports_dir, day, "promising"):
+            if attempts == limit:
+                break
+            name = research.norm(row["name"])
+            if service.db.execute("SELECT 1 FROM campaign_checked WHERE name=? AND url='contact-lookup' AND live=0 AND checked=?",
+                                  (name, day.isoformat())).fetchone():
+                continue
+            if client.ledger.month() + 0.12 > client.ledger.cap:
+                break
+            candidate = investigate(client, row, pages)
+            attempts += 1
+            service.db.execute("INSERT OR REPLACE INTO campaign_checked VALUES (?, 'contact-lookup', 0, ?)",
+                               (name, day.isoformat()))
+            yield dict(candidate, queue=history.queue(candidate), live=False)
+    finally:
+        client.ledger.cap = cap

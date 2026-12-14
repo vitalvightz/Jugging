@@ -76,6 +76,18 @@ blank without an evidenced handle. No existing records are edited. The original 
 remains a research-only diagnostic. Run campaign and Instagram against the same deployed data volume
 to share the lock and monthly budget. Do not schedule a second full coach target by accident.
 
+### Saved leads
+
+* `python -m sourcing.run import-review` previews deduplicated qualified leads from the last 30 days
+  of dry-run reports against the live CRM and sender history. It makes no AI calls. Add `--write`
+  with `dry_run = false` to create only new Review rows. The sender and existing records are unchanged.
+* `python -m sourcing.run recover-contacts --limit 2` optionally uses the search budget for up to two
+  named, promising leads rather than broad discovery. It saves results for replay and never writes
+  to Notion. The page reader still requires readable supported HTML for evidence extraction.
+* Paid coaches explicitly serving clients worldwide bypass the commercial country limit. Institutional
+  contacts are still eligible worldwide. Verified national and federation roles get priority without
+  adding points or assuming authority. Tracking parameters and fragments are ignored for source deduplication.
+
 ### Discovery checks
 
 Run `python -m sourcing.run run --coaches-only --max-profiles 60` for a dry run of coach-like bios.

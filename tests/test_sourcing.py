@@ -397,7 +397,7 @@ def test_pathway_report_routing(config):
     routed = research.route_coach(a, profile)
     verdict, _, evidence = research.decide(routed, profile, config, NOW.date())
     fit = research.assess(routed, evidence)
-    assert (verdict, fit["lane"], fit["tier"], fit["score"]) == ("qualified", "partner", "qualified", 20)
+    assert (verdict, fit["lane"], fit["tier"], fit["score"]) == ("qualified", "partner", "priority", 20)
     assert research.route_coach(a, {"bio": "England Boxing Affiliated 🥊\nAmateur boxing pathway"}) == a
     assert research.route_coach(a, {"bio": "Former GB boxing coach"}) == a
 
@@ -706,3 +706,37 @@ def test_replay_dry_and_live_history_isolated(tmp_path):
     path.write_text('{"name":"old"}\n{"name":"live","live":true}\n')
     assert [row["name"] for _, row in reports(tmp_path, NOW.date())] == ["old"]
     assert [row["name"] for _, row in reports(tmp_path, NOW.date(), True)] == ["live"]
+
+
+def test_worldwide_and_institutional_priority(config):
+    a = answer("example", "coach", "coach", country="ID",
+               evidence=[ev("Muay Thai coach", "role"), ev("$400 per month", "paid"),
+                         ev("Online coaching worldwide", "remote")])
+    a["sport"] = "Muay Thai"
+    profile = {"private": False, "bio": "Muay Thai coach | $400 per month | Online coaching worldwide"}
+    assert research.decide(a, profile, config, NOW.date())[0] == "qualified"
+    assert research.decide(a, dict(profile, bio="Muay Thai coach | $400 per month"), config, NOW.date())[0] == "disqualified"
+    from sourcing.campaign import source_key
+    assert source_key("https://example.org/staff?utm_source=openai&coach=2#bio") == "https://example.org/staff?coach=2"
+
+
+def test_import_saved_repeat_is_safe(config, tmp_path):
+    from sourcing.campaign import import_review
+    from sourcing.run import Known
+    s, db, created, _, bodies = make(config, tmp_path)
+    folder = tmp_path / "reports"
+    folder.mkdir()
+    row = dict(name="Test Person", role="federation", sport="Boxing", verdict="insufficient",
+               market_query="Pakistan", sport_query="Boxing", segment="federation",
+               url="https://example.org/staff", fit={}, missing=[],
+               contacts={"business_email": "office@example.org"},
+               evidence=[ev("Boxing Federation Secretary General", "role")])
+    for suffix in ("070000", "080000"):
+        (folder / f"campaign-20261210-{suffix}.jsonl").write_text(json.dumps(row))
+    def run(write):
+        return list(import_review(s, Known(s.notion, config, db, NOW.date()), folder, write))
+    assert len(run(False)) == len(run(True)) == 1
+    assert not created and not bodies
+    config["dry_run"] = False
+    assert len(run(True)) == 1 and len(created) == 1 and not run(True)
+    assert created[0][1]["Status"]["select"]["name"] == "Review"

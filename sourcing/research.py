@@ -4,7 +4,7 @@ Luna only reads profiles the existing Instagram discovery already collected (han
 recent post captions from Meta's official API when available. Every claim must quote the bio or a caption
 word for word; code checks each quote before it counts, and a caption quote carries that post's date.
 Verdicts:
-  qualified     coaches: verified buyer or partner evidence meets the distribution threshold.
+  qualified     coaches: verified role and combat evidence meet the Review criteria.
                 athletes: the SOP requirements are all quoted. Activity is verified when posts were available;
                 otherwise the record says "activity unverified" and the reviewer checks it
   insufficient  something could not be shown from the bio (rechecked later; never written to Notion)
@@ -14,7 +14,7 @@ Verdicts:
 import re
 from datetime import date
 
-from .distribution import PARTNER_ROLES, SIGNALS, SPORTS as FOCUS, assess, outside_focus, programme_role
+from .distribution import PARTNER_ROLES, SIGNALS, SPORTS as FOCUS, assess, outside_focus, paid_worldwide, programme_role
 
 ROLES = ["head coach", "coach", "gym owner", "S&C coach", "official gym account", *PARTNER_ROLES, "fighter", "other"]
 COACH_ROLES = {"head coach", "coach", "gym owner", "S&C coach", "official gym account", *PARTNER_ROLES}
@@ -179,7 +179,8 @@ def decide(answer, profile, config, today):
     if kind == "coach" and re.search(r"\b(?:kids|children['’]?s?|juniors?|youth|under[ -]?18s?)[ -]+only\b",
                                       profile["bio"] or "", re.I) and not has("adult_team"):
         return "disqualified", ["kids_only_program"], evidence
-    if country and not partner and country.upper() not in config["countries"]:
+    if country and not partner and country.upper() not in config["countries"] and not (
+            kind == "coach" and paid_worldwide(evidence)):
         if kind == "coach" and has("role") and re.search(r"\bnational (?:\w+ )?(?:squad|team)\b", context, re.I):
             return "insufficient", ["verify national programme role"], evidence
         return "disqualified", [f"country {country}"], evidence
