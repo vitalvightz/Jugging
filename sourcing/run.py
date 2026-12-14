@@ -121,14 +121,32 @@ def rich(value):
     return {"rich_text": [{"text": {"content": (value or "")[:1990]}}]}
 
 
+def coach_crm_fields(fit, contacts):
+    fields = {
+        "Lead Type": {"select": {"name": "Distribution Partner" if fit["lane"] == "partner" else "Commercial Customer"}},
+        "Commercial Score": {"number": fit["scores"]["customer"]},
+        "Distribution Score": {"number": fit["scores"]["partner"]},
+    }
+    for value, name, kind, channel in (
+        (contacts.get("business_email"), "Business Email", "email", "Email"),
+        (contacts.get("instagram"), "Instagram", "url", "Instagram"),
+        (contacts.get("linkedin"), "LinkedIn", "url", "LinkedIn"),
+        (contacts.get("contact_form") or contacts.get("website"), "Website / Contact Form", "url", "Website / Contact Form"),
+    ):
+        if value:
+            fields[name] = {kind: value}
+            fields.setdefault("Preferred Contact Channel", {"select": {"name": channel}})
+    return fields
+
+
 def coach_props(config, p, evidence, profile, today):
     fit = assess(p, evidence)
     summary = (f"{fit['lane']} | {fit['score']}/100 {fit['tier']} | DM {fit['route']} | CTA {fit['cta'] or 'n/a'} | "
                f"roster {fit['roster'] or 'unknown'} | {', '.join(fit['signals'])}\n")
     summary += (f"Commercial {fit['scores']['customer']}/100 | Distribution {fit['scores']['partner']}/100"
                 f" | Authority {fit['authority']} | Adult squad {fit['adult_team']}\n")
-    props = {"Coach / Gym": {"title": [{"text": {"content": p["name"][:200]}}]},
-             "Instagram": {"url": f"https://www.instagram.com/{p['handle']}/"},
+    props = {**coach_crm_fields(fit, {"instagram": f"https://www.instagram.com/{p['handle']}/"}),
+             "Coach / Gym": {"title": [{"text": {"content": p["name"][:200]}}]},
              "Status": {"select": {"name": config["coach"]["new_status"]}},
              "Draft DM": rich(draft(fit)),
              "Personalised DM Angle": rich(fit["route"]),
@@ -197,12 +215,11 @@ class Sourcer:
         notes.extend(f"{e['supports']}: {e['quote'][:140]}" for e in row["evidence"])
         if row.get("discovery_url"):
             notes.append(row["discovery_url"])
-        props = {"Coach / Gym": {"title": [{"text": {"content": row["name"][:200]}}]},
+        props = {**coach_crm_fields(fit, row["contacts"]),
+                 "Coach / Gym": {"title": [{"text": {"content": row["name"][:200]}}]},
                  "Status": {"select": {"name": "Review"}}, "Sport": {"select": {"name": row["sport"]}},
                  "Personalised DM Angle": rich(fit["route"]), "Draft DM": rich(row["draft"]),
                  "Notes": rich("\n".join(notes))}
-        if row.get("handle"):
-            props["Instagram"] = {"url": f"https://www.instagram.com/{row['handle']}/"}
         return self.create("coaches", props)["id"]
 
     def write(self, kind, p, evidence, profile):
