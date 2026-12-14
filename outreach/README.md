@@ -55,8 +55,8 @@ This replaces the five Power Automate Desktop flows: athlete outflow, athlete fo
 
 | Setting | Value |
 |---|---|
-| Daily cap | 75, shared by all campaigns |
-| Ramp | 40 on days 1-3, 55 on days 4-7, then 75. After any warning, the cap holds at the last level that had no warning |
+| Daily cap | 55, shared by all campaigns |
+| Ramp | 40 on days 1-3, 55 from day 4 onward. After any warning, the cap holds at the last level that had no warning |
 | Window | 09:00-21:00 Europe/London |
 | Spacing | random gaps of 3-8 minutes, at most 8 per hour |
 | Priority | 3B → athlete follow-ups → coach follow-ups → athlete first DMs → coach first DMs |

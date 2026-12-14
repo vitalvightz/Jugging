@@ -8,7 +8,7 @@ gap_minutes = [3, 8]                # random gap between sends
 max_per_hour = 8
 # [first day of level, daily cap] shared by all five campaigns. After any account
 # warning the cap is held at the last level that had no warning.
-ramp = [[1, 40], [4, 55], [8, 75]]
+ramp = [[1, 40], [4, 55]]
 # Highest priority first.
 priority = ["athlete_warm_3b", "athlete_cold_followup", "coach_followup", "athlete_first", "coach_first"]
 like_first_dms = true               # like the 4th post before a first DM; never blocks the DM
