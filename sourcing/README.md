@@ -18,7 +18,7 @@ compose project. It never logs in to Instagram and never touches the sender, the
    - quoted under-18 signs, fan/media/brand pages, recreational-only or a stated country outside
      GB IE US CA AU NZ disqualify (the country limit does not apply to partners),
    - with posts, one must be from the last 90 days. Without posts the record says "activity unverified".
-4. **Notion, held for approval** (live only): coaches get Status **Review** and a matched Draft DM;
+4. **Notion** (live only): coaches get **To Contact** at 30+ or **Review** below 30 and a matched Draft DM;
    athletes get Stage **Review Hold**. Notes hold the bio, the quotes, the source and what to check at review.
 
 Verdicts: **qualified**, **insufficient** (something not shown; rechecked after 30 days, never written) and
@@ -29,7 +29,14 @@ Verdicts: **qualified**, **insufficient** (something not shown; rechecked after 
 Keep existing CRM leads. Test two separate routes to growth. A customer can pay to manage a squad.
 A partner can put a trial in front of several coaches. Neither score proves demand.
 
-### V4 campaign
+### V5 hybrid sourcing
+
+Run Instagram (`run`) and web (`campaign`) independently with the same data directory and CRM.
+Both use the same scores and drafts. For qualified coaches, a lane score of 30+ earns a
+**To Contact** status, eligible for the live sender. Lower scores earn **Review**. Web leads can qualify without Instagram.
+Instagram ranks specialist bios earlier, without awarding points for the seed itself.
+
+### Web campaign
 
 Run `python -m sourcing.run campaign --limit 100` to test up to 100 prospects in a separate
 `campaign-*.jsonl` report. The default is 25. One slot is one candidate, not an assurance of a match.
@@ -44,9 +51,9 @@ searches cover Pakistan, Kazakhstan, Uzbekistan, India, Philippines, South Afric
 Indonesia and Azerbaijan. Search markets are hints. Actual country stays unknown without evidence.
 The web campaign also accepts UAE customers. Named software in a query never counts as proof of use.
 
-V4.2 rotates across segments before repeating any. After the initial searches it tries up to four
+V4.2 rotates across segments before repeating any. After the initial searches it tries up to two
 contact searches for promising candidates and one refill per underfilled segment. At a limit of 100
-this allows at most 20 initial searches, four contact searches and six refills. Page checks also cost
+this allows at most 20 initial searches, two contact searches and six refills. Page checks also cost
 tokens. The reported counts cover attempts and do not guarantee unique or qualifying matches.
 
 Use `python -m sourcing.run replay` to rescore the last 30 days of dry-run reports without network
@@ -67,10 +74,10 @@ takes precedence over job title when drafting. New web records require a named c
 supporting quotes, qualification and a professional contact. A shared email or exact name can
 suppress different people. Changed names with no shared identifiers can still slip through.
 Previously checked unqualified name/page pairs are held for the configured research interval.
-Dry runs never promote to live. Live inserts are tracked by name, Instagram, email and LinkedIn.
+Campaign dry runs require explicit import. Live inserts are tracked by name, Instagram, email and LinkedIn.
 
-Only `campaign --write` with `dry_run = false` can add web leads to Coaches CRM. The command creates
-Review pages only, capped by the coach target per invocation. Both scores, sources, contacts, roster
+`campaign --write` with `dry_run = false` can add web leads to Coaches CRM. The command creates
+new pages, capped by the coach target per invocation. Both scores, sources, contacts, roster
 and authority go into Notes. Use Personalised DM Angle and Draft DM for outreach. Instagram stays
 blank without an evidenced handle. No existing records are edited. The original `web` command below
 remains a research-only diagnostic. Run campaign and Instagram against the same deployed data volume
@@ -80,7 +87,7 @@ to share the lock and monthly budget. Do not schedule a second full coach target
 
 * `python -m sourcing.run import-review` previews deduplicated qualified leads from the last 30 days
   of dry-run reports against the live CRM and sender history. It makes no AI calls. Add `--write`
-  with `dry_run = false` to create only new Review rows. The sender and existing records are unchanged.
+  with `dry_run = false` to create new rows using the same 30-point rule. Existing records stay unchanged.
 * `python -m sourcing.run recover-contacts --limit 2` optionally uses the search budget for up to two
   named, promising leads rather than broad discovery. It saves results for replay and never writes
   to Notion. The page reader still requires readable supported HTML for evidence extraction.

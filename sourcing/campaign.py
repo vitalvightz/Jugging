@@ -1,4 +1,4 @@
-"""Source named decision makers. Only page-backed, contactable prospects can reach Review."""
+"""Source named decision makers. Use page-backed contacts for CRM writes."""
 import copy
 import http.client
 import json
@@ -10,7 +10,7 @@ from urllib.parse import urlsplit, urlunsplit
 from datetime import date, timedelta
 
 from . import research, web, history
-from .distribution import SPORTS, assess, draft
+from .distribution import SPORTS, assess, draft, coach_status
 from .instagram import handle_from_url
 from .llm import BudgetExceeded, Incomplete
 from .pages import read_page
@@ -38,7 +38,8 @@ QUERIES = {
     "management": ("professional fighter management agency named directors and fighter rosters",),
 }
 EXTRA = """
-Return individual decision makers only. Put their full name alone in field one. Prefer primary staff,
+Find up to five distinct decision makers. Prefer staff directories listing multiple named people
+with their own role and public contact on the cited page. Return individual decision makers only. Put their full name alone in field one. Prefer primary staff,
 coaching, membership or business pages with a named contact and public professional links.
 Use LinkedIn only as a public index. Prioritise people who can implement athlete programmes.
 Do not invent a software relationship merely because a provider is in the search query."""
@@ -92,6 +93,7 @@ def qualify(client, lead, page):
     if not page:
         row["missing"] = ["page unavailable"]
         return row
+    name = row["name"] = " ".join(name.split())
     if name.casefold() not in page.casefold():
         return row
     pos = page.lower().find(name.lower())
@@ -208,8 +210,6 @@ def run_campaign(service, known, out, limit, write):
     summary = dict(live=live, targets=targets, found=found, duplicates=0, written=0, stopped_by_budget=False)
     seen = {"name:" + name for name in known.names} | {"ig:" + h for h in known.handles} | known.contacts
     cutoff = (day - timedelta(days=service.config["recheck_insufficient_after_days"])).isoformat()
-    for handle, name in db.execute("SELECT handle, name FROM prospects WHERE page_id IS NOT NULL"):
-        seen.update(("ig:" + handle, "name:" + research.norm(name)))
     recent = db.execute("SELECT name, url FROM campaign_checked WHERE checked>=? AND live=?",
                         (cutoff, int(live)))
     recent = {(name, source_key(url)) for name, url in recent}
@@ -234,7 +234,7 @@ def run_campaign(service, known, out, limit, write):
                 # Spend follow-ups on the strongest unresolved leads, never the first name by chance.
                 pending = [r for r in rows if not r["contacts"] and history.queue(r) == "promising"]
                 pending.sort(key=lambda r: (r["fit"].get("tier") == "priority", r["fit"].get("score", 0)), reverse=True)
-                for pending_row in pending[:4]:
+                for pending_row in pending[:2]:
                     summary["contact_searches"] += 1
                     candidate = investigate(client, pending_row, pages)
                     if candidate is pending_row:
@@ -252,7 +252,10 @@ def run_campaign(service, known, out, limit, write):
                 summary["refill_searches"] += 1
             if segment not in summary["segments_searched"]:
                 summary["segments_searched"].append(segment)
-            for lead in web.search(client, query, EXTRA):
+            # Use named staff pages first. Keep directory-only leads as fallbacks.
+            leads = sorted(web.search(client, query, EXTRA),
+                           key=lambda lead: "linkedin.com/" in lead["url"].lower())
+            for lead in leads:
                 name = research.norm(lead["name"])
                 identity = (name, source_key(lead["url"]))
                 if identity in attempted:
@@ -293,7 +296,9 @@ def run_campaign(service, known, out, limit, write):
     summary["promising"] = sum(history.queue(row) == "promising" for row in rows)
     for row in rows:
         row["queue"] = history.queue(row)
-        if row["verdict"] != "qualified":
+        if row["verdict"] == "qualified":
+            row["coach_status"] = coach_status(row["fit"])
+        else:
             db.execute("INSERT OR REPLACE INTO campaign_checked VALUES (?,?,?,?)",
                        (research.norm(row["name"]), row["url"].split("#")[0], int(live), day.isoformat()))
         if live and row["verdict"] == "qualified" and summary["written"] < service.config["targets"]["coach"]:

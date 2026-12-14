@@ -107,6 +107,10 @@ def paid_worldwide(evidence):
         and not re.search(r"\b(not|never|no longer)\b", e["quote"], re.I) for e in evidence)
 
 
+def coach_status(fit):
+    return "To Contact" if fit["score"] >= 30 else "Review"
+
+
 def assess(answer, evidence):
     role = answer["role"]
     signals, count = set(), 0

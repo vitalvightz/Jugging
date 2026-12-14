@@ -16,8 +16,12 @@ from urllib.request import urlopen
 
 from .distribution import PROGRAMME, COUNT, PARTNER_ROLES, SIGNALS, outside_focus
 
+SPECIALIST = re.compile(
+    r"\b(?:strength (?:and|&) conditioning|s\s*&\s*c|performance (?:consultant|lead|manager)|"
+    r"head of performance|technical director|national selector|coach developer|fight(?:er)? manager|"
+    r"fighter agent|boxing management|fight team director|cutman)\b", re.I)
 PRIORITY = re.compile("|".join([*PARTNER_ROLES.values(), COUNT.pattern,
-                                *(SIGNALS[k] for k in ("limited", "software", "pdf", "remote", "growth"))]), re.I)
+                                *(SIGNALS[k] for k in ("limited", "software", "pdf", "remote", "growth", "paid", "tracking"))]), re.I)
 NOT_PROFILES = {"p", "reel", "reels", "stories", "explore", "tv", "direct", "accounts", "about", "legal",
                 "developer", "share", "sharer", "web", "privacy", "help"}
 HANDLE = re.compile(r"^[a-z0-9._]{1,30}$")
@@ -64,15 +68,16 @@ def candidates(path, keywords, coach_words=(), prefer_under=None, fight_words=()
     db.close()
     pattern = re.compile("|".join(re.escape(k) for k in keywords), re.I)
     coachy = re.compile("|".join(re.escape(k) for k in coach_words), re.I) if coach_words else None
-    rows = [r for r in rows if r["username"] and pattern.search(r["bio"]) and not outside_focus(r["bio"])]
+    rows = [r for r in rows if r["username"] and (pattern.search(r["bio"]) or SPECIALIST.search(r["bio"])) and not outside_focus(r["bio"])]
     def size(r):  # 0 preferred, 1 unknown (never guessed), 2 larger accounts
         n = r["follower_count"]
         return 1 if n is None or not prefer_under else 0 if n < prefer_under else 2
     fighty = re.compile("|".join(re.escape(k) for k in fight_words), re.I) if fight_words else None
     rows.sort(key=size)  # stable: keeps the SQL order within each size group
     if coachy:
+        coachy = re.compile(f"{coachy.pattern}|{SPECIALIST.pattern}", re.I)
         coaches = [r for r in rows if coachy.search(r["bio"])]
-        coaches.sort(key=lambda r: not (PROGRAMME.search(r["bio"]) or PRIORITY.search(r["bio"])))
+        coaches.sort(key=lambda r: not (PROGRAMME.search(r["bio"]) or PRIORITY.search(r["bio"]) or SPECIALIST.search(r["bio"])))
         others = [r for r in rows if not coachy.search(r["bio"])]
         if fighty:
             others.sort(key=lambda r: not fighty.search(r["bio"]))

@@ -38,7 +38,6 @@ coach_bio_words = ["coach", "trainer", "s&c", "gym", "club", "academy", "abc", "
 
 [coach]
 sports = ["MMA", "Boxing", "Muay Thai", "Kickboxing", "S&C"]   # Coaches CRM "Sport"
-new_status = "Review"          # the sender only reads "To Contact"; a person approves by changing it
 
 [athlete]   # Athlete Outreach SOP: Private Beta
 sports = ["Boxing", "MMA", "Muay Thai", "Kickboxing"]

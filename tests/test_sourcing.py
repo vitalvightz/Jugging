@@ -9,7 +9,7 @@ import pytest
 from sourcing import research
 from sourcing.instagram import Graph, candidates, handle_from_url
 from sourcing.llm import Ledger, OpenAI
-from sourcing.run import Sourcer, connect, load_config
+from sourcing.run import Known, Sourcer, connect, load_config
 
 NOW = datetime(2026, 12, 10, 8, 0, tzinfo=timezone.utc)
 COACHES, ATHLETES = "418d6e718d27816c98fb000b08e2fb0b", "08d8b476129a42b0b980102b08ce4bd8"
@@ -252,7 +252,7 @@ def test_dry_run_results_are_written_by_the_next_live_run_without_new_research(c
     assert bodies2 == []  # reused, not paid for again
     coach = next(props for source, props in created2 if source == "coaches")
     athlete = next(props for source, props in created2 if source == "athletes")
-    assert coach["Status"]["select"]["name"] == "Review" and coach["Coach / Gym"]["title"][0]["text"]["content"] == "Dave"
+    assert coach["Status"]["select"]["name"] == "To Contact" and coach["Coach / Gym"]["title"][0]["text"]["content"] == "Dave"
     assert "customer | 80/100 priority | DM online" in coach["Notes"]["rich_text"][0]["text"]["content"]
     assert "remote athletes" in coach["Draft DM"]["rich_text"][0]["text"]["content"]
     assert athlete["Stage (AI Fills First)"]["select"]["name"] == "Review Hold"
@@ -367,7 +367,7 @@ def test_cached_role_only_lead_cannot_bypass_new_rules(config, tmp_path):
     data = json.loads(db.execute("SELECT data FROM prospects WHERE type='coach'").fetchone()[0])
     data["prospect"]["evidence"] = [ev("Head coach @ Iron Fist ABC", "role")]
     db.execute("UPDATE prospects SET data=? WHERE type='coach'", (json.dumps(data),))
-    s.promote({"coach": 0, "athlete": 0}, rows.append)
+    s.promote({"coach": 0, "athlete": 0}, rows.append, Known(s.notion, config, db, NOW.date()))
     assert not any(source == "coaches" for source, _ in created)
     assert db.execute("SELECT verdict FROM prospects WHERE type='coach'").fetchone()[0] == "insufficient"
 
@@ -492,7 +492,7 @@ def test_campaign_contact_proof_review_and_dedup(config, tmp_path, monkeypatch):
     assert run(False)[0]["written"] == 0
     assert run(True)[0]["written"] == 1
     props = created[0][1]
-    assert "Instagram" not in props and text(props, "Status") == "Review"
+    assert "Instagram" not in props and text(props, "Status") == "To Contact"
     assert "coach@example.org" in text(props, "Notes") and lead["url"] in text(props, "Notes")
     assert text(props, "Draft DM") == rows[0]["draft"]
     assert run(True)[0]["written"] == 0 and len(created) == 1
@@ -696,7 +696,7 @@ def test_first_pass_searches_every_segment_before_followups(config, tmp_path, mo
     first = [json.loads(line)["segment"] for line in out.getvalue().splitlines()[:6]]
     assert set(first) == set(campaign.QUERIES)
     assert all("official coach staff contact" not in q for q in queries[:20])
-    assert result["contact_searches"] == 4 and result["refill_searches"] == 6
+    assert result["contact_searches"] == 2 and result["refill_searches"] == 6
     assert result["promising"] == 26 and result["qualified"] == 0
 
 
@@ -740,3 +740,31 @@ def test_import_saved_repeat_is_safe(config, tmp_path):
     config["dry_run"] = False
     assert len(run(True)) == 1 and len(created) == 1 and not run(True)
     assert created[0][1]["Status"]["select"]["name"] == "Review"
+
+
+def test_coach_status_boundary():
+    from sourcing.distribution import coach_status
+    assert coach_status({"score": 29}) == "Review"
+    assert coach_status({"score": 30}) == "To Contact"
+
+
+def test_specialist_bio_in_coaches_only(config):
+    path = config["paths"]["discovery_db"]
+    with sqlite3.connect(path) as db:
+        db.execute("INSERT INTO athletes(user_id, username, bio, status) VALUES (?,?,?,?)",
+                   ("99", "specialist", "Technical director | national selector", "irrelevant"))
+    rows = candidates(path, config["bio_keywords"], config["coach_bio_words"])
+    assert next(r for r in rows if r["handle"] == "specialist")["coach_like"]
+
+
+def test_web_contact_without_instagram_matches_ig_full_name(config, tmp_path):
+    page = coach_page("", "Dave Smith")
+    page["properties"]["Business Email"] = {"email": "Dave@example.org"}
+    payload = luna_answers()
+    payload["profiles"][0]["name"] = "Dave Smith"
+    s, db, created, rows, _ = make(config, tmp_path, FakeNotion([page]), payload)
+    assert "dave@example.org" in Known(s.notion, config, db, NOW.date()).contacts
+    config["dry_run"] = False
+    result = s.run(True, rows.append)
+    assert result["qualified"]["coach"] == 0
+    assert all(source != "coaches" for source, _ in created)

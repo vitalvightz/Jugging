@@ -7,7 +7,7 @@
 2. Check duplicates: both CRMs, the sender journal and past research.
 3. Recent posts from Meta's official API where supported (professional accounts), then Luna, in batches,
    quotes the bio and captions; code checks every quote and decides the verdict.
-4. Qualified prospects go to the right Notion CRM, held for human approval.
+4. Qualified prospects go to the right Notion CRM, with score-based routing for coaches.
 """
 import argparse
 import fcntl
@@ -25,7 +25,7 @@ from outreach.notion import Notion, sync, text
 
 from . import research
 from .campaign import contact_keys, identities, import_review, recover_contacts, run_campaign
-from .distribution import assess, draft
+from .distribution import assess, draft, coach_status
 from .instagram import Graph, candidates, handle_from_url, read_only
 from .llm import BudgetExceeded, Incomplete, Ledger, OpenAI
 
@@ -65,6 +65,9 @@ class Known:
             if h := handle_from_url(text(p, "Instagram")):
                 self.handles[h] = f"Coaches CRM ({text(p, 'Status') or 'no status'})"
             self.names.add(research.norm(text(p, "Coach / Gym")))
+            self.contacts.update(contact_keys(" ".join(
+                p.get(field, {}).get(kind) or "" for field, kind in
+                (("Business Email", "email"), ("LinkedIn", "url")))))
             self.contacts.update(contact_keys(text(p, "Notes") or ""))
         for page in notion.query(config["notion"]["athletes"]):
             p = page["properties"]
@@ -72,6 +75,9 @@ class Known:
                 self.handles.setdefault(h, "athlete CRM")
             self.names.add(research.norm(text(p, "Candidate")))
             self.contacts.update(contact_keys(text(p, "Notes") or ""))
+        for handle, name in db.execute("SELECT handle, name FROM prospects WHERE page_id IS NOT NULL"):
+            self.handles.setdefault(handle, "previously written")
+            self.names.add(research.norm(name))
         for key, in db.execute("SELECT identity FROM campaign_written"):
             if key.startswith("ig:"):
                 self.handles[key[3:]] = "campaign"
@@ -84,6 +90,11 @@ class Known:
         if journal.exists():
             for h in read_journal(journal):
                 self.handles.setdefault(h, "sender journal")
+
+    def coach_duplicate(self, handle, name):
+        # A first name alone is too weak to link two accounts.
+        name = research.norm(name)
+        return handle in self.handles or (" " in name and name in self.names)
 
     def why_skip(self, handle, name=""):
         if handle in self.handles:
@@ -147,7 +158,7 @@ def coach_props(config, p, evidence, profile, today):
                 f" | Authority {fit['authority']} | Adult squad {fit['adult_team']}\n")
     props = {**coach_crm_fields(fit, {"instagram": f"https://www.instagram.com/{p['handle']}/"}),
              "Coach / Gym": {"title": [{"text": {"content": p["name"][:200]}}]},
-             "Status": {"select": {"name": config["coach"]["new_status"]}},
+             "Status": {"select": {"name": coach_status(fit)}},
              "Draft DM": rich(draft(fit)),
              "Personalised DM Angle": rich(fit["route"]),
              "Notes": rich(summary + research.notes(evidence, profile, today))}
@@ -217,7 +228,7 @@ class Sourcer:
             notes.append(row["discovery_url"])
         props = {**coach_crm_fields(fit, row["contacts"]),
                  "Coach / Gym": {"title": [{"text": {"content": row["name"][:200]}}]},
-                 "Status": {"select": {"name": "Review"}}, "Sport": {"select": {"name": row["sport"]}},
+                 "Status": {"select": {"name": coach_status(fit)}}, "Sport": {"select": {"name": row["sport"]}},
                  "Personalised DM Angle": rich(fit["route"]), "Draft DM": rich(row["draft"]),
                  "Notes": rich("\n".join(notes))}
         return self.create("coaches", props)["id"]
@@ -271,9 +282,14 @@ class Sourcer:
         # Allocate the last available coach slots to the strongest leads in this batch.
         for _, profile, a, kind, verdict, missing, evidence, fit in sorted(reviewed, key=lambda row: row[0], reverse=True):
             p = {**a, "handle": profile["handle"], "name": a.get("name") or profile.get("name") or profile["handle"]}
+            if kind == "coach" and known.coach_duplicate(p["handle"], p["name"]):
+                self.stats["duplicates_skipped"] += 1
+                continue
             page_id = None
             if verdict == "qualified" and found[kind] < self.config["targets"][kind]:
                 found[kind] += 1
+                if kind == "coach":
+                    known.names.add(research.norm(p["name"]))
                 if live:
                     page_id = self.write(kind, p, evidence, profile)
             self.db.execute("INSERT OR REPLACE INTO prospects VALUES (?,?,?,?,?,?,?,?,?,?)",
@@ -283,7 +299,8 @@ class Sourcer:
             known.handles[profile["handle"]] = f"researched this run ({verdict})"
             k = f"{kind}:{verdict}"
             self.stats["verdicts"][k] = self.stats["verdicts"].get(k, 0) + 1
-            report({"fit": fit, "draft": draft(fit) if fit and verdict == "qualified" else None,
+            report({"coach_status": coach_status(fit) if fit and verdict == "qualified" else None,
+                    "fit": fit, "draft": draft(fit) if fit and verdict == "qualified" else None,
                     "handle": profile["handle"], "type": kind, "name": p["name"], "verdict": verdict,
                     "missing": missing, "role": a["role"], "sport": a["sport"], "level": a["level"],
                     "country": a.get("country_code"), "followers": profile["followers"],
@@ -291,7 +308,7 @@ class Sourcer:
                     "posts_checked": len(profile["posts"]) if profile.get("posts") is not None else None,
                     "hook": a.get("hook"), "evidence": evidence, "page_id": page_id})
 
-    def promote(self, found, report):
+    def promote(self, found, report, known):
         """Live run: write recent dry-run qualifications without paying for the research again."""
         since = (self.clock() - timedelta(days=self.config["reuse_dry_run_results_days"])).isoformat()
         rows = self.db.execute("SELECT * FROM prospects WHERE verdict='qualified' AND page_id IS NULL "
@@ -299,6 +316,8 @@ class Sourcer:
         for row in rows:
             kind = row["type"]
             if found[kind] >= self.config["targets"][kind]:
+                continue
+            if kind == "coach" and known.coach_duplicate(row["handle"], row["name"]):
                 continue
             data = json.loads(row["data"])
             data["prospect"] = research.route_coach(data["prospect"], data["profile"])
@@ -310,6 +329,9 @@ class Sourcer:
                 continue
             page_id = self.write(kind, data["prospect"], evidence, data["profile"])
             self.db.execute("UPDATE prospects SET page_id=?, dry_run=0 WHERE handle=?", (page_id, row["handle"]))
+            if page_id:
+                known.names.add(research.norm(row["name"]))
+                known.handles[row["handle"]] = "promoted"
             found[kind] += 1
             report({"handle": row["handle"], "type": kind, "verdict": "qualified", "promoted": True,
                     "page_id": page_id})
@@ -323,7 +345,7 @@ class Sourcer:
         try:
             known = Known(self.notion, self.config, self.db, self.clock().date())
             if live:
-                self.promote(found, report)
+                self.promote(found, report, known)
             limit = max_profiles or self.config["max_profiles_per_run"]
             batch = []
             written_ids = {row[0] for row in self.db.execute(
