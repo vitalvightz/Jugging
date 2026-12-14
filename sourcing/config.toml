@@ -22,7 +22,7 @@ activity_max_age_days = 90           # when posts are available, one must be new
 countries = ["GB", "IE", "US", "CA", "AU", "NZ"]   # customer and athlete markets; partners worldwide
 
 # Bio pre-filter before any paid call: at least one of these must appear (case-insensitive).
-bio_keywords = ["box", "mma", "muay", "thai", "kickbox", "bjj", "jiu", "jitsu", "grappl", "wrestl", "fight",
+bio_keywords = ["box", "mma", "muay", "thai", "kickbox", "fight",
                 "coach", "s&c", "strength and conditioning", "abc", "amateur", "pro ", "fighter", "🥊", "champ",
                 "martial", "k1", "k-1", "combat", "sparring", "gym", "federation", "national team", "performance director",
                    "fighter management", "coach education", "regional squad", "national squad"]
@@ -36,12 +36,12 @@ coach_bio_words = ["coach", "trainer", "s&c", "gym", "club", "academy", "abc", "
                    "fighter management", "coach education", "regional squad", "national squad"]
 
 [coach]
-sports = ["MMA", "Boxing", "Muay Thai", "Kickboxing", "BJJ", "Wrestling", "S&C"]   # Coaches CRM "Sport"
+sports = ["MMA", "Boxing", "Muay Thai", "Kickboxing", "S&C"]   # Coaches CRM "Sport"
 new_status = "Review"          # the sender only reads "To Contact"; a person approves by changing it
 
 [athlete]   # Athlete Outreach SOP: Private Beta
-sports = ["Boxing", "MMA", "Muay Thai", "Kickboxing", "BJJ", "Wrestling"]   # Vital 10 Dec: all combat sports (SOP said boxing only)
-notion_sports = ["Boxing", "MMA", "Muay Thai", "BJJ", "Wrestling", "Other"]   # Outreach Dashboard "Sport"
+sports = ["Boxing", "MMA", "Muay Thai", "Kickboxing"]
+notion_sports = ["Boxing", "MMA", "Muay Thai", "Other"]   # Outreach Dashboard "Sport"
 new_stage = "Review Hold"      # not picked up by the qualification worker or the sender; approve by setting AI Queue
 
 [paths]

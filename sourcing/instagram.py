@@ -14,7 +14,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote, unquote, urlsplit
 from urllib.request import urlopen
 
-from .distribution import PROGRAMME, COUNT, PARTNER_ROLES, SIGNALS
+from .distribution import PROGRAMME, COUNT, PARTNER_ROLES, SIGNALS, outside_focus
 
 PRIORITY = re.compile("|".join([*PARTNER_ROLES.values(), COUNT.pattern,
                                 *(SIGNALS[k] for k in ("limited", "software", "pdf", "remote", "growth"))]), re.I)
@@ -64,7 +64,7 @@ def candidates(path, keywords, coach_words=(), prefer_under=None, fight_words=()
     db.close()
     pattern = re.compile("|".join(re.escape(k) for k in keywords), re.I)
     coachy = re.compile("|".join(re.escape(k) for k in coach_words), re.I) if coach_words else None
-    rows = [r for r in rows if r["username"] and pattern.search(r["bio"])]
+    rows = [r for r in rows if r["username"] and pattern.search(r["bio"]) and not outside_focus(r["bio"])]
     def size(r):  # 0 preferred, 1 unknown (never guessed), 2 larger accounts
         n = r["follower_count"]
         return 1 if n is None or not prefer_under else 0 if n < prefer_under else 2

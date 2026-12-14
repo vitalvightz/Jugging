@@ -33,7 +33,8 @@ A partner can put a trial in front of several coaches. Neither score proves dema
 
 Run `python -m sourcing.run campaign --limit 100` to test up to 100 prospects in a separate
 `campaign-*.jsonl` report. The default is 25. One slot is one candidate, not an assurance of a match.
-The UTC date rotates markets, sports and search terms. The 100-slot allocation is 25 commercial S&C,
+The UTC date rotates markets, sports and search terms. The campaign covers boxing, MMA, Muay Thai,
+kickboxing and related S&C. Mixed-sport coaches remain eligible for their work in those sports. The 100-slot allocation is 25 commercial S&C,
 20 online or hybrid, 25 national or federation, 15 fight team, 10 educator or consultancy and 5 agency.
 Short runs use a moving window over that schedule. Check targets versus found for gaps.
 The mix is for web discovery only. Instagram sourcing remains independent.
@@ -73,8 +74,7 @@ of direct purchasing power. A club affiliation alone is insufficient.
 
 Run `python -m sourcing.run web --report /data/reports/run-YYYYMMDD-HHMMSS.jsonl --limit 8`
 to recheck up to two missed programme leads from a previous report and search six independent channels.
-Omit --report to search independently. Change --sport and --market for MMA, Muay Thai, BJJ,
-wrestling or another market. Defaults are boxing and UK. Vary markets and sports between runs.
+Omit --report to search independently. Use --sport for boxing, MMA, Muay Thai or kickboxing and --market for another market. Defaults are boxing and UK. Vary markets and sports between runs.
 The command uses the existing OpenAI key with GPT-6 Luna web search and records estimated spend.
 Web runs are opt-in. The test database has a separate spend ledger from live.
 

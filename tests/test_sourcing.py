@@ -553,3 +553,23 @@ def test_partner_intent_outranks_institution_with_both_scores():
     fit = research.assess(a, evidence)
     assert fit["scores"] == dict(customer=25, partner=40)
     assert fit["route"] == "software" and "current software" in draft(fit)
+
+
+def test_sport_focus_including_old_config_and_mixed_teams(config, tmp_path):
+    from sourcing.campaign import SPORTS
+    from sourcing.web import searches
+    assert set(SPORTS) == {"Boxing", "MMA", "Muay Thai", "Kickboxing"}
+    path = discovery_db(tmp_path / "focus.db")
+    with sqlite3.connect(path) as db:
+        for i, bio in enumerate(("BJJ coach", "Wrestling coach", "MMA and wrestling coach", "Boxing and BJJ coach")):
+            db.execute("INSERT INTO athletes(user_id, username, bio, status) VALUES (?,?,?,?)",
+                       (str(50+i), f"club{i}", bio, "qualified"))
+    found = {p["handle"] for p in candidates(path, config["bio_keywords"])}
+    assert {"club2", "club3"} <= found and not {"club0", "club1"} & found
+    for sport in ("BJJ", "Wrestling"):
+        with pytest.raises(ValueError):
+            list(searches(None, sport, "UK"))
+        for kind in ("coach", "athlete"):
+            config[kind]["sports"].append(sport)
+            a = dict(luna_answers()["profiles"][int(kind == "athlete")], sport=sport)
+            assert research.decide(a, {"bio": PROFILES[0][1], "private": False}, config, NOW.date())[0] == "disqualified"

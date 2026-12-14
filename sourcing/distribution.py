@@ -33,8 +33,17 @@ SIGNALS = {
     "facility": r"performance (centre|center|facility|gym)|training facility",
     "adult_team": r"\b(adults?|seniors?|professional|pro|ufc)\b",
 }
-COMBAT = re.compile(r"\b(boxing|boxer[s]?|mma|bjj|muay thai|kickboxing|jiu[ -]?jitsu|grappl\w*|wrestl\w*|fighters?|combat sports?|fight team)\b|🥊", re.I)
-COUNT = re.compile(r"(?<![\d.,-])(\d{1,4})\+?\s+(?:active |competitive |adult |pro |senior )*(?:fighters|competitors|boxers|grapplers|wrestlers)\b", re.I)
+SPORTS = ("Boxing", "MMA", "Muay Thai", "Kickboxing")
+EXCLUDED = re.compile(r"\b(?:bjj|jiu[ -]?jitsu|wrestl\w*)\b", re.I)
+TARGET = re.compile(r"\b(?:box(?:ing|ers?)|mma|mixed martial arts|muay thai|kick[ -]?boxing)\b", re.I)
+
+
+def outside_focus(text):
+    return EXCLUDED.search(text) and not TARGET.search(text)
+
+
+COMBAT = re.compile(r"\b(boxing|boxer[s]?|mma|mixed martial arts|muay thai|kick[ -]?boxing|fighters?|combat sports?|fight team)\b|🥊", re.I)
+COUNT = re.compile(r"(?<![\d.,-])(\d{1,4})\+?\s+(?:active |competitive |adult |pro |senior )*(?:fighters|competitors|boxers)\b", re.I)
 
 CTA = {"A": "Want the details?", "B": "Open to a quick look?"}
 
@@ -57,7 +66,6 @@ MESSAGES = {
     "Boxing": "Unlxck brings sparring reports, recovery and fight weight together.",
     "MMA": "Unlxck helps you track striking, grappling and S&C sessions in one place.",
     "striking": "Unlxck brings conditioning, recovery and weight logs together during camp.",
-    "grappling": "Unlxck lets you see what strength work your competitors log around mat sessions.",
     "amateur": "Unlxck lets your senior squad follow your programme and log sessions between club nights.",
     "general": "Unlxck shows what your fighters logged and who needs a follow-up.",
 }
@@ -136,8 +144,7 @@ def assess(answer, evidence):
         elif answer["level"] == "amateur":
             route = "amateur"
         else:
-            route = {"Boxing": "Boxing", "MMA": "MMA", "Muay Thai": "striking", "Kickboxing": "striking",
-                     "BJJ": "grappling", "Wrestling": "grappling"}.get(sport, "general")
+            route = {"Boxing": "Boxing", "MMA": "MMA", "Muay Thai": "striking", "Kickboxing": "striking"}.get(sport, "general")
     handle = answer["handle"].strip().lstrip("@").lower()
     variant = "AB"[hashlib.sha256(handle.encode()).digest()[0] % 2]
     return {"scores": scores, "intent": intent, "authority": "evidenced" if signals & {"pilot", "authority"} else "unknown",

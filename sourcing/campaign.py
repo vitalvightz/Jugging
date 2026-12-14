@@ -7,12 +7,11 @@ from collections import Counter
 from datetime import date, timedelta
 
 from . import research, web
-from .distribution import assess, draft
+from .distribution import SPORTS, assess, draft
 from .instagram import handle_from_url
 from .llm import BudgetExceeded, Incomplete
 from .pages import read_page
 
-SPORTS = ("Boxing", "MMA", "Muay Thai", "BJJ", "Kickboxing", "Wrestling")
 COMMERCIAL = ("USA", "UK", "Australia", "Canada", "Ireland", "New Zealand", "UAE")
 PARTNERS = ("Pakistan", "Kazakhstan", "Uzbekistan", "India", "Philippines", "South Africa",
             "Thailand", "Nigeria", "Indonesia", "Azerbaijan")
