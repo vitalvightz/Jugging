@@ -412,7 +412,7 @@ def test_web_sources_dedup_and_isolation(config, tmp_path):
     report.write_text(json.dumps(dict(type="coach", handle="example", verdict="insufficient",
                                       sport="Boxing", bio="GB boxing coach")))
     def fake(body):
-        assert body["model"] == "gpt-5.4-mini"
+        assert body["model"] == "gpt-6-luna"
         assert body["max_tool_calls"] == 1
         return {"status": "completed", "usage": {"input_tokens": 100, "output_tokens": 100}, "output": [
             {"type": "web_search_call", "action": {"sources": [{"url": "https://example.org/staff"}]}},
@@ -424,7 +424,7 @@ def test_web_sources_dedup_and_isolation(config, tmp_path):
     row = json.loads(out.getvalue())
     assert row["lookup_handle"] == "example" and row["verdict"] == "research" and row["name"] == "ABC"
     assert db.execute("SELECT COUNT(*) FROM spend WHERE kind='web'").fetchone()[0] == 7
-    assert db.execute("SELECT SUM(usd) FROM spend WHERE kind='web'").fetchone()[0] == pytest.approx(7 * 0.010525)
+    assert db.execute("SELECT SUM(usd) FROM spend WHERE kind='web'").fetchone()[0] == pytest.approx(7 * 0.01006)
     assert not created and not db.execute("SELECT * FROM prospects").fetchall()
 
 
