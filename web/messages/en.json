@@ -115,12 +115,13 @@
     "coachLink": "Start as a coach"
   },
   "CoachHome": {
-    "searchTitle": "UNLXCK for coaches | Keep every fighter's preparation in focus",
-    "heroKicker": "Built for combat coaches & teams",
+    "searchTitle": "UNLXCK | Fight Camp Planning & Roster Management for Coaches",
+    "searchDescription": "UNLXCK is coaching software for combat sports coaches who manage multiple fighters. Build fight camp programmes, track progress and give feedback online.",
+    "heroKicker": "UNLXCK for combat sports coaches",
     "heroTitle": "Coach more fighters. Compromise less.",
     "heroLine1": "Coach more fighters.",
     "heroLine2": "Compromise less.",
-    "lead": "Save time, expand your coaching capacity and give every fighter the attention they deserve.",
+    "lead": "UNLXCK (pronounced ‘unlock’) helps combat sports coaches manage fighter rosters, assign fight camp programmes and track athlete progress online.",
     "start": "Start coaching with UNLXCK",
     "fighterPrompt": "Training yourself?",
     "fighterLink": "See the fighter app",

@@ -69,21 +69,48 @@ const metadataBase: Omit<Metadata, "title" | "description"> = {
 // public hero, 1200 x 630.
 const SHARE_IMAGE = { url: "/brand/share-card.jpg", width: 1200, height: 630, alt: "UNLXCK" };
 
+const PUBLIC_SITE_URL = "https://unlxck.com";
+const BRAND_SCHEMA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${PUBLIC_SITE_URL}/#website`,
+      url: `${PUBLIC_SITE_URL}/`,
+      name: "UNLXCK",
+      alternateName: "unlxck.com",
+      publisher: { "@id": `${PUBLIC_SITE_URL}/#organization` },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${PUBLIC_SITE_URL}/#organization`,
+      url: `${PUBLIC_SITE_URL}/`,
+      name: "UNLXCK",
+      logo: `${PUBLIC_SITE_URL}/brand/unlxck-logo.png`,
+    },
+  ],
+};
+
 export async function generateMetadata(): Promise<Metadata> {
   const translate = await getTranslations("Metadata");
   const publicHome = await getTranslations("PublicHome");
   const coachHome = await getTranslations("CoachHome");
   const pathname = (await headers()).get("x-pathname");
-  const description = translate("description");
+  const isCoachLanding = pathname === "/" || pathname === "/coaches";
+  const description = isCoachLanding ? coachHome("searchDescription") : translate("description");
+  const canonical = isCoachLanding ? `${PUBLIC_SITE_URL}/`
+    : pathname === "/fighters" ? `${PUBLIC_SITE_URL}/fighters`
+    : undefined;
   // The public home page is what people search for and share, so it leads
   // with the sports and what the app does; signed-in screens keep the app's own title.
   // unlxck.com opens on the coaches page; the fighter pitch is at /fighters.
-  const title = pathname === "/" || pathname === "/coaches" ? coachHome("searchTitle") : pathname === "/fighters" ? publicHome("searchTitle") : translate("title");
+  const title = isCoachLanding ? coachHome("searchTitle") : pathname === "/fighters" ? publicHome("searchTitle") : translate("title");
   return {
     ...metadataBase,
-    metadataBase: new URL(getSiteOrigin() || "https://unlxck.com"),
+    metadataBase: new URL(getSiteOrigin() || PUBLIC_SITE_URL),
     title,
     description,
+    ...(canonical ? { alternates: { canonical } } : {}),
     openGraph: {
       type: "website",
       siteName: "UNLXCK",
@@ -135,6 +162,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       suppressHydrationWarning
     >
       <head>
+        {pathname === "/" && (
+          <script type="application/ld+json" nonce={nonce} dangerouslySetInnerHTML={{ __html: JSON.stringify(BRAND_SCHEMA) }} />
+        )}
         <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

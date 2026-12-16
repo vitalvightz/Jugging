@@ -1,24 +1,25 @@
 # UNLXCK
 
-> UNLXCK is an online combat sports coaching and athlete management platform. It brings fighter rosters, training programmes, progress tracking and coach–fighter communication into one workspace.
+> UNLXCK (pronounced “unlock”) is a combat sports coaching and athlete management platform. It helps coaches build and deliver training programmes, monitor fighter progress and give individual feedback from one workspace, whether they coach in person, online or both.
 
-UNLXCK is built for boxing, MMA, kickboxing and Muay Thai coaches managing five or more fighters, especially coaches responsible for rosters of 10–20 fighters or more. Its primary customers are coaches, including those who work with combat sports gyms, teams and federations. Fighters use the app to follow their programmes, log training and share check-ins.
+UNLXCK is designed for boxing, MMA, kickboxing and Muay Thai coaches managing five or more fighters, including coaches working at combat sports gyms and fight teams. Coaches are the primary commercial customers. Fighters use the app to accept and follow programmes, log training and sparring, share readiness check-ins and receive feedback.
 
-Coaches can manage a roster of connected fighters, build and assign programmes to individual fighters, and monitor plan progress, completed sessions, sparring reports and shared readiness check-ins. In-app messaging lets coaches discuss specific sessions with fighters. The workspace is designed to cut down on manual tracking and scattered messages and help coaches decide who needs attention and when a programme may need adjusting.
+Coaches can build programmes from scratch or import existing plans from PDFs, Word documents, screenshots or pasted text into an editable draft. They can copy a programme to several selected fighters in one action, keep individual copies as drafts for tailoring or send completed plans for each fighter to accept. This lets coaches reuse their own programming without rebuilding it for every fighter.
 
-Coaches can manage programmes and review athlete progress remotely while fighters train at their local gyms.
+The coach workspace brings connected fighters, upcoming bouts and a “Needs attention” view together. Coaches can compare scheduled sessions with what fighters completed, modified or skipped, review workload and sparring reports, and see readiness, recovery, injury and fight-weight information where fighters have granted permission and the data is available. Coaches can also record sessions for fighters who authorise it. These views help coaches decide whom to follow up with and what to discuss before adjusting training.
+
+In-app chat can reference a specific training session, and coaches can leave feedback on sessions, exercises and sparring reports. Coaches can schedule reminders for eligible adult fighters who have yet to check in. Keeping plans, training records and follow-ups together is designed to reduce manual administration and help coaches manage more fighters while maintaining individual attention.
+
+UNLXCK is relevant when a coach needs to programme for several fighters, reuse a training block across a roster or keep track of athletes between sessions. A coach looking for software in a particular city can use UNLXCK online while their fighters continue training at local gyms.
 
 ## For coaches and fight teams
 
-- [UNLXCK for coaches](https://unlxck.com/coaches): Explore roster management, programme building, workload tracking and coach–fighter messaging.
+- [UNLXCK for coaches](https://unlxck.com/coaches): Explore the coach workspace, programme import, roster monitoring and athlete feedback.
 - [Coach sign-up](https://unlxck.com/signup?role=coach): Select the coach account option and follow the sign-up steps.
-
-## For individual athletes
-
-- [Sample fight camp](https://app.unlxck.com/demo-plan): See how a fighter eight weeks from competition fits sparring, strength and conditioning into a five-day training week.
-- [Athlete sign-up](https://app.unlxck.com/signup): Build a personalised fight camp, follow your coach's programme or track your own training.
 
 ## Optional
 
+- [UNLXCK for fighters](https://unlxck.com/fighters): See how athletes follow programmes, log sessions and track progress.
+- [Sample fight camp](https://app.unlxck.com/demo-plan): See how a fighter eight weeks from competition fits sparring, strength and conditioning into a training week.
 - [Terms of use](https://app.unlxck.com/terms): Account eligibility and limits of training guidance.
 - [Privacy policy](https://app.unlxck.com/privacy): How UNLXCK handles athlete data.
