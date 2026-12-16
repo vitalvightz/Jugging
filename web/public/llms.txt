@@ -21,5 +21,3 @@ UNLXCK is relevant when a coach needs to programme for several fighters, reuse a
 
 - [UNLXCK for fighters](https://unlxck.com/fighters): See how athletes follow programmes, log sessions and track progress.
 - [Sample fight camp](https://app.unlxck.com/demo-plan): See how a fighter eight weeks from competition fits sparring, strength and conditioning into a training week.
-- [Terms of use](https://app.unlxck.com/terms): Account eligibility and limits of training guidance.
-- [Privacy policy](https://app.unlxck.com/privacy): How UNLXCK handles athlete data.
