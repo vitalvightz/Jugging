@@ -33,7 +33,11 @@ export default async function LegalDocumentPage({
       <p>{document.intro}</p>
 
       {document.sections.map((section) => (
-        <section key={section.heading} className="legal-document-section">
+        <section
+          key={section.heading}
+          className="legal-document-section"
+          data-nosnippet={section.excludeFromSearchSnippets ? "" : undefined}
+        >
           <h2>{section.heading}</h2>
           {section.bullets ? (
             <ul className="summary-list">

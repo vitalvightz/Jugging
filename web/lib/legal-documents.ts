@@ -22,6 +22,8 @@ export type LegalSection = {
   heading: string;
   paragraphs?: string[];
   bullets?: string[];
+  /** Keep this section visible without including it in Google search snippets. */
+  excludeFromSearchSnippets?: boolean;
   /** External documents the section refers to, rendered as links under it. */
   links?: LegalLink[];
 };
@@ -171,6 +173,7 @@ export const TERMS_OF_USE: LegalDocument = {
     },
     {
       heading: "Contact UNLXCK",
+      excludeFromSearchSnippets: true,
       paragraphs: [
         "For questions or complaints about these Terms, email support@unlxck.com.",
         "UNLXCK is the trading name of Michael Okafor, based in London, who operates the platform.",
@@ -298,6 +301,7 @@ export const PRIVACY_NOTICE: LegalDocument = {
     },
     {
       heading: "Contact UNLXCK",
+      excludeFromSearchSnippets: true,
       paragraphs: [
         "To exercise your data rights or ask a question about this notice, email support@unlxck.com. In the app, you can also review or change your health-data consent and request account deletion from Settings → Privacy.",
         "Michael Okafor, trading as UNLXCK and based in London, is the data controller for personal data processed through the platform.",
