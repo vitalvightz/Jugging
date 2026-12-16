@@ -102,16 +102,22 @@ export function CoachLanding({ remember = true }: Readonly<{ remember?: boolean 
         </section>
       </LandingTour>
 
-      <div className="public-preview">
+      <div className="coach-audiences">
         <section className="public-section-head public-rise" data-index="01" style={riseDelay(260)} aria-labelledby="coach-commercial-heading">
           <p className="kicker">{t("commercialKicker")}</p>
           <h2 id="coach-commercial-heading">{t("commercialTitle")}</h2>
           <p className="public-preview-lead">{t("commercialLead")}</p>
+          <a className="coach-example-link" href="#coach-methods-heading">
+            {t("commercialLink")} <span aria-hidden="true">&darr;</span>
+          </a>
         </section>
         <section className="public-section-head public-rise" data-index="02" style={riseDelay(330)} aria-labelledby="coach-teams-heading">
           <p className="kicker">{t("teamsKicker")}</p>
           <h2 id="coach-teams-heading">{t("teamsTitle")}</h2>
           <p className="public-preview-lead">{t("teamsLead")}</p>
+          <a className="coach-example-link" href="#coach-attention-heading">
+            {t("teamsLink")} <span aria-hidden="true">&darr;</span>
+          </a>
         </section>
       </div>
 

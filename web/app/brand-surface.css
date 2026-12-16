@@ -1534,3 +1534,53 @@ html[data-app-surface="brand"] .panel.loading-card {
   .public-methods-closing { grid-column: 1 / -1; }
   .public-methods-closing { text-align: center; }
 }
+
+.coach-audiences {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 56px;
+}
+.coach-audiences .public-section-head {
+  grid-template-rows: auto auto 1fr auto;
+  gap: 14px;
+}
+.coach-audiences .public-preview-lead {
+  max-width: 43ch;
+  text-wrap: pretty;
+}
+.coach-example-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: start;
+  min-height: 44px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+.coach-example-link span {
+  color: #ff465e;
+  font-size: 20px;
+}
+.coach-example-link:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+#coach-methods-heading,
+#coach-attention-heading {
+  scroll-margin-top: 144px;
+}
+@media (min-width: 760px) {
+  .coach-audiences {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(40px, 6vw, 90px);
+    row-gap: 14px;
+  }
+  .coach-audiences .public-section-head {
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+  }
+  .coach-audiences h2 {
+    max-width: 16ch;
+  }
+}
