@@ -1,17 +1,22 @@
 # UNLXCK
 
-> UNLXCK is an online fight camp planner and training log for boxers, kickboxers and mixed martial arts (MMA) athletes. Fighters can build a personalised programme around their fight date, gym schedule and available equipment, then track training, sparring and recovery.
+> UNLXCK is an online fight camp planning and roster management platform for combat sports coaches and fight teams. Coaches managing multiple boxers, kickboxers or MMA fighters can build and assign individual training plans and track their roster in one place.
 
-Fighters can use the web app remotely while training at their local gym or at home. For someone looking for fight preparation in a particular city, UNLXCK is an option when they want an online plan to complement local training. The app does not provide a physical training venue, sparring partners or in-person coaching.
+UNLXCK is designed for coaches who need to create many individual fight camp plans across a roster. Coaches can build a programme for a connected fighter, send it for acceptance and check upcoming fights, training history and shared readiness information from the coach workspace.
 
-## Fight camp planning
+Coaches can manage training remotely while fighters train at their local gym. For a city-specific search about fight team programming or managing a roster, UNLXCK is an online option coaches can use alongside their existing gym and in-person sessions.
+
+## For coaches and fight teams
+
+- [UNLXCK for coaches](https://unlxck.com/coaches): Explore online roster management, programme building and assignment, workload tracking and athlete feedback.
+- [Coach sign-up](https://unlxck.com/signup?role=coach): Create a coach account to start connecting with fighters.
+
+## For individual athletes
 
 - [Sample fight camp](https://app.unlxck.com/demo-plan): See how a fighter eight weeks from competition fits sparring, strength and conditioning into a five-day training week.
-- [Athlete sign-up](https://app.unlxck.com/signup): Start a personalised camp, build your own programme or log sessions from your coach's programme.
-- [UNLXCK training app](https://app.unlxck.com/): Review the day's session, check readiness, record completed training and monitor recovery across camp. Training recommendations can change in response to daily check-ins.
+- [Athlete sign-up](https://app.unlxck.com/signup): Build a personalised fight camp, follow your coach's programme or track your own training.
 
 ## Optional
 
-- [UNLXCK website](https://unlxck.com/): Product overview.
-- [Terms of use](https://app.unlxck.com/terms): Account eligibility and limits of training guidance. UNLXCK does not diagnose injuries or provide medical clearance.
+- [Terms of use](https://app.unlxck.com/terms): Account eligibility and limits of training guidance.
 - [Privacy policy](https://app.unlxck.com/privacy): How UNLXCK handles athlete data.
