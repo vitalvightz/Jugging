@@ -78,7 +78,7 @@ const BRAND_SCHEMA = {
       "@id": `${PUBLIC_SITE_URL}/#website`,
       url: `${PUBLIC_SITE_URL}/`,
       name: "UNLXCK",
-      alternateName: "UNLXCK app",
+      alternateName: "unlxck.com",
       publisher: { "@id": `${PUBLIC_SITE_URL}/#organization` },
     },
     {
@@ -86,6 +86,7 @@ const BRAND_SCHEMA = {
       "@id": `${PUBLIC_SITE_URL}/#organization`,
       url: `${PUBLIC_SITE_URL}/`,
       name: "UNLXCK",
+      logo: `${PUBLIC_SITE_URL}/brand/unlxck-logo.png`,
     },
   ],
 };
@@ -96,7 +97,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const coachHome = await getTranslations("CoachHome");
   const pathname = (await headers()).get("x-pathname");
   const isCoachLanding = pathname === "/" || pathname === "/coaches";
-  const description = isCoachLanding ? coachHome("lead") : translate("description");
+  const description = isCoachLanding ? coachHome("searchDescription") : translate("description");
   const canonical = isCoachLanding ? `${PUBLIC_SITE_URL}/`
     : pathname === "/fighters" ? `${PUBLIC_SITE_URL}/fighters`
     : undefined;
