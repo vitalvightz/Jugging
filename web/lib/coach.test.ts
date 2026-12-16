@@ -256,9 +256,11 @@ test("no recent check-in matters only in the final weeks before a fight", () => 
   assert.deepEqual(coachConcerns({ ...f, fight_date: "2026-12-20" }, null), []);
   assert.deepEqual(coachConcerns({ ...f, fight_date: "2026-12-01" }, null).map(c => [c.reason, c.tone]), [["No check-in this week", "unknown"]]);
 });
-test("hard intensity alone is not a contact warning and normal data hides attention", () => {
-  const f: Fighter = { ...blank, share_recovery: true, share_injuries: true, recovery: [{ day: blank.today, sleep: "good", body: "normal", source: "today" }], sparring_reports: [{ id: "hard", day: blank.today, rounds: 3, intensity: "hard", round_seconds: 180, head_contact: "none", rocked: false }] };
-  assert.deepEqual(coachConcerns(f, null), []);
+test("recent hard sparring is a caution when report sharing is enabled", () => {
+  const f: Fighter = { ...blank, share_recovery: true, share_injuries: true, recovery: [{ day: blank.today, sleep: "good", body: "normal", source: "today" }], sparring_reports: [{ id: "hard", day: "2026-11-13", rounds: 3, intensity: "hard", round_seconds: 180, head_contact: "none", rocked: false }] };
+  assert.deepEqual(coachConcerns(f, null).map(c => [c.reason, c.tone]), [["Hard sparring 2 days ago", "caution"]]);
+  assert.deepEqual(coachConcerns({ ...f, share_injuries: false }, null), []);
+  assert.deepEqual(coachConcerns({ ...f, today: "2026-11-16" }, null), []);
 });
 const session = (id: string, day: string, status = "done") => ({ id, day, session_id: id, plan_id: "plan", source: "unlxck", type: "strength_power", status, recorded_at: day });
 test("one skipped session is not a concern; two in a week are, for S&C only", () => {

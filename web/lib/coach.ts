@@ -342,8 +342,15 @@ export function coachConcerns(f: Fighter, weight: import("./api-schema.generated
     concerns.push({ id: "weight", category: "weight", tone: "unknown", reason: "Weight needs updating", section: "fight-weight" });
   }
   if (f.share_injuries) {
+    const recentSparring = dayOffset(f.today, -2);
     for (const report of f.sparring_reports ?? []) {
-      if (report.day < week || report.day > f.today || !(report.rocked || report.head_contact === "heavy")) continue;
+      if (report.day < week || report.day > f.today) continue;
+      if (!report.rocked && report.head_contact !== "heavy") {
+        if (report.intensity === "hard" && report.day >= recentSparring) {
+          concerns.push({ id: `contact:${report.id}`, category: "contact", tone: "caution", reason: `Hard sparring ${ago(report.day, f.today)}`, section: "sparring" });
+        }
+        continue;
+      }
       concerns.push({ id: `contact:${report.id}`, category: "contact", tone: "concern", reason: `${report.rocked ? "Rocked in sparring" : "Heavy head contact"} · ${ago(report.day, f.today)}`, section: "sparring" });
     }
     for (const injury of f.injuries ?? []) {
