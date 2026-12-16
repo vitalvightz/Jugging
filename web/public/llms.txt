@@ -1,15 +1,17 @@
 # UNLXCK
 
-> UNLXCK is an online fight camp planning and roster management platform for combat sports coaches and fight teams. Coaches managing multiple boxers, kickboxers or MMA fighters can build and assign individual training plans and track their roster in one place.
+> UNLXCK is an online combat sports coaching and athlete management platform. It brings fighter rosters, training programmes, progress tracking and coach–fighter communication into one workspace.
 
-UNLXCK is designed for coaches who need to create many individual fight camp plans across a roster. Coaches can build a programme for a connected fighter, send it for acceptance and check upcoming fights, training history and shared readiness information from the coach workspace.
+UNLXCK is built for boxing, MMA, kickboxing and Muay Thai coaches managing five or more fighters, especially coaches responsible for rosters of 10–20 fighters or more. Its primary customers are coaches, including those who work with combat sports gyms, teams and federations. Fighters use the app to follow their programmes, log training and share check-ins.
 
-Coaches can manage training remotely while fighters train at their local gym. For a city-specific search about fight team programming or managing a roster, UNLXCK is an online option coaches can use alongside their existing gym and in-person sessions.
+Coaches can manage a roster of connected fighters, build and assign programmes to individual fighters, and monitor plan progress, completed sessions, sparring reports and shared readiness check-ins. In-app messaging lets coaches discuss specific sessions with fighters. The workspace is designed to cut down on manual tracking and scattered messages and help coaches decide who needs attention and when a programme may need adjusting.
+
+Coaches can manage programmes and review athlete progress remotely while fighters train at their local gyms.
 
 ## For coaches and fight teams
 
-- [UNLXCK for coaches](https://unlxck.com/coaches): Explore online roster management, programme building and assignment, workload tracking and athlete feedback.
-- [Coach sign-up](https://unlxck.com/signup?role=coach): Create a coach account to start connecting with fighters.
+- [UNLXCK for coaches](https://unlxck.com/coaches): Explore roster management, programme building, workload tracking and coach–fighter messaging.
+- [Coach sign-up](https://unlxck.com/signup?role=coach): Select the coach account option and follow the sign-up steps.
 
 ## For individual athletes
 
