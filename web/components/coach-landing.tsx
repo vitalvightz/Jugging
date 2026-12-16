@@ -102,32 +102,25 @@ export function CoachLanding({ remember = true }: Readonly<{ remember?: boolean 
         </section>
       </LandingTour>
 
-      <section className="public-preview" aria-labelledby="coach-attention-heading">
-        <div className="public-section-head public-rise" data-index="01" style={riseDelay(260)}>
-          <p className="kicker">{t("attentionKicker")}</p>
-          <h2 id="coach-attention-heading">{t("attentionTitle")}</h2>
-          <p className="public-preview-lead">{t("attentionLead")}</p>
-        </div>
-        <CoachAttentionCard
-          className="public-rise"
-          style={riseDelay(330)}
-          label={t("attentionCardLabel")}
-          heading={t("attentionHeading")}
-          example={t("attentionExample")}
-          rows={[
-            { initials: "JM", name: "James M.", reason: t("attentionRocked"), tone: "concern", toneLabel: t("attentionConcern") },
-            { initials: "DR", name: "Daniel R.", reason: t("attentionWeight"), tone: "caution", toneLabel: t("attentionCaution") },
-            { initials: "AT", name: "Alex T.", reason: t("attentionMissed"), tone: "caution", toneLabel: t("attentionCaution") },
-          ]}
-        />
-      </section>
+      <div className="public-preview">
+        <section className="public-section-head public-rise" data-index="01" style={riseDelay(260)} aria-labelledby="coach-commercial-heading">
+          <p className="kicker">{t("commercialKicker")}</p>
+          <h2 id="coach-commercial-heading">{t("commercialTitle")}</h2>
+          <p className="public-preview-lead">{t("commercialLead")}</p>
+        </section>
+        <section className="public-section-head public-rise" data-index="02" style={riseDelay(330)} aria-labelledby="coach-teams-heading">
+          <p className="kicker">{t("teamsKicker")}</p>
+          <h2 id="coach-teams-heading">{t("teamsTitle")}</h2>
+          <p className="public-preview-lead">{t("teamsLead")}</p>
+        </section>
+      </div>
 
       {/* The switching question, answered: the coach's own programme, brought
           in and kept as written. A real desktop capture of the builder's month
           view (demo data) set in a laptop render, because coaches programme at
           a laptop; the phone tour already shows import and the week view. */}
       <section className="public-methods public-reveal" aria-labelledby="coach-methods-heading">
-        <div className="public-section-head" data-index="02">
+        <div className="public-section-head" data-index="03">
           <p className="kicker">{t("methodsKicker")}</p>
           <h2 id="coach-methods-heading">{t("methodsTitle")}</h2>
         </div>
@@ -150,9 +143,28 @@ export function CoachLanding({ remember = true }: Readonly<{ remember?: boolean 
         </figure>
         <p className="public-methods-closing">{t("methodsClosing")}</p>
       </section>
+
+      <section className="public-preview public-reveal" aria-labelledby="coach-attention-heading">
+        <div className="public-section-head" data-index="04">
+          <p className="kicker">{t("attentionKicker")}</p>
+          <h2 id="coach-attention-heading">{t("attentionTitle")}</h2>
+          <p className="public-preview-lead">{t("attentionLead")}</p>
+        </div>
+        <CoachAttentionCard
+          label={t("attentionCardLabel")}
+          heading={t("attentionHeading")}
+          example={t("attentionExample")}
+          rows={[
+            { initials: "JM", name: "James M.", reason: t("attentionRocked"), tone: "concern", toneLabel: t("attentionConcern") },
+            { initials: "DR", name: "Daniel R.", reason: t("attentionWeight"), tone: "caution", toneLabel: t("attentionCaution") },
+            { initials: "AT", name: "Alex T.", reason: t("attentionMissed"), tone: "caution", toneLabel: t("attentionCaution") },
+          ]}
+        />
+      </section>
+
       <LandingFeaturePanel
         id="coach-chasing"
-        index="03"
+        index="05"
         className="public-flex--four"
         kicker={t("chasingKicker")}
         title={t("chasingTitle")}
