@@ -514,9 +514,9 @@ export function AppNav() {
               </button>
             </div>
             <Link href={coachWorkspace ? "/coach" : "/"} className="brand" onClick={closeMobileDrawer}>
-              {t("fightCamp")}
+              {coachWorkspace ? "UNLXCK" : t("fightCamp")}
             </Link>
-            <p className="sidebar-tagline">{t("tagline")}</p>
+            <p className="sidebar-tagline">{coachWorkspace ? "Coach workspace." : t("tagline")}</p>
           </div>
 
           {!isReady ? (

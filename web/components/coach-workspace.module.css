@@ -1,6 +1,6 @@
 .workspace {
   display: grid;
-  gap: 12px;
+  gap: 16px;
   width: 100%;
   min-width: 0;
   max-width: 1100px;
@@ -114,6 +114,23 @@
   padding: 16px;
   border-radius: var(--radius-stat);
 }
+.alertPanel {
+  border-inline-start: 3px solid var(--brand-red);
+  background: linear-gradient(90deg, rgba(181, 18, 43, 0.08), var(--bg-panel) 48%);
+}
+:global(html[data-theme="light"]) .alertPanel {
+  background: linear-gradient(90deg, rgba(181, 18, 43, 0.05), var(--bg-panel) 48%);
+}
+.rowWithAction {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rowWithAction > .rowLink {
+  flex: 1;
+  min-width: 0;
+}
 .panel > h2 {
   margin-bottom: 8px;
 }
@@ -139,9 +156,11 @@
   margin: 0;
 }
 .metric strong {
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: -0.04em;
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
   line-height: 1;
 }
 .pill {
@@ -235,8 +254,11 @@
   text-align: center;
 }
 .countdown strong {
-  font-size: var(--type-title-md);
-  font-weight: 600;
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
   line-height: 1;
 }
 .countdown small {
@@ -678,13 +700,13 @@
   .desktopPlanText { display: inline; }
   .mobilePlanText { display: none; }
   .plansPageHeader .planRefresh { width: 44px; height: 44px; border: 1px solid #292c32; background: #101215; }
-  .plansSelectorRow { align-items: center; gap: 16px; }
-  .plansSelectorRow .fighterSelector { padding: 12px; border: 1px solid #292c32; border-radius: var(--radius-btn); background: #101215; }
-  .plansSelectorRow .fighterSelector select { min-height: 44px; background: #15171c; }
-  .desktopCreatePlan { display: flex; align-items: center; justify-content: center; gap: 12px; flex: 0 0 210px; min-height: 50px; padding: 12px 24px; border: 1px solid #cf1235; border-radius: var(--radius-btn); background: #ca1032; color: #fff; font: inherit; font-size: var(--type-body); font-weight: 600; cursor: pointer; }
+  .plansSelectorRow { align-items: flex-end; gap: 12px; }
+  .plansSelectorRow .fighterSelector { padding: 0; border: 0; background: transparent; }
+  .plansSelectorRow .fighterSelector select { min-height: 48px; background: var(--bg-input); }
+  .desktopCreatePlan { display: flex; align-items: center; justify-content: center; gap: 10px; flex: 0 0 auto; min-height: 48px; padding: 0 22px; border: 1px solid #cf1235; border-radius: var(--radius-btn); background: #ca1032; color: #fff; font: inherit; font-size: var(--type-body); font-weight: 600; white-space: nowrap; cursor: pointer; }
   .desktopCreatePlan:hover { background: #dc1840; }
   .newPlanAction, .importPlanAction { display: none; }
-  .desktopImportPlan { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; min-height: 50px; padding: 12px 24px; border: 1px solid var(--border-strong); border-radius: var(--radius-btn); background: none; color: var(--text-primary); font: inherit; font-size: var(--type-body); font-weight: 600; white-space: nowrap; cursor: pointer; }
+  .desktopImportPlan { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; min-height: 48px; padding: 0 20px; border: 1px solid var(--border-strong); border-radius: var(--radius-btn); background: none; color: var(--text-primary); font: inherit; font-size: var(--type-body); font-weight: 600; white-space: nowrap; cursor: pointer; }
   .desktopImportPlan:hover { border-color: var(--text-secondary); }
   .planFilters { display: flex; }
   .coachPlanCard { padding: 24px; background: #0e1012; }

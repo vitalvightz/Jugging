@@ -832,7 +832,7 @@ function HistoryContent() {
   useOnReconnect(retryActiveTab, Boolean(active.error));
 
   return (
-    <section className="panel history-screen">
+    <section className="history-screen">
       <header className="form-section-header">
         <p className="kicker">Training record</p>
         <h1 className="form-section-title">History</h1>

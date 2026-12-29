@@ -88,7 +88,35 @@
 button.tile { cursor: pointer; }
 
 @media (max-width: 560px) {
-  .tileCopy strong { min-height: 2lh; }
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .tile {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 56px;
+    padding: 12px 14px;
+  }
+
+  .tileIcon {
+    flex-shrink: 0;
+  }
+
+  .tileCopy {
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tileCopy strong {
+    font-size: 15px;
+    min-height: 0;
+  }
 }
 
 .challenge:hover, .tile:is(a, button):hover { border-color: var(--brand-red-ink); }

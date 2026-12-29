@@ -679,7 +679,7 @@ export default function HomePage() {
         {/* Primary command area — today's decision, the session it affects, and
             one dominant action lead the first viewport. */}
         <section className="hero-panel overview-command-shell overview-command-primary athlete-motion-slot athlete-motion-header" data-tone={verifyingDecision ? undefined : hero.tone}>
-          <div className="overview-primary-grid overview-primary-grid--with-watch">
+          <div className="overview-primary-grid">
             {verifyingDecision ? (
               <div className="overview-decision-lead" aria-busy={commandError ? undefined : "true"}>
                 <p className="eyebrow">Today</p>
@@ -727,8 +727,6 @@ export default function HomePage() {
               </div>
             </div>
             )}
-            <HomeFightIQ today={commandState?.today} athleteId={me.profile.athlete_id}
-              setupHref={commandState && !hasActivePlan ? (hasSavedPlans ? "/plans" : "/quick-build") : undefined} />
             <div className="overview-primary-session">
               {showCountdown ? <FightCountdown key={activePlanId} {...countdownProps} /> : <XpProgressCard />}
               {/* No fight scheduled: the target still shows, as on the countdown card. */}
@@ -749,6 +747,9 @@ export default function HomePage() {
             </div>
           ) : null}
         </section>
+
+        <HomeFightIQ today={commandState?.today} athleteId={me.profile.athlete_id}
+          setupHref={commandState && !hasActivePlan ? (hasSavedPlans ? "/plans" : "/quick-build") : undefined} />
 
         {/* Secondary — camp context, progress, full risk watch, disclaimer.
             Available but visually reduced so it never competes with the command. */}
