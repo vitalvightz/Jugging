@@ -603,7 +603,13 @@ function CoachDashboard({ token, fighters, rosterOnly = false, coachMode }: { to
   const roster = (
     <section className={styles.panel}>
         <div className={styles.sectionHeading}>
-          <h2>Your fighters</h2>
+          {rosterOnly ? (
+            <span className={styles.muted}>
+              {rows.length} {rows.length === 1 ? "fighter" : "fighters"}
+            </span>
+          ) : (
+            <h2>Your fighters</h2>
+          )}
           <div className={styles.actions}>
             {rows.length ? (
               <button
@@ -671,7 +677,7 @@ function CoachDashboard({ token, fighters, rosterOnly = false, coachMode }: { to
   return (
     <>
       {attention.length ? (
-        <section className={styles.panel} aria-label="Needs attention">
+        <section className={`${styles.panel} ${styles.alertPanel}`} aria-label="Needs attention">
           <h2>Needs attention</h2>
           <ul className={styles.roster}>
             {attention.map(({ fighter: f, concerns }) => (
@@ -702,18 +708,22 @@ function CoachDashboard({ token, fighters, rosterOnly = false, coachMode }: { to
                   </span>
                 }
                 detail={`${humanize(f.sport)} · ${formatAppDate(f.fight_date!)}`}
-                below={<div className={styles.fightCalendar}>
+                action={
                   <button type="button" className={styles.pill} aria-expanded={calendarFor === f.id}
                     aria-label={`${calendarFor === f.id ? "Hide" : "Show"} ${f.name || "fighter"}'s calendar`}
                     onClick={() => setCalendarFor(calendarFor === f.id ? null : f.id)}>
                     {calendarFor === f.id ? "Hide calendar" : "Calendar"}
                   </button>
-                  {/* The fighter's own calendar: done, planned and fight day, under the same sharing rules. */}
-                  {calendarFor === f.id ? <TrainingHistory
-                    key={`fight-calendar:${f.id}:${f.connection_id}:${f.plan_id}:${f.today}`}
-                    token={token} athleteId={f.id} today={f.today} fightDate={f.fight_date} sport={f.sport}
-                  /> : null}
-                </div>}
+                }
+                below={calendarFor === f.id ? (
+                  <div className={styles.fightCalendar}>
+                    {/* The fighter's own calendar: done, planned and fight day, under the same sharing rules. */}
+                    <TrainingHistory
+                      key={`fight-calendar:${f.id}:${f.connection_id}:${f.plan_id}:${f.today}`}
+                      token={token} athleteId={f.id} today={f.today} fightDate={f.fight_date} sport={f.sport}
+                    />
+                  </div>
+                ) : null}
               />
             ))}
           </ul>
@@ -778,6 +788,7 @@ function FighterRow({
   detail,
   extra,
   end,
+  action,
   below,
 }: {
   fighter: Fighter;
@@ -786,23 +797,33 @@ function FighterRow({
   detail: ReactNode;
   extra?: ReactNode;
   end?: ReactNode;
+  /** Sibling interactive action (e.g. Calendar toggle) placed beside the row link. */
+  action?: ReactNode;
   /** Shown under the row, outside its link (e.g. an expandable calendar). */
   below?: ReactNode;
 }) {
+  const link = (
+    <Link href={`/coach/fighters/${f.id}${section ? `#${section}` : ""}`} className={styles.rowLink}
+      onNavigate={section ? () => {
+        window.history.replaceState({ ...window.history.state, coachOverviewScroll: window.scrollY }, "");
+      } : undefined}>
+      {lead}
+      <span className={styles.rowCopy}>
+        <strong>{f.name || "Fighter"}</strong>
+        {detail ? <small>{detail}</small> : null}
+        {extra ? <small>{extra}</small> : null}
+      </span>
+      {end}
+    </Link>
+  );
   return (
     <li>
-      <Link href={`/coach/fighters/${f.id}${section ? `#${section}` : ""}`} className={styles.rowLink}
-        onNavigate={section ? () => {
-          window.history.replaceState({ ...window.history.state, coachOverviewScroll: window.scrollY }, "");
-        } : undefined}>
-        {lead}
-        <span className={styles.rowCopy}>
-          <strong>{f.name || "Fighter"}</strong>
-          {detail ? <small>{detail}</small> : null}
-          {extra ? <small>{extra}</small> : null}
-        </span>
-        {end}
-      </Link>
+      {action ? (
+        <div className={styles.rowWithAction}>
+          {link}
+          {action}
+        </div>
+      ) : link}
       {below}
     </li>
   );
@@ -1141,7 +1162,7 @@ function FighterOverview({
       <DiscoveryHint id="coach-fighter-sections" text="Tap a section to open it." />
       {/* Side by side on desktop, so the two short summaries don't each take a full row. */}
       <div className={styles.overviewPair}>
-        {concerns.length ? <section className={`${styles.panel} ${styles.attentionPanel}`} aria-label="Needs attention">
+        {concerns.length ? <section className={`${styles.panel} ${styles.attentionPanel} ${styles.alertPanel}`} aria-label="Needs attention">
           <h2>Needs attention</h2>
           <ul>{(allConcerns ? concerns : concerns.slice(0, 3)).map(concern => <li key={concern.id} data-recovery-tone={concern.tone}>
             <a href={`#${concern.section}`} onClick={() => {

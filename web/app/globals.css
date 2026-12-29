@@ -233,7 +233,7 @@ select:focus-visible {
   flex-shrink: 0;
   width: var(--sidebar-width);
   height: 100vh;
-  padding: 24px;
+  padding: 18px 20px;
   border-right: 1px solid rgba(255, 255, 255, 0.04);
   background: linear-gradient(180deg, rgba(14, 16, 19, 0.97), rgba(10, 10, 12, 0.94));
   backdrop-filter: blur(20px);
@@ -253,7 +253,7 @@ select:focus-visible {
 .sidebar-shell {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 14px;
   height: 100%;
   min-height: 0;
   overflow: hidden;
@@ -265,8 +265,8 @@ select:focus-visible {
 
 .sidebar-brand {
   display: grid;
-  gap: 8px;
-  padding-bottom: 24px;
+  gap: 4px;
+  padding-bottom: 14px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
@@ -572,9 +572,9 @@ select:focus-visible {
 .sidebar-link {
   display: flex;
   align-items: center;
-  gap: 12px;
-  /* A dense nav: 8px vertical keeps every destination in view at 900px. */
-  padding: 8px 12px;
+  gap: 10px;
+  /* A dense nav: 6px vertical keeps primary destinations in view at 900px. */
+  padding: 6px 12px;
   border-radius: var(--radius-btn);
   border: 1px solid transparent;
   background: transparent;
@@ -586,14 +586,14 @@ select:focus-visible {
 }
 
 .sidebar-link-active {
-  background: rgba(181, 18, 43, 0.09);
-  border-color: rgba(181, 18, 43, 0.28);
-  box-shadow: inset 3px 0 0 var(--brand-red), inset 0 0 0 1px rgba(181, 18, 43, 0.06), 0 0 18px rgba(181, 18, 43, 0.08);
+  background: rgba(181, 18, 43, 0.11);
+  border-color: rgba(181, 18, 43, 0.32);
+  box-shadow: inset 3px 0 0 var(--brand-red);
 }
 
 .sidebar-link-copy {
   display: grid;
-  gap: 3px;
+  gap: 1px;
 }
 
 .sidebar-link-title,
@@ -805,6 +805,7 @@ select:focus-visible {
   color: var(--text-secondary);
 }
 
+.sidebar-role-coach,
 .sidebar-role-admin {
   background: var(--brand-red-soft);
   border: 1px solid rgba(181, 18, 43, 0.28);
@@ -14210,6 +14211,7 @@ html[data-theme="light"] .status-badge-neutral {
   color: var(--text-secondary);
 }
 
+html[data-theme="light"] .sidebar-role-coach,
 html[data-theme="light"] .sidebar-role-admin,
 html[data-theme="light"] .badge {
   background: rgba(189, 16, 32, 0.06);
@@ -15005,12 +15007,6 @@ html[data-app-surface="workspace"][data-theme="dark"] .app-sidebar {
   background: linear-gradient(180deg, rgba(16, 18, 21, 0.95), rgba(11, 13, 16, 0.94));
 }
 
-html[data-app-surface="workspace"][data-theme="dark"] .sidebar-link-active {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(255, 255, 255, 0.08);
-  box-shadow: inset 2px 0 0 rgba(181, 18, 43, 0.56);
-}
-
 html[data-app-surface="workspace"][data-theme="dark"] .overview-command-shell::before,
 html[data-app-surface="workspace"][data-theme="dark"] .plans-featured-card::before {
   background:
@@ -15029,18 +15025,6 @@ html[data-app-surface="workspace"][data-theme="dark"] .plan-history-row-card:hov
 
 html[data-app-surface="workspace"][data-theme="dark"] .overview-disclosure-body {
   border-color: rgba(255, 255, 255, 0.045);
-}
-
-html[data-app-surface="workspace"][data-theme="dark"] .kicker,
-html[data-app-surface="workspace"][data-theme="dark"] .label,
-html[data-app-surface="workspace"][data-theme="dark"] .status-label,
-html[data-app-surface="workspace"][data-theme="dark"] .plan-meta-label,
-html[data-app-surface="workspace"][data-theme="dark"] .sidebar-section-label,
-html[data-app-surface="workspace"][data-theme="dark"] .overview-operational-label,
-html[data-app-surface="workspace"][data-theme="dark"] .field label,
-html[data-app-surface="workspace"][data-theme="dark"] .checkbox-group-label {
-  text-transform: none;
-  letter-spacing: 0.08em;
 }
 
 /* Flat dark panels: brand red at label size fails contrast (2.7:1). */
@@ -19110,19 +19094,30 @@ html[data-app-surface="brand"] .app-safety-footer {
   gap: 24px;
 }
 
+.history-screen h1 {
+  margin: 4px 0 0;
+  font-size: var(--type-title-lg);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  color: var(--text-primary);
+}
+
 .history-discovery-hint {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-bottom: 12px;
-  padding: 12px;
-  border: 1px solid var(--border-default);
-  border-left: 2px solid var(--brand-red);
-  border-radius: 8px;
-  background: var(--bg-panel);
-  color: var(--text-secondary);
+  padding: 10px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--text-muted);
   font-size: var(--type-body-sm);
   line-height: 1.4;
+}
+html[data-theme="light"] .history-discovery-hint {
+  background: rgba(20, 22, 26, 0.03);
+  border-color: rgba(20, 22, 26, 0.08);
 }
 .history-discovery-hint span { flex: 1; }
 .history-discovery-hint button {
@@ -20508,9 +20503,11 @@ a, button, summary, [role="button"] { -webkit-tap-highlight-color: transparent; 
 .injury-stage-guide dd { margin: 0; }
 
 /* Shared one-time discovery tip (DiscoveryHint). */
-.discovery-hint { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 12px; border: 1px solid var(--border-default); border-left: 2px solid var(--brand-red); border-radius: 8px; background: var(--bg-panel); color: var(--text-secondary); font-size: var(--type-body-sm); line-height: 1.4; }
+.discovery-hint { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 10px 14px; border: 1px solid var(--border-subtle); border-radius: 10px; background: rgba(255, 255, 255, 0.025); color: var(--text-muted); font-size: var(--type-body-sm); line-height: 1.4; }
+html[data-theme="light"] .discovery-hint { background: rgba(20, 22, 26, 0.03); border-color: rgba(20, 22, 26, 0.08); }
 .discovery-hint span { flex: 1; }
-.discovery-hint button { flex: 0 0 44px; width: 44px; height: 44px; margin: -12px -12px -12px 0; border: 0; background: transparent; color: var(--text-muted); font: inherit; font-size: var(--type-title-md); cursor: pointer; }
+.discovery-hint button { flex: 0 0 44px; width: 44px; height: 44px; margin: -10px -14px -10px 0; border: 0; background: transparent; color: var(--text-muted); font: inherit; font-size: var(--type-title-md); cursor: pointer; }
+.discovery-hint button:hover { color: var(--text-primary); }
 .discovery-hint button:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
 
 /* Persistent non-blocking coaching card, above the mobile tab bar. */
