@@ -1,0 +1,678 @@
+[
+  {
+    "content_id": "UNLXCK-001",
+    "grid_order": 1,
+    "pinned": true,
+    "format": "product_walkthrough",
+    "post_type": "reel",
+    "day_slot": "Friday · Coach Workspace",
+    "pillar": "Oversight & Triage",
+    "commercial_lens": "coach",
+    "icp_value": "Athlete Oversight & Triage",
+    "target_audience": "Head Coaches & Fight Teams (10–20+ Fighters)",
+    "hook": "15 Fighters. 3 Need Attention.",
+    "status": "ready_for_review",
+    "script": "0–3s Hook: Coach opens UNLXCK before morning pads — overlay: '15 FIGHTERS ON ROSTER. 3 NEED ATTENTION TODAY.'\n3–11s Live UI (alerts): Taps Overview → shows James (Rocked in sparring · 2 days ago), Daniel (Behind by 1.2 kg · 16 days to fight), and Alex (3 planned sessions skipped).\n11–18s Resolution: Taps straight into James's session chat to swap Saturday sparring for pads. Zero scrolling through 40 WhatsApp threads.",
+    "caption": "Coaching 15 fighters doesn't mean chasing 15 check-ins every morning.\n\nIt means knowing in 10 seconds which 3 fighters need a conversation before pads start.\n\nUNLXCK surfaces sparring contact flags, fight-weight deltas, and skipped sessions in one corner view — so your attention goes where it matters most.\n\nExplore the coach workspace → unlxck.com/coaches",
+    "poll_question": "How do you check who needs attention before Monday pads?",
+    "poll_options": ["WhatsApp threads 💬", "Memory & notes 📝", "One corner dashboard 🎯"],
+    "slides": [
+      {
+        "kind": "ui-natural",
+        "backdrop": "whitegraffiti",
+        "img": "coach-tour/alerts.webp",
+        "kicker": "REEL · COACH WORKSPACE · 0:18",
+        "headline": "15 FIGHTERS. 3 NEED ATTENTION.",
+        "sub": "Spot sparring flags, weight deltas & missed sessions in 10 seconds."
+      }
+    ]
+  },
+  {
+    "content_id": "UNLXCK-002",
+    "grid_order": 2,
+    "pinned": true,
+    "format": "fight_iq",
+    "post_type": "reel",
+    "day_slot": "Monday · Fight IQ (Trial Reel)",
+    "pillar": "Fight IQ",
+    "commercial_lens": "hybrid",
+    "icp_value": "Sparring Safety → Coach Visibility",
+    "target_audience": "Coaches & Competitive Fighters",
+    "hook": "FIGHT IQ / 01 — Rocked 10 Days Out. What's Your Call?",
+    "status": "ready_for_review",
+    "script": "0–3s Hook: Native UNLXCK / IQ dark-lab card over muted sparring clip — '10 DAYS OUT. FIGHTER ROCKED IN SPARRING.'\n3–9s Decision Pause: 3 clean A / B / C cards with 5s timer bar. Viewer locks in their call.\n9–14s Reveal: Option B locks in crimson ('Cut head contact, hold sharp pads').\n14–18s Natural Commercial Tie-In: 3s cut to live session chat showing fighter logging the sparring report and coach adjusting Saturday to pads.",
+    "caption": "10 days out from fight night. Your fighter takes a heavy right hand in Thursday sparring.\n\nWhat's your call for the next 72 hours?\nA — Push through to test composure\nB — Cut head contact, hold sharp tactical pads & taper\nC — Full shutdown until fight week\n\nCoaches — drop A, B, or C below. (And watch how UNLXCK surfaces sparring reports directly inside coach chat so nothing gets buried.)",
+    "poll_question": "10 days out, rocked in sparring — your 72h call?",
+    "poll_options": ["Push through 🥊", "Cut head contact 🛡️", "Full shutdown ⏸️"],
+    "slides": [
+      {
+        "kind": "fight-iq-lab",
+        "code": "FIGHT IQ / 01",
+        "step": 2,
+        "question": "10 DAYS OUT. ROCKED IN SPARRING.",
+        "sub": "What's your call for the next 72 hours?",
+        "options": [
+          {"key": "A", "text": "Push through to test composure", "active": false},
+          {"key": "B", "text": "Cut head contact, hold sharp pads", "active": true},
+          {"key": "C", "text": "Full shutdown until fight week", "active": false}
+        ],
+        "cta": "REEL · PAUSE & CALL IT"
+      }
+    ]
+  },
+  {
+    "content_id": "UNLXCK-003",
+    "grid_order": 3,
+    "pinned": true,
+    "format": "coach_scale",
+    "post_type": "carousel",
+    "day_slot": "Wednesday · Roster Scale",
+    "pillar": "Coaching Capacity",
+    "commercial_lens": "coach",
+    "icp_value": "Coaching Capacity & Reduced Admin",
+    "target_audience": "Independent & Online Coaches (5–20+ Fighters)",
+    "hook": "5 Fighters vs 15 Fighters: Where Admin Breaks",
+    "status": "ready_for_review",
+    "script": "",
+    "caption": "At 5 fighters, memory and WhatsApp work.\n\nAt 15 fighters, sparring notes get buried in group chats, PDFs go stale by week three, and Sunday night disappears into rewriting the same block.\n\nSwipe through what changes from 5 to 15 fighters — and how UNLXCK lets coaches grow capacity without dropping individual standards →",
+    "poll_question": "At what roster size did spreadsheets/PDFs start breaking?",
+    "poll_options": ["5–8 fighters 📋", "10–15 fighters ⚠️", "15+ fighters 🔥"],
+    "slides": [
+      {
+        "kind": "hud-photo-minimal",
+        "img": "media/coach_corner.webp",
+        "kicker": "ROSTER CAPACITY // 01/04",
+        "headline": "5 FIGHTERS VS 15 FIGHTERS",
+        "metricLeft": "SYSTEM LOAD",
+        "metricRight": "SWIPE 01/04 →"
+      },
+      {
+        "kind": "tactical-diagram",
+        "kicker": "THE BOTTLENECK // 02/04",
+        "headline": "WHERE MEMORY BREAKS",
+        "sub": "Every added fighter multiplies check-ins, sparring reports, and plan tweaks.",
+        "bars": [
+          {"label": "5 FIGHTERS (MEMORY + NOTES)", "pct": 30, "color": "#F5F6F8"},
+          {"label": "10 FIGHTERS (PDF + WHATSAPP)", "pct": 68, "color": "#E5A93C"},
+          {"label": "15+ FIGHTERS (ADMIN OVERLOAD)", "pct": 96, "color": "#E0354F"}
+        ]
+      },
+      {
+        "kind": "ui-natural",
+        "backdrop": "whitegraffiti",
+        "img": "coach-tour/import.webp",
+        "kicker": "DROP THE PDFs // 03/04",
+        "headline": "IMPORT ONCE. ASSIGN TO ROSTER.",
+        "sub": "Upload an existing PDF, doc, or screenshot into an editable draft in seconds."
+      },
+      {
+        "kind": "ui-natural",
+        "backdrop": "whitegraffiti",
+        "landscape": true,
+        "img": "coach-laptop-calendar-1200.webp",
+        "kicker": "COACH WORKSPACE // 04/04",
+        "headline": "SCALE CAPACITY. KEEP YOUR EYE.",
+        "sub": "One calendar per fighter. Full visibility to bout night. unlxck.com/coaches"
+      }
+    ]
+  },
+  {
+    "content_id": "UNLXCK-004",
+    "grid_order": 4,
+    "pinned": false,
+    "format": "combat_photo",
+    "post_type": "carousel",
+    "day_slot": "Monday · Tactical Breakdown",
+    "pillar": "Tactical Breakdown",
+    "commercial_lens": "hybrid",
+    "icp_value": "Fighter Sparring Cue → Coach Timeline",
+    "target_audience": "Fighters & Technical Coaches",
+    "hook": "The Slip-Counter Window: Why Late Hands Get Caught",
+    "status": "draft",
+    "script": "",
+    "caption": "Most counters miss by half a beat — not from slow hands, from dropping the rear guard during the slip.\n\nSwipe through the 2 technical checkpoints — and how fighters lock one technical cue in 15 seconds after sparring so their coach sees it before the next pad session.",
+    "poll_question": "",
+    "poll_options": [],
+    "slides": [
+      {
+        "kind": "hud-photo-minimal",
+        "img": "media/sparring_ring.webp",
+        "kicker": "TACTICAL LAB // 01",
+        "headline": "THE SLIP-COUNTER WINDOW",
+        "metricLeft": "SPARRING BREAKDOWN",
+        "metricRight": "SWIPE 01/04 →",
+        "vectorOverlay": "angle"
+      },
+      {
+        "kind": "tactical-diagram",
+        "kicker": "CHECKPOINT 01 // 02/04",
+        "headline": "WEIGHT OVER LEAD HIP",
+        "sub": "Slip off the centre line without breaking posture. Dropping the chin invites the uppercut.",
+        "bars": [
+          {"label": "CENTRE-LINE CLEARANCE", "pct": 88, "color": "#E0354F"},
+          {"label": "REAR-HAND GUARD", "pct": 94, "color": "#F5F6F8"},
+          {"label": "COUNTER READY", "pct": 82, "color": "#E5A93C"}
+        ]
+      },
+      {
+        "kind": "tactical-diagram",
+        "kicker": "CHECKPOINT 02 // 03/04",
+        "headline": "ONE CUE PER SPAR",
+        "sub": "Five verbal notes after 6 rounds fade by Friday. Capture one cue while rounds are fresh.",
+        "bars": [
+          {"label": "1 LOGGED CUE", "pct": 92, "color": "#E0354F"},
+          {"label": "5 VERBAL NOTES", "pct": 28, "color": "#8A909E"}
+        ]
+      },
+      {
+        "kind": "ui-natural",
+        "backdrop": "whitegraffiti",
+        "img": "tour/sparring.webp",
+        "kicker": "CAPTURED IN UNLXCK // 04/04",
+        "headline": "LOG THE ROUND. KEEP THE CUE.",
+        "sub": "Fighter logs intensity, head contact & one focus cue — synced straight to their coach."
+      }
+    ]
+  },
+  {
+    "content_id": "UNLXCK-005",
+    "grid_order": 5,
+    "pinned": false,
+    "format": "coach_workflow",
+    "post_type": "carousel",
+    "day_slot": "Wednesday · Coach Workflow",
+    "pillar": "Programme Reuse",
+    "commercial_lens": "coach",
+    "icp_value": "Reusable Programming & Individualisation",
+    "target_audience": "Combat S&C & Online Coaches",
+    "hook": "One Programme. Multiple Fighters.",
+    "status": "draft",
+    "script": "",
+    "caption": "You shouldn't rebuild your 8-week camp framework from scratch every time a new fighter signs a bout agreement.\n\nIn UNLXCK: build once (or import an existing PDF/Word doc/screenshot) → copy to selected fighters in one action → keep each fighter's copy as a draft to tailor for injuries, weight cut, or sparring load.\n\nYour methodology. Zero repetitive formatting.",
+    "poll_question": "",
+    "poll_options": [],
+    "slides": [
+      {
+        "kind": "tactical-diagram",
+        "kicker": "COACH WORKFLOW // 01/04",
+        "headline": "ONE PROGRAMME. MULTIPLE FIGHTERS.",
+        "sub": "Reuse your core camp structure across your roster — then tailor the details per athlete.",
+        "bars": [
+          {"label": "BASE CAMP IMPORTED ONCE", "pct": 100, "color": "#F5F6F8"},
+          {"label": "COPIED TO 8 FIGHTERS", "pct": 100, "color": "#E0354F"},
+          {"label": "INDIVIDUAL DRAFTS TAILORED", "pct": 100, "color": "#E5A93C"}
+        ]
+      },
+      {
+        "kind": "ui-natural",
+        "backdrop": "whitegraffiti",
+        "img": "coach-tour/import.webp",
+        "kicker": "STEP 01 // 02/04",
+        "headline": "IMPORT YOUR EXISTING PLANS.",
+        "sub": "PDFs, Word docs, screenshots, or pasted text → clean editable draft."
+      },
+      {
+        "kind": "ui-natural",
+        "backdrop": "whitegraffiti",
+        "landscape": true,
+        "img": "coach-laptop-calendar-1200.webp",
+        "kicker": "STEP 02 // 03/04",
+        "headline": "COPY IN ONE ACTION.",
+        "sub": "Keep individual drafts private while you adjust rounds, lifts, and taper dates."
+      },
+      {
+        "kind": "ui-natural",
+        "backdrop": "whitegraffiti",
+        "img": "coach-tour/feedback.webp",
+        "kicker": "STEP 03 // 04/04",
+        "headline": "TAILOR AS CAMP EVOLVES.",
+        "sub": "Modify exercises & pin coach notes directly to the session when knocks happen."
+      }
+    ]
+  },
+  {
+    "content_id": "UNLXCK-006",
+    "grid_order": 6,
+    "pinned": false,
+    "format": "corner_debate",
+    "post_type": "single",
+    "day_slot": "Monday · Corner Debate",
+    "pillar": "Training Visibility",
+    "commercial_lens": "coach",
+    "icp_value": "Visibility Outside the Gym",
+    "target_audience": "Online Coaches, Gyms & Pathways",
+    "hook": "What Happens When Your Fighters Train Outside Your Gym?",
+    "status": "draft",
+    "script": "",
+    "caption": "S&C at a local gym. Roadwork at 6am. Away sparring on Saturday.\n\nHalf of a fight camp happens outside your line of sight. How do you currently know what actually got completed — and what got skipped?\n\nCoaches: are you relying on Option A (Sunday text check-ins) or Option B (shared live logs)? Drop A or B below.",
+    "poll_question": "How do you track sessions done outside your gym?",
+    "poll_options": ["Sunday text 💬", "Shared live logs 📊", "Trust & hope 🤞"],
+    "slides": [
+      {
+        "kind": "ab-poll-lab",
+        "kicker": "CORNER DEBATE // VISIBILITY",
+        "headline": "WHEN FIGHTERS TRAIN OUTSIDE YOUR GYM:",
+        "optionA": "TRUST A SUNDAY TEXT CHECK-IN",
+        "optionB": "TRACK PLANNED VS COMPLETED LOGS",
+        "footer": "COACHES — DROP A OR B BELOW"
+      }
+    ]
+  },
+  {
+    "content_id": "UNLXCK-007",
+    "grid_order": 7,
+    "pinned": false,
+    "format": "combat_photo",
+    "post_type": "single",
+    "day_slot": "Wednesday · Combat Science",
+    "pillar": "Combat Science",
+    "commercial_lens": "craft",
+    "icp_value": "CNS Science & Brand Authority",
+    "target_audience": "Fighters & S&C Coaches",
+    "hook": "Speed Dies Before Stamina.",
+    "status": "draft",
+    "script": "",
+    "caption": "When hard sparring and heavy conditioning stack back-to-back in the final two weeks, fighters rarely feel their cardio drop first — their jab arrives half a beat late.\n\nCentral nervous system fatigue dulls snap before it dulls effort.\n\nProtect velocity inside T-14 days.",
+    "poll_question": "",
+    "poll_options": [],
+    "slides": [
+      {
+        "kind": "hud-photo-minimal",
+        "img": "media/mitts_action.webp",
+        "kicker": "COMBAT SCIENCE // CNS",
+        "headline": "SPEED DIES BEFORE STAMINA.",
+        "metricLeft": "T-14 DAYS",
+        "metricRight": "PROTECT VELOCITY"
+      }
+    ]
+  },
+  {
+    "content_id": "UNLXCK-008",
+    "grid_order": 8,
+    "pinned": false,
+    "format": "camp_architecture",
+    "post_type": "carousel",
+    "day_slot": "Wednesday · Camp Architecture",
+    "pillar": "Individualisation",
+    "commercial_lens": "coach",
+    "icp_value": "Individualisation Across a Fight Team",
+    "target_audience": "Head Coaches & Combat S&C",
+    "hook": "Same Fight Night. Different Camps.",
+    "status": "draft",
+    "script": "",
+    "caption": "Two fighters on the same card. Same 8-week countdown.\n\nFighter A is managing a tight weight cut and a sparring knock. Fighter B has clean recovery and needs higher glycolytic output.\n\nGreat coaches start from one proven structure — then individualise the load without doubling their admin. Swipe →",
+    "poll_question": "",
+    "poll_options": [],
+    "slides": [
+      {
+        "kind": "hud-photo-minimal",
+        "img": "media/editorial_bw.webp",
+        "kicker": "CAMP ARCHITECTURE // 01/04",
+        "headline": "SAME FIGHT NIGHT. DIFFERENT CAMPS.",
+        "metricLeft": "T-16 DAYS",
+        "metricRight": "SWIPE 01/04 →"
+      },
+      {
+        "kind": "tactical-diagram",
+        "kicker": "ROSTER REALITY // 02/04",
+        "headline": "ONE CARD. TWO LOAD PROFILES.",
+        "sub": "Copying a base camp shouldn't mean locking two fighters into identical volume.",
+        "bars": [
+          {"label": "FIGHTER A · TAPER + KNOCK MANAGEMENT", "pct": 55, "color": "#E5A93C"},
+          {"label": "FIGHTER B · FULL SPP OUTPUT", "pct": 90, "color": "#E0354F"}
+        ]
+      },
+      {
+        "kind": "ui-natural",
+        "backdrop": "whitegraffiti",
+        "img": "coach-tour/feedback.webp",
+        "kicker": "FIGHTER A ADJUSTMENT // 03/04",
+        "headline": "MODIFY SESSIONS IN CONTEXT.",
+        "sub": "Coach Rey Santos: 'Keep box jumps to 3 sets until the sparring knock settles.'"
+      },
+      {
+        "kind": "ui-natural",
+        "backdrop": "whitegraffiti",
+        "img": "coach-tour/weight.webp",
+        "kicker": "WEIGHT-CUT SAFETY // 04/04",
+        "headline": "TRACK WEIGHT TREND SIDE BY SIDE.",
+        "sub": "Spot a steep cut at 16 days out — not on weigh-in week. unlxck.com/coaches"
+      }
+    ]
+  },
+  {
+    "content_id": "UNLXCK-009",
+    "grid_order": 9,
+    "pinned": false,
+    "format": "product_walkthrough",
+    "post_type": "reel",
+    "day_slot": "Friday · Inside the Corner",
+    "pillar": "Individual Attention",
+    "commercial_lens": "coach",
+    "icp_value": "Team Scale Without Losing Personal Coaching",
+    "target_audience": "Gym Owners & Fight Team Coaches",
+    "hook": "Managing a Fight Team Without Losing Individual Attention",
+    "status": "draft",
+    "script": "0–3s Hook: 'HOW TO COACH A FULL FIGHT TEAM WITHOUT LOSING THE PERSONAL EYE.'\n3–10s Live UI (chat): Fighter shares their linked sparring report ('6 rounds · Hard · Caught with a right hand in round 4').\n10–18s Coach Action: Coach replies in context — 'No hard sparring until Monday. Swapped Saturday for pads. Cap conditioning at RPE 6.' Everything stays attached to the athlete's camp history.",
+    "caption": "Growing your fight team shouldn't mean losing the 1-to-1 conversations that keep fighters sharp and safe.\n\nIn UNLXCK, chat links directly to the fighter's sparring reports and training sessions — so adjustments happen in context, not lost inside a noisy group chat.\n\nSee the coach workspace → unlxck.com/coaches",
+    "poll_question": "",
+    "poll_options": [],
+    "slides": [
+      {
+        "kind": "ui-natural",
+        "backdrop": "whitegraffiti",
+        "img": "coach-tour/chat.webp",
+        "kicker": "REEL · SESSION-LINKED CHAT · 0:18",
+        "headline": "TEAM SCALE. 1-TO-1 ATTENTION.",
+        "sub": "Sparring reports & session tweaks inside one focused coach thread."
+      }
+    ]
+  },
+  {
+    "content_id": "UNLXCK-010",
+    "grid_order": 10,
+    "pinned": false,
+    "format": "pathway_systems",
+    "post_type": "carousel",
+    "day_slot": "Wednesday · Teams & Pathways",
+    "pillar": "Between-Camp Continuity",
+    "commercial_lens": "coach",
+    "icp_value": "National & Regional Squad Continuity",
+    "target_audience": "National Pathways, Federations & Regional Squads",
+    "hook": "Managing Fighters Between National Squad Camps",
+    "status": "draft",
+    "script": "",
+    "caption": "Development squads train centrally at weekend or monthly camps — then athletes return to home clubs for 21 days.\n\nWithout shared visibility between camps, every squad weekend starts with guesswork: who completed their S&C, who carried a knock, and who needs a follow-up?\n\nUNLXCK keeps performance staff and athletes connected between camps — wherever they train.\n\nExplore for teams & pathways → unlxck.com/coaches",
+    "poll_question": "",
+    "poll_options": [],
+    "slides": [
+      {
+        "kind": "hud-photo-minimal",
+        "img": "ringside.webp",
+        "kicker": "TEAMS & PATHWAYS // 01/04",
+        "headline": "STAY CONNECTED BETWEEN CAMPS.",
+        "metricLeft": "CLUB ↔ SQUAD",
+        "metricRight": "SWIPE 01/04 →"
+      },
+      {
+        "kind": "tactical-diagram",
+        "kicker": "THE 21-DAY GAP // 02/04",
+        "headline": "CAMPS BUILD THE PLAN. HOME CLUBS TEST IT.",
+        "sub": "Maintain visibility across training locations without chasing manual updates.",
+        "bars": [
+          {"label": "CENTRAL SQUAD CAMP (3 DAYS)", "pct": 100, "color": "#F5F6F8"},
+          {"label": "HOME CLUB VISIBILITY WITHOUT SYSTEM", "pct": 22, "color": "#8A909E"},
+          {"label": "SHARED TRAINING & SPARRING LOGS", "pct": 95, "color": "#E0354F"}
+        ]
+      },
+      {
+        "kind": "ui-natural",
+        "backdrop": "whitegraffiti",
+        "img": "coach-tour/workload.webp",
+        "kicker": "BETWEEN CAMPS // 03/04",
+        "headline": "PLANNED VS COMPLETED WORK.",
+        "sub": "Review weekly sessions, average RPE, S&C completion & sparring rounds with fighter permission."
+      },
+      {
+        "kind": "ui-natural",
+        "backdrop": "whitegraffiti",
+        "img": "coach-tour/alerts.webp",
+        "kicker": "WHO NEEDS FOLLOW-UP // 04/04",
+        "headline": "KNOW BEFORE THE NEXT CAMP.",
+        "sub": "Spot knocks, weight trends & missed sessions before squad athletes arrive."
+      }
+    ]
+  },
+  {
+    "content_id": "UNLXCK-011",
+    "grid_order": 11,
+    "pinned": false,
+    "format": "unlxck_iq",
+    "post_type": "reel",
+    "day_slot": "Monday · UNLXCK IQ (Trial Reel)",
+    "pillar": "UNLXCK IQ",
+    "commercial_lens": "hybrid",
+    "icp_value": "Performance Intelligence & Product Discovery",
+    "target_audience": "Fighters & Coaches",
+    "hook": "UNLXCK / IQ — Effort Lies. Execution Doesn't.",
+    "status": "draft",
+    "script": "0–3s Hook: Real UNLXCK / IQ dark-lab screen — 'FIGHT IQ / 18: Fatigue signals.'\n3–9s Prompt: 'Your effort remains high, but accuracy and positioning deteriorate. Which observation informs your adjustment?' (5s countdown).\n9–15s Reveal: Option A locks in ('The drop in execution, as well as how hard it feels').\n15–18s Takeaway: 'Effort lies in round five. Execution tells the truth.'",
+    "caption": "Effort feels just as high in round five as round one — until positioning slips and shots arrive half a beat late.\n\nGood fighters push hard. Sharp corners read execution drop-off before it costs a round.\n\nFrom UNLXCK / IQ.",
+    "poll_question": "",
+    "poll_options": [],
+    "slides": [
+      {
+        "kind": "ui-natural",
+        "backdrop": "whitegraffiti",
+        "img": "tour/iq.webp",
+        "kicker": "REEL · UNLXCK / IQ · 0:18",
+        "headline": "EFFORT LIES. EXECUTION DOESN'T.",
+        "sub": "Pause & lock in your decision before the reveal."
+      }
+    ]
+  },
+  {
+    "content_id": "UNLXCK-012",
+    "grid_order": 12,
+    "pinned": false,
+    "format": "combat_photo",
+    "post_type": "reel",
+    "day_slot": "Monday · Fast Twitch",
+    "pillar": "Fast Twitch / S&C",
+    "commercial_lens": "craft",
+    "icp_value": "Combat S&C Credibility",
+    "target_audience": "Fighters & Combat S&C Coaches",
+    "hook": "Rotational Power Starts at the Floor",
+    "status": "draft",
+    "script": "0–3s Hook: Full-frame explosive rotational med-ball wall slam — HUD tag: 'FAST TWITCH // ROTATION'.\n3–10s 3 Visual Cues: 1) Back-hip drive first  2) Crisp brace on release  3) Full 90s rest between explosive sets.\n10–16s Takeaway: 'Low reps. Maximum intent. Fatigue builds endurance, not knockout power.'",
+    "caption": "Throwing a med ball for 20 tired reps builds shoulder burn — not rotational power.\n\nKeep reps low (3–5), drive from the back hip first, and rest long enough that rep five moves as fast as rep one.\n\nSave this for your next SPP power session.",
+    "poll_question": "",
+    "poll_options": [],
+    "slides": [
+      {
+        "kind": "hud-photo-minimal",
+        "img": "media/combat_sc.webp",
+        "kicker": "REEL · FAST TWITCH · 0:16",
+        "headline": "POWER STARTS AT THE FLOOR.",
+        "metricLeft": "3–5 REPS · FULL REST",
+        "metricRight": "SPP POWER"
+      }
+    ]
+  },
+  {
+    "content_id": "UNLXCK-013",
+    "grid_order": 13,
+    "pinned": false,
+    "format": "camp_architecture",
+    "post_type": "carousel",
+    "day_slot": "Wednesday · Camp Architecture",
+    "pillar": "Camp Architecture",
+    "commercial_lens": "hybrid",
+    "icp_value": "Structured Periodisation → UNLXCK Plans",
+    "target_audience": "Coaches & Competitive Fighters",
+    "hook": "8-Week Camp Architecture: GPP → SPP → Taper",
+    "status": "draft",
+    "script": "",
+    "caption": "Training at the same intensity from week one to fight week is how fighters peak in sparring and arrive flat on bout night.\n\nSwipe through how an 8-week camp shifts across GPP, SPP, and Taper — and how UNLXCK aligns round timers and S&C load to the bout date.",
+    "poll_question": "",
+    "poll_options": [],
+    "slides": [
+      {
+        "kind": "phase-curve",
+        "kicker": "CAMP ARCHITECTURE // 01/04",
+        "headline": "GPP → SPP → TAPER",
+        "sub": "Volume peaks early. Sharpness peaks on fight night."
+      },
+      {
+        "kind": "tactical-diagram",
+        "kicker": "WEEKS 1–3 · GPP // 02/04",
+        "headline": "BUILD THE ENGINE",
+        "sub": "Higher S&C volume, aerobic base, tissue resilience, technical sparring.",
+        "bars": [
+          {"label": "TRAINING VOLUME", "pct": 90, "color": "#F5F6F8"},
+          {"label": "SPARRING INTENSITY", "pct": 45, "color": "#8A909E"},
+          {"label": "SPEED / SHARPNESS", "pct": 55, "color": "#E5A93C"}
+        ]
+      },
+      {
+        "kind": "tactical-diagram",
+        "kicker": "WEEKS 4–6 · SPP // 03/04",
+        "headline": "FIGHT-SPECIFIC OUTPUT",
+        "sub": "Explosive power, peak sparring rounds, conditioning matched to bout length.",
+        "bars": [
+          {"label": "TRAINING VOLUME", "pct": 68, "color": "#F5F6F8"},
+          {"label": "SPARRING INTENSITY", "pct": 92, "color": "#E0354F"},
+          {"label": "SPEED / SHARPNESS", "pct": 80, "color": "#E5A93C"}
+        ]
+      },
+      {
+        "kind": "ui-natural",
+        "backdrop": "whitegraffiti",
+        "img": "tour/rounds.webp",
+        "kicker": "WEEKS 7–8 · TAPER // 04/04",
+        "headline": "SHARP ROUNDS. ZERO JUNK.",
+        "sub": "Built-in UNLXCK round timer & tapered sessions keep fight week clean."
+      }
+    ]
+  },
+  {
+    "content_id": "UNLXCK-014",
+    "grid_order": 14,
+    "pinned": false,
+    "format": "corner_debate",
+    "post_type": "single",
+    "day_slot": "Monday · Corner Debate",
+    "pillar": "Corner Debate",
+    "commercial_lens": "hybrid",
+    "icp_value": "Fight-Week Coaching Craft",
+    "target_audience": "Coaches & Fighters",
+    "hook": "Fight Week Taper: Cut Volume or Cut Intensity?",
+    "status": "draft",
+    "script": "",
+    "caption": "Ten days out from bout night. Legs feel slightly heavy.\n\nMost fighters instinctively drop intensity and keep jogging long slow miles — the exact opposite of what preserves fight-night snap.\n\nHow do you run fight week in your gym: cut total volume while keeping speed sharp, or dial back both? Drop A or B.",
+    "poll_question": "Fight week taper: what drops first?",
+    "poll_options": ["Cut volume 40% ⚡", "Cut intensity 📉", "Dial back both ⚖️"],
+    "slides": [
+      {
+        "kind": "ab-poll-lab",
+        "kicker": "CORNER DEBATE // T-10 DAYS",
+        "headline": "FIGHT WEEK TAPER:",
+        "optionA": "CUT VOLUME · KEEP SPEED SHARP",
+        "optionB": "CUT INTENSITY · KEEP WORKLOAD",
+        "footer": "DROP A OR B IN THE COMMENTS"
+      }
+    ]
+  },
+  {
+    "content_id": "UNLXCK-015",
+    "grid_order": 15,
+    "pinned": false,
+    "format": "natural_proof",
+    "post_type": "single",
+    "day_slot": "Friday · Coach Proof",
+    "pillar": "Weight-Cut Visibility",
+    "commercial_lens": "coach",
+    "icp_value": "Weight-Cut Safety & Early Intervention",
+    "target_audience": "Coaches, Gyms & Pathways",
+    "hook": "Catch a Steep Weight Cut at T-16, Not T-3.",
+    "status": "draft",
+    "script": "",
+    "caption": "Weight-cut problems rarely start on fight week — they start two weeks earlier when nobody notices the 7-day average has stalled.\n\nWith fighter permission, UNLXCK tracks current weight, target, 7-day trend, and days to fight in one place — flagging steep cuts early enough for a coach to intervene safely.\n\n(Sample coach view shown. unlxck.com/coaches)",
+    "poll_question": "",
+    "poll_options": [],
+    "slides": [
+      {
+        "kind": "ui-natural",
+        "backdrop": "whitegraffiti",
+        "img": "coach-tour/weight.webp",
+        "kicker": "FIGHT WEIGHT // T-16 DAYS",
+        "headline": "CATCH IT AT T-16, NOT T-3.",
+        "sub": "7-day trend, target delta & early safety flag for the coach."
+      }
+    ]
+  },
+  {
+    "content_id": "UNLXCK-016",
+    "grid_order": 16,
+    "pinned": false,
+    "format": "combat_photo",
+    "post_type": "single",
+    "day_slot": "Friday · Brand Standard",
+    "pillar": "Earned Identity",
+    "commercial_lens": "craft",
+    "icp_value": "Earned Brand Prestige (UNLXCK Athlete)",
+    "target_audience": "Fighters & Coaches",
+    "hook": "Earned in Camp. Never Bought.",
+    "status": "draft",
+    "script": "",
+    "caption": "No paid ambassador tags. No automatic badges for downloading an app.\n\nUNLXCK Athlete is earned through real camp consistency, honest logging, and showing up across the full build.\n\nThe standard is the filter.",
+    "poll_question": "",
+    "poll_options": [],
+    "slides": [
+      {
+        "kind": "hud-photo-minimal",
+        "img": "media/wraps_closeup.webp",
+        "kicker": "UNLXCK ATHLETE",
+        "headline": "EARNED IN CAMP.",
+        "metricLeft": "STANDARD",
+        "metricRight": "PROOF REQUIRED"
+      }
+    ]
+  },
+  {
+    "content_id": "UNLXCK-017",
+    "grid_order": 17,
+    "pinned": false,
+    "format": "fighter_loop",
+    "post_type": "single",
+    "day_slot": "Friday · Product Utility",
+    "pillar": "Fighter Adoption",
+    "commercial_lens": "hybrid",
+    "icp_value": "High Fighter Adoption Enables Coach Data",
+    "target_audience": "Coaches & Fighters",
+    "hook": "15 Seconds After Sparring.",
+    "status": "draft",
+    "script": "",
+    "caption": "Coach software fails when fighters refuse to fill out bloated forms.\n\nIntensity. Rounds. Head contact. One cue for next time. Logged in 15 seconds — and instantly visible on the coach's overview.\n\nSimple enough that fighters actually use it.",
+    "poll_question": "",
+    "poll_options": [],
+    "slides": [
+      {
+        "kind": "ui-natural",
+        "backdrop": "whitegraffiti",
+        "img": "tour/sparring.webp",
+        "kicker": "SPARRING LOG // 15 SEC",
+        "headline": "LOGGED IN 15 SECONDS.",
+        "sub": "Zero friction for fighters = real visibility for coaches."
+      }
+    ]
+  },
+  {
+    "content_id": "UNLXCK-018",
+    "grid_order": 18,
+    "pinned": false,
+    "format": "product_walkthrough",
+    "post_type": "reel",
+    "day_slot": "Friday · Coach Workflow",
+    "pillar": "Weekly Oversight",
+    "commercial_lens": "coach",
+    "icp_value": "Reduced Weekly Admin & Check-In Reminders",
+    "target_audience": "Independent & Online Coaches",
+    "hook": "The 2-Minute Sunday Roster Check",
+    "status": "draft",
+    "script": "0–3s Hook: 'HOW TO REVIEW YOUR WHOLE ROSTER BEFORE MONDAY WITHOUT A SPREADSHEET.'\n3–11s Live UI (workload): Flip between Technical and S&C → scan weekly sessions, average RPE, S&C completed, and sparring reports.\n11–18s Close: Trigger scheduled check-in reminders for eligible adult fighters who haven't logged yet. 'Spend Monday coaching, not chasing updates.'",
+    "caption": "Sunday night shouldn't be spent piecing together screenshots, voice notes, and half-filled spreadsheets.\n\nReview completed sessions, average RPE, and sparring rounds across your roster in minutes — and schedule check-in reminders for fighters who haven't logged yet.\n\nExplore the coach workspace → unlxck.com/coaches",
+    "poll_question": "",
+    "poll_options": [],
+    "slides": [
+      {
+        "kind": "ui-natural",
+        "backdrop": "whitegraffiti",
+        "img": "coach-tour/workload.webp",
+        "kicker": "REEL · COACH WORKSPACE · 0:18",
+        "headline": "THE 2-MINUTE SUNDAY CHECK.",
+        "sub": "Weekly RPE, S&C completion & sparring rounds in one view."
+      }
+    ]
+  }
+]

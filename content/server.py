@@ -1,0 +1,609 @@
+"""Lightweight, dependency-free HTTP server for the UNLXCK private content dashboard.
+
+Uses Python's built-in ThreadingHTTPServer + ContentStore (SQLite) + headless Chromium.
+Supports cookie + CSRF authentication, live carousel/Reel preview (with HTTP Range
+streaming for iOS/Android Safari video playback), inline edits + regeneration,
+approve/reject workflow, ZIP package downloads, and 24h/72h performance tracking.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import mimetypes
+import os
+import re
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+from urllib.parse import unquote, urlparse
+
+from content.auth import COOKIE_NAME, SESSION_TTL_SECONDS, DashboardAuth
+from content.db import ContentStore
+from content.renderer import build_package_zip_bytes, render_post_package
+from content.templates import BRAND_DIR, CONTENT_DIR, FONTS_DIR, MEDIA_DIR
+
+SAFE_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+SAFE_ASSET_RE = re.compile(r"^[A-Za-z0-9._-]{1,120}$")
+MAX_JSON_BYTES = 2 * 1024 * 1024
+MAX_UPLOAD_BYTES = 180 * 1024 * 1024  # 180 MB for raw 1080p Reels
+
+
+def list_available_images(uploads_dir: Path) -> list[dict[str, str]]:
+    items: list[dict[str, str]] = []
+    if uploads_dir.is_dir():
+        for p in sorted(uploads_dir.iterdir()):
+            if p.is_file() and p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
+                items.append({"value": p.name, "label": f"Uploaded · {p.name}"})
+    if MEDIA_DIR.is_dir():
+        for p in sorted(MEDIA_DIR.iterdir()):
+            if p.is_file() and p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
+                items.append({"value": f"media/{p.name}", "label": f"Combat Media · {p.name}"})
+    if BRAND_DIR.is_dir():
+        for sub in ("coach-tour", "tour", ""):
+            folder = BRAND_DIR / sub if sub else BRAND_DIR
+            if not folder.is_dir():
+                continue
+            for p in sorted(folder.iterdir()):
+                if p.is_file() and p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
+                    rel = f"{sub}/{p.name}" if sub else p.name
+                    items.append({"value": rel, "label": f"App UI · {rel}"})
+    return items
+
+
+def enrich_post_assets(post: dict[str, Any], data_dir: Path) -> dict[str, Any]:
+    out = dict(post)
+    pkg_dir = data_dir / "packages" / post["content_id"]
+    slides_rendered: list[str] = []
+    if pkg_dir.is_dir():
+        slides_rendered = sorted(p.name for p in pkg_dir.glob("slide_*.png"))
+    out["rendered_slides"] = slides_rendered
+    out["has_render"] = len(slides_rendered) == len(post.get("slides") or []) and len(slides_rendered) > 0
+    out["has_reel_cover"] = (pkg_dir / "reel_cover.png").is_file()
+    reel_video_file = None
+    if post.get("reel_filename"):
+        rf = data_dir / "reels" / Path(post["reel_filename"]).name
+        if rf.is_file():
+            reel_video_file = rf.name
+    out["reel_video_file"] = reel_video_file
+    return out
+
+
+class ContentHTTPServer(ThreadingHTTPServer):
+    def __init__(
+        self,
+        server_address: tuple[str, int],
+        store: ContentStore,
+        data_dir: Path,
+        auth: DashboardAuth,
+        chrome_bin: str | None = None,
+    ) -> None:
+        super().__init__(server_address, ContentRequestHandler)
+        self.store = store
+        self.data_dir = Path(data_dir)
+        self.auth = auth
+        self.chrome_bin = chrome_bin
+        (self.data_dir / "packages").mkdir(parents=True, exist_ok=True)
+        (self.data_dir / "reels").mkdir(parents=True, exist_ok=True)
+        (self.data_dir / "uploads").mkdir(parents=True, exist_ok=True)
+
+
+class ContentRequestHandler(BaseHTTPRequestHandler):
+    server: ContentHTTPServer
+
+    def log_message(self, fmt: str, *args: Any) -> None:
+        # Quiet structured single-line log without leaking cookies or query tokens
+        return
+
+    def _client_ip(self) -> str:
+        xff = self.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+        return xff or (self.client_address[0] if self.client_address else "unknown")
+
+    def _is_secure(self) -> bool:
+        if os.environ.get("CONTENT_COOKIE_SECURE", "").strip() == "1":
+            return True
+        return self.headers.get("X-Forwarded-Proto", "").lower() == "https"
+
+    def _send_security_headers(self) -> None:
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("X-Robots-Tag", "noindex, nofollow, noarchive")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; "
+            "style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; "
+            "font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'",
+        )
+
+    def _send_json(
+        self,
+        status: int,
+        payload: Any,
+        extra_headers: dict[str, str] | None = None,
+    ) -> None:
+        raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self._send_security_headers()
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(raw)))
+        if extra_headers:
+            for k, v in extra_headers.items():
+                self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def _send_bytes(
+        self,
+        status: int,
+        body: bytes,
+        content_type: str,
+        extra_headers: dict[str, str] | None = None,
+    ) -> None:
+        self.send_response(status)
+        self._send_security_headers()
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        if extra_headers:
+            for k, v in extra_headers.items():
+                self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _serve_file_with_range(self, file_path: Path, content_type: str) -> None:
+        size = file_path.stat().st_size
+        range_hdr = self.headers.get("Range")
+        if range_hdr and range_hdr.startswith("bytes="):
+            m = re.match(r"bytes=(\d*)-(\d*)", range_hdr)
+            if m:
+                start = int(m.group(1)) if m.group(1) else 0
+                end = int(m.group(2)) if m.group(2) else size - 1
+                end = min(end, size - 1)
+                if start <= end and start < size:
+                    length = end - start + 1
+                    self.send_response(HTTPStatus.PARTIAL_CONTENT)
+                    self._send_security_headers()
+                    self.send_header("Content-Type", content_type)
+                    self.send_header("Accept-Ranges", "bytes")
+                    self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+                    self.send_header("Content-Length", str(length))
+                    self.end_headers()
+                    with open(file_path, "rb") as f:
+                        f.seek(start)
+                        remaining = length
+                        while remaining > 0:
+                            chunk = f.read(min(65536, remaining))
+                            if not chunk:
+                                break
+                            self.wfile.write(chunk)
+                            remaining -= len(chunk)
+                    return
+
+        self.send_response(HTTPStatus.OK)
+        self._send_security_headers()
+        self.send_header("Content-Type", content_type)
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(size))
+        self.end_headers()
+        with open(file_path, "rb") as f:
+            while chunk := f.read(65536):
+                self.wfile.write(chunk)
+
+    def _read_json(self) -> dict[str, Any]:
+        length = int(self.headers.get("Content-Length") or "0")
+        if length <= 0:
+            return {}
+        if length > MAX_JSON_BYTES:
+            raise ValueError("JSON payload exceeds 2 MB limit.")
+        raw = self.rfile.read(length)
+        data = json.loads(raw.decode("utf-8"))
+        if not isinstance(data, dict):
+            raise ValueError("Expected JSON object.")
+        return data
+
+    def _require_auth(self, require_csrf: bool = False) -> str | None:
+        """Return csrf_token (or 'basic') when authorized, otherwise send 401/403 and return None."""
+        auth = self.server.auth
+        token = auth.extract_cookie_token(self.headers.get("Cookie"))
+        csrf = auth.verify_session_token(token)
+        if csrf:
+            if require_csrf:
+                sent_csrf = self.headers.get("X-CSRF-Token", "")
+                if not sent_csrf or sent_csrf != csrf:
+                    self._send_json(HTTPStatus.FORBIDDEN, {"error": "Invalid or missing CSRF token."})
+                    return None
+            return csrf
+
+        if auth.check_basic_auth(self.headers.get("Authorization")):
+            return "basic"
+
+        self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Authentication required."})
+        return None
+
+    # ------------------------------------------------------------------
+    # GET ROUTES
+    # ------------------------------------------------------------------
+    def do_GET(self) -> None:
+        parsed = urlparse(self.path)
+        path = unquote(parsed.path)
+
+        if path == "/health":
+            self._send_json(HTTPStatus.OK, {"ok": True})
+            return
+
+        if path == "/":
+            ui_html = (CONTENT_DIR / "ui.html").read_bytes()
+            self._send_bytes(HTTPStatus.OK, ui_html, "text/html; charset=utf-8")
+            return
+
+        if path.startswith("/fonts/"):
+            fname = path.removeprefix("/fonts/")
+            if not SAFE_ASSET_RE.match(fname):
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid font name."})
+                return
+            fpath = (FONTS_DIR / fname).resolve()
+            if not fpath.is_relative_to(FONTS_DIR.resolve()) or not fpath.is_file():
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": "Font not found."})
+                return
+            self._send_bytes(HTTPStatus.OK, fpath.read_bytes(), "font/woff2")
+            return
+
+        if path == "/api/session":
+            token = self.server.auth.extract_cookie_token(self.headers.get("Cookie"))
+            csrf = self.server.auth.verify_session_token(token)
+            if csrf:
+                self._send_json(HTTPStatus.OK, {"authenticated": True, "csrf_token": csrf})
+            else:
+                self._send_json(HTTPStatus.OK, {"authenticated": False})
+            return
+
+        # All endpoints below require authentication
+        if not self._require_auth(require_csrf=False):
+            return
+
+        if path == "/api/posts":
+            posts = [
+                enrich_post_assets(p, self.server.data_dir)
+                for p in self.server.store.list_posts()
+            ]
+            self._send_json(
+                HTTPStatus.OK,
+                {
+                    "posts": posts,
+                    "summary": self.server.store.summary_counts(),
+                    "available_images": list_available_images(self.server.data_dir / "uploads"),
+                },
+            )
+            return
+
+        if path == "/api/export/report.md":
+            md = self.server.store.generate_weekly_report().encode("utf-8")
+            self._send_bytes(
+                HTTPStatus.OK,
+                md,
+                "text/markdown; charset=utf-8",
+                {"Content-Disposition": 'attachment; filename="unlxck-weekly-report.md"'},
+            )
+            return
+
+        if path == "/api/export/insights.csv":
+            csv_bytes = self.server.store.export_insights_csv().encode("utf-8")
+            self._send_bytes(
+                HTTPStatus.OK,
+                csv_bytes,
+                "text/csv; charset=utf-8",
+                {"Content-Disposition": 'attachment; filename="unlxck-insights.csv"'},
+            )
+            return
+
+        m_zip = re.match(r"^/api/posts/([A-Za-z0-9_-]{1,64})/download\.zip$", path)
+        if m_zip:
+            cid = m_zip.group(1)
+            post = self.server.store.get_post(cid)
+            if not post:
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": "Post not found."})
+                return
+            pkg_dir = self.server.data_dir / "packages" / cid
+            if not pkg_dir.is_dir() or not list(pkg_dir.glob("slide_*.png")):
+                render_post_package(post, self.server.data_dir, chrome_bin=self.server.chrome_bin)
+                self.server.store.mark_rendered(cid)
+            zbytes = build_package_zip_bytes(cid, self.server.data_dir)
+            self._send_bytes(
+                HTTPStatus.OK,
+                zbytes,
+                "application/zip",
+                {"Content-Disposition": f'attachment; filename="{cid}.zip"'},
+            )
+            return
+
+        m_asset = re.match(r"^/api/posts/([A-Za-z0-9_-]{1,64})/asset/([A-Za-z0-9._-]{1,120})$", path)
+        if m_asset:
+            cid, fname = m_asset.group(1), m_asset.group(2)
+            post = self.server.store.get_post(cid)
+            if not post:
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": "Post not found."})
+                return
+            if fname.startswith("reel_video:"):
+                return
+            # Check reels dir if requesting attached raw video
+            if post.get("reel_filename") and fname == Path(post["reel_filename"]).name:
+                vpath = (self.server.data_dir / "reels" / fname).resolve()
+                if vpath.is_relative_to((self.server.data_dir / "reels").resolve()) and vpath.is_file():
+                    ctype = mimetypes.guess_type(vpath.name)[0] or "video/mp4"
+                    self._serve_file_with_range(vpath, ctype)
+                    return
+
+            pkg_dir = (self.server.data_dir / "packages" / cid).resolve()
+            fpath = (pkg_dir / fname).resolve()
+            if not fpath.is_relative_to(pkg_dir) or not fpath.is_file():
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": "Asset not found."})
+                return
+            ctype = mimetypes.guess_type(fpath.name)[0] or "application/octet-stream"
+            self._serve_file_with_range(fpath, ctype)
+            return
+
+        self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found."})
+
+    # ------------------------------------------------------------------
+    # POST / PATCH ROUTES
+    # ------------------------------------------------------------------
+    def do_POST(self) -> None:
+        parsed = urlparse(self.path)
+        path = unquote(parsed.path)
+
+        if path == "/api/login":
+            ip = self._client_ip()
+            if self.server.auth.is_rate_limited(ip):
+                self._send_json(
+                    HTTPStatus.TOO_MANY_REQUESTS,
+                    {"error": "Too many failed login attempts. Try again in 10 minutes."},
+                )
+                return
+            try:
+                body = self._read_json()
+            except Exception as exc:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+                return
+
+            if not self.server.auth.check_password(str(body.get("password") or "")):
+                self.server.auth.record_failure(ip)
+                self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Invalid password."})
+                return
+
+            self.server.auth.clear_failures(ip)
+            token = self.server.auth.issue_session_token()
+            csrf = self.server.auth.verify_session_token(token)
+            cookie_flags = [
+                f"{COOKIE_NAME}={token}",
+                "HttpOnly",
+                "SameSite=Strict",
+                "Path=/",
+                f"Max-Age={SESSION_TTL_SECONDS}",
+            ]
+            if self._is_secure():
+                cookie_flags.append("Secure")
+            self._send_json(
+                HTTPStatus.OK,
+                {"authenticated": True, "csrf_token": csrf},
+                {"Set-Cookie": "; ".join(cookie_flags)},
+            )
+            return
+
+        if path == "/api/logout":
+            cookie_flags = [
+                f"{COOKIE_NAME}=deleted",
+                "HttpOnly",
+                "SameSite=Strict",
+                "Path=/",
+                "Max-Age=0",
+            ]
+            if self._is_secure():
+                cookie_flags.append("Secure")
+            self._send_json(HTTPStatus.OK, {"ok": True}, {"Set-Cookie": "; ".join(cookie_flags)})
+            return
+
+        if not self._require_auth(require_csrf=True):
+            return
+
+        try:
+            if path == "/api/posts":
+                payload = self._read_json()
+                created = self.server.store.create_post(payload)
+                if payload.get("render_now", True):
+                    render_post_package(created, self.server.data_dir, chrome_bin=self.server.chrome_bin)
+                    self.server.store.mark_rendered(created["content_id"])
+                    created = self.server.store.get_post(created["content_id"]) or created
+                self._send_json(
+                    HTTPStatus.CREATED,
+                    {"post": enrich_post_assets(created, self.server.data_dir)},
+                )
+                return
+
+            if path == "/api/render-missing":
+                rendered_ids: list[str] = []
+                for p in self.server.store.list_posts():
+                    enriched = enrich_post_assets(p, self.server.data_dir)
+                    needs_reel_cover = p["post_type"] == "reel" and not enriched["has_reel_cover"]
+                    if not enriched["has_render"] or needs_reel_cover:
+                        render_post_package(p, self.server.data_dir, chrome_bin=self.server.chrome_bin)
+                        self.server.store.mark_rendered(p["content_id"])
+                        rendered_ids.append(p["content_id"])
+                self._send_json(HTTPStatus.OK, {"rendered": rendered_ids, "count": len(rendered_ids)})
+                return
+
+            if path == "/api/uploads":
+                raw_name = self.headers.get("X-Filename", "upload.webp")
+                safe_name = re.sub(r"[^A-Za-z0-9._-]", "_", Path(raw_name).name)
+                if Path(safe_name).suffix.lower() not in (".png", ".jpg", ".jpeg", ".webp"):
+                    self._send_json(
+                        HTTPStatus.BAD_REQUEST,
+                        {"error": "Only .png, .jpg, .jpeg, or .webp images are allowed."},
+                    )
+                    return
+                length = int(self.headers.get("Content-Length") or "0")
+                if length <= 0 or length > 20 * 1024 * 1024:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid image upload size."})
+                    return
+                data = self.rfile.read(length)
+                dst = (self.server.data_dir / "uploads" / safe_name).resolve()
+                dst.write_bytes(data)
+                self._send_json(
+                    HTTPStatus.CREATED,
+                    {
+                        "filename": safe_name,
+                        "available_images": list_available_images(self.server.data_dir / "uploads"),
+                    },
+                )
+                return
+
+            if path == "/api/import/insights.csv":
+                length = int(self.headers.get("Content-Length") or "0")
+                if length <= 0 or length > MAX_JSON_BYTES:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid CSV upload size."})
+                    return
+                csv_text = self.rfile.read(length).decode("utf-8")
+                count = self.server.store.import_insights_csv(csv_text)
+                self._send_json(HTTPStatus.OK, {"updated": count})
+                return
+
+            m_action = re.match(
+                r"^/api/posts/([A-Za-z0-9_-]{1,64})/(status|render|metrics|reel)$", path
+            )
+            if m_action:
+                cid, action = m_action.group(1), m_action.group(2)
+                post = self.server.store.get_post(cid)
+                if not post:
+                    self._send_json(HTTPStatus.NOT_FOUND, {"error": "Post not found."})
+                    return
+
+                if action == "status":
+                    body = self._read_json()
+                    updated = self.server.store.set_status(
+                        cid,
+                        status=str(body.get("status") or ""),
+                        reviewer_note=body.get("reviewer_note"),
+                        media_id=body.get("media_id"),
+                        permalink=body.get("permalink"),
+                        publish_timestamp=body.get("publish_timestamp"),
+                    )
+                    self._send_json(
+                        HTTPStatus.OK,
+                        {
+                            "post": enrich_post_assets(updated, self.server.data_dir),
+                            "summary": self.server.store.summary_counts(),
+                        },
+                    )
+                    return
+
+                if action == "render":
+                    manifest = render_post_package(
+                        post, self.server.data_dir, chrome_bin=self.server.chrome_bin
+                    )
+                    self.server.store.mark_rendered(cid)
+                    refreshed = self.server.store.get_post(cid) or post
+                    self._send_json(
+                        HTTPStatus.OK,
+                        {
+                            "manifest": manifest,
+                            "post": enrich_post_assets(refreshed, self.server.data_dir),
+                        },
+                    )
+                    return
+
+                if action == "metrics":
+                    body = self._read_json()
+                    updated = self.server.store.update_metrics(cid, body)
+                    self._send_json(
+                        HTTPStatus.OK,
+                        {
+                            "post": enrich_post_assets(updated, self.server.data_dir),
+                            "summary": self.server.store.summary_counts(),
+                        },
+                    )
+                    return
+
+                if action == "reel":
+                    raw_name = self.headers.get("X-Filename", f"{cid}.mp4")
+                    ext = Path(raw_name).suffix.lower()
+                    if ext not in (".mp4", ".mov", ".m4v"):
+                        ext = ".mp4"
+                    length = int(self.headers.get("Content-Length") or "0")
+                    if length <= 0 or length > MAX_UPLOAD_BYTES:
+                        self._send_json(
+                            HTTPStatus.BAD_REQUEST,
+                            {"error": "Reel upload must be between 1 byte and 180 MB."},
+                        )
+                        return
+                    reel_fname = f"{cid}{ext}"
+                    dst = (self.server.data_dir / "reels" / reel_fname).resolve()
+                    hasher = hashlib.sha256()
+                    remaining = length
+                    with open(dst, "wb") as out_f:
+                        while remaining > 0:
+                            chunk = self.rfile.read(min(65536, remaining))
+                            if not chunk:
+                                break
+                            out_f.write(chunk)
+                            hasher.update(chunk)
+                            remaining -= len(chunk)
+                    digest = hasher.hexdigest()
+                    updated = self.server.store.attach_reel(cid, reel_fname, digest)
+                    # Copy untouched bytes into package folder if already rendered
+                    pkg_dir = self.server.data_dir / "packages" / cid
+                    if pkg_dir.is_dir():
+                        render_post_package(
+                            updated, self.server.data_dir, chrome_bin=self.server.chrome_bin
+                        )
+                    self._send_json(
+                        HTTPStatus.OK,
+                        {
+                            "reel_sha256": digest,
+                            "post": enrich_post_assets(updated, self.server.data_dir),
+                        },
+                    )
+                    return
+
+            self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found."})
+        except (KeyError, ValueError) as exc:
+            self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+        except Exception as exc:
+            self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc)})
+
+    def do_PATCH(self) -> None:
+        parsed = urlparse(self.path)
+        path = unquote(parsed.path)
+
+        if not self._require_auth(require_csrf=True):
+            return
+
+        m_post = re.match(r"^/api/posts/([A-Za-z0-9_-]{1,64})$", path)
+        if not m_post:
+            self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found."})
+            return
+
+        cid = m_post.group(1)
+        try:
+            body = self._read_json()
+            regenerate = bool(body.pop("regenerate", False))
+            updated = self.server.store.update_post_content(cid, body)
+            manifest = None
+            if regenerate:
+                manifest = render_post_package(
+                    updated, self.server.data_dir, chrome_bin=self.server.chrome_bin
+                )
+                self.server.store.mark_rendered(cid)
+                updated = self.server.store.get_post(cid) or updated
+            self._send_json(
+                HTTPStatus.OK,
+                {
+                    "post": enrich_post_assets(updated, self.server.data_dir),
+                    "manifest": manifest,
+                    "summary": self.server.store.summary_counts(),
+                },
+            )
+        except (KeyError, ValueError) as exc:
+            self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+        except Exception as exc:
+            self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc)})

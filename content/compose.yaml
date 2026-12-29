@@ -1,0 +1,45 @@
+# Separate compose project: shares nothing with unlxck-backend, unlxck-outreach,
+# unlxck-sourcing or unlxck-instagram.
+# Deploy dir layout (e.g. ~/unlxck-content): compose.yaml, .env, data/
+name: unlxck-content
+
+services:
+  dashboard:
+    image: unlxck-content:1.0
+    init: true
+    user: "${DEPLOY_UID:?}:${DEPLOY_GID:?}"
+    env_file: .env
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m
+    shm_size: 512m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 512
+    mem_limit: 1g
+    cpus: 1.0
+    environment:
+      HOME: /tmp
+      PYTHONDONTWRITEBYTECODE: "1"
+      CONTENT_DATA_DIR: /data
+      CONTENT_HOST: "0.0.0.0"
+      CONTENT_PORT: "8090"
+    ports:
+      # Bound to VPS loopback by default (reach via SSH tunnel, Tailscale, or host Caddy proxy)
+      - "127.0.0.1:${CONTENT_BIND_PORT:-8090}:8090"
+    volumes:
+      - ./data:/data
+    healthcheck:
+      test: ["CMD", "python", "-m", "content.run", "health", "--port", "8090"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"

@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>UNLXCK — Content OS Dashboard</title>
+  <style>
+    @font-face { font-family: 'UNLXCK DIN'; src: url('/fonts/din-display-700.woff2') format('woff2'); font-weight: 700; }
+    @font-face { font-family: 'UNLXCK DIN'; src: url('/fonts/din-display-800.woff2') format('woff2'); font-weight: 800; }
+    @font-face { font-family: 'UNLXCK Mono'; src: url('/fonts/tech-mono-600.woff2') format('woff2'); font-weight: 600; }
+    @font-face { font-family: 'UNLXCK Sans'; src: url('/fonts/body-sans-500.woff2') format('woff2'); font-weight: 500; }
+
+    :root {
+      --bg: #08090B;
+      --card: #111318;
+      --card-2: #181B22;
+      --border: rgba(255,255,255,0.10);
+      --border-strong: rgba(255,255,255,0.20);
+      --fg: #F5F6F8;
+      --muted: #8E95A4;
+      --crimson: #E0354F;
+      --amber: #E5A93C;
+      --emerald: #22C55E;
+      --sky: #38BDF8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: 'UNLXCK Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    .din { font-family: 'UNLXCK DIN', sans-serif; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; }
+    .mono { font-family: 'UNLXCK Mono', monospace; font-size: 11px; letter-spacing: 0.08em; }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+    button { cursor: pointer; border: none; background: none; }
+    input, select, textarea {
+      width: 100%;
+      background: #0B0D11;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 9px 11px;
+      color: var(--fg);
+      font-size: 13px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--crimson);
+    }
+    label {
+      display: block;
+      font-family: 'UNLXCK Mono', monospace;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--fg);
+      white-space: nowrap;
+      transition: opacity 0.15s, border-color 0.15s;
+    }
+    .btn:hover { opacity: 0.88; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--crimson); border-color: transparent; color: #fff; }
+    .btn-approve { background: rgba(34,197,94,0.16); border-color: rgba(34,197,94,0.45); color: #4ADE80; }
+    .btn-reject { background: rgba(224,53,79,0.15); border-color: rgba(224,53,79,0.45); color: #FB7185; }
+    .btn-publish { background: rgba(56,189,248,0.16); border-color: rgba(56,189,248,0.45); color: #38BDF8; }
+
+    /* Login Gate */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* App Layout */
+    .shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px 14px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .topbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    @media (min-width: 720px) {
+      .kpi-strip { grid-template-columns: repeat(6, 1fr); }
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .kpi .val { font-family: 'UNLXCK DIN', sans-serif; font-size: 22px; line-height: 1.05; margin-top: 2px; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (min-width: 1024px) {
+      .workspace { grid-template-columns: 410px 1fr; }
+    }
+
+    /* Mobile IG Phone Grid */
+    .ig-frame {
+      background: #0B0C0E;
+      border: 3px solid #232730;
+      border-radius: 28px;
+      overflow: hidden;
+      width: 100%;
+      max-width: 410px;
+      margin: 0 auto;
+    }
+    .ig-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      background: #1B1E26;
+    }
+    .ig-tile {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      background: #0E1015;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .ig-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .ig-tile.selected {
+      outline: 2.5px solid #FFFFFF;
+      outline-offset: -2.5px;
+      z-index: 4;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+    .st-draft { background: #71717A; }
+    .st-ready_for_review { background: var(--amber); }
+    .st-approved { background: var(--emerald); }
+    .st-rejected { background: var(--crimson); }
+    .st-published { background: var(--sky); }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-family: 'UNLXCK Mono', monospace;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+    }
+
+    /* Right Inspector Panel / Mobile Sheet */
+    .inspector {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    @media (max-width: 1023px) {
+      .inspector.mobile-hidden { display: none; }
+      .grid-col.mobile-hidden { display: none; }
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 760px) {
+      .preview-grid { grid-template-columns: 360px 1fr; }
+    }
+
+    .stage-box {
+      position: relative;
+      width: 100%;
+      max-width: 360px;
+      margin: 0 auto;
+      background: #060709;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+    .stage-4x5 { aspect-ratio: 4 / 5; }
+    .stage-9x16 { aspect-ratio: 9 / 16; max-width: 285px; }
+
+    .nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.75);
+      color: #fff;
+      font-size: 18px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    .filter-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .filter-strip::-webkit-scrollbar { display: none; }
+
+    .slide-editor-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .form-row-2 { grid-template-columns: 1fr 1fr; }
+      .form-row-3 { grid-template-columns: 1fr 1fr 1fr; }
+      .form-row-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #181B22;
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--crimson);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      box-shadow: 0 14px 35px rgba(0,0,0,0.75);
+      z-index: 100;
+      display: none;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <div id="toast" class="toast"></div>
+
+<script>
+const state = {
+  checkedSession: false,
+  authenticated: false,
+  csrfToken: "",
+  posts: [],
+  summary: { total: 0, by_status: {}, coach_visits_total: 0, coach_dms_total: 0, demos_booked_total: 0 },
+  availableImages: [],
+  filter: "all",
+  selectedId: null,
+  slideIdx: 0,
+  previewMode: "slides", // "slides" | "cover" | "video"
+  inspectorTab: "preview", // "preview" | "edit" | "metrics"
+  mobilePane: "grid", // "grid" | "detail"
+  busy: false,
+  cacheBust: Date.now()
+};
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+}
+
+async function api(path, opts = {}) {
+  const headers = Object.assign({}, opts.headers || {});
+  if (state.csrfToken && opts.method && opts.method !== "GET") {
+    headers["X-CSRF-Token"] = state.csrfToken;
+  }
+  if (opts.json !== undefined) {
+    headers["Content-Type"] = "application/json";
+    opts.body = JSON.stringify(opts.json);
+  }
+  const res = await fetch(path, Object.assign({}, opts, { headers, credentials: "same-origin" }));
+  if (res.status === 401 && path !== "/api/login") {
+    state.authenticated = false;
+    render();
+    throw new Error("Session expired. Please sign in.");
+  }
+  const ctype = res.headers.get("Content-Type") || "";
+  const data = ctype.includes("application/json") ? await res.json() : await res.text();
+  if (!res.ok) {
+    throw new Error((data && data.error) || `Request failed (${res.status})`);
+  }
+  return data;
+}
+
+async function boot() {
+  try {
+    const sess = await api("/api/session");
+    state.checkedSession = true;
+    state.authenticated = !!sess.authenticated;
+    state.csrfToken = sess.csrf_token || "";
+    if (state.authenticated) {
+      await loadPosts();
+    }
+  } catch (_) {
+    state.checkedSession = true;
+  }
+  render();
+}
+
+async function loadPosts() {
+  const res = await api("/api/posts");
+  state.posts = res.posts || [];
+  state.summary = res.summary || state.summary;
+  state.availableImages = res.available_images || [];
+  if (!state.selectedId && state.posts.length) {
+    state.selectedId = state.posts[0].content_id;
+  }
+}
+
+function getSelectedPost() {
+  return state.posts.find(p => p.content_id === state.selectedId) || state.posts[0] || null;
+}
+
+function getFilteredPosts() {
+  if (state.filter === "all") return state.posts;
+  if (state.filter === "coach") return state.posts.filter(p => p.commercial_lens === "coach");
+  if (state.filter === "hybrid") return state.posts.filter(p => p.commercial_lens !== "coach");
+  return state.posts.filter(p => p.status === state.filter);
+}
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function renderLogin() {
+  return `
+    <div class="login-wrap">
+      <form id="login-form" class="login-card">
+        <div>
+          <div class="mono" style="color:var(--crimson)">UNLXCK // CONTENT OS</div>
+          <h1 class="din" style="font-size:26px;margin-top:4px;">Private Review Studio</h1>
+          <p style="color:var(--muted);font-size:12.5px;margin-top:4px;">Enter your VPS dashboard password to preview, edit, render, and approve posts.</p>
+        </div>
+        <div>
+          <label for="pw-input">Dashboard Password</label>
+          <input id="pw-input" type="password" autocomplete="current-password" placeholder="••••••••••••" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:10px;">Unlock Studio →</button>
+      </form>
+    </div>
+  `;
+}
+
+function renderSlideEditorFields(slide, idx) {
+  const kind = slide.kind || "hud-photo-minimal";
+  const imgOpts = state.availableImages.map(im =>
+    `<option value="${esc(im.value)}" ${slide.img === im.value ? "selected" : ""}>${esc(im.label)}</option>`
+  ).join("");
+
+  let specific = "";
+  if (kind === "hud-photo-minimal") {
+    specific = `
+      <div class="form-row form-row-2">
+        <div><label>Image Asset</label><select data-s-idx="${idx}" data-s-field="img">${imgOpts}</select></div>
+        <div><label>Headline</label><input data-s-idx="${idx}" data-s-field="headline" value="${esc(slide.headline)}" /></div>
+      </div>
+      <div class="form-row form-row-2">
+        <div><label>Metric Left</label><input data-s-idx="${idx}" data-s-field="metricLeft" value="${esc(slide.metricLeft)}" /></div>
+        <div><label>Metric Right</label><input data-s-idx="${idx}" data-s-field="metricRight" value="${esc(slide.metricRight)}" /></div>
+      </div>
+    `;
+  } else if (kind === "ui-natural") {
+    specific = `
+      <div class="form-row form-row-2">
+        <div><label>App UI Screenshot</label><select data-s-idx="${idx}" data-s-field="img">${imgOpts}</select></div>
+        <div>
+          <label>Phone Backdrop</label>
+          <select data-s-idx="${idx}" data-s-field="backdrop">
+            <option value="whitegraffiti" ${(slide.backdrop || "whitegraffiti") === "whitegraffiti" ? "selected" : ""}>White UNLXCK Graffiti</option>
+            <option value="studio" ${slide.backdrop === "studio" ? "selected" : ""}>Obsidian Studio</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row form-row-2">
+        <div><label>Headline</label><input data-s-idx="${idx}" data-s-field="headline" value="${esc(slide.headline)}" /></div>
+        <div><label>Subline</label><input data-s-idx="${idx}" data-s-field="sub" value="${esc(slide.sub)}" /></div>
+      </div>
+    `;
+  } else if (kind === "fight-iq-lab") {
+    const opts = slide.options || [
+      { key: "A", text: "", active: false },
+      { key: "B", text: "", active: true },
+      { key: "C", text: "", active: false }
+    ];
+    specific = `
+      <div class="form-row form-row-2">
+        <div><label>Question</label><input data-s-idx="${idx}" data-s-field="question" value="${esc(slide.question)}" /></div>
+        <div><label>Sub-prompt</label><input data-s-idx="${idx}" data-s-field="sub" value="${esc(slide.sub)}" /></div>
+      </div>
+      ${opts.map((o, oi) => `
+        <div class="form-row form-row-2">
+          <div><label>Option ${esc(o.key)} Text</label><input data-s-idx="${idx}" data-opt-idx="${oi}" value="${esc(o.text)}" /></div>
+          <div>
+            <label>Highlight Answer?</label>
+            <select data-s-idx="${idx}" data-opt-active="${oi}">
+              <option value="0" ${!o.active ? "selected" : ""}>Normal</option>
+              <option value="1" ${o.active ? "selected" : ""}>Highlighted (Crimson)</option>
+            </select>
+          </div>
+        </div>
+      `).join("")}
+      <div><label>Footer CTA</label><input data-s-idx="${idx}" data-s-field="cta" value="${esc(slide.cta)}" /></div>
+    `;
+  } else if (kind === "ab-poll-lab") {
+    specific = `
+      <div><label>Headline</label><input data-s-idx="${idx}" data-s-field="headline" value="${esc(slide.headline)}" /></div>
+      <div class="form-row form-row-2">
+        <div><label>Option A</label><input data-s-idx="${idx}" data-s-field="optionA" value="${esc(slide.optionA)}" /></div>
+        <div><label>Option B</label><input data-s-idx="${idx}" data-s-field="optionB" value="${esc(slide.optionB)}" /></div>
+      </div>
+      <div><label>Footer</label><input data-s-idx="${idx}" data-s-field="footer" value="${esc(slide.footer)}" /></div>
+    `;
+  } else if (kind === "tactical-diagram") {
+    const bars = slide.bars || [];
+    specific = `
+      <div class="form-row form-row-2">
+        <div><label>Headline</label><input data-s-idx="${idx}" data-s-field="headline" value="${esc(slide.headline)}" /></div>
+        <div><label>Subline</label><input data-s-idx="${idx}" data-s-field="sub" value="${esc(slide.sub)}" /></div>
+      </div>
+      ${bars.map((b, bi) => `
+        <div class="form-row form-row-3">
+          <div><label>Bar ${bi + 1} Label</label><input data-s-idx="${idx}" data-bar-idx="${bi}" data-bar-key="label" value="${esc(b.label)}" /></div>
+          <div><label>Percent (0–100)</label><input type="number" min="0" max="100" data-s-idx="${idx}" data-bar-idx="${bi}" data-bar-key="pct" value="${esc(b.pct)}" /></div>
+          <div>
+            <label>Bar Colour</label>
+            <select data-s-idx="${idx}" data-bar-idx="${bi}" data-bar-key="color">
+              <option value="#E0354F" ${b.color === "#E0354F" ? "selected" : ""}>Crimson (#E0354F)</option>
+              <option value="#F5F6F8" ${b.color === "#F5F6F8" ? "selected" : ""}>Chalk (#F5F6F8)</option>
+              <option value="#E5A93C" ${b.color === "#E5A93C" ? "selected" : ""}>Amber (#E5A93C)</option>
+              <option value="#8A909E" ${b.color === "#8A909E" ? "selected" : ""}>Steel (#8A909E)</option>
+            </select>
+          </div>
+        </div>
+      `).join("")}
+    `;
+  } else {
+    specific = `
+      <div class="form-row form-row-2">
+        <div><label>Headline</label><input data-s-idx="${idx}" data-s-field="headline" value="${esc(slide.headline)}" /></div>
+        <div><label>Subline</label><input data-s-idx="${idx}" data-s-field="sub" value="${esc(slide.sub)}" /></div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="slide-editor-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <span class="mono" style="color:var(--crimson)">SLIDE ${idx + 1}</span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <select data-s-kind="${idx}" style="width:auto;padding:4px 8px;font-size:12px;">
+            <option value="ui-natural" ${kind === "ui-natural" ? "selected" : ""}>T4 · 3D Phone UI (White Graffiti)</option>
+            <option value="hud-photo-minimal" ${kind === "hud-photo-minimal" ? "selected" : ""}>T1 · HUD Combat Photo</option>
+            <option value="fight-iq-lab" ${kind === "fight-iq-lab" ? "selected" : ""}>T2 · Fight IQ 3-Option</option>
+            <option value="ab-poll-lab" ${kind === "ab-poll-lab" ? "selected" : ""}>T2 · Corner Debate A/B</option>
+            <option value="tactical-diagram" ${kind === "tactical-diagram" ? "selected" : ""}>T3 · DIN Telemetry Bars</option>
+            <option value="phase-curve" ${kind === "phase-curve" ? "selected" : ""}>T3 · GPP→SPP→Taper Curve</option>
+          </select>
+          <button type="button" data-del-slide="${idx}" class="btn" style="padding:4px 8px;font-size:11px;">✕</button>
+        </div>
+      </div>
+      <div>
+        <label>${kind === "fight-iq-lab" ? "Code (e.g. FIGHT IQ / 01)" : "Kicker"}</label>
+        <input data-s-idx="${idx}" data-s-field="${kind === "fight-iq-lab" ? "code" : "kicker"}" value="${esc(kind === "fight-iq-lab" ? slide.code : slide.kicker)}" />
+      </div>
+      ${specific}
+    </div>
+  `;
+}
+
+function renderInspectorBody(post) {
+  if (!post) {
+    return `<p style="color:var(--muted)">No post selected.</p>`;
+  }
+
+  if (state.inspectorTab === "edit") {
+    return `
+      <form id="edit-form" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="form-row form-row-3">
+          <div><label>Hook / Title</label><input name="hook" value="${esc(post.hook)}" required /></div>
+          <div><label>Day Slot</label><input name="day_slot" value="${esc(post.day_slot)}" /></div>
+          <div>
+            <label>Post Type</label>
+            <select name="post_type">
+              <option value="single" ${post.post_type === "single" ? "selected" : ""}>Single (4:5)</option>
+              <option value="carousel" ${post.post_type === "carousel" ? "selected" : ""}>Carousel (4:5)</option>
+              <option value="reel" ${post.post_type === "reel" ? "selected" : ""}>Reel (Cover + MP4)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row form-row-3">
+          <div>
+            <label>Commercial Lens</label>
+            <select name="commercial_lens">
+              <option value="coach" ${post.commercial_lens === "coach" ? "selected" : ""}>Coach & Pathway ICP</option>
+              <option value="hybrid" ${post.commercial_lens === "hybrid" ? "selected" : ""}>Hybrid (Fight IQ / Loop)</option>
+              <option value="craft" ${post.commercial_lens === "craft" ? "selected" : ""}>Combat Craft & Standard</option>
+            </select>
+          </div>
+          <div><label>ICP Value Angle</label><input name="icp_value" value="${esc(post.icp_value)}" /></div>
+          <div>
+            <label>Pinned on Top Row?</label>
+            <select name="pinned">
+              <option value="0" ${!post.pinned ? "selected" : ""}>Normal Grid Order (#${post.grid_order})</option>
+              <option value="1" ${post.pinned ? "selected" : ""}>📌 Pinned</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;padding-top:4px;">
+          <span class="mono">SLIDES (${post.slides.length})</span>
+          <div style="display:flex;gap:6px;">
+            <label class="btn" style="margin:0;cursor:pointer;">
+              + Upload Photo/UI
+              <input id="upload-img-input" type="file" accept="image/png,image/jpeg,image/webp" style="display:none;" />
+            </label>
+            <button type="button" id="add-slide-btn" class="btn">+ Add Slide</button>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          ${post.slides.map((s, i) => renderSlideEditorFields(s, i)).join("")}
+        </div>
+
+        <div>
+          <label>Instagram Caption</label>
+          <textarea name="caption" rows="5">${esc(post.caption)}</textarea>
+        </div>
+
+        <div>
+          <label>Reel Beat Sheet / Script (Optional)</label>
+          <textarea name="script" rows="3">${esc(post.script)}</textarea>
+        </div>
+
+        <div class="form-row form-row-2">
+          <div><label>Optional Story Poll Question (Never appended to caption)</label><input name="poll_question" value="${esc(post.poll_question)}" /></div>
+          <div><label>Poll Options (comma-separated)</label><input name="poll_options" value="${esc((post.poll_options || []).join(", "))}" /></div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:4px;">
+          <button type="submit" class="btn btn-primary" ${state.busy ? "disabled" : ""}>
+            ${state.busy ? "Rendering PNGs…" : "Save & Regenerate PNGs ↻"}
+          </button>
+          <button type="button" id="save-only-btn" class="btn" ${state.busy ? "disabled" : ""}>Save Text Only</button>
+        </div>
+      </form>
+    `;
+  }
+
+  if (state.inspectorTab === "metrics") {
+    const val = k => (post[k] == null ? "" : post[k]);
+    return `
+      <form id="metrics-form" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="slide-editor-card">
+          <div class="mono" style="color:var(--sky)">PUBLICATION RECORD (MANUAL POSTING)</div>
+          <div class="form-row form-row-3">
+            <div><label>Instagram Media ID</label><input name="media_id" value="${esc(val("media_id"))}" placeholder="e.g. 180245..." /></div>
+            <div><label>Instagram Permalink</label><input name="permalink" value="${esc(val("permalink"))}" placeholder="https://www.instagram.com/p/..." /></div>
+            <div><label>Publish Timestamp (ISO)</label><input name="publish_timestamp" value="${esc(val("publish_timestamp"))}" placeholder="Auto-filled on Publish" /></div>
+          </div>
+          <div>
+            <button type="button" id="mark-published-btn" class="btn btn-publish">Mark as Published ✓</button>
+          </div>
+        </div>
+
+        <div class="slide-editor-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span class="mono" style="color:var(--amber)">24-HOUR INSIGHTS (BLANK = NULL, NEVER 0)</span>
+            <span class="mono">
+              Follows/1k Views: <strong>${post.follows_per_1k_views_24h ?? "—"}</strong> ·
+              Shares/1k Reach: <strong>${post.shares_per_1k_reach_24h ?? "—"}</strong>
+            </span>
+          </div>
+          <div class="form-row form-row-4">
+            <div><label>Views (24h)</label><input type="number" name="views_24h" value="${val("views_24h")}" /></div>
+            <div><label>Reach (24h)</label><input type="number" name="reach_24h" value="${val("reach_24h")}" /></div>
+            <div><label>Follows (24h)</label><input type="number" name="follows_24h" value="${val("follows_24h")}" /></div>
+            <div><label>Shares (24h)</label><input type="number" name="shares_24h" value="${val("shares_24h")}" /></div>
+            <div><label>Saves (24h)</label><input type="number" name="saves_24h" value="${val("saves_24h")}" /></div>
+            <div><label>Avg Watch (s)</label><input type="number" step="0.1" name="avg_watch_sec_24h" value="${val("avg_watch_sec_24h")}" /></div>
+            <div><label>Coach Visits</label><input type="number" name="coach_visits_24h" value="${val("coach_visits_24h")}" /></div>
+            <div><label>Coach DMs</label><input type="number" name="coach_dms_24h" value="${val("coach_dms_24h")}" /></div>
+          </div>
+        </div>
+
+        <div class="slide-editor-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span class="mono" style="color:var(--emerald)">72-HOUR INSIGHTS & COACH CONVERSIONS</span>
+            <span class="mono">
+              Follows/1k Views: <strong>${post.follows_per_1k_views_72h ?? "—"}</strong> ·
+              Shares/1k Reach: <strong>${post.shares_per_1k_reach_72h ?? "—"}</strong> ·
+              Gate: <strong>${post.reach_72h == null ? "Pending" : post.reach_threshold_met_72h ? "≥500 Comparable" : "<500 Hold"}</strong>
+            </span>
+          </div>
+          <div class="form-row form-row-4">
+            <div><label>Views (72h)</label><input type="number" name="views_72h" value="${val("views_72h")}" /></div>
+            <div><label>Reach (72h)</label><input type="number" name="reach_72h" value="${val("reach_72h")}" /></div>
+            <div><label>Follows (72h)</label><input type="number" name="follows_72h" value="${val("follows_72h")}" /></div>
+            <div><label>Shares (72h)</label><input type="number" name="shares_72h" value="${val("shares_72h")}" /></div>
+            <div><label>Saves (72h)</label><input type="number" name="saves_72h" value="${val("saves_72h")}" /></div>
+            <div><label>Avg Watch (s)</label><input type="number" step="0.1" name="avg_watch_sec_72h" value="${val("avg_watch_sec_72h")}" /></div>
+            <div><label>Coach Visits (72h)</label><input type="number" name="coach_visits_72h" value="${val("coach_visits_72h")}" /></div>
+            <div><label>Coach DMs (72h)</label><input type="number" name="coach_dms_72h" value="${val("coach_dms_72h")}" /></div>
+            <div><label>Demos / Pilots</label><input type="number" name="demos_booked" value="${val("demos_booked")}" /></div>
+            <div><label>App Signups</label><input type="number" name="app_registrations" value="${val("app_registrations")}" /></div>
+          </div>
+        </div>
+
+        <div>
+          <button type="submit" class="btn btn-primary">Save Performance Metrics</button>
+        </div>
+      </form>
+    `;
+  }
+
+  // Default Tab: PREVIEW, APPROVE, WATCH REEL & DOWNLOAD
+  const slides = post.rendered_slides || [];
+  const hasRender = post.has_render;
+  const curSlideFile = slides[state.slideIdx] || slides[0];
+  const isCarousel = slides.length > 1;
+
+  let mediaHtml = "";
+  if (state.previewMode === "video" && post.reel_video_file) {
+    mediaHtml = `
+      <div class="stage-box stage-9x16">
+        <video controls playsinline style="width:100%;height:100%;object-fit:contain;background:#000;"
+               src="/api/posts/${encodeURIComponent(post.content_id)}/asset/${encodeURIComponent(post.reel_video_file)}?v=${state.cacheBust}"></video>
+      </div>
+    `;
+  } else if (state.previewMode === "cover" && post.has_reel_cover) {
+    mediaHtml = `
+      <div class="stage-box stage-9x16">
+        <img src="/api/posts/${encodeURIComponent(post.content_id)}/asset/reel_cover.png?v=${state.cacheBust}"
+             alt="Reel Cover" style="width:100%;height:100%;object-fit:cover;display:block;" />
+      </div>
+    `;
+  } else if (hasRender && curSlideFile) {
+    mediaHtml = `
+      <div id="swipe-stage" class="stage-box stage-4x5">
+        <img src="/api/posts/${encodeURIComponent(post.content_id)}/asset/${encodeURIComponent(curSlideFile)}?v=${state.cacheBust}"
+             alt="${esc(post.hook)}" style="width:100%;height:100%;object-fit:cover;display:block;" />
+        ${isCarousel ? `
+          <div class="mono" style="position:absolute;top:10px;right:10px;background:rgba(0,0,0,0.78);padding:3px 9px;border-radius:999px;">
+            ${state.slideIdx + 1} / ${slides.length}
+          </div>
+          <button type="button" data-slide-step="-1" class="nav-arrow" style="left:8px;${state.slideIdx === 0 ? "opacity:0.3;" : ""}">‹</button>
+          <button type="button" data-slide-step="1" class="nav-arrow" style="right:8px;${state.slideIdx === slides.length - 1 ? "opacity:0.3;" : ""}">›</button>
+        ` : ""}
+      </div>
+    `;
+  } else {
+    mediaHtml = `
+      <div class="stage-box stage-4x5" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;">
+        <div class="mono" style="color:var(--muted)">PNGs NOT RENDERED YET</div>
+        <button type="button" id="render-this-btn" class="btn btn-primary" ${state.busy ? "disabled" : ""}>
+          ${state.busy ? "Rendering…" : "Render 1080×1350 PNGs Now"}
+        </button>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="preview-grid">
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <!-- Format View Switcher (4:5 Slides / 9:16 Cover / Reel Video) -->
+        <div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap;">
+          <button type="button" data-pmode="slides" class="btn" style="${state.previewMode === "slides" ? "border-color:var(--crimson);color:#fff;" : "color:var(--muted);"}">4:5 Feed (${post.slides.length})</button>
+          ${post.post_type === "reel" ? `
+            <button type="button" data-pmode="cover" class="btn" style="${state.previewMode === "cover" ? "border-color:var(--crimson);color:#fff;" : "color:var(--muted);"}">9:16 Cover</button>
+          ` : ""}
+          ${post.reel_video_file ? `
+            <button type="button" data-pmode="video" class="btn" style="${state.previewMode === "video" ? "border-color:var(--crimson);color:#fff;" : "color:var(--muted);"}">▶ Watch Reel</button>
+          ` : ""}
+        </div>
+
+        ${mediaHtml}
+
+        <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="regen-btn" class="btn" ${state.busy ? "disabled" : ""}>${state.busy ? "Rendering…" : "↻ Regenerate"}</button>
+          <a href="/api/posts/${encodeURIComponent(post.content_id)}/download.zip" class="btn btn-primary" style="text-decoration:none;">⬇ Download ZIP</a>
+          <label class="btn" style="margin:0;cursor:pointer;">
+            ${post.reel_video_file ? "Replace Reel .mp4" : "+ Attach Reel .mp4"}
+            <input id="upload-reel-input" type="file" accept="video/mp4,video/quicktime" style="display:none;" />
+          </label>
+        </div>
+        ${post.reel_sha256 ? `<div class="mono" style="text-align:center;color:var(--muted);font-size:10px;">Raw MP4 SHA-256: ${esc(post.reel_sha256.slice(0, 16))}… (unchanged bytes)</div>` : ""}
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0;">
+        <!-- Approval Bar -->
+        <div class="slide-editor-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <div style="display:flex;align-items:center;gap:7px;">
+              <span class="status-dot st-${esc(post.status)}"></span>
+              <span class="mono">STATUS: <strong>${esc(post.status.replace(/_/g, " "))}</strong></span>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" data-set-status="approved" class="btn btn-approve">Approve ✓</button>
+              <button type="button" data-set-status="rejected" class="btn btn-reject">Reject ✕</button>
+              <button type="button" data-set-status="ready_for_review" class="btn">Queue Review</button>
+            </div>
+          </div>
+          <div>
+            <label>Reviewer Note (Optional)</label>
+            <input id="reviewer-note-input" value="${esc(post.reviewer_note)}" placeholder="e.g. Ready for Wednesday 18:00 UK slot" />
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <span class="pill" style="color:var(--crimson)">${esc(post.content_id)}</span>
+          <span class="pill">${esc(post.post_type)}</span>
+          <span class="pill">${esc(post.format)}</span>
+          <span class="pill">${esc(post.day_slot)}</span>
+        </div>
+
+        ${post.icp_value ? `
+          <div style="padding:9px 12px;border-radius:10px;background:rgba(224,53,79,0.10);border:1px solid rgba(224,53,79,0.28);font-size:12.5px;">
+            <span class="mono" style="color:var(--crimson)">ICP VALUE:</span> ${esc(post.icp_value)}
+            <div style="color:var(--muted);font-size:11.5px;margin-top:2px;">Audience: ${esc(post.target_audience)}</div>
+          </div>
+        ` : ""}
+
+        ${post.script ? `
+          <div class="slide-editor-card">
+            <div class="mono" style="color:var(--crimson)">REEL SEQUENCE / SCRIPT</div>
+            <div style="font-size:12.5px;white-space:pre-line;color:var(--fg);">${esc(post.script)}</div>
+          </div>
+        ` : ""}
+
+        <div class="slide-editor-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span class="mono">INSTAGRAM CAPTION</span>
+            <button type="button" id="copy-caption-btn" class="btn" style="padding:4px 9px;font-size:11px;">Copy Caption</button>
+          </div>
+          <div style="font-size:13px;white-space:pre-line;color:var(--fg);">${esc(post.caption)}</div>
+        </div>
+
+        ${post.poll_question ? `
+          <div class="slide-editor-card">
+            <div class="mono" style="color:var(--amber)">OPTIONAL STORY POLL (SEPARATE FROM CAPTION)</div>
+            <div style="font-weight:600;font-size:13px;">${esc(post.poll_question)}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              ${(post.poll_options || []).map(o => `<span class="pill">${esc(o)}</span>`).join("")}
+            </div>
+          </div>
+        ` : ""}
+      </div>
+    </div>
+  `;
+}
+
+function renderDashboard() {
+  const s = state.summary.by_status || {};
+  const filtered = getFilteredPosts();
+  const selected = getSelectedPost();
+  const unrenderedCount = state.posts.filter(p => !p.has_render).length;
+
+  return `
+    <div class="shell">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="din" style="font-size:21px;">UNLXCK <span style="color:var(--crimson)">CONTENT OS</span></div>
+          <span class="pill">Manual Publishing · VPS Studio</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;">
+          ${unrenderedCount > 0 ? `<button type="button" id="render-all-btn" class="btn btn-primary" ${state.busy ? "disabled" : ""}>${state.busy ? "Rendering…" : `Render All (${unrenderedCount})`}</button>` : ""}
+          <button type="button" id="new-post-btn" class="btn">+ New Post</button>
+          <a href="/api/export/report.md" class="btn" style="text-decoration:none;">Report .md</a>
+          <a href="/api/export/insights.csv" class="btn" style="text-decoration:none;">Insights .csv</a>
+          <button type="button" id="logout-btn" class="btn" style="color:var(--muted);">Sign out</button>
+        </div>
+      </header>
+
+      <section class="kpi-strip">
+        <div class="kpi"><div class="mono" style="color:var(--muted)">QUEUE TOTAL</div><div class="val">${state.summary.total || 0}</div></div>
+        <div class="kpi"><div class="mono" style="color:var(--amber)">NEEDS REVIEW</div><div class="val">${s.ready_for_review || 0}</div></div>
+        <div class="kpi"><div class="mono" style="color:var(--emerald)">APPROVED</div><div class="val">${s.approved || 0}</div></div>
+        <div class="kpi"><div class="mono" style="color:var(--sky)">PUBLISHED</div><div class="val">${s.published || 0}</div></div>
+        <div class="kpi"><div class="mono" style="color:var(--muted)">COACH VISITS</div><div class="val">${state.summary.coach_visits_total || 0}</div></div>
+        <div class="kpi"><div class="mono" style="color:var(--crimson)">COACH DMs / DEMOS</div><div class="val">${state.summary.coach_dms_total || 0} / ${state.summary.demos_booked_total || 0}</div></div>
+      </section>
+
+      <div class="workspace">
+        <!-- LEFT COLUMN: Realistic Instagram Profile Grid -->
+        <div class="grid-col ${state.mobilePane === "detail" ? "mobile-hidden" : ""}" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="filter-strip">
+            ${[
+              { id: "all", label: `All (${state.posts.length})` },
+              { id: "ready_for_review", label: `Review (${s.ready_for_review || 0})` },
+              { id: "approved", label: `Approved (${s.approved || 0})` },
+              { id: "published", label: `Published (${s.published || 0})` },
+              { id: "coach", label: "Coach ICP" },
+              { id: "hybrid", label: "Fight IQ & Craft" }
+            ].map(f => `
+              <button type="button" data-filter="${f.id}" class="btn" style="padding:6px 10px;font-size:11.5px;${state.filter === f.id ? "background:#F5F6F8;color:#08090B;border-color:transparent;" : ""}">${esc(f.label)}</button>
+            `).join("")}
+          </div>
+
+          <div class="ig-frame">
+            <div style="padding:12px 14px;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-weight:700;font-size:13.5px;">@unlxckperformance</span>
+              <span class="mono" style="color:var(--muted)">4:5 GRID</span>
+            </div>
+            <div style="padding:12px 14px;font-size:12px;border-bottom:1px solid rgba(255,255,255,0.08);">
+              <div style="font-weight:700;">UNLXCK</div>
+              <div style="color:var(--muted);">Combat sports coaching & athlete management.</div>
+              <div style="color:var(--crimson);font-weight:600;margin-top:2px;">unlxck.com/coaches</div>
+            </div>
+            <div class="ig-grid">
+              ${filtered.map(p => `
+                <div class="ig-tile ${selected && p.content_id === selected.content_id ? "selected" : ""}" data-select-id="${esc(p.content_id)}">
+                  ${p.has_render && p.rendered_slides[0]
+                    ? `<img src="/api/posts/${encodeURIComponent(p.content_id)}/asset/${encodeURIComponent(p.rendered_slides[0])}?v=${state.cacheBust}" loading="lazy" alt="${esc(p.hook)}" />`
+                    : `<div style="height:100%;padding:8px;display:flex;flex-direction:column;justify-content:space-between;background:#101218;">
+                         <span class="mono" style="font-size:9px;color:var(--crimson)">${esc(p.content_id)}</span>
+                         <div class="din" style="font-size:12px;line-height:1.05;">${esc(p.hook)}</div>
+                         <span class="mono" style="font-size:8px;color:var(--muted)">TAP TO RENDER</span>
+                       </div>`
+                  }
+                  <div style="position:absolute;top:5px;left:5px;background:rgba(0,0,0,0.75);padding:2px 5px;border-radius:999px;display:flex;align-items:center;">
+                    <span class="status-dot st-${esc(p.status)}"></span>
+                  </div>
+                  <div style="position:absolute;top:5px;right:5px;display:flex;gap:3px;font-size:10px;">
+                    ${p.pinned ? `<span style="background:rgba(0,0,0,0.75);padding:1px 4px;border-radius:4px;">📌</span>` : ""}
+                    ${p.post_type === "carousel" ? `<span style="background:rgba(0,0,0,0.75);padding:1px 5px;border-radius:4px;font-weight:700;">❐ ${p.slides.length}</span>` : ""}
+                    ${p.post_type === "reel" ? `<span style="background:rgba(0,0,0,0.75);padding:1px 5px;border-radius:4px;font-weight:700;">▶</span>` : ""}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Post Preview, Editor & Performance -->
+        <section class="inspector ${state.mobilePane === "grid" ? "mobile-hidden" : ""}">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--border);padding-bottom:12px;">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+              <button type="button" id="mobile-back-btn" class="btn" style="padding:6px 10px;">← Grid</button>
+              <h2 class="din" style="font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${selected ? esc(selected.hook) : "Select a post"}</h2>
+            </div>
+            <div style="display:flex;gap:6px;">
+              ${[
+                { id: "preview", label: "Preview & Approve" },
+                { id: "edit", label: "Edit & Regenerate" },
+                { id: "metrics", label: "Publish & Metrics" }
+              ].map(t => `
+                <button type="button" data-itab="${t.id}" class="btn" style="${state.inspectorTab === t.id ? "background:#F5F6F8;color:#08090B;border-color:transparent;" : ""}">${t.label}</button>
+              `).join("")}
+            </div>
+          </div>
+
+          ${renderInspectorBody(selected)}
+        </section>
+      </div>
+    </div>
+  `;
+}
+
+function collectEditedSlides(originalSlides) {
+  const slides = JSON.parse(JSON.stringify(originalSlides));
+  document.querySelectorAll("[data-s-field]").forEach(inp => {
+    const idx = Number(inp.dataset.sIdx);
+    const field = inp.dataset.sField;
+    if (slides[idx]) slides[idx][field] = inp.value;
+  });
+  document.querySelectorAll("[data-opt-idx]").forEach(inp => {
+    const idx = Number(inp.dataset.sIdx);
+    const oi = Number(inp.dataset.optIdx);
+    if (slides[idx] && slides[idx].options && slides[idx].options[oi]) {
+      slides[idx].options[oi].text = inp.value;
+    }
+  });
+  document.querySelectorAll("[data-opt-active]").forEach(sel => {
+    const idx = Number(sel.dataset.sIdx);
+    const oi = Number(sel.dataset.optActive);
+    if (slides[idx] && slides[idx].options && slides[idx].options[oi]) {
+      slides[idx].options[oi].active = sel.value === "1";
+    }
+  });
+  document.querySelectorAll("[data-bar-idx]").forEach(inp => {
+    const idx = Number(inp.dataset.sIdx);
+    const bi = Number(inp.dataset.barIdx);
+    const key = inp.dataset.barKey;
+    if (slides[idx] && slides[idx].bars && slides[idx].bars[bi]) {
+      slides[idx].bars[bi][key] = key === "pct" ? Number(inp.value) : inp.value;
+    }
+  });
+  return slides;
+}
+
+function makeDefaultSlide(kind) {
+  if (kind === "hud-photo-minimal") {
+    return { kind, img: "media/mitts_action.webp", kicker: "COMBAT SCIENCE", headline: "NEW HEADLINE.", metricLeft: "UNLXCK", metricRight: "SWIPE →" };
+  }
+  if (kind === "fight-iq-lab") {
+    return {
+      kind, code: "FIGHT IQ / NEW", step: 2, question: "SCENARIO QUESTION?", sub: "What's your call?",
+      options: [
+        { key: "A", text: "Option A", active: false },
+        { key: "B", text: "Option B", active: true },
+        { key: "C", text: "Option C", active: false }
+      ],
+      cta: "REEL · PAUSE & CALL IT"
+    };
+  }
+  if (kind === "ab-poll-lab") {
+    return { kind, kicker: "CORNER DEBATE", headline: "YOUR QUESTION:", optionA: "OPTION A", optionB: "OPTION B", footer: "DROP A OR B BELOW" };
+  }
+  if (kind === "tactical-diagram") {
+    return {
+      kind, kicker: "TELEMETRY", headline: "BREAKDOWN", sub: "Key comparison.",
+      bars: [
+        { label: "METRIC 01", pct: 85, color: "#E0354F" },
+        { label: "METRIC 02", pct: 45, color: "#F5F6F8" }
+      ]
+    };
+  }
+  if (kind === "phase-curve") {
+    return { kind, kicker: "CAMP ARCHITECTURE", headline: "GPP → SPP → TAPER", sub: "Volume peaks early. Sharpness peaks on fight night." };
+  }
+  return { kind: "ui-natural", backdrop: "whitegraffiti", img: "coach-tour/alerts.webp", kicker: "COACH WORKSPACE", headline: "YOUR CORNER. IN FOCUS.", sub: "unlxck.com/coaches" };
+}
+
+function replacePostInState(updated, summary) {
+  const idx = state.posts.findIndex(p => p.content_id === updated.content_id);
+  if (idx >= 0) state.posts[idx] = updated;
+  else state.posts.push(updated);
+  if (summary) state.summary = summary;
+  state.cacheBust = Date.now();
+}
+
+function render() {
+  const root = document.getElementById("root");
+  if (!state.checkedSession) return;
+  if (!state.authenticated) {
+    root.innerHTML = renderLogin();
+    const form = document.getElementById("login-form");
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      try {
+        const pw = document.getElementById("pw-input").value;
+        const res = await api("/api/login", { method: "POST", json: { password: pw } });
+        state.authenticated = true;
+        state.csrfToken = res.csrf_token || "";
+        await loadPosts();
+        render();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+    return;
+  }
+
+  root.innerHTML = renderDashboard();
+  const post = getSelectedPost();
+
+  // Hide mobile back button on desktop
+  const backBtn = document.getElementById("mobile-back-btn");
+  if (backBtn) {
+    if (window.innerWidth >= 1024) backBtn.style.display = "none";
+    backBtn.addEventListener("click", () => { state.mobilePane = "grid"; render(); });
+  }
+
+  const logoutBtn = document.getElementById("logout-btn");
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", async () => {
+      await api("/api/logout", { method: "POST" });
+      state.authenticated = false;
+      state.csrfToken = "";
+      render();
+    });
+  }
+
+  const renderAllBtn = document.getElementById("render-all-btn");
+  if (renderAllBtn) {
+    renderAllBtn.addEventListener("click", async () => {
+      state.busy = true; render();
+      try {
+        const res = await api("/api/render-missing", { method: "POST" });
+        await loadPosts();
+        state.cacheBust = Date.now();
+        showToast(`Rendered ${res.count} posts`);
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        state.busy = false; render();
+      }
+    });
+  }
+
+  const newPostBtn = document.getElementById("new-post-btn");
+  if (newPostBtn) {
+    newPostBtn.addEventListener("click", async () => {
+      state.busy = true; render();
+      try {
+        const res = await api("/api/posts", {
+          method: "POST",
+          json: {
+            hook: "New Coach Workspace Post",
+            post_type: "single",
+            format: "product_walkthrough",
+            commercial_lens: "coach",
+            day_slot: "Friday · Coach Workspace",
+            caption: "Built for combat coaches managing 5–20+ fighters.\n\nExplore → unlxck.com/coaches",
+            slides: [makeDefaultSlide("ui-natural")],
+            render_now: true
+          }
+        });
+        await loadPosts();
+        state.selectedId = res.post.content_id;
+        state.inspectorTab = "edit";
+        state.mobilePane = "detail";
+        showToast(`Created ${res.post.content_id}`);
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        state.busy = false; render();
+      }
+    });
+  }
+
+  document.querySelectorAll("[data-filter]").forEach(btn => {
+    btn.addEventListener("click", () => { state.filter = btn.dataset.filter; render(); });
+  });
+
+  document.querySelectorAll("[data-select-id]").forEach(tile => {
+    tile.addEventListener("click", () => {
+      state.selectedId = tile.dataset.selectId;
+      state.slideIdx = 0;
+      state.previewMode = "slides";
+      state.mobilePane = "detail";
+      render();
+    });
+  });
+
+  document.querySelectorAll("[data-itab]").forEach(btn => {
+    btn.addEventListener("click", () => { state.inspectorTab = btn.dataset.itab; render(); });
+  });
+
+  document.querySelectorAll("[data-pmode]").forEach(btn => {
+    btn.addEventListener("click", () => { state.previewMode = btn.dataset.pmode; render(); });
+  });
+
+  document.querySelectorAll("[data-slide-step]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (!post) return;
+      const d = Number(btn.dataset.slideStep);
+      state.slideIdx = Math.max(0, Math.min((post.rendered_slides || []).length - 1, state.slideIdx + d));
+      render();
+    });
+  });
+
+  // Touch swipe on 4:5 stage
+  const swipeStage = document.getElementById("swipe-stage");
+  if (swipeStage && post && (post.rendered_slides || []).length > 1) {
+    let startX = 0;
+    swipeStage.addEventListener("touchstart", e => { startX = e.touches[0].clientX; }, { passive: true });
+    swipeStage.addEventListener("touchend", e => {
+      const dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 40) {
+        const step = dx < 0 ? 1 : -1;
+        state.slideIdx = Math.max(0, Math.min(post.rendered_slides.length - 1, state.slideIdx + step));
+        render();
+      }
+    });
+  }
+
+  for (const id of ["render-this-btn", "regen-btn"]) {
+    const b = document.getElementById(id);
+    if (b && post) {
+      b.addEventListener("click", async () => {
+        state.busy = true; render();
+        try {
+          const res = await api(`/api/posts/${post.content_id}/render`, { method: "POST" });
+          replacePostInState(res.post);
+          showToast(`Rendered ${post.content_id}`);
+        } catch (err) {
+          showToast(err.message);
+        } finally {
+          state.busy = false; render();
+        }
+      });
+    }
+  }
+
+  document.querySelectorAll("[data-set-status]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      if (!post) return;
+      try {
+        const noteEl = document.getElementById("reviewer-note-input");
+        const res = await api(`/api/posts/${post.content_id}/status`, {
+          method: "POST",
+          json: { status: btn.dataset.setStatus, reviewer_note: noteEl ? noteEl.value : post.reviewer_note }
+        });
+        replacePostInState(res.post, res.summary);
+        showToast(`${post.content_id} → ${btn.dataset.setStatus}`);
+        render();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+  });
+
+  const copyBtn = document.getElementById("copy-caption-btn");
+  if (copyBtn && post) {
+    copyBtn.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(post.caption || "");
+      showToast("Caption copied to clipboard");
+    });
+  }
+
+  const reelInput = document.getElementById("upload-reel-input");
+  if (reelInput && post) {
+    reelInput.addEventListener("change", async () => {
+      const file = reelInput.files[0];
+      if (!file) return;
+      state.busy = true; render();
+      try {
+        const res = await fetch(`/api/posts/${post.content_id}/reel`, {
+          method: "POST",
+          headers: { "X-CSRF-Token": state.csrfToken, "X-Filename": file.name },
+          body: file,
+          credentials: "same-origin"
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Reel upload failed");
+        replacePostInState(data.post);
+        state.previewMode = "video";
+        showToast("Raw Reel attached (bytes verified)");
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        state.busy = false; render();
+      }
+    });
+  }
+
+  // Edit tab handlers
+  const editForm = document.getElementById("edit-form");
+  if (editForm && post) {
+    document.querySelectorAll("[data-s-kind]").forEach(sel => {
+      sel.addEventListener("change", () => {
+        const cur = collectEditedSlides(post.slides);
+        const idx = Number(sel.dataset.sKind);
+        cur[idx] = makeDefaultSlide(sel.value);
+        post.slides = cur;
+        render();
+      });
+    });
+
+    document.querySelectorAll("[data-del-slide]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (post.slides.length <= 1) { showToast("Post needs at least 1 slide"); return; }
+        const cur = collectEditedSlides(post.slides);
+        cur.splice(Number(btn.dataset.delSlide), 1);
+        post.slides = cur;
+        render();
+      });
+    });
+
+    const addSlideBtn = document.getElementById("add-slide-btn");
+    if (addSlideBtn) {
+      addSlideBtn.addEventListener("click", () => {
+        const cur = collectEditedSlides(post.slides);
+        cur.push(makeDefaultSlide("ui-natural"));
+        post.slides = cur;
+        if (post.post_type === "single") post.post_type = "carousel";
+        render();
+      });
+    }
+
+    const uploadImg = document.getElementById("upload-img-input");
+    if (uploadImg) {
+      uploadImg.addEventListener("change", async () => {
+        const f = uploadImg.files[0];
+        if (!f) return;
+        try {
+          const res = await fetch("/api/uploads", {
+            method: "POST",
+            headers: { "X-CSRF-Token": state.csrfToken, "X-Filename": f.name },
+            body: f,
+            credentials: "same-origin"
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Upload failed");
+          state.availableImages = data.available_images;
+          showToast(`Uploaded ${data.filename}`);
+          render();
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+    }
+
+    async function saveEdit(regenerate) {
+      const fd = new FormData(editForm);
+      const slides = collectEditedSlides(post.slides);
+      const pollOpts = String(fd.get("poll_options") || "")
+        .split(",")
+        .map(s => s.trim())
+        .filter(Boolean);
+      state.busy = true; render();
+      try {
+        const res = await api(`/api/posts/${post.content_id}`, {
+          method: "PATCH",
+          json: {
+            hook: fd.get("hook"),
+            day_slot: fd.get("day_slot"),
+            post_type: fd.get("post_type"),
+            commercial_lens: fd.get("commercial_lens"),
+            icp_value: fd.get("icp_value"),
+            pinned: fd.get("pinned") === "1",
+            caption: fd.get("caption"),
+            script: fd.get("script"),
+            poll_question: fd.get("poll_question"),
+            poll_options: pollOpts,
+            slides,
+            regenerate
+          }
+        });
+        replacePostInState(res.post, res.summary);
+        if (regenerate) state.inspectorTab = "preview";
+        showToast(regenerate ? "Saved & regenerated PNGs" : "Saved changes");
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        state.busy = false; render();
+      }
+    }
+
+    editForm.addEventListener("submit", e => { e.preventDefault(); saveEdit(true); });
+    const saveOnlyBtn = document.getElementById("save-only-btn");
+    if (saveOnlyBtn) saveOnlyBtn.addEventListener("click", () => saveEdit(false));
+  }
+
+  // Metrics tab handlers
+  const metricsForm = document.getElementById("metrics-form");
+  if (metricsForm && post) {
+    const pubBtn = document.getElementById("mark-published-btn");
+    if (pubBtn) {
+      pubBtn.addEventListener("click", async () => {
+        const fd = new FormData(metricsForm);
+        try {
+          const res = await api(`/api/posts/${post.content_id}/status`, {
+            method: "POST",
+            json: {
+              status: "published",
+              media_id: fd.get("media_id"),
+              permalink: fd.get("permalink"),
+              publish_timestamp: fd.get("publish_timestamp") || undefined
+            }
+          });
+          replacePostInState(res.post, res.summary);
+          showToast(`Marked ${post.content_id} as Published`);
+          render();
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+    }
+
+    metricsForm.addEventListener("submit", async e => {
+      e.preventDefault();
+      const fd = new FormData(metricsForm);
+      const payload = {};
+      for (const [k, v] of fd.entries()) payload[k] = v;
+      try {
+        const res = await api(`/api/posts/${post.content_id}/metrics`, { method: "POST", json: payload });
+        replacePostInState(res.post, res.summary);
+        showToast("Saved performance metrics");
+        render();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+  }
+}
+
+boot();
+</script>
+</body>
+</html>

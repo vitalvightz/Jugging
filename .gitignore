@@ -34,3 +34,7 @@ supabase/.temp/
 
 # Raw local performance runs; commit comparison summaries instead.
 /.performance-runs/
+
+# Local / VPS runtime content SQLite database, uploads, and rendered packages
+content/data/
+
