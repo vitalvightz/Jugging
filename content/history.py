@@ -85,12 +85,16 @@ def similarity_score(candidate: dict[str, Any], existing: dict[str, Any]) -> tup
     elif hook_jaccard >= 0.5:
         reasons.append("High headline keyword overlap")
 
-    # Also check first slide headline if different from post hook
+    # Also check first slide headline/body (e.g. Short Reminder metaphors) if present
     cand_slides = candidate.get("slides") or []
     ex_slides = existing.get("slides") or []
     if cand_slides and ex_slides:
-        c_s0 = normalize_text(str(cand_slides[0].get("headline") or ""))
-        e_s0 = normalize_text(str(ex_slides[0].get("headline") or ""))
+        c_s0 = normalize_text(
+            f"{cand_slides[0].get('headline') or ''} {cand_slides[0].get('body') or ''}"
+        )
+        e_s0 = normalize_text(
+            f"{ex_slides[0].get('headline') or ''} {ex_slides[0].get('body') or ''}"
+        )
         if c_s0 and e_s0:
             if c_s0 == e_s0:
                 score = max(score, 0.92)
@@ -103,7 +107,7 @@ def similarity_score(candidate: dict[str, Any], existing: dict[str, Any]) -> tup
                 )
                 if s0_sim > score:
                     score = s0_sim
-                    reasons.append("Similar cover slide headline")
+                    reasons.append("Similar slide message or headline")
 
     if not reasons and score >= SIMILAR_THRESHOLD:
         reasons.append("Overlapping headline keywords")

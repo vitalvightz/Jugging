@@ -20,7 +20,7 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-from content.templates import build_reel_cover_html, build_slide_html
+from content.templates import build_reel_cover_html, build_slide_html, build_story_html
 
 
 def sha256_file(path: Path) -> str:
@@ -116,7 +116,7 @@ def render_post_package(
     data_dir: Path,
     chrome_bin: str | None = None,
 ) -> dict[str, Any]:
-    """Render all slides, optional Reel cover, text sidecars, and byte-verified Reel video."""
+    """Render all slides (4:5 feed or 9:16 story), optional Reel cover, text sidecars, and byte-verified Reel video."""
     data_dir = Path(data_dir)
     cid = post["content_id"]
     pkg_dir = data_dir / "packages" / cid
@@ -132,11 +132,16 @@ def render_post_package(
 
     slide_files: list[str] = []
     slides = post.get("slides") or []
+    is_story = post.get("post_type") == "story"
     for idx, slide in enumerate(slides, start=1):
         fname = f"slide_{idx:02d}.png"
         out_png = pkg_dir / fname
-        html_doc = build_slide_html(slide, uploads_dir=uploads_dir)
-        render_html_to_png(html_doc, out_png, width=1080, height=1350, chrome_bin=binary)
+        if is_story:
+            html_doc = build_story_html(slide, uploads_dir=uploads_dir)
+            render_html_to_png(html_doc, out_png, width=1080, height=1920, chrome_bin=binary)
+        else:
+            html_doc = build_slide_html(slide, uploads_dir=uploads_dir)
+            render_html_to_png(html_doc, out_png, width=1080, height=1350, chrome_bin=binary)
         slide_files.append(fname)
 
     reel_cover_file: str | None = None

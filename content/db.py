@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any
 
 VALID_STATUSES = ("draft", "ready_for_review", "approved", "rejected", "published")
-VALID_POST_TYPES = ("single", "carousel", "reel")
+VALID_POST_TYPES = ("single", "carousel", "reel", "story")
 VALID_LENSES = ("coach", "hybrid", "craft")
 
 INT_METRIC_FIELDS = (

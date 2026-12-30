@@ -540,3 +540,113 @@ def build_reel_cover_html(slide: dict[str, Any], uploads_dir: Path | None = None
 </body>
 </html>
 """
+
+
+def build_story_html(slide: dict[str, Any], uploads_dir: Path | None = None) -> str:
+    """Build static 1080x1920 (9:16) Instagram Story HTML for ONE TO WATCH or SHORT REMINDER."""
+    kind = str(slide.get("kind") or "story-one-to-watch")
+    logo_uri = _file_uri(resolve_asset_file("unlxck-logo.png", uploads_dir))
+
+    # 1. ONE TO WATCH — strictly static black template matching IMG_6834.png
+    if kind == "story-one-to-watch":
+        raw_img = str(slide.get("img") or "").strip()
+        raw_handle = str(slide.get("handle") or slide.get("headline") or "").strip().lstrip("@")
+        handle_text = f"@{_esc(raw_handle)}" if raw_handle else "@username"
+
+        if raw_img:
+            img_uri = _file_uri(resolve_asset_file(raw_img, uploads_dir))
+            photo_html = (
+                f'<img src="{img_uri}" alt="" '
+                f'style="width:100%;height:100%;object-fit:cover;object-position:top center;display:block;" />'
+            )
+        else:
+            photo_html = (
+                '<div style="width:100%;height:100%;display:flex;flex-direction:column;'
+                'align-items:center;justify-content:center;gap:18px;background:#111318;color:#6B707C;">'
+                '<span class="mono" style="font-size:28px;letter-spacing:0.14em;">UPLOAD ATHLETE PHOTO</span>'
+                '</div>'
+            )
+
+        return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>{_base_css()}</style>
+</head>
+<body style="width:1080px;height:1920px;background:#000000;position:relative;overflow:hidden;">
+  <div style="position:absolute;top:245px;left:66px;right:66px;text-align:center;font-family:'UNLXCK Sans',sans-serif;font-weight:700;font-size:24px;letter-spacing:0.08em;text-transform:uppercase;color:#52555C;">
+    UNLXCK YOUR POTENTIAL
+  </div>
+
+  <div style="position:absolute;top:418px;left:66px;width:948px;height:948px;overflow:hidden;background:#0C0D10;">
+    {photo_html}
+  </div>
+
+  <div style="position:absolute;top:1412px;left:66px;right:66px;font-family:'UNLXCK Sans',sans-serif;font-weight:700;font-size:38px;letter-spacing:-0.01em;color:#F5F6F8;">
+    {handle_text}
+  </div>
+
+  <div style="position:absolute;bottom:238px;left:66px;right:66px;text-align:center;font-family:'UNLXCK DIN','Arial Narrow',sans-serif;font-weight:800;font-size:74px;letter-spacing:0.03em;text-transform:uppercase;color:#FFFFFF;line-height:1;">
+    ONE TO WATCH
+  </div>
+</body>
+</html>
+"""
+
+    # 2. SHORT REMINDER — cinematic combat background + crisp high-contrast white highlight blocks matching IMG_6835.png
+    bg_img = str(slide.get("img") or "media/coach_corner.webp").strip()
+    img_uri = _file_uri(resolve_asset_file(bg_img, uploads_dir))
+    heading = _esc(slide.get("kicker") or "SHORT REMINDER")
+    opening = _esc(slide.get("headline") or "").replace("\n", "<br />")
+    body = _esc(slide.get("body") or slide.get("sub") or "").replace("\n", "<br />")
+
+    def _pill_block(text_html: str) -> str:
+        if not text_html.strip():
+            return ""
+        return (
+            '<div style="text-align:center;max-width:860px;">'
+            '<span style="display:inline;background:rgba(245,246,248,0.96);color:#090A0C;'
+            'font-family:\'UNLXCK Sans\',-apple-system,sans-serif;font-weight:700;font-size:48px;'
+            'line-height:1.44;padding:10px 26px;border-radius:18px;'
+            '-webkit-box-decoration-break:clone;box-decoration-break:clone;">'
+            f'{text_html}'
+            '</span>'
+            '</div>'
+        )
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>{_base_css()}</style>
+</head>
+<body style="width:1080px;height:1920px;background:#050506;position:relative;overflow:hidden;">
+  <img src="{img_uri}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;" />
+  <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 44%, rgba(5,5,6,0.18) 0%, rgba(5,5,6,0.68) 72%, rgba(5,5,6,0.90) 100%);"></div>
+  <div style="position:absolute;inset:0;background:linear-gradient(to bottom, rgba(5,5,6,0.72) 0%, rgba(5,5,6,0.10) 28%, rgba(5,5,6,0.18) 70%, rgba(5,5,6,0.88) 100%);"></div>
+
+  <div style="position:relative;z-index:10;width:100%;height:100%;padding:130px 72px 150px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">
+    <div style="width:100%;display:flex;align-items:center;justify-content:space-between;opacity:0.9;">
+      <span class="mono" style="font-size:22px;letter-spacing:0.18em;color:rgba(245,246,248,0.68);">UNLXCK // STORY</span>
+      <img src="{logo_uri}" alt="" style="width:48px;height:48px;border-radius:8px;" />
+    </div>
+
+    <div style="display:flex;flex-direction:column;align-items:center;gap:56px;width:100%;margin-top:-120px;">
+      <div class="din-head" style="background:rgba(5,5,6,0.84);color:#F5F6F8;border:1px solid rgba(255,255,255,0.14);border-radius:20px;padding:18px 46px;font-size:66px;letter-spacing:0.04em;box-shadow:0 18px 50px rgba(0,0,0,0.55);">
+        {heading}
+      </div>
+
+      <div style="display:flex;flex-direction:column;align-items:center;gap:42px;width:100%;">
+        {_pill_block(opening)}
+        {_pill_block(body)}
+      </div>
+    </div>
+
+    <div class="mono" style="font-size:22px;letter-spacing:0.18em;color:rgba(245,246,248,0.52);">
+      @UNLXCKPERFORMANCE
+    </div>
+  </div>
+</body>
+</html>
+"""
+

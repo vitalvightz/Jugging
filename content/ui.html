@@ -419,9 +419,10 @@ function getSelectedPost() {
 }
 
 function getFilteredPosts() {
-  if (state.filter === "all") return state.posts;
-  if (state.filter === "coach") return state.posts.filter(p => p.commercial_lens === "coach");
-  if (state.filter === "hybrid") return state.posts.filter(p => p.commercial_lens !== "coach");
+  if (state.filter === "stories") return state.posts.filter(p => p.post_type === "story");
+  if (state.filter === "all") return state.posts.filter(p => p.post_type !== "story");
+  if (state.filter === "coach") return state.posts.filter(p => p.post_type !== "story" && p.commercial_lens === "coach");
+  if (state.filter === "hybrid") return state.posts.filter(p => p.post_type !== "story" && p.commercial_lens !== "coach");
   return state.posts.filter(p => p.status === state.filter);
 }
 
@@ -544,6 +545,29 @@ function renderSlideEditorFields(slide, idx) {
         </div>
       `).join("")}
     `;
+  } else if (kind === "story-one-to-watch") {
+    specific = `
+      <div class="form-row form-row-2">
+        <div>
+          <label>Athlete Photo</label>
+          <select data-s-idx="${idx}" data-s-field="img">
+            <option value="" ${!slide.img ? "selected" : ""}>— Upload or pick athlete photo —</option>
+            ${imgOpts}
+          </select>
+        </div>
+        <div><label>Instagram Username</label><input data-s-idx="${idx}" data-s-field="handle" value="${esc(slide.handle || "")}" placeholder="@athletehandle" /></div>
+      </div>
+      <div style="font-size:11.5px;color:var(--muted);">Static 1080×1920 black template: only the athlete photo and @username change.</div>
+    `;
+  } else if (kind === "story-short-reminder") {
+    specific = `
+      <div class="form-row form-row-2">
+        <div><label>Background Photo (Replaceable)</label><select data-s-idx="${idx}" data-s-field="img">${imgOpts}</select></div>
+        <div><label>Heading</label><input data-s-idx="${idx}" data-s-field="kicker" value="${esc(slide.kicker || "SHORT REMINDER")}" /></div>
+      </div>
+      <div><label>Opening Line / Metaphor</label><textarea rows="2" data-s-idx="${idx}" data-s-field="headline" placeholder="Sacrificing comfort today is like planting a tree.">${esc(slide.headline || "")}</textarea></div>
+      <div><label>Second Line / Lesson</label><textarea rows="3" data-s-idx="${idx}" data-s-field="body" placeholder="You won’t see the shade immediately, but one day it’ll be there, protecting you when you need it most.">${esc(slide.body || slide.sub || "")}</textarea></div>
+    `;
   } else {
     specific = `
       <div class="form-row form-row-2">
@@ -565,14 +589,17 @@ function renderSlideEditorFields(slide, idx) {
             <option value="ab-poll-lab" ${kind === "ab-poll-lab" ? "selected" : ""}>T2 · Corner Debate A/B</option>
             <option value="tactical-diagram" ${kind === "tactical-diagram" ? "selected" : ""}>T3 · DIN Telemetry Bars</option>
             <option value="phase-curve" ${kind === "phase-curve" ? "selected" : ""}>T3 · GPP→SPP→Taper Curve</option>
+            <option value="story-one-to-watch" ${kind === "story-one-to-watch" ? "selected" : ""}>Story · One to Watch (9:16)</option>
+            <option value="story-short-reminder" ${kind === "story-short-reminder" ? "selected" : ""}>Story · Short Reminder (9:16)</option>
           </select>
           <button type="button" data-del-slide="${idx}" class="btn" style="padding:4px 8px;font-size:11px;">✕</button>
         </div>
       </div>
+      ${kind === "story-one-to-watch" || kind === "story-short-reminder" ? "" : `
       <div>
         <label>${kind === "fight-iq-lab" ? "Code (e.g. FIGHT IQ / 01)" : "Kicker"}</label>
         <input data-s-idx="${idx}" data-s-field="${kind === "fight-iq-lab" ? "code" : "kicker"}" value="${esc(kind === "fight-iq-lab" ? slide.code : slide.kicker)}" />
-      </div>
+      </div>`}
       ${specific}
     </div>
   `;
@@ -595,6 +622,7 @@ function renderInspectorBody(post) {
               <option value="single" ${post.post_type === "single" ? "selected" : ""}>Single (4:5)</option>
               <option value="carousel" ${post.post_type === "carousel" ? "selected" : ""}>Carousel (4:5)</option>
               <option value="reel" ${post.post_type === "reel" ? "selected" : ""}>Reel (Cover + MP4)</option>
+              <option value="story" ${post.post_type === "story" ? "selected" : ""}>Story (9:16)</option>
             </select>
           </div>
         </div>
@@ -735,6 +763,10 @@ function renderInspectorBody(post) {
   const curSlideFile = slides[state.slideIdx] || slides[0];
   const isCarousel = slides.length > 1;
 
+  const isStory = post.post_type === "story";
+  const stageClass = isStory ? "stage-9x16" : "stage-4x5";
+  const renderLabel = isStory ? "Render 1080×1920 Story Now" : "Render 1080×1350 PNGs Now";
+
   let mediaHtml = "";
   if (state.previewMode === "video" && post.reel_video_file) {
     mediaHtml = `
@@ -752,7 +784,7 @@ function renderInspectorBody(post) {
     `;
   } else if (hasRender && curSlideFile) {
     mediaHtml = `
-      <div id="swipe-stage" class="stage-box stage-4x5">
+      <div id="swipe-stage" class="stage-box ${stageClass}">
         <img src="/api/posts/${encodeURIComponent(post.content_id)}/asset/${encodeURIComponent(curSlideFile)}?v=${state.cacheBust}"
              alt="${esc(post.hook)}" style="width:100%;height:100%;object-fit:cover;display:block;" />
         ${isCarousel ? `
@@ -766,10 +798,10 @@ function renderInspectorBody(post) {
     `;
   } else {
     mediaHtml = `
-      <div class="stage-box stage-4x5" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;">
+      <div class="stage-box ${stageClass}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;">
         <div class="mono" style="color:var(--muted)">PNGs NOT RENDERED YET</div>
         <button type="button" id="render-this-btn" class="btn btn-primary" ${state.busy ? "disabled" : ""}>
-          ${state.busy ? "Rendering…" : "Render 1080×1350 PNGs Now"}
+          ${state.busy ? "Rendering…" : renderLabel}
         </button>
       </div>
     `;
@@ -778,9 +810,9 @@ function renderInspectorBody(post) {
   return `
     <div class="preview-grid">
       <div style="display:flex;flex-direction:column;gap:10px;">
-        <!-- Format View Switcher (4:5 Slides / 9:16 Cover / Reel Video) -->
+        <!-- Format View Switcher (4:5 Slides / 9:16 Story / 9:16 Cover / Reel Video) -->
         <div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap;">
-          <button type="button" data-pmode="slides" class="btn" style="${state.previewMode === "slides" ? "border-color:var(--crimson);color:#fff;" : "color:var(--muted);"}">4:5 Feed (${post.slides.length})</button>
+          <button type="button" data-pmode="slides" class="btn" style="${state.previewMode === "slides" ? "border-color:var(--crimson);color:#fff;" : "color:var(--muted);"}">${isStory ? "9:16 Story" : `4:5 Feed (${post.slides.length})`}</button>
           ${post.post_type === "reel" ? `
             <button type="button" data-pmode="cover" class="btn" style="${state.previewMode === "cover" ? "border-color:var(--crimson);color:#fff;" : "color:var(--muted);"}">9:16 Cover</button>
           ` : ""}
@@ -995,6 +1027,9 @@ function renderDashboard() {
   const s = state.summary.by_status || {};
   const filtered = getFilteredPosts();
   const selected = getSelectedPost();
+  const feedCount = state.posts.filter(p => p.post_type !== "story").length;
+  const storyCount = state.posts.filter(p => p.post_type === "story").length;
+  const viewingStories = state.filter === "stories";
   const unrenderedCount = state.posts.filter(p => !p.has_render || p.needs_rerender).length;
   const rq = state.renderQueue || { active_id: null, queued_ids: [], busy: false, errors: [] };
   const rqErrors = rq.errors || [];
@@ -1010,6 +1045,8 @@ function renderDashboard() {
           ${unrenderedCount > 0 ? `<button type="button" id="render-all-btn" class="btn btn-primary" ${state.busy || rq.busy ? "disabled" : ""}>${rq.busy ? "Queue Running…" : `Render Missing (${unrenderedCount})`}</button>` : ""}
           <button type="button" id="strategy-btn" class="btn">Strategy${state.strategyCount ? ` (${state.strategyCount})` : ""}</button>
           <button type="button" id="history-btn" class="btn">History</button>
+          <button type="button" id="new-otw-btn" class="btn">+ One to Watch</button>
+          <button type="button" id="new-reminder-btn" class="btn">+ Short Reminder</button>
           <button type="button" id="new-post-btn" class="btn">+ New Post</button>
           <a href="/api/export/report.md" class="btn" style="text-decoration:none;">Report .md</a>
           <a href="/api/export/insights.csv" class="btn" style="text-decoration:none;">Insights .csv</a>
@@ -1036,11 +1073,12 @@ function renderDashboard() {
       </section>
 
       <div class="workspace">
-        <!-- LEFT COLUMN: Realistic Instagram Profile Grid -->
+        <!-- LEFT COLUMN: Realistic Instagram Profile Grid / Stories Shelf -->
         <div class="grid-col ${state.mobilePane === "detail" ? "mobile-hidden" : ""}" style="display:flex;flex-direction:column;gap:10px;">
           <div class="filter-strip">
             ${[
-              { id: "all", label: `All (${state.posts.length})` },
+              { id: "all", label: `Feed (${feedCount})` },
+              { id: "stories", label: `Stories (${storyCount})` },
               { id: "ready_for_review", label: `Review (${s.ready_for_review || 0})` },
               { id: "approved", label: `Approved (${s.approved || 0})` },
               { id: "published", label: `Published (${s.published || 0})` },
@@ -1054,16 +1092,17 @@ function renderDashboard() {
           <div class="ig-frame">
             <div style="padding:12px 14px;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;justify-content:space-between;align-items:center;">
               <span style="font-weight:700;font-size:13.5px;">@unlxckperformance</span>
-              <span class="mono" style="color:var(--muted)">4:5 GRID</span>
+              <span class="mono" style="color:var(--muted)">${viewingStories ? "9:16 STORIES" : "4:5 GRID"}</span>
             </div>
+            ${viewingStories ? "" : `
             <div style="padding:12px 14px;font-size:12px;border-bottom:1px solid rgba(255,255,255,0.08);">
               <div style="font-weight:700;">UNLXCK</div>
               <div style="color:var(--muted);">Combat sports coaching & athlete management.</div>
               <div style="color:var(--crimson);font-weight:600;margin-top:2px;">unlxck.com/coaches</div>
-            </div>
-            <div class="ig-grid">
-              ${filtered.map(p => `
-                <div class="ig-tile ${selected && p.content_id === selected.content_id ? "selected" : ""}" data-select-id="${esc(p.content_id)}">
+            </div>`}
+            <div class="ig-grid" style="${viewingStories ? "grid-template-columns:repeat(2, 1fr);gap:6px;padding:8px;" : ""}">
+              ${filtered.length === 0 ? `<div style="grid-column:1 / -1;padding:28px 16px;text-align:center;color:var(--muted);font-size:12.5px;">${viewingStories ? "No stories yet. Use + One to Watch or + Short Reminder above." : "No posts match this filter."}</div>` : filtered.map(p => `
+                <div class="ig-tile ${selected && p.content_id === selected.content_id ? "selected" : ""}" data-select-id="${esc(p.content_id)}" style="${p.post_type === "story" && viewingStories ? "aspect-ratio:9/16;border-radius:10px;" : ""}">
                   ${p.has_render && p.rendered_slides[0]
                     ? `<img src="/api/posts/${encodeURIComponent(p.content_id)}/asset/${encodeURIComponent(p.rendered_slides[0])}?v=${state.cacheBust}" loading="lazy" alt="${esc(p.hook)}" />`
                     : `<div style="height:100%;padding:8px;display:flex;flex-direction:column;justify-content:space-between;background:#101218;">
@@ -1173,6 +1212,18 @@ function makeDefaultSlide(kind) {
   }
   if (kind === "phase-curve") {
     return { kind, kicker: "CAMP ARCHITECTURE", headline: "GPP → SPP → TAPER", sub: "Volume peaks early. Sharpness peaks on fight night." };
+  }
+  if (kind === "story-one-to-watch") {
+    return { kind, img: "", handle: "@username", kicker: "UNLXCK YOUR POTENTIAL", headline: "ONE TO WATCH" };
+  }
+  if (kind === "story-short-reminder") {
+    return {
+      kind,
+      img: "media/coach_corner.webp",
+      kicker: "SHORT REMINDER",
+      headline: "Sacrificing comfort today is like planting a tree.",
+      body: "You won’t see the shade immediately, but one day it’ll be there, protecting you when you need it most."
+    };
   }
   return { kind: "ui-natural", backdrop: "whitegraffiti", img: "coach-tour/alerts.webp", kicker: "COACH WORKSPACE", headline: "YOUR CORNER. IN FOCUS.", sub: "unlxck.com/coaches" };
 }
@@ -1316,6 +1367,72 @@ function render() {
       } finally {
         state.busy = false; render();
       }
+    });
+  }
+
+  async function createStoryQuick(format, hook, slide, allowRevisit = false, angle = "") {
+    state.busy = true; render();
+    try {
+      const res = await api("/api/posts", {
+        method: "POST",
+        json: {
+          hook,
+          post_type: "story",
+          format,
+          topic: format === "one_to_watch" ? "One to Watch" : "Short Reminder",
+          commercial_lens: "craft",
+          day_slot: "Story · Manual",
+          caption: "",
+          slides: [slide],
+          render_now: true,
+          allow_revisit,
+          angle
+        }
+      });
+      await loadPosts();
+      state.filter = "stories";
+      state.selectedId = res.post.content_id;
+      state.inspectorTab = "edit";
+      state.mobilePane = "detail";
+      showToast(`Created Story ${res.post.content_id}`);
+    } catch (err) {
+      if (err.status === 409 && err.data && err.data.requires_revisit_confirmation) {
+        state.duplicatePrompt = {
+          message: err.data.error,
+          matches: err.data.similar_posts || [],
+          onConfirm: async newAngle => createStoryQuick(format, hook, slide, true, newAngle)
+        };
+        state.activeModal = "duplicate";
+        render();
+        return;
+      }
+      showToast(err.message);
+    } finally {
+      state.busy = false; render();
+    }
+  }
+
+  const newOtwBtn = document.getElementById("new-otw-btn");
+  if (newOtwBtn) {
+    newOtwBtn.addEventListener("click", () => {
+      createStoryQuick(
+        "one_to_watch",
+        `One to Watch · ${new Date().toISOString().slice(0, 10)}`,
+        makeDefaultSlide("story-one-to-watch"),
+        true,
+        "Reusable athlete spotlight"
+      );
+    });
+  }
+
+  const newReminderBtn = document.getElementById("new-reminder-btn");
+  if (newReminderBtn) {
+    newReminderBtn.addEventListener("click", () => {
+      createStoryQuick(
+        "short_reminder",
+        "Short Reminder — New Metaphor",
+        makeDefaultSlide("story-short-reminder")
+      );
     });
   }
 
@@ -1534,6 +1651,11 @@ function render() {
           const data = await res.json();
           if (!res.ok) throw new Error(data.error || "Upload failed");
           state.availableImages = data.available_images;
+          if (post && post.slides && post.slides.length === 1) {
+            const cur = collectEditedSlides(post.slides);
+            cur[0].img = data.filename;
+            post.slides = cur;
+          }
           showToast(`Uploaded ${data.filename}`);
           render();
         } catch (err) {

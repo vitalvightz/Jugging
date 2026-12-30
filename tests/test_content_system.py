@@ -433,3 +433,69 @@ def test_auto_render_queue_notion_sync_and_content_history(tmp_path: Path) -> No
         httpd.shutdown()
         httpd.server_close()
         store.close()
+
+
+def test_instagram_story_formats_render_and_dedupe(tmp_path: Path) -> None:
+    from content.history import find_similar_posts
+
+    data_dir = tmp_path / "data"
+    store = ContentStore(data_dir / "content.db")
+    try:
+        otw = store.create_post(
+            {
+                "content_id": "STORY-OTW-TEST",
+                "post_type": "story",
+                "format": "one_to_watch",
+                "hook": "One to Watch @sample_fighter",
+                "slides": [
+                    {
+                        "kind": "story-one-to-watch",
+                        "img": "media/wraps_closeup.webp",
+                        "handle": "sample_fighter",
+                    }
+                ],
+            }
+        )
+        m_otw = render_post_package(otw, data_dir)
+        assert m_otw["slides"] == ["slide_01.png"]
+        assert m_otw["reel_cover"] is None
+        assert png_dimensions(data_dir / "packages" / "STORY-OTW-TEST" / "slide_01.png") == (1080, 1920)
+
+        rem = store.create_post(
+            {
+                "content_id": "STORY-REM-TEST",
+                "post_type": "story",
+                "format": "short_reminder",
+                "topic": "Short Reminder",
+                "hook": "Sacrificing comfort today is like planting a tree.",
+                "slides": [
+                    {
+                        "kind": "story-short-reminder",
+                        "img": "media/coach_corner.webp",
+                        "kicker": "SHORT REMINDER",
+                        "headline": "Sacrificing comfort today is like planting a tree.",
+                        "body": "You won't see the shade immediately, but one day it'll be there, protecting you when you need it most.",
+                    }
+                ],
+            }
+        )
+        m_rem = render_post_package(rem, data_dir)
+        assert m_rem["slides"] == ["slide_01.png"]
+        assert m_rem["reel_cover"] is None
+        assert png_dimensions(data_dir / "packages" / "STORY-REM-TEST" / "slide_01.png") == (1080, 1920)
+
+        # Duplicate metaphor detection catches repeated Short Reminder messages
+        dup_candidate = {
+            "hook": "Short Reminder — Tree metaphor",
+            "slides": [
+                {
+                    "kind": "story-short-reminder",
+                    "headline": "Sacrificing comfort today is like planting a tree.",
+                    "body": "You won't see the shade immediately, but one day it'll be there, protecting you when you need it most.",
+                }
+            ],
+        }
+        matches = find_similar_posts(dup_candidate, store.list_posts())
+        assert matches and matches[0]["content_id"] == "STORY-REM-TEST"
+    finally:
+        store.close()
