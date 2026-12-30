@@ -547,8 +547,17 @@ function renderSlideEditorFields(slide, idx) {
     `;
   } else if (kind === "story-one-to-watch") {
     specific = `
-      <div style="font-size:12.5px;color:var(--muted);line-height:1.45;">
-        Fixed 1080×1920 background-only template (no photo frame, no @handle). Download and drop the athlete’s photo/repost and @mention sticker directly inside Instagram Stories.
+      <div class="form-row form-row-2">
+        <div>
+          <label>Bottom Label (Reuses Same Template)</label>
+          <select data-s-idx="${idx}" data-s-field="headline">
+            <option value="ONE TO WATCH" ${(slide.headline || "ONE TO WATCH") === "ONE TO WATCH" ? "selected" : ""}>ONE TO WATCH</option>
+            <option value="COACH SPOTLIGHT" ${slide.headline === "COACH SPOTLIGHT" ? "selected" : ""}>COACH SPOTLIGHT</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:flex-end;font-size:12px;color:var(--muted);line-height:1.4;">
+          Background-only 1080×1920 template. Drop photo/repost &amp; @mention directly in Instagram Stories.
+        </div>
       </div>
     `;
   } else if (kind === "story-short-reminder") {
@@ -1064,6 +1073,16 @@ function renderDashboard() {
         <div class="kpi"><div class="mono" style="color:var(--crimson)">COACH DMs / DEMOS</div><div class="val">${state.summary.coach_dms_total || 0} / ${state.summary.demos_booked_total || 0}</div></div>
       </section>
 
+      <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:6px;padding:10px 12px;background:var(--card);border:1px solid var(--border);border-radius:14px;font-size:11.5px;">
+        <div><span class="mono" style="color:var(--crimson)">MON</span><div style="font-weight:600;">Fight IQ / Debate</div><div style="color:var(--muted);">Story: Poll</div></div>
+        <div><span class="mono" style="color:var(--muted)">TUE</span><div style="color:var(--muted);">—</div><div>Story: One to Watch</div></div>
+        <div><span class="mono" style="color:var(--crimson)">WED</span><div style="font-weight:600;">Camp / Systems</div><div style="color:var(--muted);">—</div></div>
+        <div><span class="mono" style="color:var(--muted)">THU</span><div style="color:var(--muted);">—</div><div>Story: Short Reminder</div></div>
+        <div><span class="mono" style="color:var(--crimson)">FRI</span><div style="font-weight:600;">Product / Proof</div><div style="color:var(--muted);">Story: App progress (raw)</div></div>
+        <div><span class="mono" style="color:var(--muted)">SAT</span><div style="color:var(--muted);">—</div><div>Story: Fighter / Coach</div></div>
+        <div><span class="mono" style="color:var(--muted)">SUN</span><div style="color:var(--muted);">Rest</div><div style="color:var(--muted);font-size:10.5px;">Trial Reels separate</div></div>
+      </section>
+
       <div class="workspace">
         <!-- LEFT COLUMN: Realistic Instagram Profile Grid / Stories Shelf -->
         <div class="grid-col ${state.mobilePane === "detail" ? "mobile-hidden" : ""}" style="display:flex;flex-direction:column;gap:10px;">
@@ -1362,7 +1381,7 @@ function render() {
     });
   }
 
-  async function createStoryQuick(format, hook, slide, allowRevisit = false, angle = "") {
+  async function createStoryQuick(format, hook, slide, allowRevisit = false, angle = "", daySlot = "") {
     state.busy = true; render();
     try {
       const res = await api("/api/posts", {
@@ -1371,9 +1390,9 @@ function render() {
           hook,
           post_type: "story",
           format,
-          topic: format === "one_to_watch" ? "One to Watch" : "Short Reminder",
-          commercial_lens: "craft",
-          day_slot: "Story · Manual",
+          topic: format === "one_to_watch" ? "One to Watch" : (format === "coach_spotlight" ? "Coach Spotlight" : "Short Reminder"),
+          commercial_lens: format === "coach_spotlight" ? "coach" : "craft",
+          day_slot: daySlot || (format === "one_to_watch" ? "Tuesday · ONE TO WATCH" : "Thursday · SHORT REMINDER"),
           caption: "",
           slides: [slide],
           render_now: true,
@@ -1393,7 +1412,7 @@ function render() {
         state.duplicatePrompt = {
           message: err.data.error,
           matches: err.data.similar_posts || [],
-          onConfirm: async newAngle => createStoryQuick(format, hook, slide, true, newAngle)
+          onConfirm: async newAngle => createStoryQuick(format, hook, slide, true, newAngle, daySlot)
         };
         state.activeModal = "duplicate";
         render();
@@ -1413,7 +1432,8 @@ function render() {
         `One to Watch · ${new Date().toISOString().slice(0, 10)}`,
         makeDefaultSlide("story-one-to-watch"),
         true,
-        "Reusable athlete spotlight"
+        "Reusable athlete spotlight",
+        "Tuesday · ONE TO WATCH"
       );
     });
   }
@@ -1424,7 +1444,10 @@ function render() {
       createStoryQuick(
         "short_reminder",
         "Short Reminder — New Metaphor",
-        makeDefaultSlide("story-short-reminder")
+        makeDefaultSlide("story-short-reminder"),
+        false,
+        "",
+        "Thursday · SHORT REMINDER"
       );
     });
   }
@@ -1441,7 +1464,7 @@ function render() {
             post_type: "single",
             format: "product_walkthrough",
             commercial_lens: "coach",
-            day_slot: "Friday · Coach Workspace",
+            day_slot: "Friday · Product Showcase / Real Proof",
             caption: "Built for combat coaches managing 5–20+ fighters.\n\nExplore → unlxck.com/coaches",
             slides: [makeDefaultSlide("ui-natural")],
             render_now: true

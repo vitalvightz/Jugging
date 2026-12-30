@@ -547,9 +547,10 @@ def build_story_html(slide: dict[str, Any], uploads_dir: Path | None = None) -> 
     kind = str(slide.get("kind") or "story-one-to-watch")
     logo_uri = _file_uri(resolve_asset_file("unlxck-logo.png", uploads_dir))
 
-    # 1. ONE TO WATCH — background only (no photo frame, no @handle).
-    # Built so the user can drop their own athlete photo/repost & @mention sticker in Instagram Stories.
+    # 1. ONE TO WATCH / COACH SPOTLIGHT — background only (no photo frame, no @handle).
+    # Built so the user can drop their own athlete/coach photo/repost & @mention sticker in Instagram Stories.
     if kind == "story-one-to-watch":
+        spotlight_label = _esc(str(slide.get("headline") or "").strip() or "ONE TO WATCH")
         return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -579,16 +580,16 @@ def build_story_html(slide: dict[str, Any], uploads_dir: Path | None = None) -> 
     </div>
   </div>
 
-  <!-- Open center space intentionally left completely clear for athlete photo/repost & @mention sticker -->
+  <!-- Open center space intentionally left completely clear for athlete/coach photo/repost & @mention sticker -->
 
-  <!-- Bottom ONE TO WATCH lockup with subtle chromatic glitch -->
+  <!-- Bottom lockup with subtle chromatic glitch (ONE TO WATCH / COACH SPOTLIGHT) -->
   <div style="position:absolute;bottom:245px;left:64px;right:64px;display:flex;justify-content:center;align-items:center;">
     <div style="position:relative;display:inline-block;">
       <!-- Subtle horizontal glitch slice ticks -->
       <div style="position:absolute;left:-26px;top:38%;width:34px;height:2px;background:rgba(224,53,79,0.75);"></div>
       <div style="position:absolute;right:-22px;top:64%;width:28px;height:2px;background:rgba(75,227,255,0.60);"></div>
       <div style="position:relative;font-family:'UNLXCK Sans',-apple-system,BlinkMacSystemFont,sans-serif;font-weight:700;font-size:58px;letter-spacing:0.03em;text-transform:uppercase;color:#FFFFFF;text-align:center;line-height:1;text-shadow:-2.5px 0 0 rgba(224,53,79,0.78), 2.5px 0 0 rgba(75,227,255,0.68), 0 0 22px rgba(255,255,255,0.16);">
-        ONE TO WATCH
+        {spotlight_label}
       </div>
       <!-- Faint offset slice bar -->
       <div style="position:absolute;left:18%;right:14%;top:51%;height:2px;background:rgba(3,3,4,0.85);opacity:0.7;"></div>

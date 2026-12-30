@@ -5,7 +5,7 @@
     "pinned": false,
     "format": "one_to_watch",
     "post_type": "story",
-    "day_slot": "Story · Reusable Template",
+    "day_slot": "Tuesday · ONE TO WATCH",
     "pillar": "One to Watch",
     "topic": "One to Watch",
     "commercial_lens": "craft",
@@ -31,7 +31,7 @@
     "pinned": false,
     "format": "short_reminder",
     "post_type": "story",
-    "day_slot": "Story · Short Reminder",
+    "day_slot": "Thursday · SHORT REMINDER",
     "pillar": "Short Reminder",
     "topic": "Short Reminder",
     "commercial_lens": "craft",
@@ -50,6 +50,32 @@
         "kicker": "SHORT REMINDER",
         "headline": "Sacrificing comfort today is like planting a tree.",
         "body": "You won’t see the shade immediately, but one day it’ll be there, protecting you when you need it most."
+      }
+    ]
+  },
+  {
+    "content_id": "STORY-COACH-001",
+    "grid_order": 903,
+    "pinned": false,
+    "format": "coach_spotlight",
+    "post_type": "story",
+    "day_slot": "Saturday · Fighter / Coach Feature",
+    "pillar": "Coach Spotlight",
+    "topic": "Coach Spotlight",
+    "commercial_lens": "coach",
+    "icp_value": "Reusable 1080x1920 background-only template (same ONE TO WATCH layout) for consented Coach Spotlight features.",
+    "target_audience": "Coaches, Gyms & Fight Teams",
+    "hook": "Coach Spotlight — Story Background",
+    "status": "approved",
+    "caption": "",
+    "script": "",
+    "poll_question": "",
+    "poll_options": [],
+    "slides": [
+      {
+        "kind": "story-one-to-watch",
+        "kicker": "UNLXCK YOUR POTENTIAL",
+        "headline": "COACH SPOTLIGHT"
       }
     ]
   }
