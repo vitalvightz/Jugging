@@ -24,17 +24,39 @@ from typing import Any
 from content.db import ContentStore
 from content.history import find_similar_posts
 
-# Verified December 2026 API list pricing (USD per 1M input / output tokens)
+# API list pricing (USD per 1M input / output tokens) — verify live model availability via list_available_openai_models()
 MODEL_CATALOG: dict[str, dict[str, Any]] = {
+    "gpt-6.3-astra": {"provider": "openai", "in_per_1m": 8.00, "out_per_1m": 40.00, "tier": "frontier"},
+    "gpt-6.2-sol": {"provider": "openai", "in_per_1m": 2.00, "out_per_1m": 10.00, "tier": "flagship"},
+    "gpt-6.1-terra": {"provider": "openai", "in_per_1m": 1.00, "out_per_1m": 5.00, "tier": "mid"},
+    "gpt-6-luna": {"provider": "openai", "in_per_1m": 0.10, "out_per_1m": 0.50, "tier": "budget"},
+    "gpt-5.4-mini": {"provider": "openai", "in_per_1m": 0.40, "out_per_1m": 1.60, "tier": "budget"},
+    "gpt-4.1": {"provider": "openai", "in_per_1m": 2.00, "out_per_1m": 8.00, "tier": "flagship_prev"},
+    "gpt-4.1-mini": {"provider": "openai", "in_per_1m": 0.40, "out_per_1m": 1.60, "tier": "budget_prev"},
+    "gpt-4o": {"provider": "openai", "in_per_1m": 2.50, "out_per_1m": 10.00, "tier": "legacy"},
+    "gpt-4o-mini": {"provider": "openai", "in_per_1m": 0.15, "out_per_1m": 0.60, "tier": "legacy_budget"},
     "claude-fable-5-2": {"provider": "anthropic", "in_per_1m": 8.00, "out_per_1m": 40.00, "tier": "frontier_creative"},
     "claude-opus-5-6": {"provider": "anthropic", "in_per_1m": 4.00, "out_per_1m": 20.00, "tier": "flagship"},
     "claude-sonnet-5-6": {"provider": "anthropic", "in_per_1m": 2.00, "out_per_1m": 10.00, "tier": "balanced"},
-    "gpt-6.3-astra": {"provider": "openai", "in_per_1m": 8.00, "out_per_1m": 40.00, "tier": "frontier"},
-    "gpt-6.2-sol": {"provider": "openai", "in_per_1m": 2.00, "out_per_1m": 10.00, "tier": "flagship"},
     "gemini-4-carbon": {"provider": "gemini", "in_per_1m": 4.00, "out_per_1m": 20.00, "tier": "frontier"},
     "gemini-4-neon": {"provider": "gemini", "in_per_1m": 3.00, "out_per_1m": 15.00, "tier": "flagship"},
     "gemini-helium": {"provider": "gemini", "in_per_1m": 1.50, "out_per_1m": 7.50, "tier": "balanced"},
 }
+
+
+def list_available_openai_models() -> list[str]:
+    """Query OpenAI /v1/models live to verify which model IDs are actually enabled on this API key."""
+    key = os.environ.get("OPENAI_API_KEY", "").strip()
+    if not key:
+        raise RuntimeError("OPENAI_API_KEY is not set.")
+    req = urllib.request.Request(
+        "https://api.openai.com/v1/models",
+        headers={"Authorization": f"Bearer {key}", "Accept": "application/json"},
+        method="GET",
+    )
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    return sorted({str(m.get("id") or "") for m in (data.get("data") or []) if m.get("id")})
 
 ALLOWED_SLIDE_KINDS = {
     "hud-photo-minimal",
@@ -99,24 +121,24 @@ def resolve_provider_and_model(
             chosen_provider = "gemini"
 
     if not chosen_provider:
-        if os.environ.get("ANTHROPIC_API_KEY"):
-            chosen_provider = "anthropic"
-        elif os.environ.get("OPENAI_API_KEY"):
+        if os.environ.get("OPENAI_API_KEY"):
             chosen_provider = "openai"
+        elif os.environ.get("ANTHROPIC_API_KEY"):
+            chosen_provider = "anthropic"
         elif os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"):
             chosen_provider = "gemini"
         else:
             raise RuntimeError(
-                "No LLM API key configured. Set ANTHROPIC_API_KEY, OPENAI_API_KEY, or GEMINI_API_KEY."
+                "No LLM API key configured. Set OPENAI_API_KEY (recommended), ANTHROPIC_API_KEY, or GEMINI_API_KEY."
             )
 
     if not chosen_model:
         defaults = {
+            "openai": "gpt-6.2-sol",
             "anthropic": "claude-opus-5-6",
-            "openai": "gpt-6.3-astra",
             "gemini": "gemini-4-carbon",
         }
-        chosen_model = defaults.get(chosen_provider, "claude-opus-5-6")
+        chosen_model = defaults.get(chosen_provider, "gpt-6.2-sol")
 
     return chosen_provider, chosen_model
 
@@ -451,20 +473,49 @@ def generate_week(
     ctx = _build_dynamic_context(store)
     snippets, search_count = _adaptive_research(research_queries or [])
 
+    required_slots: list[dict[str, str]] = [
+        {
+            "slot": "Monday · Fight IQ / Corner Debate",
+            "post_type_hint": "single or reel",
+            "notes": "Include companion Story interactive poll in poll_question + poll_options (never inside caption).",
+        },
+        {
+            "slot": "Wednesday · Camp Architecture / Coaching Systems",
+            "post_type_hint": "carousel",
+            "notes": "May rotate across Camp Architecture, Coaching Capacity, Combat Science, Gym Culture, or Storytelling.",
+        },
+        {
+            "slot": "Friday · Product Showcase / Real Proof",
+            "post_type_hint": "carousel or reel",
+            "notes": "Real UNLXCK capability or brand storytelling. Keep Friday app-progress Story natural (no graphic template — put a 1-line raw BTS Story idea in poll_question if helpful).",
+        },
+    ]
+    if include_story:
+        required_slots.extend(
+            [
+                {
+                    "slot": "Tuesday · Story (ONE TO WATCH)",
+                    "post_type_hint": "story",
+                    "notes": "Use kind='story-one-to-watch' with headline='ONE TO WATCH' (background-only 9:16 template; founder drops fighter repost & @mention in Instagram).",
+                },
+                {
+                    "slot": "Thursday · Story (SHORT REMINDER)",
+                    "post_type_hint": "story",
+                    "notes": "Use kind='story-short-reminder' with a sharp original metaphor/analogy or sport-specific mindset reflection (no clichés).",
+                },
+                {
+                    "slot": "Saturday · Story (Fighter / Coach Feature)",
+                    "post_type_hint": "story",
+                    "notes": "Use kind='story-one-to-watch' with headline='COACH SPOTLIGHT' (or 'ONE TO WATCH') for weekend feature. Sunday is Rest.",
+                },
+            ]
+        )
+
     user_prompt = json.dumps(
         {
-            "task": "Generate next week's UNLXCK content slate following CONTENT OS schedule with creative variety.",
+            "task": "Generate the complete CONTENT OS weekly schedule (Mon–Sat; Sunday Rest; Trial Reels strictly separate) with creative variety across the 9 pillars.",
             "week_key": wk,
-            "required_slots": [
-                {"slot": "Monday · Fight IQ / Corner Debate", "post_type_hint": "single or reel"},
-                {"slot": "Wednesday · Camp Architecture / Coaching Systems", "post_type_hint": "carousel"},
-                {"slot": "Friday · Product Showcase / Brand Storytelling", "post_type_hint": "carousel or reel"},
-            ]
-            + (
-                [{"slot": "Thursday · Story (Short Reminder / Reflection)", "post_type_hint": "story"}]
-                if include_story
-                else []
-            ),
+            "required_slots": required_slots,
             "output_schema": {
                 "posts": [
                     {
