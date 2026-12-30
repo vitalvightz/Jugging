@@ -209,9 +209,9 @@ class Sourcer:
                                   {"property": "Verified Profile URL", "url": {"contains": handle}})
         return any((sync.outreach_handle(p["properties"]) or "").lower() == handle for p in pages)
 
-    def write_web(self, row):
-        # Refresh both CRMs before creating a page. No update or send path.
-        current = Known(self.notion, self.config, self.db, self.clock().date())
+    def write_web(self, row, known=None):
+        # Reuse a caller-supplied refreshed Known index per write batch; otherwise refresh live.
+        current = known if known is not None else Known(self.notion, self.config, self.db, self.clock().date())
         if (row.get("handle") in current.handles or research.norm(row["name"]) in current.names
                 or identities(row) & current.contacts):
             return None
@@ -248,7 +248,12 @@ class Sourcer:
             props["Draft DM"] = rich(row["draft"])
         if row.get("sport") in self.config["coach"]["sports"]:
             props["Sport"] = {"select": {"name": row["sport"]}}
-        return self.create("coaches", props)["id"]
+        page_id = self.create("coaches", props)["id"]
+        if row.get("handle"):
+            current.handles[row["handle"]] = "written this run"
+        current.names.add(research.norm(row["name"]))
+        current.contacts.update(identities(row))
+        return page_id
 
     def write(self, kind, p, evidence, profile):
         if kind == "coach" and self.db.execute(

@@ -45,6 +45,7 @@ class Runner:
         self.zone = ZoneInfo(config.get("timezone", "Europe/London"))
         self.shared = config["paths"]["shared"]
         self.ig_checks = 0
+        self._suppression_refreshed_at = None
         history.setup(db)
 
     # --- account safety ---------------------------------------------------------
@@ -80,8 +81,12 @@ class Runner:
         return "skip"
 
     # --- queue ------------------------------------------------------------------
-    def refresh_suppression(self):
+    def refresh_suppression(self, force=False):
         now = self.clock()
+        ttl = self.config.get("suppression_ttl_seconds", 900)
+        if not force and self._suppression_refreshed_at is not None and ttl > 0:
+            if (now - self._suppression_refreshed_at).total_seconds() < ttl:
+                return
         with journal.tx(self.db):
             self.db.execute("DELETE FROM suppression WHERE source='notion_stage'")
         for source, (field, stages) in TERMINAL.items():
@@ -95,6 +100,7 @@ class Runner:
                     pass
                 for key in keys:
                     journal.suppress(self.db, key, f"{source} stage {stage}", "notion_stage", now)
+        self._suppression_refreshed_at = now
 
     def candidates(self, campaign):
         now, rows, seen = self.clock(), [], {}
@@ -147,6 +153,16 @@ class Runner:
 
     def try_send(self, campaign, item):
         pid, now = norm_page(item["id"]), self.clock()
+        # Check local history/journal blocks using the queued snapshot before burning a live GET.
+        try:
+            pre_step, pre_handle, _ = campaign.eligible(item, now, self.config)
+        except Skip as why:
+            self.log(f"skip {campaign.name} {pid}: {why}")
+            return "skip"
+        pre_reason = self.blocked(campaign, pid, pre_handle, pre_step)
+        if pre_reason:
+            self.log(f"skip {campaign.name} @{pre_handle} step {pre_step}: {pre_reason}")
+            return "skip"
         try:
             fresh = self.notion.get(pid)
             step, handle, text = campaign.eligible(fresh, now, self.config)
