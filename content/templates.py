@@ -581,14 +581,10 @@ def build_story_html(slide: dict[str, Any], uploads_dir: Path | None = None) -> 
 
   <!-- Open center space intentionally left completely clear for athlete photo/repost & @mention sticker -->
 
-  <!-- Bottom ONE TO WATCH lockup -->
-  <div style="position:absolute;bottom:195px;left:64px;right:64px;display:flex;flex-direction:column;align-items:center;gap:20px;">
-    <div style="width:88px;height:3px;background:#E0354F;opacity:0.9;"></div>
-    <div class="din-head" style="font-size:78px;letter-spacing:0.06em;color:#FFFFFF;text-align:center;">
+  <!-- Bottom ONE TO WATCH lockup matching reference -->
+  <div style="position:absolute;bottom:245px;left:64px;right:64px;display:flex;justify-content:center;">
+    <div style="font-family:'UNLXCK Sans',-apple-system,BlinkMacSystemFont,sans-serif;font-weight:700;font-size:58px;letter-spacing:0.03em;text-transform:uppercase;color:#FFFFFF;text-align:center;line-height:1;">
       ONE TO WATCH
-    </div>
-    <div class="mono" style="font-size:19px;letter-spacing:0.24em;color:rgba(138,144,158,0.68);text-transform:uppercase;">
-      @UNLXCKPERFORMANCE
     </div>
   </div>
 </body>
