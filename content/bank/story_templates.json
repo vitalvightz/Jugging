@@ -9,10 +9,10 @@
     "pillar": "One to Watch",
     "topic": "One to Watch",
     "commercial_lens": "craft",
-    "icp_value": "Spotlight promising fighters using the fixed static black UNLXCK template.",
+    "icp_value": "Reusable 1080x1920 black Story background for athlete reposts and @mentions inside Instagram Stories.",
     "target_audience": "Fighters & Coaches",
-    "hook": "One to Watch — Reusable Template",
-    "status": "draft",
+    "hook": "One to Watch — Story Background",
+    "status": "approved",
     "caption": "",
     "script": "",
     "poll_question": "",
@@ -20,8 +20,6 @@
     "slides": [
       {
         "kind": "story-one-to-watch",
-        "img": "",
-        "handle": "@username",
         "kicker": "UNLXCK YOUR POTENTIAL",
         "headline": "ONE TO WATCH"
       }

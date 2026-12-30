@@ -547,17 +547,9 @@ function renderSlideEditorFields(slide, idx) {
     `;
   } else if (kind === "story-one-to-watch") {
     specific = `
-      <div class="form-row form-row-2">
-        <div>
-          <label>Athlete Photo</label>
-          <select data-s-idx="${idx}" data-s-field="img">
-            <option value="" ${!slide.img ? "selected" : ""}>— Upload or pick athlete photo —</option>
-            ${imgOpts}
-          </select>
-        </div>
-        <div><label>Instagram Username</label><input data-s-idx="${idx}" data-s-field="handle" value="${esc(slide.handle || "")}" placeholder="@athletehandle" /></div>
+      <div style="font-size:12.5px;color:var(--muted);line-height:1.45;">
+        Fixed 1080×1920 background-only template (no photo frame, no @handle). Download and drop the athlete’s photo/repost and @mention sticker directly inside Instagram Stories.
       </div>
-      <div style="font-size:11.5px;color:var(--muted);">Static 1080×1920 black template: only the athlete photo and @username change.</div>
     `;
   } else if (kind === "story-short-reminder") {
     specific = `
@@ -1214,7 +1206,7 @@ function makeDefaultSlide(kind) {
     return { kind, kicker: "CAMP ARCHITECTURE", headline: "GPP → SPP → TAPER", sub: "Volume peaks early. Sharpness peaks on fight night." };
   }
   if (kind === "story-one-to-watch") {
-    return { kind, img: "", handle: "@username", kicker: "UNLXCK YOUR POTENTIAL", headline: "ONE TO WATCH" };
+    return { kind, kicker: "UNLXCK YOUR POTENTIAL", headline: "ONE TO WATCH" };
   }
   if (kind === "story-short-reminder") {
     return {

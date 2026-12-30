@@ -547,72 +547,60 @@ def build_story_html(slide: dict[str, Any], uploads_dir: Path | None = None) -> 
     kind = str(slide.get("kind") or "story-one-to-watch")
     logo_uri = _file_uri(resolve_asset_file("unlxck-logo.png", uploads_dir))
 
-    # 1. ONE TO WATCH — strictly static black template matching IMG_6834.png
+    # 1. ONE TO WATCH — background only (no photo frame, no @handle).
+    # Built so the user can drop their own athlete photo/repost & @mention sticker in Instagram Stories.
     if kind == "story-one-to-watch":
-        raw_img = str(slide.get("img") or "").strip()
-        raw_handle = str(slide.get("handle") or slide.get("headline") or "").strip().lstrip("@")
-        handle_text = f"@{_esc(raw_handle)}" if raw_handle else "@username"
-
-        if raw_img:
-            img_uri = _file_uri(resolve_asset_file(raw_img, uploads_dir))
-            photo_html = (
-                f'<img src="{img_uri}" alt="" '
-                f'style="width:100%;height:100%;object-fit:cover;object-position:top center;display:block;" />'
-            )
-        else:
-            photo_html = (
-                '<div style="width:100%;height:100%;display:flex;flex-direction:column;'
-                'align-items:center;justify-content:center;gap:18px;background:#111318;color:#6B707C;">'
-                '<span class="mono" style="font-size:28px;letter-spacing:0.14em;">UPLOAD ATHLETE PHOTO</span>'
-                '</div>'
-            )
-
         return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <style>{_base_css()}</style>
 </head>
-<body style="width:1080px;height:1920px;background:#000000;position:relative;overflow:hidden;">
-  <div style="position:absolute;top:245px;left:66px;right:66px;text-align:center;font-family:'UNLXCK Sans',sans-serif;font-weight:700;font-size:24px;letter-spacing:0.08em;text-transform:uppercase;color:#52555C;">
-    UNLXCK YOUR POTENTIAL
+<body style="width:1080px;height:1920px;background:#030304;position:relative;overflow:hidden;">
+  <!-- Ultra-subtle ambient obsidian depth & edge micro-grid (center stays pure dark for reposts) -->
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse 75% 42% at 50% 0%, rgba(224,53,79,0.09) 0%, transparent 65%), radial-gradient(ellipse 70% 35% at 50% 100%, rgba(255,255,255,0.045) 0%, transparent 68%);"></div>
+  <div class="bg-grid-hud" style="position:absolute;inset:0;opacity:0.28;-webkit-mask-image:radial-gradient(ellipse 80% 72% at 50% 50%, transparent 38%, black 100%);mask-image:radial-gradient(ellipse 80% 72% at 50% 50%, transparent 38%, black 100%);"></div>
+
+  <!-- Subtle 1px HUD corner brackets -->
+  <div style="position:absolute;top:110px;left:64px;width:36px;height:36px;border-top:2px solid rgba(224,53,79,0.75);border-left:2px solid rgba(224,53,79,0.75);"></div>
+  <div style="position:absolute;top:110px;right:64px;width:36px;height:36px;border-top:2px solid rgba(255,255,255,0.20);border-right:2px solid rgba(255,255,255,0.20);"></div>
+  <div style="position:absolute;bottom:110px;left:64px;width:36px;height:36px;border-bottom:2px solid rgba(255,255,255,0.20);border-left:2px solid rgba(255,255,255,0.20);"></div>
+  <div style="position:absolute;bottom:110px;right:64px;width:36px;height:36px;border-bottom:2px solid rgba(224,53,79,0.75);border-right:2px solid rgba(224,53,79,0.75);"></div>
+
+  <!-- Subtle side registration ticks -->
+  <div style="position:absolute;left:64px;top:50%;transform:translateY(-50%);width:14px;height:2px;background:rgba(255,255,255,0.16);"></div>
+  <div style="position:absolute;right:64px;top:50%;transform:translateY(-50%);width:14px;height:2px;background:rgba(255,255,255,0.16);"></div>
+
+  <!-- Top UNLXCK logo mark + subtle tagline -->
+  <div style="position:absolute;top:175px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:18px;">
+    <img src="{logo_uri}" alt="" style="width:58px;height:58px;border-radius:10px;opacity:0.92;box-shadow:0 0 0 1px rgba(255,255,255,0.12);" />
+    <div class="mono" style="font-size:21px;letter-spacing:0.24em;text-transform:uppercase;color:rgba(245,246,248,0.38);">
+      UNLXCK YOUR POTENTIAL
+    </div>
   </div>
 
-  <div style="position:absolute;top:418px;left:66px;width:948px;height:948px;overflow:hidden;background:#0C0D10;">
-    {photo_html}
-  </div>
+  <!-- Open center space intentionally left completely clear for athlete photo/repost & @mention sticker -->
 
-  <div style="position:absolute;top:1412px;left:66px;right:66px;font-family:'UNLXCK Sans',sans-serif;font-weight:700;font-size:38px;letter-spacing:-0.01em;color:#F5F6F8;">
-    {handle_text}
-  </div>
-
-  <div style="position:absolute;bottom:238px;left:66px;right:66px;text-align:center;font-family:'UNLXCK DIN','Arial Narrow',sans-serif;font-weight:800;font-size:74px;letter-spacing:0.03em;text-transform:uppercase;color:#FFFFFF;line-height:1;">
-    ONE TO WATCH
+  <!-- Bottom ONE TO WATCH lockup -->
+  <div style="position:absolute;bottom:195px;left:64px;right:64px;display:flex;flex-direction:column;align-items:center;gap:20px;">
+    <div style="width:88px;height:3px;background:#E0354F;opacity:0.9;"></div>
+    <div class="din-head" style="font-size:78px;letter-spacing:0.06em;color:#FFFFFF;text-align:center;">
+      ONE TO WATCH
+    </div>
+    <div class="mono" style="font-size:19px;letter-spacing:0.24em;color:rgba(138,144,158,0.68);text-transform:uppercase;">
+      @UNLXCKPERFORMANCE
+    </div>
   </div>
 </body>
 </html>
 """
 
-    # 2. SHORT REMINDER — cinematic combat background + crisp high-contrast white highlight blocks matching IMG_6835.png
+    # 2. SHORT REMINDER — redesigned in UNLXCK's Corner Telemetry brand aesthetic
     bg_img = str(slide.get("img") or "media/coach_corner.webp").strip()
     img_uri = _file_uri(resolve_asset_file(bg_img, uploads_dir))
     heading = _esc(slide.get("kicker") or "SHORT REMINDER")
     opening = _esc(slide.get("headline") or "").replace("\n", "<br />")
     body = _esc(slide.get("body") or slide.get("sub") or "").replace("\n", "<br />")
-
-    def _pill_block(text_html: str) -> str:
-        if not text_html.strip():
-            return ""
-        return (
-            '<div style="text-align:center;max-width:860px;">'
-            '<span style="display:inline;background:rgba(245,246,248,0.96);color:#090A0C;'
-            'font-family:\'UNLXCK Sans\',-apple-system,sans-serif;font-weight:700;font-size:48px;'
-            'line-height:1.44;padding:10px 26px;border-radius:18px;'
-            '-webkit-box-decoration-break:clone;box-decoration-break:clone;">'
-            f'{text_html}'
-            '</span>'
-            '</div>'
-        )
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -621,32 +609,53 @@ def build_story_html(slide: dict[str, Any], uploads_dir: Path | None = None) -> 
   <style>{_base_css()}</style>
 </head>
 <body style="width:1080px;height:1920px;background:#050506;position:relative;overflow:hidden;">
-  <img src="{img_uri}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;" />
-  <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 44%, rgba(5,5,6,0.18) 0%, rgba(5,5,6,0.68) 72%, rgba(5,5,6,0.90) 100%);"></div>
-  <div style="position:absolute;inset:0;background:linear-gradient(to bottom, rgba(5,5,6,0.72) 0%, rgba(5,5,6,0.10) 28%, rgba(5,5,6,0.18) 70%, rgba(5,5,6,0.88) 100%);"></div>
+  <!-- Cinematic combat photography backdrop -->
+  <img src="{img_uri}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;filter:contrast(1.08) saturate(0.82) brightness(0.72);" />
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse 85% 60% at 50% 48%, rgba(5,5,6,0.22) 0%, rgba(5,5,6,0.78) 72%, rgba(5,5,6,0.95) 100%);"></div>
+  <div style="position:absolute;inset:0;background:linear-gradient(to bottom, rgba(5,5,6,0.88) 0%, rgba(5,5,6,0.28) 26%, rgba(5,5,6,0.48) 62%, rgba(5,5,6,0.95) 100%);"></div>
+  <div class="bg-grid-hud" style="position:absolute;inset:0;opacity:0.20;"></div>
 
-  <div style="position:relative;z-index:10;width:100%;height:100%;padding:130px 72px 150px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">
-    <div style="width:100%;display:flex;align-items:center;justify-content:space-between;opacity:0.9;">
-      <span class="mono" style="font-size:22px;letter-spacing:0.18em;color:rgba(245,246,248,0.68);">UNLXCK // STORY</span>
-      <img src="{logo_uri}" alt="" style="width:48px;height:48px;border-radius:8px;" />
+  <!-- 1px HUD corner brackets -->
+  <div style="position:absolute;top:110px;left:64px;width:36px;height:36px;border-top:2px solid rgba(224,53,79,0.92);border-left:2px solid rgba(224,53,79,0.92);"></div>
+  <div style="position:absolute;top:110px;right:64px;width:36px;height:36px;border-top:2px solid rgba(255,255,255,0.28);border-right:2px solid rgba(255,255,255,0.28);"></div>
+  <div style="position:absolute;bottom:110px;left:64px;width:36px;height:36px;border-bottom:2px solid rgba(255,255,255,0.28);border-left:2px solid rgba(255,255,255,0.28);"></div>
+  <div style="position:absolute;bottom:110px;right:64px;width:36px;height:36px;border-bottom:2px solid rgba(224,53,79,0.92);border-right:2px solid rgba(224,53,79,0.92);"></div>
+
+  <!-- Safe-zone editorial layout -->
+  <div style="position:relative;z-index:10;width:100%;height:100%;padding:160px 84px 160px;display:flex;flex-direction:column;justify-content:space-between;">
+    <!-- Top brand bar -->
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <span style="display:inline-block;width:10px;height:10px;border-radius:999px;background:#E0354F;"></span>
+        <span class="mono" style="font-size:24px;letter-spacing:0.20em;text-transform:uppercase;color:#F5F6F8;">{heading}</span>
+      </div>
+      <img src="{logo_uri}" alt="" style="width:52px;height:52px;border-radius:10px;box-shadow:0 0 0 1px rgba(255,255,255,0.14);" />
     </div>
 
-    <div style="display:flex;flex-direction:column;align-items:center;gap:56px;width:100%;margin-top:-120px;">
-      <div class="din-head" style="background:rgba(5,5,6,0.84);color:#F5F6F8;border:1px solid rgba(255,255,255,0.14);border-radius:20px;padding:18px 46px;font-size:66px;letter-spacing:0.04em;box-shadow:0 18px 50px rgba(0,0,0,0.55);">
-        {heading}
+    <!-- Center editorial message -->
+    <div style="display:flex;flex-direction:column;gap:40px;max-width:912px;">
+      <div style="display:flex;flex-direction:column;gap:28px;">
+        <div style="width:84px;height:5px;background:#E0354F;"></div>
+        <h1 class="din-head" style="font-size:84px;line-height:0.98;letter-spacing:0.015em;color:#F5F6F8;text-transform:uppercase;text-shadow:0 8px 34px rgba(0,0,0,0.75);">
+          {opening}
+        </h1>
       </div>
 
-      <div style="display:flex;flex-direction:column;align-items:center;gap:42px;width:100%;">
-        {_pill_block(opening)}
-        {_pill_block(body)}
+      <div style="border-left:4px solid rgba(224,53,79,0.88);padding:24px 30px;background:rgba(12,13,17,0.74);border-top:1px solid rgba(255,255,255,0.08);border-right:1px solid rgba(255,255,255,0.08);border-bottom:1px solid rgba(255,255,255,0.08);backdrop-filter:blur(8px);">
+        <p style="font-family:'UNLXCK Sans',sans-serif;font-weight:500;font-size:40px;line-height:1.42;color:rgba(245,246,248,0.92);">
+          {body}
+        </p>
       </div>
     </div>
 
-    <div class="mono" style="font-size:22px;letter-spacing:0.18em;color:rgba(245,246,248,0.52);">
-      @UNLXCKPERFORMANCE
+    <!-- Bottom telemetry footer -->
+    <div style="border-top:1px solid rgba(255,255,255,0.16);padding-top:24px;display:flex;align-items:center;justify-content:space-between;">
+      <span class="mono" style="font-size:21px;letter-spacing:0.18em;color:#8A909E;">@UNLXCKPERFORMANCE</span>
+      <span class="mono" style="font-size:21px;letter-spacing:0.18em;color:#E0354F;">UNLXCK.COM</span>
     </div>
   </div>
 </body>
 </html>
 """
+
 
