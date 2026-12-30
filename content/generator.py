@@ -568,6 +568,46 @@ def generate_week(
     existing_posts = store.list_posts()
     created: list[dict[str, Any]] = []
     warnings: list[str] = []
+    used_candidate_urls: set[str] = set()
+
+    def _suggest_media_for_post(post_obj: dict[str, Any]) -> list[dict[str, Any]]:
+        slides = post_obj.get("slides") or []
+        needs_photo = any(
+            str(s.get("kind") or "") in ("hud-photo-minimal", "story-short-reminder")
+            for s in slides
+        )
+        if not needs_photo:
+            return []
+        raw_q = str(
+            post_obj.get("media_request")
+            or f"{post_obj.get('pillar') or 'boxing'} {post_obj.get('topic') or 'gym'} dark moody photography"
+        ).strip()
+        q = re.sub(r"\([^)]*\)", "", raw_q)
+        q = re.sub(r"^(phone upload|upload|import|swap)\s*:\s*", "", q, flags=re.I).strip()[:120]
+        if not q:
+            return []
+        try:
+            from content.media_discovery import discover_external_images
+
+            # Reuse existing external image discovery (Pinterest first, then open web/stock)
+            disc = discover_external_images(q, source="pinterest", limit=6)
+            items = list(disc.get("results") or [])
+            if len(items) < 2:
+                disc2 = discover_external_images(q, source="all", limit=6)
+                items.extend(disc2.get("results") or [])
+        except Exception:
+            return []
+
+        picked: list[dict[str, Any]] = []
+        for it in items:
+            u = str(it.get("image_url") or "")
+            if not u or u in used_candidate_urls:
+                continue
+            used_candidate_urls.add(u)
+            picked.append(it)
+            if len(picked) >= 3:
+                break
+        return picked
 
     for idx, rp in enumerate(raw_posts, start=1):
         clean = _sanitize_generated_post(rp, active_filenames)
@@ -576,6 +616,17 @@ def generate_week(
         cid = f"GEN-{wk.replace('-', '')}-{day_tag}-{secrets.token_hex(2).upper()}"
         clean["content_id"] = cid
         clean["week_key"] = wk
+
+        # Attach visually distinct external photo suggestions for image-based posts
+        if llm_caller is None:
+            cands = _suggest_media_for_post(clean)
+            if cands:
+                clean["media_candidates"] = cands
+                # If no explicit media_request was written, prompt the founder to pick one of the distinct candidates
+                if not clean.get("media_request"):
+                    clean["media_request"] = (
+                        f"Pick one of {len(cands)} suggested authentic photos (rights flagged review_required) to replace ringside.webp."
+                    )
 
         matches = find_similar_posts(clean, existing_posts)
         if matches:

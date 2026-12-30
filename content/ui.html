@@ -734,6 +734,26 @@ function renderInspectorBody(post) {
           </div>
         </div>
         ${post.media_request ? `<div style="font-size:12px;color:#FBBF24;background:rgba(229,169,60,0.08);border:1px solid rgba(229,169,60,0.28);padding:8px 10px;border-radius:8px;"><strong>Media Brief:</strong> ${esc(post.media_request)}</div>` : ""}
+        ${(post.media_candidates || []).length > 0 ? `
+          <div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.02);border:1px solid var(--border);display:flex;flex-direction:column;gap:8px;">
+            <div class="mono" style="font-size:10px;color:var(--crimson);">SUGGESTED AUTHENTIC PHOTOS (${post.media_candidates.length}) · DISTINCT FROM OTHER POSTS · VERIFY RIGHTS</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;">
+              ${post.media_candidates.map((mc, mi) => `
+                <div style="border:1px solid var(--border);border-radius:8px;background:#0F1115;overflow:hidden;display:flex;flex-direction:column;">
+                  <div style="aspect-ratio:4/5;background:#060709;position:relative;overflow:hidden;">
+                    <img src="${esc(mc.image_url)}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;" />
+                    <span class="mono" style="position:absolute;top:4px;left:4px;font-size:8.5px;padding:2px 5px;border-radius:4px;background:rgba(229,169,60,0.22);color:#FBBF24;border:1px solid rgba(229,169,60,0.45);">${esc((mc.rights_status || "review_required").replace("_", " ").toUpperCase())}</span>
+                  </div>
+                  <div style="padding:6px;display:flex;flex-direction:column;gap:4px;font-size:10px;">
+                    <div class="mono" style="color:var(--muted);">${esc(mc.source_type || "web")}</div>
+                    ${mc.source_url ? `<a href="${esc(mc.source_url)}" target="_blank" rel="noopener" style="color:#60A5FA;text-decoration:none;">Source ↗</a>` : ""}
+                    <button type="button" class="btn btn-primary" data-import-candidate="${mi}" style="padding:4px 6px;font-size:10px;">Import &amp; Use</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        ` : ""}
 
         <div style="display:flex;align-items:center;justify-content:space-between;padding-top:4px;">
           <span class="mono">SLIDES (${post.slides.length})</span>
@@ -1642,6 +1662,40 @@ function render() {
         } else {
           showToast(`Saved to Library (${res.asset.rights_status})`);
         }
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        state.busy = false; render();
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-import-candidate]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      if (!post) return;
+      const item = (post.media_candidates || [])[Number(btn.dataset.importCandidate)];
+      if (!item) return;
+      state.busy = true; render();
+      try {
+        const res = await api("/api/media/import-url", {
+          method: "POST",
+          json: {
+            url: item.image_url,
+            source_url: item.source_url,
+            source_type: item.source_type,
+            label: item.title,
+            license_note: item.license_note,
+            rights_status: item.rights_status || "review_required",
+            category: item.category || "photo_scene"
+          }
+        });
+        await loadMedia();
+        const cur = collectEditedSlides(post.slides);
+        const targetIdx = cur.findIndex(s => s.kind === "hud-photo-minimal" || s.kind === "story-short-reminder");
+        const idx = targetIdx >= 0 ? targetIdx : 0;
+        if (cur[idx]) cur[idx].img = res.asset.filename;
+        post.slides = cur;
+        showToast(`Imported to Library & assigned to Slide ${idx + 1} (${res.asset.rights_status}) — click Save & Regenerate`);
       } catch (err) {
         showToast(err.message);
       } finally {

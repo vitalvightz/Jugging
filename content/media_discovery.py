@@ -245,11 +245,24 @@ def discover_external_images(
     if src in ("all", "wikimedia") or (not results and src in ("web", "pinterest")):
         _run("wikimedia", lambda: search_wikimedia(q, limit=min(6, limit)))
 
-    # Deduplicate by image_url while preserving order
+    # Deduplicate by image_url while skipping watermarked stock/crawler redirects
+    blocked_hosts = (
+        "istockphoto.",
+        "shutterstock.",
+        "gettyimages.",
+        "alamy.",
+        "dreamstime.",
+        "123rf.",
+        "ftcdn.",
+        "lookaside.instagram.",
+    )
     seen: set[str] = set()
     deduped: list[dict[str, Any]] = []
     for item in results:
         u = item.get("image_url") or ""
+        host = (urllib.parse.urlparse(u).hostname or "").lower()
+        if any(b in host for b in blocked_hosts):
+            continue
         if u and u not in seen:
             seen.add(u)
             deduped.append(item)

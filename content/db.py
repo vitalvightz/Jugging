@@ -188,6 +188,7 @@ MIGRATION_COLUMNS: tuple[tuple[str, str], ...] = (
     ("objective", "TEXT NOT NULL DEFAULT ''"),
     ("media_request", "TEXT NOT NULL DEFAULT ''"),
     ("research_sources", "TEXT NOT NULL DEFAULT ''"),
+    ("media_candidates", "TEXT NOT NULL DEFAULT '[]'"),
 )
 
 
@@ -230,6 +231,14 @@ class ContentStore:
         d["similarity_override"] = bool(d.get("similarity_override", 0))
         d["slides"] = json.loads(d.pop("slides_json") or "[]")
         d["poll_options"] = json.loads(d.pop("poll_options_json") or "[]")
+        raw_mc = d.get("media_candidates")
+        if isinstance(raw_mc, str):
+            try:
+                d["media_candidates"] = json.loads(raw_mc) if raw_mc.strip() else []
+            except json.JSONDecodeError:
+                d["media_candidates"] = []
+        elif raw_mc is None:
+            d["media_candidates"] = []
         # Computed experiment rates (never coerce missing values to 0)
         d["follows_per_1k_views_24h"] = _rate_per_1k(d["follows_24h"], d["views_24h"])
         d["shares_per_1k_reach_24h"] = _rate_per_1k(d["shares_24h"], d["reach_24h"])
@@ -318,6 +327,9 @@ class ContentStore:
                     str(raw.get("objective") or ""),
                     str(raw.get("media_request") or ""),
                     str(raw.get("research_sources") or ""),
+                    json.dumps(raw.get("media_candidates") or [], ensure_ascii=False)
+                    if isinstance(raw.get("media_candidates"), list)
+                    else str(raw.get("media_candidates") or "[]"),
                     now,
                     now,
                 )
@@ -329,9 +341,9 @@ class ContentStore:
                         hook, status, slides_json, script, caption,
                         poll_question, poll_options_json,
                         topic, angle, revisit_of, similarity_override,
-                        week_key, objective, media_request, research_sources,
+                        week_key, objective, media_request, research_sources, media_candidates,
                         created_at, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(content_id) DO UPDATE SET
                         grid_order=excluded.grid_order,
                         pinned=excluded.pinned,
@@ -357,6 +369,7 @@ class ContentStore:
                         objective=excluded.objective,
                         media_request=excluded.media_request,
                         research_sources=excluded.research_sources,
+                        media_candidates=excluded.media_candidates,
                         updated_at=excluded.updated_at
                     """,
                     params,
@@ -460,6 +473,10 @@ class ContentStore:
             if "poll_options" in patch and isinstance(patch["poll_options"], list):
                 fields.append("poll_options_json = ?")
                 values.append(json.dumps(patch["poll_options"], ensure_ascii=False))
+
+            if "media_candidates" in patch and isinstance(patch["media_candidates"], list):
+                fields.append("media_candidates = ?")
+                values.append(json.dumps(patch["media_candidates"], ensure_ascii=False))
 
             if fields:
                 fields.append("updated_at = ?")
