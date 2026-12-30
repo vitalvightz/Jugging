@@ -562,39 +562,36 @@ def build_story_html(slide: dict[str, Any], uploads_dir: Path | None = None) -> 
   <div style="position:absolute;inset:0;background:radial-gradient(ellipse 75% 42% at 50% 0%, rgba(224,53,79,0.09) 0%, transparent 65%), radial-gradient(ellipse 70% 35% at 50% 100%, rgba(255,255,255,0.045) 0%, transparent 68%);"></div>
   <div class="bg-grid-hud" style="position:absolute;inset:0;opacity:0.28;-webkit-mask-image:radial-gradient(ellipse 80% 72% at 50% 50%, transparent 38%, black 100%);mask-image:radial-gradient(ellipse 80% 72% at 50% 50%, transparent 38%, black 100%);"></div>
 
-  <!-- Subtle 1px HUD corner brackets -->
-  <div style="position:absolute;top:110px;left:64px;width:36px;height:36px;border-top:2px solid rgba(224,53,79,0.75);border-left:2px solid rgba(224,53,79,0.75);"></div>
-  <div style="position:absolute;top:110px;right:64px;width:36px;height:36px;border-top:2px solid rgba(255,255,255,0.20);border-right:2px solid rgba(255,255,255,0.20);"></div>
-  <div style="position:absolute;bottom:110px;left:64px;width:36px;height:36px;border-bottom:2px solid rgba(255,255,255,0.20);border-left:2px solid rgba(255,255,255,0.20);"></div>
-  <div style="position:absolute;bottom:110px;right:64px;width:36px;height:36px;border-bottom:2px solid rgba(224,53,79,0.75);border-right:2px solid rgba(224,53,79,0.75);"></div>
+  <!-- Subtle 1px HUD corner brackets (positioned inside Instagram Story visible frame) -->
+  <div style="position:absolute;top:210px;left:64px;width:32px;height:32px;border-top:1.5px solid rgba(224,53,79,0.68);border-left:1.5px solid rgba(224,53,79,0.68);"></div>
+  <div style="position:absolute;top:210px;right:64px;width:32px;height:32px;border-top:1.5px solid rgba(255,255,255,0.18);border-right:1.5px solid rgba(255,255,255,0.18);"></div>
+  <div style="position:absolute;bottom:140px;left:64px;width:32px;height:32px;border-bottom:1.5px solid rgba(255,255,255,0.18);border-left:1.5px solid rgba(255,255,255,0.18);"></div>
+  <div style="position:absolute;bottom:140px;right:64px;width:32px;height:32px;border-bottom:1.5px solid rgba(224,53,79,0.68);border-right:1.5px solid rgba(224,53,79,0.68);"></div>
 
   <!-- Subtle side registration ticks -->
-  <div style="position:absolute;left:64px;top:50%;transform:translateY(-50%);width:14px;height:2px;background:rgba(255,255,255,0.16);"></div>
-  <div style="position:absolute;right:64px;top:50%;transform:translateY(-50%);width:14px;height:2px;background:rgba(255,255,255,0.16);"></div>
+  <div style="position:absolute;left:64px;top:50%;transform:translateY(-50%);width:14px;height:1.5px;background:rgba(255,255,255,0.14);"></div>
+  <div style="position:absolute;right:64px;top:50%;transform:translateY(-50%);width:14px;height:1.5px;background:rgba(255,255,255,0.14);"></div>
 
-  <!-- Top UNLXCK logo mark (smaller, higher, same subtle opacity as tagline) -->
-  <div style="position:absolute;top:132px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:14px;">
-    <img src="{logo_uri}" alt="" style="width:40px;height:40px;border-radius:7px;opacity:0.38;" />
-    <div class="mono" style="font-size:20px;letter-spacing:0.24em;text-transform:uppercase;color:rgba(245,246,248,0.38);">
+  <!-- Top UNLXCK logo mark + tagline cleared below Instagram header & Watch Full Reel bar -->
+  <div style="position:absolute;top:248px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:12px;">
+    <img src="{logo_uri}" alt="" style="width:38px;height:38px;border-radius:7px;opacity:0.42;" />
+    <div class="mono" style="font-size:19px;letter-spacing:0.26em;text-transform:uppercase;color:rgba(245,246,248,0.42);">
       UNLXCK YOUR POTENTIAL
     </div>
   </div>
 
   <!-- Open center space intentionally left completely clear for athlete/coach photo/repost & @mention sticker -->
 
-  <!-- Bottom lockup with subtle chromatic glitch (ONE TO WATCH / COACH SPOTLIGHT) -->
-  <div style="position:absolute;bottom:245px;left:64px;right:64px;display:flex;justify-content:center;align-items:center;">
-    <div style="position:relative;display:inline-block;">
-      <!-- Subtle horizontal glitch slice ticks -->
-      <div style="position:absolute;left:-26px;top:38%;width:34px;height:2px;background:rgba(224,53,79,0.75);"></div>
-      <div style="position:absolute;right:-22px;top:64%;width:28px;height:2px;background:rgba(75,227,255,0.60);"></div>
-      <div style="position:relative;font-family:'UNLXCK Sans',-apple-system,BlinkMacSystemFont,sans-serif;font-weight:700;font-size:58px;letter-spacing:0.03em;text-transform:uppercase;color:#FFFFFF;text-align:center;line-height:1;text-shadow:-2.5px 0 0 rgba(224,53,79,0.78), 2.5px 0 0 rgba(75,227,255,0.68), 0 0 22px rgba(255,255,255,0.16);">
+  <!-- Bottom lockup: clean, crisp, subtle optical edge (ONE TO WATCH / COACH SPOTLIGHT) -->
+  <div style="position:absolute;bottom:250px;left:64px;right:64px;display:flex;flex-direction:column;align-items:center;gap:18px;">
+    <div style="display:flex;align-items:center;justify-content:center;gap:24px;width:100%;">
+      <div style="width:56px;height:1px;background:linear-gradient(to left, rgba(224,53,79,0.55), transparent);"></div>
+      <div style="font-family:'UNLXCK Sans',-apple-system,BlinkMacSystemFont,sans-serif;font-weight:700;font-size:52px;letter-spacing:0.12em;text-transform:uppercase;color:#F5F6F8;text-align:center;line-height:1;text-shadow:-1px 0 0 rgba(224,53,79,0.38), 1px 0 0 rgba(75,227,255,0.28), 0 6px 24px rgba(0,0,0,0.75);">
         {spotlight_label}
       </div>
-      <!-- Faint offset slice bar -->
-      <div style="position:absolute;left:18%;right:14%;top:51%;height:2px;background:rgba(3,3,4,0.85);opacity:0.7;"></div>
-      <div style="position:absolute;left:22%;width:24%;top:51%;height:2px;background:rgba(255,255,255,0.35);"></div>
+      <div style="width:56px;height:1px;background:linear-gradient(to right, rgba(224,53,79,0.55), transparent);"></div>
     </div>
+    <div style="width:44px;height:1.5px;background:rgba(224,53,79,0.55);border-radius:1px;"></div>
   </div>
 </body>
 </html>
