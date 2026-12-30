@@ -316,6 +316,11 @@ def test_changed_stage_during_final_read_skips_write(monkeypatch):
 def test_retries_rate_limit_529(monkeypatch, tmp_path):
     calls = []
     sleeps = []
+    now_box = [1000.0]
+
+    def fake_sleep(seconds):
+        sleeps.append(seconds)
+        now_box[0] += seconds
 
     def fake_urlopen(req, timeout):
         calls.append(req)
@@ -326,7 +331,8 @@ def test_retries_rate_limit_529(monkeypatch, tmp_path):
     monkeypatch.setenv("NOTION_TOKEN", "fake-secret")
     monkeypatch.setattr(sync, "RATE_LIMIT_STATE_PATH", str(tmp_path / "rl.state"))
     monkeypatch.setattr(sync, "urlopen", fake_urlopen)
-    monkeypatch.setattr(sync.time, "sleep", sleeps.append)
+    monkeypatch.setattr(sync.time, "time", lambda: now_box[0])
+    monkeypatch.setattr(sync.time, "sleep", fake_sleep)
     monkeypatch.setattr(sync.random, "uniform", lambda *_: 0)
     assert sync.request("GET", "/pages/example") == {"ok": True}
     assert len(calls) == 2
@@ -369,21 +375,89 @@ def test_shared_cooldown_pauses_concurrent_caller_after_429(monkeypatch, tmp_pat
     sleeps = []
     now_box = [1000.0]
 
+    def fake_sleep(seconds):
+        sleeps.append(seconds)
+        now_box[0] += seconds
+
     monkeypatch.setattr(sync, "RATE_LIMIT_STATE_PATH", state_file)
     monkeypatch.setattr(sync, "MIN_REQUEST_INTERVAL", 0.5)
     monkeypatch.setattr(sync.time, "time", lambda: now_box[0])
-    monkeypatch.setattr(sync.time, "sleep", sleeps.append)
+    monkeypatch.setattr(sync.time, "sleep", fake_sleep)
 
     # First caller hits 429 Retry-After: 8 -> writes cooldown into shared state file
     sync._record_cooldown(8.0)
 
-    # Second concurrent caller must wait out the remaining cooldown before requesting
+    # Second concurrent caller waits out the cooldown and re-checks before reserving
     sync._reserve_request_slot()
     assert sleeps == [8.0]
 
-    # Third caller immediately after must wait for both the cooldown AND the 0.5s pacing slot
+    # Third caller immediately after waits out the 0.5s pacing slot
     sync._reserve_request_slot()
-    assert sleeps == [8.0, 8.5]
+    assert sleeps == [8.0, 0.5]
+
+
+def test_waiting_worker_respects_newly_issued_cooldown(monkeypatch, tmp_path):
+    state_file = str(tmp_path / "shared-rl-extend.state")
+    sleeps = []
+    now_box = [1000.0]
+    extended = [False]
+
+    def fake_sleep(seconds):
+        sleeps.append(seconds)
+        now_box[0] += seconds
+        if not extended[0]:
+            # Another worker gets a 429 Retry-After: 20 while we were sleeping!
+            extended[0] = True
+            sync._record_cooldown(20.0)
+
+    monkeypatch.setattr(sync, "RATE_LIMIT_STATE_PATH", state_file)
+    monkeypatch.setattr(sync, "MIN_REQUEST_INTERVAL", 0.5)
+    monkeypatch.setattr(sync.time, "time", lambda: now_box[0])
+    monkeypatch.setattr(sync.time, "sleep", fake_sleep)
+
+    sync._record_cooldown(2.0)
+    sync._reserve_request_slot()
+    assert sleeps == [2.0, 20.0]
+
+
+def test_state_and_metrics_files_are_group_writable(monkeypatch, tmp_path):
+    import stat
+    state_file = tmp_path / "rl.state"
+    metrics_file = tmp_path / "notion-metrics.jsonl"
+    monkeypatch.setattr(sync, "RATE_LIMIT_STATE_PATH", str(state_file))
+    monkeypatch.setattr(sync, "METRICS_LOG_PATH", str(metrics_file))
+    sync._record_cooldown(0.1)
+    sync._log_notion_metric("GET", "/pages/test", 200)
+    assert stat.S_IMODE(state_file.stat().st_mode) == 0o660
+    assert stat.S_IMODE(metrics_file.stat().st_mode) == 0o660
+
+
+def test_multiprocess_rate_limit_spacing(tmp_path):
+    import subprocess
+    import sys
+
+    state_file = tmp_path / "mp-rl.state"
+    timestamps_file = tmp_path / "timestamps.txt"
+    script = (
+        "import os, sys, time\n"
+        "from pathlib import Path\n"
+        f"os.environ['NOTION_RATE_LIMIT_STATE'] = {str(state_file)!r}\n"
+        "os.environ['NOTION_MIN_INTERVAL'] = '0.25'\n"
+        f"sys.path.insert(0, {str(Path(sync.__file__).resolve().parent)!r})\n"
+        "import sync_notion_followups as s\n"
+        "for _ in range(2):\n"
+        "    s._reserve_request_slot()\n"
+        f"    with open({str(timestamps_file)!r}, 'a') as f:\n"
+        "        f.write(f'{time.time():.6f}\\n')\n"
+    )
+    procs = [subprocess.Popen([sys.executable, "-c", script]) for _ in range(3)]
+    for p in procs:
+        assert p.wait(timeout=15) == 0
+
+    stamps = sorted(float(line) for line in timestamps_file.read_text().splitlines() if line.strip())
+    assert len(stamps) == 6
+    gaps = [round(stamps[i] - stamps[i - 1], 3) for i in range(1, len(stamps))]
+    assert all(g >= 0.22 for g in gaps), f"Expected >=0.22s spacing across processes, got gaps={gaps}"
 
 
 def test_run_queries_pipeline_rows_only_once(monkeypatch):

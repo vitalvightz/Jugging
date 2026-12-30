@@ -209,6 +209,14 @@ def _metric_endpoint(path):
     return clean or "/"
 
 
+def _ensure_group_writable(path):
+    """Ensure shared state/metrics files are group-writable across deployment users (e.g. UMask=0077)."""
+    try:
+        os.chmod(path, 0o660)
+    except OSError:
+        pass
+
+
 def _log_notion_metric(method, path, status, retry_after=None):
     """Append one compact JSONL event for 24h API volume and 429 measurement (never logs tokens)."""
     if not METRICS_LOG_PATH:
@@ -227,6 +235,7 @@ def _log_notion_metric(method, path, status, retry_after=None):
         log_path.parent.mkdir(parents=True, exist_ok=True)
         with RATE_LIMIT_LOCK, open(log_path, "a", encoding="utf-8") as fh:
             fh.write(json.dumps(record, separators=(",", ":")) + "\n")
+        _ensure_group_writable(log_path)
     except OSError:
         pass
 
@@ -290,6 +299,7 @@ def _with_rate_state(fn):
             handle = open(state_path, "a+")
         except OSError:
             return fn(None)
+        _ensure_group_writable(state_path)
         with handle:
             if fcntl is not None:
                 fcntl.flock(handle, fcntl.LOCK_EX)
@@ -312,14 +322,17 @@ def _with_rate_state(fn):
 
 
 def _reserve_request_slot():
-    def _update(next_allowed):
-        now = time.time()
-        base = max(now, next_allowed or 0.0)
-        wait = max(0.0, base - now)
-        return base + MIN_REQUEST_INTERVAL, wait
+    """Wait until shared cooldown expires, re-checking after sleep so new cooldowns are respected."""
+    while True:
+        def _update(next_allowed):
+            now = time.time()
+            if next_allowed and next_allowed > now:
+                return None, next_allowed - now
+            return now + MIN_REQUEST_INTERVAL, 0.0
 
-    wait = _with_rate_state(_update)
-    if wait > 0:
+        wait = _with_rate_state(_update)
+        if wait <= 0:
+            return
         time.sleep(wait)
 
 
@@ -338,13 +351,8 @@ def request(method, path, body=None):
         "Content-Type": "application/json",
     }
     payload = json.dumps(body).encode() if body is not None else None
-    last_retry_wait = 0.0
     for attempt in range(4):
-        if last_retry_wait > 0:
-            time.sleep(last_retry_wait)
-            last_retry_wait = 0.0
-        else:
-            _reserve_request_slot()  # Shared pacing + Retry-After cooldown across processes.
+        _reserve_request_slot()  # Every attempt (including retries) checks shared cooldown & pacing.
         try:
             with urlopen(Request(BASE + path, data=payload, headers=headers, method=method), timeout=20) as response:
                 _log_notion_metric(method, path, getattr(response, "status", 200))
@@ -365,10 +373,11 @@ def request(method, path, body=None):
             )
             jitter = random.uniform(0, 0.25)
             if exc.code in (429, 529):
-                _record_cooldown(delay + jitter + MIN_REQUEST_INTERVAL)
+                _record_cooldown(delay + jitter)
+            elif retryable and attempt < 3:
+                _record_cooldown(delay + jitter)
             if not retryable or attempt == 3:
                 raise
-            last_retry_wait = delay + jitter
 
 
 def pages():
