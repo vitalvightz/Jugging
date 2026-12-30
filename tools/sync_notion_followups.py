@@ -160,6 +160,91 @@ def missing_send_date(properties):
     )
 
 
+import threading
+from email.utils import parsedate_to_datetime
+
+RATE_LIMIT_LOCK = threading.Lock()
+RATE_LIMIT_STATE_PATH = os.getenv("NOTION_RATE_LIMIT_STATE", "/tmp/unlxck-notion-rate-limit.state")
+MIN_REQUEST_INTERVAL = max(0.0, float(os.getenv("NOTION_MIN_INTERVAL", "0.45")))
+MAX_RETRY_AFTER_SECONDS = max(1.0, float(os.getenv("NOTION_MAX_RETRY_AFTER", "300")))
+
+
+def parse_retry_after(value, default):
+    """Parse HTTP Retry-After header (seconds or HTTP-date), returning a safe non-negative delay."""
+    if value is None:
+        return default
+    raw = str(value).strip()
+    if not raw:
+        return default
+    try:
+        delay = float(raw)
+    except ValueError:
+        try:
+            target = parsedate_to_datetime(raw)
+            if target.tzinfo is None:
+                target = target.replace(tzinfo=timezone.utc)
+            delay = (target - datetime.now(timezone.utc)).total_seconds()
+        except (TypeError, ValueError, OverflowError):
+            return default
+    if delay != delay:  # NaN
+        return default
+    return min(max(0.0, delay), MAX_RETRY_AFTER_SECONDS)
+
+
+def _with_rate_state(fn):
+    """Serialize read-modify-write of shared next_allowed_at across threads and processes."""
+    with RATE_LIMIT_LOCK:
+        try:
+            import fcntl
+        except ImportError:
+            fcntl = None
+        state_path = Path(RATE_LIMIT_STATE_PATH)
+        try:
+            state_path.parent.mkdir(parents=True, exist_ok=True)
+            handle = open(state_path, "a+")
+        except OSError:
+            return fn(None)
+        with handle:
+            if fcntl is not None:
+                fcntl.flock(handle, fcntl.LOCK_EX)
+            try:
+                handle.seek(0)
+                text = handle.read().strip()
+                current = float(text) if text else 0.0
+            except (ValueError, OSError):
+                current = 0.0
+            updated, result = fn(current)
+            if updated is not None:
+                try:
+                    handle.seek(0)
+                    handle.truncate()
+                    handle.write(f"{updated:.6f}")
+                    handle.flush()
+                except OSError:
+                    pass
+            return result
+
+
+def _reserve_request_slot():
+    def _update(next_allowed):
+        now = time.time()
+        base = max(now, next_allowed or 0.0)
+        wait = max(0.0, base - now)
+        return base + MIN_REQUEST_INTERVAL, wait
+
+    wait = _with_rate_state(_update)
+    if wait > 0:
+        time.sleep(wait)
+
+
+def _record_cooldown(delay):
+    def _update(next_allowed):
+        target = time.time() + max(0.0, delay)
+        return max(next_allowed or 0.0, target), None
+
+    _with_rate_state(_update)
+
+
 def request(method, path, body=None):
     headers = {
         "Authorization": f"Bearer {notion_token()}",
@@ -167,18 +252,30 @@ def request(method, path, body=None):
         "Content-Type": "application/json",
     }
     payload = json.dumps(body).encode() if body is not None else None
+    last_retry_wait = 0.0
     for attempt in range(4):
-        time.sleep(0.35)  # Stay below Notion's average three requests/second.
+        if last_retry_wait > 0:
+            time.sleep(last_retry_wait)
+            last_retry_wait = 0.0
+        else:
+            _reserve_request_slot()  # Shared pacing + Retry-After cooldown across processes.
         try:
             with urlopen(Request(BASE + path, data=payload, headers=headers, method=method), timeout=20) as response:
                 return json.load(response)
         except HTTPError as exc:
             read_only = method == "GET" or path.endswith("/query")
             retryable = exc.code in (429, 529) or (read_only and exc.code in (500, 502, 503, 504))
+            default_delay = min(2 ** attempt, 10)
+            delay = parse_retry_after(
+                exc.headers.get("Retry-After") if exc.headers else None,
+                default_delay,
+            )
+            jitter = random.uniform(0, 0.25)
+            if exc.code in (429, 529):
+                _record_cooldown(delay + jitter + MIN_REQUEST_INTERVAL)
             if not retryable or attempt == 3:
                 raise
-            delay = float(exc.headers.get("Retry-After") or min(2 ** attempt, 10))
-            time.sleep(delay + random.uniform(0, 0.25))
+            last_retry_wait = delay + jitter
 
 
 def pages():
@@ -411,11 +508,24 @@ def get_warm_changes(page, today, previous=None):
             record_last(now)
     return changes
 
-def sync(today=None):
+def _active_stage_rows(all_rows):
+    return [
+        page for page in all_rows
+        if ((page["properties"]["Stage (AI Fills First)"].get("select") or {}).get("name") in ACTIVE_STAGES)
+    ]
+
+
+def sync(today=None, rows=None):
     fixed_time = today
     today = today or datetime.now(LONDON)
     total = changed = missing_dates = 0
-    for page in pages():
+    if rows is not None:
+        source_rows = _active_stage_rows(rows)
+    elif _PIPELINE_CACHE_ACTIVE:
+        source_rows = _active_stage_rows(_get_pipeline_rows())
+    else:
+        source_rows = pages()
+    for page in source_rows:
         total += 1
         missing_dates += missing_send_date(page["properties"])
         changes = get_changes(page, today)
@@ -504,9 +614,9 @@ def outreach_handle(properties):
     return handle
 
 
-def quarantine_duplicate_profiles():
+def quarantine_duplicate_profiles(rows=None):
     grouped = {}
-    for page in all_pipeline_rows():
+    for page in (rows if rows is not None else _get_pipeline_rows()):
         handle = outreach_handle(page["properties"])
         if handle:
             grouped.setdefault(handle, []).append(page)
@@ -641,11 +751,11 @@ def stage_sync_changes(page, now):
         changes["Safe Next Due"] = date_patch(None)
     return changes
 
-def sync_stage_history(now=None, max_updates=20):
+def sync_stage_history(now=None, max_updates=20, rows=None):
     now = now or datetime.now(timezone.utc)
     checked = updated = 0
     missing_confirmation = 0
-    for page in all_pipeline_rows():
+    for page in (rows if rows is not None else _get_pipeline_rows()):
         checked += 1
         if "Confirmed Stage" not in page["properties"]:
             missing_confirmation += 1
@@ -671,8 +781,16 @@ def sync_stage_history(now=None, max_updates=20):
     return checked, updated
 
 
-def sync_scorecard():
-    rows = list(scorecard_rows())
+def sync_scorecard(rows=None):
+    if rows is None and _PIPELINE_CACHE_ACTIVE:
+        rows = _get_pipeline_rows()
+    if rows is None:
+        rows = list(scorecard_rows())
+    else:
+        rows = [
+            page for page in rows
+            if date_value(page["properties"], "Date Contacted")
+        ]
     total = len(rows)
     counts = {"REPLY RATE": 0, "ACCEPT RATE": 0, "ACTIVATION RATE": 0}
     for page in rows:
@@ -740,7 +858,21 @@ def sync_scorecard():
         ]})
     return total, updated
 
+_PIPELINE_CACHE = None
+_PIPELINE_CACHE_ACTIVE = False
+
+
+def _get_pipeline_rows():
+    global _PIPELINE_CACHE
+    if _PIPELINE_CACHE_ACTIVE:
+        if _PIPELINE_CACHE is None:
+            _PIPELINE_CACHE = list(all_pipeline_rows())
+        return _PIPELINE_CACHE
+    return list(all_pipeline_rows())
+
+
 def run():
+    global _PIPELINE_CACHE, _PIPELINE_CACHE_ACTIVE
     import fcntl  # Host timer lock; keep calculation/helpers importable on Windows.
 
     if not notion_token():
@@ -752,27 +884,33 @@ def run():
         except BlockingIOError:
             return
         failed = False
-        # Refresh before potentially slow per-row processing. Each branch gets
-        # an attempt even if the other fails, while the timer still sees failure.
+        _PIPELINE_CACHE = None
+        _PIPELINE_CACHE_ACTIVE = True
         try:
-            contacted, updated = sync_scorecard()
-            print(f"Notion conversion: contacted {contacted}, updated {updated} blocks", flush=True)
-        except Exception:
-            failed = True
-            print("Notion conversion: refresh failed", file=sys.stderr, flush=True)
-            traceback.print_exc()
-        try:
-            # Scheduling depends on the stage observations from this poll.
-            held = quarantine_duplicate_profiles()
-            print(f"Notion duplicates: held {held} repeated profiles", flush=True)
-            checked, updated = sync_stage_history()
-            print(f"Notion stages: examined {checked}, updated {updated}", flush=True)
-            total, changed = sync()
-            print(f"Notion follow-ups: checked {total}, updated {changed}", flush=True)
-        except Exception:
-            failed = True
-            print("Notion stages/follow-ups: sync failed", file=sys.stderr, flush=True)
-            traceback.print_exc()
+            # Refresh before potentially slow per-row processing. Each branch gets
+            # an attempt even if the other fails, while the timer still sees failure.
+            try:
+                contacted, updated = sync_scorecard()
+                print(f"Notion conversion: contacted {contacted}, updated {updated} blocks", flush=True)
+            except Exception:
+                failed = True
+                print("Notion conversion: refresh failed", file=sys.stderr, flush=True)
+                traceback.print_exc()
+            try:
+                # Scheduling depends on the stage observations from this poll.
+                held = quarantine_duplicate_profiles()
+                print(f"Notion duplicates: held {held} repeated profiles", flush=True)
+                checked, updated = sync_stage_history()
+                print(f"Notion stages: examined {checked}, updated {updated}", flush=True)
+                total, changed = sync()
+                print(f"Notion follow-ups: checked {total}, updated {changed}", flush=True)
+            except Exception:
+                failed = True
+                print("Notion stages/follow-ups: sync failed", file=sys.stderr, flush=True)
+                traceback.print_exc()
+        finally:
+            _PIPELINE_CACHE = None
+            _PIPELINE_CACHE_ACTIVE = False
         if failed:
             sys.exit(1)
 

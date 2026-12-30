@@ -313,7 +313,7 @@ def test_changed_stage_during_final_read_skips_write(monkeypatch):
     assert actions == ["GET", "GET"]
 
 
-def test_retries_rate_limit_529(monkeypatch):
+def test_retries_rate_limit_529(monkeypatch, tmp_path):
     calls = []
     sleeps = []
 
@@ -324,12 +324,108 @@ def test_retries_rate_limit_529(monkeypatch):
         return BytesIO(b'{"ok": true}')
 
     monkeypatch.setenv("NOTION_TOKEN", "fake-secret")
+    monkeypatch.setattr(sync, "RATE_LIMIT_STATE_PATH", str(tmp_path / "rl.state"))
     monkeypatch.setattr(sync, "urlopen", fake_urlopen)
     monkeypatch.setattr(sync.time, "sleep", sleeps.append)
     monkeypatch.setattr(sync.random, "uniform", lambda *_: 0)
     assert sync.request("GET", "/pages/example") == {"ok": True}
     assert len(calls) == 2
-    assert sleeps == [0.35, 1.0, 0.35]
+    assert sleeps == [1.0]
+
+
+def test_parse_retry_after_handles_seconds_http_date_and_invalid():
+    from email.utils import format_datetime
+    assert sync.parse_retry_after("3", 5) == 3.0
+    assert sync.parse_retry_after("1.5", 5) == 1.5
+    assert sync.parse_retry_after("-2", 5) == 0.0
+    assert sync.parse_retry_after("not-a-number", 5) == 5
+    assert sync.parse_retry_after(None, 5) == 5
+    future = format_datetime(datetime.now(timezone.utc) + timedelta(seconds=10), usegmt=True)
+    parsed = sync.parse_retry_after(future, 5)
+    assert 6.0 <= parsed <= 12.0
+
+
+def test_shared_cooldown_pauses_concurrent_caller_after_429(monkeypatch, tmp_path):
+    state_file = str(tmp_path / "shared-rl.state")
+    sleeps = []
+    now_box = [1000.0]
+
+    monkeypatch.setattr(sync, "RATE_LIMIT_STATE_PATH", state_file)
+    monkeypatch.setattr(sync, "MIN_REQUEST_INTERVAL", 0.5)
+    monkeypatch.setattr(sync.time, "time", lambda: now_box[0])
+    monkeypatch.setattr(sync.time, "sleep", sleeps.append)
+
+    # First caller hits 429 Retry-After: 8 -> writes cooldown into shared state file
+    sync._record_cooldown(8.0)
+
+    # Second concurrent caller must wait out the remaining cooldown before requesting
+    sync._reserve_request_slot()
+    assert sleeps == [8.0]
+
+    # Third caller immediately after must wait for both the cooldown AND the 0.5s pacing slot
+    sync._reserve_request_slot()
+    assert sleeps == [8.0, 8.5]
+
+
+def test_run_queries_pipeline_rows_only_once(monkeypatch):
+    query_calls = []
+    sample_row = {
+        "id": "p1",
+        "created_time": "2026-12-01T10:00:00.000Z",
+        "properties": {
+            "Stage (AI Fills First)": {"select": {"name": "Rejected"}},
+            "Date Contacted": {"date": {"start": "2026-12-01"}},
+            "Follow-Ups Sent": {"select": {"name": "0"}},
+            "Synced Follow-Ups Sent": {"number": 0},
+            "Follow-Up 1 Sent At": {"date": None},
+            "Follow-Up 2 Sent At": {"date": None},
+            "Safe Next Due": {"date": None},
+            "Next Step / Timing": {"rich_text": []},
+            "Current Follow-Up DM": {"rich_text": []},
+            "Source Detail": {"rich_text": []},
+            "Instagram Handle": {"rich_text": []},
+            "Verified Profile URL": {"url": None},
+            "Confirmed Stage": {"rich_text": []},
+            "Observed Stage": {"rich_text": []},
+            "Observed Stage At": {"date": None},
+            "First Reply Confirmed At": {"date": None},
+            "Accepted At": {"date": None},
+            "Notes": {"rich_text": []},
+            "Signup Nudges Sent": {"select": {"name": "0"}},
+            "Synced Signup Nudges Sent": {"number": 0},
+            "Signup Nudge 1 At": {"date": None},
+        },
+    }
+
+    def fake_all_rows():
+        query_calls.append(1)
+        yield sample_row
+
+    monkeypatch.setattr(sync, "all_pipeline_rows", fake_all_rows)
+    monkeypatch.setattr(sync, "block_children", lambda *_: [])
+    monkeypatch.setattr(
+        sync,
+        "request",
+        lambda method, path, body=None: sample_row if method == "GET" and path.startswith("/pages/") else {"id": "b1", "results": []},
+    )
+    monkeypatch.setenv("NOTION_TOKEN", "fake-secret")
+
+    # Inside cache scope, all four functions must share ONE full pipeline scan
+    sync._PIPELINE_CACHE = None
+    sync._PIPELINE_CACHE_ACTIVE = True
+    try:
+        try:
+            sync.sync_scorecard()
+        except ValueError:
+            pass  # empty block_children mock; pipeline rows were already fetched
+        sync.quarantine_duplicate_profiles()
+        sync.sync_stage_history()
+        sync.sync(today=datetime(2026, 12, 2, 10, 0, tzinfo=sync.LONDON))
+    finally:
+        sync._PIPELINE_CACHE = None
+        sync._PIPELINE_CACHE_ACTIVE = False
+
+    assert len(query_calls) == 1
 
 
 def test_does_not_retry_failed_patch(monkeypatch):

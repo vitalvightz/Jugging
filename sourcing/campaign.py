@@ -295,6 +295,7 @@ def run_campaign(service, known, out, limit, write):
     summary["missing"] = dict(Counter(m for r in rows for m in r["missing"]))
     summary["qualified"] = sum(row["verdict"] == "qualified" for row in rows)
     summary["promising"] = sum(history.queue(row) == "promising" for row in rows)
+    write_known = None
     for row in rows:
         row["queue"] = history.queue(row)
         if row["verdict"] == "qualified":
@@ -302,7 +303,10 @@ def run_campaign(service, known, out, limit, write):
         if row["queue"] in ("promising", "research"):
             row["coach_status"] = "Review"
         if live and row["queue"] in CRM_QUEUES and summary["written"] < service.config["targets"]["coach"]:
-            page_id = service.write_web(row)
+            if write_known is None:
+                from .run import Known
+                write_known = Known(service.notion, service.config, db, day)
+            page_id = service.write_web(row, known=write_known)
             if page_id:
                 db.executemany("INSERT OR IGNORE INTO campaign_written VALUES (?,?)",
                                [(key, page_id) for key in identities(row)])
@@ -336,7 +340,7 @@ def saved_candidates(known, reports_dir, day, queue):
 def import_review(service, known, reports_dir, write=False):
     for row in saved_candidates(known, reports_dir, service.clock().date(), "review"):
         if write and not service.config.get("dry_run", True):
-            page = service.write_web(row)
+            page = service.write_web(row, known=known)
             if not page:
                 continue
             service.db.executemany("INSERT OR IGNORE INTO campaign_written VALUES (?,?)",
