@@ -328,7 +328,12 @@ const state = {
   strategyDocs: [],
   strategyCount: 0,
   historyRows: [],
-  activeModal: null, // null | "strategy" | "history" | "duplicate"
+  mediaAssets: [],
+  mediaFilter: "all",
+  mediaQuery: "",
+  mediaIncludeRetired: false,
+  mediaPickSlideIdx: null, // when set, selecting an asset assigns it to this slide
+  activeModal: null, // null | "strategy" | "history" | "duplicate" | "media"
   duplicatePrompt: null, // { matches, message, onConfirm }
   filter: "all",
   selectedId: null,
@@ -401,6 +406,13 @@ async function boot() {
   render();
 }
 
+async function loadMedia() {
+  try {
+    const res = await api("/api/media?include_retired=1");
+    state.mediaAssets = res.media || [];
+  } catch (_) {}
+}
+
 async function loadPosts() {
   const res = await api("/api/posts");
   state.posts = res.posts || [];
@@ -411,6 +423,7 @@ async function loadPosts() {
   if (!state.selectedId && state.posts.length) {
     state.selectedId = state.posts[0].content_id;
   }
+  await loadMedia();
   scheduleRenderPoll();
 }
 
@@ -453,11 +466,62 @@ function renderLogin() {
   `;
 }
 
+function buildSlideImageOptions(currentVal) {
+  const seen = new Set();
+  const rows = [];
+  for (const m of (state.mediaAssets || [])) {
+    if (!m.is_active && m.filename !== currentVal) continue;
+    if (seen.has(m.filename)) continue;
+    seen.add(m.filename);
+    const flag = m.rights_status === "review_required" ? " [REVIEW RIGHTS]" : (m.rights_status === "retired" ? " [RETIRED]" : "");
+    rows.push(`<option value="${esc(m.filename)}" ${currentVal === m.filename ? "selected" : ""}>${esc(m.label || m.filename)}${flag}</option>`);
+  }
+  for (const im of (state.availableImages || [])) {
+    if (seen.has(im.value)) continue;
+    seen.add(im.value);
+    rows.push(`<option value="${esc(im.value)}" ${currentVal === im.value ? "selected" : ""}>${esc(im.label)}</option>`);
+  }
+  if (currentVal && !seen.has(currentVal)) {
+    rows.unshift(`<option value="${esc(currentVal)}" selected>${esc(currentVal)}</option>`);
+  }
+  return rows.join("");
+}
+
+function renderSlideMediaControls(slide, idx, showFraming = false) {
+  const px = slide.imgPosX !== undefined && slide.imgPosX !== "" ? Number(slide.imgPosX) : 50;
+  const py = slide.imgPosY !== undefined && slide.imgPosY !== "" ? Number(slide.imgPosY) : (slide.kind === "hud-photo-minimal" ? 0 : 50);
+  const zm = slide.imgZoom !== undefined && slide.imgZoom !== "" ? Number(slide.imgZoom) : 1;
+  return `
+    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);">
+      <button type="button" class="btn" data-open-media-pick="${idx}" style="padding:5px 10px;font-size:11.5px;">🖼 Library</button>
+      <label class="btn" style="padding:5px 10px;font-size:11.5px;margin:0;cursor:pointer;">
+        📱 Upload
+        <input type="file" accept="image/*" data-slide-upload-img="${idx}" style="display:none;" />
+      </label>
+      <button type="button" class="btn" data-slide-import-url="${idx}" style="padding:5px 10px;font-size:11.5px;">🔗 Import URL</button>
+      ${showFraming ? `<button type="button" class="btn" data-reset-framing="${idx}" style="padding:5px 9px;font-size:11px;margin-left:auto;color:var(--muted);">Reset crop</button>` : ""}
+    </div>
+    ${showFraming ? `
+    <div class="form-row form-row-3" style="padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.02);border:1px solid var(--border);">
+      <div>
+        <label>Crop X: <span class="mono" data-range-val="x-${idx}">${px}%</span></label>
+        <input type="range" min="0" max="100" step="1" data-s-idx="${idx}" data-s-field="imgPosX" data-range-target="x-${idx}" data-range-suffix="%" value="${px}" />
+      </div>
+      <div>
+        <label>Crop Y: <span class="mono" data-range-val="y-${idx}">${py}%</span></label>
+        <input type="range" min="0" max="100" step="1" data-s-idx="${idx}" data-s-field="imgPosY" data-range-target="y-${idx}" data-range-suffix="%" value="${py}" />
+      </div>
+      <div>
+        <label>Zoom: <span class="mono" data-range-val="z-${idx}">${zm.toFixed(2)}×</span></label>
+        <input type="range" min="1" max="2.5" step="0.05" data-s-idx="${idx}" data-s-field="imgZoom" data-range-target="z-${idx}" data-range-suffix="×" value="${zm}" />
+      </div>
+    </div>` : ""}
+  `;
+}
+
 function renderSlideEditorFields(slide, idx) {
   const kind = slide.kind || "hud-photo-minimal";
-  const imgOpts = state.availableImages.map(im =>
-    `<option value="${esc(im.value)}" ${slide.img === im.value ? "selected" : ""}>${esc(im.label)}</option>`
-  ).join("");
+  const imgOpts = buildSlideImageOptions(slide.img || "");
 
   let specific = "";
   if (kind === "hud-photo-minimal") {
@@ -466,6 +530,7 @@ function renderSlideEditorFields(slide, idx) {
         <div><label>Image Asset</label><select data-s-idx="${idx}" data-s-field="img">${imgOpts}</select></div>
         <div><label>Headline</label><input data-s-idx="${idx}" data-s-field="headline" value="${esc(slide.headline)}" /></div>
       </div>
+      ${renderSlideMediaControls(slide, idx, true)}
       <div class="form-row form-row-2">
         <div><label>Metric Left</label><input data-s-idx="${idx}" data-s-field="metricLeft" value="${esc(slide.metricLeft)}" /></div>
         <div><label>Metric Right</label><input data-s-idx="${idx}" data-s-field="metricRight" value="${esc(slide.metricRight)}" /></div>
@@ -483,6 +548,7 @@ function renderSlideEditorFields(slide, idx) {
           </select>
         </div>
       </div>
+      ${renderSlideMediaControls(slide, idx, false)}
       <div class="form-row form-row-2">
         <div><label>Headline</label><input data-s-idx="${idx}" data-s-field="headline" value="${esc(slide.headline)}" /></div>
         <div><label>Subline</label><input data-s-idx="${idx}" data-s-field="sub" value="${esc(slide.sub)}" /></div>
@@ -566,6 +632,7 @@ function renderSlideEditorFields(slide, idx) {
         <div><label>Background Photo (Replaceable)</label><select data-s-idx="${idx}" data-s-field="img">${imgOpts}</select></div>
         <div><label>Heading</label><input data-s-idx="${idx}" data-s-field="kicker" value="${esc(slide.kicker || "SHORT REMINDER")}" /></div>
       </div>
+      ${renderSlideMediaControls(slide, idx, true)}
       <div><label>Opening Line / Metaphor</label><textarea rows="2" data-s-idx="${idx}" data-s-field="headline" placeholder="Sacrificing comfort today is like planting a tree.">${esc(slide.headline || "")}</textarea></div>
       <div><label>Second Line / Lesson</label><textarea rows="3" data-s-idx="${idx}" data-s-field="body" placeholder="You won’t see the shade immediately, but one day it’ll be there, protecting you when you need it most.">${esc(slide.body || slide.sub || "")}</textarea></div>
     `;
@@ -943,6 +1010,102 @@ function renderModal() {
   const wrapStyle = "position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;";
   const cardStyle = "width:100%;max-width:780px;max-height:85vh;overflow:auto;background:var(--card);border:1px solid var(--border-strong);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px;";
 
+  if (state.activeModal === "media") {
+    const picking = state.mediaPickSlideIdx !== null && state.mediaPickSlideIdx !== undefined;
+    const cat = state.mediaFilter || "all";
+    const q = (state.mediaQuery || "").trim().toLowerCase();
+    const list = (state.mediaAssets || []).filter(m => {
+      if (!state.mediaIncludeRetired && !m.is_active) return false;
+      if (cat !== "all" && m.category !== cat) return false;
+      if (q) {
+        const hay = `${m.label || ""} ${m.tags || ""} ${m.filename || ""} ${m.source_type || ""} ${m.license_note || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    const badge = (st) => {
+      if (st === "verified") return `<span class="mono" style="font-size:9px;padding:2px 6px;border-radius:4px;background:rgba(16,185,129,0.16);color:#34D399;border:1px solid rgba(16,185,129,0.35);">VERIFIED</span>`;
+      if (st === "retired") return `<span class="mono" style="font-size:9px;padding:2px 6px;border-radius:4px;background:rgba(148,163,184,0.14);color:#94A3B8;border:1px solid rgba(148,163,184,0.3);">RETIRED</span>`;
+      if (st === "restricted") return `<span class="mono" style="font-size:9px;padding:2px 6px;border-radius:4px;background:rgba(224,53,79,0.16);color:#FB7185;border:1px solid rgba(224,53,79,0.4);">RESTRICTED</span>`;
+      return `<span class="mono" style="font-size:9px;padding:2px 6px;border-radius:4px;background:rgba(229,169,60,0.16);color:#FBBF24;border:1px solid rgba(229,169,60,0.4);">REVIEW RIGHTS</span>`;
+    };
+    return `
+      <div id="modal-backdrop" style="${wrapStyle}">
+        <div style="${cardStyle}max-width:940px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <div class="mono" style="color:var(--crimson)">${picking ? `SELECT IMAGE FOR SLIDE ${state.mediaPickSlideIdx + 1}` : "REUSABLE MEDIA LIBRARY"}</div>
+              <h3 class="din" style="font-size:20px;">Media Assets &amp; Usage Rights</h3>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <label class="btn btn-primary" style="margin:0;cursor:pointer;">
+                📱 Upload Photo
+                <input id="lib-upload-input" type="file" accept="image/*" style="display:none;" />
+              </label>
+              <button type="button" id="close-modal-btn" class="btn">Close</button>
+            </div>
+          </div>
+
+          <form id="lib-import-url-form" style="display:grid;grid-template-columns:1fr 140px auto;gap:8px;padding:10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);">
+            <input name="url" placeholder="Paste direct image URL (Pinterest, Google Images, Pexels, combat photo…)" required />
+            <select name="category">
+              <option value="photo_scene">Scene / Gym</option>
+              <option value="photo_human">Fighter / Coach</option>
+              <option value="texture_bg">Texture / BG</option>
+              <option value="ui_coach">Coach UI</option>
+              <option value="ui_fighter">Fighter UI</option>
+              <option value="diagram">Diagram</option>
+            </select>
+            <button type="submit" class="btn">🔗 Import URL</button>
+          </form>
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <input id="lib-search-input" placeholder="Search label, tags, source…" value="${esc(state.mediaQuery || "")}" style="flex:1 1 180px;" />
+            <select id="lib-category-select" style="width:auto;">
+              <option value="all" ${cat === "all" ? "selected" : ""}>All Categories</option>
+              <option value="photo_scene" ${cat === "photo_scene" ? "selected" : ""}>Scene / Gym</option>
+              <option value="photo_human" ${cat === "photo_human" ? "selected" : ""}>Fighter / Coach</option>
+              <option value="ui_coach" ${cat === "ui_coach" ? "selected" : ""}>Coach UI</option>
+              <option value="ui_fighter" ${cat === "ui_fighter" ? "selected" : ""}>Fighter UI</option>
+              <option value="texture_bg" ${cat === "texture_bg" ? "selected" : ""}>Textures / BG</option>
+              <option value="diagram" ${cat === "diagram" ? "selected" : ""}>Diagrams</option>
+            </select>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin:0;cursor:pointer;">
+              <input type="checkbox" id="lib-include-retired" ${state.mediaIncludeRetired ? "checked" : ""} style="width:auto;" /> Show retired
+            </label>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px;">
+            ${list.length === 0 ? `<div style="grid-column:1/-1;color:var(--muted);font-size:13px;padding:24px;text-align:center;">No matching assets. Upload from your phone or import a URL above.</div>` : list.map(m => `
+              <div style="border:1px solid var(--border);border-radius:12px;background:#0F1115;overflow:hidden;display:flex;flex-direction:column;">
+                <div style="aspect-ratio:4/5;background:#060709;position:relative;overflow:hidden;">
+                  <img src="/api/media/${encodeURIComponent(m.asset_id)}/file" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;" />
+                  <div style="position:absolute;top:6px;left:6px;">${badge(m.rights_status)}</div>
+                </div>
+                <div style="padding:8px;display:flex;flex-direction:column;gap:5px;font-size:11.5px;flex:1;">
+                  <div style="font-weight:600;line-height:1.25;">${esc(m.label || m.filename)}</div>
+                  <div class="mono" style="font-size:9.5px;color:var(--muted);">${esc(m.source_type)} · ${esc(m.category)}</div>
+                  ${m.source_url ? `<a href="${esc(m.source_url)}" target="_blank" rel="noopener" style="font-size:10px;color:#60A5FA;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Source link ↗</a>` : ""}
+                  <div style="margin-top:auto;display:flex;gap:5px;flex-wrap:wrap;padding-top:4px;">
+                    ${picking ? `<button type="button" class="btn btn-primary" data-pick-media-id="${esc(m.asset_id)}" style="flex:1;padding:5px 8px;font-size:11px;">Use on Slide</button>` : `
+                      <select data-media-rights="${esc(m.asset_id)}" style="padding:3px 6px;font-size:10.5px;flex:1;">
+                        <option value="verified" ${m.rights_status === "verified" ? "selected" : ""}>Verified</option>
+                        <option value="review_required" ${m.rights_status === "review_required" ? "selected" : ""}>Review Rights</option>
+                        <option value="restricted" ${m.rights_status === "restricted" ? "selected" : ""}>Restricted</option>
+                        <option value="retired" ${m.rights_status === "retired" ? "selected" : ""}>Retired</option>
+                      </select>
+                      <button type="button" class="btn" data-toggle-media-active="${esc(m.asset_id)}" style="padding:3px 7px;font-size:10.5px;">${m.is_active ? "Retire" : "Restore"}</button>
+                    `}
+                  </div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   if (state.activeModal === "strategy") {
     const docs = state.strategyDocs || [];
     return `
@@ -1074,6 +1237,7 @@ function renderDashboard() {
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:7px;">
           ${unrenderedCount > 0 ? `<button type="button" id="render-all-btn" class="btn btn-primary" ${state.busy || rq.busy ? "disabled" : ""}>${rq.busy ? "Queue Running…" : `Render Missing (${unrenderedCount})`}</button>` : ""}
+          <button type="button" id="media-btn" class="btn">Media Library${state.mediaAssets.length ? ` (${state.mediaAssets.length})` : ""}</button>
           <button type="button" id="strategy-btn" class="btn">Strategy${state.strategyCount ? ` (${state.strategyCount})` : ""}</button>
           <button type="button" id="history-btn" class="btn">History</button>
           <button type="button" id="new-otw-btn" class="btn">+ One to Watch</button>
@@ -1318,6 +1482,206 @@ function render() {
       render();
     });
   }
+
+  async function uploadToMediaLibrary(file, opts = {}) {
+    const res = await fetch("/api/media/upload", {
+      method: "POST",
+      headers: {
+        "X-CSRF-Token": state.csrfToken,
+        "X-Filename": encodeURIComponent(file.name || "photo.jpg"),
+        "X-Category": encodeURIComponent(opts.category || "photo_scene"),
+        "X-Source-Type": encodeURIComponent(opts.sourceType || "upload"),
+        "X-Rights-Status": encodeURIComponent(opts.rightsStatus || "review_required"),
+        "X-Has-Human": opts.hasHuman ? "1" : "0"
+      },
+      body: file,
+      credentials: "same-origin"
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Image upload failed");
+    await loadMedia();
+    return data.asset;
+  }
+
+  const mediaBtn = document.getElementById("media-btn");
+  if (mediaBtn) {
+    mediaBtn.addEventListener("click", async () => {
+      await loadMedia();
+      state.mediaPickSlideIdx = null;
+      state.activeModal = "media";
+      render();
+    });
+  }
+
+  const libSearch = document.getElementById("lib-search-input");
+  if (libSearch) {
+    libSearch.addEventListener("input", () => {
+      state.mediaQuery = libSearch.value;
+      clearTimeout(window.__libSearchT);
+      window.__libSearchT = setTimeout(() => {
+        const pos = libSearch.selectionStart;
+        render();
+        const el = document.getElementById("lib-search-input");
+        if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (_) {} }
+      }, 180);
+    });
+  }
+  const libCat = document.getElementById("lib-category-select");
+  if (libCat) {
+    libCat.addEventListener("change", () => { state.mediaFilter = libCat.value; render(); });
+  }
+  const libRetired = document.getElementById("lib-include-retired");
+  if (libRetired) {
+    libRetired.addEventListener("change", () => { state.mediaIncludeRetired = libRetired.checked; render(); });
+  }
+  const libUpload = document.getElementById("lib-upload-input");
+  if (libUpload) {
+    libUpload.addEventListener("change", async () => {
+      const f = libUpload.files[0];
+      if (!f) return;
+      try {
+        const asset = await uploadToMediaLibrary(f, { category: state.mediaFilter !== "all" ? state.mediaFilter : "photo_scene" });
+        showToast(`Saved to Media Library: ${asset.label}`);
+        if (state.mediaPickSlideIdx !== null && post && post.slides && post.slides[state.mediaPickSlideIdx]) {
+          post.slides[state.mediaPickSlideIdx].img = asset.filename;
+          state.mediaPickSlideIdx = null;
+          state.activeModal = null;
+        }
+        render();
+      } catch (err) { showToast(err.message); }
+    });
+  }
+  const libImportForm = document.getElementById("lib-import-url-form");
+  if (libImportForm) {
+    libImportForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(libImportForm);
+      const url = String(fd.get("url") || "").trim();
+      const category = String(fd.get("category") || "photo_scene");
+      if (!url) return;
+      try {
+        const res = await api("/api/media/import-url", { method: "POST", json: { url, category } });
+        await loadMedia();
+        showToast(`Imported (${res.asset.source_type}) — flagged for rights review`);
+        if (state.mediaPickSlideIdx !== null && post && post.slides && post.slides[state.mediaPickSlideIdx]) {
+          post.slides[state.mediaPickSlideIdx].img = res.asset.filename;
+          state.mediaPickSlideIdx = null;
+          state.activeModal = null;
+        }
+        render();
+      } catch (err) { showToast(err.message); }
+    });
+  }
+  document.querySelectorAll("[data-pick-media-id]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const asset = (state.mediaAssets || []).find(m => m.asset_id === btn.dataset.pickMediaId);
+      if (asset && post && post.slides && state.mediaPickSlideIdx !== null && post.slides[state.mediaPickSlideIdx]) {
+        const cur = collectEditedSlides(post.slides);
+        cur[state.mediaPickSlideIdx].img = asset.filename;
+        post.slides = cur;
+        showToast(`Assigned ${asset.label} to Slide ${state.mediaPickSlideIdx + 1}`);
+      }
+      state.mediaPickSlideIdx = null;
+      state.activeModal = null;
+      render();
+    });
+  });
+  document.querySelectorAll("[data-media-rights]").forEach(sel => {
+    sel.addEventListener("change", async () => {
+      try {
+        await api(`/api/media/${encodeURIComponent(sel.dataset.mediaRights)}`, {
+          method: "PATCH",
+          json: { rights_status: sel.value, consent_verified: sel.value === "verified" }
+        });
+        await loadMedia();
+        showToast(`Updated rights status → ${sel.value}`);
+        render();
+      } catch (err) { showToast(err.message); }
+    });
+  });
+  document.querySelectorAll("[data-toggle-media-active]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const asset = (state.mediaAssets || []).find(m => m.asset_id === btn.dataset.toggleMediaActive);
+      if (!asset) return;
+      try {
+        await api(`/api/media/${encodeURIComponent(asset.asset_id)}`, {
+          method: "PATCH",
+          json: { is_active: !asset.is_active }
+        });
+        await loadMedia();
+        showToast(asset.is_active ? "Retired from active picker" : "Restored to active picker");
+        render();
+      } catch (err) { showToast(err.message); }
+    });
+  });
+
+  // Inline per-slide media controls
+  document.querySelectorAll("[data-open-media-pick]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      if (post && post.slides) post.slides = collectEditedSlides(post.slides);
+      await loadMedia();
+      state.mediaPickSlideIdx = Number(btn.dataset.openMediaPick);
+      state.activeModal = "media";
+      render();
+    });
+  });
+  document.querySelectorAll("[data-slide-upload-img]").forEach(inp => {
+    inp.addEventListener("change", async () => {
+      const f = inp.files[0];
+      if (!f || !post) return;
+      const sidx = Number(inp.dataset.slideUploadImg);
+      try {
+        const asset = await uploadToMediaLibrary(f, { category: post.slides[sidx]?.kind === "ui-natural" ? "ui_coach" : "photo_scene" });
+        const cur = collectEditedSlides(post.slides);
+        cur[sidx].img = asset.filename;
+        post.slides = cur;
+        showToast(`Uploaded & assigned to Slide ${sidx + 1} (reusable in Library)`);
+        render();
+      } catch (err) { showToast(err.message); }
+    });
+  });
+  document.querySelectorAll("[data-slide-import-url]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      if (!post) return;
+      const sidx = Number(btn.dataset.slideImportUrl);
+      const url = window.prompt("Paste direct image URL (Pinterest, Google Images, combat photo, Pexels…):");
+      if (!url || !url.trim()) return;
+      try {
+        const res = await api("/api/media/import-url", {
+          method: "POST",
+          json: { url: url.trim(), category: post.slides[sidx]?.kind === "ui-natural" ? "ui_coach" : "photo_scene" }
+        });
+        await loadMedia();
+        const cur = collectEditedSlides(post.slides);
+        cur[sidx].img = res.asset.filename;
+        post.slides = cur;
+        showToast(`Imported to Slide ${sidx + 1} & saved in Library (Review Rights)`);
+        render();
+      } catch (err) { showToast(err.message); }
+    });
+  });
+  document.querySelectorAll("[data-reset-framing]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (!post) return;
+      const sidx = Number(btn.dataset.resetFraming);
+      const cur = collectEditedSlides(post.slides);
+      cur[sidx].imgPosX = 50;
+      cur[sidx].imgPosY = cur[sidx].kind === "hud-photo-minimal" ? 0 : 50;
+      cur[sidx].imgZoom = 1;
+      post.slides = cur;
+      showToast("Crop & zoom reset — click Save & Regenerate to update PNG");
+      render();
+    });
+  });
+  document.querySelectorAll("[data-range-target]").forEach(inp => {
+    inp.addEventListener("input", () => {
+      const lbl = document.querySelector(`[data-range-val="${inp.dataset.rangeTarget}"]`);
+      if (lbl) {
+        const suffix = inp.dataset.rangeSuffix || "";
+        lbl.textContent = suffix === "×" ? `${Number(inp.value).toFixed(2)}×` : `${inp.value}${suffix}`;
+      }
+    });
+  });
 
   const strategyBtn = document.getElementById("strategy-btn");
   if (strategyBtn) {

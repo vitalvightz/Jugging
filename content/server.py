@@ -25,12 +25,58 @@ from content.history import find_similar_posts
 from content.notion_sync import sync_strategy_from_notion
 from content.render_queue import RenderWorker, compute_render_hash
 from content.renderer import build_package_zip_bytes, render_post_package
-from content.templates import BRAND_DIR, CONTENT_DIR, FONTS_DIR, MEDIA_DIR
+from content.templates import BRAND_DIR, CONTENT_DIR, FONTS_DIR, MEDIA_DIR, resolve_asset_file
 
 SAFE_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 SAFE_ASSET_RE = re.compile(r"^[A-Za-z0-9._-]{1,120}$")
 MAX_JSON_BYTES = 2 * 1024 * 1024
 MAX_UPLOAD_BYTES = 180 * 1024 * 1024  # 180 MB for raw 1080p Reels
+MAX_IMAGE_BYTES = 20 * 1024 * 1024  # 20 MB for library photos/images
+
+
+def _detect_image_ext(raw: bytes) -> str | None:
+    if raw.startswith(b"\x89PNG\r\n\x1a\n"):
+        return ".png"
+    if raw.startswith(b"\xff\xd8\xff"):
+        return ".jpg"
+    if raw.startswith(b"RIFF") and len(raw) >= 12 and raw[8:12] == b"WEBP":
+        return ".webp"
+    if raw.startswith((b"GIF87a", b"GIF89a")):
+        return ".gif"
+    return None
+
+
+def _is_safe_public_url(url: str) -> tuple[bool, str]:
+    import ipaddress
+    import socket
+
+    parsed = urlparse(url)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        return False, "Only http:// and https:// image URLs are supported."
+    host = parsed.hostname.strip().lower()
+    if host in ("localhost", "localhost.localdomain"):
+        return False, "Localhost URLs are not allowed."
+    try:
+        infos = socket.getaddrinfo(host, parsed.port or (443 if parsed.scheme == "https" else 80))
+    except socket.gaierror:
+        return False, "Could not resolve image host."
+    for info in infos:
+        try:
+            ip = ipaddress.ip_address(info[4][0])
+        except ValueError:
+            return False, "Invalid resolved IP address."
+        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast:
+            return False, "Private or internal network URLs are not allowed."
+    return True, ""
+
+
+def _safe_media_filename(raw_name: str, ext: str) -> str:
+    import secrets
+
+    stem = re.sub(r"[^A-Za-z0-9_-]+", "-", Path(raw_name or "image").stem).strip("-").lower()[:48]
+    if not stem:
+        stem = "image"
+    return f"{stem}-{secrets.token_hex(3)}{ext}"
 
 
 def list_available_images(uploads_dir: Path) -> list[dict[str, str]]:
@@ -317,6 +363,33 @@ class ContentRequestHandler(BaseHTTPRequestHandler):
             self._send_json(HTTPStatus.OK, {"history": self.server.store.list_content_history()})
             return
 
+        if path == "/api/media":
+            from urllib.parse import parse_qs
+
+            qs = parse_qs(parsed.query)
+            category = (qs.get("category") or [None])[0]
+            q = (qs.get("q") or [None])[0]
+            include_retired = (qs.get("include_retired") or ["0"])[0] == "1"
+            assets = self.server.store.list_media(
+                category=category, q=q, include_retired=include_retired
+            )
+            self._send_json(HTTPStatus.OK, {"media": assets})
+            return
+
+        m_media_file = re.match(r"^/api/media/([A-Za-z0-9_-]{1,64})/file$", path)
+        if m_media_file:
+            asset = self.server.store.get_media(m_media_file.group(1))
+            if not asset:
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": "Media asset not found."})
+                return
+            fpath = resolve_asset_file(asset["filename"], self.server.data_dir / "uploads")
+            if not fpath.is_file():
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": "Media file missing on disk."})
+                return
+            ctype = mimetypes.guess_type(fpath.name)[0] or "application/octet-stream"
+            self._serve_file_with_range(fpath, ctype)
+            return
+
         if path == "/api/export/report.md":
             md = self.server.store.generate_weekly_report().encode("utf-8")
             self._send_bytes(
@@ -474,6 +547,119 @@ class ContentRequestHandler(BaseHTTPRequestHandler):
                     HTTPStatus.OK,
                     {"matches": matches, "has_conflict": bool(matches)},
                 )
+                return
+
+            if path == "/api/media/upload":
+                try:
+                    length = int(self.headers.get("Content-Length") or "0")
+                except ValueError:
+                    length = 0
+                if length <= 0 or length > MAX_IMAGE_BYTES:
+                    self._send_json(
+                        HTTPStatus.BAD_REQUEST,
+                        {"error": f"Image size must be between 1 byte and {MAX_IMAGE_BYTES // (1024 * 1024)} MB."},
+                    )
+                    return
+                raw = self.rfile.read(length)
+                ext = _detect_image_ext(raw)
+                if not ext:
+                    self._send_json(
+                        HTTPStatus.BAD_REQUEST,
+                        {"error": "Unsupported image format. Upload PNG, JPG, WebP, or GIF."},
+                    )
+                    return
+                raw_name = unquote(self.headers.get("X-Filename") or "upload")
+                safe_name = _safe_media_filename(raw_name, ext)
+                media_dir = (self.server.data_dir / "media").resolve()
+                media_dir.mkdir(parents=True, exist_ok=True)
+                dest = media_dir / safe_name
+                dest.write_bytes(raw)
+                asset = self.server.store.upsert_media(
+                    {
+                        "filename": f"library/{safe_name}",
+                        "label": unquote(self.headers.get("X-Label") or Path(raw_name).stem),
+                        "category": unquote(self.headers.get("X-Category") or "photo_scene"),
+                        "tags": unquote(self.headers.get("X-Tags") or ""),
+                        "source_type": unquote(self.headers.get("X-Source-Type") or "upload"),
+                        "source_url": unquote(self.headers.get("X-Source-Url") or ""),
+                        "license_note": unquote(self.headers.get("X-License-Note") or "Uploaded manually from dashboard."),
+                        "rights_status": unquote(self.headers.get("X-Rights-Status") or "review_required"),
+                        "has_human": (self.headers.get("X-Has-Human") or "0") == "1",
+                        "consent_verified": (self.headers.get("X-Consent-Verified") or "0") == "1",
+                        "is_active": True,
+                    }
+                )
+                self._send_json(HTTPStatus.CREATED, {"asset": asset})
+                return
+
+            if path == "/api/media/import-url":
+                import urllib.request
+
+                payload = self._read_json()
+                url = str(payload.get("url") or "").strip()
+                ok, reason = _is_safe_public_url(url)
+                if not ok:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": reason})
+                    return
+                req = urllib.request.Request(
+                    url,
+                    headers={"User-Agent": "UNLXCK-ContentOS/1.0 (+https://unlxck.com)"},
+                )
+                try:
+                    with urllib.request.urlopen(req, timeout=15) as resp:
+                        raw = resp.read(MAX_IMAGE_BYTES + 1)
+                except Exception as exc:
+                    self._send_json(
+                        HTTPStatus.BAD_REQUEST,
+                        {"error": f"Could not download image from URL: {exc}"},
+                    )
+                    return
+                if len(raw) > MAX_IMAGE_BYTES:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Remote image exceeds 20 MB limit."})
+                    return
+                ext = _detect_image_ext(raw)
+                if not ext:
+                    self._send_json(
+                        HTTPStatus.BAD_REQUEST,
+                        {"error": "URL did not return a direct PNG, JPG, WebP, or GIF image. Copy the direct image address."},
+                    )
+                    return
+                url_name = Path(urlparse(url).path).name or "imported-image"
+                safe_name = _safe_media_filename(url_name, ext)
+                media_dir = (self.server.data_dir / "media").resolve()
+                media_dir.mkdir(parents=True, exist_ok=True)
+                (media_dir / safe_name).write_bytes(raw)
+
+                host_low = (urlparse(url).hostname or "").lower()
+                inferred_source = str(payload.get("source_type") or "").strip()
+                if not inferred_source:
+                    if "pinimg.com" in host_low or "pinterest" in host_low:
+                        inferred_source = "pinterest"
+                    elif "pexels.com" in host_low:
+                        inferred_source = "pexels"
+                    elif "unsplash.com" in host_low:
+                        inferred_source = "unsplash"
+                    elif "pixabay.com" in host_low:
+                        inferred_source = "pixabay"
+                    else:
+                        inferred_source = "url_import"
+
+                asset = self.server.store.upsert_media(
+                    {
+                        "filename": f"library/{safe_name}",
+                        "label": str(payload.get("label") or Path(url_name).stem.replace("-", " ").replace("_", " ")),
+                        "category": str(payload.get("category") or "photo_scene"),
+                        "tags": str(payload.get("tags") or ""),
+                        "source_type": inferred_source,
+                        "source_url": str(payload.get("source_url") or url),
+                        "license_note": str(payload.get("license_note") or "Imported via URL — verify usage rights before publishing."),
+                        "rights_status": str(payload.get("rights_status") or "review_required"),
+                        "has_human": bool(payload.get("has_human", False)),
+                        "consent_verified": bool(payload.get("consent_verified", False)),
+                        "is_active": True,
+                    }
+                )
+                self._send_json(HTTPStatus.CREATED, {"asset": asset})
                 return
 
             if path == "/api/posts":
@@ -701,6 +887,18 @@ class ContentRequestHandler(BaseHTTPRequestHandler):
         path = unquote(parsed.path)
 
         if not self._require_auth(require_csrf=True):
+            return
+
+        m_media = re.match(r"^/api/media/([A-Za-z0-9_-]{1,64})$", path)
+        if m_media:
+            try:
+                body = self._read_json()
+                updated = self.server.store.update_media(m_media.group(1), body)
+                self._send_json(HTTPStatus.OK, {"asset": updated})
+            except KeyError:
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": "Media asset not found."})
+            except ValueError as exc:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
             return
 
         m_post = re.match(r"^/api/posts/([A-Za-z0-9_-]{1,64})$", path)

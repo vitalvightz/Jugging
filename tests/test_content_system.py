@@ -518,3 +518,108 @@ def test_instagram_story_formats_render_and_dedupe(tmp_path: Path) -> None:
         assert matches and matches[0]["content_id"] == "STORY-REM-TEST"
     finally:
         store.close()
+
+
+def test_media_library_upload_framing_and_poc_seed(tmp_path: Path) -> None:
+    """Verify media_assets seeding, upload/patch APIs, SSRF guard, crop/zoom CSS, and POC posts."""
+    import base64
+    from content.templates import CONTENT_DIR, build_slide_html
+
+    data_dir = tmp_path / "data"
+    store = ContentStore(data_dir / "content.db")
+    added_media = store.seed_default_media()
+    assert added_media >= 20
+    # Legacy AI-human assets must be retired (is_active=False)
+    active = store.list_media(include_retired=False)
+    all_media = store.list_media(include_retired=True)
+    assert len(all_media) > len(active)
+    assert all(m["source_type"] != "legacy_ai_human" for m in active)
+    assert any(m["rights_status"] == "retired" and m["source_type"] == "legacy_ai_human" for m in all_media)
+
+    # POC bank seeds cleanly with 3 new posts
+    poc_bank = CONTENT_DIR / "bank" / "poc_posts.json"
+    assert store.seed_from_json(poc_bank, overwrite=False) == 3
+    wed = store.get_post("POC-WED-01")
+    assert wed is not None
+    assert wed["slides"][0]["imgPosX"] == 88
+    html_wed = build_slide_html(wed["slides"][0])
+    assert "object-position:88.0% 50.0%" in html_wed
+    assert "scale(1.08)" in html_wed
+
+    pw_hash = hash_password("UnlxckCorner2026!")
+    auth = DashboardAuth(password_hash=pw_hash, secret_key="test-secret-key-for-ci")
+    server = ContentHTTPServer(("127.0.0.1", 0), store=store, data_dir=data_dir, auth=auth, auto_render=False)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    base = f"http://127.0.0.1:{port}"
+    import http.cookiejar
+
+    cj = http.cookiejar.CookieJar()
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+
+    try:
+        login_req = urllib.request.Request(
+            f"{base}/api/login",
+            data=json.dumps({"password": "UnlxckCorner2026!"}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with opener.open(login_req) as r:
+            csrf = json.loads(r.read())["csrf_token"]
+
+        # Direct 1x1 PNG upload into reusable Media Library
+        tiny_png = base64.b64decode(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+        )
+        up_req = urllib.request.Request(
+            f"{base}/api/media/upload",
+            data=tiny_png,
+            headers={
+                "X-CSRF-Token": csrf,
+                "X-Filename": "ring-corner-test.png",
+                "X-Category": "photo_scene",
+                "X-Source-Type": "upload",
+            },
+            method="POST",
+        )
+        with opener.open(up_req) as r:
+            assert r.status == 201
+            asset = json.loads(r.read())["asset"]
+            assert asset["filename"].startswith("library/")
+            assert asset["rights_status"] == "review_required"
+
+        # Serve uploaded asset back via /api/media/<id>/file
+        with opener.open(f"{base}/api/media/{asset['asset_id']}/file") as r:
+            assert r.status == 200
+            assert r.read() == tiny_png
+
+        # PATCH rights status -> verified
+        patch_req = urllib.request.Request(
+            f"{base}/api/media/{asset['asset_id']}",
+            data=json.dumps({"rights_status": "verified", "consent_verified": True, "tags": "ring,red"}).encode("utf-8"),
+            headers={"Content-Type": "application/json", "X-CSRF-Token": csrf},
+            method="PATCH",
+        )
+        with opener.open(patch_req) as r:
+            assert r.status == 200
+            updated = json.loads(r.read())["asset"]
+            assert updated["rights_status"] == "verified"
+            assert updated["tags"] == "ring,red"
+
+        # SSRF guard blocks loopback URL import
+        bad_url_req = urllib.request.Request(
+            f"{base}/api/media/import-url",
+            data=json.dumps({"url": "http://127.0.0.1:8090/health"}).encode("utf-8"),
+            headers={"Content-Type": "application/json", "X-CSRF-Token": csrf},
+            method="POST",
+        )
+        with pytest.raises(urllib.error.HTTPError) as bad_err:
+            opener.open(bad_url_req)
+        assert bad_err.value.code == 400
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+        store.close()
+

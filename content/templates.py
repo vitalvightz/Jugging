@@ -31,9 +31,16 @@ def resolve_asset_file(rel_path: str, uploads_dir: Path | None = None) -> Path:
     if not clean:
         clean = "ringside.webp"
 
+    if clean.startswith("library/"):
+        clean = clean[len("library/"):]
+
     roots: list[Path] = []
     if uploads_dir is not None:
-        roots.append(Path(uploads_dir).resolve())
+        up = Path(uploads_dir).resolve()
+        roots.append(up)
+        media_lib = (up.parent / "media").resolve()
+        if media_lib != up:
+            roots.append(media_lib)
     roots.extend([
         (CONTENT_DIR / "assets").resolve(),
         MEDIA_DIR.resolve(),
@@ -59,6 +66,29 @@ def resolve_asset_file(rel_path: str, uploads_dir: Path | None = None) -> Path:
 
 def _file_uri(path: Path) -> str:
     return path.resolve().as_uri()
+
+
+def _img_framing_style(slide: dict[str, Any], default_x: float = 50.0, default_y: float = 50.0) -> str:
+    """Return safe CSS object-position + zoom transform from optional slide framing fields."""
+    try:
+        px = float(slide["imgPosX"]) if slide.get("imgPosX") not in (None, "") else default_x
+    except (TypeError, ValueError):
+        px = default_x
+    try:
+        py = float(slide["imgPosY"]) if slide.get("imgPosY") not in (None, "") else default_y
+    except (TypeError, ValueError):
+        py = default_y
+    try:
+        zoom = float(slide["imgZoom"]) if slide.get("imgZoom") not in (None, "") else 1.0
+    except (TypeError, ValueError):
+        zoom = 1.0
+    px = max(0.0, min(100.0, px))
+    py = max(0.0, min(100.0, py))
+    zoom = max(1.0, min(2.5, zoom))
+    css = f"object-position:{px:.1f}% {py:.1f}%;"
+    if zoom > 1.001:
+        css += f"transform:scale({zoom:.2f});transform-origin:{px:.1f}% {py:.1f}%;"
+    return css
 
 
 def _base_css() -> str:
@@ -184,6 +214,7 @@ def _render_inner_4x5(slide: dict[str, Any], uploads_dir: Path | None = None) ->
     # 1. T1: HUD Action Photography Frame
     if kind == "hud-photo-minimal":
         img_uri = _file_uri(resolve_asset_file(str(slide.get("img") or "ringside.webp"), uploads_dir))
+        framing = _img_framing_style(slide, default_x=50.0, default_y=0.0)
         kicker = _esc(slide.get("kicker") or "UNLXCK")
         headline = _esc(slide.get("headline") or "")
         metric_left = _esc(slide.get("metricLeft") or "UNLXCK")
@@ -200,7 +231,7 @@ def _render_inner_4x5(slide: dict[str, Any], uploads_dir: Path | None = None) ->
         return (
             f"""
             <div style="position:relative;width:1080px;height:1350px;background:#090A0C;overflow:hidden;">
-              <img src="{img_uri}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;" />
+              <img src="{img_uri}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;{framing}" />
               <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(9,10,12,0.96) 0%, rgba(9,10,12,0.18) 52%, rgba(9,10,12,0.48) 100%);"></div>
               <div style="position:absolute;top:28px;left:28px;width:30px;height:30px;border-top:3px solid rgba(224,53,79,0.92);border-left:3px solid rgba(224,53,79,0.92);"></div>
               <div style="position:absolute;top:28px;right:28px;width:30px;height:30px;border-top:3px solid rgba(255,255,255,0.32);border-right:3px solid rgba(255,255,255,0.32);"></div>
@@ -598,8 +629,9 @@ def build_story_html(slide: dict[str, Any], uploads_dir: Path | None = None) -> 
 """
 
     # 2. SHORT REMINDER — redesigned in UNLXCK's Corner Telemetry brand aesthetic
-    bg_img = str(slide.get("img") or "media/coach_corner.webp").strip()
+    bg_img = str(slide.get("img") or "ringside.webp").strip()
     img_uri = _file_uri(resolve_asset_file(bg_img, uploads_dir))
+    framing = _img_framing_style(slide, default_x=50.0, default_y=50.0)
     heading = _esc(slide.get("kicker") or "SHORT REMINDER")
     opening = _esc(slide.get("headline") or "").replace("\n", "<br />")
     body = _esc(slide.get("body") or slide.get("sub") or "").replace("\n", "<br />")
@@ -612,7 +644,7 @@ def build_story_html(slide: dict[str, Any], uploads_dir: Path | None = None) -> 
 </head>
 <body style="width:1080px;height:1920px;background:#050506;position:relative;overflow:hidden;">
   <!-- Cinematic combat photography backdrop -->
-  <img src="{img_uri}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;filter:contrast(1.08) saturate(0.82) brightness(0.72);" />
+  <img src="{img_uri}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;{framing}filter:contrast(1.08) saturate(0.82) brightness(0.72);" />
   <div style="position:absolute;inset:0;background:radial-gradient(ellipse 85% 60% at 50% 48%, rgba(5,5,6,0.22) 0%, rgba(5,5,6,0.78) 72%, rgba(5,5,6,0.95) 100%);"></div>
   <div style="position:absolute;inset:0;background:linear-gradient(to bottom, rgba(5,5,6,0.88) 0%, rgba(5,5,6,0.28) 26%, rgba(5,5,6,0.48) 62%, rgba(5,5,6,0.95) 100%);"></div>
   <div class="bg-grid-hud" style="position:absolute;inset:0;opacity:0.20;"></div>

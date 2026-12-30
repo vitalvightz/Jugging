@@ -1,0 +1,130 @@
+[
+  {
+    "content_id": "POC-MON-01",
+    "grid_order": 19,
+    "pinned": false,
+    "format": "corner_debate",
+    "post_type": "single",
+    "day_slot": "Monday · Fight IQ / Corner Debate",
+    "pillar": "Concurrent Training",
+    "commercial_lens": "hybrid",
+    "icp_value": "Evidence-Backed Coaching Authority",
+    "target_audience": "Combat S&C Coaches, Head Coaches & Competitive Fighters",
+    "topic": "same-day S&C and sparring session sequencing",
+    "angle": "concurrent training interference on explosive power vs technical sharpness",
+    "hook": "Same-Day S&C: Lift Before or After Sparring?",
+    "status": "ready_for_review",
+    "script": "",
+    "caption": "Your fighter has hard sparring and explosive S&C on the same Tuesday.\n\nWhich goes first in your gym?\nA — Lift heavy/explosive first, spar later (fresh CNS for velocity)\nB — Spar first, lift after (protect technical sharpness & reaction speed)\n\nThe research nuance: a 43-study meta-analysis (Schumann et al., Sports Medicine 2022) found combined training doesn’t blunt max strength or muscle growth — but explosive power takes the hit when both land in the same session.\n\nMost sharp corners separate them by 6+ hours whenever the schedule allows. When they have to stack, what are you protecting first?\n\nDrop A or B below.",
+    "poll_question": "Same-day S&C + sparring: what goes first?",
+    "poll_options": ["Lift first ⚡", "Spar first 🥊", "Split 6h+ apart ⏱️"],
+    "slides": [
+      {
+        "kind": "ab-poll-lab",
+        "kicker": "CORNER DEBATE // CONCURRENT LOAD",
+        "headline": "SAME-DAY S&C + SPARRING:",
+        "optionA": "LIFT FIRST · PROTECT VELOCITY",
+        "optionB": "SPAR FIRST · PROTECT SHARP ROUNDS",
+        "footer": "COACHES — DROP A OR B BELOW"
+      }
+    ]
+  },
+  {
+    "content_id": "POC-WED-01",
+    "grid_order": 20,
+    "pinned": false,
+    "format": "camp_architecture",
+    "post_type": "carousel",
+    "day_slot": "Wednesday · Camp Architecture",
+    "pillar": "Injury Adaptation",
+    "commercial_lens": "coach",
+    "icp_value": "Live Mid-Camp Adaptation Without Scrapping the Block",
+    "target_audience": "Head Coaches, Combat S&C & Fight Teams",
+    "topic": "mid-camp minor injury load reallocation",
+    "angle": "week 5 right hip knock adapted via injury map and live plan builder",
+    "hook": "A Minor Knock in Week 5 Doesn’t Mean Scrapping the Camp",
+    "status": "ready_for_review",
+    "script": "",
+    "caption": "Week 5 of an 8-week camp. Your fighter flags a tight right hip after Tuesday sparring.\n\nMost panic plans either ignore it and escalate the issue — or cancel the whole week and lose momentum.\n\nGood coaching adapts the week around the area:\n1. Pinpoint the exact muscle or joint affected.\n2. Drop lower-body impact while keeping upper-body, trunk & technical work moving.\n3. Shift or duplicate the session inside the fighter’s live calendar so the rest of the block stays intact.\n\nSwipe through how we adapt a live camp without losing the thread →\n\n(Sample UI shown. unlxck.com/coaches)",
+    "poll_question": "",
+    "poll_options": [],
+    "slides": [
+      {
+        "kind": "hud-photo-minimal",
+        "img": "ringside.webp",
+        "imgPosX": 88,
+        "imgPosY": 50,
+        "imgZoom": 1.08,
+        "kicker": "CAMP ARCHITECTURE // 01/04",
+        "headline": "WEEK 5 KNOCK. KEEP THE CAMP.",
+        "metricLeft": "LIVE ADAPTATION",
+        "metricRight": "SWIPE 01/04 →"
+      },
+      {
+        "kind": "tactical-diagram",
+        "kicker": "LOAD REALLOCATION // 02/04",
+        "headline": "PROTECT THE HIP. KEEP THE ENGINE.",
+        "sub": "Adapt the compromised link — don’t throw away the entire training week.",
+        "bars": [
+          {"label": "LOWER-BODY IMPACT (PAUSED)", "pct": 20, "color": "#E5A93C"},
+          {"label": "UPPER-BODY & TECHNICAL WORK", "pct": 90, "color": "#F5F6F8"},
+          {"label": "SYMPTOM & READINESS CHECK", "pct": 100, "color": "#E0354F"}
+        ]
+      },
+      {
+        "kind": "ui-natural",
+        "backdrop": "whitegraffiti",
+        "img": "tour/injury.webp",
+        "kicker": "FIGHTER LOG // 03/04",
+        "headline": "PINPOINT THE EXACT AREA.",
+        "sub": "Muscles or joints & bones — logged straight from the fighter’s phone."
+      },
+      {
+        "kind": "ui-natural",
+        "backdrop": "whitegraffiti",
+        "img": "coach-tour/build.webp",
+        "kicker": "COACH PLANNER // 04/04",
+        "headline": "MOVE THE DAY. SAVE THE WEEK.",
+        "sub": "Shift sessions, copy days, and keep fight night in sight. unlxck.com/coaches"
+      }
+    ]
+  },
+  {
+    "content_id": "POC-FRI-01",
+    "grid_order": 21,
+    "pinned": false,
+    "format": "product_walkthrough",
+    "post_type": "carousel",
+    "day_slot": "Friday · Product Showcase",
+    "pillar": "Plan Builder & Execution",
+    "commercial_lens": "coach",
+    "icp_value": "Fast Camp Authoring + Clean Fighter Logging",
+    "target_audience": "Independent Coaches, Gyms & Fight Teams",
+    "topic": "copy day duplicate week and live set logging",
+    "angle": "coach speed meets low-friction fighter execution",
+    "hook": "Copy a Day. Duplicate a Week. Keep Your Coaching Eye.",
+    "status": "ready_for_review",
+    "script": "",
+    "caption": "Building good fight camps takes judgment. Re-typing the same Monday strength session across six weeks doesn’t.\n\nInside UNLXCK’s coach workspace:\n• Copy a day, move a day, or duplicate a full week right against the fight-date countdown.\n• Toggle cleanly between Technical and S&C.\n• Your fighter sees the live session with built-in rest timer and set-by-set logging (target vs last weight, optional RPE).\n\nLess spreadsheet formatting. More time actually watching the rounds.\n\nExplore the coach workspace → unlxck.com/coaches",
+    "poll_question": "",
+    "poll_options": [],
+    "slides": [
+      {
+        "kind": "ui-natural",
+        "backdrop": "whitegraffiti",
+        "img": "coach-tour/build.webp",
+        "kicker": "COACH WORKSPACE // 01/02",
+        "headline": "COPY A DAY. DUPLICATE A WEEK.",
+        "sub": "Switch Technical ↔ S&C and adjust sessions straight against fight day."
+      },
+      {
+        "kind": "ui-natural",
+        "backdrop": "whitegraffiti",
+        "img": "tour/sets.webp",
+        "kicker": "FIGHTER EXECUTION // 02/02",
+        "headline": "BUILT ONCE. LOGGED SET BY SET.",
+        "sub": "Live rest timer, last weight comparison & optional RPE — zero bloated forms."
+      }
+    ]
+  }
+]

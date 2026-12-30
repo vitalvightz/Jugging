@@ -175,6 +175,11 @@ def main(argv: list[str] | None = None) -> int:
                 store.seed_from_json(DEFAULT_BANK)
             if not args.no_seed and STORY_BANK.is_file():
                 store.seed_from_json(STORY_BANK, overwrite=False)
+            poc_bank = CONTENT_DIR / "bank" / "poc_posts.json"
+            if not args.no_seed and poc_bank.is_file():
+                store.seed_from_json(poc_bank, overwrite=False)
+            if not args.no_seed:
+                store.seed_default_media()
             auth = DashboardAuth()
             auto_render = not args.no_auto_render
             httpd = ContentHTTPServer(

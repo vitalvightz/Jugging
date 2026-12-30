@@ -141,6 +141,24 @@ CREATE TABLE IF NOT EXISTS audit_log (
     detail TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS media_assets (
+    asset_id TEXT PRIMARY KEY,
+    filename TEXT NOT NULL UNIQUE,
+    label TEXT NOT NULL DEFAULT '',
+    category TEXT NOT NULL DEFAULT 'photo_scene',
+    tags TEXT NOT NULL DEFAULT '',
+    source_type TEXT NOT NULL DEFAULT 'upload',
+    source_url TEXT NOT NULL DEFAULT '',
+    license_note TEXT NOT NULL DEFAULT '',
+    rights_status TEXT NOT NULL DEFAULT 'review_required',
+    has_human INTEGER NOT NULL DEFAULT 0,
+    consent_verified INTEGER NOT NULL DEFAULT 0,
+    orientation TEXT NOT NULL DEFAULT 'unknown',
+    is_active INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
 """
 
 MIGRATION_COLUMNS: tuple[tuple[str, str], ...] = (
@@ -580,6 +598,200 @@ class ContentStore:
             d["similarity_override"] = bool(d["similarity_override"])
             history.append(d)
         return history
+
+    def _media_row_to_dict(self, row: sqlite3.Row) -> dict[str, Any]:
+        d = dict(row)
+        d["has_human"] = bool(d.get("has_human"))
+        d["consent_verified"] = bool(d.get("consent_verified"))
+        d["is_active"] = bool(d.get("is_active"))
+        return d
+
+    def upsert_media(self, payload: dict[str, Any]) -> dict[str, Any]:
+        now = utc_now_iso()
+        filename = str(payload.get("filename") or "").strip().lstrip("/")
+        if not filename:
+            raise ValueError("media filename is required.")
+        asset_id = str(payload.get("asset_id") or "").strip()
+        if not asset_id:
+            import hashlib
+            digest = hashlib.sha1(filename.encode("utf-8")).hexdigest()[:8].upper()
+            asset_id = f"MED-{digest}"
+
+        with self._lock:
+            existing = self._conn.execute(
+                "SELECT * FROM media_assets WHERE filename = ? OR asset_id = ?",
+                (filename, asset_id),
+            ).fetchone()
+            if existing:
+                return self._media_row_to_dict(existing)
+
+            self._conn.execute(
+                """
+                INSERT INTO media_assets (
+                    asset_id, filename, label, category, tags, source_type, source_url,
+                    license_note, rights_status, has_human, consent_verified, orientation,
+                    is_active, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    asset_id,
+                    filename,
+                    str(payload.get("label") or Path(filename).stem.replace("_", " ").replace("-", " ")),
+                    str(payload.get("category") or "photo_scene"),
+                    str(payload.get("tags") or ""),
+                    str(payload.get("source_type") or "upload"),
+                    str(payload.get("source_url") or ""),
+                    str(payload.get("license_note") or ""),
+                    str(payload.get("rights_status") or "review_required"),
+                    1 if payload.get("has_human") else 0,
+                    1 if payload.get("consent_verified") else 0,
+                    str(payload.get("orientation") or "unknown"),
+                    1 if payload.get("is_active", True) else 0,
+                    now,
+                    now,
+                ),
+            )
+            self._conn.commit()
+            row = self._conn.execute(
+                "SELECT * FROM media_assets WHERE asset_id = ?", (asset_id,)
+            ).fetchone()
+        return self._media_row_to_dict(row) if row else {}
+
+    def get_media(self, asset_id: str) -> dict[str, Any] | None:
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT * FROM media_assets WHERE asset_id = ?", (asset_id,)
+            ).fetchone()
+        return self._media_row_to_dict(row) if row else None
+
+    def list_media(
+        self,
+        *,
+        category: str | None = None,
+        q: str | None = None,
+        include_retired: bool = False,
+    ) -> list[dict[str, Any]]:
+        clauses: list[str] = []
+        params: list[Any] = []
+        if not include_retired:
+            clauses.append("is_active = 1")
+        if category and category != "all":
+            clauses.append("category = ?")
+            params.append(category)
+        if q:
+            like = f"%{q.strip().lower()}%"
+            clauses.append(
+                "(LOWER(label) LIKE ? OR LOWER(tags) LIKE ? OR LOWER(filename) LIKE ? OR LOWER(source_type) LIKE ?)"
+            )
+            params.extend([like, like, like, like])
+        where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        with self._lock:
+            rows = self._conn.execute(
+                f"SELECT * FROM media_assets {where} ORDER BY is_active DESC, created_at DESC, asset_id ASC",
+                params,
+            ).fetchall()
+        return [self._media_row_to_dict(r) for r in rows]
+
+    def update_media(self, asset_id: str, patch: dict[str, Any]) -> dict[str, Any]:
+        allowed_str = ("label", "category", "tags", "source_type", "source_url", "license_note", "rights_status", "orientation")
+        allowed_bool = ("has_human", "consent_verified", "is_active")
+        updates: list[str] = []
+        params: list[Any] = []
+        for k in allowed_str:
+            if k in patch and patch[k] is not None:
+                updates.append(f"{k} = ?")
+                params.append(str(patch[k]).strip())
+        for k in allowed_bool:
+            if k in patch and patch[k] is not None:
+                updates.append(f"{k} = ?")
+                params.append(1 if patch[k] else 0)
+        if not updates:
+            existing = self.get_media(asset_id)
+            if not existing:
+                raise KeyError(asset_id)
+            return existing
+        updates.append("updated_at = ?")
+        params.append(utc_now_iso())
+        params.append(asset_id)
+        with self._lock:
+            cur = self._conn.execute(
+                f"UPDATE media_assets SET {', '.join(updates)} WHERE asset_id = ?", params
+            )
+            if cur.rowcount == 0:
+                raise KeyError(asset_id)
+            self._conn.commit()
+            row = self._conn.execute(
+                "SELECT * FROM media_assets WHERE asset_id = ?", (asset_id,)
+            ).fetchone()
+        return self._media_row_to_dict(row) if row else {}
+
+    def seed_default_media(self) -> int:
+        """Idempotently catalogue verified built-in assets and retire legacy AI-human photos."""
+        defaults: list[dict[str, Any]] = [
+            # Verified non-human backgrounds & textures
+            {
+                "asset_id": "MED-BG-GRAFFITI",
+                "filename": "media/white_graffiti.webp",
+                "label": "White UNLXCK Micro-Graffiti Backdrop",
+                "category": "texture_bg",
+                "tags": "white,concrete,graffiti,t4,product,backdrop",
+                "source_type": "generated_nonhuman",
+                "license_note": "Approved non-human brand texture.",
+                "rights_status": "verified",
+                "has_human": False,
+                "consent_verified": True,
+                "orientation": "portrait_4_5",
+                "is_active": True,
+            },
+            {
+                "asset_id": "MED-BG-RINGSIDE",
+                "filename": "ringside.webp",
+                "label": "Empty Ringside (Red Light · Crop Right)",
+                "category": "photo_scene",
+                "tags": "boxing,ring,red,dark,empty,taper,moody",
+                "source_type": "first_party",
+                "license_note": "No human subject. Note: wide 16:9 — use X=88% in 4:5 portrait.",
+                "rights_status": "verified",
+                "has_human": False,
+                "consent_verified": True,
+                "orientation": "landscape",
+                "is_active": True,
+            },
+            # Verified UNLXCK Coach Workspace UI screenshots
+            {"asset_id": "MED-UI-C-ALERTS", "filename": "coach-tour/alerts.webp", "label": "Coach UI — Alerts & Triage", "category": "ui_coach", "tags": "coach,alerts,triage,overview,roster", "source_type": "first_party", "license_note": "Live UNLXCK sample UI.", "rights_status": "verified", "has_human": False, "consent_verified": True, "orientation": "portrait_9_16", "is_active": True},
+            {"asset_id": "MED-UI-C-BUILD", "filename": "coach-tour/build.webp", "label": "Coach UI — Plan Builder (Copy/Move/Duplicate)", "category": "ui_coach", "tags": "coach,planner,build,copy,duplicate,week,sc,technical", "source_type": "first_party", "license_note": "Live UNLXCK sample UI.", "rights_status": "verified", "has_human": False, "consent_verified": True, "orientation": "portrait_9_16", "is_active": True},
+            {"asset_id": "MED-UI-C-CHAT", "filename": "coach-tour/chat.webp", "label": "Coach UI — Session-Linked Chat", "category": "ui_coach", "tags": "coach,chat,sparring,feedback", "source_type": "first_party", "license_note": "Live UNLXCK sample UI.", "rights_status": "verified", "has_human": False, "consent_verified": True, "orientation": "portrait_9_16", "is_active": True},
+            {"asset_id": "MED-UI-C-FEEDBACK", "filename": "coach-tour/feedback.webp", "label": "Coach UI — Coach Notes & Feedback", "category": "ui_coach", "tags": "coach,feedback,notes,adjust", "source_type": "first_party", "license_note": "Live UNLXCK sample UI.", "rights_status": "verified", "has_human": False, "consent_verified": True, "orientation": "portrait_9_16", "is_active": True},
+            {"asset_id": "MED-UI-C-IMPORT", "filename": "coach-tour/import.webp", "label": "Coach UI — Import PDF/Doc/Screenshot", "category": "ui_coach", "tags": "coach,import,pdf,programme,draft", "source_type": "first_party", "license_note": "Live UNLXCK sample UI.", "rights_status": "verified", "has_human": False, "consent_verified": True, "orientation": "portrait_9_16", "is_active": True},
+            {"asset_id": "MED-UI-C-WEIGHT", "filename": "coach-tour/weight.webp", "label": "Coach UI — Fight Weight Trend", "category": "ui_coach", "tags": "coach,weight,cut,trend,safety", "source_type": "first_party", "license_note": "Live UNLXCK sample UI.", "rights_status": "verified", "has_human": False, "consent_verified": True, "orientation": "portrait_9_16", "is_active": True},
+            {"asset_id": "MED-UI-C-WORKLOAD", "filename": "coach-tour/workload.webp", "label": "Coach UI — Weekly Workload & RPE", "category": "ui_coach", "tags": "coach,workload,rpe,sunday,rounds", "source_type": "first_party", "license_note": "Live UNLXCK sample UI.", "rights_status": "verified", "has_human": False, "consent_verified": True, "orientation": "portrait_9_16", "is_active": True},
+            {"asset_id": "MED-UI-C-LAPTOP", "filename": "coach-laptop-calendar-2200.webp", "label": "Coach UI — Laptop Calendar (HD)", "category": "ui_coach", "tags": "coach,laptop,calendar,roster,landscape", "source_type": "first_party", "license_note": "Live UNLXCK sample UI.", "rights_status": "verified", "has_human": False, "consent_verified": True, "orientation": "landscape", "is_active": True},
+            # Verified UNLXCK Fighter UI screenshots
+            {"asset_id": "MED-UI-F-CAMP", "filename": "tour/camp.webp", "label": "Fighter UI — Camp Block & Safety Priority", "category": "ui_fighter", "tags": "fighter,camp,week,baseline,safety", "source_type": "first_party", "license_note": "Live UNLXCK sample UI.", "rights_status": "verified", "has_human": False, "consent_verified": True, "orientation": "portrait_9_16", "is_active": True},
+            {"asset_id": "MED-UI-F-INJURY", "filename": "tour/injury.webp", "label": "Fighter UI — Injury Body Map (Right Hip)", "category": "ui_fighter", "tags": "fighter,injury,hip,knock,body,recovery", "source_type": "first_party", "license_note": "Live UNLXCK sample UI.", "rights_status": "verified", "has_human": False, "consent_verified": True, "orientation": "portrait_9_16", "is_active": True},
+            {"asset_id": "MED-UI-F-IQ", "filename": "tour/iq.webp", "label": "Fighter UI — UNLXCK / IQ", "category": "ui_fighter", "tags": "fighter,iq,quiz,fatigue", "source_type": "first_party", "license_note": "Live UNLXCK sample UI.", "rights_status": "verified", "has_human": False, "consent_verified": True, "orientation": "portrait_9_16", "is_active": True},
+            {"asset_id": "MED-UI-F-ROUNDS", "filename": "tour/rounds.webp", "label": "Fighter UI — Round Timer", "category": "ui_fighter", "tags": "fighter,rounds,timer,taper", "source_type": "first_party", "license_note": "Live UNLXCK sample UI.", "rights_status": "verified", "has_human": False, "consent_verified": True, "orientation": "portrait_9_16", "is_active": True},
+            {"asset_id": "MED-UI-F-SETS", "filename": "tour/sets.webp", "label": "Fighter UI — Live Rest Timer & Set Logger", "category": "ui_fighter", "tags": "fighter,sets,rest,timer,rpe,squat,sc", "source_type": "first_party", "license_note": "Live UNLXCK sample UI.", "rights_status": "verified", "has_human": False, "consent_verified": True, "orientation": "portrait_9_16", "is_active": True},
+            {"asset_id": "MED-UI-F-SPARRING", "filename": "tour/sparring.webp", "label": "Fighter UI — 15s Sparring Log", "category": "ui_fighter", "tags": "fighter,sparring,log,cue,head_contact", "source_type": "first_party", "license_note": "Live UNLXCK sample UI.", "rights_status": "verified", "has_human": False, "consent_verified": True, "orientation": "portrait_9_16", "is_active": True},
+            {"asset_id": "MED-UI-F-WEIGHT", "filename": "tour/weight.webp", "label": "Fighter UI — Fight Weight Log", "category": "ui_fighter", "tags": "fighter,weight,cut,log", "source_type": "first_party", "license_note": "Live UNLXCK sample UI.", "rights_status": "verified", "has_human": False, "consent_verified": True, "orientation": "portrait_9_16", "is_active": True},
+            # Legacy AI-generated human photos — retired from active picker, preserved on disk for historical renders
+            {"asset_id": "MED-RET-COACH", "filename": "media/coach_corner.webp", "label": "[RETIRED AI] Coach & Fighter Corner", "category": "photo_human", "tags": "legacy,ai,retired,replace", "source_type": "legacy_ai_human", "license_note": "AI-generated human — retired per policy. Replace with real photo.", "rights_status": "retired", "has_human": True, "consent_verified": False, "orientation": "portrait_4_5", "is_active": False},
+            {"asset_id": "MED-RET-COMBAT-SC", "filename": "media/combat_sc.webp", "label": "[RETIRED AI] Med Ball Slam", "category": "photo_human", "tags": "legacy,ai,retired,replace", "source_type": "legacy_ai_human", "license_note": "AI-generated human — retired per policy. Replace with real photo.", "rights_status": "retired", "has_human": True, "consent_verified": False, "orientation": "portrait_4_5", "is_active": False},
+            {"asset_id": "MED-RET-EDITORIAL", "filename": "media/editorial_bw.webp", "label": "[RETIRED AI] Editorial B&W Ring", "category": "photo_human", "tags": "legacy,ai,retired,replace", "source_type": "legacy_ai_human", "license_note": "AI-generated human — retired per policy. Replace with real photo.", "rights_status": "retired", "has_human": True, "consent_verified": False, "orientation": "portrait_4_5", "is_active": False},
+            {"asset_id": "MED-RET-MITTS", "filename": "media/mitts_action.webp", "label": "[RETIRED AI] Mitts Action", "category": "photo_human", "tags": "legacy,ai,retired,replace", "source_type": "legacy_ai_human", "license_note": "AI-generated human — retired per policy. Replace with real photo.", "rights_status": "retired", "has_human": True, "consent_verified": False, "orientation": "portrait_4_5", "is_active": False},
+            {"asset_id": "MED-RET-SPARRING", "filename": "media/sparring_ring.webp", "label": "[RETIRED AI] Sparring Ring", "category": "photo_human", "tags": "legacy,ai,retired,replace", "source_type": "legacy_ai_human", "license_note": "AI-generated human — retired per policy. Replace with real photo.", "rights_status": "retired", "has_human": True, "consent_verified": False, "orientation": "portrait_4_5", "is_active": False},
+            {"asset_id": "MED-RET-WRAPS", "filename": "media/wraps_closeup.webp", "label": "[RETIRED AI] Hands Wrapping", "category": "photo_human", "tags": "legacy,ai,retired,replace", "source_type": "legacy_ai_human", "license_note": "AI-generated human — retired per policy. Replace with real photo.", "rights_status": "retired", "has_human": True, "consent_verified": False, "orientation": "portrait_4_5", "is_active": False},
+        ]
+        added = 0
+        with self._lock:
+            existing_ids = {
+                r["asset_id"] for r in self._conn.execute("SELECT asset_id FROM media_assets").fetchall()
+            }
+        for item in defaults:
+            if item["asset_id"] not in existing_ids:
+                self.upsert_media(item)
+                added += 1
+        return added
 
     def attach_reel(self, content_id: str, reel_filename: str, reel_sha256: str) -> dict[str, Any]:
         now = utc_now_iso()
