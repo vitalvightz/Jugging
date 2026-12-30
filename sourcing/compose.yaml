@@ -18,11 +18,15 @@ services:
     pids_limit: 64
     environment:
       PYTHONDONTWRITEBYTECODE: "1"
+      NOTION_RATE_LIMIT_STATE: /notion-state/rate-limit.state
+      NOTION_METRICS_LOG: /notion-state/notion-metrics.jsonl
+      NOTION_WORKER_NAME: sourcing
     volumes:
       - ./data:/data                                                   # sourcing.db, sourcing.lock, reports/
       - ./config.toml:/app/sourcing/config.toml:ro
       - ${OUTREACH_DATA:?}/journal.db:/outreach-data/journal.db:ro     # e.g. ~/unlxck-outreach/data
       - ${INSTAGRAM_DIR:?}/athletes.db:/discovery/athletes.db:ro       # e.g. ~/unlxck-instagram
+      - ${NOTION_STATE_DIR:-/tmp/unlxck-notion-state}:/notion-state
     # One-off only (no restart): run by cron, e.g.
     #   15 6 * * * cd ~/unlxck-sourcing && docker compose run --rm sourcing run --write >> data/cron.log 2>&1
     command: ["status"]

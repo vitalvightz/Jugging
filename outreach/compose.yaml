@@ -21,6 +21,9 @@ x-hardening: &hardening
     OUTREACH_PROXY: http://egress:8888   # browser, network probe and egress check all use this one route
     HTTPS_PROXY: http://egress:8888      # Notion (Python urllib) goes the same way
     NO_PROXY: ""
+    NOTION_RATE_LIMIT_STATE: /notion-state/rate-limit.state
+    NOTION_METRICS_LOG: /notion-state/notion-metrics.jsonl
+    NOTION_WORKER_NAME: outreach
 
 services:
   sender:
@@ -32,6 +35,7 @@ services:
       - ./data:/data                                  # journal.db, browser-profile/, legacy-logs/, heartbeat.json
       - ${INSTAGRAM_DIR:?}/shared:/shared             # account.halt + account.lock shared with worker/discovery
       - ${INSTAGRAM_DIR:?}/session.json:/session/session.json:ro   # worker's instagrapi session: read-only, never saved
+      - ${NOTION_STATE_DIR:-/tmp/unlxck-notion-state}:/notion-state
       - ./config.toml:/app/outreach/config.toml:ro
     # Dry run until go-live: set OUTREACH_LIVE=--live in .env AND dry_run = false in config.toml.
     # Chromium runs headed on a virtual screen, and only while a tick needs Instagram.

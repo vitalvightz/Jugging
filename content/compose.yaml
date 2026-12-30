@@ -26,11 +26,15 @@ services:
       CONTENT_DATA_DIR: /data
       CONTENT_HOST: "0.0.0.0"
       CONTENT_PORT: "8090"
+      NOTION_RATE_LIMIT_STATE: /notion-state/rate-limit.state
+      NOTION_METRICS_LOG: /notion-state/notion-metrics.jsonl
+      NOTION_WORKER_NAME: content
     ports:
       # Bound to VPS loopback by default (reach via SSH tunnel, Tailscale, or host Caddy proxy)
       - "127.0.0.1:${CONTENT_BIND_PORT:-8090}:8090"
     volumes:
       - ./data:/data
+      - ${NOTION_STATE_DIR:-/tmp/unlxck-notion-state}:/notion-state
     healthcheck:
       test: ["CMD", "python", "-m", "content.run", "health", "--port", "8090"]
       interval: 30s

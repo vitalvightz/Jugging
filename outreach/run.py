@@ -83,7 +83,7 @@ class Runner:
     # --- queue ------------------------------------------------------------------
     def refresh_suppression(self, force=False):
         now = self.clock()
-        ttl = self.config.get("suppression_ttl_seconds", 900)
+        ttl = self.config.get("suppression_ttl_seconds", 300)
         if not force and self._suppression_refreshed_at is not None and ttl > 0:
             if (now - self._suppression_refreshed_at).total_seconds() < ttl:
                 return

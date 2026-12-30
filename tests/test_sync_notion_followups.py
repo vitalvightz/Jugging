@@ -337,12 +337,31 @@ def test_parse_retry_after_handles_seconds_http_date_and_invalid():
     from email.utils import format_datetime
     assert sync.parse_retry_after("3", 5) == 3.0
     assert sync.parse_retry_after("1.5", 5) == 1.5
+    assert sync.parse_retry_after("900", 5) == 900.0
+    assert sync.parse_retry_after("3600", 5) == 3600.0
     assert sync.parse_retry_after("-2", 5) == 0.0
     assert sync.parse_retry_after("not-a-number", 5) == 5
     assert sync.parse_retry_after(None, 5) == 5
-    future = format_datetime(datetime.now(timezone.utc) + timedelta(seconds=10), usegmt=True)
+    future = format_datetime(datetime.now(timezone.utc) + timedelta(seconds=600), usegmt=True)
     parsed = sync.parse_retry_after(future, 5)
-    assert 6.0 <= parsed <= 12.0
+    assert 590.0 <= parsed <= 605.0
+
+
+def test_metrics_summary_tracks_requests_and_429s(monkeypatch, tmp_path):
+    log_file = tmp_path / "metrics.jsonl"
+    monkeypatch.setattr(sync, "METRICS_LOG_PATH", str(log_file))
+    monkeypatch.setattr(sync, "METRICS_WORKER", "sync_worker")
+    sync._log_notion_metric("POST", "/data_sources/abc123/query", 200)
+    sync._log_notion_metric("GET", "/pages/page-1", 429, retry_after=420.0)
+    sync._log_notion_metric("GET", "/pages/page-2", 529, retry_after=15.0)
+    summary = sync.metrics_summary(hours=24, log_path=log_file)
+    assert summary["total_requests"] == 3
+    assert summary["errors_429"] == 1
+    assert summary["errors_529"] == 1
+    assert summary["max_retry_after_s"] == 420.0
+    assert summary["by_worker"] == {"sync_worker": 3}
+    assert summary["by_endpoint"]["POST /data_sources/*/query"] == 1
+    assert summary["by_endpoint"]["GET /pages/*"] == 2
 
 
 def test_shared_cooldown_pauses_concurrent_caller_after_429(monkeypatch, tmp_path):

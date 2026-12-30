@@ -210,11 +210,23 @@ class Sourcer:
         return any((sync.outreach_handle(p["properties"]) or "").lower() == handle for p in pages)
 
     def write_web(self, row, known=None):
-        # Reuse a caller-supplied refreshed Known index per write batch; otherwise refresh live.
+        # Reuse a caller-supplied refreshed Known index to avoid dumping both CRMs per row,
+        # then do a targeted live duplicate check right before creating the page.
         current = known if known is not None else Known(self.notion, self.config, self.db, self.clock().date())
         if (row.get("handle") in current.handles or research.norm(row["name"]) in current.names
                 or identities(row) & current.contacts):
             return None
+        if known is not None:
+            if row.get("handle") and self.in_notion("coach", row["handle"]):
+                current.handles[row["handle"]] = "already in Notion"
+                return None
+            title_pages = self.notion.query(
+                self.config["notion"]["coaches"],
+                {"property": "Coach / Gym", "title": {"equals": row["name"][:200]}},
+            )
+            if any(research.norm(text(p["properties"], "Coach / Gym")) == research.norm(row["name"]) for p in title_pages):
+                current.names.add(research.norm(row["name"]))
+                return None
         fit = row["fit"]
         qualified = row["verdict"] == "qualified"
         scores = fit.get("scores", {}) if fit.get("score") is not None else {}

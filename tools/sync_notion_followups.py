@@ -165,12 +165,16 @@ from email.utils import parsedate_to_datetime
 
 RATE_LIMIT_LOCK = threading.Lock()
 RATE_LIMIT_STATE_PATH = os.getenv("NOTION_RATE_LIMIT_STATE", "/tmp/unlxck-notion-rate-limit.state")
+METRICS_LOG_PATH = os.getenv(
+    "NOTION_METRICS_LOG",
+    str(Path(RATE_LIMIT_STATE_PATH).with_name("notion-metrics.jsonl")),
+)
+METRICS_WORKER = os.getenv("NOTION_WORKER_NAME", Path(sys.argv[0]).name if sys.argv else "python")
 MIN_REQUEST_INTERVAL = max(0.0, float(os.getenv("NOTION_MIN_INTERVAL", "0.45")))
-MAX_RETRY_AFTER_SECONDS = max(1.0, float(os.getenv("NOTION_MAX_RETRY_AFTER", "300")))
 
 
 def parse_retry_after(value, default):
-    """Parse HTTP Retry-After header (seconds or HTTP-date), returning a safe non-negative delay."""
+    """Parse HTTP Retry-After header (seconds or HTTP-date), returning full non-negative delay."""
     if value is None:
         return default
     raw = str(value).strip()
@@ -188,7 +192,89 @@ def parse_retry_after(value, default):
             return default
     if delay != delay:  # NaN
         return default
-    return min(max(0.0, delay), MAX_RETRY_AFTER_SECONDS)
+    return max(0.0, delay)
+
+
+def _metric_endpoint(path):
+    """Normalize Notion API paths to low-cardinality buckets for 24h reporting."""
+    clean = (path or "").split("?", 1)[0]
+    if clean.startswith("/data_sources/") and clean.endswith("/query"):
+        return "/data_sources/*/query"
+    if clean.startswith("/pages/"):
+        return "/pages/*"
+    if clean.startswith("/blocks/") and clean.endswith("/children"):
+        return "/blocks/*/children"
+    if clean.startswith("/blocks/"):
+        return "/blocks/*"
+    return clean or "/"
+
+
+def _log_notion_metric(method, path, status, retry_after=None):
+    """Append one compact JSONL event for 24h API volume and 429 measurement (never logs tokens)."""
+    if not METRICS_LOG_PATH:
+        return
+    record = {
+        "ts": round(time.time(), 3),
+        "worker": METRICS_WORKER,
+        "method": method,
+        "endpoint": _metric_endpoint(path),
+        "status": int(status),
+    }
+    if retry_after is not None:
+        record["retry_after"] = round(float(retry_after), 2)
+    try:
+        log_path = Path(METRICS_LOG_PATH)
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        with RATE_LIMIT_LOCK, open(log_path, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(record, separators=(",", ":")) + "\n")
+    except OSError:
+        pass
+
+
+def metrics_summary(hours=24, log_path=None):
+    """Summarize API request volumes and 429/529 errors over the last `hours` hours."""
+    cutoff = time.time() - (hours * 3600)
+    target = Path(log_path or METRICS_LOG_PATH)
+    total = 0
+    errors_429 = 0
+    errors_529 = 0
+    max_retry_after = 0.0
+    by_worker = {}
+    by_endpoint = {}
+    if target.is_file():
+        with open(target, "r", encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    ev = json.loads(line)
+                except ValueError:
+                    continue
+                if ev.get("ts", 0) < cutoff:
+                    continue
+                total += 1
+                st = ev.get("status")
+                if st == 429:
+                    errors_429 += 1
+                elif st == 529:
+                    errors_529 += 1
+                if ev.get("retry_after") is not None:
+                    max_retry_after = max(max_retry_after, float(ev["retry_after"]))
+                w = ev.get("worker") or "unknown"
+                by_worker[w] = by_worker.get(w, 0) + 1
+                ep = f"{ev.get('method', '')} {ev.get('endpoint', '')}".strip()
+                by_endpoint[ep] = by_endpoint.get(ep, 0) + 1
+    return {
+        "window_hours": hours,
+        "log_path": str(target),
+        "total_requests": total,
+        "errors_429": errors_429,
+        "errors_529": errors_529,
+        "max_retry_after_s": round(max_retry_after, 2),
+        "by_worker": dict(sorted(by_worker.items(), key=lambda kv: kv[1], reverse=True)),
+        "by_endpoint": dict(sorted(by_endpoint.items(), key=lambda kv: kv[1], reverse=True)),
+    }
 
 
 def _with_rate_state(fn):
@@ -261,6 +347,7 @@ def request(method, path, body=None):
             _reserve_request_slot()  # Shared pacing + Retry-After cooldown across processes.
         try:
             with urlopen(Request(BASE + path, data=payload, headers=headers, method=method), timeout=20) as response:
+                _log_notion_metric(method, path, getattr(response, "status", 200))
                 return json.load(response)
         except HTTPError as exc:
             read_only = method == "GET" or path.endswith("/query")
@@ -269,6 +356,12 @@ def request(method, path, body=None):
             delay = parse_retry_after(
                 exc.headers.get("Retry-After") if exc.headers else None,
                 default_delay,
+            )
+            _log_notion_metric(
+                method,
+                path,
+                exc.code,
+                retry_after=delay if exc.code in (429, 529) else None,
             )
             jitter = random.uniform(0, 0.25)
             if exc.code in (429, 529):
@@ -916,4 +1009,8 @@ def run():
 
 
 if __name__ == "__main__":
-    run()
+    if len(sys.argv) >= 2 and sys.argv[1] == "--metrics-report":
+        hrs = float(sys.argv[2]) if len(sys.argv) >= 3 else 24.0
+        print(json.dumps(metrics_summary(hours=hrs), indent=2))
+    else:
+        run()
