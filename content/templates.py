@@ -571,20 +571,28 @@ def build_story_html(slide: dict[str, Any], uploads_dir: Path | None = None) -> 
   <div style="position:absolute;left:64px;top:50%;transform:translateY(-50%);width:14px;height:2px;background:rgba(255,255,255,0.16);"></div>
   <div style="position:absolute;right:64px;top:50%;transform:translateY(-50%);width:14px;height:2px;background:rgba(255,255,255,0.16);"></div>
 
-  <!-- Top UNLXCK logo mark + subtle tagline -->
-  <div style="position:absolute;top:175px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:18px;">
-    <img src="{logo_uri}" alt="" style="width:58px;height:58px;border-radius:10px;opacity:0.92;box-shadow:0 0 0 1px rgba(255,255,255,0.12);" />
-    <div class="mono" style="font-size:21px;letter-spacing:0.24em;text-transform:uppercase;color:rgba(245,246,248,0.38);">
+  <!-- Top UNLXCK logo mark (smaller, higher, same subtle opacity as tagline) -->
+  <div style="position:absolute;top:132px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:14px;">
+    <img src="{logo_uri}" alt="" style="width:40px;height:40px;border-radius:7px;opacity:0.38;" />
+    <div class="mono" style="font-size:20px;letter-spacing:0.24em;text-transform:uppercase;color:rgba(245,246,248,0.38);">
       UNLXCK YOUR POTENTIAL
     </div>
   </div>
 
   <!-- Open center space intentionally left completely clear for athlete photo/repost & @mention sticker -->
 
-  <!-- Bottom ONE TO WATCH lockup matching reference -->
-  <div style="position:absolute;bottom:245px;left:64px;right:64px;display:flex;justify-content:center;">
-    <div style="font-family:'UNLXCK Sans',-apple-system,BlinkMacSystemFont,sans-serif;font-weight:700;font-size:58px;letter-spacing:0.03em;text-transform:uppercase;color:#FFFFFF;text-align:center;line-height:1;">
-      ONE TO WATCH
+  <!-- Bottom ONE TO WATCH lockup with subtle chromatic glitch -->
+  <div style="position:absolute;bottom:245px;left:64px;right:64px;display:flex;justify-content:center;align-items:center;">
+    <div style="position:relative;display:inline-block;">
+      <!-- Subtle horizontal glitch slice ticks -->
+      <div style="position:absolute;left:-26px;top:38%;width:34px;height:2px;background:rgba(224,53,79,0.75);"></div>
+      <div style="position:absolute;right:-22px;top:64%;width:28px;height:2px;background:rgba(75,227,255,0.60);"></div>
+      <div style="position:relative;font-family:'UNLXCK Sans',-apple-system,BlinkMacSystemFont,sans-serif;font-weight:700;font-size:58px;letter-spacing:0.03em;text-transform:uppercase;color:#FFFFFF;text-align:center;line-height:1;text-shadow:-2.5px 0 0 rgba(224,53,79,0.78), 2.5px 0 0 rgba(75,227,255,0.68), 0 0 22px rgba(255,255,255,0.16);">
+        ONE TO WATCH
+      </div>
+      <!-- Faint offset slice bar -->
+      <div style="position:absolute;left:18%;right:14%;top:51%;height:2px;background:rgba(3,3,4,0.85);opacity:0.7;"></div>
+      <div style="position:absolute;left:22%;width:24%;top:51%;height:2px;background:rgba(255,255,255,0.35);"></div>
     </div>
   </div>
 </body>
