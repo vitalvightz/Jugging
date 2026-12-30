@@ -233,3 +233,203 @@ def test_end_to_end_three_posts_and_dashboard_api(tmp_path: Path) -> None:
         httpd.shutdown()
         httpd.server_close()
         store.close()
+
+
+class _FakeNotionClient:
+    """Offline fake matching outreach.notion.Notion's get() and request() interface."""
+
+    def get(self, page_id: str) -> dict:
+        return {
+            "id": page_id,
+            "url": f"https://www.notion.so/{page_id}",
+            "last_edited_time": "2026-12-29T12:00:00.000Z",
+            "properties": {
+                "title": {
+                    "type": "title",
+                    "title": [{"plain_text": f"Strategy {page_id[:6]}"}],
+                }
+            },
+        }
+
+    def request(self, method: str, path: str, body=None) -> dict:
+        assert method == "GET"
+        return {
+            "results": [
+                {
+                    "type": "heading_2",
+                    "heading_2": {"rich_text": [{"plain_text": "Coach-First Direction"}]},
+                },
+                {
+                    "type": "paragraph",
+                    "paragraph": {"rich_text": [{"plain_text": "Focus on B2B2C gyms and fight teams."}]},
+                },
+            ],
+            "has_more": False,
+        }
+
+
+def test_auto_render_queue_notion_sync_and_content_history(tmp_path: Path) -> None:
+    import time
+    from content.notion_sync import sync_strategy_from_notion
+    from content.render_queue import RenderWorker, compute_render_hash
+
+    data_dir = tmp_path / "data"
+    store = ContentStore(data_dir / "content.db")
+    store.seed_from_json(DEFAULT_BANK)
+
+    # 1. Verify existing approved post is NEVER overwritten by Notion sync
+    store.set_status("UNLXCK-001", "approved", reviewer_note="Locked approved copy")
+    original_hook = store.get_post("UNLXCK-001")["hook"]
+
+    sync_res = sync_strategy_from_notion(store, notion=_FakeNotionClient())
+    assert sync_res["count"] == 4
+    assert sync_res["errors"] == []
+    assert len(store.list_strategy_docs()) == 4
+    approved_after = store.get_post("UNLXCK-001")
+    assert approved_after["status"] == "approved"
+    assert approved_after["hook"] == original_hook
+    assert approved_after["reviewer_note"] == "Locked approved copy"
+
+    # 2. Verify sequential render queue: render -> skip unchanged -> auto-re-render on edit -> capture error
+    worker = RenderWorker(store, data_dir, auto_start=True)
+    try:
+        first = worker.render_sync("UNLXCK-001", force=False)
+        assert first["status"] == "done"
+        saved_hash = store.get_post("UNLXCK-001")["render_hash"]
+        assert saved_hash == compute_render_hash(store.get_post("UNLXCK-001"))
+
+        # Unchanged post MUST be skipped
+        second = worker.render_sync("UNLXCK-001", force=False)
+        assert second["status"] == "skipped"
+
+        # Invalid chrome binary surfaces error cleanly
+        bad_worker = RenderWorker(store, data_dir, chrome_bin="/nonexistent/chrome-bin", auto_start=False)
+        err_res = bad_worker.render_sync("UNLXCK-002", force=True)
+        assert err_res["status"] == "error"
+        snap = bad_worker.status_snapshot()
+        assert any(e["content_id"] == "UNLXCK-002" for e in snap["errors"])
+    finally:
+        worker.stop()
+
+    # 3. Verify HTTP API integration for all 3 improvements
+    pw_hash = hash_password("UnlxckCorner2026!")
+    auth = DashboardAuth(password_hash=pw_hash, secret_key="test-secret-key-for-ci")
+    httpd = ContentHTTPServer(
+        ("127.0.0.1", 0),
+        store=store,
+        data_dir=data_dir,
+        auth=auth,
+        notion_client=_FakeNotionClient(),
+    )
+    port = httpd.server_address[1]
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    base = f"http://127.0.0.1:{port}"
+    jar = CookieJar()
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+
+    try:
+        login_req = urllib.request.Request(
+            f"{base}/api/login",
+            data=json.dumps({"password": "UnlxckCorner2026!"}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with opener.open(login_req) as r:
+            csrf = json.loads(r.read())["csrf_token"]
+
+        # Strategy endpoints
+        with opener.open(f"{base}/api/strategy") as r:
+            docs = json.loads(r.read())["docs"]
+            assert len(docs) == 4
+
+        sync_req = urllib.request.Request(
+            f"{base}/api/strategy/sync",
+            data=b"{}",
+            headers={"Content-Type": "application/json", "X-CSRF-Token": csrf},
+            method="POST",
+        )
+        with opener.open(sync_req) as r:
+            s_data = json.loads(r.read())
+            assert s_data["count"] == 4
+
+        # Content history endpoint
+        with opener.open(f"{base}/api/history") as r:
+            hist = json.loads(r.read())["history"]
+            assert len(hist) == 18
+
+        # Duplicate detection blocks duplicate post with 409 Conflict
+        dup_payload = {
+            "hook": original_hook,
+            "topic": store.get_post("UNLXCK-001")["pillar"],
+            "slides": store.get_post("UNLXCK-001")["slides"],
+            "render_now": False,
+        }
+        dup_req = urllib.request.Request(
+            f"{base}/api/posts",
+            data=json.dumps(dup_payload).encode("utf-8"),
+            headers={"Content-Type": "application/json", "X-CSRF-Token": csrf},
+            method="POST",
+        )
+        with pytest.raises(urllib.error.HTTPError) as dup_err:
+            opener.open(dup_req)
+        assert dup_err.value.code == 409
+        dup_body = json.loads(dup_err.value.read())
+        assert dup_body["requires_revisit_confirmation"] is True
+        assert dup_body["similar_posts"][0]["content_id"] == "UNLXCK-001"
+
+        # Intentional revisit with allow_revisit + angle succeeds
+        dup_payload["allow_revisit"] = True
+        dup_payload["angle"] = "Coach perspective vs fighter perspective"
+        dup_payload["content_id"] = "UNLXCK-REVISIT-01"
+        revisit_req = urllib.request.Request(
+            f"{base}/api/posts",
+            data=json.dumps(dup_payload).encode("utf-8"),
+            headers={"Content-Type": "application/json", "X-CSRF-Token": csrf},
+            method="POST",
+        )
+        with opener.open(revisit_req) as r:
+            assert r.status == 201
+            created = json.loads(r.read())["post"]
+            assert created["similarity_override"] is True
+            assert created["revisit_of"] == "UNLXCK-001"
+            assert created["angle"] == "Coach perspective vs fighter perspective"
+
+        # Editing visual content WITHOUT explicit regenerate=True auto-queues sequential render
+        slides = store.get_post("UNLXCK-001")["slides"]
+        slides[0]["headline"] = "AUTO QUEUED EDIT"
+        patch_req = urllib.request.Request(
+            f"{base}/api/posts/UNLXCK-001",
+            data=json.dumps({"slides": slides}).encode("utf-8"),
+            headers={"Content-Type": "application/json", "X-CSRF-Token": csrf},
+            method="PATCH",
+        )
+        with opener.open(patch_req) as r:
+            assert r.status == 200
+            p_res = json.loads(r.read())
+            assert p_res["render_action"] in ("queued", "already_queued")
+
+        # Wait briefly for background worker to finish rendering UNLXCK-001
+        deadline = time.time() + 30
+        while time.time() < deadline:
+            with opener.open(f"{base}/api/render/status") as r:
+                q_snap = json.loads(r.read())
+            if not q_snap["busy"]:
+                break
+            time.sleep(0.5)
+        assert store.get_post("UNLXCK-001")["render_status"] == "done"
+
+        # Calling render-missing skips the already up-to-date UNLXCK-001
+        rm_req = urllib.request.Request(
+            f"{base}/api/render-missing",
+            data=b"{}",
+            headers={"Content-Type": "application/json", "X-CSRF-Token": csrf},
+            method="POST",
+        )
+        with opener.open(rm_req) as r:
+            rm_res = json.loads(r.read())
+            assert "UNLXCK-001" in rm_res["skipped"]
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+        store.close()

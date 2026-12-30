@@ -15,6 +15,8 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 COPY web/public/brand /app/web/public/brand
+COPY outreach/__init__.py outreach/notion.py /app/outreach/
+COPY tools/sync_notion_followups.py tools/notion_warm_review.json /app/tools/
 COPY content /app/content
 
 ARG UID=1000

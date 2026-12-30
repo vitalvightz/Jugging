@@ -324,6 +324,12 @@ const state = {
   posts: [],
   summary: { total: 0, by_status: {}, coach_visits_total: 0, coach_dms_total: 0, demos_booked_total: 0 },
   availableImages: [],
+  renderQueue: { active_id: null, queued_ids: [], busy: false, counts: {}, errors: [] },
+  strategyDocs: [],
+  strategyCount: 0,
+  historyRows: [],
+  activeModal: null, // null | "strategy" | "history" | "duplicate"
+  duplicatePrompt: null, // { matches, message, onConfirm }
   filter: "all",
   selectedId: null,
   slideIdx: 0,
@@ -360,9 +366,24 @@ async function api(path, opts = {}) {
   const ctype = res.headers.get("Content-Type") || "";
   const data = ctype.includes("application/json") ? await res.json() : await res.text();
   if (!res.ok) {
-    throw new Error((data && data.error) || `Request failed (${res.status})`);
+    const err = new Error((data && data.error) || `Request failed (${res.status})`);
+    err.status = res.status;
+    err.data = data;
+    throw err;
   }
   return data;
+}
+
+function scheduleRenderPoll() {
+  clearTimeout(window.__renderPollTimer);
+  if (!state.authenticated || !(state.renderQueue && state.renderQueue.busy)) return;
+  window.__renderPollTimer = setTimeout(async () => {
+    try {
+      await loadPosts();
+      state.cacheBust = Date.now();
+      render();
+    } catch (_) {}
+  }, 3000);
 }
 
 async function boot() {
@@ -385,9 +406,12 @@ async function loadPosts() {
   state.posts = res.posts || [];
   state.summary = res.summary || state.summary;
   state.availableImages = res.available_images || [];
+  state.renderQueue = res.render_queue || state.renderQueue;
+  state.strategyCount = res.strategy_count || 0;
   if (!state.selectedId && state.posts.length) {
     state.selectedId = state.posts[0].content_id;
   }
+  scheduleRenderPoll();
 }
 
 function getSelectedPost() {
@@ -594,6 +618,11 @@ function renderInspectorBody(post) {
           </div>
         </div>
 
+        <div class="form-row form-row-2">
+          <div><label>Topic (History & Duplicate Check)</label><input name="topic" value="${esc(post.topic || post.pillar || "")}" placeholder="e.g. Pre-pad triage" /></div>
+          <div><label>Revisit Angle (Optional)</label><input name="angle" value="${esc(post.angle || "")}" placeholder="e.g. New angle if revisiting a past topic" /></div>
+        </div>
+
         <div style="display:flex;align-items:center;justify-content:space-between;padding-top:4px;">
           <span class="mono">SLIDES (${post.slides.length})</span>
           <div style="display:flex;gap:6px;">
@@ -798,7 +827,17 @@ function renderInspectorBody(post) {
           <span class="pill">${esc(post.post_type)}</span>
           <span class="pill">${esc(post.format)}</span>
           <span class="pill">${esc(post.day_slot)}</span>
+          <span class="pill" style="color:${post.render_status === "error" ? "#FB7185" : post.render_status === "rendering" || post.render_status === "queued" ? "var(--amber)" : "var(--emerald)"}">
+            RENDER: ${esc((post.render_status || "idle").toUpperCase())}
+          </span>
+          ${post.revisit_of ? `<span class="pill" style="color:var(--sky)">REVISIT: ${esc(post.revisit_of)}</span>` : ""}
         </div>
+
+        ${post.render_status === "error" && post.render_error ? `
+          <div style="padding:9px 12px;border-radius:10px;background:rgba(224,53,79,0.14);border:1px solid rgba(224,53,79,0.45);font-size:12px;">
+            <span class="mono" style="color:#FB7185">RENDER ERROR:</span> ${esc(post.render_error)}
+          </div>
+        ` : ""}
 
         ${post.icp_value ? `
           <div style="padding:9px 12px;border-radius:10px;background:rgba(224,53,79,0.10);border:1px solid rgba(224,53,79,0.28);font-size:12.5px;">
@@ -836,11 +875,129 @@ function renderInspectorBody(post) {
   `;
 }
 
+function renderModal() {
+  if (!state.activeModal) return "";
+  const wrapStyle = "position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;";
+  const cardStyle = "width:100%;max-width:780px;max-height:85vh;overflow:auto;background:var(--card);border:1px solid var(--border-strong);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px;";
+
+  if (state.activeModal === "strategy") {
+    const docs = state.strategyDocs || [];
+    return `
+      <div id="modal-backdrop" style="${wrapStyle}">
+        <div style="${cardStyle}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <div class="mono" style="color:var(--crimson)">NOTION STRATEGIC SOURCE OF TRUTH (READ-ONLY)</div>
+              <h3 class="din" style="font-size:20px;">Strategy & ICP Context</h3>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" id="sync-notion-btn" class="btn btn-primary" ${state.busy ? "disabled" : ""}>${state.busy ? "Syncing…" : "↻ Sync from Notion"}</button>
+              <button type="button" id="close-modal-btn" class="btn">Close</button>
+            </div>
+          </div>
+          <p style="font-size:12px;color:var(--muted);">Syncs CONTENT OS, Organic Growth Engine, ICP & Brand Strategy, and Commercial Strategy into SQLite. Never overwrites approved or drafted posts.</p>
+          ${docs.length === 0 ? `<div class="slide-editor-card"><div class="mono" style="color:var(--muted)">No Notion docs synced yet. Set NOTION_TOKEN on the VPS and click Sync from Notion.</div></div>` : docs.map(d => `
+            <div class="slide-editor-card" style="gap:6px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong>${esc(d.title)}</strong>
+                <span class="mono" style="color:var(--muted)">Synced ${esc((d.synced_at || "").slice(0, 16).replace("T", " "))} UTC</span>
+              </div>
+              <div style="font-size:12px;color:var(--muted);white-space:pre-line;max-height:180px;overflow:auto;">${esc((d.content_md || "").slice(0, 1800))}${(d.content_md || "").length > 1800 ? "\n…" : ""}</div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  if (state.activeModal === "history") {
+    const rows = state.historyRows || [];
+    return `
+      <div id="modal-backdrop" style="${wrapStyle}">
+        <div style="${cardStyle}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <div class="mono" style="color:var(--sky)">SQLITE CONTENT HISTORY</div>
+              <h3 class="din" style="font-size:20px;">Topics, Headlines & Publication Dates</h3>
+            </div>
+            <button type="button" id="close-modal-btn" class="btn">Close</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:12px;">
+              <thead>
+                <tr style="border-bottom:1px solid var(--border);text-align:left;color:var(--muted);" class="mono">
+                  <th style="padding:6px;">ID</th>
+                  <th style="padding:6px;">Topic</th>
+                  <th style="padding:6px;">Headline</th>
+                  <th style="padding:6px;">Format</th>
+                  <th style="padding:6px;">Status</th>
+                  <th style="padding:6px;">Published</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map(r => `
+                  <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                    <td style="padding:6px;white-space:nowrap;" class="mono">${esc(r.content_id)}</td>
+                    <td style="padding:6px;color:var(--muted);">${esc(r.topic)}</td>
+                    <td style="padding:6px;">${esc(r.hook)}${r.revisit_of ? ` <span class="mono" style="color:var(--sky)">(revisit ${esc(r.revisit_of)})</span>` : ""}</td>
+                    <td style="padding:6px;white-space:nowrap;">${esc(r.format)}</td>
+                    <td style="padding:6px;white-space:nowrap;">${esc(r.status)}</td>
+                    <td style="padding:6px;white-space:nowrap;color:var(--muted);">${esc((r.publish_timestamp || "—").slice(0, 10))}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (state.activeModal === "duplicate" && state.duplicatePrompt) {
+    const dp = state.duplicatePrompt;
+    return `
+      <div id="modal-backdrop" style="${wrapStyle}">
+        <div style="${cardStyle};max-width:560px;">
+          <div>
+            <div class="mono" style="color:var(--amber)">SIMILAR CONTENT DETECTED</div>
+            <h3 class="din" style="font-size:20px;">Check Before Entering Approval Queue</h3>
+          </div>
+          <p style="font-size:12.5px;color:var(--muted);">${esc(dp.message)}</p>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${(dp.matches || []).map(m => `
+              <div class="slide-editor-card" style="gap:3px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span class="mono" style="color:var(--crimson)">${esc(m.content_id)} · ${esc(m.level.toUpperCase())} (${Math.round(m.score * 100)}%)</span>
+                  <span class="mono" style="color:var(--muted)">${esc(m.status)}</span>
+                </div>
+                <div style="font-weight:600;font-size:13px;">${esc(m.hook)}</div>
+                <div style="font-size:11.5px;color:var(--muted);">${esc((m.reasons || []).join(" · "))} · Published: ${esc((m.publish_timestamp || "Not yet").slice(0, 10))}</div>
+              </div>
+            `).join("")}
+          </div>
+          <div>
+            <label>New Angle (required if revisiting this topic)</label>
+            <input id="revisit-angle-input" placeholder="e.g. Coach perspective vs fighter perspective" />
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" id="close-modal-btn" class="btn">Cancel & Edit</button>
+            <button type="button" id="confirm-revisit-btn" class="btn btn-primary">Revisit with New Angle</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  return "";
+}
+
 function renderDashboard() {
   const s = state.summary.by_status || {};
   const filtered = getFilteredPosts();
   const selected = getSelectedPost();
-  const unrenderedCount = state.posts.filter(p => !p.has_render).length;
+  const unrenderedCount = state.posts.filter(p => !p.has_render || p.needs_rerender).length;
+  const rq = state.renderQueue || { active_id: null, queued_ids: [], busy: false, errors: [] };
+  const rqErrors = rq.errors || [];
 
   return `
     <div class="shell">
@@ -850,13 +1007,24 @@ function renderDashboard() {
           <span class="pill">Manual Publishing · VPS Studio</span>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:7px;">
-          ${unrenderedCount > 0 ? `<button type="button" id="render-all-btn" class="btn btn-primary" ${state.busy ? "disabled" : ""}>${state.busy ? "Rendering…" : `Render All (${unrenderedCount})`}</button>` : ""}
+          ${unrenderedCount > 0 ? `<button type="button" id="render-all-btn" class="btn btn-primary" ${state.busy || rq.busy ? "disabled" : ""}>${rq.busy ? "Queue Running…" : `Render Missing (${unrenderedCount})`}</button>` : ""}
+          <button type="button" id="strategy-btn" class="btn">Strategy${state.strategyCount ? ` (${state.strategyCount})` : ""}</button>
+          <button type="button" id="history-btn" class="btn">History</button>
           <button type="button" id="new-post-btn" class="btn">+ New Post</button>
           <a href="/api/export/report.md" class="btn" style="text-decoration:none;">Report .md</a>
           <a href="/api/export/insights.csv" class="btn" style="text-decoration:none;">Insights .csv</a>
           <button type="button" id="logout-btn" class="btn" style="color:var(--muted);">Sign out</button>
         </div>
       </header>
+
+      ${(rq.busy || rqErrors.length > 0) ? `
+        <div style="padding:10px 14px;border-radius:12px;border:1px solid ${rqErrors.length > 0 ? "rgba(224,53,79,0.45)" : "rgba(229,169,60,0.4)"};background:${rqErrors.length > 0 ? "rgba(224,53,79,0.10)" : "rgba(229,169,60,0.08)"};display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;">
+          <div>
+            ${rq.busy ? `<span class="mono" style="color:var(--amber)">SEQUENTIAL RENDER QUEUE:</span> Rendering <strong>${esc(rq.active_id || "…")}</strong>${(rq.queued_ids || []).length ? ` · ${rq.queued_ids.length} queued` : ""}` : ""}
+            ${rqErrors.length > 0 ? `<span class="mono" style="color:#FB7185;margin-left:${rq.busy ? "10px" : "0"};">RENDER ERRORS (${rqErrors.length}):</span> ${esc(rqErrors.map(e => `${e.content_id}: ${e.error}`).join(" | "))}` : ""}
+          </div>
+        </div>
+      ` : ""}
 
       <section class="kpi-strip">
         <div class="kpi"><div class="mono" style="color:var(--muted)">QUEUE TOTAL</div><div class="val">${state.summary.total || 0}</div></div>
@@ -901,7 +1069,7 @@ function renderDashboard() {
                     : `<div style="height:100%;padding:8px;display:flex;flex-direction:column;justify-content:space-between;background:#101218;">
                          <span class="mono" style="font-size:9px;color:var(--crimson)">${esc(p.content_id)}</span>
                          <div class="din" style="font-size:12px;line-height:1.05;">${esc(p.hook)}</div>
-                         <span class="mono" style="font-size:8px;color:var(--muted)">TAP TO RENDER</span>
+                         <span class="mono" style="font-size:8px;color:${p.render_status === "error" ? "#FB7185" : "var(--muted)"}">${p.render_status === "rendering" ? "RENDERING…" : p.render_status === "queued" ? "QUEUED" : p.render_status === "error" ? "RENDER ERROR" : "TAP TO RENDER"}</span>
                        </div>`
                   }
                   <div style="position:absolute;top:5px;left:5px;background:rgba(0,0,0,0.75);padding:2px 5px;border-radius:999px;display:flex;align-items:center;">
@@ -940,6 +1108,7 @@ function renderDashboard() {
         </section>
       </div>
     </div>
+    ${renderModal()}
   `;
 }
 
@@ -1058,6 +1227,80 @@ function render() {
     });
   }
 
+  const strategyBtn = document.getElementById("strategy-btn");
+  if (strategyBtn) {
+    strategyBtn.addEventListener("click", async () => {
+      try {
+        const res = await api("/api/strategy");
+        state.strategyDocs = res.docs || [];
+        state.strategyCount = state.strategyDocs.length;
+        state.activeModal = "strategy";
+        render();
+      } catch (err) { showToast(err.message); }
+    });
+  }
+
+  const historyBtn = document.getElementById("history-btn");
+  if (historyBtn) {
+    historyBtn.addEventListener("click", async () => {
+      try {
+        const res = await api("/api/history");
+        state.historyRows = res.history || [];
+        state.activeModal = "history";
+        render();
+      } catch (err) { showToast(err.message); }
+    });
+  }
+
+  const closeModalBtn = document.getElementById("close-modal-btn");
+  if (closeModalBtn) {
+    closeModalBtn.addEventListener("click", () => {
+      state.activeModal = null;
+      state.duplicatePrompt = null;
+      render();
+    });
+  }
+
+  const modalBackdrop = document.getElementById("modal-backdrop");
+  if (modalBackdrop) {
+    modalBackdrop.addEventListener("click", e => {
+      if (e.target === modalBackdrop) {
+        state.activeModal = null;
+        state.duplicatePrompt = null;
+        render();
+      }
+    });
+  }
+
+  const syncNotionBtn = document.getElementById("sync-notion-btn");
+  if (syncNotionBtn) {
+    syncNotionBtn.addEventListener("click", async () => {
+      state.busy = true; render();
+      try {
+        const res = await api("/api/strategy/sync", { method: "POST" });
+        state.strategyDocs = res.docs || [];
+        state.strategyCount = state.strategyDocs.length;
+        const errCount = (res.errors || []).length;
+        showToast(errCount ? `Synced ${res.count}, ${errCount} error(s)` : `Synced ${res.count} Notion strategy docs`);
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        state.busy = false; render();
+      }
+    });
+  }
+
+  const confirmRevisitBtn = document.getElementById("confirm-revisit-btn");
+  if (confirmRevisitBtn && state.duplicatePrompt && state.duplicatePrompt.onConfirm) {
+    confirmRevisitBtn.addEventListener("click", async () => {
+      const angle = (document.getElementById("revisit-angle-input") || {}).value || "";
+      const fn = state.duplicatePrompt.onConfirm;
+      state.activeModal = null;
+      state.duplicatePrompt = null;
+      await fn(angle);
+    });
+  }
+
   const renderAllBtn = document.getElementById("render-all-btn");
   if (renderAllBtn) {
     renderAllBtn.addEventListener("click", async () => {
@@ -1066,7 +1309,8 @@ function render() {
         const res = await api("/api/render-missing", { method: "POST" });
         await loadPosts();
         state.cacheBust = Date.now();
-        showToast(`Rendered ${res.count} posts`);
+        const skipped = (res.skipped || []).length;
+        showToast(`Queued ${res.count} post(s) sequentially${skipped ? ` · ${skipped} unchanged skipped` : ""}`);
       } catch (err) {
         showToast(err.message);
       } finally {
@@ -1173,16 +1417,35 @@ function render() {
   document.querySelectorAll("[data-set-status]").forEach(btn => {
     btn.addEventListener("click", async () => {
       if (!post) return;
-      try {
-        const noteEl = document.getElementById("reviewer-note-input");
+      const targetStatus = btn.dataset.setStatus;
+      const noteEl = document.getElementById("reviewer-note-input");
+      const reviewerNote = noteEl ? noteEl.value : post.reviewer_note;
+      async function sendStatus(extra = {}) {
         const res = await api(`/api/posts/${post.content_id}/status`, {
           method: "POST",
-          json: { status: btn.dataset.setStatus, reviewer_note: noteEl ? noteEl.value : post.reviewer_note }
+          json: Object.assign({ status: targetStatus, reviewer_note: reviewerNote }, extra)
         });
         replacePostInState(res.post, res.summary);
-        showToast(`${post.content_id} → ${btn.dataset.setStatus}`);
+        showToast(`${post.content_id} → ${targetStatus}`);
         render();
+      }
+      try {
+        await sendStatus();
       } catch (err) {
+        if (err.status === 409 && err.data && err.data.requires_revisit_confirmation) {
+          state.duplicatePrompt = {
+            message: err.data.error,
+            matches: err.data.similar_posts || [],
+            onConfirm: async angle => {
+              try {
+                await sendStatus({ allow_revisit: true, angle, revisit_of: (err.data.similar_posts[0] || {}).content_id });
+              } catch (e2) { showToast(e2.message); }
+            }
+          };
+          state.activeModal = "duplicate";
+          render();
+          return;
+        }
         showToast(err.message);
       }
     });
@@ -1296,18 +1559,28 @@ function render() {
             post_type: fd.get("post_type"),
             commercial_lens: fd.get("commercial_lens"),
             icp_value: fd.get("icp_value"),
+            topic: fd.get("topic"),
+            angle: fd.get("angle"),
             pinned: fd.get("pinned") === "1",
             caption: fd.get("caption"),
             script: fd.get("script"),
             poll_question: fd.get("poll_question"),
             poll_options: pollOpts,
             slides,
-            regenerate
+            regenerate,
+            auto_render: true
           }
         });
         replacePostInState(res.post, res.summary);
+        if (res.render_queue) {
+          state.renderQueue = res.render_queue;
+          scheduleRenderPoll();
+        }
         if (regenerate) state.inspectorTab = "preview";
-        showToast(regenerate ? "Saved & regenerated PNGs" : "Saved changes");
+        const msg = regenerate
+          ? (res.render_action === "skipped" ? "Saved (unchanged, skipped render)" : "Saved & regenerated PNGs")
+          : (res.render_action === "queued" ? "Saved · queued auto-render" : "Saved changes (unchanged)");
+        showToast(msg);
       } catch (err) {
         showToast(err.message);
       } finally {

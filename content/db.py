@@ -91,6 +91,13 @@ CREATE TABLE IF NOT EXISTS posts (
     reel_sha256 TEXT,
     reviewer_note TEXT NOT NULL DEFAULT '',
     rendered_at TEXT,
+    render_status TEXT NOT NULL DEFAULT 'idle',
+    render_error TEXT NOT NULL DEFAULT '',
+    render_hash TEXT,
+    topic TEXT NOT NULL DEFAULT '',
+    angle TEXT NOT NULL DEFAULT '',
+    revisit_of TEXT,
+    similarity_override INTEGER NOT NULL DEFAULT 0,
     approved_at TEXT,
     publish_timestamp TEXT,
     media_id TEXT,
@@ -117,6 +124,16 @@ CREATE TABLE IF NOT EXISTS posts (
     updated_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS strategy_docs (
+    doc_key TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    notion_page_id TEXT NOT NULL,
+    notion_url TEXT NOT NULL DEFAULT '',
+    content_md TEXT NOT NULL DEFAULT '',
+    notion_edited_at TEXT,
+    synced_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS audit_log (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     content_id TEXT NOT NULL,
@@ -125,6 +142,16 @@ CREATE TABLE IF NOT EXISTS audit_log (
     created_at TEXT NOT NULL
 );
 """
+
+MIGRATION_COLUMNS: tuple[tuple[str, str], ...] = (
+    ("render_status", "TEXT NOT NULL DEFAULT 'idle'"),
+    ("render_error", "TEXT NOT NULL DEFAULT ''"),
+    ("render_hash", "TEXT"),
+    ("topic", "TEXT NOT NULL DEFAULT ''"),
+    ("angle", "TEXT NOT NULL DEFAULT ''"),
+    ("revisit_of", "TEXT"),
+    ("similarity_override", "INTEGER NOT NULL DEFAULT 0"),
+)
 
 
 class ContentStore:
@@ -139,7 +166,16 @@ class ContentStore:
             self._conn.execute("PRAGMA synchronous=NORMAL")
             self._conn.execute("PRAGMA foreign_keys=ON")
             self._conn.executescript(SCHEMA_SQL)
+            self._ensure_migrations()
             self._conn.commit()
+
+    def _ensure_migrations(self) -> None:
+        existing = {
+            row["name"] for row in self._conn.execute("PRAGMA table_info(posts)").fetchall()
+        }
+        for col, col_def in MIGRATION_COLUMNS:
+            if col not in existing:
+                self._conn.execute(f"ALTER TABLE posts ADD COLUMN {col} {col_def}")
 
     def close(self) -> None:
         with self._lock:
@@ -154,6 +190,7 @@ class ContentStore:
     def _row_to_dict(self, row: sqlite3.Row) -> dict[str, Any]:
         d = dict(row)
         d["pinned"] = bool(d["pinned"])
+        d["similarity_override"] = bool(d.get("similarity_override", 0))
         d["slides"] = json.loads(d.pop("slides_json") or "[]")
         d["poll_options"] = json.loads(d.pop("poll_options_json") or "[]")
         # Computed experiment rates (never coerce missing values to 0)
@@ -236,6 +273,10 @@ class ContentStore:
                     str(raw.get("caption") or ""),
                     str(raw.get("poll_question") or ""),
                     json.dumps(raw.get("poll_options") or [], ensure_ascii=False),
+                    str(raw.get("topic") or raw.get("pillar") or ""),
+                    str(raw.get("angle") or ""),
+                    (str(raw["revisit_of"]).strip() or None) if raw.get("revisit_of") else None,
+                    1 if raw.get("similarity_override") else 0,
                     now,
                     now,
                 )
@@ -245,8 +286,10 @@ class ContentStore:
                         content_id, grid_order, pinned, format, post_type,
                         day_slot, pillar, commercial_lens, icp_value, target_audience,
                         hook, status, slides_json, script, caption,
-                        poll_question, poll_options_json, created_at, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        poll_question, poll_options_json,
+                        topic, angle, revisit_of, similarity_override,
+                        created_at, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(content_id) DO UPDATE SET
                         grid_order=excluded.grid_order,
                         pinned=excluded.pinned,
@@ -264,6 +307,10 @@ class ContentStore:
                         caption=excluded.caption,
                         poll_question=excluded.poll_question,
                         poll_options_json=excluded.poll_options_json,
+                        topic=excluded.topic,
+                        angle=excluded.angle,
+                        revisit_of=excluded.revisit_of,
+                        similarity_override=excluded.similarity_override,
                         updated_at=excluded.updated_at
                     """,
                     params,
@@ -322,6 +369,9 @@ class ContentStore:
                 "caption",
                 "poll_question",
                 "reviewer_note",
+                "topic",
+                "angle",
+                "revisit_of",
                 "media_id",
                 "permalink",
                 "publish_timestamp",
@@ -330,6 +380,10 @@ class ContentStore:
                 if col in patch and patch[col] is not None:
                     fields.append(f"{col} = ?")
                     values.append(str(patch[col]))
+
+            if "similarity_override" in patch:
+                fields.append("similarity_override = ?")
+                values.append(1 if patch["similarity_override"] else 0)
 
             if "post_type" in patch and patch["post_type"] in VALID_POST_TYPES:
                 fields.append("post_type = ?")
@@ -421,15 +475,111 @@ class ContentStore:
         assert out is not None
         return out
 
-    def mark_rendered(self, content_id: str) -> None:
+    def mark_rendered(self, content_id: str, render_hash: str | None = None) -> None:
+        now = utc_now_iso()
+        with self._lock:
+            if render_hash is not None:
+                self._conn.execute(
+                    "UPDATE posts SET rendered_at = ?, render_status = 'done', render_error = '', render_hash = ?, updated_at = ? WHERE content_id = ?",
+                    (now, render_hash, now, content_id),
+                )
+            else:
+                self._conn.execute(
+                    "UPDATE posts SET rendered_at = ?, render_status = 'done', render_error = '', updated_at = ? WHERE content_id = ?",
+                    (now, now, content_id),
+                )
+            self._log(content_id, "rendered")
+            self._conn.commit()
+
+    def set_render_state(
+        self,
+        content_id: str,
+        *,
+        status: str,
+        error: str = "",
+        render_hash: str | None = None,
+    ) -> None:
+        now = utc_now_iso()
+        with self._lock:
+            if render_hash is not None:
+                self._conn.execute(
+                    "UPDATE posts SET render_status = ?, render_error = ?, render_hash = ?, updated_at = ? WHERE content_id = ?",
+                    (status, error, render_hash, now, content_id),
+                )
+            else:
+                self._conn.execute(
+                    "UPDATE posts SET render_status = ?, render_error = ?, updated_at = ? WHERE content_id = ?",
+                    (status, error, now, content_id),
+                )
+            if status == "error":
+                self._log(content_id, "render_error", error[:240])
+            self._conn.commit()
+
+    def upsert_strategy_doc(
+        self,
+        *,
+        doc_key: str,
+        title: str,
+        notion_page_id: str,
+        notion_url: str,
+        content_md: str,
+        notion_edited_at: str | None,
+    ) -> dict[str, Any]:
         now = utc_now_iso()
         with self._lock:
             self._conn.execute(
-                "UPDATE posts SET rendered_at = ?, updated_at = ? WHERE content_id = ?",
-                (now, now, content_id),
+                """
+                INSERT INTO strategy_docs (doc_key, title, notion_page_id, notion_url, content_md, notion_edited_at, synced_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(doc_key) DO UPDATE SET
+                    title=excluded.title,
+                    notion_page_id=excluded.notion_page_id,
+                    notion_url=excluded.notion_url,
+                    content_md=excluded.content_md,
+                    notion_edited_at=excluded.notion_edited_at,
+                    synced_at=excluded.synced_at
+                """,
+                (doc_key, title, notion_page_id, notion_url, content_md, notion_edited_at, now),
             )
-            self._log(content_id, "rendered")
+            self._log(f"strategy:{doc_key}", "strategy_synced", f"chars={len(content_md)}")
             self._conn.commit()
+            row = self._conn.execute(
+                "SELECT * FROM strategy_docs WHERE doc_key = ?", (doc_key,)
+            ).fetchone()
+        return dict(row) if row else {}
+
+    def list_strategy_docs(self) -> list[dict[str, Any]]:
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT * FROM strategy_docs ORDER BY doc_key ASC"
+            ).fetchall()
+        return [dict(r) for r in rows]
+
+    def get_strategy_doc(self, doc_key: str) -> dict[str, Any] | None:
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT * FROM strategy_docs WHERE doc_key = ?", (doc_key,)
+            ).fetchone()
+        return dict(row) if row else None
+
+    def list_content_history(self) -> list[dict[str, Any]]:
+        with self._lock:
+            rows = self._conn.execute(
+                """
+                SELECT content_id, topic, pillar, hook, format, post_type, status,
+                       day_slot, commercial_lens, angle, revisit_of, similarity_override,
+                       publish_timestamp, approved_at, created_at, updated_at
+                FROM posts
+                ORDER BY COALESCE(publish_timestamp, approved_at, updated_at) DESC, content_id DESC
+                """
+            ).fetchall()
+        history: list[dict[str, Any]] = []
+        for r in rows:
+            d = dict(r)
+            d["topic"] = d["topic"] or d["pillar"] or d["format"]
+            d["similarity_override"] = bool(d["similarity_override"])
+            history.append(d)
+        return history
 
     def attach_reel(self, content_id: str, reel_filename: str, reel_sha256: str) -> dict[str, Any]:
         now = utc_now_iso()

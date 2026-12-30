@@ -22,6 +22,8 @@ from pathlib import Path
 
 from content.auth import DashboardAuth, hash_password
 from content.db import ContentStore
+from content.notion_sync import sync_strategy_from_notion
+from content.render_queue import compute_render_hash, outputs_exist
 from content.renderer import render_post_package
 from content.server import ContentHTTPServer, enrich_post_assets
 from content.templates import CONTENT_DIR
@@ -48,6 +50,9 @@ def main(argv: list[str] | None = None) -> int:
     p_render = sub.add_parser("render", help="Render post PNGs and package files")
     p_render.add_argument("--id", default=None, help="Specific content_id (e.g. UNLXCK-001)")
     p_render.add_argument("--all", action="store_true", help="Render all posts in SQLite")
+    p_render.add_argument("--force", action="store_true", help="Re-render even if unchanged")
+
+    sub.add_parser("sync-notion", help="Sync strategic Notion docs into SQLite (read-only)")
 
     p_import = sub.add_parser("import-bank", help="Import external JSON content bank")
     p_import.add_argument("json_path")
@@ -66,6 +71,7 @@ def main(argv: list[str] | None = None) -> int:
     p_serve.add_argument("--host", default=os.environ.get("CONTENT_HOST", "127.0.0.1"))
     p_serve.add_argument("--port", type=int, default=int(os.environ.get("CONTENT_PORT", "8090")))
     p_serve.add_argument("--no-seed", action="store_true")
+    p_serve.add_argument("--no-auto-render", action="store_true")
 
     args = parser.parse_args(argv)
 
@@ -95,14 +101,24 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Imported {added} posts into {data_dir / 'content.db'}.")
             return 0
 
+        if args.cmd == "sync-notion":
+            res = sync_strategy_from_notion(store)
+            for doc in res["synced"]:
+                print(f"Synced {doc['doc_key']} -> {doc['title']} ({doc['chars']} chars)")
+            for err in res["errors"]:
+                print(f"Error syncing {err['doc_key']}: {err['error']}", file=sys.stderr)
+            return 0 if not res["errors"] else 1
+
         if args.cmd == "status":
             if store.summary_counts()["total"] == 0 and DEFAULT_BANK.is_file():
                 store.seed_from_json(DEFAULT_BANK)
             counts = store.summary_counts()
             posts = [enrich_post_assets(p, data_dir) for p in store.list_posts()]
             rendered = sum(1 for p in posts if p["has_render"])
+            strat = len(store.list_strategy_docs())
             print(f"Database: {data_dir / 'content.db'}")
             print(f"Total posts: {counts['total']} (rendered: {rendered}/{counts['total']})")
+            print(f"Synced Notion strategy docs: {strat}")
             for st, n in counts["by_status"].items():
                 print(f"  {st}: {n}")
             return 0
@@ -124,12 +140,24 @@ def main(argv: list[str] | None = None) -> int:
                 return 1
 
             for p in targets:
-                manifest = render_post_package(p, data_dir)
-                store.mark_rendered(p["content_id"])
-                print(
-                    f"Rendered {p['content_id']} -> {len(manifest['slides'])} slide(s)"
-                    + (f" + {manifest['reel_cover']}" if manifest["reel_cover"] else "")
-                )
+                cid = p["content_id"]
+                h = compute_render_hash(p)
+                if not args.force and p.get("render_hash") == h and outputs_exist(p, data_dir):
+                    store.set_render_state(cid, status="skipped", error="", render_hash=h)
+                    print(f"Skipped {cid} (unchanged)")
+                    continue
+                try:
+                    manifest = render_post_package(p, data_dir)
+                    store.mark_rendered(cid, render_hash=h)
+                    print(
+                        f"Rendered {cid} -> {len(manifest['slides'])} slide(s)"
+                        + (f" + {manifest['reel_cover']}" if manifest["reel_cover"] else "")
+                    )
+                except Exception as exc:
+                    store.set_render_state(cid, status="error", error=str(exc)[-500:])
+                    print(f"Error rendering {cid}: {exc}", file=sys.stderr)
+                    if args.id:
+                        return 1
             return 0
 
         if args.cmd == "report":
@@ -145,7 +173,19 @@ def main(argv: list[str] | None = None) -> int:
             if not args.no_seed and store.summary_counts()["total"] == 0 and DEFAULT_BANK.is_file():
                 store.seed_from_json(DEFAULT_BANK)
             auth = DashboardAuth()
-            httpd = ContentHTTPServer((args.host, args.port), store=store, data_dir=data_dir, auth=auth)
+            auto_render = not args.no_auto_render
+            httpd = ContentHTTPServer(
+                (args.host, args.port),
+                store=store,
+                data_dir=data_dir,
+                auth=auth,
+                auto_render=auto_render,
+            )
+            if auto_render:
+                queued = httpd.render_worker.enqueue_missing()
+                print(
+                    f"Auto-render queue: {len(queued['queued'])} queued, {len(queued['skipped'])} unchanged/skipped"
+                )
             print(f"UNLXCK Content OS dashboard listening on http://{args.host}:{args.port}")
             try:
                 httpd.serve_forever()

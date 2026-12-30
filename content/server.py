@@ -21,6 +21,9 @@ from urllib.parse import unquote, urlparse
 
 from content.auth import COOKIE_NAME, SESSION_TTL_SECONDS, DashboardAuth
 from content.db import ContentStore
+from content.history import find_similar_posts
+from content.notion_sync import sync_strategy_from_notion
+from content.render_queue import RenderWorker, compute_render_hash
 from content.renderer import build_package_zip_bytes, render_post_package
 from content.templates import BRAND_DIR, CONTENT_DIR, FONTS_DIR, MEDIA_DIR
 
@@ -61,6 +64,9 @@ def enrich_post_assets(post: dict[str, Any], data_dir: Path) -> dict[str, Any]:
     out["rendered_slides"] = slides_rendered
     out["has_render"] = len(slides_rendered) == len(post.get("slides") or []) and len(slides_rendered) > 0
     out["has_reel_cover"] = (pkg_dir / "reel_cover.png").is_file()
+    out["needs_rerender"] = (not out["has_render"]) or (
+        post.get("post_type") == "reel" and not out["has_reel_cover"]
+    ) or (bool(post.get("render_hash")) and post.get("render_hash") != compute_render_hash(post))
     reel_video_file = None
     if post.get("reel_filename"):
         rf = data_dir / "reels" / Path(post["reel_filename"]).name
@@ -78,15 +84,29 @@ class ContentHTTPServer(ThreadingHTTPServer):
         data_dir: Path,
         auth: DashboardAuth,
         chrome_bin: str | None = None,
+        auto_render: bool = True,
+        notion_client: Any | None = None,
     ) -> None:
         super().__init__(server_address, ContentRequestHandler)
         self.store = store
         self.data_dir = Path(data_dir)
         self.auth = auth
         self.chrome_bin = chrome_bin
+        self.notion_client = notion_client
         (self.data_dir / "packages").mkdir(parents=True, exist_ok=True)
         (self.data_dir / "reels").mkdir(parents=True, exist_ok=True)
         (self.data_dir / "uploads").mkdir(parents=True, exist_ok=True)
+        self.render_worker = RenderWorker(
+            store=self.store,
+            data_dir=self.data_dir,
+            chrome_bin=self.chrome_bin,
+            auto_start=auto_render,
+        )
+
+    def server_close(self) -> None:
+        if hasattr(self, "render_worker") and self.render_worker:
+            self.render_worker.stop()
+        super().server_close()
 
 
 class ContentRequestHandler(BaseHTTPRequestHandler):
@@ -274,8 +294,22 @@ class ContentRequestHandler(BaseHTTPRequestHandler):
                     "posts": posts,
                     "summary": self.server.store.summary_counts(),
                     "available_images": list_available_images(self.server.data_dir / "uploads"),
+                    "render_queue": self.server.render_worker.status_snapshot(),
+                    "strategy_count": len(self.server.store.list_strategy_docs()),
                 },
             )
+            return
+
+        if path == "/api/render/status":
+            self._send_json(HTTPStatus.OK, self.server.render_worker.status_snapshot())
+            return
+
+        if path == "/api/strategy":
+            self._send_json(HTTPStatus.OK, {"docs": self.server.store.list_strategy_docs()})
+            return
+
+        if path == "/api/history":
+            self._send_json(HTTPStatus.OK, {"history": self.server.store.list_content_history()})
             return
 
         if path == "/api/export/report.md":
@@ -408,29 +442,76 @@ class ContentRequestHandler(BaseHTTPRequestHandler):
             return
 
         try:
+            if path == "/api/strategy/sync":
+                result = sync_strategy_from_notion(
+                    self.server.store, notion=self.server.notion_client
+                )
+                self._send_json(
+                    HTTPStatus.OK,
+                    {**result, "docs": self.server.store.list_strategy_docs()},
+                )
+                return
+
+            if path == "/api/history/check":
+                payload = self._read_json()
+                exclude_id = payload.get("exclude_content_id")
+                matches = find_similar_posts(
+                    payload,
+                    self.server.store.list_posts(),
+                    exclude_content_id=str(exclude_id) if exclude_id else None,
+                )
+                self._send_json(
+                    HTTPStatus.OK,
+                    {"matches": matches, "has_conflict": bool(matches)},
+                )
+                return
+
             if path == "/api/posts":
                 payload = self._read_json()
+                allow_revisit = bool(payload.pop("allow_revisit", False))
+                sync_render = bool(payload.pop("sync_render", False))
+                render_now = bool(payload.pop("render_now", True))
+                matches = find_similar_posts(payload, self.server.store.list_posts())
+                if matches and not allow_revisit:
+                    self._send_json(
+                        HTTPStatus.CONFLICT,
+                        {
+                            "error": "Similar or duplicate content already exists in history. Adjust the topic or confirm revisiting from a different angle.",
+                            "similar_posts": matches,
+                            "requires_revisit_confirmation": True,
+                        },
+                    )
+                    return
+                if matches and allow_revisit:
+                    payload["similarity_override"] = True
+                    if not payload.get("revisit_of"):
+                        payload["revisit_of"] = matches[0]["content_id"]
                 created = self.server.store.create_post(payload)
-                if payload.get("render_now", True):
-                    render_post_package(created, self.server.data_dir, chrome_bin=self.server.chrome_bin)
-                    self.server.store.mark_rendered(created["content_id"])
+                if render_now:
+                    if sync_render:
+                        self.server.render_worker.render_sync(created["content_id"], force=True)
+                    else:
+                        self.server.render_worker.enqueue(created["content_id"], force=False)
                     created = self.server.store.get_post(created["content_id"]) or created
                 self._send_json(
                     HTTPStatus.CREATED,
-                    {"post": enrich_post_assets(created, self.server.data_dir)},
+                    {
+                        "post": enrich_post_assets(created, self.server.data_dir),
+                        "render_queue": self.server.render_worker.status_snapshot(),
+                    },
                 )
                 return
 
             if path == "/api/render-missing":
-                rendered_ids: list[str] = []
-                for p in self.server.store.list_posts():
-                    enriched = enrich_post_assets(p, self.server.data_dir)
-                    needs_reel_cover = p["post_type"] == "reel" and not enriched["has_reel_cover"]
-                    if not enriched["has_render"] or needs_reel_cover:
-                        render_post_package(p, self.server.data_dir, chrome_bin=self.server.chrome_bin)
-                        self.server.store.mark_rendered(p["content_id"])
-                        rendered_ids.append(p["content_id"])
-                self._send_json(HTTPStatus.OK, {"rendered": rendered_ids, "count": len(rendered_ids)})
+                queued_res = self.server.render_worker.enqueue_missing()
+                self._send_json(
+                    HTTPStatus.OK,
+                    {
+                        **queued_res,
+                        "rendered": queued_res["queued"],  # backwards compatibility
+                        "render_queue": self.server.render_worker.status_snapshot(),
+                    },
+                )
                 return
 
             if path == "/api/uploads":
@@ -480,9 +561,41 @@ class ContentRequestHandler(BaseHTTPRequestHandler):
 
                 if action == "status":
                     body = self._read_json()
+                    next_status = str(body.get("status") or "").strip().lower()
+                    allow_revisit = bool(body.get("allow_revisit", False))
+                    if (
+                        next_status == "ready_for_review"
+                        and post.get("status") != "ready_for_review"
+                        and not allow_revisit
+                        and not post.get("similarity_override")
+                    ):
+                        matches = find_similar_posts(
+                            post,
+                            self.server.store.list_posts(),
+                            exclude_content_id=cid,
+                        )
+                        if matches:
+                            self._send_json(
+                                HTTPStatus.CONFLICT,
+                                {
+                                    "error": "Similar or duplicate content already exists in history. Confirm revisiting from a different angle before queueing for review.",
+                                    "similar_posts": matches,
+                                    "requires_revisit_confirmation": True,
+                                },
+                            )
+                            return
+                    if next_status == "ready_for_review" and allow_revisit:
+                        self.server.store.update_post_content(
+                            cid,
+                            {
+                                "similarity_override": True,
+                                "angle": body.get("angle") or post.get("angle") or "",
+                                "revisit_of": body.get("revisit_of") or post.get("revisit_of") or "",
+                            },
+                        )
                     updated = self.server.store.set_status(
                         cid,
-                        status=str(body.get("status") or ""),
+                        status=next_status,
                         reviewer_note=body.get("reviewer_note"),
                         media_id=body.get("media_id"),
                         permalink=body.get("permalink"),
@@ -498,16 +611,19 @@ class ContentRequestHandler(BaseHTTPRequestHandler):
                     return
 
                 if action == "render":
-                    manifest = render_post_package(
-                        post, self.server.data_dir, chrome_bin=self.server.chrome_bin
-                    )
-                    self.server.store.mark_rendered(cid)
+                    body = self._read_json()
+                    force = bool(body.get("force", True))
+                    result = self.server.render_worker.render_sync(cid, force=force)
                     refreshed = self.server.store.get_post(cid) or post
+                    status_code = HTTPStatus.OK if result["status"] != "error" else HTTPStatus.INTERNAL_SERVER_ERROR
                     self._send_json(
-                        HTTPStatus.OK,
+                        status_code,
                         {
-                            "manifest": manifest,
+                            "status": result["status"],
+                            "error": result.get("error"),
+                            "manifest": result.get("manifest"),
                             "post": enrich_post_assets(refreshed, self.server.data_dir),
+                            "render_queue": self.server.render_worker.status_snapshot(),
                         },
                     )
                     return
@@ -550,12 +666,11 @@ class ContentRequestHandler(BaseHTTPRequestHandler):
                             remaining -= len(chunk)
                     digest = hasher.hexdigest()
                     updated = self.server.store.attach_reel(cid, reel_fname, digest)
-                    # Copy untouched bytes into package folder if already rendered
+                    # Copy untouched bytes into package folder sequentially if already rendered
                     pkg_dir = self.server.data_dir / "packages" / cid
                     if pkg_dir.is_dir():
-                        render_post_package(
-                            updated, self.server.data_dir, chrome_bin=self.server.chrome_bin
-                        )
+                        self.server.render_worker.render_sync(cid, force=True)
+                        updated = self.server.store.get_post(cid) or updated
                     self._send_json(
                         HTTPStatus.OK,
                         {
@@ -587,19 +702,34 @@ class ContentRequestHandler(BaseHTTPRequestHandler):
         try:
             body = self._read_json()
             regenerate = bool(body.pop("regenerate", False))
+            auto_render = bool(body.pop("auto_render", True))
+            before = self.server.store.get_post(cid)
+            if not before:
+                raise KeyError(f"Unknown content_id: {cid}")
+            before_hash = compute_render_hash(before)
             updated = self.server.store.update_post_content(cid, body)
+            after_hash = compute_render_hash(updated)
+            visual_changed = after_hash != before_hash
+
             manifest = None
+            render_action = "unchanged"
             if regenerate:
-                manifest = render_post_package(
-                    updated, self.server.data_dir, chrome_bin=self.server.chrome_bin
-                )
-                self.server.store.mark_rendered(cid)
+                res = self.server.render_worker.render_sync(cid, force=visual_changed)
+                render_action = res["status"]
+                manifest = res.get("manifest")
                 updated = self.server.store.get_post(cid) or updated
+            elif auto_render and visual_changed:
+                render_action = self.server.render_worker.enqueue(cid, force=False)
+                updated = self.server.store.get_post(cid) or updated
+            elif auto_render and not visual_changed:
+                render_action = "skipped"
             self._send_json(
                 HTTPStatus.OK,
                 {
                     "post": enrich_post_assets(updated, self.server.data_dir),
                     "manifest": manifest,
+                    "render_action": render_action,
+                    "render_queue": self.server.render_worker.status_snapshot(),
                     "summary": self.server.store.summary_counts(),
                 },
             )
