@@ -707,7 +707,7 @@ class ContentRequestHandler(BaseHTTPRequestHandler):
                         **res,
                         "posts": [enrich_post_assets(p, self.server.data_dir) for p in res["created"]],
                         "summary": self.server.store.summary_counts(),
-                        "render_queue": self.server.render_worker.snapshot(),
+                        "render_queue": self.server.render_worker.status_snapshot(),
                     },
                 )
                 return
@@ -736,7 +736,7 @@ class ContentRequestHandler(BaseHTTPRequestHandler):
                         "post": enrich_post_assets(res["post"], self.server.data_dir),
                         "usage": res["usage"],
                         "summary": self.server.store.summary_counts(),
-                        "render_queue": self.server.render_worker.snapshot(),
+                        "render_queue": self.server.render_worker.status_snapshot(),
                     },
                 )
                 return
