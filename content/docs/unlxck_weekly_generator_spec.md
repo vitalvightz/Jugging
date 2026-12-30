@@ -1,14 +1,15 @@
-# UNLXCK — Weekly Content Generator Specification (v2)
+# UNLXCK — Weekly Content Generator Specification (v2.1)
 
-> **Status:** Revised design specification — **not yet implemented**. Awaiting founder sign-off and model bake-off before writing `content/generator.py` or adding generator endpoints.
+> **Status:** Active production specification (`gpt-6.2-sol` default). Updated December 2026 for athlete-first community debates, exclusion of in-app-exclusive `UNLXCK IQ`, and distinct subject-matched authentic photography.
 
 ---
 
 ## 1. Commercial & Brand Direction
 
 - **Primary commercial ICP:** Independent combat coaches, gym owners, fight teams, and competitive pathways (boxing, MMA, Muay Thai, kickboxing, competition BJJ) — B2B2C-led.
-- **Brand rule:** Not every post should educate a coach, demonstrate software, or sell UNLXCK directly. Build an authentic combat sports brand that earns respect from fighters and coaches alike, grows a genuine community, and attracts coaches naturally.
-- **Anti-patterns:** No predictable cookie-cutter weekly formulas, no motivational quote-page filler, no generic PT-business advice, no repetitive software ads, and **never** invent statistics, testimonials, scientific findings, or unbuilt product capabilities.
+- **Social audience & community balance:** While coaches are our commercial customer, our social audience includes athletes and the wider combat sports community. **Polls and debates primarily engage general athletes.** Mix relatable gym experiences, controversial sporting questions, humour, psychology, storytelling, and community culture with targeted coach education and product proof where appropriate.
+- **In-app exclusivity:** **`UNLXCK IQ` is an exclusive in-app feature** and is strictly excluded from social media content generation.
+- **Anti-patterns:** Do not force every post to address coaches or promote software. Avoid predictable weekly formulas, generic motivational quotes, repetitive coaching scenarios, and **never** invent statistics, testimonials, telemetry percentages, scientific findings, or unbuilt product capabilities.
 
 ---
 
@@ -16,38 +17,39 @@
 
 The original **18 approved posts** (`content/bank/approved_18_posts.json`) and the creative reference angles stored in Notion **`CONTENT OS`** act as **creative calibration references**, not rigid fill-in-the-blank templates.
 
-### Nine Editorial Pillars (Flexible Rotation)
+### Eight Social Editorial Pillars (Flexible Rotation)
 
 | Pillar | Primary Objective | Typical Visual / Format | Product Mention? |
 | --- | --- | --- | --- |
-| **Corner Debate** | Comments, debate, coach/fighter engagement | `T2` A/B card or `T1` | Optional / none |
-| **UNLXCK IQ** | Saves, watch time, tactical authority | `T2` 3-option / Reel | Subtle / native |
-| **Camp Architecture** | Saves, shares, coaching credibility | `T1 + T3 + T4` carousel | Natural when relevant |
+| **Athlete & Corner Debates** | Athlete/community comments, polls, debate | `T2` A/B card or `T1` | None |
+| **Gym Culture** | Shares, tags, humour, community warmth | `T1` / `T2` / Reel | None |
+| **Sports Psychology** | Saves, shares, athlete & coach resonance | `T1` / Reel / Story | None |
+| **Storytelling** | Depth, trust, lived combat experiences | `T1` / Carousel / Reel | None or subtle |
+| **Camp Architecture** | Saves, shares, training structure & craft | `T1 + T3 + T4` carousel | Natural when relevant |
 | **Coaching Capacity** | Qualified coach visits & DMs | `T1 + T3 + T4` carousel | Natural |
-| **Combat Science** | Authority, shares, saves | `T1` / `T3` / Reel | Optional / none |
+| **Combat Science** | Evidence-based authority, shares, saves | `T1` / `T3` / Reel | Optional / none |
 | **Product Showcases** | Coach demos, pilots, product clarity | `T4` carousel or UI Reel | Direct (problem-first) |
-| **Gym Culture** | Shares, community warmth, relatability | `T1` / `T2` / Reel | None (unless organic) |
-| **Sports Psychology** | Saves, shares, fighter/coach resonance | `T1` / Reel / Story | None |
-| **Storytelling** | Depth, trust, human connection | `T1` / Carousel / Reel | None or subtle |
 
-**Rotation rule:** Each weekly feed slate (Mon / Wed / Fri) should mix **objectives** rather than repeating the same commercial pitch three times — e.g., at least one **community/culture/psychology/debate** post with zero software pitch, alongside coaching-systems or real-proof posts as the calendar and recent history dictate.
+**Rotation rule:** Each weekly slate (Mon–Sat) mixes community/athlete engagement (athlete debates, gym culture, humour, psychology, storytelling with zero software pitch) alongside focused coaching/product value so the feed feels alive and culturally authentic.
 
 ### Instagram Stories (Retained & Expanded)
 
 Stories keep UNLXCK's original voice and community energy alive without turning the main feed back into a quote page:
 1. **`SHORT REMINDER` (`story-short-reminder`):** Short, meaningful metaphors/analogies and sport-specific mindset reflections (not clichés).
-2. **Open-ended questions:** Single crisp prompt encouraging written DM/sticker replies from fighters and coaches (e.g., *"What’s the one habit outside the gym that changed your camp most?"*).
-3. **Interactive polls & coaching debates:** Companion polls for Monday/Wednesday topics (kept strictly separate from captions in `poll.txt`).
+2. **Open-ended questions:** Single crisp prompt encouraging written DM/sticker replies from athletes and coaches.
+3. **Interactive athlete polls & debates:** Companion polls for Monday/Wednesday topics (kept strictly separate from captions in `poll.txt`).
 4. **Spotlights & natural BTS:** `ONE TO WATCH` / `COACH SPOTLIGHT` (`story-one-to-watch`) and raw, un-templated Friday app-progress / gym clips.
 
 ---
 
-## 3. Authentic Media & Independent Manual Control
+## 3. Visual Intelligence, Authentic Media & Manual Control
 
-- **Open discovery (no stock-only restriction):** Support discovery across **Pinterest, Google Images, combat sports photography, Pexels, Unsplash, first-party gym shoots, and live UNLXCK UI screenshots**.
-- **Provenance & rights tracking:** Every discovered or imported asset records `source_type`, `source_url`, `license_note`, and `rights_status` (`verified`, `review_required`, `restricted`, `retired`). Uncertain rights are **flagged `review_required`** for founder sign-off rather than automatically excluded from discovery.
+- **`ringside.webp` retired from automatic selection:** Generic repeated ring backgrounds make the grid look repetitive and stock-like. `ringside.webp` is retired from automatic selection (`is_active = 0`).
+- **Subject-matched automatic discovery & staging:** For every photo-based post (`T1`, `story-short-reminder`), the generator crafts a subject-specific visual query matched to the emotion, setting, and composition of the post, discovers distinct authentic photography across **Pinterest, open web, Pexels, Unsplash, and Wikimedia Commons**, automatically imports a distinct top candidate into the local Media Library (`rights_status = "review_required"`), and attaches alternate candidates so **no two posts in a week repeat a background**.
+- **First-slide attention rule:** Slide 1 must stop the scroll through strong figure-ground composition, emotional or cultural recognition, and ≤6 punchy Industrial DIN words creating immediate curiosity or tension.
+- **Provenance & rights tracking:** Every discovered or imported asset records `source_type`, `source_url`, `license_note`, and `rights_status` (`verified`, `review_required`, `restricted`, `retired`).
 - **Hard ban on AI humans:** Never generate images containing humans or human limbs. Non-human textures, diagrams, and native `T2`/`T3` telemetry graphics are allowed.
-- **Full phone-first override (already live in `content/ui.html`):** On any image-based slide, the founder can swap from the reusable **Media Library**, upload directly from phone, import via direct image URL, and adjust **Crop X / Crop Y / Zoom** + regenerate immediately — while preserving all typography, overlays, layout, and written copy.
+- **Full phone-first override:** On any image-based slide, the founder can swap from the reusable **Media Library**, 1-tap swap from suggested external candidates, upload directly from phone, import via URL, and adjust **Crop X / Crop Y / Zoom** + regenerate immediately — preserving all typography, overlays, layout, and written copy.
 
 ---
 

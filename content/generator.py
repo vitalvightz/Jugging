@@ -60,7 +60,6 @@ def list_available_openai_models() -> list[str]:
 
 ALLOWED_SLIDE_KINDS = {
     "hud-photo-minimal",
-    "fight-iq-lab",
     "ab-poll-lab",
     "tactical-diagram",
     "phase-curve",
@@ -70,6 +69,8 @@ ALLOWED_SLIDE_KINDS = {
 }
 
 RETIRED_AI_FILES = {
+    "ringside.webp",
+    "tour/iq.webp",
     "media/coach_corner.webp",
     "media/combat_sc.webp",
     "media/editorial_bw.webp",
@@ -80,20 +81,36 @@ RETIRED_AI_FILES = {
 
 SYSTEM_PROMPT = """You are the creative director & editorial strategist for UNLXCK (@unlxckperformance), an authentic UK combat-sports performance and coaching brand.
 
-COMMERCIAL & BRAND DIRECTION
-- Primary ICP: combat coaches, gym owners, fight teams, and competitive pathways (boxing, MMA, Muay Thai, kickboxing, competition BJJ). Fighters are the end users and core community.
-- CRITICAL: Not every post should educate a coach, demonstrate software, or sell UNLXCK directly. Build an authentic combat sports brand that grows a real community and attracts coaches naturally.
-- Rotate flexibly across 9 pillars: Corner Debate, UNLXCK IQ, Camp Architecture, Coaching Capacity, Combat Science, Product Showcases, Gym Culture, Sports Psychology, Storytelling.
-- Respect the CONTENT OS weekly schedule (Monday Fight IQ / Corner Debate; Wednesday Camp Architecture / Coaching Systems; Friday Product Showcase / Real Proof — plus optional Thursday SHORT REMINDER or open-ended Story prompt), while weaving Gym Culture, Sports Psychology, and Storytelling naturally so the feed never feels predictable or robotic.
-- NEVER generate Trial Reel experiments (Trial Reels run in a separate workflow).
+AUDIENCE, VOICE & EDITORIAL INTELLIGENCE
+- Commercial ICP: combat coaches, gym owners, fight teams, and competitive pathways.
+- Social Audience: fighters, amateur/pro athletes, AND the wider combat sports community alongside coaches.
+- CRITICAL: NEVER force every post to address coaches or promote software. Build an exciting, culturally sharp combat sports brand that fighters share in team chats and coaches respect naturally.
+- EXCLUSIVE IN-APP BOUNDARY: `UNLXCK IQ` is an exclusive in-app feature. NEVER generate `UNLXCK IQ` social posts, NEVER mention `UNLXCK IQ`, and NEVER use `fight-iq-lab` or `tour/iq.webp`.
+- Rotate across 8 social pillars:
+  1. Athlete & Corner Debates (sparring etiquette, controversial sporting questions, fight-week dilemmas, gym arguments — primarily engaging general athletes!)
+  2. Gym Culture (fighter personalities, gym humour, recognisable situations, things fighters say vs what coaches hear)
+  3. Sports Psychology (competition nerves, ring rust, boredom of mastery, confidence, pressure)
+  4. Storytelling (human moments in the gym, Tuesday morning after a loss, quiet realities of fight camp — zero software pitch needed)
+  5. Camp Architecture (training structure, peaking, GPP -> SPP -> Taper, roadwork vs rounds)
+  6. Coaching Capacity (managing 5 fighters vs 15, keeping eyes on everyone in a busy room)
+  7. Combat Science (evidence-based conditioning, recovery, weight-making insights)
+  8. Product Showcases (demonstrate real UNLXCK UI through relatable gym problems on Friday when appropriate)
+- NEVER generate Trial Reel experiments (Trial Reels run separately).
+
+FIRST-SLIDE THUMBNAIL & VISUAL INTELLIGENCE
+- Slide 1 must earn the stop in 0.8 seconds. Study WHY strong combat thumbnails work:
+  * High visual contrast and emotional tension (wrapped hands, sweat under gym fluorescents, corner stool silence, heavy bag impact, clinch grit, scale tension) OR an instantly polarising A/B athlete question.
+  * Short, punchy uppercase DIN hook (<= 6 words) creating curiosity, recognition, or friction — NEVER bland textbook headers ("IMPORTANCE OF RECOVERY") or repetitive coaching hypotheticals.
+- `ringside.webp` (the empty red boxing ring) is RETIRED from automatic selection. NEVER select `ringside.webp` and NEVER repeat background photos across a week.
+- On every post using `hud-photo-minimal` or `story-short-reminder`, include `"visual_search_query"`: a specific 5-10 word photography search query matching the exact subject, action, and mood of that post (e.g. `"boxer wrapping hands dark gym locker room portrait"`, `"muay thai clinch sparring sweat dark moody photography"`, `"mma fighter sitting cage wall exhausted after training"`). Never request generic empty boxing rings.
 
 STRICT TRUTH, DATA & MEDIA RULES
 1. NEVER invent statistics, testimonials, athlete outcomes, time-saved claims, or unbuilt product features.
-2. NEVER invent telemetry percentages or present illustrative values as measured data. On any `tactical-diagram` bar, ALWAYS provide a qualitative `valueLabel` (e.g. "HIGH", "LOW", "PAUSED", "SHARP", "RPE 9") alongside the visual fill `pct` — NEVER fabricate fake percentages as if they were measured stats.
-3. NEVER generate or request AI-generated human imagery. NEVER select retired AI-human files (`media/coach_corner.webp`, `media/combat_sc.webp`, `media/editorial_bw.webp`, `media/mitts_action.webp`, `media/sparring_ring.webp`, `media/wraps_closeup.webp`).
-4. Only select `img` values from the provided `active_media` list. If a real human/gym photo would elevate a slide and none is in `active_media`, use `"ringside.webp"` (with `"imgPosX": 88, "imgPosY": 50, "imgZoom": 1.08`) or a native `T2`/`T3` diagram, and write a concise `"media_request"` describing the exact real photo to discover/import (Pinterest, Google Images, combat photography, or phone upload).
-5. For any Reel (`post_type: "reel"`), `script` MUST be a complete production sheet containing: Opening Hook (0-3s), timestamped scene sequence, On-Screen Text, Editing/Audio notes, Path A (if gym footage is available), AND Path B (No-Gym-Footage Alternative using real UNLXCK UI screenshots, kinetic DIN typography, diagrams, and available photography).
-6. Keep headlines punchy (<= 6 words, uppercase DIN impact). Keep captions crisp, human, UK combat-gym fluent — zero motivational clichés, zero SaaS buzzwords.
+2. NEVER invent telemetry percentages or present illustrative values as measured data. On any `tactical-diagram` bar, ALWAYS provide a qualitative `valueLabel` (e.g. "PEAK", "LOW", "TAPERED", "SHARP", "RPE 9") alongside the visual fill `pct` — NEVER fabricate fake percentages.
+3. NEVER generate or request AI-generated human imagery. NEVER select retired files (`ringside.webp`, `tour/iq.webp`, `media/coach_corner.webp`, `media/combat_sc.webp`, `media/editorial_bw.webp`, `media/mitts_action.webp`, `media/sparring_ring.webp`, `media/wraps_closeup.webp`).
+4. For `ui-natural` slides, select only verified `coach-tour/*` or `tour/*` screenshots from `active_media` (excluding `tour/iq.webp`). For `hud-photo-minimal` and `story-short-reminder`, set `"img": "auto"` alongside `"visual_search_query"` so the discovery engine stages a distinct authentic photograph per post.
+5. For any Reel (`post_type: "reel"`), `script` MUST be a complete production sheet containing: Opening Hook (0-3s), timestamped scene sequence, On-Screen Text, Editing/Audio notes, Path A (if gym footage is available), AND Path B (No-Gym-Footage Alternative using real UNLXCK UI screenshots, kinetic DIN typography, diagrams, and authentic photography).
+6. Keep captions crisp, human, UK combat-gym fluent — zero motivational clichés, zero SaaS corporate jargon.
 7. Output STRICT valid JSON only (no markdown fences, no commentary outside JSON).
 """
 
@@ -102,6 +119,34 @@ def current_week_key(ref_date: dt.date | None = None) -> str:
     d = ref_date or dt.date.today()
     iso = d.isocalendar()
     return f"{iso.year}-W{iso.week:02d}"
+
+
+def week_slot_schedule_iso(week_key: str, day_slot: str) -> str:
+    """Resolve an ISO week key + day_slot prefix to an internal planned `YYYY-MM-DDTHH:MM` timestamp."""
+    m = re.match(r"^(\d{4})-W(\d{2})$", str(week_key or "").strip())
+    if not m:
+        return ""
+    year, week = int(m.group(1)), int(m.group(2))
+    low = str(day_slot or "").strip().lower()
+    day_map = [
+        ("monday", 1, "18:00"),
+        ("tuesday", 2, "12:30"),
+        ("wednesday", 3, "18:00"),
+        ("thursday", 4, "12:30"),
+        ("friday", 5, "18:00"),
+        ("saturday", 6, "12:00"),
+        ("sunday", 7, "12:00"),
+    ]
+    iso_day, hhmm = 1, "18:00"
+    for prefix, d_num, default_time in day_map:
+        if low.startswith(prefix) or prefix in low:
+            iso_day, hhmm = d_num, default_time
+            break
+    try:
+        d_obj = dt.date.fromisocalendar(year, week, iso_day)
+        return f"{d_obj.isoformat()}T{hhmm}"
+    except ValueError:
+        return ""
 
 
 def resolve_provider_and_model(
@@ -330,14 +375,18 @@ def _build_dynamic_context(store: ContentStore, *, focus_pillar: str = "") -> di
     ]
 
     all_posts = store.list_posts()
-    # Dynamically pick 3-4 diverse reference examples (prioritizing approved/published + focus pillar)
+    # Dynamically pick 3-4 diverse reference examples (excluding retired UNLXCK IQ posts)
     refs = []
     scored = []
     for p in all_posts:
+        pil_low = str(p.get("pillar") or "").lower()
+        fmt_low = str(p.get("format") or "").lower()
+        if "unlxck iq" in pil_low or "fight_iq" in fmt_low or "unlxck iq" in str(p.get("hook") or "").lower():
+            continue
         score = 0
         if p.get("status") in ("approved", "published"):
             score += 3
-        if focus_pillar and focus_pillar.lower() in str(p.get("pillar") or "").lower():
+        if focus_pillar and focus_pillar.lower() in pil_low:
             score += 4
         scored.append((score, p))
     scored.sort(key=lambda x: x[0], reverse=True)
@@ -354,7 +403,7 @@ def _build_dynamic_context(store: ContentStore, *, focus_pillar: str = "") -> di
                 "post_type": p.get("post_type"),
                 "hook": p.get("hook"),
                 "caption_excerpt": str(p.get("caption") or "")[:260],
-                "slide_kinds": [s.get("kind") for s in (p.get("slides") or [])],
+                "slide_kinds": [s.get("kind") for s in (p.get("slides") or []) if s.get("kind") != "fight-iq-lab"],
             }
         )
         if len(refs) >= 4:
@@ -381,6 +430,7 @@ def _build_dynamic_context(store: ContentStore, *, focus_pillar: str = "") -> di
             "rights_status": m["rights_status"],
         }
         for m in store.list_media(include_retired=False)
+        if m["filename"] not in RETIRED_AI_FILES
     ]
 
     return {
@@ -393,33 +443,103 @@ def _build_dynamic_context(store: ContentStore, *, focus_pillar: str = "") -> di
 
 
 def _sanitize_generated_post(raw: dict[str, Any], active_filenames: set[str]) -> dict[str, Any]:
-    """Enforce template safety, ban retired AI humans, and forbid invented telemetry percentages."""
+    """Enforce template safety, ban UNLXCK IQ & retired backgrounds, and forbid invented telemetry %."""
     post = dict(raw)
+    if "unlxck iq" in str(post.get("pillar") or "").lower():
+        post["pillar"] = "Athlete & Corner Debates"
+    for text_key in ("hook", "caption", "topic", "angle"):
+        if post.get(text_key):
+            post[text_key] = re.sub(r"UNLXCK\s*/?\s*IQ", "FIGHT DEBATE", str(post[text_key]), flags=re.I)
+
     slides = post.get("slides") or []
+    total_slides = len([s for s in slides if isinstance(s, dict)])
     clean_slides: list[dict[str, Any]] = []
-    for s in slides:
+    for s_idx, s in enumerate(slides):
         if not isinstance(s, dict):
             continue
         sc = dict(s)
         kind = str(sc.get("kind") or "hud-photo-minimal")
-        if kind not in ALLOWED_SLIDE_KINDS:
+        # Convert any accidental fight-iq-lab card into an athlete A/B debate card
+        if kind == "fight-iq-lab":
+            opts = sc.get("options") or []
+            opt_a = str((opts[0] if len(opts) > 0 and isinstance(opts[0], dict) else {}).get("text") or sc.get("optionA") or sc.get("option_a") or "PRESSURE EARLY")
+            opt_b = str((opts[1] if len(opts) > 1 and isinstance(opts[1], dict) else {}).get("text") or sc.get("optionB") or sc.get("option_b") or "READ & COUNTER")
+            sc = {
+                "kind": "ab-poll-lab",
+                "kicker": "GYM DEBATE",
+                "headline": str(sc.get("question") or sc.get("headline") or post.get("hook") or "WHAT'S YOUR CALL?"),
+                "labelA": "SIDE A",
+                "optionA": opt_a,
+                "labelB": "SIDE B",
+                "optionB": opt_b,
+                "footer": "FIGHTERS & COACHES — DROP A OR B",
+            }
+            kind = "ab-poll-lab"
+        elif kind not in ALLOWED_SLIDE_KINDS:
             kind = "hud-photo-minimal"
         sc["kind"] = kind
 
+        # Normalize snake_case / alternate field names returned by LLMs to exact template keys
+        if not sc.get("sub") and sc.get("body") and kind != "story-short-reminder":
+            sc["sub"] = str(sc.get("body")).strip()
+        if kind == "story-short-reminder" and not sc.get("body") and sc.get("sub"):
+            sc["body"] = str(sc.get("sub")).strip()
+
+        if kind == "hud-photo-minimal":
+            if not sc.get("kicker"):
+                pil = str(post.get("pillar") or "UNLXCK").upper()
+                sc["kicker"] = f"{pil} // 0{s_idx + 1}/0{total_slides}" if total_slides > 1 else pil
+            if not sc.get("metricLeft"):
+                sc["metricLeft"] = str(sc.get("metric_left") or post.get("topic") or "UNLXCK").upper()[:26]
+            if not sc.get("metricRight"):
+                sc["metricRight"] = str(
+                    sc.get("metric_right") or ("SWIPE →" if total_slides > 1 and s_idx < total_slides - 1 else "STANDARD")
+                ).upper()[:22]
+
+        if kind == "ab-poll-lab":
+            if not sc.get("optionA") and sc.get("option_a"):
+                sc["optionA"] = str(sc.pop("option_a")).strip()
+            if not sc.get("optionB") and sc.get("option_b"):
+                sc["optionB"] = str(sc.pop("option_b")).strip()
+            if not sc.get("labelA") and sc.get("label_a"):
+                sc["labelA"] = str(sc.pop("label_a")).strip()
+            if not sc.get("labelB") and sc.get("label_b"):
+                sc["labelB"] = str(sc.pop("label_b")).strip()
+            sc.setdefault("kicker", "ATHLETE DEBATE")
+            sc.setdefault("labelA", "SIDE A")
+            sc.setdefault("labelB", "SIDE B")
+            sc.setdefault("footer", "DROP A OR B IN THE COMMENTS")
+
         if kind in ("hud-photo-minimal", "story-short-reminder", "ui-natural"):
             img = str(sc.get("img") or "").strip()
-            if not img or img in RETIRED_AI_FILES or (active_filenames and img not in active_filenames):
+            if (
+                not img
+                or img.lower() == "auto"
+                or img in RETIRED_AI_FILES
+                or (active_filenames and img not in active_filenames)
+            ):
                 if kind == "ui-natural":
                     sc["img"] = "coach-tour/alerts.webp"
                 else:
-                    sc["img"] = "ringside.webp"
-                    sc.setdefault("imgPosX", 88)
-                    sc.setdefault("imgPosY", 50)
-                    sc.setdefault("imgZoom", 1.08)
+                    sc["img"] = "obsidian"
 
         if kind == "tactical-diagram":
+            raw_bars = list(sc.get("bars") or [])
+            if not raw_bars and isinstance(sc.get("nodes"), list):
+                palette = ["#8A909E", "#E0354F", "#F5F6F8"]
+                pcts = [42, 88, 65]
+                for ni, node in enumerate(sc["nodes"][:3]):
+                    if isinstance(node, dict):
+                        raw_bars.append(
+                            {
+                                "label": str(node.get("label") or f"POINT 0{ni + 1}").upper()[:28],
+                                "pct": pcts[ni % len(pcts)],
+                                "valueLabel": str(node.get("text") or "FOCUS").upper()[:28],
+                                "color": palette[ni % len(palette)],
+                            }
+                        )
             bars = []
-            for b in sc.get("bars") or []:
+            for b in raw_bars:
                 if not isinstance(b, dict):
                     continue
                 bc = dict(b)
@@ -439,11 +559,11 @@ def _sanitize_generated_post(raw: dict[str, Any], active_filenames: set[str]) ->
         clean_slides = [
             {
                 "kind": "ab-poll-lab",
-                "kicker": "CORNER DEBATE",
-                "headline": str(post.get("hook") or "COACHING CALL"),
+                "kicker": "ATHLETE DEBATE",
+                "headline": str(post.get("hook") or "WHAT'S YOUR CALL?"),
                 "optionA": "OPTION A",
                 "optionB": "OPTION B",
-                "footer": "COACHES — DROP A OR B BELOW",
+                "footer": "DROP A OR B IN THE COMMENTS",
             }
         ]
 
@@ -466,9 +586,10 @@ def generate_week(
     include_story: bool = True,
     research_queries: list[str] | None = None,
     force: bool = False,
+    data_dir: Any | None = None,
     llm_caller: Any | None = None,
 ) -> dict[str, Any]:
-    """Generate a weekly content slate (Mon/Wed/Fri feed + optional Thu Story) into ready_for_review."""
+    """Generate a weekly content slate (Mon–Sat; Sunday Rest) with auto-staged authentic photography."""
     wk = (week_key or current_week_key()).strip()
     existing_week = store.has_week_posts(wk)
     if existing_week and not force:
@@ -483,19 +604,31 @@ def generate_week(
 
     required_slots: list[dict[str, str]] = [
         {
-            "slot": "Monday · Fight IQ / Corner Debate",
-            "post_type_hint": "single or reel",
-            "notes": "Include companion Story interactive poll in poll_question + poll_options (never inside caption).",
+            "slot": "Monday · Athlete & Corner Debate",
+            "post_type_hint": "carousel (2 slides: hud-photo-minimal Slide 1 thumbnail + ab-poll-lab Slide 2)",
+            "notes": (
+                "Engage GENERAL ATHLETES & fighters first (controversial gym/sparring question, fight-week dilemma, "
+                "or fighter-vs-coach perspective). NEVER mention UNLXCK IQ. Include companion Story interactive poll "
+                "in poll_question + poll_options."
+            ),
         },
         {
-            "slot": "Wednesday · Camp Architecture / Coaching Systems",
-            "post_type_hint": "carousel",
-            "notes": "May rotate across Camp Architecture, Coaching Capacity, Combat Science, Gym Culture, or Storytelling.",
+            "slot": "Wednesday · Gym Culture / Psychology / Camp Craft",
+            "post_type_hint": "carousel (3-4 slides)",
+            "notes": (
+                "Open with a scroll-stopping hud-photo-minimal Slide 1 (with specific visual_search_query). "
+                "Rotate across Gym Culture, Sports Psychology, Storytelling, Camp Architecture, or Combat Science — "
+                "do NOT make every week a dry coaching lecture."
+            ),
         },
         {
-            "slot": "Friday · Product Showcase / Real Proof",
+            "slot": "Friday · Product Showcase / Real Gym Problem",
             "post_type_hint": "carousel or reel",
-            "notes": "Real UNLXCK capability or brand storytelling. Keep Friday app-progress Story natural (no graphic template — put a 1-line raw BTS Story idea in poll_question if helpful).",
+            "notes": (
+                "Connect a recognisable gym/camp problem (hud-photo-minimal Slide 1) to a real UNLXCK UI screen "
+                "(ui-natural Slide 2) OR tell an authentic team/coaching story. Keep Friday app-progress Story natural "
+                "(put a 1-line raw BTS Story note in poll_question)."
+            ),
         },
     ]
     if include_story:
@@ -509,7 +642,11 @@ def generate_week(
                 {
                     "slot": "Thursday · Story (SHORT REMINDER)",
                     "post_type_hint": "story",
-                    "notes": "Use kind='story-short-reminder' with a sharp original metaphor/analogy or sport-specific mindset reflection (no clichés).",
+                    "notes": (
+                        "Use kind='story-short-reminder' with img='auto' and a specific visual_search_query "
+                        "(e.g. 'boxer wrapping hands dark gym locker room black and white photography') + a sharp original "
+                        "combat-sport metaphor or mindset reflection (zero generic motivational clichés)."
+                    ),
                 },
                 {
                     "slot": "Saturday · Story (Fighter / Coach Feature)",
@@ -519,30 +656,89 @@ def generate_week(
             ]
         )
 
+    slide_schemas = {
+        "hud-photo-minimal": {
+            "kind": "hud-photo-minimal",
+            "img": "auto",
+            "kicker": "SHORT KICKER (e.g. GYM CULTURE // 01/03)",
+            "headline": "SCROLL-STOPPING HOOK (<= 6 WORDS)",
+            "metricLeft": "SHORT CONTEXT TAG",
+            "metricRight": "SWIPE →",
+        },
+        "ab-poll-lab": {
+            "kind": "ab-poll-lab",
+            "kicker": "ATHLETE DEBATE",
+            "headline": "POLARISING QUESTION?",
+            "labelA": "OPTION A LABEL (e.g. CALL IT NOW)",
+            "optionA": "CONCRETE CHOICE A",
+            "labelB": "OPTION B LABEL (e.g. WAIT FOR THE BELL)",
+            "optionB": "CONCRETE CHOICE B",
+            "footer": "DROP A OR B IN THE COMMENTS",
+        },
+        "tactical-diagram": {
+            "kind": "tactical-diagram",
+            "kicker": "CAMP REALITY",
+            "headline": "PUNCHY INSIGHT HEADLINE",
+            "sub": "1-2 crisp sentences explaining why.",
+            "bars": [
+                {"label": "METRIC NAME", "pct": 85, "valueLabel": "QUALITATIVE LABEL (NO %)", "color": "#E0354F"},
+                {"label": "CONTRAST METRIC", "pct": 35, "valueLabel": "QUALITATIVE LABEL (NO %)", "color": "#8A909E"},
+            ],
+        },
+        "phase-curve": {
+            "kind": "phase-curve",
+            "kicker": "CAMP ARCHITECTURE",
+            "headline": "GPP → SPP → TAPER",
+            "sub": "1-2 crisp sentences.",
+        },
+        "ui-natural": {
+            "kind": "ui-natural",
+            "backdrop": "whitegraffiti",
+            "img": "verified coach-tour/* or tour/* filename from active_media",
+            "kicker": "UNLXCK WORKSPACE",
+            "headline": "SHORT VALUE HEADLINE",
+            "sub": "1 crisp sentence connecting the screen to the problem.",
+        },
+        "story-one-to-watch": {"kind": "story-one-to-watch", "headline": "ONE TO WATCH or COACH SPOTLIGHT"},
+        "story-short-reminder": {
+            "kind": "story-short-reminder",
+            "img": "auto",
+            "kicker": "SHORT REMINDER",
+            "headline": "OPENING METAPHOR OR REFLECTION.",
+            "body": "Second short paragraph landing the combat-sports lesson cleanly.",
+        },
+    }
+
     user_prompt = json.dumps(
         {
-            "task": "Generate the complete CONTENT OS weekly schedule (Mon–Sat; Sunday Rest; Trial Reels strictly separate) with creative variety across the 9 pillars.",
+            "task": (
+                "Generate the complete CONTENT OS weekly schedule (Mon–Sat; Sunday Rest; Trial Reels separate) "
+                "with scroll-stopping Slide 1 hooks, athlete-relatable community energy, and distinct visual_search_query "
+                "descriptions for every photo-based post. NEVER use UNLXCK IQ or ringside.webp."
+            ),
             "week_key": wk,
             "required_slots": required_slots,
+            "slide_schemas": slide_schemas,
             "output_schema": {
                 "posts": [
                     {
                         "day_slot": "string",
-                        "pillar": "one of the 9 pillars",
+                        "pillar": "one of the 8 social pillars (NEVER UNLXCK IQ)",
                         "objective": "community_reach | authority_saves | debate_comments | coach_conversion",
                         "commercial_lens": "coach | hybrid | craft",
                         "post_type": "single | carousel | reel | story",
                         "format": "string",
                         "topic": "short topic phrase",
                         "angle": "specific angle",
-                        "hook": "concise post title/hook",
+                        "hook": "scroll-stopping post hook",
                         "caption": "Instagram caption",
                         "script": "complete Reel production sheet with Path A & Path B (No-Gym-Footage) if reel, else empty",
-                        "poll_question": "optional companion Story poll or open-ended question",
+                        "poll_question": "companion Story poll or open-ended athlete question",
                         "poll_options": ["optional 2-3 short poll options"],
-                        "media_request": "if a real photo should be discovered/uploaded, describe it concisely",
+                        "visual_search_query": "6-10 word authentic dark editorial boxing/MMA/Muay Thai gym photography query matched to this post's exact subject & emotion (always include boxing, MMA, or Muay Thai)",
+                        "media_request": "concise note on the photo subject/mood for founder review",
                         "research_sources": "verified citations used, or empty",
-                        "slides": "array of slide dicts matching allowed kinds; tactical-diagram bars MUST use qualitative valueLabel",
+                        "slides": "array of slide objects strictly using exact camelCase keys from slide_schemas",
                     }
                 ]
             },
@@ -564,50 +760,108 @@ def generate_week(
     if not isinstance(raw_posts, list) or not raw_posts:
         raise ValueError("Generator did not return a non-empty 'posts' list.")
 
-    active_filenames = {m["filename"] for m in store.list_media(include_retired=False)}
+    active_filenames = {
+        m["filename"]
+        for m in store.list_media(include_retired=False)
+        if m["filename"] not in RETIRED_AI_FILES
+    }
     existing_posts = store.list_posts()
     created: list[dict[str, Any]] = []
     warnings: list[str] = []
     used_candidate_urls: set[str] = set()
+    used_week_filenames: set[str] = set()
 
-    def _suggest_media_for_post(post_obj: dict[str, Any]) -> list[dict[str, Any]]:
+    def _discover_and_stage_media(post_obj: dict[str, Any], raw_post: dict[str, Any]) -> list[dict[str, Any]]:
         slides = post_obj.get("slides") or []
-        needs_photo = any(
-            str(s.get("kind") or "") in ("hud-photo-minimal", "story-short-reminder")
-            for s in slides
-        )
-        if not needs_photo:
+        photo_slides = [
+            s for s in slides if str(s.get("kind") or "") in ("hud-photo-minimal", "story-short-reminder")
+        ]
+        if not photo_slides:
             return []
+        slide_vsq = next(
+            (str(s.get("visual_search_query") or "").strip() for s in photo_slides if s.get("visual_search_query")),
+            "",
+        )
         raw_q = str(
-            post_obj.get("media_request")
-            or f"{post_obj.get('pillar') or 'boxing'} {post_obj.get('topic') or 'gym'} dark moody photography"
+            raw_post.get("visual_search_query")
+            or slide_vsq
+            or post_obj.get("media_request")
+            or f"{post_obj.get('topic') or post_obj.get('pillar') or 'boxing fighter'} dark gym photography"
         ).strip()
         q = re.sub(r"\([^)]*\)", "", raw_q)
         q = re.sub(r"^(phone upload|upload|import|swap)\s*:\s*", "", q, flags=re.I).strip()[:120]
         if not q:
             return []
+        if not any(sport in q.lower() for sport in ("box", "mma", "muay", "fighter", "sparring")):
+            q = f"boxing fighter {q}"[:130]
         try:
-            from content.media_discovery import discover_external_images
+            from content.media_discovery import discover_external_images, import_external_image
 
-            # Reuse existing external image discovery (Pinterest first, then open web/stock)
-            disc = discover_external_images(q, source="pinterest", limit=6)
+            # Discover from Pinterest first for gritty editorial combat aesthetic, then open web/stock
+            disc = discover_external_images(q, source="pinterest", limit=10)
             items = list(disc.get("results") or [])
-            if len(items) < 2:
-                disc2 = discover_external_images(q, source="all", limit=6)
+            if len(items) < 4:
+                disc2 = discover_external_images(q, source="all", limit=10)
                 items.extend(disc2.get("results") or [])
         except Exception:
             return []
 
-        picked: list[dict[str, Any]] = []
+        distinct_Pool: list[dict[str, Any]] = []
+        seen_local: set[str] = set()
         for it in items:
             u = str(it.get("image_url") or "")
-            if not u or u in used_candidate_urls:
+            if not u or u in used_candidate_urls or u in seen_local:
                 continue
-            used_candidate_urls.add(u)
-            picked.append(it)
-            if len(picked) >= 3:
+            seen_local.add(u)
+            distinct_Pool.append(it)
+            if len(distinct_Pool) >= 6:
                 break
-        return picked
+
+        staged_asset: dict[str, Any] | None = None
+        remaining_cands: list[dict[str, Any]] = []
+
+        for cand in distinct_Pool:
+            u = str(cand.get("image_url") or "")
+            if staged_asset is None and data_dir is not None:
+                try:
+                    asset = import_external_image(
+                        store,
+                        data_dir,
+                        u,
+                        label=str(cand.get("title") or q)[:80],
+                        category="photo_scene",
+                        tags=f"auto_discovered,{post_obj.get('week_key','')}",
+                        source_type=str(cand.get("source_type") or "web"),
+                        source_url=str(cand.get("source_url") or u),
+                        license_note=str(cand.get("license_note") or ""),
+                        rights_status=str(cand.get("rights_status") or "review_required"),
+                        timeout=10,
+                    )
+                    if asset.get("filename") and asset["filename"] not in used_week_filenames:
+                        staged_asset = asset
+                        used_week_filenames.add(asset["filename"])
+                        used_candidate_urls.add(u)
+                        cand_copy = dict(cand)
+                        cand_copy["staged_filename"] = asset["filename"]
+                        cand_copy["asset_id"] = asset["asset_id"]
+                        remaining_cands.append(cand_copy)
+                        continue
+                except Exception:
+                    continue
+            if len(remaining_cands) < 4:
+                used_candidate_urls.add(u)
+                remaining_cands.append(cand)
+
+        if staged_asset is not None:
+            for ps in photo_slides:
+                if ps.get("img") in (None, "", "obsidian", "auto", "ringside.webp"):
+                    ps["img"] = staged_asset["filename"]
+            src_label = staged_asset.get("source_type") or "web"
+            post_obj["media_request"] = (
+                f"Auto-staged authentic photo ({src_label} · rights: {staged_asset.get('rights_status', 'review_required')}). "
+                f"Swap, crop, or verify rights before publishing."
+            )
+        return remaining_cands
 
     for idx, rp in enumerate(raw_posts, start=1):
         clean = _sanitize_generated_post(rp, active_filenames)
@@ -616,17 +870,14 @@ def generate_week(
         cid = f"GEN-{wk.replace('-', '')}-{day_tag}-{secrets.token_hex(2).upper()}"
         clean["content_id"] = cid
         clean["week_key"] = wk
+        if not clean.get("scheduled_at"):
+            clean["scheduled_at"] = week_slot_schedule_iso(wk, str(clean.get("day_slot") or ""))
 
-        # Attach visually distinct external photo suggestions for image-based posts
+        # Discover & auto-stage visually distinct external photography for image-based posts
         if llm_caller is None:
-            cands = _suggest_media_for_post(clean)
+            cands = _discover_and_stage_media(clean, rp if isinstance(rp, dict) else {})
             if cands:
                 clean["media_candidates"] = cands
-                # If no explicit media_request was written, prompt the founder to pick one of the distinct candidates
-                if not clean.get("media_request"):
-                    clean["media_request"] = (
-                        f"Pick one of {len(cands)} suggested authentic photos (rights flagged review_required) to replace ringside.webp."
-                    )
 
         matches = find_similar_posts(clean, existing_posts)
         if matches:
@@ -728,7 +979,11 @@ def regenerate_part(
     if not isinstance(parsed, dict):
         raise ValueError("Expected JSON object from granular regeneration.")
 
-    active_filenames = {m["filename"] for m in store.list_media(include_retired=False)}
+    active_filenames = {
+        m["filename"]
+        for m in store.list_media(include_retired=False)
+        if m["filename"] not in RETIRED_AI_FILES
+    }
     patch: dict[str, Any] = {}
 
     if target == "caption" and parsed.get("caption"):
@@ -745,11 +1000,29 @@ def regenerate_part(
         new_slide = parsed.get("slide")
         if not isinstance(new_slide, dict):
             raise ValueError("Missing 'slide' object in regeneration response.")
+        prev_img = str((slides[idx] or {}).get("img") or "").strip()
         sanitized = _sanitize_generated_post({"slides": [new_slide]}, active_filenames)["slides"][0]
+        if sanitized.get("img") == "obsidian" and prev_img and prev_img not in RETIRED_AI_FILES:
+            sanitized["img"] = prev_img
         slides[idx] = sanitized
         patch["slides"] = slides
     elif target == "concept":
+        prev_slides = list(post.get("slides") or [])
+        prev_photo = next(
+            (
+                str(s.get("img") or "").strip()
+                for s in prev_slides
+                if str(s.get("img") or "").strip()
+                and str(s.get("img") or "").strip() not in RETIRED_AI_FILES
+                and str(s.get("kind") or "") in ("hud-photo-minimal", "story-short-reminder")
+            ),
+            "",
+        )
         sanitized = _sanitize_generated_post(parsed, active_filenames)
+        if prev_photo:
+            for s in sanitized.get("slides") or []:
+                if s.get("img") == "obsidian" and s.get("kind") in ("hud-photo-minimal", "story-short-reminder"):
+                    s["img"] = prev_photo
         for k in ("hook", "topic", "angle", "caption", "script", "slides", "media_request"):
             if k in sanitized and sanitized[k] not in (None, ""):
                 patch[k] = sanitized[k]

@@ -605,72 +605,32 @@ class ContentRequestHandler(BaseHTTPRequestHandler):
                 return
 
             if path == "/api/media/import-url":
-                import urllib.request
+                from content.media_discovery import import_external_image
 
                 payload = self._read_json()
                 url = str(payload.get("url") or "").strip()
-                ok, reason = _is_safe_public_url(url)
-                if not ok:
-                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": reason})
-                    return
-                req = urllib.request.Request(
-                    url,
-                    headers={"User-Agent": "UNLXCK-ContentOS/1.0 (+https://unlxck.com)"},
-                )
                 try:
-                    with urllib.request.urlopen(req, timeout=15) as resp:
-                        raw = resp.read(MAX_IMAGE_BYTES + 1)
-                except Exception as exc:
-                    self._send_json(
-                        HTTPStatus.BAD_REQUEST,
-                        {"error": f"Could not download image from URL: {exc}"},
+                    asset = import_external_image(
+                        self.server.store,
+                        self.server.data_dir,
+                        url,
+                        label=str(payload.get("label") or ""),
+                        category=str(payload.get("category") or "photo_scene"),
+                        tags=str(payload.get("tags") or ""),
+                        source_type=str(payload.get("source_type") or ""),
+                        source_url=str(payload.get("source_url") or url),
+                        license_note=str(
+                            payload.get("license_note")
+                            or "Imported via URL — verify usage rights before publishing."
+                        ),
+                        rights_status=str(payload.get("rights_status") or "review_required"),
+                        has_human=bool(payload.get("has_human", False)),
+                        consent_verified=bool(payload.get("consent_verified", False)),
+                        timeout=15,
                     )
+                except ValueError as exc:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
                     return
-                if len(raw) > MAX_IMAGE_BYTES:
-                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Remote image exceeds 20 MB limit."})
-                    return
-                ext = _detect_image_ext(raw)
-                if not ext:
-                    self._send_json(
-                        HTTPStatus.BAD_REQUEST,
-                        {"error": "URL did not return a direct PNG, JPG, WebP, or GIF image. Copy the direct image address."},
-                    )
-                    return
-                url_name = Path(urlparse(url).path).name or "imported-image"
-                safe_name = _safe_media_filename(url_name, ext)
-                media_dir = (self.server.data_dir / "media").resolve()
-                media_dir.mkdir(parents=True, exist_ok=True)
-                (media_dir / safe_name).write_bytes(raw)
-
-                host_low = (urlparse(url).hostname or "").lower()
-                inferred_source = str(payload.get("source_type") or "").strip()
-                if not inferred_source:
-                    if "pinimg.com" in host_low or "pinterest" in host_low:
-                        inferred_source = "pinterest"
-                    elif "pexels.com" in host_low:
-                        inferred_source = "pexels"
-                    elif "unsplash.com" in host_low:
-                        inferred_source = "unsplash"
-                    elif "pixabay.com" in host_low:
-                        inferred_source = "pixabay"
-                    else:
-                        inferred_source = "url_import"
-
-                asset = self.server.store.upsert_media(
-                    {
-                        "filename": f"library/{safe_name}",
-                        "label": str(payload.get("label") or Path(url_name).stem.replace("-", " ").replace("_", " ")),
-                        "category": str(payload.get("category") or "photo_scene"),
-                        "tags": str(payload.get("tags") or ""),
-                        "source_type": inferred_source,
-                        "source_url": str(payload.get("source_url") or url),
-                        "license_note": str(payload.get("license_note") or "Imported via URL — verify usage rights before publishing."),
-                        "rights_status": str(payload.get("rights_status") or "review_required"),
-                        "has_human": bool(payload.get("has_human", False)),
-                        "consent_verified": bool(payload.get("consent_verified", False)),
-                        "is_active": True,
-                    }
-                )
                 self._send_json(HTTPStatus.CREATED, {"asset": asset})
                 return
 
@@ -694,6 +654,7 @@ class ContentRequestHandler(BaseHTTPRequestHandler):
                         include_story=bool(payload.get("include_story", True)),
                         research_queries=payload.get("research_queries") or None,
                         force=bool(payload.get("force", False)),
+                        data_dir=self.server.data_dir,
                     )
                 except ValueError as exc:
                     status_code = HTTPStatus.CONFLICT if "already has generated posts" in str(exc) else HTTPStatus.BAD_REQUEST

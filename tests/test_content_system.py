@@ -728,17 +728,52 @@ def test_weekly_generator_granular_regen_nested_notion_and_render(tmp_path: Path
         }
 
     try:
-        # 2. Generate week with guardrails
+        # 2. Generate week with guardrails (ringside.webp & UNLXCK IQ retired, scheduled_at assigned)
         gen = generate_week(store, week_key="2027-W01", llm_caller=fake_llm)
         assert len(gen["created"]) == 1
         p0 = gen["created"][0]
         assert p0["week_key"] == "2027-W01"
-        # Retired AI human image was automatically replaced with safe non-human ringside.webp
-        assert p0["slides"][0]["img"] == "ringside.webp"
+        # 2027-W01 Monday is 2027-01-04
+        assert p0["scheduled_at"] == "2027-01-04T18:00"
+        # Retired AI human image AND ringside.webp are never selected automatically
+        assert p0["slides"][0]["img"] == "obsidian"
+        assert p0["slides"][0]["img"] != "ringside.webp"
+        active_files = {m["filename"] for m in store.list_media(include_retired=False)}
+        assert "ringside.webp" not in active_files
+        assert "tour/iq.webp" not in active_files
         # Fake "%" valueLabel was automatically replaced with qualitative label
         assert "%" not in str(p0["slides"][1]["bars"][0]["valueLabel"])
         assert p0["slides"][1]["bars"][0]["valueLabel"] == "HIGH"
         assert len(store.list_generation_logs()) == 1
+
+        # Verify accidental UNLXCK IQ / fight-iq-lab output is converted to athlete ab-poll-lab
+        from content.generator import _sanitize_generated_post
+
+        iq_sanitized = _sanitize_generated_post(
+            {
+                "pillar": "UNLXCK IQ",
+                "hook": "UNLXCK / IQ Scenario 04",
+                "slides": [
+                    {
+                        "kind": "fight-iq-lab",
+                        "question": "SOUTHPAW STEPS OUTSIDE YOUR LEAD FOOT. YOUR CALL?",
+                        "options": [{"key": "A", "text": "PIVOT"}, {"key": "B", "text": "CLINCH"}],
+                    }
+                ],
+            },
+            active_files,
+        )
+        assert "unlxck iq" not in iq_sanitized["pillar"].lower()
+        assert "unlxck" not in iq_sanitized["hook"].lower()
+        assert iq_sanitized["slides"][0]["kind"] == "ab-poll-lab"
+
+        # Verify updating scheduled_at automatically updates week_key
+        moved = store.update_post_content(p0["content_id"], {"scheduled_at": "2027-01-13T18:00"})
+        assert moved["scheduled_at"] == "2027-01-13T18:00"
+        assert moved["week_key"] == "2027-W02"
+        # Move back to 2027-W01 for duplicate-week check
+        store.update_post_content(p0["content_id"], {"scheduled_at": "2027-01-04T18:00"})
+        assert store.get_post(p0["content_id"])["week_key"] == "2027-W01"
 
         # 3. Duplicate weekly generation is blocked unless force=True
         with pytest.raises(ValueError, match="already has generated posts"):
@@ -763,7 +798,15 @@ def test_weekly_generator_granular_regen_nested_notion_and_render(tmp_path: Path
         bo = run_model_bakeoff(store, models=["claude-opus-5-6", "gpt-6.3-astra"], llm_caller=fake_llm)
         assert len(bo["results"]) == 2
         assert all(r["ok"] for r in bo["results"])
+
+        # 7. Verify dashboard HTML serves calendar-date week selector, interactive schedule, and simplified menus
+        ui_text = (CONTENT_DIR / "ui.html").read_text(encoding="utf-8")
+        assert 'id="week-select"' in ui_text
+        assert "data-sched-day=" in ui_text
+        assert 'id="schedule-dt-input"' in ui_text
+        assert 'class="menu-dd"' in ui_text
     finally:
         store.close()
+
 
 

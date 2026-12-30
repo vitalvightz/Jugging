@@ -122,12 +122,14 @@ def main(argv: list[str] | None = None) -> int:
         if args.cmd == "generate-week":
             from content.generator import generate_week
 
+            store.seed_default_media()
             res = generate_week(
                 store,
                 week_key=args.week,
                 model=args.model,
                 include_story=not args.no_story,
                 force=args.force,
+                data_dir=data_dir,
             )
             u = res["usage"]
             print(

@@ -310,6 +310,100 @@
       display: none;
     }
     .toast.show { display: block; }
+
+    /* Contextual Dropdown Menus & Collapsible Sections */
+    details.menu-dd { position: relative; display: inline-block; }
+    details.menu-dd > summary { list-style: none; }
+    details.menu-dd > summary::-webkit-details-marker { display: none; }
+    .menu-panel {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      min-width: 215px;
+      background: #14171F;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.82);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .menu-item {
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: var(--fg);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: transparent;
+      border: none;
+    }
+    .menu-item:hover { background: rgba(255,255,255,0.07); }
+    details.fold {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    details.fold > summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'UNLXCK Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      user-select: none;
+    }
+    details.fold > summary::-webkit-details-marker { display: none; }
+    details.fold[open] > summary { margin-bottom: 10px; color: var(--fg); }
+
+    /* Week Bar & Interactive Mon-Sun Schedule */
+    .week-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .schedule-strip {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(128px, 1fr));
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: thin;
+    }
+    .sched-day {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 10px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      min-height: 84px;
+    }
+    .sched-day:hover { border-color: var(--border-strong); background: var(--card-2); }
+    .sched-day.active { border-color: #F5F6F8; background: #191D26; box-shadow: 0 0 0 1px #F5F6F8 inset; }
+    .sched-day.missing { border-style: dashed; border-color: rgba(224,53,79,0.40); }
+    .sched-day.done { border-color: rgba(34,197,94,0.42); }
   </style>
 </head>
 <body>
@@ -317,6 +411,119 @@
   <div id="toast" class="toast"></div>
 
 <script>
+const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const DAY_SHORT = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
+const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const WEEKLY_BLUEPRINT = [
+  { day: "MON", slot: "Athlete Debate", story: "Story: Poll", required: true, defaultTime: "18:00" },
+  { day: "TUE", slot: "Story: One to Watch", story: "", required: true, defaultTime: "12:30" },
+  { day: "WED", slot: "Culture / Camp", story: "", required: true, defaultTime: "18:00" },
+  { day: "THU", slot: "Story: Short Reminder", story: "", required: true, defaultTime: "12:30" },
+  { day: "FRI", slot: "Product / Real Proof", story: "Story: Raw BTS", required: true, defaultTime: "18:00" },
+  { day: "SAT", slot: "Story: Spotlight", story: "", required: true, defaultTime: "12:00" },
+  { day: "SUN", slot: "Rest", story: "Trial Reels separate", required: false, defaultTime: "12:00" }
+];
+
+function dateToIsoWeekKey(dateObj) {
+  const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
+  const dayNum = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+  return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
+}
+
+function currentIsoWeekKey() {
+  return dateToIsoWeekKey(new Date());
+}
+
+function weekKeyToDates(wk) {
+  const m = /^(\d{4})-W(\d{2})$/.exec(String(wk || "").trim());
+  if (!m) return null;
+  const year = Number(m[1]);
+  const week = Number(m[2]);
+  const jan4 = new Date(Date.UTC(year, 0, 4));
+  const jan4Day = jan4.getUTCDay() || 7;
+  const monday = new Date(jan4);
+  monday.setUTCDate(jan4.getUTCDate() - (jan4Day - 1) + (week - 1) * 7);
+  const days = [];
+  for (let i = 0; i < 7; i++) {
+    const dt = new Date(monday);
+    dt.setUTCDate(monday.getUTCDate() + i);
+    days.push(dt);
+  }
+  const sun = days[6];
+  const sameYear = monday.getUTCFullYear() === sun.getUTCFullYear();
+  const sameMonth = sameYear && monday.getUTCMonth() === sun.getUTCMonth();
+  let rangeLabel = "";
+  if (sameMonth) {
+    rangeLabel = `${monday.getUTCDate()}–${sun.getUTCDate()} ${SHORT_MONTHS[sun.getUTCMonth()]} ${sun.getUTCFullYear()}`;
+  } else if (sameYear) {
+    rangeLabel = `${monday.getUTCDate()} ${SHORT_MONTHS[monday.getUTCMonth()]} – ${sun.getUTCDate()} ${SHORT_MONTHS[sun.getUTCMonth()]} ${sun.getUTCFullYear()}`;
+  } else {
+    rangeLabel = `${monday.getUTCDate()} ${SHORT_MONTHS[monday.getUTCMonth()]} ${monday.getUTCFullYear()} – ${sun.getUTCDate()} ${SHORT_MONTHS[sun.getUTCMonth()]} ${sun.getUTCFullYear()}`;
+  }
+  return { monday, sunday: sun, days, rangeLabel };
+}
+
+function stepWeekKey(wk, deltaWeeks) {
+  const info = weekKeyToDates(wk) || weekKeyToDates(currentIsoWeekKey());
+  if (!info) return currentIsoWeekKey();
+  const shifted = new Date(info.monday);
+  shifted.setUTCDate(shifted.getUTCDate() + deltaWeeks * 7);
+  return dateToIsoWeekKey(new Date(shifted.getUTCFullYear(), shifted.getUTCMonth(), shifted.getUTCDate()));
+}
+
+function formatUtcDayShort(dt) {
+  return `${dt.getUTCDate()} ${SHORT_MONTHS[dt.getUTCMonth()]}`;
+}
+
+function utcIsoDate(dt) {
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
+}
+
+function getPostEffectiveWeek(post) {
+  if (post.week_key && /^\d{4}-W\d{2}$/.test(post.week_key)) return post.week_key;
+  const ts = post.scheduled_at || post.publish_timestamp || "";
+  if (ts && ts.length >= 10) {
+    const parts = ts.slice(0, 10).split("-").map(Number);
+    if (parts.length === 3 && parts[0] > 2020) {
+      return dateToIsoWeekKey(new Date(parts[0], parts[1] - 1, parts[2]));
+    }
+  }
+  return "";
+}
+
+function isBacklogPost(post) {
+  return !getPostEffectiveWeek(post);
+}
+
+function inferPostDayIndex(post) {
+  const sched = String(post.scheduled_at || "").trim();
+  if (sched.length >= 10) {
+    const parts = sched.slice(0, 10).split("-").map(Number);
+    if (parts.length === 3 && parts[0] > 2020) {
+      const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+      const isoDay = d.getUTCDay() || 7; // 1=Mon .. 7=Sun
+      return isoDay - 1;
+    }
+  }
+  const low = String(post.day_slot || "").toLowerCase();
+  for (let i = 0; i < DAY_NAMES.length; i++) {
+    if (low.includes(DAY_NAMES[i].toLowerCase()) || low.startsWith(DAY_SHORT[i].toLowerCase())) return i;
+  }
+  return -1;
+}
+
+function formatScheduledBadge(post) {
+  const s = String(post.scheduled_at || "").trim();
+  if (!s || s.length < 10) return "";
+  const parts = s.slice(0, 10).split("-").map(Number);
+  if (parts.length !== 3) return s;
+  const timePart = s.length >= 16 ? ` · ${s.slice(11, 16)}` : "";
+  return `${parts[2]} ${SHORT_MONTHS[(parts[1] || 1) - 1]}${timePart}`;
+}
+
 const state = {
   checkedSession: false,
   authenticated: false,
@@ -332,19 +539,22 @@ const state = {
   mediaFilter: "all",
   mediaQuery: "",
   mediaIncludeRetired: false,
-  mediaPickSlideIdx: null, // when set, selecting an asset assigns it to this slide
+  mediaPickSlideIdx: null,
   discoverResults: [],
   discoverNote: "",
   discoverQuery: "",
   discoverSource: "all",
-  activeModal: null, // null | "strategy" | "history" | "duplicate" | "media"
-  duplicatePrompt: null, // { matches, message, onConfirm }
-  filter: "all",
+  activeModal: null, // null | "strategy" | "history" | "duplicate" | "media" | "funnel"
+  duplicatePrompt: null,
+  weekInitialized: false,
+  selectedWeek: currentIsoWeekKey(), // ISO week key | "backlog" | "all"
+  selectedDayIdx: null, // null | 0..6 (Mon..Sun)
+  filter: "all", // "all" (feed) | "stories" | "ready_for_review" | "approved" | "published"
   selectedId: null,
   slideIdx: 0,
-  previewMode: "slides", // "slides" | "cover" | "video"
-  inspectorTab: "preview", // "preview" | "edit" | "metrics"
-  mobilePane: "grid", // "grid" | "detail"
+  previewMode: "slides",
+  inspectorTab: "preview",
+  mobilePane: "grid",
   busy: false,
   cacheBust: Date.now()
 };
@@ -417,6 +627,26 @@ async function loadMedia() {
   } catch (_) {}
 }
 
+function getWeekScopedPosts(weekSel = state.selectedWeek) {
+  if (weekSel === "all") return state.posts.slice();
+  if (weekSel === "backlog") return state.posts.filter(p => isBacklogPost(p));
+  return state.posts.filter(p => getPostEffectiveWeek(p) === weekSel);
+}
+
+function ensureSelectionMatchesView() {
+  const visible = getFilteredPosts();
+  if (visible.length && !visible.some(p => p.content_id === state.selectedId)) {
+    state.selectedId = visible[0].content_id;
+    state.slideIdx = 0;
+  } else if (!visible.length) {
+    const scoped = getWeekScopedPosts();
+    if (scoped.length && !scoped.some(p => p.content_id === state.selectedId)) {
+      state.selectedId = scoped[0].content_id;
+      state.slideIdx = 0;
+    }
+  }
+}
+
 async function loadPosts() {
   const res = await api("/api/posts");
   state.posts = res.posts || [];
@@ -424,6 +654,23 @@ async function loadPosts() {
   state.availableImages = res.available_images || [];
   state.renderQueue = res.render_queue || state.renderQueue;
   state.strategyCount = res.strategy_count || 0;
+
+  if (!state.weekInitialized) {
+    state.weekInitialized = true;
+    const curWk = currentIsoWeekKey();
+    const hasCur = state.posts.some(p => getPostEffectiveWeek(p) === curWk);
+    if (hasCur) {
+      state.selectedWeek = curWk;
+    } else {
+      const weeksWithPosts = Array.from(new Set(state.posts.map(getPostEffectiveWeek).filter(Boolean))).sort();
+      if (weeksWithPosts.length) {
+        state.selectedWeek = weeksWithPosts[weeksWithPosts.length - 1];
+      } else {
+        state.selectedWeek = curWk;
+      }
+    }
+  }
+  ensureSelectionMatchesView();
   if (!state.selectedId && state.posts.length) {
     state.selectedId = state.posts[0].content_id;
   }
@@ -432,15 +679,19 @@ async function loadPosts() {
 }
 
 function getSelectedPost() {
-  return state.posts.find(p => p.content_id === state.selectedId) || state.posts[0] || null;
+  const visible = getFilteredPosts();
+  return state.posts.find(p => p.content_id === state.selectedId) || visible[0] || state.posts[0] || null;
 }
 
 function getFilteredPosts() {
-  if (state.filter === "stories") return state.posts.filter(p => p.post_type === "story");
-  if (state.filter === "all") return state.posts.filter(p => p.post_type !== "story");
-  if (state.filter === "coach") return state.posts.filter(p => p.post_type !== "story" && p.commercial_lens === "coach");
-  if (state.filter === "hybrid") return state.posts.filter(p => p.post_type !== "story" && p.commercial_lens !== "coach");
-  return state.posts.filter(p => p.status === state.filter);
+  const scoped = getWeekScopedPosts();
+  if (state.selectedDayIdx !== null && state.selectedDayIdx >= 0) {
+    // When clicking a day in the Mon-Sun schedule bar, show ALL assigned feed posts & stories for that day
+    return scoped.filter(p => inferPostDayIndex(p) === state.selectedDayIdx);
+  }
+  if (state.filter === "stories") return scoped.filter(p => p.post_type === "story");
+  if (state.filter === "all") return scoped.filter(p => p.post_type !== "story");
+  return scoped.filter(p => p.status === state.filter);
 }
 
 function esc(s) {
@@ -472,7 +723,10 @@ function renderLogin() {
 
 function buildSlideImageOptions(currentVal) {
   const seen = new Set();
-  const rows = [];
+  const rows = [
+    `<option value="obsidian" ${(!currentVal || currentVal === "obsidian") ? "selected" : ""}>Obsidian HUD Gradient (No Photo)</option>`
+  ];
+  seen.add("obsidian");
   for (const m of (state.mediaAssets || [])) {
     if (!m.is_active && m.filename !== currentVal) continue;
     if (seen.has(m.filename)) continue;
@@ -493,33 +747,38 @@ function buildSlideImageOptions(currentVal) {
 
 function renderSlideMediaControls(slide, idx, showFraming = false) {
   const px = slide.imgPosX !== undefined && slide.imgPosX !== "" ? Number(slide.imgPosX) : 50;
-  const py = slide.imgPosY !== undefined && slide.imgPosY !== "" ? Number(slide.imgPosY) : (slide.kind === "hud-photo-minimal" ? 0 : 50);
+  const defaultY = slide.kind === "hud-photo-minimal" ? 25 : 50;
+  const py = slide.imgPosY !== undefined && slide.imgPosY !== "" ? Number(slide.imgPosY) : defaultY;
   const zm = slide.imgZoom !== undefined && slide.imgZoom !== "" ? Number(slide.imgZoom) : 1;
+  const hasCustomCrop = px !== 50 || py !== defaultY || Math.abs(zm - 1) > 0.01;
   return `
-    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);">
+    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 9px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);">
       <button type="button" class="btn" data-open-media-pick="${idx}" style="padding:5px 10px;font-size:11.5px;">🖼 Library</button>
       <label class="btn" style="padding:5px 10px;font-size:11.5px;margin:0;cursor:pointer;">
         📱 Upload
         <input type="file" accept="image/*" data-slide-upload-img="${idx}" style="display:none;" />
       </label>
-      <button type="button" class="btn" data-slide-import-url="${idx}" style="padding:5px 10px;font-size:11.5px;">🔗 Import URL</button>
+      <button type="button" class="btn" data-slide-import-url="${idx}" style="padding:5px 10px;font-size:11.5px;">🔗 URL</button>
       ${showFraming ? `<button type="button" class="btn" data-reset-framing="${idx}" style="padding:5px 9px;font-size:11px;margin-left:auto;color:var(--muted);">Reset crop</button>` : ""}
     </div>
     ${showFraming ? `
-    <div class="form-row form-row-3" style="padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.02);border:1px solid var(--border);">
-      <div>
-        <label>Crop X: <span class="mono" data-range-val="x-${idx}">${px}%</span></label>
-        <input type="range" min="0" max="100" step="1" data-s-idx="${idx}" data-s-field="imgPosX" data-range-target="x-${idx}" data-range-suffix="%" value="${px}" />
+    <details class="fold" ${hasCustomCrop ? "open" : ""} style="padding:8px 10px;background:rgba(255,255,255,0.02);">
+      <summary><span>CROP &amp; ZOOM (${px}% / ${py}% · ${zm.toFixed(2)}×)</span><span>▾</span></summary>
+      <div class="form-row form-row-3">
+        <div>
+          <label>Crop X: <span class="mono" data-range-val="x-${idx}">${px}%</span></label>
+          <input type="range" min="0" max="100" step="1" data-s-idx="${idx}" data-s-field="imgPosX" data-range-target="x-${idx}" data-range-suffix="%" value="${px}" />
+        </div>
+        <div>
+          <label>Crop Y: <span class="mono" data-range-val="y-${idx}">${py}%</span></label>
+          <input type="range" min="0" max="100" step="1" data-s-idx="${idx}" data-s-field="imgPosY" data-range-target="y-${idx}" data-range-suffix="%" value="${py}" />
+        </div>
+        <div>
+          <label>Zoom: <span class="mono" data-range-val="z-${idx}">${zm.toFixed(2)}×</span></label>
+          <input type="range" min="1" max="2.5" step="0.05" data-s-idx="${idx}" data-s-field="imgZoom" data-range-target="z-${idx}" data-range-suffix="×" value="${zm}" />
+        </div>
       </div>
-      <div>
-        <label>Crop Y: <span class="mono" data-range-val="y-${idx}">${py}%</span></label>
-        <input type="range" min="0" max="100" step="1" data-s-idx="${idx}" data-s-field="imgPosY" data-range-target="y-${idx}" data-range-suffix="%" value="${py}" />
-      </div>
-      <div>
-        <label>Zoom: <span class="mono" data-range-val="z-${idx}">${zm.toFixed(2)}×</span></label>
-        <input type="range" min="1" max="2.5" step="0.05" data-s-idx="${idx}" data-s-field="imgZoom" data-range-target="z-${idx}" data-range-suffix="×" value="${zm}" />
-      </div>
-    </div>` : ""}
+    </details>` : ""}
   `;
 }
 
@@ -602,7 +861,7 @@ function renderSlideEditorFields(slide, idx) {
       ${bars.map((b, bi) => `
         <div class="form-row form-row-3">
           <div><label>Bar ${bi + 1} Label</label><input data-s-idx="${idx}" data-bar-idx="${bi}" data-bar-key="label" value="${esc(b.label)}" /></div>
-          <div><label>Percent (0–100)</label><input type="number" min="0" max="100" data-s-idx="${idx}" data-bar-idx="${bi}" data-bar-key="pct" value="${esc(b.pct)}" /></div>
+          <div><label>Fill (0–100)</label><input type="number" min="0" max="100" data-s-idx="${idx}" data-bar-idx="${bi}" data-bar-key="pct" value="${esc(b.pct)}" /></div>
           <div>
             <label>Bar Colour</label>
             <select data-s-idx="${idx}" data-bar-idx="${bi}" data-bar-key="color">
@@ -657,12 +916,12 @@ function renderSlideEditorFields(slide, idx) {
           <select data-s-kind="${idx}" style="width:auto;padding:4px 8px;font-size:12px;">
             <option value="ui-natural" ${kind === "ui-natural" ? "selected" : ""}>T4 · 3D Phone UI (White Graffiti)</option>
             <option value="hud-photo-minimal" ${kind === "hud-photo-minimal" ? "selected" : ""}>T1 · HUD Combat Photo</option>
-            <option value="fight-iq-lab" ${kind === "fight-iq-lab" ? "selected" : ""}>T2 · Fight IQ 3-Option</option>
-            <option value="ab-poll-lab" ${kind === "ab-poll-lab" ? "selected" : ""}>T2 · Corner Debate A/B</option>
+            <option value="ab-poll-lab" ${kind === "ab-poll-lab" ? "selected" : ""}>T2 · Athlete / Corner Debate A/B</option>
             <option value="tactical-diagram" ${kind === "tactical-diagram" ? "selected" : ""}>T3 · DIN Telemetry Bars</option>
             <option value="phase-curve" ${kind === "phase-curve" ? "selected" : ""}>T3 · GPP→SPP→Taper Curve</option>
             <option value="story-one-to-watch" ${kind === "story-one-to-watch" ? "selected" : ""}>Story · One to Watch (9:16)</option>
             <option value="story-short-reminder" ${kind === "story-short-reminder" ? "selected" : ""}>Story · Short Reminder (9:16)</option>
+            ${kind === "fight-iq-lab" ? `<option value="fight-iq-lab" selected>Legacy · Fight IQ 3-Option</option>` : ""}
           </select>
           <button type="button" data-regen-slide="${idx}" class="btn" style="padding:4px 8px;font-size:11px;" title="Regenerate only this slide with AI">↻ AI</button>
           <button type="button" data-del-slide="${idx}" class="btn" style="padding:4px 8px;font-size:11px;">✕</button>
@@ -670,7 +929,7 @@ function renderSlideEditorFields(slide, idx) {
       </div>
       ${kind === "story-one-to-watch" || kind === "story-short-reminder" ? "" : `
       <div>
-        <label>${kind === "fight-iq-lab" ? "Code (e.g. FIGHT IQ / 01)" : "Kicker"}</label>
+        <label>${kind === "fight-iq-lab" ? "Code" : "Kicker"}</label>
         <input data-s-idx="${idx}" data-s-field="${kind === "fight-iq-lab" ? "code" : "kicker"}" value="${esc(kind === "fight-iq-lab" ? slide.code : slide.kicker)}" />
       </div>`}
       ${specific}
@@ -680,7 +939,7 @@ function renderSlideEditorFields(slide, idx) {
 
 function renderInspectorBody(post) {
   if (!post) {
-    return `<p style="color:var(--muted)">No post selected.</p>`;
+    return `<p style="color:var(--muted)">No post selected for this view.</p>`;
   }
 
   if (state.inspectorTab === "edit") {
@@ -700,69 +959,36 @@ function renderInspectorBody(post) {
           </div>
         </div>
 
-        <div class="form-row form-row-3">
-          <div>
-            <label>Commercial Lens</label>
-            <select name="commercial_lens">
-              <option value="coach" ${post.commercial_lens === "coach" ? "selected" : ""}>Coach & Pathway ICP</option>
-              <option value="hybrid" ${post.commercial_lens === "hybrid" ? "selected" : ""}>Hybrid (Fight IQ / Loop)</option>
-              <option value="craft" ${post.commercial_lens === "craft" ? "selected" : ""}>Combat Craft & Standard</option>
-            </select>
-          </div>
-          <div><label>ICP Value Angle</label><input name="icp_value" value="${esc(post.icp_value)}" /></div>
-          <div>
-            <label>Pinned on Top Row?</label>
-            <select name="pinned">
-              <option value="0" ${!post.pinned ? "selected" : ""}>Normal Grid Order (#${post.grid_order})</option>
-              <option value="1" ${post.pinned ? "selected" : ""}>📌 Pinned</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-row form-row-2">
-          <div><label>Topic (History & Duplicate Check)</label><input name="topic" value="${esc(post.topic || post.pillar || "")}" placeholder="e.g. Pre-pad triage" /></div>
-          <div><label>Revisit Angle (Optional)</label><input name="angle" value="${esc(post.angle || "")}" placeholder="e.g. New angle if revisiting a past topic" /></div>
-        </div>
-
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:8px 10px;border-radius:10px;background:rgba(224,53,79,0.06);border:1px solid rgba(224,53,79,0.22);">
-          <span class="mono" style="font-size:10.5px;color:var(--crimson);">AI GRANULAR REGEN (PRESERVES REST OF WEEK)</span>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;">
-            <button type="button" class="btn" data-regen-part="concept" style="padding:4px 9px;font-size:11px;" ${state.busy ? "disabled" : ""}>↻ Concept</button>
-            <button type="button" class="btn" data-regen-part="caption" style="padding:4px 9px;font-size:11px;" ${state.busy ? "disabled" : ""}>↻ Caption</button>
-            <button type="button" class="btn" data-regen-part="script" style="padding:4px 9px;font-size:11px;" ${state.busy ? "disabled" : ""}>↻ Reel Script</button>
-            <button type="button" class="btn" data-regen-part="media_brief" style="padding:4px 9px;font-size:11px;" ${state.busy ? "disabled" : ""}>↻ Media Brief</button>
-          </div>
-        </div>
-        ${post.media_request ? `<div style="font-size:12px;color:#FBBF24;background:rgba(229,169,60,0.08);border:1px solid rgba(229,169,60,0.28);padding:8px 10px;border-radius:8px;"><strong>Media Brief:</strong> ${esc(post.media_request)}</div>` : ""}
+        ${post.media_request ? `<div style="font-size:12px;color:#FBBF24;background:rgba(229,169,60,0.08);border:1px solid rgba(229,169,60,0.28);padding:8px 10px;border-radius:8px;"><strong>Photo &amp; Rights Note:</strong> ${esc(post.media_request)}</div>` : ""}
         ${(post.media_candidates || []).length > 0 ? `
-          <div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.02);border:1px solid var(--border);display:flex;flex-direction:column;gap:8px;">
-            <div class="mono" style="font-size:10px;color:var(--crimson);">SUGGESTED AUTHENTIC PHOTOS (${post.media_candidates.length}) · DISTINCT FROM OTHER POSTS · VERIFY RIGHTS</div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;">
+          <details class="fold" open>
+            <summary><span style="color:var(--crimson)">AUTHENTIC PHOTO ALTERNATIVES (${post.media_candidates.length}) · 1-TAP SWAP</span><span>▾</span></summary>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:8px;">
               ${post.media_candidates.map((mc, mi) => `
                 <div style="border:1px solid var(--border);border-radius:8px;background:#0F1115;overflow:hidden;display:flex;flex-direction:column;">
                   <div style="aspect-ratio:4/5;background:#060709;position:relative;overflow:hidden;">
-                    <img src="${esc(mc.image_url)}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;" />
+                    <img src="${esc(mc.staged_filename && mc.asset_id ? `/api/media/${encodeURIComponent(mc.asset_id)}/file` : mc.image_url)}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;" />
                     <span class="mono" style="position:absolute;top:4px;left:4px;font-size:8.5px;padding:2px 5px;border-radius:4px;background:rgba(229,169,60,0.22);color:#FBBF24;border:1px solid rgba(229,169,60,0.45);">${esc((mc.rights_status || "review_required").replace("_", " ").toUpperCase())}</span>
                   </div>
                   <div style="padding:6px;display:flex;flex-direction:column;gap:4px;font-size:10px;">
                     <div class="mono" style="color:var(--muted);">${esc(mc.source_type || "web")}</div>
                     ${mc.source_url ? `<a href="${esc(mc.source_url)}" target="_blank" rel="noopener" style="color:#60A5FA;text-decoration:none;">Source ↗</a>` : ""}
-                    <button type="button" class="btn btn-primary" data-import-candidate="${mi}" style="padding:4px 6px;font-size:10px;">Import &amp; Use</button>
+                    <button type="button" class="btn btn-primary" data-import-candidate="${mi}" style="padding:4px 6px;font-size:10px;">${mc.staged_filename ? "Active / Use" : "Swap Photo"}</button>
                   </div>
                 </div>
               `).join("")}
             </div>
-          </div>
+          </details>
         ` : ""}
 
-        <div style="display:flex;align-items:center;justify-content:space-between;padding-top:4px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding-top:2px;">
           <span class="mono">SLIDES (${post.slides.length})</span>
           <div style="display:flex;gap:6px;">
-            <label class="btn" style="margin:0;cursor:pointer;">
-              + Upload Photo/UI
+            <label class="btn" style="margin:0;cursor:pointer;padding:6px 10px;font-size:11.5px;">
+              + Upload Photo
               <input id="upload-img-input" type="file" accept="image/png,image/jpeg,image/webp" style="display:none;" />
             </label>
-            <button type="button" id="add-slide-btn" class="btn">+ Add Slide</button>
+            <button type="button" id="add-slide-btn" class="btn" style="padding:6px 10px;font-size:11.5px;">+ Add Slide</button>
           </div>
         </div>
 
@@ -775,15 +1001,51 @@ function renderInspectorBody(post) {
           <textarea name="caption" rows="5">${esc(post.caption)}</textarea>
         </div>
 
-        <div>
-          <label>Reel Beat Sheet / Script (Optional)</label>
-          <textarea name="script" rows="3">${esc(post.script)}</textarea>
-        </div>
+        <details class="fold">
+          <summary><span>AI REWRITE, REEL SCRIPT, STORY POLL &amp; METADATA</span><span>▾</span></summary>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:8px 10px;border-radius:10px;background:rgba(224,53,79,0.06);border:1px solid rgba(224,53,79,0.22);">
+              <span class="mono" style="font-size:10.5px;color:var(--crimson);">AI REWRITE PART (PRESERVES REST OF WEEK)</span>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                <button type="button" class="btn" data-regen-part="concept" style="padding:4px 9px;font-size:11px;" ${state.busy ? "disabled" : ""}>↻ Concept</button>
+                <button type="button" class="btn" data-regen-part="caption" style="padding:4px 9px;font-size:11px;" ${state.busy ? "disabled" : ""}>↻ Caption</button>
+                <button type="button" class="btn" data-regen-part="script" style="padding:4px 9px;font-size:11px;" ${state.busy ? "disabled" : ""}>↻ Reel Script</button>
+                <button type="button" class="btn" data-regen-part="media_brief" style="padding:4px 9px;font-size:11px;" ${state.busy ? "disabled" : ""}>↻ Photo Brief</button>
+              </div>
+            </div>
 
-        <div class="form-row form-row-2">
-          <div><label>Optional Story Poll Question (Never appended to caption)</label><input name="poll_question" value="${esc(post.poll_question)}" /></div>
-          <div><label>Poll Options (comma-separated)</label><input name="poll_options" value="${esc((post.poll_options || []).join(", "))}" /></div>
-        </div>
+            <div>
+              <label>Reel Beat Sheet / Script (Optional)</label>
+              <textarea name="script" rows="4">${esc(post.script)}</textarea>
+            </div>
+
+            <div class="form-row form-row-2">
+              <div><label>Companion Story Poll Question</label><input name="poll_question" value="${esc(post.poll_question)}" /></div>
+              <div><label>Poll Options (comma-separated)</label><input name="poll_options" value="${esc((post.poll_options || []).join(", "))}" /></div>
+            </div>
+
+            <div class="form-row form-row-3">
+              <div>
+                <label>Commercial Lens</label>
+                <select name="commercial_lens">
+                  <option value="coach" ${post.commercial_lens === "coach" ? "selected" : ""}>Coach &amp; Pathway ICP</option>
+                  <option value="hybrid" ${post.commercial_lens === "hybrid" ? "selected" : ""}>Hybrid (Community &amp; Debate)</option>
+                  <option value="craft" ${post.commercial_lens === "craft" ? "selected" : ""}>Combat Craft &amp; Culture</option>
+                </select>
+              </div>
+              <div><label>Topic (Duplicate Check)</label><input name="topic" value="${esc(post.topic || post.pillar || "")}" /></div>
+              <div>
+                <label>Pinned on Grid?</label>
+                <select name="pinned">
+                  <option value="0" ${!post.pinned ? "selected" : ""}>Normal (#${post.grid_order})</option>
+                  <option value="1" ${post.pinned ? "selected" : ""}>📌 Pinned</option>
+                </select>
+              </div>
+            </div>
+            <input type="hidden" name="icp_value" value="${esc(post.icp_value)}" />
+            <input type="hidden" name="angle" value="${esc(post.angle || "")}" />
+          </div>
+        </details>
 
         <div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:4px;">
           <button type="submit" class="btn btn-primary" ${state.busy ? "disabled" : ""}>
@@ -861,7 +1123,7 @@ function renderInspectorBody(post) {
     `;
   }
 
-  // Default Tab: PREVIEW, APPROVE, WATCH REEL & DOWNLOAD
+  // Default Tab: PREVIEW -> APPROVE -> SCHEDULE -> PUBLISH MANUALLY
   const slides = post.rendered_slides || [];
   const hasRender = post.has_render;
   const curSlideFile = slides[state.slideIdx] || slides[0];
@@ -911,19 +1173,22 @@ function renderInspectorBody(post) {
     `;
   }
 
+  const activeWk = /^\d{4}-W\d{2}$/.test(state.selectedWeek)
+    ? state.selectedWeek
+    : (getPostEffectiveWeek(post) || currentIsoWeekKey());
+  const wkInfo = weekKeyToDates(activeWk);
+  const schedVal = (post.scheduled_at || "").slice(0, 16);
+
   return `
     <div class="preview-grid">
       <div style="display:flex;flex-direction:column;gap:10px;">
-        <!-- Format View Switcher (4:5 Slides / 9:16 Story / 9:16 Cover / Reel Video) -->
-        <div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap;">
-          <button type="button" data-pmode="slides" class="btn" style="${state.previewMode === "slides" ? "border-color:var(--crimson);color:#fff;" : "color:var(--muted);"}">${isStory ? "9:16 Story" : `4:5 Feed (${post.slides.length})`}</button>
-          ${post.post_type === "reel" ? `
-            <button type="button" data-pmode="cover" class="btn" style="${state.previewMode === "cover" ? "border-color:var(--crimson);color:#fff;" : "color:var(--muted);"}">9:16 Cover</button>
-          ` : ""}
-          ${post.reel_video_file ? `
-            <button type="button" data-pmode="video" class="btn" style="${state.previewMode === "video" ? "border-color:var(--crimson);color:#fff;" : "color:var(--muted);"}">▶ Watch Reel</button>
-          ` : ""}
-        </div>
+        ${(post.post_type === "reel" || post.reel_video_file) ? `
+          <div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap;">
+            <button type="button" data-pmode="slides" class="btn" style="${state.previewMode === "slides" ? "border-color:var(--crimson);color:#fff;" : "color:var(--muted);"}">${isStory ? "9:16 Story" : `4:5 Feed (${post.slides.length})`}</button>
+            ${post.post_type === "reel" ? `<button type="button" data-pmode="cover" class="btn" style="${state.previewMode === "cover" ? "border-color:var(--crimson);color:#fff;" : "color:var(--muted);"}">9:16 Cover</button>` : ""}
+            ${post.reel_video_file ? `<button type="button" data-pmode="video" class="btn" style="${state.previewMode === "video" ? "border-color:var(--crimson);color:#fff;" : "color:var(--muted);"}">▶ Watch Reel</button>` : ""}
+          </div>
+        ` : ""}
 
         ${mediaHtml}
 
@@ -935,68 +1200,73 @@ function renderInspectorBody(post) {
 
           let primaryBtn = "";
           if (state.previewMode === "video" && mp4Url) {
-            primaryBtn = `<a href="${mp4Url}" download class="btn btn-primary" style="text-decoration:none;flex:1 1 180px;">⬇ Save Raw .mp4</a>`;
+            primaryBtn = `<a href="${mp4Url}" download class="btn btn-primary" style="text-decoration:none;width:100%;">⬇ Download Raw .mp4</a>`;
           } else if (state.previewMode === "cover" && coverUrl) {
-            primaryBtn = `<a href="${coverUrl}" download class="btn btn-primary" style="text-decoration:none;flex:1 1 180px;">⬇ Save Cover PNG (1080×1920)</a>`;
+            primaryBtn = `<a href="${coverUrl}" download class="btn btn-primary" style="text-decoration:none;width:100%;">⬇ Download Cover PNG (1080×1920)</a>`;
           } else if (slideUrl) {
             const dimLabel = isStory ? "1080×1920" : "1080×1350";
             const sLabel = isCarousel ? `Slide ${state.slideIdx + 1} PNG` : (isStory ? "Story PNG" : "PNG");
-            primaryBtn = `<a href="${slideUrl}" download class="btn btn-primary" style="text-decoration:none;flex:1 1 180px;">⬇ Save ${sLabel} (${dimLabel})</a>`;
+            primaryBtn = `<a href="${slideUrl}" download class="btn btn-primary" style="text-decoration:none;width:100%;">⬇ Download ${sLabel} (${dimLabel})</a>`;
           }
-          const resNote = state.previewMode === "video" && mp4Url
-            ? "Original raw .mp4 bytes · no re-compression"
-            : (isStory || state.previewMode === "cover" ? "Full-res lossless 1080×1920 PNG" : "Full-res lossless 1080×1350 PNG");
 
           return `
             <div style="display:flex;flex-direction:column;gap:8px;">
-              ${primaryBtn ? `<div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">${primaryBtn}</div>` : ""}
-              <div style="display:flex;justify-content:center;gap:7px;flex-wrap:wrap;">
-                ${mp4Url && state.previewMode !== "video" ? `<a href="${mp4Url}" download class="btn" style="text-decoration:none;">⬇ Raw .mp4</a>` : ""}
-                ${coverUrl && state.previewMode !== "cover" ? `<a href="${coverUrl}" download class="btn" style="text-decoration:none;">⬇ Cover PNG</a>` : ""}
-                <a href="/api/posts/${cidEnc}/download.zip" class="btn" style="text-decoration:none;">⬇ All (.zip)</a>
-                <button type="button" id="regen-btn" class="btn" ${state.busy ? "disabled" : ""}>${state.busy ? "Rendering…" : "↻ Regenerate"}</button>
-                <label class="btn" style="margin:0;cursor:pointer;">
-                  ${post.reel_video_file ? "Replace .mp4" : "+ Attach .mp4"}
-                  <input id="upload-reel-input" type="file" accept="video/mp4,video/quicktime" style="display:none;" />
-                </label>
-              </div>
-              <div class="mono" style="text-align:center;color:var(--muted);font-size:10px;">
-                ${resNote}${post.reel_sha256 ? ` · SHA-256 ${esc(post.reel_sha256.slice(0, 12))}…` : ""}
-              </div>
+              ${primaryBtn ? `<div>${primaryBtn}</div>` : ""}
+              <details class="fold" style="padding:8px 10px;">
+                <summary><span>MORE ASSET ACTIONS (.ZIP, RE-RENDER, .MP4)</span><span>▾</span></summary>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  ${isCarousel ? `<a href="/api/posts/${cidEnc}/download.zip" class="btn" style="text-decoration:none;">⬇ All Slides (.zip)</a>` : `<a href="/api/posts/${cidEnc}/download.zip" class="btn" style="text-decoration:none;">⬇ Package (.zip)</a>`}
+                  ${mp4Url && state.previewMode !== "video" ? `<a href="${mp4Url}" download class="btn" style="text-decoration:none;">⬇ Raw .mp4</a>` : ""}
+                  ${coverUrl && state.previewMode !== "cover" ? `<a href="${coverUrl}" download class="btn" style="text-decoration:none;">⬇ Cover PNG</a>` : ""}
+                  <button type="button" id="regen-btn" class="btn" ${state.busy ? "disabled" : ""}>${state.busy ? "Rendering…" : "↻ Re-render PNG"}</button>
+                  <label class="btn" style="margin:0;cursor:pointer;">
+                    ${post.reel_video_file ? "Replace .mp4" : "+ Attach .mp4"}
+                    <input id="upload-reel-input" type="file" accept="video/mp4,video/quicktime" style="display:none;" />
+                  </label>
+                </div>
+              </details>
             </div>
           `;
         })()}
       </div>
 
       <div style="display:flex;flex-direction:column;gap:12px;min-width:0;">
-        <!-- Approval Bar -->
+        <!-- Step 1: Review & Approve -->
         <div class="slide-editor-card">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
             <div style="display:flex;align-items:center;gap:7px;">
               <span class="status-dot st-${esc(post.status)}"></span>
-              <span class="mono">STATUS: <strong>${esc(post.status.replace(/_/g, " "))}</strong></span>
+              <span class="mono"><strong>${esc(post.status.replace(/_/g, " "))}</strong></span>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button type="button" data-set-status="approved" class="btn btn-approve">Approve ✓</button>
               <button type="button" data-set-status="rejected" class="btn btn-reject">Reject ✕</button>
-              <button type="button" data-set-status="ready_for_review" class="btn">Queue Review</button>
+              ${post.status !== "published" ? `<button type="button" data-set-status="published" class="btn btn-publish">Published ✓</button>` : ""}
             </div>
           </div>
-          <div>
-            <label>Reviewer Note (Optional)</label>
-            <input id="reviewer-note-input" value="${esc(post.reviewer_note)}" placeholder="e.g. Ready for Wednesday 18:00 UK slot" />
-          </div>
+          <input id="reviewer-note-input" value="${esc(post.reviewer_note)}" placeholder="Optional founder note or edit feedback…" />
         </div>
 
-        <div style="display:flex;flex-wrap:wrap;gap:6px;">
-          <span class="pill" style="color:var(--crimson)">${esc(post.content_id)}</span>
-          <span class="pill">${esc(post.post_type)}</span>
-          <span class="pill">${esc(post.format)}</span>
-          <span class="pill">${esc(post.day_slot)}</span>
-          <span class="pill" style="color:${post.render_status === "error" ? "#FB7185" : post.render_status === "rendering" || post.render_status === "queued" ? "var(--amber)" : "var(--emerald)"}">
-            RENDER: ${esc((post.render_status || "idle").toUpperCase())}
-          </span>
-          ${post.revisit_of ? `<span class="pill" style="color:var(--sky)">REVISIT: ${esc(post.revisit_of)}</span>` : ""}
+        <!-- Step 2: Internal Schedule & Slot Assignment -->
+        <div class="slide-editor-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+            <span class="mono" style="color:var(--sky)">INTERNAL SCHEDULE · MANUAL PUBLISHING</span>
+            <span class="mono" style="color:var(--muted)">${post.scheduled_at ? esc(formatScheduledBadge(post)) : "UNSCHEDULED / BACKLOG"}</span>
+          </div>
+          ${wkInfo ? `
+            <div style="display:flex;flex-wrap:wrap;gap:5px;">
+              ${wkInfo.days.slice(0, 6).map((dt, di) => {
+                const dIso = utcIsoDate(dt);
+                const isAssigned = (post.scheduled_at || "").slice(0, 10) === dIso;
+                return `<button type="button" class="btn" data-quick-sched="${dIso}T${WEEKLY_BLUEPRINT[di].defaultTime}" data-quick-dayname="${DAY_NAMES[di]}" style="padding:4px 8px;font-size:11px;${isAssigned ? "background:#F5F6F8;color:#08090B;border-color:transparent;" : ""}">${DAY_SHORT[di]} ${formatUtcDayShort(dt)}</button>`;
+              }).join("")}
+            </div>
+          ` : ""}
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <input type="datetime-local" id="schedule-dt-input" value="${esc(schedVal)}" style="flex:1 1 190px;" />
+            <button type="button" id="save-schedule-btn" class="btn" ${state.busy ? "disabled" : ""}>Save Date</button>
+            ${post.scheduled_at ? `<button type="button" id="clear-schedule-btn" class="btn" style="color:var(--muted);padding:8px 10px;" title="Move back to Backlog">✕</button>` : ""}
+          </div>
         </div>
 
         ${post.render_status === "error" && post.render_error ? `
@@ -1005,37 +1275,50 @@ function renderInspectorBody(post) {
           </div>
         ` : ""}
 
-        ${post.icp_value ? `
-          <div style="padding:9px 12px;border-radius:10px;background:rgba(224,53,79,0.10);border:1px solid rgba(224,53,79,0.28);font-size:12.5px;">
-            <span class="mono" style="color:var(--crimson)">ICP VALUE:</span> ${esc(post.icp_value)}
-            <div style="color:var(--muted);font-size:11.5px;margin-top:2px;">Audience: ${esc(post.target_audience)}</div>
+        ${post.media_request ? `
+          <div style="padding:8px 11px;border-radius:10px;background:rgba(229,169,60,0.08);border:1px solid rgba(229,169,60,0.26);font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span><strong style="color:#FBBF24;">Photo Rights:</strong> ${esc(post.media_request)}</span>
+            <button type="button" data-itab="edit" class="btn" style="padding:3px 8px;font-size:11px;">Swap / Crop →</button>
           </div>
         ` : ""}
 
-        ${post.script ? `
-          <div class="slide-editor-card">
-            <div class="mono" style="color:var(--crimson)">REEL SEQUENCE / SCRIPT</div>
-            <div style="font-size:12.5px;white-space:pre-line;color:var(--fg);">${esc(post.script)}</div>
-          </div>
-        ` : ""}
-
+        <!-- Step 3: Copy Caption & Publish Manually -->
         <div class="slide-editor-card">
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <span class="mono">INSTAGRAM CAPTION</span>
             <button type="button" id="copy-caption-btn" class="btn" style="padding:4px 9px;font-size:11px;">Copy Caption</button>
           </div>
-          <div style="font-size:13px;white-space:pre-line;color:var(--fg);">${esc(post.caption)}</div>
+          <div style="font-size:13px;white-space:pre-line;color:var(--fg);">${esc(post.caption || "—")}</div>
         </div>
 
         ${post.poll_question ? `
-          <div class="slide-editor-card">
-            <div class="mono" style="color:var(--amber)">OPTIONAL STORY POLL (SEPARATE FROM CAPTION)</div>
-            <div style="font-weight:600;font-size:13px;">${esc(post.poll_question)}</div>
-            <div style="display:flex;flex-wrap:wrap;gap:6px;">
-              ${(post.poll_options || []).map(o => `<span class="pill">${esc(o)}</span>`).join("")}
+          <details class="fold" open>
+            <summary><span style="color:var(--amber)">COMPANION STORY POLL / PROMPT</span><span>▾</span></summary>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div style="font-weight:600;font-size:13px;">${esc(post.poll_question)}</div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                ${(post.poll_options || []).map(o => `<span class="pill">${esc(o)}</span>`).join("")}
+              </div>
             </div>
-          </div>
+          </details>
         ` : ""}
+
+        ${post.script ? `
+          <details class="fold">
+            <summary><span style="color:var(--crimson)">REEL PRODUCTION SCRIPT (PATH A + NO-FOOTAGE PATH B)</span><span>▾</span></summary>
+            <div style="font-size:12.5px;white-space:pre-line;color:var(--fg);">${esc(post.script)}</div>
+          </details>
+        ` : ""}
+
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <span class="pill" style="color:var(--crimson)">${esc(post.content_id)}</span>
+          <span class="pill">${esc(post.post_type)}</span>
+          ${post.pillar ? `<span class="pill">${esc(post.pillar)}</span>` : ""}
+          <span class="pill">${esc(post.day_slot || "Unassigned")}</span>
+          <span class="pill" style="color:${post.render_status === "error" ? "#FB7185" : post.render_status === "rendering" || post.render_status === "queued" ? "var(--amber)" : "var(--emerald)"}">
+            RENDER: ${esc((post.render_status || "idle").toUpperCase())}
+          </span>
+        </div>
       </div>
     </div>
   `;
@@ -1288,98 +1571,203 @@ function renderModal() {
   return "";
 }
 
+function buildWeekSelectorOptions() {
+  const curWk = currentIsoWeekKey();
+  const nextWk = stepWeekKey(curWk, 1);
+  const weekSet = new Set([
+    stepWeekKey(curWk, -1),
+    curWk,
+    nextWk,
+    stepWeekKey(curWk, 2),
+    stepWeekKey(curWk, 3)
+  ]);
+  if (/^\d{4}-W\d{2}$/.test(state.selectedWeek)) {
+    weekSet.add(state.selectedWeek);
+  }
+  for (const p of state.posts) {
+    const wk = getPostEffectiveWeek(p);
+    if (wk) weekSet.add(wk);
+  }
+  const sortedWeeks = Array.from(weekSet).sort();
+  const opts = [];
+  for (const wk of sortedWeeks) {
+    const info = weekKeyToDates(wk);
+    const count = state.posts.filter(p => getPostEffectiveWeek(p) === wk).length;
+    const rel = wk === curWk ? " · This Week" : (wk === nextWk ? " · Next Week" : "");
+    const countTag = count > 0 ? ` (${count})` : "";
+    const label = info ? `${info.rangeLabel}${rel}${countTag}` : `${wk}${countTag}`;
+    opts.push(`<option value="${esc(wk)}" ${state.selectedWeek === wk ? "selected" : ""}>${esc(label)}</option>`);
+  }
+  const backlogCount = state.posts.filter(p => isBacklogPost(p)).length;
+  opts.push(`<option value="backlog" ${state.selectedWeek === "backlog" ? "selected" : ""}>Backlog · Earlier Bank (${backlogCount})</option>`);
+  opts.push(`<option value="all" ${state.selectedWeek === "all" ? "selected" : ""}>All Content (${state.posts.length})</option>`);
+  return opts.join("");
+}
+
 function renderDashboard() {
-  const s = state.summary.by_status || {};
+  const scoped = getWeekScopedPosts();
+  const scopedCounts = { ready_for_review: 0, approved: 0, published: 0, draft: 0, rejected: 0 };
+  for (const p of scoped) {
+    scopedCounts[p.status] = (scopedCounts[p.status] || 0) + 1;
+  }
   const filtered = getFilteredPosts();
   const selected = getSelectedPost();
-  const feedCount = state.posts.filter(p => p.post_type !== "story").length;
-  const storyCount = state.posts.filter(p => p.post_type === "story").length;
-  const viewingStories = state.filter === "stories";
-  const unrenderedCount = state.posts.filter(p => !p.has_render || p.needs_rerender).length;
+  const feedCount = scoped.filter(p => p.post_type !== "story").length;
+  const storyCount = scoped.filter(p => p.post_type === "story").length;
+  const viewingStories = state.selectedDayIdx === null && state.filter === "stories";
+  const unrenderedCount = scoped.filter(p => !p.has_render || p.needs_rerender).length;
   const rq = state.renderQueue || { active_id: null, queued_ids: [], busy: false, errors: [] };
   const rqErrors = rq.errors || [];
 
+  const isIsoWeek = /^\d{4}-W\d{2}$/.test(state.selectedWeek);
+  const schedWkKey = isIsoWeek ? state.selectedWeek : currentIsoWeekKey();
+  const schedInfo = weekKeyToDates(schedWkKey);
+  const schedPosts = isIsoWeek ? scoped : state.posts.filter(p => getPostEffectiveWeek(p) === schedWkKey);
+
   return `
     <div class="shell">
+      <!-- SIMPLIFIED TOPBAR: Primary Studio Identity + Contextual Menus -->
       <header class="topbar">
-        <div style="display:flex;align-items:center;gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
           <div class="din" style="font-size:21px;">UNLXCK <span style="color:var(--crimson)">CONTENT OS</span></div>
-          <span class="pill">Manual Publishing · VPS Studio</span>
+          <span class="pill">Manual Publish</span>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:7px;">
-          ${unrenderedCount > 0 ? `<button type="button" id="render-all-btn" class="btn btn-primary" ${state.busy || rq.busy ? "disabled" : ""}>${rq.busy ? "Queue Running…" : `Render Missing (${unrenderedCount})`}</button>` : ""}
-          <button type="button" id="generate-week-btn" class="btn" ${state.busy ? "disabled" : ""}>✨ Generate Week</button>
-          <button type="button" id="media-btn" class="btn">Media Library${state.mediaAssets.length ? ` (${state.mediaAssets.length})` : ""}</button>
-          <button type="button" id="strategy-btn" class="btn">Strategy${state.strategyCount ? ` (${state.strategyCount})` : ""}</button>
-          <button type="button" id="history-btn" class="btn">History</button>
-          <button type="button" id="new-otw-btn" class="btn">+ One to Watch</button>
-          <button type="button" id="new-reminder-btn" class="btn">+ Short Reminder</button>
-          <button type="button" id="new-post-btn" class="btn">+ New Post</button>
-          <a href="/api/export/report.md" class="btn" style="text-decoration:none;">Report .md</a>
-          <a href="/api/export/insights.csv" class="btn" style="text-decoration:none;">Insights .csv</a>
-          <button type="button" id="logout-btn" class="btn" style="color:var(--muted);">Sign out</button>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          ${unrenderedCount > 0 ? `<button type="button" id="render-all-btn" class="btn" style="border-color:var(--amber);color:var(--amber);" ${state.busy || rq.busy ? "disabled" : ""}>${rq.busy ? "Rendering…" : `Render (${unrenderedCount})`}</button>` : ""}
+
+          <details class="menu-dd">
+            <summary class="btn">+ New ▾</summary>
+            <div class="menu-panel">
+              <button type="button" id="new-post-btn" class="menu-item"><span>+ Feed Post (4:5)</span><span class="mono" style="color:var(--muted)">POST</span></button>
+              <button type="button" id="new-otw-btn" class="menu-item"><span>+ One to Watch / Coach</span><span class="mono" style="color:var(--muted)">9:16</span></button>
+              <button type="button" id="new-reminder-btn" class="menu-item"><span>+ Short Reminder</span><span class="mono" style="color:var(--muted)">9:16</span></button>
+            </div>
+          </details>
+
+          <details class="menu-dd">
+            <summary class="btn">Studio ▾</summary>
+            <div class="menu-panel">
+              <button type="button" id="media-btn" class="menu-item"><span>🖼 Media Library</span><span class="mono" style="color:var(--muted)">${state.mediaAssets.length || 0}</span></button>
+              <button type="button" id="strategy-btn" class="menu-item"><span>📘 Notion Strategy</span><span class="mono" style="color:var(--muted)">${state.strategyCount || 0}</span></button>
+              <button type="button" id="history-btn" class="menu-item"><span>🕒 Content History</span></button>
+              <div style="height:1px;background:var(--border);margin:3px 0;"></div>
+              <a href="/api/export/report.md" class="menu-item"><span>⬇ Weekly Report</span><span class="mono" style="color:var(--muted)">.MD</span></a>
+              <a href="/api/export/insights.csv" class="menu-item"><span>⬇ Insights Export</span><span class="mono" style="color:var(--muted)">.CSV</span></a>
+              <div style="padding:6px 10px;font-size:11px;color:var(--muted);border-top:1px solid var(--border);margin-top:3px;">
+                Coach Visits: <strong style="color:var(--fg)">${state.summary.coach_visits_total || 0}</strong> · DMs/Demos: <strong style="color:var(--fg)">${state.summary.coach_dms_total || 0}/${state.summary.demos_booked_total || 0}</strong>
+              </div>
+              <button type="button" id="logout-btn" class="menu-item" style="color:#FB7185;"><span>Sign out</span></button>
+            </div>
+          </details>
         </div>
       </header>
+
+      <!-- WEEK SELECTOR (CALENDAR DATES) + 1-TAP GENERATE + WEEK COUNTS -->
+      <section class="week-bar">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1 1 320px;">
+          <button type="button" id="prev-week-btn" class="btn" style="padding:8px 10px;" title="Previous calendar week">‹</button>
+          <select id="week-select" style="width:auto;min-width:235px;font-weight:600;">
+            ${buildWeekSelectorOptions()}
+          </select>
+          <button type="button" id="next-week-btn" class="btn" style="padding:8px 10px;" title="Next calendar week">›</button>
+          <button type="button" id="generate-week-btn" class="btn btn-primary" ${state.busy ? "disabled" : ""}>
+            ${state.busy ? "Working…" : "✨ Generate Week"}
+          </button>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span class="pill" style="color:var(--amber)">Review: <strong>${scopedCounts.ready_for_review || 0}</strong></span>
+          <span class="pill" style="color:var(--emerald)">Approved: <strong>${scopedCounts.approved || 0}</strong></span>
+          <span class="pill" style="color:var(--sky)">Published: <strong>${scopedCounts.published || 0}</strong></span>
+        </div>
+      </section>
 
       ${(rq.busy || rqErrors.length > 0) ? `
         <div style="padding:10px 14px;border-radius:12px;border:1px solid ${rqErrors.length > 0 ? "rgba(224,53,79,0.45)" : "rgba(229,169,60,0.4)"};background:${rqErrors.length > 0 ? "rgba(224,53,79,0.10)" : "rgba(229,169,60,0.08)"};display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;">
           <div>
-            ${rq.busy ? `<span class="mono" style="color:var(--amber)">SEQUENTIAL RENDER QUEUE:</span> Rendering <strong>${esc(rq.active_id || "…")}</strong>${(rq.queued_ids || []).length ? ` · ${rq.queued_ids.length} queued` : ""}` : ""}
+            ${rq.busy ? `<span class="mono" style="color:var(--amber)">RENDERING:</span> <strong>${esc(rq.active_id || "…")}</strong>${(rq.queued_ids || []).length ? ` · ${rq.queued_ids.length} queued` : ""}` : ""}
             ${rqErrors.length > 0 ? `<span class="mono" style="color:#FB7185;margin-left:${rq.busy ? "10px" : "0"};">RENDER ERRORS (${rqErrors.length}):</span> ${esc(rqErrors.map(e => `${e.content_id}: ${e.error}`).join(" | "))}` : ""}
           </div>
         </div>
       ` : ""}
 
-      <section class="kpi-strip">
-        <div class="kpi"><div class="mono" style="color:var(--muted)">QUEUE TOTAL</div><div class="val">${state.summary.total || 0}</div></div>
-        <div class="kpi"><div class="mono" style="color:var(--amber)">NEEDS REVIEW</div><div class="val">${s.ready_for_review || 0}</div></div>
-        <div class="kpi"><div class="mono" style="color:var(--emerald)">APPROVED</div><div class="val">${s.approved || 0}</div></div>
-        <div class="kpi"><div class="mono" style="color:var(--sky)">PUBLISHED</div><div class="val">${s.published || 0}</div></div>
-        <div class="kpi"><div class="mono" style="color:var(--muted)">COACH VISITS</div><div class="val">${state.summary.coach_visits_total || 0}</div></div>
-        <div class="kpi"><div class="mono" style="color:var(--crimson)">COACH DMs / DEMOS</div><div class="val">${state.summary.coach_dms_total || 0} / ${state.summary.demos_booked_total || 0}</div></div>
-      </section>
+      <!-- INTERACTIVE MONDAY–SUNDAY SCHEDULE BAR -->
+      ${schedInfo ? `
+        <section class="schedule-strip">
+          ${WEEKLY_BLUEPRINT.map((bp, di) => {
+            const dt = schedInfo.days[di];
+            const dayPosts = schedPosts.filter(p => inferPostDayIndex(p) === di);
+            const isSelectedDay = state.selectedDayIdx === di;
+            const allPublished = dayPosts.length > 0 && dayPosts.every(p => p.status === "published");
+            const allApproved = dayPosts.length > 0 && dayPosts.every(p => p.status === "approved" || p.status === "published");
+            const isMissing = bp.required && dayPosts.length === 0 && isIsoWeek;
 
-      <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:6px;padding:10px 12px;background:var(--card);border:1px solid var(--border);border-radius:14px;font-size:11.5px;">
-        <div><span class="mono" style="color:var(--crimson)">MON</span><div style="font-weight:600;">Fight IQ / Debate</div><div style="color:var(--muted);">Story: Poll</div></div>
-        <div><span class="mono" style="color:var(--muted)">TUE</span><div style="color:var(--muted);">—</div><div>Story: One to Watch</div></div>
-        <div><span class="mono" style="color:var(--crimson)">WED</span><div style="font-weight:600;">Camp / Systems</div><div style="color:var(--muted);">—</div></div>
-        <div><span class="mono" style="color:var(--muted)">THU</span><div style="color:var(--muted);">—</div><div>Story: Short Reminder</div></div>
-        <div><span class="mono" style="color:var(--crimson)">FRI</span><div style="font-weight:600;">Product / Proof</div><div style="color:var(--muted);">Story: App progress (raw)</div></div>
-        <div><span class="mono" style="color:var(--muted)">SAT</span><div style="color:var(--muted);">—</div><div>Story: Fighter / Coach</div></div>
-        <div><span class="mono" style="color:var(--muted)">SUN</span><div style="color:var(--muted);">Rest</div><div style="color:var(--muted);font-size:10.5px;">Trial Reels separate</div></div>
-      </section>
+            let badgeHtml = "";
+            if (!bp.required && dayPosts.length === 0) {
+              badgeHtml = `<span class="mono" style="font-size:9.5px;color:var(--muted)">REST</span>`;
+            } else if (dayPosts.length === 0) {
+              badgeHtml = `<span class="mono" style="font-size:9.5px;color:#FB7185;">○ MISSING</span>`;
+            } else if (allPublished) {
+              badgeHtml = `<span class="mono" style="font-size:9.5px;color:var(--sky);">✓ LIVE (${dayPosts.length})</span>`;
+            } else if (allApproved) {
+              badgeHtml = `<span class="mono" style="font-size:9.5px;color:var(--emerald);">✓ READY (${dayPosts.length})</span>`;
+            } else {
+              badgeHtml = `<span class="mono" style="font-size:9.5px;color:var(--amber);">● REVIEW (${dayPosts.length})</span>`;
+            }
+
+            const firstHook = dayPosts[0] ? dayPosts[0].hook : bp.slot;
+            return `
+              <button type="button" class="sched-day ${isSelectedDay ? "active" : ""} ${isMissing ? "missing" : ""} ${(allApproved || allPublished) ? "done" : ""}" data-sched-day="${di}">
+                <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:4px;">
+                  <span class="mono" style="color:${bp.required ? "var(--crimson)" : "var(--muted)"};font-size:10.5px;">${bp.day} · ${formatUtcDayShort(dt).toUpperCase()}</span>
+                  ${badgeHtml}
+                </div>
+                <div style="font-weight:600;font-size:11.5px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;color:${dayPosts.length ? "var(--fg)" : "var(--muted)"};">
+                  ${esc(firstHook)}
+                </div>
+                ${bp.story ? `<div style="font-size:10px;color:var(--muted);margin-top:auto;">${esc(bp.story)}</div>` : ""}
+              </button>
+            `;
+          }).join("")}
+        </section>
+      ` : ""}
 
       <div class="workspace">
         <!-- LEFT COLUMN: Realistic Instagram Profile Grid / Stories Shelf -->
         <div class="grid-col ${state.mobilePane === "detail" ? "mobile-hidden" : ""}" style="display:flex;flex-direction:column;gap:10px;">
           <div class="filter-strip">
-            ${[
+            ${state.selectedDayIdx !== null && schedInfo ? `
+              <button type="button" id="clear-day-filter-btn" class="btn" style="padding:6px 10px;font-size:11.5px;background:#F5F6F8;color:#08090B;border-color:transparent;">
+                ${DAY_NAMES[state.selectedDayIdx]} ${formatUtcDayShort(schedInfo.days[state.selectedDayIdx])} (${filtered.length}) ✕
+              </button>
+            ` : [
               { id: "all", label: `Feed (${feedCount})` },
               { id: "stories", label: `Stories (${storyCount})` },
-              { id: "ready_for_review", label: `Review (${s.ready_for_review || 0})` },
-              { id: "approved", label: `Approved (${s.approved || 0})` },
-              { id: "published", label: `Published (${s.published || 0})` },
-              { id: "coach", label: "Coach ICP" },
-              { id: "hybrid", label: "Fight IQ & Craft" }
+              { id: "ready_for_review", label: `Needs Review (${scopedCounts.ready_for_review || 0})` },
+              { id: "approved", label: `Approved (${scopedCounts.approved || 0})` },
+              { id: "published", label: `Published (${scopedCounts.published || 0})` }
             ].map(f => `
               <button type="button" data-filter="${f.id}" class="btn" style="padding:6px 10px;font-size:11.5px;${state.filter === f.id ? "background:#F5F6F8;color:#08090B;border-color:transparent;" : ""}">${esc(f.label)}</button>
             `).join("")}
           </div>
 
           <div class="ig-frame">
-            <div style="padding:12px 14px;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;justify-content:space-between;align-items:center;">
+            <div style="padding:11px 14px;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;justify-content:space-between;align-items:center;">
               <span style="font-weight:700;font-size:13.5px;">@unlxckperformance</span>
-              <span class="mono" style="color:var(--muted)">${viewingStories ? "9:16 STORIES" : "4:5 GRID"}</span>
+              <span class="mono" style="color:var(--muted)">
+                ${state.selectedWeek === "backlog" ? "BACKLOG BANK" : state.selectedWeek === "all" ? "ALL CONTENT" : (schedInfo ? schedInfo.rangeLabel.toUpperCase() : state.selectedWeek)}
+              </span>
             </div>
-            ${viewingStories ? "" : `
-            <div style="padding:12px 14px;font-size:12px;border-bottom:1px solid rgba(255,255,255,0.08);">
-              <div style="font-weight:700;">UNLXCK</div>
-              <div style="color:var(--muted);">Combat sports coaching & athlete management.</div>
-              <div style="color:var(--crimson);font-weight:600;margin-top:2px;">unlxck.com/coaches</div>
-            </div>`}
             <div class="ig-grid" style="${viewingStories ? "grid-template-columns:repeat(2, 1fr);gap:6px;padding:8px;" : ""}">
-              ${filtered.length === 0 ? `<div style="grid-column:1 / -1;padding:28px 16px;text-align:center;color:var(--muted);font-size:12.5px;">${viewingStories ? "No stories yet. Use + One to Watch or + Short Reminder above." : "No posts match this filter."}</div>` : filtered.map(p => `
-                <div class="ig-tile ${selected && p.content_id === selected.content_id ? "selected" : ""}" data-select-id="${esc(p.content_id)}" style="${p.post_type === "story" && viewingStories ? "aspect-ratio:9/16;border-radius:10px;" : ""}">
+              ${filtered.length === 0 ? `
+                <div style="grid-column:1 / -1;padding:30px 18px;text-align:center;color:var(--muted);font-size:12.5px;display:flex;flex-direction:column;gap:10px;align-items:center;">
+                  <div>${isIsoWeek && scoped.length === 0 ? "No content generated for this week yet." : (viewingStories ? "No stories in this view." : "No posts match this filter.")}</div>
+                  ${isIsoWeek && scoped.length === 0 ? `<button type="button" id="empty-gen-week-btn" class="btn btn-primary" ${state.busy ? "disabled" : ""}>✨ Generate This Week</button>` : ""}
+                </div>
+              ` : filtered.map(p => {
+                const backlog = isBacklogPost(p);
+                const schedTag = formatScheduledBadge(p);
+                return `
+                <div class="ig-tile ${selected && p.content_id === selected.content_id ? "selected" : ""}" data-select-id="${esc(p.content_id)}" style="${p.post_type === "story" && (viewingStories || state.selectedDayIdx !== null) ? "aspect-ratio:9/16;border-radius:10px;" : ""}">
                   ${p.has_render && p.rendered_slides[0]
                     ? `<img src="/api/posts/${encodeURIComponent(p.content_id)}/asset/${encodeURIComponent(p.rendered_slides[0])}?v=${state.cacheBust}" loading="lazy" alt="${esc(p.hook)}" />`
                     : `<div style="height:100%;padding:8px;display:flex;flex-direction:column;justify-content:space-between;background:#101218;">
@@ -1388,16 +1776,24 @@ function renderDashboard() {
                          <span class="mono" style="font-size:8px;color:${p.render_status === "error" ? "#FB7185" : "var(--muted)"}">${p.render_status === "rendering" ? "RENDERING…" : p.render_status === "queued" ? "QUEUED" : p.render_status === "error" ? "RENDER ERROR" : "TAP TO RENDER"}</span>
                        </div>`
                   }
-                  <div style="position:absolute;top:5px;left:5px;background:rgba(0,0,0,0.75);padding:2px 5px;border-radius:999px;display:flex;align-items:center;">
+                  <div style="position:absolute;top:5px;left:5px;background:rgba(0,0,0,0.78);padding:2px 6px;border-radius:999px;display:flex;align-items:center;gap:4px;">
                     <span class="status-dot st-${esc(p.status)}"></span>
+                    ${p.post_type === "story" ? `<span class="mono" style="font-size:8.5px;color:#F5F6F8;">9:16</span>` : ""}
                   </div>
                   <div style="position:absolute;top:5px;right:5px;display:flex;gap:3px;font-size:10px;">
                     ${p.pinned ? `<span style="background:rgba(0,0,0,0.75);padding:1px 4px;border-radius:4px;">📌</span>` : ""}
                     ${p.post_type === "carousel" ? `<span style="background:rgba(0,0,0,0.75);padding:1px 5px;border-radius:4px;font-weight:700;">❐ ${p.slides.length}</span>` : ""}
                     ${p.post_type === "reel" ? `<span style="background:rgba(0,0,0,0.75);padding:1px 5px;border-radius:4px;font-weight:700;">▶</span>` : ""}
                   </div>
+                  <div class="mono" style="position:absolute;bottom:5px;left:5px;right:5px;display:flex;justify-content:space-between;pointer-events:none;">
+                    ${backlog
+                      ? `<span style="font-size:8.5px;background:rgba(15,17,21,0.85);color:var(--muted);padding:1.5px 5px;border-radius:4px;border:1px solid rgba(255,255,255,0.12);">BACKLOG</span>`
+                      : (schedTag ? `<span style="font-size:8.5px;background:rgba(9,10,12,0.82);color:#F5F6F8;padding:1.5px 5px;border-radius:4px;">${esc(schedTag)}</span>` : "")
+                    }
+                  </div>
                 </div>
-              `).join("")}
+              `;
+              }).join("")}
             </div>
           </div>
         </div>
@@ -1411,9 +1807,9 @@ function renderDashboard() {
             </div>
             <div style="display:flex;gap:6px;">
               ${[
-                { id: "preview", label: "Preview & Approve" },
-                { id: "edit", label: "Edit & Regenerate" },
-                { id: "metrics", label: "Publish & Metrics" }
+                { id: "preview", label: "Review & Schedule" },
+                { id: "edit", label: "Edit" },
+                { id: "metrics", label: "Metrics" }
               ].map(t => `
                 <button type="button" data-itab="${t.id}" class="btn" style="${state.inspectorTab === t.id ? "background:#F5F6F8;color:#08090B;border-color:transparent;" : ""}">${t.label}</button>
               `).join("")}
@@ -1462,28 +1858,28 @@ function collectEditedSlides(originalSlides) {
 
 function makeDefaultSlide(kind) {
   if (kind === "hud-photo-minimal") {
-    return { kind, img: "media/mitts_action.webp", kicker: "COMBAT SCIENCE", headline: "NEW HEADLINE.", metricLeft: "UNLXCK", metricRight: "SWIPE →" };
+    return { kind, img: "obsidian", kicker: "GYM CULTURE", headline: "NEW HEADLINE.", metricLeft: "UNLXCK", metricRight: "SWIPE →" };
   }
   if (kind === "fight-iq-lab") {
     return {
-      kind, code: "FIGHT IQ / NEW", step: 2, question: "SCENARIO QUESTION?", sub: "What's your call?",
+      kind, code: "SCENARIO / NEW", step: 2, question: "SCENARIO QUESTION?", sub: "What's your call?",
       options: [
         { key: "A", text: "Option A", active: false },
         { key: "B", text: "Option B", active: true },
         { key: "C", text: "Option C", active: false }
       ],
-      cta: "REEL · PAUSE & CALL IT"
+      cta: "DROP YOUR CALL BELOW"
     };
   }
   if (kind === "ab-poll-lab") {
-    return { kind, kicker: "CORNER DEBATE", headline: "YOUR QUESTION:", optionA: "OPTION A", optionB: "OPTION B", footer: "DROP A OR B BELOW" };
+    return { kind, kicker: "ATHLETE DEBATE", headline: "WHAT'S YOUR CALL?", optionA: "OPTION A", optionB: "OPTION B", footer: "DROP A OR B BELOW" };
   }
   if (kind === "tactical-diagram") {
     return {
       kind, kicker: "TELEMETRY", headline: "BREAKDOWN", sub: "Key comparison.",
       bars: [
-        { label: "METRIC 01", pct: 85, color: "#E0354F" },
-        { label: "METRIC 02", pct: 45, color: "#F5F6F8" }
+        { label: "METRIC 01", pct: 85, valueLabel: "HIGH", color: "#E0354F" },
+        { label: "METRIC 02", pct: 45, valueLabel: "MODERATE", color: "#F5F6F8" }
       ]
     };
   }
@@ -1496,7 +1892,7 @@ function makeDefaultSlide(kind) {
   if (kind === "story-short-reminder") {
     return {
       kind,
-      img: "media/coach_corner.webp",
+      img: "obsidian",
       kicker: "SHORT REMINDER",
       headline: "Sacrificing comfort today is like planting a tree.",
       body: "You won’t see the shade immediately, but one day it’ll be there, protecting you when you need it most."
@@ -1538,6 +1934,14 @@ function render() {
   root.innerHTML = renderDashboard();
   const post = getSelectedPost();
 
+  // Close open dropdown menus when clicking outside or selecting a menu item
+  document.querySelectorAll("details.menu-dd .menu-item").forEach(item => {
+    item.addEventListener("click", () => {
+      const dd = item.closest("details.menu-dd");
+      if (dd) dd.removeAttribute("open");
+    });
+  });
+
   // Hide mobile back button on desktop
   const backBtn = document.getElementById("mobile-back-btn");
   if (backBtn) {
@@ -1553,6 +1957,98 @@ function render() {
       state.csrfToken = "";
       render();
     });
+  }
+
+  // Week selector & navigation (actual calendar dates, zero text prompt)
+  const weekSelect = document.getElementById("week-select");
+  if (weekSelect) {
+    weekSelect.addEventListener("change", () => {
+      state.selectedWeek = weekSelect.value;
+      state.selectedDayIdx = null;
+      if (state.filter === "stories" && getWeekScopedPosts().filter(p => p.post_type === "story").length === 0) {
+        state.filter = "all";
+      }
+      ensureSelectionMatchesView();
+      render();
+    });
+  }
+  const prevWeekBtn = document.getElementById("prev-week-btn");
+  if (prevWeekBtn) {
+    prevWeekBtn.addEventListener("click", () => {
+      const base = /^\d{4}-W\d{2}$/.test(state.selectedWeek) ? state.selectedWeek : currentIsoWeekKey();
+      state.selectedWeek = stepWeekKey(base, -1);
+      state.selectedDayIdx = null;
+      ensureSelectionMatchesView();
+      render();
+    });
+  }
+  const nextWeekBtn = document.getElementById("next-week-btn");
+  if (nextWeekBtn) {
+    nextWeekBtn.addEventListener("click", () => {
+      const base = /^\d{4}-W\d{2}$/.test(state.selectedWeek) ? state.selectedWeek : currentIsoWeekKey();
+      state.selectedWeek = stepWeekKey(base, 1);
+      state.selectedDayIdx = null;
+      ensureSelectionMatchesView();
+      render();
+    });
+  }
+
+  // Interactive Monday–Sunday schedule bar
+  document.querySelectorAll("[data-sched-day]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const di = Number(btn.dataset.schedDay);
+      if (!/^\d{4}-W\d{2}$/.test(state.selectedWeek)) {
+        state.selectedWeek = currentIsoWeekKey();
+      }
+      state.selectedDayIdx = state.selectedDayIdx === di ? null : di;
+      ensureSelectionMatchesView();
+      render();
+    });
+  });
+  const clearDayBtn = document.getElementById("clear-day-filter-btn");
+  if (clearDayBtn) {
+    clearDayBtn.addEventListener("click", () => {
+      state.selectedDayIdx = null;
+      ensureSelectionMatchesView();
+      render();
+    });
+  }
+
+  // Internal scheduling controls (quick day chips + datetime-local)
+  async function savePostSchedule(scheduledAt, optionalDayName = "") {
+    if (!post) return;
+    const patch = { scheduled_at: scheduledAt, auto_render: false };
+    if (optionalDayName && (!post.day_slot || !post.day_slot.toLowerCase().includes(optionalDayName.toLowerCase()))) {
+      const suffix = post.day_slot && post.day_slot.includes("·") ? post.day_slot.split("·").slice(1).join("·").trim() : (post.pillar || post.post_type);
+      patch.day_slot = `${optionalDayName} · ${suffix}`;
+    }
+    state.busy = true; render();
+    try {
+      const res = await api(`/api/posts/${post.content_id}`, { method: "PATCH", json: patch });
+      replacePostInState(res.post, res.summary);
+      if (res.post.week_key && /^\d{4}-W\d{2}$/.test(res.post.week_key) && state.selectedWeek !== "all") {
+        state.selectedWeek = res.post.week_key;
+      }
+      showToast(scheduledAt ? `Scheduled for ${formatScheduledBadge(res.post)}` : "Cleared schedule date");
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      state.busy = false; render();
+    }
+  }
+  document.querySelectorAll("[data-quick-sched]").forEach(btn => {
+    btn.addEventListener("click", () => savePostSchedule(btn.dataset.quickSched, btn.dataset.quickDayname || ""));
+  });
+  const saveSchedBtn = document.getElementById("save-schedule-btn");
+  if (saveSchedBtn) {
+    saveSchedBtn.addEventListener("click", () => {
+      const inp = document.getElementById("schedule-dt-input");
+      savePostSchedule(inp ? inp.value : "");
+    });
+  }
+  const clearSchedBtn = document.getElementById("clear-schedule-btn");
+  if (clearSchedBtn) {
+    clearSchedBtn.addEventListener("click", () => savePostSchedule(""));
   }
 
   async function uploadToMediaLibrary(file, opts = {}) {
@@ -1575,40 +2071,49 @@ function render() {
     return data.asset;
   }
 
-  const genWeekBtn = document.getElementById("generate-week-btn");
-  if (genWeekBtn) {
-    genWeekBtn.addEventListener("click", async () => {
-      const weekKey = window.prompt("ISO week key to generate (leave blank for current week, e.g. 2027-W01):", "");
-      if (weekKey === null) return;
-      state.busy = true; render();
+  async function triggerGenerateSelectedWeek() {
+    const targetWk = /^\d{4}-W\d{2}$/.test(state.selectedWeek)
+      ? state.selectedWeek
+      : stepWeekKey(currentIsoWeekKey(), 1);
+    const info = weekKeyToDates(targetWk);
+    state.busy = true; render();
+    try {
+      const callGen = async (force) => api("/api/generate/week", {
+        method: "POST",
+        json: { week_key: targetWk, include_story: true, force }
+      });
+      let res;
       try {
-        const callGen = async (force) => api("/api/generate/week", {
-          method: "POST",
-          json: { week_key: weekKey.trim() || undefined, include_story: true, force }
-        });
-        let res;
-        try {
-          res = await callGen(false);
-        } catch (err) {
-          if (err.status === 409 && window.confirm(`${err.message}\n\nGenerate an additional variant for this week without overwriting existing posts?`)) {
-            res = await callGen(true);
-          } else {
-            throw err;
-          }
-        }
-        await loadPosts();
-        if (res.created && res.created.length) {
-          state.selectedId = res.created[0].content_id;
-          state.inspectorTab = "preview";
-        }
-        const cost = res.usage && res.usage.estimated_usd !== undefined ? ` ($${Number(res.usage.estimated_usd).toFixed(4)})` : "";
-        showToast(`Generated ${res.created.length} drafts for ${res.week_key} via ${res.model}${cost}`);
+        res = await callGen(false);
       } catch (err) {
-        showToast(err.message);
-      } finally {
-        state.busy = false; render();
+        const label = info ? info.rangeLabel : targetWk;
+        if (err.status === 409 && window.confirm(`${label} already has generated posts.\n\nGenerate an additional variant without overwriting existing posts?`)) {
+          res = await callGen(true);
+        } else {
+          throw err;
+        }
       }
-    });
+      state.selectedWeek = res.week_key || targetWk;
+      state.selectedDayIdx = null;
+      state.filter = "all";
+      await loadPosts();
+      if (res.created && res.created.length) {
+        state.selectedId = res.created[0].content_id;
+        state.inspectorTab = "preview";
+      }
+      const cost = res.usage && res.usage.estimated_usd !== undefined ? ` ($${Number(res.usage.estimated_usd).toFixed(4)})` : "";
+      const label = info ? info.rangeLabel : res.week_key;
+      showToast(`Generated ${res.created.length} posts for ${label}${cost}`);
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      state.busy = false; render();
+    }
+  }
+
+  for (const gid of ["generate-week-btn", "empty-gen-week-btn"]) {
+    const gbtn = document.getElementById(gid);
+    if (gbtn) gbtn.addEventListener("click", triggerGenerateSelectedWeek);
   }
 
   const libDiscoverForm = document.getElementById("lib-discover-form");
@@ -1677,25 +2182,29 @@ function render() {
       if (!item) return;
       state.busy = true; render();
       try {
-        const res = await api("/api/media/import-url", {
-          method: "POST",
-          json: {
-            url: item.image_url,
-            source_url: item.source_url,
-            source_type: item.source_type,
-            label: item.title,
-            license_note: item.license_note,
-            rights_status: item.rights_status || "review_required",
-            category: item.category || "photo_scene"
-          }
-        });
-        await loadMedia();
+        let filename = item.staged_filename || "";
+        if (!filename) {
+          const res = await api("/api/media/import-url", {
+            method: "POST",
+            json: {
+              url: item.image_url,
+              source_url: item.source_url,
+              source_type: item.source_type,
+              label: item.title,
+              license_note: item.license_note,
+              rights_status: item.rights_status || "review_required",
+              category: item.category || "photo_scene"
+            }
+          });
+          await loadMedia();
+          filename = res.asset.filename;
+        }
         const cur = collectEditedSlides(post.slides);
         const targetIdx = cur.findIndex(s => s.kind === "hud-photo-minimal" || s.kind === "story-short-reminder");
         const idx = targetIdx >= 0 ? targetIdx : 0;
-        if (cur[idx]) cur[idx].img = res.asset.filename;
+        if (cur[idx]) cur[idx].img = filename;
         post.slides = cur;
-        showToast(`Imported to Library & assigned to Slide ${idx + 1} (${res.asset.rights_status}) — click Save & Regenerate`);
+        showToast(`Assigned photo to Slide ${idx + 1} — click Save & Regenerate PNGs`);
       } catch (err) {
         showToast(err.message);
       } finally {
@@ -1893,7 +2402,7 @@ function render() {
       const sidx = Number(btn.dataset.resetFraming);
       const cur = collectEditedSlides(post.slides);
       cur[sidx].imgPosX = 50;
-      cur[sidx].imgPosY = cur[sidx].kind === "hud-photo-minimal" ? 0 : 50;
+      cur[sidx].imgPosY = cur[sidx].kind === "hud-photo-minimal" ? 25 : 50;
       cur[sidx].imgZoom = 1;
       post.slides = cur;
       showToast("Crop & zoom reset — click Save & Regenerate to update PNG");
@@ -2003,6 +2512,7 @@ function render() {
   }
 
   async function createStoryQuick(format, hook, slide, allowRevisit = false, angle = "", daySlot = "") {
+    const activeWk = /^\d{4}-W\d{2}$/.test(state.selectedWeek) ? state.selectedWeek : currentIsoWeekKey();
     state.busy = true; render();
     try {
       const res = await api("/api/posts", {
@@ -2011,6 +2521,7 @@ function render() {
           hook,
           post_type: "story",
           format,
+          week_key: activeWk,
           topic: format === "one_to_watch" ? "One to Watch" : (format === "coach_spotlight" ? "Coach Spotlight" : "Short Reminder"),
           commercial_lens: format === "coach_spotlight" ? "coach" : "craft",
           day_slot: daySlot || (format === "one_to_watch" ? "Tuesday · ONE TO WATCH" : "Thursday · SHORT REMINDER"),
@@ -2022,6 +2533,8 @@ function render() {
           angle
         }
       });
+      state.selectedWeek = activeWk;
+      state.selectedDayIdx = null;
       await loadPosts();
       state.filter = "stories";
       state.selectedId = res.post.content_id;
@@ -2076,6 +2589,7 @@ function render() {
   const newPostBtn = document.getElementById("new-post-btn");
   if (newPostBtn) {
     newPostBtn.addEventListener("click", async () => {
+      const activeWk = /^\d{4}-W\d{2}$/.test(state.selectedWeek) ? state.selectedWeek : currentIsoWeekKey();
       state.busy = true; render();
       try {
         const res = await api("/api/posts", {
@@ -2084,6 +2598,7 @@ function render() {
             hook: "New Coach Workspace Post",
             post_type: "single",
             format: "product_walkthrough",
+            week_key: activeWk,
             commercial_lens: "coach",
             day_slot: "Friday · Product Showcase / Real Proof",
             caption: "Built for combat coaches managing 5–20+ fighters.\n\nExplore → unlxck.com/coaches",
@@ -2091,6 +2606,9 @@ function render() {
             render_now: true
           }
         });
+        state.selectedWeek = activeWk;
+        state.selectedDayIdx = null;
+        state.filter = "all";
         await loadPosts();
         state.selectedId = res.post.content_id;
         state.inspectorTab = "edit";
@@ -2105,7 +2623,12 @@ function render() {
   }
 
   document.querySelectorAll("[data-filter]").forEach(btn => {
-    btn.addEventListener("click", () => { state.filter = btn.dataset.filter; render(); });
+    btn.addEventListener("click", () => {
+      state.selectedDayIdx = null;
+      state.filter = btn.dataset.filter;
+      ensureSelectionMatchesView();
+      render();
+    });
   });
 
   document.querySelectorAll("[data-select-id]").forEach(tile => {

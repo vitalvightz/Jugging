@@ -213,8 +213,17 @@ def _render_inner_4x5(slide: dict[str, Any], uploads_dir: Path | None = None) ->
 
     # 1. T1: HUD Action Photography Frame
     if kind == "hud-photo-minimal":
-        img_uri = _file_uri(resolve_asset_file(str(slide.get("img") or "ringside.webp"), uploads_dir))
-        framing = _img_framing_style(slide, default_x=50.0, default_y=0.0)
+        raw_img = str(slide.get("img") or "").strip()
+        use_obsidian = (not raw_img) or raw_img.lower() == "obsidian"
+        if use_obsidian:
+            bg_layer = """
+              <div style="position:absolute;inset:0;background:#07080A;background-image:radial-gradient(ellipse 85% 55% at 50% 28%, rgba(224,53,79,0.22), transparent 68%), radial-gradient(circle at 80% 85%, rgba(255,255,255,0.06), transparent 55%);"></div>
+              <div class="bg-grid-hud" style="position:absolute;inset:0;opacity:0.45;"></div>
+            """
+        else:
+            img_uri = _file_uri(resolve_asset_file(raw_img, uploads_dir))
+            framing = _img_framing_style(slide, default_x=50.0, default_y=25.0)
+            bg_layer = f'<img src="{img_uri}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;{framing}" />'
         kicker = _esc(slide.get("kicker") or "UNLXCK")
         headline = _esc(slide.get("headline") or "")
         metric_left = _esc(slide.get("metricLeft") or "UNLXCK")
@@ -231,7 +240,7 @@ def _render_inner_4x5(slide: dict[str, Any], uploads_dir: Path | None = None) ->
         return (
             f"""
             <div style="position:relative;width:1080px;height:1350px;background:#090A0C;overflow:hidden;">
-              <img src="{img_uri}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;{framing}" />
+              {bg_layer}
               <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(9,10,12,0.96) 0%, rgba(9,10,12,0.18) 52%, rgba(9,10,12,0.48) 100%);"></div>
               <div style="position:absolute;top:28px;left:28px;width:30px;height:30px;border-top:3px solid rgba(224,53,79,0.92);border-left:3px solid rgba(224,53,79,0.92);"></div>
               <div style="position:absolute;top:28px;right:28px;width:30px;height:30px;border-top:3px solid rgba(255,255,255,0.32);border-right:3px solid rgba(255,255,255,0.32);"></div>
@@ -632,9 +641,16 @@ def build_story_html(slide: dict[str, Any], uploads_dir: Path | None = None) -> 
 """
 
     # 2. SHORT REMINDER — redesigned in UNLXCK's Corner Telemetry brand aesthetic
-    bg_img = str(slide.get("img") or "ringside.webp").strip()
-    img_uri = _file_uri(resolve_asset_file(bg_img, uploads_dir))
-    framing = _img_framing_style(slide, default_x=50.0, default_y=50.0)
+    bg_img = str(slide.get("img") or "").strip()
+    use_obsidian = (not bg_img) or bg_img.lower() == "obsidian"
+    if use_obsidian:
+        bg_layer = """
+          <div style="position:absolute;inset:0;background:#060709;background-image:radial-gradient(ellipse 80% 50% at 50% 35%, rgba(224,53,79,0.20) 0%, transparent 68%), radial-gradient(circle at 20% 85%, rgba(255,255,255,0.05) 0%, transparent 55%);"></div>
+        """
+    else:
+        img_uri = _file_uri(resolve_asset_file(bg_img, uploads_dir))
+        framing = _img_framing_style(slide, default_x=50.0, default_y=50.0)
+        bg_layer = f'<img src="{img_uri}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;{framing}filter:contrast(1.08) saturate(0.82) brightness(0.72);" />'
     heading = _esc(slide.get("kicker") or "SHORT REMINDER")
     opening = _esc(slide.get("headline") or "").replace("\n", "<br />")
     body = _esc(slide.get("body") or slide.get("sub") or "").replace("\n", "<br />")
@@ -646,8 +662,8 @@ def build_story_html(slide: dict[str, Any], uploads_dir: Path | None = None) -> 
   <style>{_base_css()}</style>
 </head>
 <body style="width:1080px;height:1920px;background:#050506;position:relative;overflow:hidden;">
-  <!-- Cinematic combat photography backdrop -->
-  <img src="{img_uri}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;{framing}filter:contrast(1.08) saturate(0.82) brightness(0.72);" />
+  <!-- Cinematic combat photography or obsidian studio backdrop -->
+  {bg_layer}
   <div style="position:absolute;inset:0;background:radial-gradient(ellipse 85% 60% at 50% 48%, rgba(5,5,6,0.22) 0%, rgba(5,5,6,0.78) 72%, rgba(5,5,6,0.95) 100%);"></div>
   <div style="position:absolute;inset:0;background:linear-gradient(to bottom, rgba(5,5,6,0.88) 0%, rgba(5,5,6,0.28) 26%, rgba(5,5,6,0.48) 62%, rgba(5,5,6,0.95) 100%);"></div>
   <div class="bg-grid-hud" style="position:absolute;inset:0;opacity:0.20;"></div>

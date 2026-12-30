@@ -189,6 +189,7 @@ MIGRATION_COLUMNS: tuple[tuple[str, str], ...] = (
     ("media_request", "TEXT NOT NULL DEFAULT ''"),
     ("research_sources", "TEXT NOT NULL DEFAULT ''"),
     ("media_candidates", "TEXT NOT NULL DEFAULT '[]'"),
+    ("scheduled_at", "TEXT NOT NULL DEFAULT ''"),
 )
 
 
@@ -282,7 +283,7 @@ class ContentStore:
                     slides = [
                         {
                             "kind": "hud-photo-minimal",
-                            "img": "ringside.webp",
+                            "img": "obsidian",
                             "kicker": str(raw.get("format") or "UNLXCK").upper(),
                             "headline": str(raw.get("hook") or raw.get("script") or cid),
                             "metricLeft": "UNLXCK",
@@ -330,6 +331,7 @@ class ContentStore:
                     json.dumps(raw.get("media_candidates") or [], ensure_ascii=False)
                     if isinstance(raw.get("media_candidates"), list)
                     else str(raw.get("media_candidates") or "[]"),
+                    str(raw.get("scheduled_at") or ""),
                     now,
                     now,
                 )
@@ -342,8 +344,8 @@ class ContentStore:
                         poll_question, poll_options_json,
                         topic, angle, revisit_of, similarity_override,
                         week_key, objective, media_request, research_sources, media_candidates,
-                        created_at, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        scheduled_at, created_at, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(content_id) DO UPDATE SET
                         grid_order=excluded.grid_order,
                         pinned=excluded.pinned,
@@ -370,6 +372,7 @@ class ContentStore:
                         media_request=excluded.media_request,
                         research_sources=excluded.research_sources,
                         media_candidates=excluded.media_candidates,
+                        scheduled_at=excluded.scheduled_at,
                         updated_at=excluded.updated_at
                     """,
                     params,
@@ -414,6 +417,17 @@ class ContentStore:
             if not current:
                 raise KeyError(f"Unknown content_id: {content_id}")
 
+            patch = dict(patch)
+            if "scheduled_at" in patch and patch["scheduled_at"] and "week_key" not in patch:
+                sched_str = str(patch["scheduled_at"]).strip()
+                if len(sched_str) >= 10:
+                    try:
+                        d_obj = dt.date.fromisoformat(sched_str[:10])
+                        iso = d_obj.isocalendar()
+                        patch["week_key"] = f"{iso.year}-W{iso.week:02d}"
+                    except ValueError:
+                        pass
+
             fields: list[str] = []
             values: list[Any] = []
 
@@ -438,6 +452,7 @@ class ContentStore:
                 "objective",
                 "media_request",
                 "research_sources",
+                "scheduled_at",
             )
             for col in text_cols:
                 if col in patch and patch[col] is not None:
@@ -795,16 +810,16 @@ class ContentStore:
             {
                 "asset_id": "MED-BG-RINGSIDE",
                 "filename": "ringside.webp",
-                "label": "Empty Ringside (Red Light · Crop Right)",
+                "label": "[RETIRED AUTO] Empty Ringside (Legacy)",
                 "category": "photo_scene",
-                "tags": "boxing,ring,red,dark,empty,taper,moody",
+                "tags": "boxing,ring,legacy,retired",
                 "source_type": "first_party",
-                "license_note": "No human subject. Note: wide 16:9 — use X=88% in 4:5 portrait.",
-                "rights_status": "verified",
+                "license_note": "Retired from automatic selection per founder direction. Available only for historical posts.",
+                "rights_status": "retired",
                 "has_human": False,
                 "consent_verified": True,
                 "orientation": "landscape",
-                "is_active": True,
+                "is_active": False,
             },
             # Verified UNLXCK Coach Workspace UI screenshots
             {"asset_id": "MED-UI-C-ALERTS", "filename": "coach-tour/alerts.webp", "label": "Coach UI — Alerts & Triage", "category": "ui_coach", "tags": "coach,alerts,triage,overview,roster", "source_type": "first_party", "license_note": "Live UNLXCK sample UI.", "rights_status": "verified", "has_human": False, "consent_verified": True, "orientation": "portrait_9_16", "is_active": True},
@@ -818,7 +833,7 @@ class ContentStore:
             # Verified UNLXCK Fighter UI screenshots
             {"asset_id": "MED-UI-F-CAMP", "filename": "tour/camp.webp", "label": "Fighter UI — Camp Block & Safety Priority", "category": "ui_fighter", "tags": "fighter,camp,week,baseline,safety", "source_type": "first_party", "license_note": "Live UNLXCK sample UI.", "rights_status": "verified", "has_human": False, "consent_verified": True, "orientation": "portrait_9_16", "is_active": True},
             {"asset_id": "MED-UI-F-INJURY", "filename": "tour/injury.webp", "label": "Fighter UI — Injury Body Map (Right Hip)", "category": "ui_fighter", "tags": "fighter,injury,hip,knock,body,recovery", "source_type": "first_party", "license_note": "Live UNLXCK sample UI.", "rights_status": "verified", "has_human": False, "consent_verified": True, "orientation": "portrait_9_16", "is_active": True},
-            {"asset_id": "MED-UI-F-IQ", "filename": "tour/iq.webp", "label": "Fighter UI — UNLXCK / IQ", "category": "ui_fighter", "tags": "fighter,iq,quiz,fatigue", "source_type": "first_party", "license_note": "Live UNLXCK sample UI.", "rights_status": "verified", "has_human": False, "consent_verified": True, "orientation": "portrait_9_16", "is_active": True},
+            {"asset_id": "MED-UI-F-IQ", "filename": "tour/iq.webp", "label": "[IN-APP EXCLUSIVE] Fighter UI — UNLXCK / IQ", "category": "ui_fighter", "tags": "fighter,iq,in_app_exclusive,retired", "source_type": "first_party", "license_note": "UNLXCK IQ is an exclusive in-app feature — retired from social generation.", "rights_status": "retired", "has_human": False, "consent_verified": True, "orientation": "portrait_9_16", "is_active": False},
             {"asset_id": "MED-UI-F-ROUNDS", "filename": "tour/rounds.webp", "label": "Fighter UI — Round Timer", "category": "ui_fighter", "tags": "fighter,rounds,timer,taper", "source_type": "first_party", "license_note": "Live UNLXCK sample UI.", "rights_status": "verified", "has_human": False, "consent_verified": True, "orientation": "portrait_9_16", "is_active": True},
             {"asset_id": "MED-UI-F-SETS", "filename": "tour/sets.webp", "label": "Fighter UI — Live Rest Timer & Set Logger", "category": "ui_fighter", "tags": "fighter,sets,rest,timer,rpe,squat,sc", "source_type": "first_party", "license_note": "Live UNLXCK sample UI.", "rights_status": "verified", "has_human": False, "consent_verified": True, "orientation": "portrait_9_16", "is_active": True},
             {"asset_id": "MED-UI-F-SPARRING", "filename": "tour/sparring.webp", "label": "Fighter UI — 15s Sparring Log", "category": "ui_fighter", "tags": "fighter,sparring,log,cue,head_contact", "source_type": "first_party", "license_note": "Live UNLXCK sample UI.", "rights_status": "verified", "has_human": False, "consent_verified": True, "orientation": "portrait_9_16", "is_active": True},
@@ -840,6 +855,12 @@ class ContentStore:
             if item["asset_id"] not in existing_ids:
                 self.upsert_media(item)
                 added += 1
+        with self._lock:
+            self._conn.execute(
+                "UPDATE media_assets SET is_active = 0, rights_status = 'retired' "
+                "WHERE asset_id IN ('MED-BG-RINGSIDE', 'MED-UI-F-IQ') AND is_active = 1"
+            )
+            self._conn.commit()
         return added
 
     def has_week_posts(self, week_key: str) -> list[str]:
