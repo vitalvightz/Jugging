@@ -168,6 +168,25 @@ def test_end_to_end_three_posts_and_dashboard_api(tmp_path: Path) -> None:
             assert r.status == 206
             assert r.read() == fake_mp4_bytes[:24]
 
+        # Verify direct ?download=1 returns Content-Disposition attachment with exact raw bytes
+        dl_req = urllib.request.Request(
+            f"{base}/api/posts/UNLXCK-002/asset/UNLXCK-002.mp4?download=1",
+            method="GET",
+        )
+        with opener.open(dl_req) as r:
+            assert r.status == 200
+            assert "attachment" in (r.headers.get("Content-Disposition") or "")
+            assert r.read() == fake_mp4_bytes
+
+        dl_png_req = urllib.request.Request(
+            f"{base}/api/posts/UNLXCK-002/asset/reel_cover.png?download=1",
+            method="GET",
+        )
+        with opener.open(dl_png_req) as r:
+            assert r.status == 200
+            assert "attachment" in (r.headers.get("Content-Disposition") or "")
+            assert r.read().startswith(b"\x89PNG\r\n\x1a\n")
+
         # 7. Approve UNLXCK-001 & UNLXCK-002, Reject then Re-approve UNLXCK-003, Download ZIP
         for cid, st in (("UNLXCK-001", "approved"), ("UNLXCK-002", "published"), ("UNLXCK-003", "rejected")):
             st_req = urllib.request.Request(

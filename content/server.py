@@ -172,9 +172,12 @@ class ContentRequestHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def _serve_file_with_range(self, file_path: Path, content_type: str) -> None:
+    def _serve_file_with_range(
+        self, file_path: Path, content_type: str, download_filename: str | None = None
+    ) -> None:
         size = file_path.stat().st_size
-        range_hdr = self.headers.get("Range")
+        disp = f'attachment; filename="{download_filename}"' if download_filename else None
+        range_hdr = None if download_filename else self.headers.get("Range")
         if range_hdr and range_hdr.startswith("bytes="):
             m = re.match(r"bytes=(\d*)-(\d*)", range_hdr)
             if m:
@@ -206,6 +209,8 @@ class ContentRequestHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", content_type)
         self.send_header("Accept-Ranges", "bytes")
         self.send_header("Content-Length", str(size))
+        if disp:
+            self.send_header("Content-Disposition", disp)
         self.end_headers()
         with open(file_path, "rb") as f:
             while chunk := f.read(65536):
@@ -354,7 +359,10 @@ class ContentRequestHandler(BaseHTTPRequestHandler):
 
         m_asset = re.match(r"^/api/posts/([A-Za-z0-9_-]{1,64})/asset/([A-Za-z0-9._-]{1,120})$", path)
         if m_asset:
+            from urllib.parse import parse_qs
+
             cid, fname = m_asset.group(1), m_asset.group(2)
+            want_download = parse_qs(parsed.query).get("download", ["0"])[0] == "1"
             post = self.server.store.get_post(cid)
             if not post:
                 self._send_json(HTTPStatus.NOT_FOUND, {"error": "Post not found."})
@@ -366,7 +374,8 @@ class ContentRequestHandler(BaseHTTPRequestHandler):
                 vpath = (self.server.data_dir / "reels" / fname).resolve()
                 if vpath.is_relative_to((self.server.data_dir / "reels").resolve()) and vpath.is_file():
                     ctype = mimetypes.guess_type(vpath.name)[0] or "video/mp4"
-                    self._serve_file_with_range(vpath, ctype)
+                    dl_name = f"{cid}{vpath.suffix}" if want_download else None
+                    self._serve_file_with_range(vpath, ctype, download_filename=dl_name)
                     return
 
             pkg_dir = (self.server.data_dir / "packages" / cid).resolve()
@@ -375,7 +384,8 @@ class ContentRequestHandler(BaseHTTPRequestHandler):
                 self._send_json(HTTPStatus.NOT_FOUND, {"error": "Asset not found."})
                 return
             ctype = mimetypes.guess_type(fpath.name)[0] or "application/octet-stream"
-            self._serve_file_with_range(fpath, ctype)
+            dl_name = f"{cid}-{fpath.name}" if want_download else None
+            self._serve_file_with_range(fpath, ctype, download_filename=dl_name)
             return
 
         self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found."})

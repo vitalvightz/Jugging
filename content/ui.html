@@ -824,15 +824,45 @@ function renderInspectorBody(post) {
 
         ${mediaHtml}
 
-        <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
-          <button type="button" id="regen-btn" class="btn" ${state.busy ? "disabled" : ""}>${state.busy ? "Rendering…" : "↻ Regenerate"}</button>
-          <a href="/api/posts/${encodeURIComponent(post.content_id)}/download.zip" class="btn btn-primary" style="text-decoration:none;">⬇ Download ZIP</a>
-          <label class="btn" style="margin:0;cursor:pointer;">
-            ${post.reel_video_file ? "Replace Reel .mp4" : "+ Attach Reel .mp4"}
-            <input id="upload-reel-input" type="file" accept="video/mp4,video/quicktime" style="display:none;" />
-          </label>
-        </div>
-        ${post.reel_sha256 ? `<div class="mono" style="text-align:center;color:var(--muted);font-size:10px;">Raw MP4 SHA-256: ${esc(post.reel_sha256.slice(0, 16))}… (unchanged bytes)</div>` : ""}
+        ${(() => {
+          const cidEnc = encodeURIComponent(post.content_id);
+          const slideUrl = hasRender && curSlideFile ? `/api/posts/${cidEnc}/asset/${encodeURIComponent(curSlideFile)}?download=1&v=${state.cacheBust}` : "";
+          const coverUrl = post.has_reel_cover ? `/api/posts/${cidEnc}/asset/reel_cover.png?download=1&v=${state.cacheBust}` : "";
+          const mp4Url = post.reel_video_file ? `/api/posts/${cidEnc}/asset/${encodeURIComponent(post.reel_video_file)}?download=1&v=${state.cacheBust}` : "";
+
+          let primaryBtn = "";
+          if (state.previewMode === "video" && mp4Url) {
+            primaryBtn = `<a href="${mp4Url}" download class="btn btn-primary" style="text-decoration:none;flex:1 1 180px;">⬇ Save Raw .mp4</a>`;
+          } else if (state.previewMode === "cover" && coverUrl) {
+            primaryBtn = `<a href="${coverUrl}" download class="btn btn-primary" style="text-decoration:none;flex:1 1 180px;">⬇ Save Cover PNG (1080×1920)</a>`;
+          } else if (slideUrl) {
+            const dimLabel = isStory ? "1080×1920" : "1080×1350";
+            const sLabel = isCarousel ? `Slide ${state.slideIdx + 1} PNG` : (isStory ? "Story PNG" : "PNG");
+            primaryBtn = `<a href="${slideUrl}" download class="btn btn-primary" style="text-decoration:none;flex:1 1 180px;">⬇ Save ${sLabel} (${dimLabel})</a>`;
+          }
+          const resNote = state.previewMode === "video" && mp4Url
+            ? "Original raw .mp4 bytes · no re-compression"
+            : (isStory || state.previewMode === "cover" ? "Full-res lossless 1080×1920 PNG" : "Full-res lossless 1080×1350 PNG");
+
+          return `
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${primaryBtn ? `<div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">${primaryBtn}</div>` : ""}
+              <div style="display:flex;justify-content:center;gap:7px;flex-wrap:wrap;">
+                ${mp4Url && state.previewMode !== "video" ? `<a href="${mp4Url}" download class="btn" style="text-decoration:none;">⬇ Raw .mp4</a>` : ""}
+                ${coverUrl && state.previewMode !== "cover" ? `<a href="${coverUrl}" download class="btn" style="text-decoration:none;">⬇ Cover PNG</a>` : ""}
+                <a href="/api/posts/${cidEnc}/download.zip" class="btn" style="text-decoration:none;">⬇ All (.zip)</a>
+                <button type="button" id="regen-btn" class="btn" ${state.busy ? "disabled" : ""}>${state.busy ? "Rendering…" : "↻ Regenerate"}</button>
+                <label class="btn" style="margin:0;cursor:pointer;">
+                  ${post.reel_video_file ? "Replace .mp4" : "+ Attach .mp4"}
+                  <input id="upload-reel-input" type="file" accept="video/mp4,video/quicktime" style="display:none;" />
+                </label>
+              </div>
+              <div class="mono" style="text-align:center;color:var(--muted);font-size:10px;">
+                ${resNote}${post.reel_sha256 ? ` · SHA-256 ${esc(post.reel_sha256.slice(0, 12))}…` : ""}
+              </div>
+            </div>
+          `;
+        })()}
       </div>
 
       <div style="display:flex;flex-direction:column;gap:12px;min-width:0;">
