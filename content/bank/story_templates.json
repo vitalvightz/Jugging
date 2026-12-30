@@ -1,0 +1,58 @@
+[
+  {
+    "content_id": "STORY-OTW-001",
+    "grid_order": 901,
+    "pinned": false,
+    "format": "one_to_watch",
+    "post_type": "story",
+    "day_slot": "Story · Reusable Template",
+    "pillar": "One to Watch",
+    "topic": "One to Watch",
+    "commercial_lens": "craft",
+    "icp_value": "Spotlight promising fighters using the fixed static black UNLXCK template.",
+    "target_audience": "Fighters & Coaches",
+    "hook": "One to Watch — Reusable Template",
+    "status": "draft",
+    "caption": "",
+    "script": "",
+    "poll_question": "",
+    "poll_options": [],
+    "slides": [
+      {
+        "kind": "story-one-to-watch",
+        "img": "",
+        "handle": "@username",
+        "kicker": "UNLXCK YOUR POTENTIAL",
+        "headline": "ONE TO WATCH"
+      }
+    ]
+  },
+  {
+    "content_id": "STORY-REM-001",
+    "grid_order": 902,
+    "pinned": false,
+    "format": "short_reminder",
+    "post_type": "story",
+    "day_slot": "Story · Short Reminder",
+    "pillar": "Short Reminder",
+    "topic": "Short Reminder",
+    "commercial_lens": "craft",
+    "icp_value": "Meaningful analogy-led mindset reminder kept strictly on Stories (not the coach-focused 4:5 feed).",
+    "target_audience": "Fighters & Coaches",
+    "hook": "Sacrificing comfort today is like planting a tree.",
+    "status": "ready_for_review",
+    "caption": "",
+    "script": "",
+    "poll_question": "",
+    "poll_options": [],
+    "slides": [
+      {
+        "kind": "story-short-reminder",
+        "img": "media/coach_corner.webp",
+        "kicker": "SHORT REMINDER",
+        "headline": "Sacrificing comfort today is like planting a tree.",
+        "body": "You won’t see the shade immediately, but one day it’ll be there, protecting you when you need it most."
+      }
+    ]
+  }
+]

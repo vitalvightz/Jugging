@@ -1385,6 +1385,7 @@ function render() {
           caption: "",
           slides: [slide],
           render_now: true,
+          sync_render: true,
           allow_revisit,
           angle
         }
@@ -1611,6 +1612,9 @@ function render() {
         const idx = Number(sel.dataset.sKind);
         cur[idx] = makeDefaultSlide(sel.value);
         post.slides = cur;
+        if (sel.value.startsWith("story-")) {
+          post.post_type = "story";
+        }
         render();
       });
     });

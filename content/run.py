@@ -29,6 +29,7 @@ from content.server import ContentHTTPServer, enrich_post_assets
 from content.templates import CONTENT_DIR
 
 DEFAULT_BANK = CONTENT_DIR / "bank" / "approved_18_posts.json"
+STORY_BANK = CONTENT_DIR / "bank" / "story_templates.json"
 
 
 def _resolve_data_dir(arg_dir: str | None) -> Path:
@@ -172,6 +173,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.cmd == "serve":
             if not args.no_seed and store.summary_counts()["total"] == 0 and DEFAULT_BANK.is_file():
                 store.seed_from_json(DEFAULT_BANK)
+            if not args.no_seed and STORY_BANK.is_file():
+                store.seed_from_json(STORY_BANK, overwrite=False)
             auth = DashboardAuth()
             auto_render = not args.no_auto_render
             httpd = ContentHTTPServer(

@@ -132,11 +132,12 @@ def render_post_package(
 
     slide_files: list[str] = []
     slides = post.get("slides") or []
-    is_story = post.get("post_type") == "story"
+    post_is_story = post.get("post_type") == "story"
     for idx, slide in enumerate(slides, start=1):
         fname = f"slide_{idx:02d}.png"
         out_png = pkg_dir / fname
-        if is_story:
+        slide_is_story = post_is_story or str(slide.get("kind") or "").startswith("story-")
+        if slide_is_story:
             html_doc = build_story_html(slide, uploads_dir=uploads_dir)
             render_html_to_png(html_doc, out_png, width=1080, height=1920, chrome_bin=binary)
         else:
