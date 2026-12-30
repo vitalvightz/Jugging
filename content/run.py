@@ -55,6 +55,15 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("sync-notion", help="Sync strategic Notion docs into SQLite (read-only)")
 
+    p_gen = sub.add_parser("generate-week", help="Generate next week's content slate into ready_for_review")
+    p_gen.add_argument("--week", default=None, help="ISO week key e.g. 2027-W01 (default: current week)")
+    p_gen.add_argument("--model", default=None, help="Override LLM model ID")
+    p_gen.add_argument("--force", action="store_true", help="Allow generating another variant for an existing week")
+    p_gen.add_argument("--no-story", action="store_true", help="Skip companion Story draft")
+
+    p_bake = sub.add_parser("bakeoff", help="Run multi-model comparison and print actual token costs")
+    p_bake.add_argument("--models", default="", help="Comma-separated model IDs to compare")
+
     p_import = sub.add_parser("import-bank", help="Import external JSON content bank")
     p_import.add_argument("json_path")
     p_import.add_argument("--overwrite", action="store_true")
@@ -109,6 +118,34 @@ def main(argv: list[str] | None = None) -> int:
             for err in res["errors"]:
                 print(f"Error syncing {err['doc_key']}: {err['error']}", file=sys.stderr)
             return 0 if not res["errors"] else 1
+
+        if args.cmd == "generate-week":
+            from content.generator import generate_week
+
+            res = generate_week(
+                store,
+                week_key=args.week,
+                model=args.model,
+                include_story=not args.no_story,
+                force=args.force,
+            )
+            u = res["usage"]
+            print(
+                f"Generated {len(res['created'])} posts for {res['week_key']} via {res['model']} "
+                f"(in={u['input_tokens']} out={u['output_tokens']} est=${u['estimated_usd']:.4f})"
+            )
+            for p in res["created"]:
+                print(f"  - {p['content_id']} [{p['day_slot']}] {p['hook']}")
+            return 0
+
+        if args.cmd == "bakeoff":
+            import json
+            from content.generator import run_model_bakeoff
+
+            models = [m.strip() for m in args.models.split(",") if m.strip()] or None
+            res = run_model_bakeoff(store, models=models)
+            print(json.dumps(res, indent=2, ensure_ascii=False))
+            return 0
 
         if args.cmd == "status":
             if store.summary_counts()["total"] == 0 and DEFAULT_BANK.is_file():

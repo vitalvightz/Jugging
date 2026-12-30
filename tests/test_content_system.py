@@ -301,9 +301,9 @@ def test_auto_render_queue_notion_sync_and_content_history(tmp_path: Path) -> No
     original_hook = store.get_post("UNLXCK-001")["hook"]
 
     sync_res = sync_strategy_from_notion(store, notion=_FakeNotionClient())
-    assert sync_res["count"] == 4
+    assert sync_res["count"] == 5
     assert sync_res["errors"] == []
-    assert len(store.list_strategy_docs()) == 4
+    assert len(store.list_strategy_docs()) == 5
     approved_after = store.get_post("UNLXCK-001")
     assert approved_after["status"] == "approved"
     assert approved_after["hook"] == original_hook
@@ -357,10 +357,10 @@ def test_auto_render_queue_notion_sync_and_content_history(tmp_path: Path) -> No
         with opener.open(login_req) as r:
             csrf = json.loads(r.read())["csrf_token"]
 
-        # Strategy endpoints
+        # Strategy endpoints (now includes Expertise Content = 5 pages)
         with opener.open(f"{base}/api/strategy") as r:
             docs = json.loads(r.read())["docs"]
-            assert len(docs) == 4
+            assert len(docs) == 5
 
         sync_req = urllib.request.Request(
             f"{base}/api/strategy/sync",
@@ -370,7 +370,7 @@ def test_auto_render_queue_notion_sync_and_content_history(tmp_path: Path) -> No
         )
         with opener.open(sync_req) as r:
             s_data = json.loads(r.read())
-            assert s_data["count"] == 4
+            assert s_data["count"] == 5
 
         # Content history endpoint
         with opener.open(f"{base}/api/history") as r:
@@ -622,4 +622,148 @@ def test_media_library_upload_framing_and_poc_seed(tmp_path: Path) -> None:
         server.server_close()
         thread.join(timeout=5)
         store.close()
+
+
+def test_weekly_generator_granular_regen_nested_notion_and_render(tmp_path: Path) -> None:
+    """Verify nested Notion tables, weekly generator guardrails, duplicate-week lock, granular regen, and real PNG render."""
+    from content.generator import generate_week, regenerate_part, run_model_bakeoff
+    from content.notion_sync import _blocks_to_markdown
+
+    # 1. Nested Notion toggle + table renders cleanly to Markdown
+    blocks = [
+        {
+            "type": "toggle",
+            "toggle": {"rich_text": [{"plain_text": "Weekly Plan"}]},
+            "_children": [
+                {
+                    "type": "table",
+                    "table": {"has_column_header": True},
+                    "_children": [
+                        {"type": "table_row", "table_row": {"cells": [[{"plain_text": "Day"}], [{"plain_text": "Feed"}]]}},
+                        {"type": "table_row", "table_row": {"cells": [[{"plain_text": "Mon"}], [{"plain_text": "Corner Debate"}]]}},
+                    ],
+                }
+            ],
+        }
+    ]
+    md = _blocks_to_markdown(blocks)
+    assert "### Weekly Plan" in md
+    assert "| Day | Feed |" in md
+    assert "| Mon | Corner Debate |" in md
+
+    data_dir = tmp_path / "data"
+    store = ContentStore(data_dir / "content.db")
+    store.seed_default_media()
+
+    def fake_llm(**kwargs):
+        up = json.loads(kwargs["user_prompt"])
+        if up.get("target") == "caption":
+            return {
+                "text": json.dumps({"caption": "Updated granular caption — zero clichés."}),
+                "input_tokens": 500,
+                "output_tokens": 80,
+                "estimated_usd": 0.0036,
+            }
+        if up.get("target") == "slide":
+            return {
+                "text": json.dumps(
+                    {
+                        "slide": {
+                            "kind": "ab-poll-lab",
+                            "kicker": "TRANSLATION // 01/02",
+                            "headline": "I'LL JUST GO LIGHT TODAY.",
+                            "labelA": "FIGHTER SAYS",
+                            "optionA": "TECHNICAL ROUNDS",
+                            "labelB": "COACH HEARS",
+                            "optionB": "FULL WAR BY ROUND TWO",
+                            "footer": "COACHES — DROP YOUR LINE BELOW",
+                        }
+                    }
+                ),
+                "input_tokens": 600,
+                "output_tokens": 120,
+                "estimated_usd": 0.0048,
+            }
+        return {
+            "text": json.dumps(
+                {
+                    "posts": [
+                        {
+                            "day_slot": "Monday · Gym Culture",
+                            "pillar": "Gym Culture",
+                            "objective": "community_reach",
+                            "commercial_lens": "hybrid",
+                            "post_type": "carousel",
+                            "topic": "fighter translator",
+                            "angle": "things fighters say vs what coaches hear",
+                            "hook": "Things Fighters Say vs What Coaches Hear",
+                            "caption": "Every gym has the same three lines on repeat.",
+                            "media_request": "Dark candid gym corner photo (no AI humans).",
+                            "slides": [
+                                {
+                                    "kind": "hud-photo-minimal",
+                                    "img": "media/coach_corner.webp",  # retired AI -> MUST be replaced automatically!
+                                    "kicker": "GYM CULTURE // 01/02",
+                                    "headline": "FIGHTER VS COACH TRANSLATOR",
+                                    "metricLeft": "GYM REALITY",
+                                    "metricRight": "SWIPE →",
+                                },
+                                {
+                                    "kind": "tactical-diagram",
+                                    "kicker": "SIGNAL CHECK // 02/02",
+                                    "headline": "ONE PLAN. TWO REALITIES.",
+                                    "sub": "Illustrative qualitative load comparison.",
+                                    "bars": [
+                                        {"label": "FIGHTER A LOAD", "pct": 85, "valueLabel": "85%", "color": "#E0354F"},
+                                    ],
+                                },
+                            ],
+                        }
+                    ]
+                }
+            ),
+            "input_tokens": 1800,
+            "output_tokens": 450,
+            "estimated_usd": 0.0162,
+        }
+
+    try:
+        # 2. Generate week with guardrails
+        gen = generate_week(store, week_key="2027-W01", llm_caller=fake_llm)
+        assert len(gen["created"]) == 1
+        p0 = gen["created"][0]
+        assert p0["week_key"] == "2027-W01"
+        # Retired AI human image was automatically replaced with safe non-human ringside.webp
+        assert p0["slides"][0]["img"] == "ringside.webp"
+        # Fake "%" valueLabel was automatically replaced with qualitative label
+        assert "%" not in str(p0["slides"][1]["bars"][0]["valueLabel"])
+        assert p0["slides"][1]["bars"][0]["valueLabel"] == "HIGH"
+        assert len(store.list_generation_logs()) == 1
+
+        # 3. Duplicate weekly generation is blocked unless force=True
+        with pytest.raises(ValueError, match="already has generated posts"):
+            generate_week(store, week_key="2027-W01", llm_caller=fake_llm)
+
+        # 4. Granular regeneration updates ONLY caption, then ONLY slide 0
+        rc = regenerate_part(store, p0["content_id"], target="caption", llm_caller=fake_llm)
+        assert rc["post"]["caption"] == "Updated granular caption — zero clichés."
+        assert rc["post"]["hook"] == p0["hook"]
+
+        rs = regenerate_part(store, p0["content_id"], target="slide", slide_idx=0, llm_caller=fake_llm)
+        assert rs["post"]["slides"][0]["labelA"] == "FIGHTER SAYS"
+        assert rs["post"]["slides"][1]["kind"] == "tactical-diagram"
+
+        # 5. Real Chromium render of the generated & granularly edited carousel
+        manifest = render_post_package(rs["post"], data_dir)
+        assert manifest["slides"] == ["slide_01.png", "slide_02.png"]
+        assert png_dimensions(data_dir / "packages" / p0["content_id"] / "slide_01.png") == (1080, 1350)
+        assert png_dimensions(data_dir / "packages" / p0["content_id"] / "slide_02.png") == (1080, 1350)
+
+        # 6. Multi-model bakeoff logs each candidate cleanly
+        bo = run_model_bakeoff(store, models=["claude-opus-5-6", "gpt-6.3-astra"], llm_caller=fake_llm)
+        assert len(bo["results"]) == 2
+        assert all(r["ok"] for r in bo["results"])
+    finally:
+        store.close()
+
 

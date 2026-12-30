@@ -159,6 +159,21 @@ CREATE TABLE IF NOT EXISTS media_assets (
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS generation_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_type TEXT NOT NULL,
+    week_key TEXT NOT NULL DEFAULT '',
+    provider TEXT NOT NULL DEFAULT '',
+    model TEXT NOT NULL DEFAULT '',
+    input_tokens INTEGER NOT NULL DEFAULT 0,
+    output_tokens INTEGER NOT NULL DEFAULT 0,
+    search_queries INTEGER NOT NULL DEFAULT 0,
+    estimated_usd REAL NOT NULL DEFAULT 0.0,
+    status TEXT NOT NULL DEFAULT 'ok',
+    detail TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
 """
 
 MIGRATION_COLUMNS: tuple[tuple[str, str], ...] = (
@@ -169,6 +184,10 @@ MIGRATION_COLUMNS: tuple[tuple[str, str], ...] = (
     ("angle", "TEXT NOT NULL DEFAULT ''"),
     ("revisit_of", "TEXT"),
     ("similarity_override", "INTEGER NOT NULL DEFAULT 0"),
+    ("week_key", "TEXT NOT NULL DEFAULT ''"),
+    ("objective", "TEXT NOT NULL DEFAULT ''"),
+    ("media_request", "TEXT NOT NULL DEFAULT ''"),
+    ("research_sources", "TEXT NOT NULL DEFAULT ''"),
 )
 
 
@@ -295,6 +314,10 @@ class ContentStore:
                     str(raw.get("angle") or ""),
                     (str(raw["revisit_of"]).strip() or None) if raw.get("revisit_of") else None,
                     1 if raw.get("similarity_override") else 0,
+                    str(raw.get("week_key") or ""),
+                    str(raw.get("objective") or ""),
+                    str(raw.get("media_request") or ""),
+                    str(raw.get("research_sources") or ""),
                     now,
                     now,
                 )
@@ -306,8 +329,9 @@ class ContentStore:
                         hook, status, slides_json, script, caption,
                         poll_question, poll_options_json,
                         topic, angle, revisit_of, similarity_override,
+                        week_key, objective, media_request, research_sources,
                         created_at, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(content_id) DO UPDATE SET
                         grid_order=excluded.grid_order,
                         pinned=excluded.pinned,
@@ -329,6 +353,10 @@ class ContentStore:
                         angle=excluded.angle,
                         revisit_of=excluded.revisit_of,
                         similarity_override=excluded.similarity_override,
+                        week_key=excluded.week_key,
+                        objective=excluded.objective,
+                        media_request=excluded.media_request,
+                        research_sources=excluded.research_sources,
                         updated_at=excluded.updated_at
                     """,
                     params,
@@ -393,6 +421,10 @@ class ContentStore:
                 "media_id",
                 "permalink",
                 "publish_timestamp",
+                "week_key",
+                "objective",
+                "media_request",
+                "research_sources",
             )
             for col in text_cols:
                 if col in patch and patch[col] is not None:
@@ -792,6 +824,85 @@ class ContentStore:
                 self.upsert_media(item)
                 added += 1
         return added
+
+    def has_week_posts(self, week_key: str) -> list[str]:
+        """Return existing content_ids already generated for week_key (prevents duplicate weekly runs)."""
+        wk = str(week_key or "").strip()
+        if not wk:
+            return []
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT content_id FROM posts WHERE week_key = ? ORDER BY content_id ASC",
+                (wk,),
+            ).fetchall()
+        return [str(r["content_id"]) for r in rows]
+
+    def log_generation(
+        self,
+        *,
+        run_type: str,
+        week_key: str = "",
+        provider: str = "",
+        model: str = "",
+        input_tokens: int = 0,
+        output_tokens: int = 0,
+        search_queries: int = 0,
+        estimated_usd: float = 0.0,
+        status: str = "ok",
+        detail: str = "",
+    ) -> dict[str, Any]:
+        now = utc_now_iso()
+        with self._lock:
+            cur = self._conn.execute(
+                """
+                INSERT INTO generation_log (
+                    run_type, week_key, provider, model, input_tokens, output_tokens,
+                    search_queries, estimated_usd, status, detail, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    run_type,
+                    week_key,
+                    provider,
+                    model,
+                    int(input_tokens or 0),
+                    int(output_tokens or 0),
+                    int(search_queries or 0),
+                    float(estimated_usd or 0.0),
+                    status,
+                    str(detail or "")[:1000],
+                    now,
+                ),
+            )
+            self._conn.commit()
+            row = self._conn.execute(
+                "SELECT * FROM generation_log WHERE id = ?", (cur.lastrowid,)
+            ).fetchone()
+        return dict(row) if row else {}
+
+    def list_generation_logs(self, limit: int = 30) -> list[dict[str, Any]]:
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT * FROM generation_log ORDER BY id DESC LIMIT ?", (int(limit),)
+            ).fetchall()
+        return [dict(r) for r in rows]
+
+    def list_recent_feedback(self, limit: int = 12) -> list[dict[str, Any]]:
+        """Collect recent approvals, rejections, reviewer notes, and edits for the generator learning loop."""
+        with self._lock:
+            rows = self._conn.execute(
+                """
+                SELECT content_id, hook, pillar, status, reviewer_note, objective,
+                       reach_72h, shares_72h, saves_72h, follows_72h,
+                       coach_visits_72h, coach_dms_72h, demos_booked, updated_at
+                FROM posts
+                WHERE status IN ('approved', 'rejected', 'published') OR reviewer_note != ''
+                ORDER BY updated_at DESC
+                LIMIT ?
+                """,
+                (int(limit),),
+            ).fetchall()
+        return [dict(r) for r in rows]
 
     def attach_reel(self, content_id: str, reel_filename: str, reel_sha256: str) -> dict[str, Any]:
         now = utc_now_iso()

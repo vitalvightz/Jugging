@@ -316,6 +316,8 @@ def _render_inner_4x5(slide: dict[str, Any], uploads_dir: Path | None = None) ->
     if kind == "ab-poll-lab":
         kicker = _esc(slide.get("kicker") or "CORNER DEBATE")
         headline = _esc(slide.get("headline") or "")
+        label_a = _esc(slide.get("labelA") or "OPTION A")
+        label_b = _esc(slide.get("labelB") or "OPTION B")
         opt_a = _esc(slide.get("optionA") or "")
         opt_b = _esc(slide.get("optionB") or "")
         footer = _esc(slide.get("footer") or "DROP A OR B IN THE COMMENTS")
@@ -331,11 +333,11 @@ def _render_inner_4x5(slide: dict[str, Any], uploads_dir: Path | None = None) ->
                 <h1 class="din-head" style="font-size:74px;color:#F5F6F8;">{headline}</h1>
                 <div style="display:flex;flex-direction:column;gap:26px;">
                   <div style="background:#14161A;border-left:8px solid #E0354F;padding:38px 40px;border-radius:0 18px 18px 0;">
-                    <div class="mono" style="font-size:26px;color:#E0354F;letter-spacing:0.14em;margin-bottom:10px;">OPTION A</div>
+                    <div class="mono" style="font-size:26px;color:#E0354F;letter-spacing:0.14em;margin-bottom:10px;">{label_a}</div>
                     <div class="din-head" style="font-size:50px;color:#F5F6F8;">{opt_a}</div>
                   </div>
                   <div style="background:#14161A;border-left:8px solid rgba(255,255,255,0.32);padding:38px 40px;border-radius:0 18px 18px 0;">
-                    <div class="mono" style="font-size:26px;color:#8A909E;letter-spacing:0.14em;margin-bottom:10px;">OPTION B</div>
+                    <div class="mono" style="font-size:26px;color:#8A909E;letter-spacing:0.14em;margin-bottom:10px;">{label_b}</div>
                     <div class="din-head" style="font-size:50px;color:#F5F6F8;">{opt_b}</div>
                   </div>
                 </div>
@@ -361,13 +363,14 @@ def _render_inner_4x5(slide: dict[str, Any], uploads_dir: Path | None = None) ->
         for b in bars:
             lbl = _esc(b.get("label") or "")
             pct = max(0, min(100, int(b.get("pct") or 0)))
+            val_lbl = _esc(b.get("valueLabel")) if b.get("valueLabel") is not None else f"{pct}%"
             col = _esc(b.get("color") or "#E0354F")
             bar_html.append(
                 f"""
                 <div style="display:flex;flex-direction:column;gap:14px;">
                   <div class="mono" style="display:flex;justify-content:space-between;font-size:27px;letter-spacing:0.08em;">
                     <span style="color:#C7CCD6;">{lbl}</span>
-                    <span style="color:{col};">{pct}%</span>
+                    <span style="color:{col};">{val_lbl}</span>
                   </div>
                   <div style="width:100%;height:22px;background:rgba(255,255,255,0.07);background-image:{tick_mask};overflow:hidden;">
                     <div style="width:{pct}%;height:100%;background:{col};background-image:{tick_mask};"></div>

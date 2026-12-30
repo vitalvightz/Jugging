@@ -333,6 +333,10 @@ const state = {
   mediaQuery: "",
   mediaIncludeRetired: false,
   mediaPickSlideIdx: null, // when set, selecting an asset assigns it to this slide
+  discoverResults: [],
+  discoverNote: "",
+  discoverQuery: "",
+  discoverSource: "all",
   activeModal: null, // null | "strategy" | "history" | "duplicate" | "media"
   duplicatePrompt: null, // { matches, message, onConfirm }
   filter: "all",
@@ -660,6 +664,7 @@ function renderSlideEditorFields(slide, idx) {
             <option value="story-one-to-watch" ${kind === "story-one-to-watch" ? "selected" : ""}>Story · One to Watch (9:16)</option>
             <option value="story-short-reminder" ${kind === "story-short-reminder" ? "selected" : ""}>Story · Short Reminder (9:16)</option>
           </select>
+          <button type="button" data-regen-slide="${idx}" class="btn" style="padding:4px 8px;font-size:11px;" title="Regenerate only this slide with AI">↻ AI</button>
           <button type="button" data-del-slide="${idx}" class="btn" style="padding:4px 8px;font-size:11px;">✕</button>
         </div>
       </div>
@@ -718,6 +723,17 @@ function renderInspectorBody(post) {
           <div><label>Topic (History & Duplicate Check)</label><input name="topic" value="${esc(post.topic || post.pillar || "")}" placeholder="e.g. Pre-pad triage" /></div>
           <div><label>Revisit Angle (Optional)</label><input name="angle" value="${esc(post.angle || "")}" placeholder="e.g. New angle if revisiting a past topic" /></div>
         </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:8px 10px;border-radius:10px;background:rgba(224,53,79,0.06);border:1px solid rgba(224,53,79,0.22);">
+          <span class="mono" style="font-size:10.5px;color:var(--crimson);">AI GRANULAR REGEN (PRESERVES REST OF WEEK)</span>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button type="button" class="btn" data-regen-part="concept" style="padding:4px 9px;font-size:11px;" ${state.busy ? "disabled" : ""}>↻ Concept</button>
+            <button type="button" class="btn" data-regen-part="caption" style="padding:4px 9px;font-size:11px;" ${state.busy ? "disabled" : ""}>↻ Caption</button>
+            <button type="button" class="btn" data-regen-part="script" style="padding:4px 9px;font-size:11px;" ${state.busy ? "disabled" : ""}>↻ Reel Script</button>
+            <button type="button" class="btn" data-regen-part="media_brief" style="padding:4px 9px;font-size:11px;" ${state.busy ? "disabled" : ""}>↻ Media Brief</button>
+          </div>
+        </div>
+        ${post.media_request ? `<div style="font-size:12px;color:#FBBF24;background:rgba(229,169,60,0.08);border:1px solid rgba(229,169,60,0.28);padding:8px 10px;border-radius:8px;"><strong>Media Brief:</strong> ${esc(post.media_request)}</div>` : ""}
 
         <div style="display:flex;align-items:center;justify-content:space-between;padding-top:4px;">
           <span class="mono">SLIDES (${post.slides.length})</span>
@@ -1059,6 +1075,41 @@ function renderModal() {
             <button type="submit" class="btn">🔗 Import URL</button>
           </form>
 
+          <form id="lib-discover-form" style="display:grid;grid-template-columns:1fr 140px auto;gap:8px;padding:10px;border-radius:10px;background:rgba(224,53,79,0.05);border:1px solid rgba(224,53,79,0.22);">
+            <input name="query" value="${esc(state.discoverQuery || "")}" placeholder="Discover external photos (e.g. boxing corner dark moody, muay thai sparring)…" required />
+            <select name="source">
+              <option value="all" ${state.discoverSource === "all" ? "selected" : ""}>All Sources</option>
+              <option value="pinterest" ${state.discoverSource === "pinterest" ? "selected" : ""}>Pinterest</option>
+              <option value="web" ${state.discoverSource === "web" ? "selected" : ""}>Open Web</option>
+              <option value="pexels" ${state.discoverSource === "pexels" ? "selected" : ""}>Pexels</option>
+              <option value="unsplash" ${state.discoverSource === "unsplash" ? "selected" : ""}>Unsplash</option>
+              <option value="wikimedia" ${state.discoverSource === "wikimedia" ? "selected" : ""}>Wikimedia</option>
+            </select>
+            <button type="submit" class="btn btn-primary" ${state.busy ? "disabled" : ""}>🔍 Discover</button>
+          </form>
+          ${state.discoverNote ? `<div style="font-size:11.5px;color:#FBBF24;">${esc(state.discoverNote)}</div>` : ""}
+          ${(state.discoverResults || []).length > 0 ? `
+            <div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.02);border:1px solid var(--border);display:flex;flex-direction:column;gap:8px;">
+              <div class="mono" style="font-size:10px;color:var(--crimson);">DISCOVERED EXTERNAL CANDIDATES (${state.discoverResults.length}) · IMPORT SAVES TO LIBRARY &amp; FLAGS RIGHTS</div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;">
+                ${state.discoverResults.map((d, di) => `
+                  <div style="border:1px solid var(--border);border-radius:10px;background:#0F1115;overflow:hidden;display:flex;flex-direction:column;">
+                    <div style="aspect-ratio:4/5;background:#060709;position:relative;overflow:hidden;">
+                      <img src="${esc(d.image_url)}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;" />
+                      <div style="position:absolute;top:5px;left:5px;">${badge(d.rights_status)}</div>
+                    </div>
+                    <div style="padding:7px;display:flex;flex-direction:column;gap:4px;font-size:11px;flex:1;">
+                      <div style="font-weight:600;line-height:1.2;">${esc((d.title || "").slice(0, 52))}</div>
+                      <div class="mono" style="font-size:9.5px;color:var(--muted);">${esc(d.source_type)}</div>
+                      <a href="${esc(d.source_url)}" target="_blank" rel="noopener" style="font-size:10px;color:#60A5FA;text-decoration:none;">Source ↗</a>
+                      <button type="button" class="btn btn-primary" data-import-discovered="${di}" style="margin-top:auto;padding:4px 8px;font-size:10.5px;">${picking ? "Import & Use" : "Import"}</button>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          ` : ""}
+
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
             <input id="lib-search-input" placeholder="Search label, tags, source…" value="${esc(state.mediaQuery || "")}" style="flex:1 1 180px;" />
             <select id="lib-category-select" style="width:auto;">
@@ -1237,6 +1288,7 @@ function renderDashboard() {
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:7px;">
           ${unrenderedCount > 0 ? `<button type="button" id="render-all-btn" class="btn btn-primary" ${state.busy || rq.busy ? "disabled" : ""}>${rq.busy ? "Queue Running…" : `Render Missing (${unrenderedCount})`}</button>` : ""}
+          <button type="button" id="generate-week-btn" class="btn" ${state.busy ? "disabled" : ""}>✨ Generate Week</button>
           <button type="button" id="media-btn" class="btn">Media Library${state.mediaAssets.length ? ` (${state.mediaAssets.length})` : ""}</button>
           <button type="button" id="strategy-btn" class="btn">Strategy${state.strategyCount ? ` (${state.strategyCount})` : ""}</button>
           <button type="button" id="history-btn" class="btn">History</button>
@@ -1502,6 +1554,127 @@ function render() {
     await loadMedia();
     return data.asset;
   }
+
+  const genWeekBtn = document.getElementById("generate-week-btn");
+  if (genWeekBtn) {
+    genWeekBtn.addEventListener("click", async () => {
+      const weekKey = window.prompt("ISO week key to generate (leave blank for current week, e.g. 2027-W01):", "");
+      if (weekKey === null) return;
+      state.busy = true; render();
+      try {
+        const callGen = async (force) => api("/api/generate/week", {
+          method: "POST",
+          json: { week_key: weekKey.trim() || undefined, include_story: true, force }
+        });
+        let res;
+        try {
+          res = await callGen(false);
+        } catch (err) {
+          if (err.status === 409 && window.confirm(`${err.message}\n\nGenerate an additional variant for this week without overwriting existing posts?`)) {
+            res = await callGen(true);
+          } else {
+            throw err;
+          }
+        }
+        await loadPosts();
+        if (res.created && res.created.length) {
+          state.selectedId = res.created[0].content_id;
+          state.inspectorTab = "preview";
+        }
+        const cost = res.usage && res.usage.estimated_usd !== undefined ? ` ($${Number(res.usage.estimated_usd).toFixed(4)})` : "";
+        showToast(`Generated ${res.created.length} drafts for ${res.week_key} via ${res.model}${cost}`);
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        state.busy = false; render();
+      }
+    });
+  }
+
+  const libDiscoverForm = document.getElementById("lib-discover-form");
+  if (libDiscoverForm) {
+    libDiscoverForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(libDiscoverForm);
+      const query = String(fd.get("query") || "").trim();
+      const source = String(fd.get("source") || "all");
+      if (!query) return;
+      state.discoverQuery = query;
+      state.discoverSource = source;
+      state.busy = true; render();
+      try {
+        const res = await api("/api/media/discover", { method: "POST", json: { query, source, limit: 8 } });
+        state.discoverResults = res.results || [];
+        state.discoverNote = res.note || "";
+        showToast(`Found ${state.discoverResults.length} external candidates`);
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        state.busy = false; render();
+      }
+    });
+  }
+
+  document.querySelectorAll("[data-import-discovered]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const item = (state.discoverResults || [])[Number(btn.dataset.importDiscovered)];
+      if (!item) return;
+      state.busy = true; render();
+      try {
+        const res = await api("/api/media/import-url", {
+          method: "POST",
+          json: {
+            url: item.image_url,
+            source_url: item.source_url,
+            source_type: item.source_type,
+            label: item.title,
+            license_note: item.license_note,
+            rights_status: item.rights_status,
+            category: item.category || "photo_scene"
+          }
+        });
+        await loadMedia();
+        if (state.mediaPickSlideIdx !== null && post && post.slides && post.slides[state.mediaPickSlideIdx]) {
+          post.slides[state.mediaPickSlideIdx].img = res.asset.filename;
+          state.mediaPickSlideIdx = null;
+          state.activeModal = null;
+          showToast(`Imported & assigned (${res.asset.rights_status})`);
+        } else {
+          showToast(`Saved to Library (${res.asset.rights_status})`);
+        }
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        state.busy = false; render();
+      }
+    });
+  });
+
+  async function runGranularRegen(target, slideIdx = null) {
+    if (!post) return;
+    const hint = window.prompt(`Optional instruction for regenerating ${target}${slideIdx !== null ? ` #${slideIdx + 1}` : ""} (or leave blank):`, "");
+    if (hint === null) return;
+    state.busy = true; render();
+    try {
+      const res = await api(`/api/posts/${post.content_id}/regenerate-part`, {
+        method: "POST",
+        json: { target, slide_idx: slideIdx, instruction: hint }
+      });
+      replacePostInState(res.post, res.summary);
+      if (res.render_queue) { state.renderQueue = res.render_queue; scheduleRenderPoll(); }
+      showToast(`Regenerated ${target} via ${res.usage?.model || "AI"}`);
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      state.busy = false; render();
+    }
+  }
+  document.querySelectorAll("[data-regen-part]").forEach(btn => {
+    btn.addEventListener("click", () => runGranularRegen(btn.dataset.regenPart, null));
+  });
+  document.querySelectorAll("[data-regen-slide]").forEach(btn => {
+    btn.addEventListener("click", () => runGranularRegen("slide", Number(btn.dataset.regenSlide)));
+  });
 
   const mediaBtn = document.getElementById("media-btn");
   if (mediaBtn) {

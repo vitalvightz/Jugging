@@ -21,7 +21,9 @@ from urllib.parse import unquote, urlparse
 
 from content.auth import COOKIE_NAME, SESSION_TTL_SECONDS, DashboardAuth
 from content.db import ContentStore
+from content.generator import MODEL_CATALOG, generate_week, regenerate_part
 from content.history import find_similar_posts
+from content.media_discovery import discover_external_images
 from content.notion_sync import sync_strategy_from_notion
 from content.render_queue import RenderWorker, compute_render_hash
 from content.renderer import build_package_zip_bytes, render_post_package
@@ -390,6 +392,16 @@ class ContentRequestHandler(BaseHTTPRequestHandler):
             self._serve_file_with_range(fpath, ctype)
             return
 
+        if path == "/api/generate/logs":
+            self._send_json(
+                HTTPStatus.OK,
+                {
+                    "logs": self.server.store.list_generation_logs(limit=30),
+                    "models": MODEL_CATALOG,
+                },
+            )
+            return
+
         if path == "/api/export/report.md":
             md = self.server.store.generate_weekly_report().encode("utf-8")
             self._send_bytes(
@@ -660,6 +672,73 @@ class ContentRequestHandler(BaseHTTPRequestHandler):
                     }
                 )
                 self._send_json(HTTPStatus.CREATED, {"asset": asset})
+                return
+
+            if path == "/api/media/discover":
+                payload = self._read_json()
+                query = str(payload.get("query") or "").strip()
+                source = str(payload.get("source") or "all").strip()
+                limit = int(payload.get("limit") or 8)
+                data = discover_external_images(query, source=source, limit=max(1, min(12, limit)))
+                self._send_json(HTTPStatus.OK, data)
+                return
+
+            if path == "/api/generate/week":
+                payload = self._read_json()
+                try:
+                    res = generate_week(
+                        self.server.store,
+                        week_key=payload.get("week_key") or None,
+                        provider=payload.get("provider") or None,
+                        model=payload.get("model") or None,
+                        include_story=bool(payload.get("include_story", True)),
+                        research_queries=payload.get("research_queries") or None,
+                        force=bool(payload.get("force", False)),
+                    )
+                except ValueError as exc:
+                    status_code = HTTPStatus.CONFLICT if "already has generated posts" in str(exc) else HTTPStatus.BAD_REQUEST
+                    self._send_json(status_code, {"error": str(exc)})
+                    return
+                for p in res["created"]:
+                    self.server.render_worker.enqueue(p["content_id"], force=False)
+                self._send_json(
+                    HTTPStatus.CREATED,
+                    {
+                        **res,
+                        "posts": [enrich_post_assets(p, self.server.data_dir) for p in res["created"]],
+                        "summary": self.server.store.summary_counts(),
+                        "render_queue": self.server.render_worker.snapshot(),
+                    },
+                )
+                return
+
+            m_regen_part = re.match(r"^/api/posts/([A-Za-z0-9_-]{1,64})/regenerate-part$", path)
+            if m_regen_part:
+                cid = m_regen_part.group(1)
+                payload = self._read_json()
+                target = str(payload.get("target") or "").strip()
+                slide_idx = payload.get("slide_idx")
+                instruction = str(payload.get("instruction") or "")
+                res = regenerate_part(
+                    self.server.store,
+                    cid,
+                    target=target,
+                    slide_idx=int(slide_idx) if slide_idx is not None else None,
+                    instruction=instruction,
+                    provider=payload.get("provider") or None,
+                    model=payload.get("model") or None,
+                )
+                if target in ("concept", "slide"):
+                    self.server.render_worker.enqueue(cid, force=True)
+                self._send_json(
+                    HTTPStatus.OK,
+                    {
+                        "post": enrich_post_assets(res["post"], self.server.data_dir),
+                        "usage": res["usage"],
+                        "summary": self.server.store.summary_counts(),
+                        "render_queue": self.server.render_worker.snapshot(),
+                    },
+                )
                 return
 
             if path == "/api/posts":
