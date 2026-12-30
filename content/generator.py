@@ -290,11 +290,14 @@ def _adaptive_research(queries: list[str]) -> tuple[list[dict[str, str]], int]:
         if not q_clean:
             continue
         try:
-            body = {"api_key": key, "query": q_clean, "search_depth": "basic", "max_results": 3}
+            body = {"query": q_clean, "search_depth": "basic", "max_results": 3}
             req = urllib.request.Request(
                 "https://api.tavily.com/search",
                 data=json.dumps(body).encode("utf-8"),
-                headers={"Content-Type": "application/json"},
+                headers={
+                    "Authorization": f"Bearer {key}",
+                    "Content-Type": "application/json",
+                },
                 method="POST",
             )
             with urllib.request.urlopen(req, timeout=15) as resp:
@@ -446,6 +449,11 @@ def _sanitize_generated_post(raw: dict[str, Any], active_filenames: set[str]) ->
 
     post["slides"] = clean_slides
     post["status"] = "ready_for_review"
+    raw_script = post.get("script")
+    if isinstance(raw_script, (dict, list)):
+        post["script"] = json.dumps(raw_script, indent=2, ensure_ascii=False)
+    elif raw_script is None:
+        post["script"] = ""
     return post
 
 

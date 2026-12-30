@@ -62,7 +62,6 @@ def search_tavily_images(query: str, *, source: str = "all", limit: int = 8) -> 
         return []
     q = query.strip()
     payload: dict[str, Any] = {
-        "api_key": api_key,
         "query": q if source != "pinterest" else f"{q} site:pinterest.com",
         "search_depth": "basic",
         "include_images": True,
@@ -71,7 +70,11 @@ def search_tavily_images(query: str, *, source: str = "all", limit: int = 8) -> 
     }
     if source == "pinterest":
         payload["include_domains"] = ["pinterest.com", "i.pinimg.com"]
-    data = _http_post_json("https://api.tavily.com/search", payload)
+    data = _http_post_json(
+        "https://api.tavily.com/search",
+        payload,
+        headers={"Authorization": f"Bearer {api_key}"},
+    )
     out: list[dict[str, Any]] = []
     for item in data.get("images") or []:
         if isinstance(item, str):
